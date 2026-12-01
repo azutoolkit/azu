@@ -345,7 +345,7 @@ jobs:
 
       - name: Compute Release Version
         id: semver
-        uses: paulhatch/semantic-version@v6.0.5
+        uses: paulhatch/semantic-version@v6.0.7
         with:
           tag_prefix: "v"
           major_pattern: "(MAJOR)"
