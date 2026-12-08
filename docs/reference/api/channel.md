@@ -83,8 +83,8 @@ An exception raised from a callback ends the connection; subscriptions are still
 | `context` | `HTTP::Server::Context` | The upgrade request, available from `on_connect` on. |
 | `params` | `HTTP::Params` | The query string of the upgrade request. |
 | `headers` | `HTTP::Headers` | The headers of the upgrade request (`Origin`, cookies, ...). |
-| `send(message : String)` | `Nil` | Writes a text frame. Safe to call from any fiber. |
-| `send(bytes : Bytes)` | `Nil` | Writes a binary frame. Safe to call from any fiber. |
+| `send(message : String)` | `Nil` | Queues a text frame; the connection's writer fiber sends it, in order. Safe to call from any fiber, never waits for the peer and never raises for one that is gone. A peer with `websocket.outbox_capacity` frames waiting is closed with 1013. |
+| `send(bytes : Bytes)` | `Nil` | Queues a binary frame (a copy of *bytes*). |
 | `close(code = NormalClosure, message = nil)` | `Nil` | Sends a close frame. A socket that is already gone is ignored. |
 | `subscribe(topic : String)` | `Nil` | Joins a PubSub topic; broadcasts reach `on_broadcast`. |
 | `unsubscribe(topic : String)` | `Nil` | Leaves a topic. |

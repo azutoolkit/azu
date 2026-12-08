@@ -13,6 +13,21 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**`Channel#send` queues the frame; it no longer writes on the caller's fiber.** A broadcast wrote to each
+subscriber's socket in turn, on the broadcaster's fiber (with Redis, on the one fiber that listens), and an
+upgraded socket had no write timeout: one peer that stopped reading stalled every other subscriber, and its idle
+timeout never fired. Each connection now has an outbox of `websocket.outbox_capacity` frames (256,
+`WEBSOCKET_OUTBOX_CAPACITY`) written by a fiber of its own. What changes for a channel:
+
+- `send` and `close` return at once. `send` no longer raises `IO::Error` for a peer that is gone; a frame for a
+  connection that is closing is dropped. Code that rescued the error to notice a dead peer should use `on_close`.
+- A peer whose outbox is full is closed with `1013` (try again later) and its backlog dropped.
+- A frame is on the wire some time after `send` returns: a test that reads the socket's IO right after `send`
+  has to wait for it.
+- A write to an upgraded socket gives up after `websocket.write_timeout` (30 seconds, `WEBSOCKET_WRITE_TIMEOUT`,
+  `0` for none), which closes the connection.
+- A close reason longer than a control frame may carry (123 bytes after the code) is cut.
+
 **A cache `default_ttl` below one second is refused.** `CACHE_DEFAULT_TTL=0` used to build a cache whose
 Redis writes failed one by one (`SETEX` with a zero time). `Azu::Cache::Configuration#validate!` now raises
 `ArgumentError` for it when the cache is enabled. The Redis store also keeps a TTL to the millisecond

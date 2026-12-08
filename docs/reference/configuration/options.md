@@ -294,6 +294,8 @@ How templates and the CSRF session token store reach your session library; see
 | `websocket.max_message_size` | `Int32` | 1 MB | `WEBSOCKET_MAX_MESSAGE_SIZE` |
 | `websocket.ping_interval` | `Time::Span?` | 30 seconds | `WEBSOCKET_PING_INTERVAL` (seconds, `0` disables) |
 | `websocket.idle_timeout` | `Time::Span?` | 90 seconds, or twice `ping_interval` when that is longer | `WEBSOCKET_IDLE_TIMEOUT` (seconds, `0` disables): a connection that sent no frame (message, ping or pong) for this long is closed with `1001` at the next server ping, and its connection dropped a second later if the peer did not answer. At least twice `ping_interval` (`start` refuses less), and nothing without pings (`ping_interval` nil) |
+| `websocket.outbox_capacity` | `Int32` | 256 | `WEBSOCKET_OUTBOX_CAPACITY`: frames one connection may have waiting to be written; a peer that lets it fill is closed with 1013. At least 1 (checked at boot) |
+| `websocket.write_timeout` | `Time::Span?` | 30 seconds | `WEBSOCKET_WRITE_TIMEOUT`: how long one write to an upgraded socket may wait for the peer; `0` waits for ever |
 | `websocket.max_subscriptions` | `Int32` | 64 | `WEBSOCKET_MAX_SUBSCRIPTIONS`: topics one connection may subscribe to; `subscribe` raises `Channel::TooManySubscriptions` past it |
 | `websocket.tcp_nodelay` | `Bool` | `true` | `WEBSOCKET_TCP_NODELAY` (`false`, `0`, `off` or `no` in any case keeps the operating system's default; `true`, `1`, `on`, `yes` turn it on; anything else keeps the default and logs a warning) |
 

@@ -36,6 +36,7 @@ PORT=4000
 | `CACHE_STORE`, `CACHE_REDIS_URL` | `memory`, | see [Redis cache](../caching/setup-redis-cache.md) |
 | `SPARK_SECRET` | | signing secret for Spark live views, required in staging and production |
 | `WEBSOCKET_ALLOWED_ORIGINS` | empty | comma separated origins allowed to open a channel |
+| `WEBSOCKET_OUTBOX_CAPACITY`, `WEBSOCKET_WRITE_TIMEOUT` | `256`, `30` | frames a connection may have waiting before a peer that is not reading is closed, seconds one write may wait for the peer |
 | `WEBSOCKET_IDLE_TIMEOUT`, `WEBSOCKET_MAX_SUBSCRIPTIONS` | `90`, `64` | seconds a silent connection is kept (at least twice the ping interval), topics one connection may subscribe to |
 
 Settings you need in code are plain properties of the configuration:

@@ -173,6 +173,7 @@ module Azu
     # can judge (at least two server pings, so a silent but healthy peer has answered one before it is closed).
     def check_websocket_limits : Nil
       raise BootError.new("websocket.max_subscriptions must be at least 1, not #{websocket.max_subscriptions}") if websocket.max_subscriptions < 1
+      raise BootError.new("websocket.outbox_capacity must be at least 1, not #{websocket.outbox_capacity}") if websocket.outbox_capacity < 1
       if (idle = websocket.idle_timeout) && (ping = websocket.ping_interval) && idle < ping * 2
         raise BootError.new("websocket.idle_timeout (#{idle.total_seconds.to_i}s) must be at least twice websocket.ping_interval (#{ping.total_seconds.to_i}s): a peer is pinged before it is given up")
       end
@@ -730,6 +731,16 @@ module Azu
       return if seconds <= 0
       ping = ENV.fetch("WEBSOCKET_PING_INTERVAL", "30").to_i
       ENV["WEBSOCKET_IDLE_TIMEOUT"]? ? seconds.seconds : {seconds, ping * 2}.max.seconds
+    end
+
+    # Frames one connection may have waiting to be written. A peer that lets it fill is not reading: it is closed
+    # with 1013 (try again later) instead of holding the broadcasts of everyone else.
+    property outbox_capacity : Int32 = ENV.fetch("WEBSOCKET_OUTBOX_CAPACITY", "256").to_i
+
+    # How long one write to an upgraded socket may wait for the peer; nil (`WEBSOCKET_WRITE_TIMEOUT=0`) waits for ever.
+    property write_timeout : Time::Span? = begin
+      seconds = ENV.fetch("WEBSOCKET_WRITE_TIMEOUT", "30").to_i
+      seconds > 0 ? seconds.seconds : nil
     end
 
     # The most topics one connection may subscribe to; `Channel#subscribe` raises `Channel::TooManySubscriptions` past it

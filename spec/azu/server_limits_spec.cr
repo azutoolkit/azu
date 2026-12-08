@@ -811,6 +811,19 @@ describe "server limits" do
         socket.close
       end
     end
+
+    it "keep a write timeout once upgraded, so a peer that stops reading cannot hold a write for ever" do
+      server = TCPServer.new("127.0.0.1", 0)
+      client = TCPSocket.new("127.0.0.1", server.local_address.port)
+      accepted = server.accept
+
+      Azu::ServerLimits.release(accepted, 7.seconds)
+      accepted.write_timeout.should eq 7.seconds
+      Azu::ServerLimits.release(accepted)
+      accepted.write_timeout.should be_nil
+    ensure
+      {client, accepted, server}.each { |io| io.try(&.close) }
+    end
   end
 
   describe "App#start" do

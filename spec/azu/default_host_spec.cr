@@ -221,11 +221,14 @@ describe "the TLS files check" do
 end
 
 describe "the WebSocket limits check" do
-  it "refuses a subscription cap below one and an idle timeout the heartbeat cannot judge" do
+  it "refuses a subscription cap or an outbox below one, and an idle timeout the heartbeat cannot judge" do
     config = Azu::Configuration.new
     config.websocket.max_subscriptions = 0
     expect_raises(Azu::Configuration::BootError, /max_subscriptions/) { config.check_websocket_limits }
     config.websocket.max_subscriptions = 64
+    config.websocket.outbox_capacity = 0
+    expect_raises(Azu::Configuration::BootError, /outbox_capacity/) { config.check_websocket_limits }
+    config.websocket.outbox_capacity = 256
     config.websocket.ping_interval = 60.seconds
     config.websocket.idle_timeout = 90.seconds
     expect_raises(Azu::Configuration::BootError, /twice websocket.ping_interval/) { config.check_websocket_limits }
@@ -233,6 +236,14 @@ describe "the WebSocket limits check" do
     config.check_websocket_limits
     config.websocket.ping_interval = nil
     config.check_websocket_limits
+  end
+end
+
+describe "the WebSocket write settings" do
+  it "default to an outbox of 256 frames and a write timeout of 30 seconds" do
+    websocket = Azu::WebSocketConfiguration.new
+    websocket.outbox_capacity.should eq 256
+    websocket.write_timeout.should eq 30.seconds
   end
 end
 
