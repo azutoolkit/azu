@@ -488,7 +488,13 @@ module Azu
 
       # Test cache connectivity if Redis store is configured
       if cache_config.store == "redis"
-        test_redis_connectivity_with_retry(manager)
+        begin
+          test_redis_connectivity_with_retry(manager)
+        rescue ex
+          # The fallback below replaces this manager: give back the Redis pool it took, or it stays open unused
+          manager.store.as?(Cache::RedisStore).try(&.close)
+          raise ex
+        end
       end
 
       manager

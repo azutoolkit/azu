@@ -380,10 +380,17 @@ function pump() {
   });
 }
 
+// The size the server measures: UTF-8 bytes, not UTF-16 units. A unit is at most three bytes, so text that is
+// short enough either way is not encoded.
+function byteLength(text, limit) {
+  if (text.length * 3 <= limit || typeof TextEncoder === "undefined") return text.length;
+  return new TextEncoder().encode(text).length;
+}
+
 function transmit(message) {
   if (!ws || ws.readyState !== WebSocket.OPEN) return false;
   var text = JSON.stringify(message);
-  if (hello && text.length > hello.max_size) {
+  if (hello && byteLength(text, hello.max_size) > hello.max_size) {
     emit("error", { code: "too_large", message: "message exceeds " + hello.max_size + " bytes" });
     return false;
   }

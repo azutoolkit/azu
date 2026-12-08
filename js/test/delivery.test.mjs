@@ -42,6 +42,21 @@ afterEach(async () => {
   window.AzuSpark.off("event_dropped", hear);
 });
 
+describe("the size limit of a frame", () => {
+  it("is measured in bytes, as the server measures it", async () => {
+    const errors = [];
+    window.AzuSpark.on("error", (detail) => errors.push(detail));
+    const socket = await connected();
+
+    // 25 000 characters of three bytes each: the frame is under 65 536 characters and over 65 536 bytes.
+    type("a", "\u20ac".repeat(25000));
+    await tick(30);
+
+    assert.deepEqual(socket.events, []);
+    assert.equal(errors[0].code, "too_large");
+  });
+});
+
 describe("event ids", () => {
   it("numbers events per page with increasing ids", async () => {
     const socket = await connected();

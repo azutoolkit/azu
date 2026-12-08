@@ -13,6 +13,25 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**A cache `default_ttl` below one second is refused.** `CACHE_DEFAULT_TTL=0` used to build a cache whose
+Redis writes failed one by one (`SETEX` with a zero time). `Azu::Cache::Configuration#validate!` now raises
+`ArgumentError` for it when the cache is enabled. The Redis store also keeps a TTL to the millisecond
+(`PSETEX`, `PEXPIRE`), so `ttl: 500.milliseconds` lasts half a second, not a whole one or none.
+
+**A failed `Presence.untrack` is finished by the heartbeat.** When the store refused the delete, the meta was
+put back among the ones the node owns, and the heartbeat tracked it again for the life of the process although
+its socket was gone. The error is still raised, but the meta is no longer owned: the next `sweep` deletes it and
+publishes the leave. A second `untrack` for it returns an empty array.
+
+**`PubSub::Redis` publishes a heartbeat.** Every 15 seconds (`heartbeat:`, a zero span turns it off) it
+publishes an empty message on `<prefix>\u001fheartbeat` and replaces the listener connection when one it
+published never came back: a link that died without closing no longer stops deliveries for good. Subscribers
+never receive that topic; anything else that reads the prefix with `PSUBSCRIBE` sees it.
+
+**A Spark component runs at most 64 timers.** `socket.every` and `socket.send_after` past
+`Azu::Spark::MAX_TIMERS` running timers of one component log a warning and start nothing. A component that
+started a timer per event leaked a fiber for each until it unmounted.
+
 **`redirect` answers 303 unless told otherwise.** `redirect to: "/posts"` in an endpoint used to answer
 `301 Moved Permanently`, which a browser remembers for good and which may repeat a POST. The default is now
 `303 See Other`, the answer a form post wants. Pass `status: 301` (or `308`) where an address really moved.

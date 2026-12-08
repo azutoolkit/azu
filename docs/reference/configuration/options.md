@@ -319,7 +319,7 @@ Assigning a store (`config.cache = ...`) is not possible.
 | `cache_config.enabled?` | `Bool` | `true` | `CACHE_ENABLED` |
 | `cache_config.store` | `String` | `"memory"` (`"redis"`, `"null"`) | `CACHE_STORE` |
 | `cache_config.max_size` | `Int32` | 1000 | `CACHE_MAX_SIZE` |
-| `cache_config.default_ttl` | `Int32` (seconds) | 3600 | `CACHE_DEFAULT_TTL` |
+| `cache_config.default_ttl` | `Int32` (seconds, at least 1) | 3600 | `CACHE_DEFAULT_TTL` |
 | `cache_config.key_prefix` | `String` | `"azu"` | `CACHE_KEY_PREFIX` |
 | `cache_config.cache_cleanup_interval` | `Int32` (seconds) | 300 | `CACHE_CLEANUP_INTERVAL` |
 | `cache_config.redis_url` | `String?` | `nil` (required for `store = "redis"`, unless `redis_client` is set) | `CACHE_REDIS_URL` |

@@ -187,7 +187,7 @@ end
 | `subscribe(topic)`, `unsubscribe(topic)` | Deliver `PubSub` broadcasts of a topic to `handle_info`. |
 | `broadcast(topic, payload)` | Publish to a topic; non-string payloads are encoded as JSON. |
 | `send_info(payload)` | Queue a message for this component's `handle_info`. |
-| `send_after(delay, payload)`, `every(interval, payload)` | Timers delivering to `handle_info`; cancelled on unmount. |
+| `send_after(delay, payload)`, `every(interval, payload)` | Timers delivering to `handle_info`; cancelled on unmount. A component runs at most 64 (`Azu::Spark::MAX_TIMERS`): past that a warning is logged and the timer is not started. |
 | `put_flash(kind, message)`, `clear_flash(kind = nil)`, `flash` | Short-lived messages the component can render. |
 | `push_event(name, payload)` | Dispatches the DOM event `spark:<name>` on the component's element. |
 | `redirect(to, replace = false)` | Navigates the browser to a path of this application. |

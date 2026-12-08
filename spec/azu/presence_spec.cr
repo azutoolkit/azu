@@ -38,6 +38,7 @@ private class GatedStore < Azu::Presence::Store
   property? armed = false
   property? armed_read = false
   property? armed_refs = false
+  property? failing_delete = false
 
   def initialize(@inner : Azu::Presence::Store)
   end
@@ -52,6 +53,7 @@ private class GatedStore < Azu::Presence::Store
   end
 
   def delete(topic : String, meta : Azu::Presence::Meta) : Nil
+    raise IO::Error.new("store is away") if failing_delete?
     @inner.delete(topic, meta)
   end
 
@@ -791,6 +793,25 @@ describe Azu::Presence::Tracker do
 
     Azu::Presence.default.watching?("lobby").should be_false
     Azu::Presence.list("lobby").should be_empty
+  end
+
+  it "finishes an untrack the store refused at the next sweep, and does not track the meta again" do
+    store = GatedStore.new(Azu::Presence::Store::Memory.new)
+    tracker = Azu::Presence::Tracker.new(store, node: "a", heartbeat: false, pub_sub: Azu::PubSub::Memory.new)
+    received = diffs(tracker, "room")
+    meta = tracker.track("room", "alice")
+    store.failing_delete = true
+    expect_raises(IO::Error, /away/) { tracker.untrack("room", "alice", meta.ref) }
+
+    store.failing_delete = false
+    tracker.sweep
+
+    tracker.list("room").should be_empty
+    received.last.leaves["alice"].map(&.ref).should eq [meta.ref]
+    received.last.departed.should eq ["alice"]
+    tracker.sweep
+    tracker.list("room").should be_empty
+    tracker.shutdown
   end
 
   it "delegates the module API to the default tracker" do

@@ -26,6 +26,54 @@ rescue
   false
 end
 
+# A TCP relay in front of Redis that can stop relaying what Redis sends to the connections that subscribed,
+# without closing them: a link that died silently.
+private class SilentRelay
+  getter port : Int32
+  property? silent = false
+
+  def initialize(target : URI)
+    @host = target.host || "localhost"
+    @target_port = target.port || 6379
+    @server = TCPServer.new("127.0.0.1", 0)
+    @port = @server.local_address.port
+    spawn { accept }
+  end
+
+  def close : Nil
+    @server.close
+  end
+
+  private def accept : Nil
+    while client = @server.accept?
+      relay(client)
+    end
+  end
+
+  # A method, so each connection has variables of its own (a `while` body shares them between iterations).
+  private def relay(client : TCPSocket) : Nil
+    upstream = TCPSocket.new(@host, @target_port)
+    subscriber = Atomic(Bool).new(false)
+    spawn { pump(client, upstream) { |bytes| subscriber.set(true) if String.new(bytes).upcase.includes?("PSUBSCRIBE") } }
+    spawn { pump(upstream, client, -> { subscriber.get && silent? }) { } }
+  end
+
+  private def pump(from : IO, to : IO, drop : -> Bool = -> { false }, & : Bytes ->) : Nil
+    buffer = Bytes.new(4096)
+    loop do
+      read = from.read(buffer)
+      break if read.zero?
+      yield buffer[0, read]
+      next if drop.call
+      to.write(buffer[0, read])
+      to.flush
+    end
+  rescue IO::Error
+  ensure
+    to.close rescue nil
+  end
+end
+
 private def collect(backend : Azu::PubSub::Backend, topic : String) : {Array(String), Azu::PubSub::Subscription}
   received = [] of String
   subscription = backend.subscribe(topic) { |message| received << message.payload }
@@ -210,6 +258,30 @@ describe Azu::PubSub do
     ensure
       node_a.try(&.shutdown)
       node_b.try(&.shutdown)
+    end
+
+    it "replaces a listener whose link went silent, and delivers again" do
+      pending!("Redis is not reachable on localhost:6379") unless redis_available?
+
+      relay = SilentRelay.new(URI.parse(REDIS_URL))
+      prefix = "azu:test:#{Random::Secure.hex(4)}:"
+      backend = Azu::PubSub::Redis.new("redis://127.0.0.1:#{relay.port}/0", prefix, heartbeat: 100.milliseconds)
+      received, _subscription = collect(backend, "room")
+      heartbeats, _ = collect(backend, Azu::PubSub::Redis::HEARTBEAT_TOPIC)
+      backend.broadcast("room", "before")
+      wait_until { received == ["before"] }.should be_true
+
+      relay.silent = true
+      wait_until(5.seconds) { backend.listeners_replaced > 0 }.should be_true
+      relay.silent = false
+      backend.subscribe("room") { }
+
+      backend.broadcast("room", "after")
+      wait_until { received == ["before", "after"] }.should be_true
+      heartbeats.should be_empty
+    ensure
+      backend.try(&.shutdown)
+      relay.try(&.close)
     end
 
     it "stops its listener fiber and rejects further work on shutdown" do

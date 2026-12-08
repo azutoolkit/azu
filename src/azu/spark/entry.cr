@@ -17,6 +17,8 @@ module Azu
       getter subscriptions = {} of String => PubSub::Subscription
       # Closed on unmount; stops the timers started for this component.
       getter retired = ::Channel(Nil).new
+      # Timers of this component that have not fired their last time (`send_after`, `every`).
+      getter timers = Atomic(Int32).new(0)
 
       def initialize(@component : Component, @id : String, @parent_id : String?, @root_id : String, @depth : Int32)
       end
