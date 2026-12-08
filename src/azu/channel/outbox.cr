@@ -16,6 +16,10 @@ module Azu
 
       private record Close, code : HTTP::WebSocket::CloseCode, message : String?
 
+      # How long `push` waits for the writer to take a frame before it reports a full queue.
+      FULL_GRACE       = 5.milliseconds
+      FULL_GRACE_STEPS = 5
+
       # *on_stop* runs once on the writer's fiber when it ends: with the error when a write failed, with nil
       # when the queue was closed.
       def initialize(@socket : HTTP::WebSocket, capacity : Int32, &@on_stop : IO::Error? ->)
@@ -31,10 +35,23 @@ module Azu
       # outbox that is closing is dropped (true): the connection is ending.
       def push(frame : Frame) : Bool
         return true unless start
-        # A burst from a fiber that never yields fills the queue of a healthy peer: let the writer run once
-        offer(frame) || (Fiber.yield; offer(frame))
+        offer(frame) || offer_after_wait(frame)
       rescue ::Channel::ClosedError
         true
+      end
+
+      # A burst from a fiber that never yields fills the queue of a healthy peer, so the writer gets a moment
+      # before the queue counts as full: a yield, which is enough on one thread, then `FULL_GRACE` for a
+      # writer on another thread. A peer that is not reading costs its sender this wait once: the caller
+      # closes it.
+      private def offer_after_wait(frame : Frame) : Bool
+        Fiber.yield
+        return true if offer(frame)
+        FULL_GRACE_STEPS.times do
+          sleep FULL_GRACE / FULL_GRACE_STEPS
+          return true if offer(frame)
+        end
+        false
       end
 
       # Ends the outbox with a close frame, written after what is queued (or instead of it with *discard*).
