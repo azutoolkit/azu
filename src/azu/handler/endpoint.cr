@@ -106,10 +106,11 @@ module Azu
       check_contract = check_contract?(context.request)
       @request_object = nil
 
-      # Set endpoint name header for performance monitoring. A literal on purpose: the macro expands per
-      # receiver type, so a subclass names itself and nothing is split or allocated per request.
+      # The endpoint's name for the request log and the performance monitor. A literal on purpose: the macro expands
+      # per receiver type, so a subclass names itself and nothing is split or allocated per request. It is kept on the
+      # context, not in a request header: a header is the client's to write when no endpoint runs.
       endpoint_name = {{ @type.name.stringify.split("::").last }}
-      context.request.headers["X-Azu-Endpoint"] = endpoint_name
+      context.azu_endpoint = endpoint_name
 
       begin
         RequestContext.scope(context) do |info|
@@ -434,10 +435,25 @@ module Azu
         Azu::DeclaredEndpoints.routes_of(name)
       end
 
-      def self.path(**params)
+      # The endpoint's path with its `:name` segments filled from *params* (`path(id: 5)` for `/users/:id`). A value
+      # fills the segment of exactly that name (`:id`, not the start of `:identifier`) and is percent-encoded as one
+      # path segment, so `a/b?x` stays a value. A segment without a value is left as declared.
+      def self.path(**params) : String
         url = Azu.mounted_path(self, @@resource)
-        params.each { |k, v| url = url.gsub(/\:#{k}/, v) }
-        url
+        return url if params.empty? || !url.includes?(':')
+
+        String.build(url.bytesize + 16) do |io|
+          url.split('/').each_with_index do |segment, index|
+            io << '/' unless index.zero?
+            io << (segment.starts_with?(':') ? (_path_value(segment.lchop(':'), params) || segment) : segment)
+          end
+        end
+      end
+
+      # :nodoc:
+      def self._path_value(name : String, params) : String?
+        params.each { |key, value| return URI.encode_path_segment(value.to_s) if key.to_s == name }
+        nil
       end
 
       # :nodoc:
@@ -718,7 +734,10 @@ module Azu
     end
 
     # Sets redirect header
-    private def redirect(to location : String, status : Int32 = 301)
+    #
+    # 303 See Other unless *status* says otherwise: the browser follows it with a GET, which is what the answer to a
+    # form post wants, and does not remember it. Pass 301 or 308 for an address that moved for good.
+    private def redirect(to location : String, status : Int32 = 303)
       status status
       header "Location", location
       Azu::Response::Empty.new

@@ -18,8 +18,9 @@ module Azu
       include HTTP::Handler
 
       alias OriginType = Array(String | Regex)
-      FORBIDDEN     = "Forbidden for invalid origins, methods or headers"
-      ALLOW_METHODS = %w(POST PUT PATCH DELETE)
+      FORBIDDEN = "Forbidden for invalid origins, methods or headers"
+      # GET and HEAD are preflighted too, when the request carries a header such as `Authorization`
+      ALLOW_METHODS = %w(GET HEAD POST PUT PATCH DELETE)
       # `X-CSRF-TOKEN` is included so a session-cookie API behind `Handler::CSRF` works without configuration
       ALLOW_HEADERS = %w(Accept Content-Type X-CSRF-TOKEN)
       # SECURITY: Empty by default - origins must be explicitly configured
@@ -103,9 +104,20 @@ module Azu
           return if is_preflight_request && !Preflight.process(context, self)
 
           call_next(context) unless is_preflight_request
+        elsif same_origin?(context.request, request_origin)
+          # A browser names the origin on a page's writes to its own server: that is not a cross-origin request, the
+          # app need not list itself, and nothing is granted (no Access-Control-* header).
+          Vary.add(context.response.headers, Headers::ORIGIN)
+          call_next(context)
         else
           forbidden(context)
         end
+      end
+
+      # The request's `Origin` is the origin it is served under (see `Handler::CSRF.same_origin?`). `X-Origin` is not
+      # what a browser sends and proves nothing.
+      private def same_origin?(request : HTTP::Request, request_origin : String) : Bool
+        request.headers[Headers::ORIGIN]? == request_origin && CSRF.same_origin?(request, request_origin)
       end
 
       def forbidden(context)

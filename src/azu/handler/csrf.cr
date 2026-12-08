@@ -494,9 +494,16 @@ module Azu
         !UNSAFE_METHODS.includes?(method.upcase)
       end
 
-      # Check if route should skip CSRF protection
+      # Check if route should skip CSRF protection: the path is a skipped route or below one. `/api` skips `/api` and
+      # `/api/users`, not `/apiary`; an entry that ends in `/` skips what is below it.
       private def skip_route?(path : String) : Bool
-        CSRF.exempt?(path) || @skip_routes.any? { |route| path.starts_with?(route) }
+        CSRF.exempt?(path) || @skip_routes.any? { |route| CSRF.below?(path, route) }
+      end
+
+      # :nodoc:
+      def self.below?(path : String, route : String) : Bool
+        return false unless path.starts_with?(route)
+        route.ends_with?('/') || path.bytesize == route.bytesize || path.byte_at(route.bytesize) == '/'.ord
       end
 
       # Validate CSRF token based on configured strategy
@@ -928,11 +935,18 @@ module Azu
       # `call` applies it to every state-changing request that names an origin (`check_origin`).
       def validate_origin(context : HTTP::Server::Context) : Bool
         headers = context.request.headers
-        return false unless host = ClientAddress.forwarded(context.request, "X-Forwarded-Host") || headers["Host"]?
         return false unless source = headers["Origin"]? || headers["Referer"]?
+        CSRF.same_origin?(context.request, source)
+      end
+
+      # Whether *source* (an `Origin` or `Referer` value) names the origin *request* is served under, by the rules of
+      # `validate_origin`. `Handler::CORS` asks it too: a page's requests to its own origin are not cross-origin.
+      def self.same_origin?(request : HTTP::Request, source : String) : Bool
+        return false unless host = ClientAddress.forwarded(request, "X-Forwarded-Host") || request.headers["Host"]?
         return false unless origin = origin_of(source)
 
-        if scheme = forwarded_scheme(context) || (Azu.current_config.tls? ? "https" : nil)
+        scheme = ClientAddress.forwarded(request, "X-Forwarded-Proto").try(&.downcase)
+        if scheme ||= (Azu.current_config.tls? ? "https" : nil)
           origin == origin_of("#{scheme}://#{host}")
         else
           origin == origin_of("http://#{host}") || origin == origin_of("https://#{host}")
@@ -952,7 +966,7 @@ module Azu
 
       # `scheme://host[:port]` of a URL, the port only when it is not the scheme's default; nil when it has no
       # scheme or host.
-      private def origin_of(url : String) : String?
+      private def self.origin_of(url : String) : String?
         uri = URI.parse(url)
         return unless (scheme = uri.scheme.try(&.downcase)) && (host = uri.host.try(&.downcase))
         default = URI.default_port(scheme)

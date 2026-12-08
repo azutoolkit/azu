@@ -37,26 +37,20 @@ module Azu
               remote_address
             end
 
-          log.info { message(addr, req, res, elapsed_text) }
+          log.info { message(addr, req, res, elapsed_text, context.azu_endpoint) }
         end
       end
 
-      private def message(addr, req, res, elapsed_text)
+      private def message(addr, req, res, elapsed_text, endpoint : String?)
         String.build do |str|
           str << addr.colorize(:green).underline
           str << " ⤑ "
           str << LogText.safe(req.method, LogText::REASON_LENGTH).colorize(:yellow)
           str << entry(:Path, LogText.target(req.resource), :light_blue)
-          str << entry(:Endpoint, get_endpoint_class_name(req), :magenta)
+          str << entry(:Endpoint, endpoint || "unknown", :magenta)
           str << status(:Status, res.status_code)
           str << entry(:Latency, elapsed_text, :green)
         end
-      end
-
-      private def get_endpoint_class_name(req : HTTP::Request) : String
-        endpoint_name = LogText.safe(req.headers["X-Azu-Endpoint"]? || "unknown", LogText::REASON_LENGTH)
-        # Simplify the class name by removing module prefixes for readability
-        endpoint_name.split("::").last
       end
 
       private def elapsed(elapsed)

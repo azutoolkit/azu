@@ -95,6 +95,7 @@ module Azu
     FALSE_WORDS = %w[0 false no off f n]
 
     @@generated_secrets = {} of String => String
+    @@generated_secrets_lock = Mutex.new
     @@strict_environments : Array(String)? = nil
     @@required_at_boot = [] of String
     @@required_mutex = Mutex.new
@@ -244,7 +245,7 @@ module Azu
     def self.secret(name : String, production : Bool = strict?) : String
       fetch?(name) || begin
         raise MissingError.new(name) if production
-        @@generated_secrets[name] ||= generate_secret(name)
+        @@generated_secrets_lock.synchronize { @@generated_secrets[name] ||= generate_secret(name) }
       end
     end
 
@@ -255,7 +256,7 @@ module Azu
 
     # Forgets the random fallbacks `secret` handed out; for specs.
     def self.reset_generated_secrets! : Nil
-      @@generated_secrets.clear
+      @@generated_secrets_lock.synchronize { @@generated_secrets.clear }
     end
 
     # `value` for logging: `[FILTERED]` for names that look like secrets, the password of a URL hidden.

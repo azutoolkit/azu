@@ -13,6 +13,47 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**`redirect` answers 303 unless told otherwise.** `redirect to: "/posts"` in an endpoint used to answer
+`301 Moved Permanently`, which a browser remembers for good and which may repeat a POST. The default is now
+`303 See Other`, the answer a form post wants. Pass `status: 301` (or `308`) where an address really moved.
+
+**`Endpoint.path` percent-encodes its values and fills whole segments.** `UserEndpoint.path(id: "a/b")` is now
+`/users/a%2Fb` (it was `/users/a/b`), and a value for `id` no longer rewrites the start of a segment named
+`:identifier`. Code that encoded a value before passing it must stop, or it is encoded twice.
+
+**The endpoint name is no longer a request header.** `Azu::Endpoint` used to write its name into the
+`X-Azu-Endpoint` request header, and the request log and the performance monitor read it back, so a request no
+endpoint served was logged under whatever the client sent in that header. The name is now
+`context.azu_endpoint` (nil when no endpoint ran); read that in a handler of your own. The performance monitor
+counts a request no endpoint served under the route pattern it matched, else under `unmatched`: it no longer
+builds a name from the path (`assets_app.css`), which grew without bound.
+
+**Database instrumentation is off outside development and test.** `database.instrument?` defaulted to `true`
+everywhere, so production walked the call stack for every query to fill a store only the development dashboard
+reads. It is now on by default when `CRYSTAL_ENV` is `development`, `test` or `pipeline`; set
+`AZU_DB_INSTRUMENT=true` to record queries elsewhere.
+
+**CORS lets the application's own origin through, and allows GET and HEAD preflights.** A browser names the
+`Origin` on a page's writes to its own server; `Handler::CORS` answered those `403` unless the application listed
+itself. A request whose `Origin` is the origin it is served under (by the rules of the CSRF origin check) now
+passes with no `Access-Control-*` header. Any other origin that is not listed is still refused with `403`. The
+default `methods` now include `GET` and `HEAD`, so the preflight of a GET with an `Authorization` header from a
+listed origin is answered.
+
+**A `_method` form field is read from the first 8 KB of the body only.** The router looked for it by reading the
+whole urlencoded body (up to 10 MB) before authentication and before the route's own size limit. It now looks at
+`Azu::Router::METHOD_OVERRIDE_SCAN_LIMIT` bytes and replays them for the endpoint. Azu's form helpers write the
+field first; a hand-written form must not put it after 8 KB of other fields. An oversized form is answered `413`
+by the endpoint, after authentication, and no longer by the router for a path that matches no route.
+
+**CSRF `skip_routes` match whole path segments.** `skip_routes: ["/api"]` skipped every path that began with
+those letters, `/apiary/delete` included. An entry now skips itself and the paths below it (`/api`,
+`/api/users`). An entry that ends in `/` works as before.
+
+**The audit hook's client address no longer comes from `X-Forwarded-For` alone.** `AuditEvent#client_address`
+is the connection's peer, without its port, or the client a proxy in `config.trusted_proxies` reported. A
+deployment behind a proxy that is not listed there now records the proxy's address: list it.
+
 **Path parameters are percent-decoded.** `params["id"]` for `/users/a%20b` is now `a b` (it was `a%20b`), and an
 encoded slash (`%2F`) stays inside its segment, so `/users/a%2Fb` reads `a/b` without becoming two segments. A
 sequence that is not valid percent-encoding (`100%`) is left as written. Code that decoded a parameter itself must

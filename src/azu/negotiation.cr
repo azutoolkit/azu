@@ -94,6 +94,28 @@ module Azu
     end
 
     # Tells caches that the answer depends on the `Accept` header.
+    # Whether the client takes the content coding *coding* (`gzip`, `deflate`): `Accept-Encoding` names it and does
+    # not refuse it with `q=0` (`gzip;q=0, identity` asks for the body as it is).
+    def self.accepts_encoding?(headers : HTTP::Headers, coding : String) : Bool
+      return false unless headers.includes_word?("Accept-Encoding", coding)
+
+      headers.get("Accept-Encoding").each do |line|
+        next unless line.includes?(';') # no parameter, no q
+        line.split(',') do |entry|
+          name, _, parameters = entry.partition(';')
+          return false if name.strip.compare(coding, case_insensitive: true).zero? && zero_quality?(parameters)
+        end
+      end
+      true
+    end
+
+    private def self.zero_quality?(parameters : String) : Bool
+      parameters.split(';').any? do |parameter|
+        key, _, value = parameter.partition('=')
+        key.strip.compare("q", case_insensitive: true).zero? && value.strip.to_f? == 0.0
+      end
+    end
+
     def self.vary(response : HTTP::Server::Response) : Nil
       Vary.add(response.headers, "Accept")
     end

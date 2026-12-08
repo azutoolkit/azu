@@ -544,8 +544,10 @@ module Azu
     # e.g. the `pg` shard). `cockroachdb://` URLs use "db" unless this is "engine". From `AZU_CQL_DRIVER`; the
     # `driver:` argument of `Azu::CQL.schema` wins.
     property driver : String? = Env.fetch?("AZU_CQL_DRIVER")
-    # Record queries/transactions into `Azu::QueryStore`.
-    property? instrument : Bool = ENV.fetch("AZU_DB_INSTRUMENT", "true") == "true"
+    # Record queries/transactions into `Azu::QueryStore`. On by default in development, test and pipeline only: each
+    # query costs a walk of the call stack and a normalized copy of its SQL, and only the development dashboard and
+    # the exception page read the store. `AZU_DB_INSTRUMENT` sets it either way.
+    property? instrument : Bool = ENV.fetch("AZU_DB_INSTRUMENT", Configuration.hot_reload_default.to_s) == "true"
     # Show the bound values of each statement in the dashboard and keep database error text as the server wrote it.
     # Off by default, and only honoured in development: values often hold personal data or secrets. Turning it on
     # also turns on `CQL::Telemetry.capture_params` (CQL leaves values out of its events otherwise).

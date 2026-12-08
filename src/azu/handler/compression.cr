@@ -50,9 +50,9 @@ module Azu
           # Compressed or not, the body depends on what the client accepts: a cache must not serve one client's to another
           Vary.add(response.headers, "Accept-Encoding")
           accepted = @context.request.headers
-          if accepted.includes_word?("Accept-Encoding", "gzip")
+          if Negotiation.accepts_encoding?(accepted, "gzip")
             compress("gzip") { |io| Compress::Gzip::Writer.new(io, sync_close: true) }
-          elsif accepted.includes_word?("Accept-Encoding", "deflate")
+          elsif Negotiation.accepts_encoding?(accepted, "deflate")
             compress("deflate") { |io| Compress::Zlib::Writer.new(io, sync_close: true) }
           end
         end

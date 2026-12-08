@@ -77,14 +77,30 @@ include IntegrationHelpers
         next_handler, verify = create_next_handler(1)
         handler.next = next_handler
 
-        headers = HTTP::Headers.new
-        headers["X-Azu-Endpoint"] = "TestEndpoint"
-        context, _ = create_context("GET", "/test", headers)
+        context, _ = create_context("GET", "/test")
+        context.azu_endpoint = "TestEndpoint"
 
         handler.call(context)
 
         endpoint_stats = handler.endpoint_stats("TestEndpoint")
         endpoint_stats["total_requests"]?.should_not be_nil
+        verify.call
+      end
+
+      it "counts requests no endpoint or route served under one name, whatever path or header they carry" do
+        metrics = Azu::PerformanceMetrics.new
+        handler = Azu::Handler::PerformanceMonitor.new(metrics)
+        next_handler, verify = create_next_handler(3)
+        handler.next = next_handler
+
+        3.times do |index|
+          context, _ = create_context("GET", "/scan/#{index}", HTTP::Headers{"X-Azu-Endpoint" => "Forged#{index}"})
+          handler.call(context)
+        end
+
+        handler.endpoint_stats("unmatched")["total_requests"]?.should eq 3.0
+        handler.endpoint_stats("Forged0")["total_requests"]?.should be_nil
+        handler.endpoint_stats("scan_0")["total_requests"]?.should be_nil
         verify.call
       end
     end

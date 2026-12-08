@@ -356,8 +356,9 @@ Azu::Handler::CORS.new(
 ```
 
 - `origins` - allowed origins: exact strings, regexes, or `"*"`. **Empty by default**, which refuses every
-  cross-origin request.
-- `methods` - methods a preflight may ask for (default `POST PUT PATCH DELETE`).
+  cross-origin request. A request whose `Origin` is the origin it is served under is not cross-origin: it passes
+  without being listed, and gets no `Access-Control-*` header.
+- `methods` - methods a preflight may ask for (default `GET HEAD POST PUT PATCH DELETE`).
 - `headers` - request headers a preflight may ask for (default `Accept Content-Type X-CSRF-TOKEN`, so a
   session-cookie API behind `Handler::CSRF` works without more).
 - `credentials : Bool` - send `Access-Control-Allow-Credentials: true`. It cannot be combined with `"*"` in `origins`:
@@ -438,7 +439,8 @@ Azu::Handler::CSRF.new(
 Requests with a method in `POST PUT PATCH DELETE` must send a token that matches the `csrf_token` cookie, in the
 `X-CSRF-TOKEN` header or an `_csrf` form field; a token in the query string is ignored (a URL is logged, kept in the
 browser history and sent as a `Referer`). Other methods pass. A failing request
-gets `403 CSRF token validation failed`. Paths that start with an entry of `skip_routes` are not checked, and
+gets `403 CSRF token validation failed`. A path that is an entry of `skip_routes`, or below one (`/webhooks` covers `/webhooks/stripe`, not
+`/webhooks-admin`), is not checked, and
 `Azu::Handler::CSRF.exempt("/exact/path")` exempts one path for every instance.
 
 Before the token, a request that carries an `Origin` header (or, without one, a `Referer`) must come from the origin

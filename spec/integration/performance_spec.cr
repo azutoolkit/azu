@@ -34,14 +34,12 @@ describe "Performance Integration" do
       final_handler, verify = create_next_handler(3)
       performance.next = final_handler
 
-      headers1 = HTTP::Headers.new
-      headers1["X-Azu-Endpoint"] = "UsersEndpoint"
-      context1, _ = create_context("GET", "/users", headers1)
+      context1, _ = create_context("GET", "/users")
+      context1.azu_endpoint = "UsersEndpoint"
       performance.call(context1)
 
-      headers2 = HTTP::Headers.new
-      headers2["X-Azu-Endpoint"] = "PostsEndpoint"
-      context2, _ = create_context("GET", "/posts", headers2)
+      context2, _ = create_context("GET", "/posts")
+      context2.azu_endpoint = "PostsEndpoint"
       performance.call(context2)
       performance.call(context2)
 

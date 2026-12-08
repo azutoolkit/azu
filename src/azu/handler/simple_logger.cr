@@ -29,9 +29,11 @@ module Azu
         # Create async logger with request ID
         request_logger = @async_logger.with_request_id(request_id)
 
+        failed = false
         begin
           call_next(context)
         rescue ex
+          failed = true
           # Report error asynchronously
           AsyncLogging::ErrorReporter.report_error(ex)
 
@@ -43,20 +45,20 @@ module Azu
           )
           raise ex
         ensure
-          # Log request completion asynchronously
-          spawn(name: "http-request-logger") do
-            log_request_completion(context, request_logger, start_time)
+          # The line is read here, on the request's fiber: the response object is reused for the connection's next
+          # request, and the latency is the request's, not the logging fiber's wait. A failed request has its line above.
+          unless failed
+            status = context.response.status_code
+            context_data = build_request_context(context, Time.instant - start_time)
+            spawn(name: "http-request-logger") { log_request_completion(status, context_data, request_logger) }
           end
         end
 
         context
       end
 
-      private def log_request_completion(context : HTTP::Server::Context, logger : AsyncLogging::AsyncLogger, start_time : Time::Instant)
-        elapsed = Time.instant - start_time
-        context_data = build_request_context(context, elapsed)
-
-        case context.response.status_code
+      private def log_request_completion(status : Int32, context_data : Hash(String, String), logger : AsyncLogging::AsyncLogger) : Nil
+        case status
         when 200..299
           logger.info("HTTP Request completed", context_data)
         when 300..399
@@ -84,7 +86,7 @@ module Azu
       end
 
       private def get_endpoint_class_name(context : HTTP::Server::Context) : String
-        LogText.safe(context.request.headers["X-Azu-Endpoint"]? || "unknown", LogText::REASON_LENGTH)
+        context.azu_endpoint || "unknown"
       end
 
       private def get_remote_address(context : HTTP::Server::Context) : String
@@ -110,8 +112,7 @@ module Azu
           return LogText.safe(existing_id, LogText::REASON_LENGTH)
         end
 
-        # Generate new request ID
-        "req_#{Time.utc.to_unix_ms}_#{Random::Secure.hex(8)}"
+        RequestContext.generate_id
       end
 
       # Legacy method for backward compatibility

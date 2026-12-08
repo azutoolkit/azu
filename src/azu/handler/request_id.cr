@@ -33,7 +33,7 @@ module Azu
         TrustedHeader.set(context.request.headers, @header_key, request_id)
         TrustedHeader.set(context.response.headers, @header_key, request_id)
 
-        RequestContext.scope(context) { |_| call_next(context) }
+        RequestContext.scope(context, request_id) { |_| call_next(context) }
       end
 
       private def valid_request_id?(context : HTTP::Server::Context, supplied : String) : Bool

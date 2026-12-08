@@ -113,7 +113,7 @@ Set them in your app's `configure` block, or with the environment variable:
 
 | Option | Type | Default | Environment | Meaning |
 | --- | --- | --- | --- | --- |
-| `database.instrument?` | `Bool` | `true` | `AZU_DB_INSTRUMENT` | Record CQL's events into the store |
+| `database.instrument?` | `Bool` | `true` in development, test and pipeline, else `false` | `AZU_DB_INSTRUMENT` | Record CQL's events into the store |
 | `database.n_plus_one_threshold` | `Int32` | `3` | `AZU_DB_N_PLUS_ONE_THRESHOLD` | Repetitions of one statement shape in one request that make an N+1 alert |
 | `database.slow_query_ms` | `Float64` | `50.0` | `AZU_DB_SLOW_QUERY_MS` | Statements this slow are flagged and logged; `0` turns the log off |
 | `database.show_params?` | `Bool` | `false` | `AZU_DB_SHOW_PARAMS` | Show bound values and unredacted errors, in development only (see below) |

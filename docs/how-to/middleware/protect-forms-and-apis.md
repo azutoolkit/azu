@@ -131,7 +131,8 @@ A payment provider or a CI server posts without a token. Leave its paths out of 
 Azu::Handler::CSRF.new(skip_routes: ["/webhooks/"])
 ```
 
-`skip_routes` entries are path prefixes: end one with `/`, since `"/webhooks"` would also exempt `/webhooks-admin`.
+A `skip_routes` entry exempts that path and the paths below it: `"/webhooks/"` and `"/webhooks"` both cover
+`/webhooks/stripe`, and neither exempts `/webhooks-admin`.
 To exempt one exact path for every CSRF handler, call `Azu::Handler::CSRF.exempt("/stripe/events")` at boot.
 
 {% hint style="danger" %}

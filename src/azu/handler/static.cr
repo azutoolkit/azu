@@ -508,9 +508,9 @@ module Azu
         File.open(file_path) do |file|
           next serve_range(file, env) if range_request?(env)
 
-          if request_headers.includes_word?("Accept-Encoding", "gzip") && filesize > minsize && zip_file?(file_path)
+          if Negotiation.accepts_encoding?(request_headers, "gzip") && filesize > minsize && zip_file?(file_path)
             gzip_encoding(env, file)
-          elsif request_headers.includes_word?("Accept-Encoding", "deflate") && filesize > minsize && zip_file?(file_path)
+          elsif Negotiation.accepts_encoding?(request_headers, "deflate") && filesize > minsize && zip_file?(file_path)
             deflate_endcoding(env, file)
           else
             env.response.content_length = filesize

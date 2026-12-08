@@ -139,13 +139,17 @@ module Azu
     # Runs the block with `context` registered for the current fiber. A scope that is already open
     # (e.g. from the RequestId handler) is reused. A fiber only runs on one thread at a time;
     # its state follows it when the scheduler moves it, without a process-wide registry or lock.
-    def self.scope(context : HTTP::Server::Context, & : Info ->)
+    #
+    # *request_id* is the id the request runs under (the RequestId handler passes the one it accepted or generated,
+    # whatever its header is called). Without it the `X-Request-ID` header is used when it is a usable id (see
+    # `usable_id?`), and a new id otherwise.
+    def self.scope(context : HTTP::Server::Context, request_id : String? = nil, & : Info ->)
       fiber = Fiber.current
       if info = fiber.azu_request_context
         return yield info
       end
 
-      info = fiber.azu_request_context = new_info(context, fiber)
+      info = fiber.azu_request_context = new_info(context, fiber, request_id)
       begin
         yield info
       ensure
@@ -153,9 +157,19 @@ module Azu
       end
     end
 
-    private def self.new_info(context : HTTP::Server::Context, fiber : Fiber) : Info
+    private def self.new_info(context : HTTP::Server::Context, fiber : Fiber, request_id : String?) : Info
       request = context.request
-      Info.new(request.headers["X-Request-ID"]? || generate_id(4), request.method, request.path, fiber.object_id, http_context: context)
+      request_id ||= request.headers["X-Request-ID"]?.try { |supplied| supplied if usable_id?(request.headers, supplied) }
+      Info.new(request_id || generate_id(4), request.method, request.path, fiber.object_id, http_context: context)
+    end
+
+    # The longest id taken from a request that no RequestId handler checked.
+    MAX_SUPPLIED_ID_SIZE = 255
+
+    # Whether an id the client sent may name the request in logs, error bodies and SQL tags when no RequestId handler
+    # checked it: not empty, not longer than MAX_SUPPLIED_ID_SIZE, and a valid header value (no CR, LF or NUL).
+    def self.usable_id?(headers : HTTP::Headers, supplied : String) : Bool
+      !supplied.empty? && supplied.bytesize <= MAX_SUPPLIED_ID_SIZE && headers.valid_value?(supplied)
     end
 
     # Runs the block with an explicit context (for jobs and specs).

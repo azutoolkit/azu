@@ -16,6 +16,7 @@ module Azu
       rescue ex : HTTP::Server::ClientError
         @log.debug(exception: ex.cause) { ex.message }
       rescue ex : Response::Error
+        return started(context, ex) if context.response.wrote_headers?
         publish(context, ex) if ex.status_code >= 500
         ex.to_s(context)
         context.response.flush unless context.response.closed?
@@ -26,9 +27,10 @@ module Azu
 
       private def recover(context : HTTP::Server::Context, ex : Exception) : Nil
         return slow_client(context) if ex.is_a?(ServerLimits::ClientTooSlow)
+        return started(context, ex) if context.response.wrote_headers?
 
         # The id the request ran under (RequestId opens the scope), so the page, its SQL and the dashboard agree.
-        request_id = RequestContext.current?.try(&.request_id) || context.request.headers["X-Request-ID"]? || generate_request_id
+        request_id = RequestContext.current_id(context) || RequestContext.generate_id
         error_context = ErrorContext.from_http_context(context, request_id, load_environment: Azu.current_config.env.development?)
 
         enhanced_error = Response::Error.from_exception(ex, 500, error_context)
@@ -46,6 +48,17 @@ module Azu
         Instrumentation.exception(error.exception_report(context))
       rescue ex
         @log.debug(exception: ex) { "Could not report the exception" }
+      end
+
+      # The response had started when the error came: its status and headers are on the wire, so no error page can be
+      # written (setting the status would raise "Headers already sent" and hide *ex*). The error is logged and reported;
+      # the client gets what was written so far.
+      private def started(context : HTTP::Server::Context, ex : Exception) : Nil
+        @log.error(exception: ex) { "Error after the response had started: #{context.request.method} #{context.request.path}" }
+        return unless Instrumentation.exception?
+
+        error = ex.as?(Response::Error) || Response::Error.from_exception(ex, 500)
+        publish(context, error)
       end
 
       # The client stopped sending the request (see `ServerLimitsConfiguration`): not the server's failure, and one line,
@@ -70,10 +83,6 @@ module Azu
         else
           LogText.log_refusal(@log, context.request, ex)
         end
-      end
-
-      private def generate_request_id : String
-        "req_#{Time.utc.to_unix_ms}_#{Random::Secure.hex(8)}"
       end
     end
   end
