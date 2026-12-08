@@ -13,6 +13,26 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**Template helpers render nothing for a value that is not there.** A date filter given `nil` or text it could
+not read (`date_format`, `time_ago`, `relative_time`, `l`, `time_tag`, `distance_of_time_between`) rendered the
+current time, and `currency` rendered `$0.00` for `nil`. They now render an empty string, as do
+`number_with_delimiter`, `percentage` and `number_to_human` for a value that is no number (or is not finite,
+which used to raise). `Util.parse_time` still answers the current time; `Util.parse_time?` answers nil.
+
+**`number_with_delimiter` writes an integer as one.** `{{ 1234567 | number_with_delimiter }}` is `1,234,567`
+(it was `1,234,567.0`), and an integer past 2^53 keeps its digits. `number_to_human` moves a number that rounds
+up to a thousand of its unit to the next one: 999 950 is `1 million`, not `1000 thousand`.
+
+**`"true"` and `"false"` are attribute values, except for boolean attributes.** A helper given `value="true"`
+wrote a bare `value`, and `aria-hidden="false"` or `data-open="false"` were left out. Only the attributes HTML
+turns on by their presence (`disabled`, `checked`, `required`, `hidden`, ... `Util::BOOLEAN_ATTRIBUTES`) are
+toggled by `"true"`/`"false"` now; every other attribute is written with the value it was given.
+
+**`t` fills a translation in one pass and falls back to the language.** A value passed for one placeholder is
+no longer searched for further placeholders (`name: "%{secret}"` stays that text). A locale with a region
+(`es-MX`, `es_MX`) falls back to its language (`es`) before the fallback and default locales.
+`TemplateContext#accept_language` answers the language with the highest `q`, not the first one listed.
+
 **`Channel#send` queues the frame; it no longer writes on the caller's fiber.** A broadcast wrote to each
 subscriber's socket in turn, on the broadcaster's fiber (with Redis, on the one fiber that listens), and an
 upgraded socket had no write timeout: one peer that stopped reading stalled every other subscriber, and its idle

@@ -27,6 +27,8 @@ module Azu
         end
 
         # The attributes of a Hash argument as strings; names are checked and values escaped by `Util.tag_attributes`.
+        AUTO_LINK_PATTERN = /\bhttps?:\/\/[^\s<>\[\]"']+|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/i
+
         private def self.hash_attributes(value : Crinja::Value) : Hash(String, String)
           attrs = {} of String => String
           if !value.none? && value.raw.is_a?(Hash)
@@ -163,23 +165,14 @@ module Azu
             attrs["rel"] = "noopener noreferrer" unless attrs.has_key?("rel")
             attrs_str = " #{Util.tag_attributes(attrs)}"
 
-            # URL regex pattern
-            url_pattern = /\b(https?:\/\/[^\s<>\[\]"']+)/i
-
-            # Email pattern
-            email_pattern = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/
-
-            # Replace URLs with links
-            result = text.gsub(url_pattern) do |match|
-              url = match
-              # Don't double-link already linked content
-              %Q(<a href="#{url}"#{attrs_str}>#{url}</a>)
-            end
-
-            # Replace emails with mailto links
-            result = result.gsub(email_pattern) do |match|
-              email = match
-              %Q(<a href="mailto:#{email}">#{email}</a>)
+            # One pass over the text, a URL tried first: an address inside a URL (`https://example.com/?to=a@b.co`)
+            # is part of that link, not a second link written into its `href`.
+            result = text.gsub(AUTO_LINK_PATTERN) do |match|
+              if match.includes?("://")
+                %Q(<a href="#{match}"#{attrs_str}>#{match}</a>)
+              else
+                %Q(<a href="mailto:#{match}">#{match}</a>)
+              end
             end
 
             Crinja::SafeString.new(result)

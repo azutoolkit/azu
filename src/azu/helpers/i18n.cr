@@ -219,17 +219,18 @@ module Azu
         # Convert to string and interpolate
         result = translation.to_s
 
-        # Interpolate count
-        if count
-          result = result.gsub("%{count}", count.to_s)
-        end
+        interpolate(result, count, interpolations)
+      end
 
-        # Interpolate other options
-        interpolations.each do |name, value|
-          result = result.gsub("%{#{name}}", value)
+      # One pass over the translation: a value that itself holds `%{other}` is text, and is not filled in turn.
+      # A placeholder nothing was given for is left as written.
+      private def self.interpolate(text : String, count : Int32?, values : Hash(String, String)) : String
+        return text unless text.includes?("%{")
+        text.gsub(/%\{([^{}]+)\}/) do |placeholder, match|
+          name = match[1]
+          next count.to_s if count && name == "count"
+          values.fetch(name, placeholder)
         end
-
-        result
       end
 
       # Localize a date or number.
@@ -289,12 +290,12 @@ module Azu
       end
 
       # Reload translations from files.
+      # Readers never see a half-loaded table: the new one is built aside and put in place when it is whole.
       def self.reload! : Nil
         @@mutex.synchronize do
-          @@translations.clear
-          @@loaded = false
+          @@translations = read_translations
+          @@loaded = true
         end
-        ensure_loaded!
       end
 
       # Reset I18n state.
@@ -337,22 +338,24 @@ module Azu
 
         @@mutex.synchronize do
           return if @@loaded
-          load_translations!
+          @@translations = read_translations
           @@loaded = true
         end
       end
 
-      private def self.load_translations! : Nil
+      private def self.read_translations : Hash(String, Hash(String, YAML::Any))
+        table = {} of String => Hash(String, YAML::Any)
         @@config.load_path.each do |path|
           next unless Dir.exists?(path)
 
-          Dir.glob(File.join(path, "**", "*.{yml,yaml,json}")).each do |file_path|
-            load_file(file_path)
+          Dir.glob(File.join(path, "**", "*.{yml,yaml,json}")).sort!.each do |file_path|
+            load_file(file_path, table)
           end
         end
+        table
       end
 
-      private def self.load_file(path : String) : Nil
+      private def self.load_file(path : String, table : Hash(String, Hash(String, YAML::Any))) : Nil
         content = File.read(path)
 
         data = if path.ends_with?(".json")
@@ -362,11 +365,10 @@ module Azu
                end
 
         data.as_h.each do |locale, translations|
-          locale_key = locale.to_s
-          @@translations[locale_key] ||= {} of String => YAML::Any
+          entries = table[locale.to_s] ||= {} of String => YAML::Any
 
           flatten_translations(translations, "") do |key, value|
-            @@translations[locale_key][key] = value
+            entries[key] = value
           end
         end
       rescue ex
@@ -426,30 +428,15 @@ module Azu
         hash.values.all? { |v| !v.as_h? }
       end
 
+      # The locale itself, then its language (`es-MX` falls back to `es`), then the fallback and default locales.
       private def self.lookup(key : String, locale : String) : YAML::Any?
-        # Try exact locale
-        if translations = @@translations[locale]?
-          if value = translations[key]?
-            return value
-          end
+        table = @@translations
+        language = locale.partition(/[-_]/)[0]
+        {locale, language, @@config.fallback_locale, @@config.default_locale}.each do |candidate|
+          next unless candidate
+          value = table[candidate]?.try(&.[key]?)
+          return value if value
         end
-
-        # Try fallback locale
-        if fallback = @@config.fallback_locale
-          if translations = @@translations[fallback]?
-            if value = translations[key]?
-              return value
-            end
-          end
-        end
-
-        # Try default locale
-        if locale != @@config.default_locale
-          if translations = @@translations[@@config.default_locale]?
-            return translations[key]?
-          end
-        end
-
         nil
       end
 

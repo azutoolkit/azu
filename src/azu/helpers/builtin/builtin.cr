@@ -66,9 +66,13 @@ module Azu
 
         # l() - Localization filter
         l_filter = Crinja.filter({format: "date.default"}, :l) do
-          time = Util.parse_time(target.raw)
-          format = arguments["format"].to_s
-          I18n.l(time, format: format)
+          time = Util.parse_time?(target.raw)
+          if !(time)
+            ""
+          else
+            format = arguments["format"].to_s
+            I18n.l(time, format: format)
+          end
         end
         Registry.register_filter(:l, l_filter)
 
