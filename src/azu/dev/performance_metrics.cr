@@ -134,8 +134,8 @@ module Azu
       end
 
       def memory_delta
-        return nil unless mb = @memory_before
-        return nil unless ma = @memory_after
+        return unless mb = @memory_before
+        return unless ma = @memory_after
         ma - mb
       end
     end

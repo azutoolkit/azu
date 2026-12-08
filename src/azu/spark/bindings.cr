@@ -25,7 +25,7 @@ module Azu
     #   (the default is at least once with server deduplication, see docs/reference/spark-client.md)
     # - any other option is sent to the handler as a parameter (`id: 3` reaches `def remove(id : Int64)`)
     module Bindings
-      MODIFIERS = %w(debounce throttle target key confirm disable_with optimistic_class delivery)
+      MODIFIERS = %w[debounce throttle target key confirm disable_with optimistic_class delivery]
 
       macro spark_click(event, **options)
         __spark_binding(:click, {{ event }}, {{ options.double_splat }})

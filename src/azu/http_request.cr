@@ -4,6 +4,7 @@ require "mime"
 class HTTP::Request
   @path_params : Hash(String, String)? = nil
   @accept : Array(MIME::MediaType)? = nil
+  @accept_parsed = false
 
   # True once `Azu::Handler::CORS`, earlier in the chain, matched the request's `Origin` header against the
   # origins it lists (not a `*` wildcard, which vouches for nobody): `Azu::Handler::CSRF` then skips its own
@@ -66,16 +67,19 @@ class HTTP::Request
   # A client's header is never a reason to fail: a range that does not parse is skipped and a `q` that is not a
   # number (or is outside 0..1) counts as 1.0, the rules `Negotiation` applies. The error pages rely on this: they
   # are rendered from inside `Rescuer`, where a raise would turn any error into an unhandled 500.
-  def accept : Array(MIME::MediaType) | Nil
-    @accept ||= (
-      if header = headers["Accept"]?
-        ranges = header.split(',').compact_map { |range| accept_range(range) }
-        return nil if ranges.empty?
+  def accept : Array(MIME::MediaType)?
+    return @accept if @accept_parsed
+    @accept_parsed = true
+    @accept = parse_accept
+  end
 
-        # The highest quality first; a stable sort keeps the header's order among equals
-        ranges.sort_by! { |range| -accept_quality(range) }
-      end
-    )
+  private def parse_accept : Array(MIME::MediaType)?
+    return unless header = headers["Accept"]?
+    ranges = header.split(',').compact_map { |range| accept_range(range) }
+    return if ranges.empty?
+
+    # The highest quality first; a stable sort keeps the header's order among equals
+    ranges.sort_by! { |range| -accept_quality(range) }
   end
 
   private def accept_range(entry : String) : MIME::MediaType?

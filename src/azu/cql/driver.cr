@@ -20,8 +20,8 @@ module Azu
       Engine = Kind::Engine
       Db     = Kind::Db
 
-      ENGINE_SCHEMES   = %w(postgres postgresql)
-      OPT_IN_SCHEMES   = %w(cockroachdb)
+      ENGINE_SCHEMES   = %w[postgres postgresql]
+      OPT_IN_SCHEMES   = %w[cockroachdb]
       ENGINE_AVAILABLE = {{ ::CQL.has_constant?("ConnectionSource") && ::CQL.has_constant?("Postgres") && ::CQL::Postgres.has_constant?("EngineSource") }}
 
       def self.resolve(uri : String, requested : Symbol? = nil, from_env : String? = nil) : Kind

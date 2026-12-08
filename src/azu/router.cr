@@ -30,10 +30,10 @@ module Azu
     private LOG = Log.for("Azu::Router")
 
     alias Path = String
-    RESOURCES           = %w(connect delete get head options patch post put trace)
+    RESOURCES           = %w[connect delete get head options patch post put trace]
     METHOD_OVERRIDE     = "_method"
     OVERRIDE_HEADER     = "X-HTTP-Method-Override"
-    OVERRIDABLE_METHODS = %w(PUT PATCH DELETE)
+    OVERRIDABLE_METHODS = %w[PUT PATCH DELETE]
     # The methods an `OPTIONS` or `405` answer lists in `Allow`, in this order; `OPTIONS` itself comes last on `OPTIONS`.
     ALLOW_ORDER = [Azu::Method::Get, Azu::Method::Head, Azu::Method::Post, Azu::Method::Put, Azu::Method::Patch,
                    Azu::Method::Delete, Azu::Method::Connect, Azu::Method::Trace, Azu::Method::Options]
@@ -397,7 +397,7 @@ module Azu
     end
 
     {% for method in RESOURCES %}
-      def {{method.id}}(
+      def {{ method.id }}(
         path : Router::Path,
         handler : T,
         options : RouteOptions? = nil,
@@ -405,7 +405,7 @@ module Azu
         scope_options : RouteOptions? = nil,
         **opts,
       ) forall T
-        method = Azu::Method.parse({{method}})
+        method = Azu::Method.parse({{ method }})
         target = Target.wrap(handler)
         call_opts = options || RouteOptions.new(**opts)
         add path, target, method, call_opts, scope_options: scope_options
@@ -430,8 +430,8 @@ module Azu
       {% begin %}
         case verb
         {% for method in RESOURCES %}
-        when {{method}}
-          {{method.id}}(path, handler, call_opts, scope_options: scope_options)
+        when {{ method }}
+          {{ method.id }}(path, handler, call_opts, scope_options: scope_options)
         {% end %}
         else raise ArgumentError.new("unknown HTTP verb #{verb.inspect}")
         end

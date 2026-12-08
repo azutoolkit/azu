@@ -16,7 +16,7 @@ module Azu
       def remove(subscription : Subscription) : Nil
         @mutex.synchronize do
           next unless list = @topics[subscription.topic]?
-          list.reject! { |candidate| candidate.same?(subscription) }
+          list.reject!(&.same?(subscription))
           @topics.delete(subscription.topic) if list.empty?
         end
       end

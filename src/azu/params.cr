@@ -452,9 +452,9 @@ module Azu
                 files[upload.name] = File.new(upload: upload)
               rescue ex : FileUploadError
                 # Log the error and continue processing other uploads
-                Log.for("Azu::Params::Multipart").error(exception: ex) {
+                Log.for("Azu::Params::Multipart").error(exception: ex) do
                   "Failed to process upload for field '#{upload.name}': #{ex.message}"
-                }
+                end
                 # Re-raise for now - you might want to collect errors and continue
                 raise ex
               end

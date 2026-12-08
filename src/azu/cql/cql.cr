@@ -257,9 +257,9 @@ module Azu
     # The engine's own default `pool_size`.
     DEFAULT_ENGINE_POOL_SIZE = 10
 
-    ENGINE_DROPPED_PARAMS     = %w(max_idle_pool_size retry_attempts retry_delay auth_methods)
-    PREPARED_STATEMENT_PARAMS = %w(prepared_statements prepared_statements_cache)
-    OFF_VALUES                = %w(false 0 off no)
+    ENGINE_DROPPED_PARAMS     = %w[max_idle_pool_size retry_attempts retry_delay auth_methods]
+    PREPARED_STATEMENT_PARAMS = %w[prepared_statements prepared_statements_cache]
+    OFF_VALUES                = %w[false 0 off no]
 
     private def self.add_engine_defaults(edit : EngineQuery, config : ::CQL::Configure::Config, lazy : Bool, pool : Bool) : Nil
       if pool

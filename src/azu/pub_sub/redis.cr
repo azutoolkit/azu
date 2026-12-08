@@ -146,9 +146,9 @@ module Azu
         @mutex.synchronize { @listener = listener }
         begin
           return if @done.closed?
-          listener.psubscribe("#{@prefix}*") do |on|
-            on.psubscribe { |_pattern, _count| confirm_listening }
-            on.pmessage { |_pattern, channel, payload| dispatch(channel, payload) }
+          listener.psubscribe("#{@prefix}*") do |subscription|
+            subscription.psubscribe { |_pattern, _count| confirm_listening }
+            subscription.pmessage { |_pattern, channel, payload| dispatch(channel, payload) }
           end
         ensure
           forget_listener(listener)

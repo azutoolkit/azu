@@ -207,16 +207,16 @@ module Azu
         backtrace_xml = debug_backtrace.try { |trace| "<backtrace>#{HTML.escape(trace)}</backtrace>" } || ""
 
         <<-XML
-      <?xml version="1.0" encoding="UTF-8"?>
-      <error title="#{HTML.escape(title)}" status="#{status_code}" link="#{HTML.escape(link)}" id="#{HTML.escape(error_id)}">
-        <detail>#{HTML.escape(detail)}</detail>
-        <source>#{HTML.escape(source)}</source>
-        <fingerprint>#{fingerprint}</fingerprint>
-        <errors>#{messages}</errors>
-        #{context_xml}
-        #{backtrace_xml}
-      </error>
-      XML
+          <?xml version="1.0" encoding="UTF-8"?>
+          <error title="#{HTML.escape(title)}" status="#{status_code}" link="#{HTML.escape(link)}" id="#{HTML.escape(error_id)}">
+            <detail>#{HTML.escape(detail)}</detail>
+            <source>#{HTML.escape(source)}</source>
+            <fingerprint>#{fingerprint}</fingerprint>
+            <errors>#{messages}</errors>
+            #{context_xml}
+            #{backtrace_xml}
+          </error>
+          XML
       end
 
       # RFC 7807 problem details, the shape `ValidationError` uses with its `errors` as a list of messages.
@@ -300,18 +300,18 @@ module Azu
         context_info = debug_context.try { |ctx| format_context_text(ctx) } || "Context: None"
 
         <<-TEXT
-    #{debug_report.try { |report| format_triage_text(report) }}Status: #{status_code}
-    Link: #{link}
-    Title: #{title}
-    Detail: #{detail}
-    Source: #{source}
-    Error ID: #{error_id}
-    Fingerprint: #{fingerprint}
-    #{context_info}
-    Errors: #{errors}
-    Backtrace: #{debug_backtrace || "hidden"}
-    Timestamp: #{Time.utc.to_rfc3339}
-    TEXT
+          #{debug_report.try { |report| format_triage_text(report) }}Status: #{status_code}
+          Link: #{link}
+          Title: #{title}
+          Detail: #{detail}
+          Source: #{source}
+          Error ID: #{error_id}
+          Fingerprint: #{fingerprint}
+          #{context_info}
+          Errors: #{errors}
+          Backtrace: #{debug_backtrace || "hidden"}
+          Timestamp: #{Time.utc.to_rfc3339}
+          TEXT
       end
 
       def render
@@ -404,10 +404,6 @@ module Azu
 
         content = "#{error_class}:#{error_title}:#{error_detail}:#{error_source}"
         Digest::SHA1.hexdigest(content)[0..15]
-      end
-
-      private def report_error
-        ERROR_REPORTER.report(self, context, ErrorReporter::Severity::ERROR)
       end
 
       private def build_context_xml(ctx : ErrorContext) : String

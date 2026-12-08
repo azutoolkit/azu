@@ -75,7 +75,7 @@ module Azu
 
       # Navigates the browser to a path of this application.
       def redirect(to : String, replace : Bool = false) : Nil
-        unless to.starts_with?('/') && !to.starts_with?("//") && !to.includes?('\\')
+        if !to.starts_with?('/') || to.starts_with?("//") || to.includes?('\\')
           raise ArgumentError.new("redirect target must be a path of this application, got #{to.inspect}")
         end
         @host.try(&.redirect(to, replace))

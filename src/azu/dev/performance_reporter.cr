@@ -241,9 +241,9 @@ module Azu
           begin
             reporter.output_report
           rescue ex
-            Log.for("Azu::PerformanceReportScheduler").error(exception: ex) {
+            Log.for("Azu::PerformanceReportScheduler").error(exception: ex) do
               "Failed to generate performance report"
-            }
+            end
           end
         end
       end
@@ -315,31 +315,31 @@ module Azu
     def show_help : Nil
       help_text = <<-HELP
 
-      🚀 AZU PERFORMANCE REPORTER - Available Commands:
+        🚀 AZU PERFORMANCE REPORTER - Available Commands:
 
-      Log Reports:
-        service.log_beautiful_report                    # Full detailed report
-        service.log_summary                            # Compact summary
-        service.log_health_check                       # Current system health
-        service.log_hourly_report                      # Last hour stats
-        service.log_daily_report                       # Last day stats
+        Log Reports:
+          service.log_beautiful_report                    # Full detailed report
+          service.log_summary                            # Compact summary
+          service.log_health_check                       # Current system health
+          service.log_hourly_report                      # Last hour stats
+          service.log_daily_report                       # Last day stats
 
-      JSON Reports:
-        service.generate_json_report                   # Get JSON report
-        service.generate_json_health_check             # Get JSON health check
-        service.generate_json_hourly_report            # Get JSON hourly report
-        service.generate_json_daily_report             # Get JSON daily report
+        JSON Reports:
+          service.generate_json_report                   # Get JSON report
+          service.generate_json_health_check             # Get JSON health check
+          service.generate_json_hourly_report            # Get JSON hourly report
+          service.generate_json_daily_report             # Get JSON daily report
 
-      Monitoring Control:
-        Azu::PerformanceMonitoringManager.enable!     # Enable monitoring
-        Azu::PerformanceMonitoringManager.disable!    # Disable monitoring
-        Azu::PerformanceMonitoringManager.clear_metrics! # Clear all metrics
+        Monitoring Control:
+          Azu::PerformanceMonitoringManager.enable!     # Enable monitoring
+          Azu::PerformanceMonitoringManager.disable!    # Disable monitoring
+          Azu::PerformanceMonitoringManager.clear_metrics! # Clear all metrics
 
-      Periodic Reporting:
-        service.start_periodic_reporting(:log, 30.seconds)   # Log format
-        service.start_periodic_reporting(:json, 30.seconds)  # JSON format
+        Periodic Reporting:
+          service.start_periodic_reporting(:log, 30.seconds)   # Log format
+          service.start_periodic_reporting(:json, 30.seconds)  # JSON format
 
-      HELP
+        HELP
 
       puts help_text.colorize(:light_cyan)
     end

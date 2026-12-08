@@ -16,7 +16,7 @@ module Azu
       def self.build(name : String, props : JSON::Any) : Component
         builder = @@builders[name]? || raise InvalidToken.new("unknown view #{name}")
         builder.call(props)
-      rescue ex : JSON::ParseException | JSON::SerializableError | KeyError
+      rescue JSON::ParseException | JSON::SerializableError | KeyError
         raise InvalidToken.new("props of #{name} no longer match its declaration")
       end
 

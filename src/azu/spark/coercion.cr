@@ -16,7 +16,7 @@ module Azu
         end
       end
 
-      {% for int in %w(Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64) %}
+      {% for int in %w[Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64] %}
         def self.convert(value : JSON::Any, key : String, type : {{ int.id }}.class) : {{ int.id }}
           {{ int.id }}.new(integer(value, key))
         rescue OverflowError

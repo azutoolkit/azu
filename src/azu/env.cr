@@ -308,7 +308,7 @@ module Azu
     private def self.skip_unsafe(name : String, override : Bool) : Bool
       return false unless unsafe_name?(name)
 
-      unless !override && in_process?(name)
+      if override || !in_process?(name)
         Log.for("azu.env").warn { "ignoring #{name} from a .env file: it changes how the process, its tools, TLS or locale behave (set it in the real environment, or load with unsafe: true)" }
       end
       true

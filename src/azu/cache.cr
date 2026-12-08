@@ -144,14 +144,14 @@ module Azu
           entry = @cache[key]?
           unless entry
             @misses += 1
-            return nil
+            return
           end
 
           if entry.expired?
             @cache.delete(key)
             @access_order.delete(key)
             @misses += 1
-            return nil
+            return
           end
 
           @hits += 1
@@ -352,9 +352,9 @@ module Azu
       def get(key : String) : String?
         @redis.run("get", retry: true, &.get(key))
       rescue ex
-        Log.for("Azu::Cache::RedisStore").error(exception: ex) {
+        Log.for("Azu::Cache::RedisStore").error(exception: ex) do
           "Redis GET operation failed for key '#{key}' - #{classify_redis_error(ex)}"
-        }
+        end
         nil
       end
 
@@ -367,9 +367,9 @@ module Azu
         end
         true
       rescue ex
-        Log.for("Azu::Cache::RedisStore").error(exception: ex) {
+        Log.for("Azu::Cache::RedisStore").error(exception: ex) do
           "Redis SET operation failed for key '#{key}' - #{classify_redis_error(ex)}"
-        }
+        end
         false
       end
 
@@ -472,7 +472,7 @@ module Azu
 
         result = Hash(String, String?).new
         keys.each_with_index do |key, index|
-          result[key] = values[index]?.as(String | Nil)
+          result[key] = values[index]?.as(String?)
         end
         result
       rescue ex
@@ -676,7 +676,7 @@ module Azu
       end
 
       def get(key : String) : String?
-        return nil unless @config.enabled?
+        return unless @config.enabled?
 
         instrumented("get", key) { @store.get(prefixed_key(key)) }
       end
@@ -769,14 +769,14 @@ module Azu
 
       # Counter operations
       def increment(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
-        return nil unless @config.enabled?
+        return unless @config.enabled?
         ttl = ttl || @config.ttl_span
 
         instrumented("increment", key, nil, ttl) { @store.increment(prefixed_key(key), amount, ttl) }
       end
 
       def decrement(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
-        return nil unless @config.enabled?
+        return unless @config.enabled?
         ttl = ttl || @config.ttl_span
 
         instrumented("decrement", key, nil, ttl) { @store.decrement(prefixed_key(key), amount, ttl) }
@@ -801,12 +801,12 @@ module Azu
 
       # Redis-specific methods (only available when using Redis store)
       def ping : String?
-        return nil unless @config.enabled? && @store.is_a?(RedisStore)
+        return unless @config.enabled? && @store.is_a?(RedisStore)
         @store.as(RedisStore).ping
       end
 
       def redis_info : Hash(String, String)?
-        return nil unless @config.enabled? && @store.is_a?(RedisStore)
+        return unless @config.enabled? && @store.is_a?(RedisStore)
         @store.as(RedisStore).info
       end
 

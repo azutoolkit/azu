@@ -3,7 +3,7 @@ require "mime"
 module Azu
   module Handler
     class Static < HTTP::StaticFileHandler
-      ZIPPED_FILE_EXTENSIONS = %w(.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2)
+      ZIPPED_FILE_EXTENSIONS = %w[.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2]
 
       # A single byte range: `bytes=first-last`, `bytes=first-` or `bytes=-suffix`
       RANGE_HEADER = /\Abytes=(\d*)-(\d*)\z/
@@ -453,7 +453,7 @@ module Azu
       end
 
       private def etag(context, file_path)
-        etag = %{W/"#{File.info(file_path).modification_time.to_unix}"}
+        etag = %(W/"#{File.info(file_path).modification_time.to_unix}")
         context.response.headers["ETag"] = etag
         return false if !context.request.headers["If-None-Match"]? || context.request.headers["If-None-Match"] != etag
         context.response.headers.delete "Content-Type"

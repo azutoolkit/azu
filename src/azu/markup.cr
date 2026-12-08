@@ -1,7 +1,7 @@
 module Azu
   # Allows you to write HTML markup in plain crystal code
   module Markup
-    VOID_TAGS = %i(
+    VOID_TAGS = %i[
       area
       base
       br
@@ -17,9 +17,9 @@ module Azu
       source
       track
       wbr
-    )
+    ]
 
-    NON_VOID_TAGS = %i(
+    NON_VOID_TAGS = %i[
       a
       abbr
       acronym
@@ -127,15 +127,15 @@ module Azu
       ul
       var
       video
-    )
+    ]
 
     # HTML attributes that are either present or absent: `true` renders the bare
     # attribute and `false` omits it.
-    BOOLEAN_ATTRIBUTES = %w(
+    BOOLEAN_ATTRIBUTES = %w[
       allowfullscreen async autofocus autoplay checked controls default defer
       disabled formnovalidate hidden inert ismap itemscope loop multiple muted
       nomodule novalidate open playsinline readonly required reversed selected
-    )
+    ]
 
     @view = IO::Memory.new
 

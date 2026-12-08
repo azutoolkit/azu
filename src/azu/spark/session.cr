@@ -278,7 +278,7 @@ module Azu
       end
 
       private def abandon(root_id : String) : Nil
-        @registry.entries.select { |entry| entry.root_id == root_id }.sort_by { |entry| -entry.depth }.each do |entry|
+        @registry.entries.select { |entry| entry.root_id == root_id }.sort_by! { |entry| -entry.depth }.each do |entry|
           @registry.delete(entry.id)
           retire(entry)
         end

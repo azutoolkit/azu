@@ -39,7 +39,7 @@ module Azu
       include Router::Hook
 
       # HTTP methods that require CSRF protection
-      UNSAFE_METHODS = %w(POST PUT PATCH DELETE)
+      UNSAFE_METHODS = %w[POST PUT PATCH DELETE]
 
       # Headers and parameters for CSRF tokens
       HEADER_KEY = "X-CSRF-TOKEN"
@@ -670,8 +670,8 @@ module Azu
       # `upload.max_file_size` (`BodyTooLarge`); the endpoint still gets the whole body afterwards.
       private def extract_token_from_form(context : HTTP::Server::Context) : String?
         content_type = context.request.headers["Content-Type"]?.try(&.downcase)
-        return nil unless content_type
-        return nil unless body = context.request.body
+        return unless content_type
+        return unless body = context.request.body
 
         if content_type.starts_with?("application/x-www-form-urlencoded")
           form_token(context, body)
@@ -735,7 +735,7 @@ module Azu
       end
 
       private def boundary_of(content_type : String?) : String?
-        return nil unless content_type
+        return unless content_type
         MIME::MediaType.parse(content_type)["boundary"]?.try(&.presence)
       rescue MIME::Error
         nil
@@ -917,7 +917,7 @@ module Azu
         begin
           token_time = Time.unix(timestamp.to_i64)
           return false if (Clock.now - token_time).total_seconds > @cookie_max_age
-        rescue ex : ArgumentError | OverflowError
+        rescue ArgumentError | OverflowError
           return false
         end
 

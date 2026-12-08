@@ -26,9 +26,9 @@ module Azu::OpenAPI
       {% elsif T.union? %}
         {% present = T.union_types.reject { |member| member == Nil } %}
         {% if present.size == 1 %}
-          of({{present[0]}}, components)
+          of({{ present[0] }}, components)
         {% else %}
-          Map{"anyOf" => [{% for member in present %}of({{member}}, components).as(Value),{% end %}] of Value}
+          Map{"anyOf" => [{% for member in present %}of({{ member }}, components).as(Value),{% end %}] of Value}
         {% end %}
       {% elsif T == String %}
         Map{"type" => "string"}
@@ -52,16 +52,16 @@ module Azu::OpenAPI
         Map{"type" => "string", "format" => "uuid"}
       {% elsif T <= Enum %}
         {% if T.annotation(Flags) %}
-          Map{"type" => "array", "items" => Map{"type" => "string", "enum" => member_names({{T}})}}
+          Map{"type" => "array", "items" => Map{"type" => "string", "enum" => member_names({{ T }})}}
         {% else %}
-          Map{"type" => "string", "enum" => member_names({{T}})}
+          Map{"type" => "string", "enum" => member_names({{ T }})}
         {% end %}
       {% elsif T.name(generic_args: false) == "Array" || T.name(generic_args: false) == "Set" %}
-        Map{"type" => "array", "items" => of({{T.type_vars[0]}}, components)}
+        Map{"type" => "array", "items" => of({{ T.type_vars[0] }}, components)}
       {% elsif T.name(generic_args: false) == "Hash" && T.type_vars[0] == String %}
-        Map{"type" => "object", "additionalProperties" => of({{T.type_vars[1]}}, components)}
+        Map{"type" => "object", "additionalProperties" => of({{ T.type_vars[1] }}, components)}
       {% elsif T < JSON::Serializable %}
-        components.reference({{T.name.stringify}}) { object({{T}}, components) }
+        components.reference({{ T.name.stringify }}) { object({{ T }}, components) }
       {% else %}
         Map.new
       {% end %}
@@ -92,8 +92,8 @@ module Azu::OpenAPI
         {% unless field && (field[:ignore] || (form && field[:ignore_deserialize])) %}
           {% key = !form && field && field[:key].is_a?(StringLiteral) ? field[:key] : ivar.name.stringify %}
           {% opaque = field && (field[:converter] || (!form && field[:root])) %}
-          property = {% if opaque %}Map.new{% else %}of({{ivar.type}}, components){% end %}
-          must_exist = {{!ivar.type.nilable? && !ivar.has_default_value?}}
+          property = {% if opaque %}Map.new{% else %}of({{ ivar.type }}, components){% end %}
+          must_exist = {{ !ivar.type.nilable? && !ivar.has_default_value? }}
           {% if T.type_vars.empty? && T.has_constant?("SCHEMA_VALIDATIONS") %}
             {% for name, options in T.constant("SCHEMA_VALIDATIONS") %}
               {% if name.stringify == ivar.name.stringify %}
@@ -113,18 +113,18 @@ module Azu::OpenAPI
                     must_exist = true
                   {% elsif !plain %}
                   {% elsif predicate.stringify == "in" %}
-                    Constraints.inclusion(property, {{expected}})
+                    Constraints.inclusion(property, {{ expected }})
                   {% elsif predicate.stringify == "exclude" %}
-                    Constraints.exclusion(property, {{expected}})
-                  {% elsif %w(size eq gt gte lt lte match).includes?(predicate.stringify) %}
-                    Constraints.{{predicate.id}}(property, {{expected}})
+                    Constraints.exclusion(property, {{ expected }})
+                  {% elsif %w[size eq gt gte lt lte match].includes?(predicate.stringify) %}
+                    Constraints.{{ predicate.id }}(property, {{ expected }})
                   {% end %}
                 {% end %}
               {% end %}
             {% end %}
           {% end %}
-          properties[{{key}}] = property
-          required << {{key}} if must_exist
+          properties[{{ key }}] = property
+          required << {{ key }} if must_exist
         {% end %}
       {% end %}
 

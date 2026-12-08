@@ -20,9 +20,9 @@ module Azu
       alias OriginType = Array(String | Regex)
       FORBIDDEN = "Forbidden for invalid origins, methods or headers"
       # GET and HEAD are preflighted too, when the request carries a header such as `Authorization`
-      ALLOW_METHODS = %w(GET HEAD POST PUT PATCH DELETE)
+      ALLOW_METHODS = %w[GET HEAD POST PUT PATCH DELETE]
       # `X-CSRF-TOKEN` is included so a session-cookie API behind `Handler::CSRF` works without configuration
-      ALLOW_HEADERS = %w(Accept Content-Type X-CSRF-TOKEN)
+      ALLOW_HEADERS = %w[Accept Content-Type X-CSRF-TOKEN]
       # SECURITY: Empty by default - origins must be explicitly configured
       # Previously was ["*", /./] which allowed all origins
       DEFAULT_ORIGINS = [] of (String | Regex)

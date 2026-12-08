@@ -80,7 +80,7 @@ module Azu
           end
         end
         T.from_www_form(form)
-      rescue ex : URI::SerializableError | JSON::ParseException | ArgumentError
+      rescue URI::SerializableError | JSON::ParseException | ArgumentError
         raise BadRequest.new("invalid #{T.name.split("::").last}")
       end
 
