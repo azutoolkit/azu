@@ -23,6 +23,11 @@ which used to raise). `Util.parse_time` still answers the current time; `Util.pa
 (it was `1,234,567.0`), and an integer past 2^53 keeps its digits. `number_to_human` moves a number that rounds
 up to a thousand of its unit to the next one: 999 950 is `1 million`, not `1000 thousand`.
 
+**A chunked request body that does not parse is answered `400`, not `500`.** When a handler reads a body whose
+chunk framing Crystal refuses (a size line that is not one, a bad trailer; from the Crystal release after 1.22
+also a line that ends in a lone LF), `Rescuer` answers `400` with `Connection: close` and one warning line. It
+was a `500` with a backtrace and an exception report, as if the server had failed.
+
 **Three unused methods are gone.** `Azu::Endpoint#json` (it called a `body` method the endpoint does not have, so an endpoint
 that used it never compiled: declare the fields on the request contract, or read `context.request.body`),
 `Response::Error#report_error` and

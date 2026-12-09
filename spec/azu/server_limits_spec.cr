@@ -66,6 +66,15 @@ private struct UpstreamTimeout
   end
 end
 
+# A failure of an upstream connection: an IO::Error, as a body that does not parse is.
+private struct UpstreamBroken
+  include Azu::Routable
+
+  def call(context : HTTP::Server::Context)
+    raise IO::Error.new("Connection reset by peer")
+  end
+end
+
 private def limited_app(**options) : Azu::App
   app = Azu::App.new
   limits = app.config.limits
@@ -81,6 +90,7 @@ private def limited_app(**options) : Azu::App
     post "/body", BodyLength
     post "/busy", BusyThenBody
     get "/upstream", UpstreamTimeout
+    get "/broken", UpstreamBroken
     ws "/echo", Echo
   end
   app
@@ -311,6 +321,9 @@ FRAMINGS = [
 
 # A chunked body with a trailer: the stream does not read trailers, so its end is unknown (see RequestStream).
 UNKNOWN_CHUNKED = "5\r\nhello\r\n0\r\nX-Trailer: a\r\n\r\n"
+# The same, cut in the trailer: a body of unknown length that stops coming. (A size line such as "5 " would do on
+# Crystal 1.22, whose parser reads it; later versions refuse it at once.)
+STALLED_UNKNOWN_CHUNKED = "5\r\nhello\r\n0\r\nX-Trai"
 # The headers of a request that come a byte at a time, as they are dripped after the previous request's answer.
 SLOW_HEADERS = "GET / HTTP/1.1\r\nHost: x\r\nX-Slow: #{"a" * 40}"
 
@@ -580,8 +593,8 @@ describe "server limits" do
         it "cuts a body of unknown length of the last one at read_timeout when it stops coming" do
           with_server(limited_app(header: 0.6, read: 0.4, keep_alive: 3.0), tls, quiet_rescuer) do |address|
             io, tcp = connect(address, tls)
-            # "5 " is a size the stream does not read (Crystal's parser does): the body's end is unknown.
-            io << "GET / HTTP/1.1\r\nHost: x\r\n\r\nPOST /body HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n5 \r\nhel"
+            # A trailer, which the stream does not read: the body's end is unknown.
+            io << "GET / HTTP/1.1\r\nHost: x\r\n\r\nPOST /body HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n#{STALLED_UNKNOWN_CHUNKED}"
             io.flush
             text, seconds = read_until_close(io, tcp)
             statuses(text).should eq ["HTTP/1.1 200", "HTTP/1.1 408"]
@@ -718,11 +731,26 @@ describe "server limits" do
       it "of unknown length: is timed as a body while the handler reads it" do
         with_server(limited_app(header: 0.6, read: 0.4, keep_alive: 3.0), tls, quiet_rescuer) do |address|
           io, tcp = connect(address, tls)
-          io << "POST /body HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n5 \r\nhel"
+          io << "POST /body HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n#{STALLED_UNKNOWN_CHUNKED}"
           io.flush
           text, seconds = read_until_close(io, tcp)
           statuses(text).should eq ["HTTP/1.1 408"]
           seconds.should be < 1.5 # read_timeout, not keep_alive_timeout (3 s)
+        end
+      end
+
+      it "that does not parse: is answered 400 and the connection ends, without an error report" do
+        backend = ::Log::MemoryBackend.new
+        rescuer = [Azu::Handler::Rescuer.new(::Log.new("malformed_spec", backend, :debug))] of HTTP::Handler
+        with_server(limited_app(header: 0.6, read: 0.6, keep_alive: 3.0), tls, rescuer) do |address|
+          io, tcp = connect(address, tls)
+          io << "POST /body HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\nhello\r\n0\r\n\r\nGET / HTTP/1.1\r\nHost: x\r\n\r\n"
+          io.flush
+          text, seconds = read_until_close(io, tcp)
+          statuses(text).should eq ["HTTP/1.1 400"] # and what follows the body is not read as a request
+          seconds.should be < 1.5                   # closed with the response: not keep_alive_timeout (3 s)
+          backend.entries.count(&.severity.error?).should eq 0
+          backend.entries.map(&.message).count(&.includes?("-> 400 Invalid HTTP chunked content")).should eq 1
         end
       end
     end
@@ -1106,6 +1134,12 @@ describe "server limits" do
       with_limited_server(limited_app, [Azu::Handler::Rescuer.new(log)] of HTTP::Handler) do |address|
         HTTP::Client.new(address.address, address.port).get("/upstream").status_code.should eq 500
         backend.entries.map(&.message).none?(&.includes?("-> 408")).should be_true
+      end
+    end
+
+    it "answers 500, not 400, to an IO::Error that is not the request body's framing" do
+      with_limited_server(limited_app, quiet_rescuer) do |address|
+        HTTP::Client.new(address.address, address.port).get("/broken").status_code.should eq 500
       end
     end
   end
