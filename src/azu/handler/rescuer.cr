@@ -27,6 +27,7 @@ module Azu
 
       private def recover(context : HTTP::Server::Context, ex : Exception) : Nil
         return slow_client(context) if ex.is_a?(ServerLimits::ClientTooSlow)
+        return malformed_body(context, ex) if malformed_body?(ex)
         return started(context, ex) if context.response.wrote_headers?
 
         # The id the request ran under (RequestId opens the scope), so the page, its SQL and the dashboard agree.
@@ -73,6 +74,30 @@ module Azu
         return if context.response.wrote_headers?
 
         context.response.status = :request_timeout
+        context.response.headers["Connection"] = "close"
+        context.response.content_length = 0
+      end
+
+      # Crystal's chunked body reader raises a plain `IO::Error` for framing it refuses (a size line that is not one,
+      # a line end that is not CRLF, a bad trailer); it has no class of its own, so the message is what tells it apart.
+      MALFORMED_BODY = {"Invalid HTTP chunked content", "Trailing headers too long"}
+
+      private def malformed_body?(ex : Exception) : Bool
+        return false unless ex.is_a?(IO::Error)
+        message = ex.message || return false
+        MALFORMED_BODY.any? { |start| message.starts_with?(start) }
+      end
+
+      # The request's chunked body does not parse: the client's mistake (400), and where the body ends is unknown, so
+      # the connection ends with this response. One line, as for a slow client.
+      private def malformed_body(context : HTTP::Server::Context, ex : Exception) : Nil
+        context.request.headers["Connection"] = "close"
+        write, left_out = @slow_lines.take
+        @log.warn { "suppressed #{left_out} similar refused requests in the last second" } if left_out > 0
+        @log.warn { "#{context.request.method} #{context.request.path} -> 400 #{ex.message}" } if write
+        return if context.response.wrote_headers?
+
+        context.response.status = :bad_request
         context.response.headers["Connection"] = "close"
         context.response.content_length = 0
       end

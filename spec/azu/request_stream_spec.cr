@@ -118,14 +118,17 @@ describe Azu::RequestStream do
     texts = SIZE_LINES.flat_map { |line| LINE_ENDS.map { |eol| "#{line}#{eol}#{"z" * (line.to_i?(16, whitespace: false) || 5).clamp(0, 300)}\r\n0\r\n\r\n" } }
     texts += LINE_ENDS.flat_map { |eol| ["5\r\nhello#{eol}0\r\n\r\n", "5\r\nhello\r\n0#{eol}\r\n", "5\r\nhello\r\n0\r\n#{eol}"] }
     texts += ["0\r\n\r\n", "0\n\n", "000;x\r\n\r\n", "5\r\nhello\r\n0\r\nX-Trailer: a\r\n\r\n", "0\r\n: x\r\n\r\n"]
-    2000.times do
+    # Line ends: CRLF only in the first 3000 (every Crystal reads those), CRLF or a lone LF in the rest (Crystal 1.22
+    # reads a lone LF, later versions refuse it: those count as refused there).
+    5000.times do |n|
+      eols = n < 3000 ? {"\r\n", "\r\n"} : {"\r\n", "\n"}
       texts << String.build do |io|
         random.rand(0..4).times do
           size = random.rand(1..300)
           io << (random.rand(2) == 0 ? size.to_s(16) : size.to_s(16).upcase) << (random.rand(4) == 0 ? ";e=1" : "")
-          io << {"\r\n", "\n"}.sample(random) << "z" * size << {"\r\n", "\n"}.sample(random)
+          io << eols.sample(random) << "z" * size << eols.sample(random)
         end
-        io << "0" << {"\r\n", "\n"}.sample(random) << {"\r\n", "\n", "T: v\r\n\r\n"}.sample(random)
+        io << "0" << eols.sample(random) << {eols.sample(random), "T: v\r\n\r\n"}.sample(random)
       end
     end
     texts.each do |body|

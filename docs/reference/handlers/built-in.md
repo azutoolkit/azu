@@ -156,6 +156,7 @@ Catches what the handlers after it, the router and the endpoint raise and answer
 | `Response::DatabaseError` | 500 |
 | `Response::ExternalServiceError` | 502 |
 | any other `Response::Error` | its `status` |
+| an `IO::Error` of the request's chunked body (a size line, line end or trailer that does not parse) | 400, and the connection is closed |
 | any other exception | 500 |
 
 `HTTP::Server::ClientError` (the peer went away) is logged at debug level and not answered. `Rescuer` sees only
