@@ -173,6 +173,7 @@ module Azu
     # can judge (at least two server pings, so a silent but healthy peer has answered one before it is closed).
     def check_websocket_limits : Nil
       raise BootError.new("websocket.max_subscriptions must be at least 1, not #{websocket.max_subscriptions}") if websocket.max_subscriptions < 1
+      raise BootError.new("websocket.outbox_capacity must be at least 1, not #{websocket.outbox_capacity}") if websocket.outbox_capacity < 1
       if (idle = websocket.idle_timeout) && (ping = websocket.ping_interval) && idle < ping * 2
         raise BootError.new("websocket.idle_timeout (#{idle.total_seconds.to_i}s) must be at least twice websocket.ping_interval (#{ping.total_seconds.to_i}s): a peer is pinged before it is given up")
       end
@@ -445,9 +446,46 @@ module Azu
       database.show_params? && env.development?
     end
 
-    # Cache configuration and manager
-    getter cache : Cache::Manager do
-      initialize_cache_with_retry
+    # How often a cache that fell back to `NullStore` because Redis did not answer at boot asks Redis again.
+    CACHE_RECONNECT_INTERVAL = 30.seconds
+
+    @cache : Cache::Manager?
+    @cache_reconnect_at : Time::Instant?
+    @cache_lock = Mutex.new
+
+    # The cache manager, built on first use. When Redis did not answer then, this is a manager that caches
+    # nothing, and Redis is asked again every `CACHE_RECONNECT_INTERVAL` on a fiber of its own (no request waits
+    # for it): the first answer puts the Redis-backed manager here.
+    def cache : Cache::Manager
+      manager = @cache
+      return manager if manager && @cache_reconnect_at.nil?
+
+      @cache_lock.synchronize do
+        manager = @cache ||= initialize_cache_with_retry
+        if (due = @cache_reconnect_at) && Clock.instant >= due
+          @cache_reconnect_at = Clock.instant + CACHE_RECONNECT_INTERVAL
+          spawn(name: "azu-cache-reconnect") { reconnect_cache }
+        end
+        manager
+      end
+    end
+
+    # One attempt, without the boot's retries and waits.
+    private def reconnect_cache : Nil
+      manager = Cache::Manager.new(cache_config)
+      unless manager.ping == "PONG"
+        manager.store.as?(Cache::RedisStore).try(&.close)
+        return
+      end
+
+      @cache_lock.synchronize do
+        @cache = manager
+        @cache_reconnect_at = nil
+      end
+      log.info { "Redis cache connection successful, caching again" }
+    rescue ex
+      manager.try(&.store.as?(Cache::RedisStore).try(&.close))
+      log.warn(exception: ex) { "Redis cache is still unreachable" }
     end
 
     # Separate cache configuration object for advanced customization
@@ -488,7 +526,13 @@ module Azu
 
       # Test cache connectivity if Redis store is configured
       if cache_config.store == "redis"
-        test_redis_connectivity_with_retry(manager)
+        begin
+          test_redis_connectivity_with_retry(manager)
+        rescue ex
+          # The fallback below replaces this manager: give back the Redis pool it took, or it stays open unused
+          manager.store.as?(Cache::RedisStore).try(&.close)
+          raise ex
+        end
       end
 
       manager
@@ -498,7 +542,8 @@ module Azu
       raise ex
     rescue ex
       log.error(exception: ex) { "Cache initialization failed, falling back to NullStore" }
-      # Fall back to NullStore if initialization fails
+      # Fall back to NullStore if initialization fails; `cache` asks an unreachable Redis again later
+      @cache_reconnect_at = Clock.instant + CACHE_RECONNECT_INTERVAL if cache_config.store == "redis"
       fallback_config = Cache::Configuration.new
       fallback_config.enabled = false
       Cache::Manager.new(fallback_config)
@@ -544,8 +589,10 @@ module Azu
     # e.g. the `pg` shard). `cockroachdb://` URLs use "db" unless this is "engine". From `AZU_CQL_DRIVER`; the
     # `driver:` argument of `Azu::CQL.schema` wins.
     property driver : String? = Env.fetch?("AZU_CQL_DRIVER")
-    # Record queries/transactions into `Azu::QueryStore`.
-    property? instrument : Bool = ENV.fetch("AZU_DB_INSTRUMENT", "true") == "true"
+    # Record queries/transactions into `Azu::QueryStore`. On by default in development, test and pipeline only: each
+    # query costs a walk of the call stack and a normalized copy of its SQL, and only the development dashboard and
+    # the exception page read the store. `AZU_DB_INSTRUMENT` sets it either way.
+    property? instrument : Bool = ENV.fetch("AZU_DB_INSTRUMENT", Configuration.hot_reload_default.to_s) == "true"
     # Show the bound values of each statement in the dashboard and keep database error text as the server wrote it.
     # Off by default, and only honoured in development: values often hold personal data or secrets. Turning it on
     # also turns on `CQL::Telemetry.capture_params` (CQL leaves values out of its events otherwise).
@@ -722,6 +769,16 @@ module Azu
       return if seconds <= 0
       ping = ENV.fetch("WEBSOCKET_PING_INTERVAL", "30").to_i
       ENV["WEBSOCKET_IDLE_TIMEOUT"]? ? seconds.seconds : {seconds, ping * 2}.max.seconds
+    end
+
+    # Frames one connection may have waiting to be written. A peer that lets it fill is not reading: it is closed
+    # with 1013 (try again later) instead of holding the broadcasts of everyone else.
+    property outbox_capacity : Int32 = ENV.fetch("WEBSOCKET_OUTBOX_CAPACITY", "256").to_i
+
+    # How long one write to an upgraded socket may wait for the peer; nil (`WEBSOCKET_WRITE_TIMEOUT=0`) waits for ever.
+    property write_timeout : Time::Span? = begin
+      seconds = ENV.fetch("WEBSOCKET_WRITE_TIMEOUT", "30").to_i
+      seconds > 0 ? seconds.seconds : nil
     end
 
     # The most topics one connection may subscribe to; `Channel#subscribe` raises `Channel::TooManySubscriptions` past it

@@ -61,8 +61,8 @@ An exception while rendering is logged and answered with `500`, `text/plain`, `D
 
 For every request that passes through it, while `metrics.enabled` is true, it records into `metrics` the method, the
 path with its query string, the status, the time from entering the handler to leaving it, and the GC heap size before
-and after. The endpoint name is the `X-Azu-Endpoint` request header the router sets (`PingEndpoint`); a request no
-endpoint served gets a name built from its path (`/assets/app.css` is `assets_app.css`, `/` is `root`). The request
+and after. The endpoint name is the one the endpoint left in `context.azu_endpoint` (`PingEndpoint`); a request no
+endpoint served is counted under the route pattern it matched (`/files/:name`), else under `unmatched`. The request
 id is the `X-Request-ID` request header; without one the monitor sets a new one on the request, which
 `Handler::RequestId` then keeps.
 

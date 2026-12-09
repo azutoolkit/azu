@@ -49,7 +49,6 @@ module Azu
             id = arguments["id"]
             enctype = arguments["enctype"]
             multipart = arguments["multipart"].truthy?
-            data = arguments["data"]
             onsubmit = arguments["onsubmit"]
 
             # Build attributes
@@ -74,14 +73,7 @@ module Azu
 
             attrs["onsubmit"] = onsubmit.to_s unless onsubmit.none?
 
-            # Add data attributes
-            unless data.none?
-              if data.raw.is_a?(Hash)
-                data.as_h.each do |k, v|
-                  attrs["data-#{k}"] = v.to_s
-                end
-              end
-            end
+            add_data(attrs, arguments)
 
             # Build form opening tag
             attr_str = Util.tag_attributes(attrs)
@@ -239,6 +231,7 @@ module Azu
             attrs["required"] = "required" if args["required"].truthy?
             attrs["disabled"] = "disabled" if args["disabled"].truthy?
             attrs["readonly"] = "readonly" if args["readonly"].truthy?
+            add_data(attrs, args)
 
             content = value.none? ? "" : Util.escape_html(value.to_s)
             Crinja::SafeString.new(Util.tag("textarea", attrs, content))
@@ -312,6 +305,7 @@ module Azu
             attrs["class"] = css_class.to_s unless css_class.none?
             attrs["checked"] = "checked" if checked
             attrs["disabled"] = "disabled" if disabled
+            add_data(attrs, args)
 
             checkbox = Util.void_tag("input", attrs)
 
@@ -365,6 +359,7 @@ module Azu
             attrs["class"] = css_class.to_s unless css_class.none?
             attrs["checked"] = "checked" if checked
             attrs["disabled"] = "disabled" if disabled
+            add_data(attrs, args)
 
             html = Util.void_tag("input", attrs)
 
@@ -416,6 +411,7 @@ module Azu
             attrs["required"] = "required" if required
             attrs["disabled"] = "disabled" if disabled
             attrs["multiple"] = "multiple" if multiple
+            add_data(attrs, args)
 
             # Build options HTML
             options_html = String.build do |io|
@@ -506,6 +502,7 @@ module Azu
             attrs["disabled"] = "disabled" if disabled
             attrs["name"] = name.to_s unless name.none?
             attrs["value"] = value.to_s unless value.none?
+            add_data(attrs, args)
 
             Crinja::SafeString.new(Util.tag("button", attrs, Util.escape_html(text)))
           end
@@ -591,7 +588,15 @@ module Azu
             attrs["pattern"] = pattern.to_s unless pattern.none?
           end
 
+          add_data(attrs, args)
           attrs
+        end
+
+        # Adds the `data-*` attributes of a helper's `data` argument (a hash); a helper without one adds nothing.
+        private def self.add_data(attrs : Hash(String, String), args : Crinja::Arguments) : Nil
+          data = safe_get_arg(args, "data")
+          return unless data && data.raw.is_a?(Hash)
+          data.as_h.each { |name, value| attrs["data-#{name}"] = value.to_s }
         end
 
         # Safely get an argument, returning nil if not defined

@@ -51,6 +51,19 @@ describe Azu::Response do
       public_error.detail.should eq("Bad Request")
     end
 
+    it "gives a developer the cause of the exception as the detail, or its class when it has none" do
+      plain = with_azu_env(Azu::Environment::Development) { Azu::Response::Error.from_exception(KeyError.new("Missing hash key: \"id\""), 500) }
+      plain.detail.should eq "KeyError"
+
+      wrapped = Exception.new("Could not save", cause: IO::TimeoutError.new("read timed out"))
+      caused = with_azu_env(Azu::Environment::Development) { Azu::Response::Error.from_exception(wrapped, 500) }
+      caused.title.should eq "Could not save"
+      caused.detail.should eq "read timed out"
+
+      hidden = with_azu_env(Azu::Environment::Production) { Azu::Response::Error.from_exception(wrapped, 500) }
+      hidden.detail.should eq "Internal Server Error"
+    end
+
     it "generates unique fingerprint" do
       error1 = Azu::Response::Error.new("Test error", HTTP::Status::INTERNAL_SERVER_ERROR, [] of String)
       error2 = Azu::Response::Error.new("Test error", HTTP::Status::INTERNAL_SERVER_ERROR, [] of String)

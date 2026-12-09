@@ -355,9 +355,12 @@ Azu::Handler::CORS.new(
 )
 ```
 
-- `origins` - allowed origins: exact strings, regexes, or `"*"`. **Empty by default**, which refuses every
-  cross-origin request.
-- `methods` - methods a preflight may ask for (default `POST PUT PATCH DELETE`).
+- `origins` - allowed origins: exact strings, regexes, or `"*"`. **Empty by default**, which grants no
+  cross-origin request anything. A request from an origin that is not listed, and one whose `Origin` is the origin
+  it is served under, passes to the next handler and gets no `Access-Control-*` header: the browser then keeps the
+  response from the other site's script. `CORS` is not access control: a client that is not a browser sends any
+  `Origin` it likes, so authentication decides who may call, and `Handler::CSRF` refuses another site's write.
+- `methods` - methods a preflight may ask for (default `GET HEAD POST PUT PATCH DELETE`).
 - `headers` - request headers a preflight may ask for (default `Accept Content-Type X-CSRF-TOKEN`, so a
   session-cookie API behind `Handler::CSRF` works without more).
 - `credentials : Bool` - send `Access-Control-Allow-Credentials: true`. It cannot be combined with `"*"` in `origins`:
@@ -372,9 +375,9 @@ With the allowed origin `https://app.example.com`:
 |---|---|
 | `GET` without `Origin` | passes through, no CORS headers |
 | `GET` from the allowed origin | `200` with `Access-Control-Allow-Origin` set to that origin and `Vary: Origin` |
-| `GET` from another origin | `403 Forbidden` |
+| `GET` from another origin | passes through with no `Access-Control-*` header, `Vary: Origin` |
 | `OPTIONS` preflight asking for an allowed method and header | `200` with `Access-Control-Allow-Methods`, `-Headers`, `-Max-Age`; the endpoint does not run |
-| preflight asking for a method not in `methods` | `403` |
+| preflight from another origin, or asking for a method or header that is not allowed | `204` with no `Access-Control-*` header; the endpoint does not run |
 
 With `origins: ["*"]` (and no credentials) the response carries the literal `Access-Control-Allow-Origin: *`. `Vary: Origin`
 is sent whenever the answer depends on the request's `Origin` (always, with or without the header), so a shared cache
@@ -390,7 +393,7 @@ How an `Origin` is matched:
 - A listed string must equal it exactly, and it is case-sensitive (browsers send the scheme and host in lower case): a
   subdomain, another port, another scheme, a trailing slash or a path does not match.
 - A value that is not `scheme://host[:port]` matches nothing, not even a regex: a path, userinfo (`@`), whitespace or control
-  characters, a comma-joined value, and several `Origin` (or `X-Origin`) headers are all refused with `403`. `X-Origin` is only
+  characters, a comma-joined value, and several `Origin` (or `X-Origin`) headers are all granted nothing. `X-Origin` is only
   read when there is no `Origin`.
 - `Origin: null` (sandboxed frames, `file:` pages, some redirects) is any page's to send, so it matches only when the string
   `"null"` is listed in `origins`: never `"*"` and never a regex. **`origins: ["null"], credentials: true` lets every
@@ -401,7 +404,7 @@ How an `Origin` is matched:
   bare cross-origin `DELETE`) is decided by origin and method alone and gets no `Access-Control-Allow-Headers`. Anything
   refused gets no `Access-Control-*` header. A preflight response varies by `Origin`, `Access-Control-Request-Method` and `Access-Control-Request-Headers`. A preflight is an `OPTIONS` request with an `Access-Control-Request-Method`
   header; an `OPTIONS` request without one is an ordinary request and goes to the next handler, with the origin's
-  `Access-Control-Allow-Origin` (a listed origin) or `403` (any other).
+  `Access-Control-Allow-Origin` (a listed origin) or without it (any other).
 
 {% hint style="warning" %}
 Put `CORS` before authentication handlers: a preflight carries no credentials, so an authentication handler in front
@@ -438,7 +441,8 @@ Azu::Handler::CSRF.new(
 Requests with a method in `POST PUT PATCH DELETE` must send a token that matches the `csrf_token` cookie, in the
 `X-CSRF-TOKEN` header or an `_csrf` form field; a token in the query string is ignored (a URL is logged, kept in the
 browser history and sent as a `Referer`). Other methods pass. A failing request
-gets `403 CSRF token validation failed`. Paths that start with an entry of `skip_routes` are not checked, and
+gets `403 CSRF token validation failed`. A path that is an entry of `skip_routes`, or below one (`/webhooks` covers `/webhooks/stripe`, not
+`/webhooks-admin`), is not checked, and
 `Azu::Handler::CSRF.exempt("/exact/path")` exempts one path for every instance.
 
 Before the token, a request that carries an `Origin` header (or, without one, a `Referer`) must come from the origin

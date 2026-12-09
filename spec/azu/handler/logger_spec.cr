@@ -71,12 +71,15 @@ describe Azu::Handler::Logger do
       next_handler, verify = create_next_handler(1)
       handler.next = next_handler
 
-      headers = HTTP::Headers.new
-      headers["X-Azu-Endpoint"] = "TestEndpoint"
-      context, io = create_context("GET", "/test", headers)
+      backend = Log::MemoryBackend.new
+      handler = Azu::Handler::Logger.new(Log.new("spec", backend, Log::Severity::Debug))
+      handler.next = next_handler
+      context, io = create_context("GET", "/test")
+      context.azu_endpoint = "TestEndpoint"
 
       handler.call(context)
 
+      backend.entries.map(&.message).join.should contain "TestEndpoint"
       verify.call
     end
 
@@ -91,18 +94,18 @@ describe Azu::Handler::Logger do
       verify.call
     end
 
-    it "simplifies endpoint class names" do
-      handler = Azu::Handler::Logger.new
+    it "does not take the endpoint name from a header the client sent" do
+      backend = Log::MemoryBackend.new
+      handler = Azu::Handler::Logger.new(Log.new("spec", backend, Log::Severity::Debug))
       next_handler, verify = create_next_handler(1)
       handler.next = next_handler
 
-      headers = HTTP::Headers.new
-      headers["X-Azu-Endpoint"] = "MyApp::Endpoints::UserEndpoint"
-      context, io = create_context("GET", "/test", headers)
-
+      context, io = create_context("GET", "/nowhere", HTTP::Headers{"X-Azu-Endpoint" => "ForgedEndpoint"})
       handler.call(context)
 
-      # Should log simplified name
+      line = backend.entries.map(&.message).join
+      line.should_not contain "ForgedEndpoint"
+      line.should contain "unknown"
       verify.call
     end
   end

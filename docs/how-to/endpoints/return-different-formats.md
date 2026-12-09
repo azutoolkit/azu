@@ -281,7 +281,7 @@ struct PermanentlyMovedEndpoint
   get "/old"
 
   def call : Azu::Response::Empty
-    redirect to: "/new-location" # 301, permanent, is the default
+    redirect to: "/new-location", status: 301 # permanent; 303 See Other is the default
   end
 end
 ```

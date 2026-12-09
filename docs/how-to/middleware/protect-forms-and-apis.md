@@ -131,7 +131,8 @@ A payment provider or a CI server posts without a token. Leave its paths out of 
 Azu::Handler::CSRF.new(skip_routes: ["/webhooks/"])
 ```
 
-`skip_routes` entries are path prefixes: end one with `/`, since `"/webhooks"` would also exempt `/webhooks-admin`.
+A `skip_routes` entry exempts that path and the paths below it: `"/webhooks/"` and `"/webhooks"` both cover
+`/webhooks/stripe`, and neither exempts `/webhooks-admin`.
 To exempt one exact path for every CSRF handler, call `Azu::Handler::CSRF.exempt("/stripe/events")` at boot.
 
 {% hint style="danger" %}
@@ -172,13 +173,11 @@ Vary: Origin
 ```
 
 The `POST` that follows reaches the endpoint, and its response carries `Access-Control-Allow-Origin:
-https://app.example.com` and `Vary: Origin`. A request from any other origin is answered `403`. A request without
-an `Origin` header, from a server or `curl`, passes untouched.
-
-{% hint style="warning" %}
-A preflight that names no request header is refused with `403`: a cross-origin `fetch` that sends a `DELETE` with no
-header of its own fails. An API client that sends `Authorization` with every call is not affected.
-{% endhint %}
+https://app.example.com` and `Vary: Origin`. A request from any other origin reaches the endpoint too, but
+its response carries no `Access-Control-*` header, so the browser does not hand it to that site's script, and a
+preflight from it is answered `204` with nothing allowed. `CORS` decides what a browser lets another site read,
+not who may call: authenticate the API. A request without an `Origin` header, from a server or `curl`, passes
+untouched.
 
 An API that authenticates with a token in `Authorization` needs no CSRF check: a browser never adds that header by
 itself, so another site cannot forge the request. Leave the API out of the check with

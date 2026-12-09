@@ -26,6 +26,7 @@ module Azu
                      @pub_sub : PubSub::Backend? = nil, @max_meta_bytes : Int32 = 1024, @max_entries : Int32 = 10_000)
         @interval = heartbeat ? (interval || @ttl / 3) : nil
         @own = {} of String => Hash(String, Meta)
+        @leaving = {} of String => Hash(String, Meta)
         @seen = {} of String => Hash(String, Meta)
         @watchers = {} of String => Int32
         @tokens = {} of String => Int64
@@ -56,11 +57,13 @@ module Azu
         entry
       end
 
-      # Removes the metas *key* tracked from this node, or only *ref*. Returns what was removed.
+      # Removes the metas *key* tracked from this node, or only *ref*. Returns what was removed. When the store
+      # refuses the delete the error is raised, the metas are no longer owned here, and the next `sweep` deletes
+      # them and publishes the leave.
       def untrack(topic : String, key : String, ref : String? = nil) : Array(Meta)
         removed, departed = with_key(key) do
           gone = release(topic) { |meta| meta.key == key && (ref.nil? || meta.ref == ref) }
-          delete_or_restore(topic, gone)
+          delete_or_defer(topic, gone)
           {gone, !gone.empty? && !store.present?(topic, key, store.now, ttl)}
         end
         emit(topic, leaves: removed.group_by(&.key), departed: departed ? [key] : [] of String)
@@ -144,6 +147,7 @@ module Azu
       def sweep : Nil
         store.renew(node, store.now + ttl)
         store.prune_leases(store.now, ttl)
+        finish_leaving
         reassert
         watched.each { |topic| reconcile(topic) }
       end
@@ -208,11 +212,38 @@ module Azu
         raise ex
       end
 
-      private def delete_or_restore(topic : String, metas : Array(Meta)) : Nil
+      # A delete the store refused is not put back among the owned metas: the owner is gone (its socket closed),
+      # so the sweep would re-assert it for the life of the process. It is kept aside and the sweep deletes it.
+      private def delete_or_defer(topic : String, metas : Array(Meta)) : Nil
         metas.each { |meta| store.delete(topic, meta) }
       rescue ex
-        @mutex.synchronize { metas.each { |meta| (@own[topic] ||= {} of String => Meta)[meta.ref] = meta } }
+        @mutex.synchronize { metas.each { |meta| (@leaving[topic] ||= {} of String => Meta)[meta.ref] = meta } }
         raise ex
+      end
+
+      # Deletes the metas an untrack could not delete, and publishes their leave once they are gone.
+      private def finish_leaving : Nil
+        pending = @mutex.synchronize { @leaving.transform_values(&.values) }
+        pending.each do |topic, metas|
+          metas.group_by(&.key).each { |key, group| finish_leaving(topic, key, group) }
+        end
+      end
+
+      private def finish_leaving(topic : String, key : String, metas : Array(Meta)) : Nil
+        departed = with_key(key) do
+          metas.each { |meta| store.delete(topic, meta) }
+          forget_leaving(topic, metas)
+          !store.present?(topic, key, store.now, ttl)
+        end
+        emit(topic, leaves: {key => metas}, departed: departed ? [key] : [] of String)
+      end
+
+      private def forget_leaving(topic : String, metas : Array(Meta)) : Nil
+        @mutex.synchronize do
+          next unless leaving = @leaving[topic]?
+          metas.each { |meta| leaving.delete(meta.ref) }
+          @leaving.delete(topic) if leaving.empty?
+        end
       end
 
       private def release(topic : String, & : Meta -> Bool) : Array(Meta)

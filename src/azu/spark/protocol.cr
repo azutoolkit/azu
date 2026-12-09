@@ -167,7 +167,7 @@ module Azu
       end
 
       def self.heartbeat(id : Int64?) : String
-        frame("heartbeat") { |json| json.field "id", id }
+        frame("heartbeat", &.field("id", id))
       end
 
       private def self.frame(type : String, & : JSON::Builder ->) : String

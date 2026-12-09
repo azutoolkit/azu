@@ -193,7 +193,7 @@ module Azu
           id: info.try(&.request_id) || request.headers["X-Request-ID"]?,
           method: request.method,
           path: Azu::Env.redact_url(request.resource),
-          route: info.try(&.endpoint) || request.headers["X-Azu-Endpoint"]?,
+          route: info.try(&.endpoint) || context.azu_endpoint,
           elapsed_ms: info.try { |current| (Time.instant - current.started_at).total_milliseconds },
           client: request.remote_address.try(&.to_s),
           user_agent: request.headers["User-Agent"]?,

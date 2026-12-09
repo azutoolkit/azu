@@ -106,10 +106,11 @@ module Azu
       check_contract = check_contract?(context.request)
       @request_object = nil
 
-      # Set endpoint name header for performance monitoring. A literal on purpose: the macro expands per
-      # receiver type, so a subclass names itself and nothing is split or allocated per request.
+      # The endpoint's name for the request log and the performance monitor. A literal on purpose: the macro expands
+      # per receiver type, so a subclass names itself and nothing is split or allocated per request. It is kept on the
+      # context, not in a request header: a header is the client's to write when no endpoint runs.
       endpoint_name = {{ @type.name.stringify.split("::").last }}
-      context.request.headers["X-Azu-Endpoint"] = endpoint_name
+      context.azu_endpoint = endpoint_name
 
       begin
         RequestContext.scope(context) do |info|
@@ -213,7 +214,7 @@ module Azu
         {% if Request.stringify == "Azu::Request" %}
           false
         {% elsif contract.instance_vars.empty? &&
-                   %w(SCHEMA_VALIDATORS SCHEMA_VALIDATIONS).all? { |rules| contract.has_constant?(rules) && contract.constant(rules).empty? } &&
+                   %w[SCHEMA_VALIDATORS SCHEMA_VALIDATIONS].all? { |rules| contract.has_constant?(rules) && contract.constant(rules).empty? } &&
                    contract.methods.map(&.stringify).sort == bare.methods.map(&.stringify).sort &&
                    contract.class.methods.map(&.stringify).sort == bare.class.methods.map(&.stringify).sort %}
           Params::Body.format?(request)
@@ -434,10 +435,30 @@ module Azu
         Azu::DeclaredEndpoints.routes_of(name)
       end
 
-      def self.path(**params)
+      # The endpoint's path with its `:name` segments filled from *params* (`path(id: 5)` for `/users/:id`). A value
+      # fills the segment of exactly that name (`:id`, not the start of `:identifier`) and is percent-encoded as one
+      # path segment, so `a/b?x` stays a value. A segment without a value is left as declared.
+      def self.path(**params) : String
         url = Azu.mounted_path(self, @@resource)
-        params.each { |k, v| url = url.gsub(/\:#{k}/, v) }
-        url
+        return url if params.empty? || !url.includes?(':')
+
+        String.build(url.bytesize + 16) do |io|
+          url.split('/').each_with_index do |segment, index|
+            io << '/' unless index.zero?
+            io << (segment.starts_with?(':') ? (_path_value(segment.lchop(':'), params) || segment) : segment)
+          end
+        end
+      end
+
+      # :nodoc:
+      def self._path_value(name : String, params) : String?
+        params.each do |key, value|
+          next unless key.to_s == name
+          text = value.to_s
+          # `.` and `..` are unreserved, so they would stay as they are and a browser would resolve them away
+          return text == "." || text == ".." ? text.gsub('.', "%2E") : URI.encode_path_segment(text)
+        end
+        nil
       end
 
       # :nodoc:
@@ -465,18 +486,18 @@ module Azu
       %}
 
       {% for method in Azu::Router::RESOURCES %}
-      def self.{{method.id}}(path : Azu::Router::Path, options : Azu::RouteOptions? = nil, **opts)
+      def self.{{ method.id }}(path : Azu::Router::Path, options : Azu::RouteOptions? = nil, **opts)
         inline_opts = options || Azu::RouteOptions.new(**opts)
-        Azu::DeclaredEndpoints.set_route_options(name, {{method}}, path, inline_opts)
-        _declare_default_route({{method}}, path, inline_opts)
+        Azu::DeclaredEndpoints.set_route_options(name, {{ method }}, path, inline_opts)
+        _declare_default_route({{ method }}, path, inline_opts)
         @@resource = path
-        routes << { {{method}}, path }
+        routes << { {{ method }}, path }
 
         # Register type-safe link helper: link_to_{method}_{resource}
-        _register_link_helper_{{method.id}}
+        _register_link_helper_{{ method.id }}
         {% if method != "get" %}
         # Register type-safe form helper: form_for_{method}_{resource}
-        _register_form_helper_{{method.id}}
+        _register_form_helper_{{ method.id }}
         {% end %}
         {% if method == "delete" %}
         # Register button_to_delete helper
@@ -484,8 +505,8 @@ module Azu
         {% end %}
       end
 
-      # Link helper registration for {{method.id}}
-      private def self._register_link_helper_{{method.id}}
+      # Link helper registration for {{ method.id }}
+      private def self._register_link_helper_{{ method.id }}
         endpoint_class = self
         func = Crinja.function({
           text:   "",
@@ -494,7 +515,7 @@ module Azu
           target: nil,
           data:   nil,
           params: nil,
-        }, :link_to_{{method.id}}_{{helper_resource_name}}) do
+        }, :link_to_{{ method.id }}_{{ helper_resource_name }}) do
           id_param = arguments["id"]
           path = if id_param.none?
                    endpoint_class.path
@@ -523,12 +544,12 @@ module Azu
           attrs = Azu::Helpers::Util.build_html_attributes_from_crinja(arguments, ["text", "id", "params"])
           Crinja::SafeString.new(%(<a href="#{HTML.escape(path)}"#{attrs}>#{HTML.escape(text)}</a>))
         end
-        Azu::Helpers::Registry.register_function(:link_to_{{method.id}}_{{helper_resource_name}}, func)
+        Azu::Helpers::Registry.register_function(:link_to_{{ method.id }}_{{ helper_resource_name }}, func)
       end
 
       {% if method != "get" %}
-      # Form helper registration for {{method.id}}
-      private def self._register_form_helper_{{method.id}}
+      # Form helper registration for {{ method.id }}
+      private def self._register_form_helper_{{ method.id }}
         endpoint_class = self
         func = Crinja.function({
           id:      nil,
@@ -536,7 +557,7 @@ module Azu
           enctype: nil,
           data:    nil,
           params:  nil,
-        }, :form_for_{{method.id}}_{{helper_resource_name}}) do
+        }, :form_for_{{ method.id }}_{{ helper_resource_name }}) do
           id_param = arguments["id"]
           path = if id_param.none?
                    endpoint_class.path
@@ -545,7 +566,7 @@ module Azu
                  end
 
           # Always use POST for form method, add _method hidden field for PUT/PATCH/DELETE
-          http_method = "{{method.id}}"
+          http_method = "{{ method.id }}"
           method_field = ""
           if http_method.in?("put", "patch", "delete")
             method_field = %(<input type="hidden" name="_method" value="#{http_method}">)
@@ -566,7 +587,7 @@ module Azu
           csrf_field = Azu::Helpers::Util.csrf_input(env)
           Crinja::SafeString.new(%(<form action="#{HTML.escape(path)}" method="post"#{attrs}>#{csrf_field}#{method_field}#{hidden_fields}))
         end
-        Azu::Helpers::Registry.register_function(:form_for_{{method.id}}_{{helper_resource_name}}, func)
+        Azu::Helpers::Registry.register_function(:form_for_{{ method.id }}_{{ helper_resource_name }}, func)
       end
       {% end %}
 
@@ -581,7 +602,7 @@ module Azu
           confirm: nil,
           data:    nil,
           params:  nil,
-        }, :button_to_delete_{{helper_resource_name}}) do
+        }, :button_to_delete_{{ helper_resource_name }}) do
           id_param = arguments["id"]
           path = if id_param.none?
                    endpoint_class.path
@@ -615,7 +636,7 @@ module Azu
           HTML
           )
         end
-        Azu::Helpers::Registry.register_function(:button_to_delete_{{helper_resource_name}}, func)
+        Azu::Helpers::Registry.register_function(:button_to_delete_{{ helper_resource_name }}, func)
       end
       {% end %}
       {% end %}
@@ -629,14 +650,14 @@ module Azu
       # Registered with the helper registry, which every app's templates apply, so a non-default app's templates
       # have it too; persistent, so `Registry.reset!` (a spec's clean slate) cannot drop an endpoint's filter.
       Azu::Helpers::Registry.register_filter(
-        :{{resource_name}}_path,
+        :{{ resource_name }}_path,
         Crinja.filter({id: nil}) do
-          {{@type.name.id}}.path(id: arguments["id"])
+          {{ @type.name.id }}.path(id: arguments["id"])
         end,
         persistent: true)
 
-      def self.helper_path_name
-        :{{resource_name}}_path
+      def self.helper_path_name : Symbol
+        :{{ resource_name }}_path
       end
 
       {% request_name = Request.stringify.split("::").last.underscore.downcase.id %}
@@ -656,11 +677,11 @@ module Azu
         {% end %}
       end
 
-      def {{request_name}} : Request
+      def {{ request_name }} : Request
         contract
       end
 
-      def {{request_name}}_contract : Request
+      def {{ request_name }}_contract : Request
         contract
       end
     end
@@ -702,11 +723,6 @@ module Azu
       context.request.headers
     end
 
-    # Gets the request body as json when accepts equals to `application/json`
-    private def json
-      JSON.parse(body.to_s)
-    end
-
     # Gets the http request cookies
     private def cookies
       context.request.cookies
@@ -718,7 +734,10 @@ module Azu
     end
 
     # Sets redirect header
-    private def redirect(to location : String, status : Int32 = 301)
+    #
+    # 303 See Other unless *status* says otherwise: the browser follows it with a GET, which is what the answer to a
+    # form post wants, and does not remember it. Pass 301 or 308 for an address that moved for good.
+    private def redirect(to location : String, status : Int32 = 303)
       status status
       header "Location", location
       Azu::Response::Empty.new

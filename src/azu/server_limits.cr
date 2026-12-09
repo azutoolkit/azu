@@ -485,10 +485,10 @@ module Azu
     end
 
     # Takes every limit off (a WebSocket is meant to idle).
-    def release : Nil
+    def release(write_timeout : Time::Span? = nil) : Nil
       @clock.release
       self.read_timeout = nil
-      self.write_timeout = nil
+      self.write_timeout = write_timeout
     end
 
     # Answers a connection the server has no room for, and closes it. On a TLS port there is no way to say 503 in
@@ -565,8 +565,13 @@ module Azu
       @transport.tls_ready!
     end
 
-    def release : Nil
-      @transport.release
+    # Shuts the TCP connection underneath down. See `ServerLimits.abort`.
+    def abort_transport : Nil
+      ServerLimits.shut(@transport)
+    end
+
+    def release(write_timeout : Time::Span? = nil) : Nil
+      @transport.release(write_timeout)
     end
 
     def unbuffered_read(slice : Bytes) : Int32
@@ -655,12 +660,34 @@ module Azu
       left
     end
 
-    # Takes the limits off *io* once a handler has upgraded the connection.
-    def self.release(io : IO) : Nil
+    # Takes the limits off *io* once a handler has upgraded the connection. *write_timeout* stays on it (nil for
+    # none): how long one write may wait for a peer that stopped reading.
+    def self.release(io : IO, write_timeout : Time::Span? = nil) : Nil
       case io
-      when LimitedSocket    then io.release
-      when LimitedSSLSocket then io.release
+      when LimitedSocket    then io.release(write_timeout)
+      when LimitedSSLSocket then io.release(write_timeout)
+      when Socket           then io.write_timeout = write_timeout
       end
+    end
+
+    # Ends *io* now, whatever a fiber is doing with it. `IO#close` flushes first and waits for a write that is in
+    # progress, so a writer stuck on a peer that stopped reading keeps the connection for as long as its write
+    # timeout (for good without one). Shutting the socket down first fails that write, and the close goes through.
+    def self.abort(io : IO) : Nil
+      case io
+      when LimitedSSLSocket then io.abort_transport
+      when Socket           then shut(io)
+      end
+      io.close
+    rescue IO::Error | OpenSSL::Error
+      # already closed, or the TLS goodbye could not be written: the connection is gone either way
+    end
+
+    # :nodoc:
+    def self.shut(socket : Socket) : Nil
+      socket.close_write
+      socket.close_read
+    rescue IO::Error | Socket::Error
     end
 
     # Binds *server* to a plain TCP listener whose connections are limited; returns its address.

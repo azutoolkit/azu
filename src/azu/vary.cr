@@ -12,7 +12,7 @@ module Azu
       present = tokens(headers)
       return if present.includes?("*")
 
-      missing = fields.reject { |field| present.includes?(field.downcase) }.uniq(&.downcase)
+      missing = fields.reject { |field| present.includes?(field.downcase) }.uniq!(&.downcase)
       return if missing.empty?
 
       existing = headers.get?("Vary") || [] of String
@@ -20,7 +20,7 @@ module Azu
     end
 
     private def self.tokens(headers : HTTP::Headers) : Array(String)
-      (headers.get?("Vary") || [] of String).flat_map(&.split(',')).map { |token| token.strip.downcase }.reject(&.empty?)
+      (headers.get?("Vary") || [] of String).flat_map(&.split(',')).map(&.strip.downcase).reject(&.empty?)
     end
   end
 end

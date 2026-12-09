@@ -835,16 +835,42 @@ describe Azu::Router do
       end
     end
 
-    it "refuses an oversized form body while looking for _method" do
-      original = Azu::CONFIG.upload.max_file_size
-      Azu::CONFIG.upload.max_file_size = 16_u64
-      begin
-        # No route matches, so only the router itself reads this body
-        request = HTTP::Request.new("POST", "/nowhere", form, "title=#{"x" * 100}")
+    describe "the form body, read before the route is known" do
+      limit = Azu::Router::METHOD_OVERRIDE_SCAN_LIMIT
 
-        expect_raises(Azu::Response::PayloadTooLarge) { dispatch.call(request) }
-      ensure
-        Azu::CONFIG.upload.max_file_size = original
+      it "looks at no more than the scan limit of a body, however large, and answers the unknown route" do
+        body = RouterSpecCountingBody.new("title=#{"x" * 1_000_000}")
+        request = HTTP::Request.new("POST", "/nowhere", form, body)
+
+        dispatch.call(request).should contain("404")
+        body.bytes_read.should be <= limit + 1
+      end
+
+      it "overrides from a _method at the start of a long streamed body, and the endpoint reads all of it" do
+        title = "t" * 20_000
+        request = HTTP::Request.new("POST", "/posts/1", form, RouterSpecCountingBody.new("_method=delete&title=#{title}"))
+
+        dispatch.call(request).should contain("handled by delete (title=#{title})")
+      end
+
+      it "ignores a _method that comes after the scan limit" do
+        request = HTTP::Request.new("POST", "/posts/1", form, RouterSpecCountingBody.new("title=#{"p" * (limit + 1000)}&_method=delete"))
+
+        dispatch.call(request).should contain("handled by post")
+      end
+
+      it "never reads a pair the limit cut in two as _method" do
+        # The limit falls inside the value: the head ends with "_method=put", the field is "_method=putrid"
+        padding = "a=" + "p" * (limit - "a=&_method=put".bytesize)
+        request = HTTP::Request.new("POST", "/posts/1", form, "#{padding}&_method=putrid")
+
+        dispatch.call(request).should contain("handled by post")
+      end
+
+      it "reads the same from a body held in memory, without moving it" do
+        request = HTTP::Request.new("POST", "/posts/1", form, "_method=put&title=#{"m" * (limit * 2)}")
+
+        dispatch.call(request).should contain("handled by put (title=#{"m" * (limit * 2)})")
       end
     end
   end
@@ -941,6 +967,25 @@ describe Azu::Router do
     it "treats the method as case-sensitive" do
       answer.call("get /admin/secret HTTP/1.1")[0].should eq 404
     end
+  end
+end
+
+# A request body that counts the bytes read from it.
+class RouterSpecCountingBody < IO
+  getter bytes_read = 0
+
+  def initialize(content : String)
+    @content = IO::Memory.new(content)
+  end
+
+  def read(slice : Bytes) : Int32
+    count = @content.read(slice)
+    @bytes_read += count
+    count
+  end
+
+  def write(slice : Bytes) : Nil
+    raise IO::Error.new("read only")
   end
 end
 

@@ -29,7 +29,8 @@ Azu::Presence.untrack("room:1", "alice")           # removes what this node trac
 - `Meta` has `ref` (unique across the cluster, `<node>.<counter>`), `node`, `key`, `data` (a `JSON::Any`) and
   `joined_at` (unix milliseconds).
 - `untrack(topic, key, ref = nil)` removes the metas this node tracked for *key*, or only *ref*, and returns them.
-  A node can only remove its own metas.
+  A node can only remove its own metas. When the store refuses the delete the error is raised and the next
+  heartbeat finishes the removal and publishes the leave.
 - `list(topic)` returns the live metas of every node, by key.
 
 Limits keep a topic bounded: a key is at most 256 bytes, a meta at most `max_meta_bytes` of JSON (1024) and a

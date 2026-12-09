@@ -166,7 +166,7 @@ module Azu
         result = SqlResult.new(columns, rows.first(PLAYGROUND_ROW_LIMIT), (Time.instant - started).total_milliseconds, truncated)
         context.response.content_type = "application/json"
         context.response.print(result.to_json)
-      rescue ex : JSON::ParseException
+      rescue JSON::ParseException
         respond_json(context, 400, {error: "Invalid JSON body"})
       rescue ex
         respond_json(context, 422, {error: Azu.current_config.show_database_params? ? (ex.message || ex.class.name) : QueryAnalysis.safe_error(ex)})

@@ -93,6 +93,26 @@ private def cold_session : Azu::Spark::Session
   session
 end
 
+describe "Spark::Session#schedule" do
+  it "stops starting timers for a component that already runs the limit, and frees them when it unmounts" do
+    session = cold_session
+    entry = session.registry["root"]
+
+    (Azu::Spark::MAX_TIMERS + 10).times { session.schedule("root", 1.hour, "tick", repeat: true) }
+
+    entry.timers.get.should eq Azu::Spark::MAX_TIMERS
+    entry.retire
+    wait_until { entry.timers.get.zero? }.should be_true
+  end
+
+  it "counts a timer only until it fired for the last time" do
+    session = cold_session
+    session.schedule("root", 1.millisecond, "once", repeat: false)
+
+    wait_until { session.registry["root"].timers.get.zero? }.should be_true
+  end
+end
+
 describe "Spark::Session#subscribe" do
   it "subscribes once, and no event returns before the backend confirmed, for two events on a cold topic" do
     with_slow_pub_sub do |backend|

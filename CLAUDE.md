@@ -50,7 +50,7 @@ src/azu/
 ├── response.cr         # Response objects & error classes
 ├── response/           # Negotiable (Accept), Stream, EventStream (SSE), NotAcceptable
 ├── negotiation.cr      # Accept parsing & format selection
-├── channel.cr          # WebSocket channel handlers
+├── channel.cr          # WebSocket channel handlers; `send` queues into channel/outbox.cr (one writer fiber per connection, `websocket.outbox_capacity`)
 ├── presence.cr + presence/  # Azu::Presence: who is in a topic across nodes (Tracker, Store::Memory/Redis, Tracked channel module)
 ├── spark.cr            # Real-time component system
 ├── spark/client/azu_spark.js  # GENERATED minified Spark client; edit js/azu-spark.js, then `npm run build` in js/
@@ -203,13 +203,13 @@ end
 ```crystal
 # Custom errors inherit from Response::Error
 class CustomError < Azu::Response::Error
-  def initialize(message : String, context : ErrorContext? = nil)
-    super(message, 400, context)
+  def initialize(message : String, context : Azu::ErrorContext? = nil)
+    super(title: "Bad Request", status: HTTP::Status::BAD_REQUEST, context: context, detail: message)
   end
 end
 
 # Always include context for debugging
-error_context = ErrorContext.from_http_context(context, request_id)
+error_context = Azu::ErrorContext.from_http_context(context, request_id)
 raise CustomError.new("Invalid input", error_context)
 ```
 
@@ -292,8 +292,8 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
 - **Linter:** Ameba (`ameba ~> 1.7.0`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity
   10; `.ameba.yml` excludes, per rule, the files that broke it when the step was added (a baseline to shrink)
 - **Container:** crystallang/crystal:1.22.1
-- **Services:** Redis required for cache tests
-- **Excluded from complexity:** dev/ (performance_monitor, performance_reporter, dev_dashboard_component), demo_reporting
+- **Services:** Redis 7 (cache, pub/sub, presence, throttle specs) and PostgreSQL 16 (`AZU_TEST_PG_URL`, the CQL bridge specs; they are skipped without it)
+- **Excluded from complexity:** dev/ (dev_dashboard, performance_monitor, performance_reporter) and helpers/ (asset, date and form helpers, i18n, util): the list in `.ameba.yml`
 - **Releases:** every green push to master that changed code is a release: the `release` job commits the `shard.yml` version
   straight to master and tags that commit (no bump PR; it pushes with the `RELEASE_TOKEN` secret, as master is
   protected). Do not bump `shard.yml` by hand; put `(MINOR)` or `(MAJOR)` in a commit message to pick the bump

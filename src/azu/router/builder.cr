@@ -23,14 +23,14 @@ module Azu
       end
 
       {% for method in Router::RESOURCES %}
-        def {{method.id}}(
+        def {{ method.id }}(
           path : Path,
           endpoint : T,
           options : RouteOptions? = nil,
           **opts,
         ) : Nil forall T
           call_opts = options || RouteOptions.new(**opts)
-          @router.{{method.id}}(prefixed(path), endpoint, call_opts, scope_options: @defaults)
+          @router.{{ method.id }}(prefixed(path), endpoint, call_opts, scope_options: @defaults)
         end
       {% end %}
 

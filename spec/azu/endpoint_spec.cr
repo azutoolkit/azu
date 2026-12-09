@@ -218,21 +218,22 @@ describe Azu::Endpoint do
 
       endpoint.call(context)
 
-      context.request.headers["X-Azu-Endpoint"].should eq "BasicEndpoint"
+      context.azu_endpoint.should eq "BasicEndpoint"
+      context.request.headers.has_key?("X-Azu-Endpoint").should be_false # the name is not a header a client could write
     end
 
     it "labels an endpoint nested in a deep namespace with its own name" do
       context, _ = Azu::EndpointSpec.bare_context(IO::Memory.new)
       Azu::EndpointSpec::Deeply::Nested::Name::Space::LabelledEndpoint.new.call(context)
 
-      context.request.headers["X-Azu-Endpoint"].should eq "LabelledEndpoint"
+      context.azu_endpoint.should eq "LabelledEndpoint"
     end
 
     it "labels the subclass of an endpoint class with its own name" do
       context, _ = Azu::EndpointSpec.bare_context(IO::Memory.new)
       Azu::EndpointSpec::ChildLabelEndpoint.new.call(context)
 
-      context.request.headers["X-Azu-Endpoint"].should eq "ChildLabelEndpoint"
+      context.azu_endpoint.should eq "ChildLabelEndpoint"
     end
   end
 

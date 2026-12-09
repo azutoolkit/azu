@@ -96,11 +96,13 @@ module Azu
             Verdict.new(nil, Verdict::Event::Released)
           end
 
-          # Counts one request of a client that is not blocked: a window that has ended starts over, a client over the
-          # threshold moves to the blocked table.
+          # Counts one request of a client that is not blocked: a window that has ended starts over with this request as
+          # its first (at the back of the table, which is in the order windows began), a client over the threshold moves
+          # to the blocked table.
           private def count(remote : String, tracker : RequestTracker, current_time : Time::Instant, limits : Limits) : Verdict
             if tracker.watch_expired?(current_time)
               @tracker.delete(remote)
+              @tracker[remote] = RequestTracker.new(current_time + limits.interval.seconds, 1)
               return Verdict.new
             end
 

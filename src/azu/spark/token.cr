@@ -39,7 +39,7 @@ module Azu
 
       private def self.decode(payload : String) : JSON::Any
         JSON.parse(Base64.decode_string(payload))
-      rescue ex : Base64::Error | JSON::ParseException
+      rescue Base64::Error | JSON::ParseException
         raise InvalidToken.new("malformed token payload")
       end
     end

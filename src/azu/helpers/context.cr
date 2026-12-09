@@ -231,14 +231,32 @@ module Azu
         end
       end
 
-      # Returns the Accept-Language header locale.
+      # The language the client prefers, from `Accept-Language`: the one with the highest `q` (the first of
+      # equals), without its region (`es` for `es-MX`). `en;q=0.5, fr` is `fr`; `q=0` and `*` are never it.
       def accept_language : String?
-        if header = @request.headers["Accept-Language"]?
-          # Parse Accept-Language header (e.g., "en-US,en;q=0.9,es;q=0.8")
-          header.split(",").first?.try do |lang|
-            lang.split(";").first.strip.split("-").first
-          end
+        return unless header = @request.headers["Accept-Language"]?
+        best = nil.as(String?)
+        best_weight = 0.0
+        header.split(',') do |entry|
+          tag, _, params = entry.partition(';')
+          language = tag.strip.split('-').first
+          next if language.empty? || language == "*"
+          weight = language_weight(params)
+          best, best_weight = language, weight if weight > best_weight
         end
+        best
+      end
+
+      # The `q` among *params* (`q=0.8`, in any case, with or without spaces, beside other parameters). As
+      # `HTTP::Request#accept` reads it: one that is no number, or outside 0..1, counts as 1.
+      private def language_weight(params : String) : Float64
+        params.split(';') do |param|
+          name, _, value = param.partition('=')
+          next unless name.strip.downcase == "q"
+          weight = value.strip.to_f?
+          return weight && weight >= 0 && weight <= 1 ? weight : 1.0
+        end
+        1.0
       end
 
       # Convert context to a hash for template rendering: every variable `view` gives a template.

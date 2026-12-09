@@ -207,7 +207,7 @@ describe "allocation budget" do
       router = Azu::Router.new
       router.get "/plaintext", endpoint
       context = HTTP::Server::Context.new(HTTP::Request.new("GET", "/plaintext"), HTTP::Server::Response.new(HotPath::NullIO.new))
-      # The first call sets the X-Azu-Endpoint header, which the measured ones only overwrite
+      # The first call warms the route up, so the measured ones allocate only what every call does
       router.process(context)
 
       through_router = HotPath.bytes_per_call do

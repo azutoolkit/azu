@@ -22,7 +22,7 @@ module Azu
 
       # Frames from these paths are framework/driver internals, not the offending line. (No bare
       # `/crystal/`: an app checked out under a `crystal` directory would lose every call site.)
-      INTERNAL_FRAMES = %w(src/azu/ lib/azu/ /cql/src/ lib/cql/ lib/db/ lib/sqlite3/ lib/pg/ lib/mysql/ /crystal/src/ /.cache/crystal/)
+      INTERNAL_FRAMES = %w[src/azu/ lib/azu/ /cql/src/ lib/cql/ lib/db/ lib/sqlite3/ lib/pg/ lib/mysql/ /crystal/src/ /.cache/crystal/]
 
       def self.internal_frame?(location : String) : Bool
         location.starts_with?("??") || INTERNAL_FRAMES.any? { |internal| location.includes?(internal) }

@@ -21,6 +21,32 @@ module Azu
           register_number_to_human
         end
 
+        # The number a template value stands for: an integer stays one (no `.0`, no precision lost past 2^53),
+        # a numeric string is read, and nil for anything that is no number (nil, "", "abc").
+        private def self.number_of(value : Crinja::Value) : (Int64 | Float64)?
+          case raw = value.raw
+          when Int   then raw.to_i64.tap { |int| return if int == Int64::MIN } # no `abs`
+          when Float then raw.to_f64
+          when String
+            raw.strip.to_i64? || raw.strip.to_f64?
+          end
+        rescue OverflowError
+          nil
+        end
+
+        HUMAN_UNITS = [{"trillion", 1e12}, {"billion", 1e9}, {"million", 1e6}, {"thousand", 1e3}]
+
+        # The unit and the value in it, rounded to *precision*. A value that rounds up to a thousand of its unit
+        # moves to the next one: 999 950 is "1 million", not "1000 thousand".
+        private def self.human_parts(number : Float64, precision : Int32) : {String, Float64}
+          HUMAN_UNITS.each_with_index do |(unit, size), index|
+            next if number < size && !(index + 1 < HUMAN_UNITS.size && (number / HUMAN_UNITS[index + 1][1]).round(precision) >= 1000)
+            value = (number / size).round(precision)
+            return {unit, value} if value >= 1
+          end
+          {"", number}
+        end
+
         private def self.register_currency : Nil
           filter = Crinja.filter({
             symbol:    "$",
@@ -29,20 +55,24 @@ module Azu
             separator: ".",
             format:    "%s%n",
           }, :currency) do
-            number = target.to_f rescue 0.0
-            symbol = arguments["symbol"].to_s
-            precision = arguments["precision"].to_i
-            delimiter = arguments["delimiter"].to_s
-            separator = arguments["separator"].to_s
-            format = arguments["format"].to_s
+            number = number_of(target)
+            if number.nil? || (number.is_a?(Float64) && !number.finite?)
+              ""
+            else
+              symbol = arguments["symbol"].to_s
+              precision = arguments["precision"].to_i
+              delimiter = arguments["delimiter"].to_s
+              separator = arguments["separator"].to_s
+              format = arguments["format"].to_s
 
-            formatted = Util.currency(number.abs, "", precision, delimiter, separator)
+              formatted = Util.currency(number.abs, "", precision, delimiter, separator)
 
-            # Apply format (%s = symbol, %n = number)
-            result = format.gsub("%s", symbol).gsub("%n", formatted)
+              # Apply format (%s = symbol, %n = number)
+              result = format.gsub("%s", symbol).gsub("%n", formatted)
 
-            # Handle negative numbers
-            number < 0 ? "-#{result}" : result
+              # Handle negative numbers
+              number < 0 ? "-#{result}" : result
+            end
           end
           Registry.register_filter(:currency, filter)
         end
@@ -52,11 +82,15 @@ module Azu
             delimiter: ",",
             separator: ".",
           }, :number_with_delimiter) do
-            number = target.to_f rescue 0.0
-            delimiter = arguments["delimiter"].to_s
-            separator = arguments["separator"].to_s
+            number = number_of(target)
+            if number.nil? || (number.is_a?(Float64) && !number.finite?)
+              ""
+            else
+              delimiter = arguments["delimiter"].to_s
+              separator = arguments["separator"].to_s
 
-            Util.number_with_delimiter(number, delimiter, separator)
+              Util.number_with_delimiter(number, delimiter, separator)
+            end
           end
           Registry.register_filter(:number_with_delimiter, filter)
         end
@@ -66,18 +100,22 @@ module Azu
             precision: 0,
             format:    "%n%",
           }, :percentage) do
-            number = target.to_f rescue 0.0
-            precision = arguments["precision"].to_i
-            format = arguments["format"].to_s
+            number = number_of(target).try(&.to_f64)
+            if number.nil? || !number.finite?
+              ""
+            else
+              precision = arguments["precision"].to_i
+              format = arguments["format"].to_s
 
-            value = (number * 100).round(precision)
-            formatted = if precision > 0
-                          "%.#{precision}f" % value
-                        else
-                          value.to_i.to_s
-                        end
+              value = (number * 100).round(precision)
+              formatted = if precision > 0
+                            "%.#{precision}f" % value
+                          else
+                            "%.0f" % value
+                          end
 
-            format.gsub("%n", formatted)
+              format.gsub("%n", formatted)
+            end
           end
           Registry.register_filter(:percentage, filter)
         end
@@ -122,37 +160,28 @@ module Azu
             precision: 1,
             units:     nil,
           }, :number_to_human) do
-            number = target.to_f rescue 0.0
-            precision = arguments["precision"].to_i
+            number = number_of(target).try(&.to_f64)
+            if number.nil? || !number.finite?
+              ""
+            else
+              precision = arguments["precision"].to_i
 
-            abs_number = number.abs
+              unit, value = human_parts(number.abs, precision)
 
-            unit, value = case
-                          when abs_number >= 1_000_000_000_000
-                            {"trillion", abs_number / 1_000_000_000_000}
-                          when abs_number >= 1_000_000_000
-                            {"billion", abs_number / 1_000_000_000}
-                          when abs_number >= 1_000_000
-                            {"million", abs_number / 1_000_000}
-                          when abs_number >= 1_000
-                            {"thousand", abs_number / 1_000}
+              formatted = if precision > 0 && unit != ""
+                            "%.#{precision}f" % value
                           else
-                            {"", abs_number}
+                            "%.0f" % value
                           end
 
-            formatted = if precision > 0 && unit != ""
-                          "%.#{precision}f" % value
-                        else
-                          value.to_i.to_s
-                        end
+              # Remove trailing zeros
+              if formatted.includes?(".")
+                formatted = formatted.rstrip('0').rstrip('.')
+              end
 
-            # Remove trailing zeros
-            if formatted.includes?(".")
-              formatted = formatted.rstrip('0').rstrip('.')
+              result = unit.empty? ? formatted : "#{formatted} #{unit}"
+              number < 0 ? "-#{result}" : result
             end
-
-            result = unit.empty? ? formatted : "#{formatted} #{unit}"
-            number < 0 ? "-#{result}" : result
           end
           Registry.register_filter(:number_to_human, filter)
         end

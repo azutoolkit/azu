@@ -433,6 +433,23 @@ describe Azu::Cache do
       pending!("Redis is not reachable at #{redis_url}") unless redis_up
     end
 
+    it "keeps a TTL shorter than a second, and expires a counter made with one" do
+      store = Azu::Cache::RedisStore.new("#{redis_url}/15", pool_size: 2)
+      store.clear.should be_true
+
+      store.set("brief", "value", 300.milliseconds).should be_true
+      store.get("brief").should eq "value"
+      store.set_multi({"brief_a" => "1", "brief_b" => "2"}, 300.milliseconds).should be_true
+      store.increment("brief_counter", 1, 300.milliseconds).should eq 1
+
+      sleep 450.milliseconds
+      store.get("brief").should be_nil
+      store.get("brief_a").should be_nil
+      store.get("brief_counter").should be_nil
+    ensure
+      store.try(&.close)
+    end
+
     it "connects to Redis and performs basic operations" do
       store = Azu::Cache::RedisStore.new("#{redis_url}/15", pool_size: 2)
       store.clear.should be_true
@@ -576,6 +593,14 @@ describe Azu::Cache do
     end
   end
 
+  describe "the default TTL" do
+    it "is refused when it is not at least a second" do
+      config = Azu::Cache::Configuration.new
+      config.default_ttl = 0
+      expect_raises(ArgumentError, /default_ttl/) { config.validate! }
+    end
+  end
+
   describe "Stampede Protection" do
     it "prevents cache stampede with concurrent requests" do
       manager = Azu::Cache::Manager.new
@@ -606,6 +631,41 @@ describe Azu::Cache do
 
       # Only one expensive operation should have been executed
       call_count.should eq(1)
+    end
+
+    it "keeps one computation at a time for a key while fibers are still queued for it" do
+      config = Azu::Cache::Configuration.new
+      manager = Azu::Cache::Manager.new(config)
+      manager.clear
+
+      running = 0
+      most_at_once = 0
+      release = Channel(Nil).new
+      done = Channel(Nil).new
+      # Nothing is kept (a TTL that has passed when it is read), so every fiber computes: one after the other
+      compute = -> do
+        manager.fetch("stampede_queue", ttl: Time::Span.new(nanoseconds: 1)) do
+          running += 1
+          most_at_once = Math.max(most_at_once, running)
+          release.receive
+          running -= 1
+          "value"
+        end
+        done.send(nil)
+      end
+
+      spawn { compute.call } # holds the key's lock
+      spawn { compute.call } # queued behind it
+      wait_until { running == 1 }.should be_true
+      release.send(nil) # the first is done; the second takes the lock it was queued on
+      done.receive
+      wait_until { running == 1 }.should be_true
+      spawn { compute.call } # arrives while the second computes: it must wait, not compute beside it
+      sleep 20.milliseconds
+      most_at_once.should eq 1
+
+      2.times { release.send(nil); done.receive }
+      manager.fetch_locks_held.should eq 0
     end
 
     it "allows concurrent requests for different keys" do
@@ -655,6 +715,17 @@ describe Azu::Cache do
 
       # Clean up
       store.stop_cleanup_task
+    end
+
+    it "ends its cleanup fiber when the task is stopped" do
+      store = Azu::Cache::MemoryStore.new(cleanup_interval: 1.hour)
+      Fiber.yield
+      store.cleanup_task_stopped?.should be_false
+
+      store.stop_cleanup_task
+      wait_until { store.cleanup_task_stopped? }.should be_true
+      store.set("after_stop", "value").should be_true # the store still works
+      store.get("after_stop").should eq "value"
     end
 
     it "handles cleanup task errors gracefully" do
@@ -733,6 +804,61 @@ describe Azu::Cache do
       # Wait for all operations to complete
       results = channels.map(&.receive)
       results.compact.size.should eq(10)
+    end
+  end
+end
+
+describe "Azu::Configuration#cache when Redis did not answer at boot" do
+  it "caches nothing at first, and uses Redis once it answers a later attempt" do
+    redis_url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
+    reachable = begin
+      uri = URI.parse(redis_url)
+      TCPSocket.new(uri.host || "localhost", uri.port || 6379, connect_timeout: 0.5.seconds).close
+      true
+    rescue Socket::Error | IO::Error
+      false
+    end
+    pending!("Redis is not reachable at #{redis_url}") unless reachable
+
+    with_fake_clock do |clock|
+      config = Azu::Configuration.new
+      config.cache_config.store = "redis"
+      config.cache_config.redis_url = "redis://127.0.0.1:1/0"
+      config.cache_config.redis_timeout = 1
+      config.cache_config.cache_connection_retries = 1
+
+      config.cache.store.should be_a(Azu::Cache::NullStore)
+
+      # Redis is back, but it is not asked again before the interval has passed
+      config.cache_config.redis_url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
+      clock.advance(Azu::Configuration::CACHE_RECONNECT_INTERVAL - 1.second)
+      config.cache
+      sleep 50.milliseconds
+      config.cache.store.should be_a(Azu::Cache::NullStore)
+
+      clock.advance(2.seconds)
+      config.cache.store.should be_a(Azu::Cache::NullStore) # the caller does not wait for the attempt
+      wait_until { config.cache.store.is_a?(Azu::Cache::RedisStore) }.should be_true
+      config.cache.set("reconnect-spec", "1", 5.seconds)
+      config.cache.get("reconnect-spec").should eq "1"
+    ensure
+      config.try(&.cache.store.as?(Azu::Cache::RedisStore).try(&.close))
+    end
+  end
+
+  it "keeps the fallback while Redis stays unreachable" do
+    with_fake_clock do |clock|
+      config = Azu::Configuration.new
+      config.cache_config.store = "redis"
+      config.cache_config.redis_url = "redis://127.0.0.1:1/0"
+      config.cache_config.redis_timeout = 1
+      config.cache_config.cache_connection_retries = 1
+
+      fallback = config.cache
+      clock.advance(Azu::Configuration::CACHE_RECONNECT_INTERVAL + 1.second)
+      config.cache
+      sleep 300.milliseconds
+      config.cache.should be(fallback)
     end
   end
 end

@@ -127,6 +127,7 @@ module Azu
       @default_ttl : Time::Span?
       @cleanup_interval : Time::Span
       @cleanup_fiber : Fiber?
+      @cleanup_stop = ::Channel(Nil).new
       @hits : Int64 = 0
       @misses : Int64 = 0
 
@@ -143,14 +144,14 @@ module Azu
           entry = @cache[key]?
           unless entry
             @misses += 1
-            return nil
+            return
           end
 
           if entry.expired?
             @cache.delete(key)
             @access_order.delete(key)
             @misses += 1
-            return nil
+            return
           end
 
           @hits += 1
@@ -287,25 +288,40 @@ module Azu
         increment(key, -amount, ttl)
       end
 
-      # Start background cleanup task
+      # Start background cleanup task. It sweeps under the mutex, like every other reader and writer of the tables, and
+      # ends when `stop_cleanup_task` closes `@cleanup_stop`.
       private def start_cleanup_task
+        stop = @cleanup_stop
         @cleanup_fiber = spawn(name: "cache-cleanup") do
           loop do
-            sleep(@cleanup_interval)
-            cleanup_expired
-          rescue ex
-            Log.for("Azu::Cache::MemoryStore").error(exception: ex) { "Cache cleanup task failed" }
+            select
+            when stop.receive?
+              break
+            when timeout(@cleanup_interval)
+              sweep_expired
+            end
           end
         end
       end
 
-      # Stop cleanup task (for testing or shutdown)
-      def stop_cleanup_task
-        if fiber = @cleanup_fiber
-          # In Crystal, we can't forcefully kill fibers, but we can clear the reference
-          # The fiber will naturally stop when the cleanup interval expires
-          @cleanup_fiber = nil
-        end
+      private def sweep_expired : Nil
+        @mutex.synchronize { cleanup_expired }
+      rescue ex
+        Log.for("Azu::Cache::MemoryStore").error(exception: ex) { "Cache cleanup task failed" }
+      end
+
+      # Stops the cleanup task (for testing or shutdown): its fiber ends at once and lets go of the store. Entries
+      # still expire when they are read.
+      def stop_cleanup_task : Nil
+        @cleanup_stop.close
+      end
+
+      # :nodoc:
+      #
+      # The cleanup fiber has ended (or never started).
+      def cleanup_task_stopped? : Bool
+        fiber = @cleanup_fiber
+        fiber.nil? || fiber.dead?
       end
     end
 
@@ -336,24 +352,24 @@ module Azu
       def get(key : String) : String?
         @redis.run("get", retry: true, &.get(key))
       rescue ex
-        Log.for("Azu::Cache::RedisStore").error(exception: ex) {
+        Log.for("Azu::Cache::RedisStore").error(exception: ex) do
           "Redis GET operation failed for key '#{key}' - #{classify_redis_error(ex)}"
-        }
+        end
         nil
       end
 
       def set(key : String, value : String, ttl : Time::Span? = nil) : Bool
         ttl = ttl || @default_ttl
         if ttl
-          @redis.run("setex", retry: true, &.setex(key, ttl.total_seconds.to_i, value))
+          @redis.run("psetex", retry: true, &.psetex(key, milliseconds(ttl), value))
         else
           @redis.run("set", retry: true, &.set(key, value))
         end
         true
       rescue ex
-        Log.for("Azu::Cache::RedisStore").error(exception: ex) {
+        Log.for("Azu::Cache::RedisStore").error(exception: ex) do
           "Redis SET operation failed for key '#{key}' - #{classify_redis_error(ex)}"
-        }
+        end
         false
       end
 
@@ -422,16 +438,16 @@ module Azu
       INCREMENT_SCRIPT = <<-LUA
         local value = redis.call('INCRBY', KEYS[1], ARGV[1])
         local ttl = tonumber(ARGV[2])
-        if ttl > 0 and redis.call('TTL', KEYS[1]) == -1 then
-          redis.call('EXPIRE', KEYS[1], ttl)
+        if ttl > 0 and redis.call('PTTL', KEYS[1]) == -1 then
+          redis.call('PEXPIRE', KEYS[1], ttl)
         end
         return value
         LUA
 
       # Not retried on a lost connection: the increment may already have been applied.
       def increment(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
-        seconds = ttl ? ttl.total_seconds.to_i : 0
-        @redis.run("incrby", &.eval(INCREMENT_SCRIPT, [key], [amount.to_s, seconds.to_s])).as(Int).to_i
+        lifetime = ttl ? milliseconds(ttl) : 0_i64
+        @redis.run("incrby", &.eval(INCREMENT_SCRIPT, [key], [amount.to_s, lifetime.to_s])).as(Int).to_i
       rescue ex
         Log.for("Azu::Cache::RedisStore").error(exception: ex) { "Failed to increment key: #{key}" }
         nil
@@ -439,6 +455,12 @@ module Azu
 
       def decrement(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
         increment(key, -amount, ttl)
+      end
+
+      # A TTL as Redis takes it, in whole milliseconds (`PSETEX`, `PEXPIRE`): 250 ms is 250 ms, not `SETEX 0`, which
+      # Redis refuses. A TTL of zero or less is the shortest there is, 1 ms: the entry is gone at once.
+      private def milliseconds(ttl : Time::Span) : Int64
+        Math.max(ttl.total_milliseconds.ceil.to_i64, 1_i64)
       end
 
       # Override multi-get for Redis native support
@@ -450,7 +472,7 @@ module Azu
 
         result = Hash(String, String?).new
         keys.each_with_index do |key, index|
-          result[key] = values[index]?.as(String | Nil)
+          result[key] = values[index]?.as(String?)
         end
         result
       rescue ex
@@ -467,7 +489,7 @@ module Azu
         @redis.pipelined("mset", retry: true) do |pipeline|
           values.each do |key, value|
             if ttl
-              pipeline.setex(key, ttl.total_seconds.to_i, value)
+              pipeline.psetex(key, milliseconds(ttl), value)
             else
               pipeline.set(key, value)
             end
@@ -496,7 +518,7 @@ module Azu
       end
 
       # Gives the pool back when this store acquired it; a client passed in stays open.
-      def close
+      def close : Nil
         @redis.close if @owned
       end
 
@@ -614,7 +636,10 @@ module Azu
       # Raises when `store = "redis"` has nowhere to connect: no URL and no client. `Azu::Configuration#prepare`
       # (so `start`) calls it, and the manager does too.
       def validate! : Nil
-        return unless enabled? && @store == "redis" && @redis_client.nil? && @redis_url.nil?
+        return unless enabled?
+        # Every entry without a TTL of its own would be stored already expired (memory) or refused (Redis)
+        raise ArgumentError.new("default_ttl (CACHE_DEFAULT_TTL) is #{@default_ttl}: it must be at least 1 second") if @default_ttl < 1
+        return unless @store == "redis" && @redis_client.nil? && @redis_url.nil?
         raise ArgumentError.new("store \"redis\" needs CACHE_REDIS_URL, cache_config.redis_url or cache_config.redis_client: the cache has no default Redis")
       end
 
@@ -641,17 +666,17 @@ module Azu
       getter config : Configuration
 
       # Stampede protection: per-key locks to prevent thundering herd
-      @fetch_locks : Hash(String, Mutex)
+      @fetch_locks : Hash(String, FetchLock)
       @locks_mutex : Mutex
 
       def initialize(@config : Configuration = Configuration.new)
-        @fetch_locks = Hash(String, Mutex).new
+        @fetch_locks = Hash(String, FetchLock).new
         @locks_mutex = Mutex.new
         @store = create_store
       end
 
       def get(key : String) : String?
-        return nil unless @config.enabled?
+        return unless @config.enabled?
 
         instrumented("get", key) { @store.get(prefixed_key(key)) }
       end
@@ -744,14 +769,14 @@ module Azu
 
       # Counter operations
       def increment(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
-        return nil unless @config.enabled?
+        return unless @config.enabled?
         ttl = ttl || @config.ttl_span
 
         instrumented("increment", key, nil, ttl) { @store.increment(prefixed_key(key), amount, ttl) }
       end
 
       def decrement(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
-        return nil unless @config.enabled?
+        return unless @config.enabled?
         ttl = ttl || @config.ttl_span
 
         instrumented("decrement", key, nil, ttl) { @store.decrement(prefixed_key(key), amount, ttl) }
@@ -776,34 +801,44 @@ module Azu
 
       # Redis-specific methods (only available when using Redis store)
       def ping : String?
-        return nil unless @config.enabled? && @store.is_a?(RedisStore)
+        return unless @config.enabled? && @store.is_a?(RedisStore)
         @store.as(RedisStore).ping
       end
 
       def redis_info : Hash(String, String)?
-        return nil unless @config.enabled? && @store.is_a?(RedisStore)
+        return unless @config.enabled? && @store.is_a?(RedisStore)
         @store.as(RedisStore).info
       end
 
-      # Stampede protection: ensures only one fiber computes expensive operations per key
+      # The lock of one key and how many fibers hold or wait for it.
+      private class FetchLock
+        getter mutex = Mutex.new
+        property waiters = 0
+      end
+
+      # Stampede protection: ensures only one fiber computes expensive operations per key. The key's lock stays in the
+      # table until the last fiber waiting for it is done: were it dropped when the first one finishes, a fiber that
+      # arrives next would make a new lock and compute beside the ones still queued on the old one.
       private def with_stampede_protection(key : String, &)
-        # Get or create a mutex for this specific key
-        key_mutex = @locks_mutex.synchronize do
-          @fetch_locks[key] ||= Mutex.new
+        lock = @locks_mutex.synchronize do
+          entry = (@fetch_locks[key] ||= FetchLock.new)
+          entry.waiters += 1
+          entry
         end
 
-        # Lock for this key and execute the block
-        key_mutex.synchronize do
-          yield
+        begin
+          lock.mutex.synchronize { yield }
         ensure
-          # Clean up the lock if no other operations are waiting
           @locks_mutex.synchronize do
-            # Only remove if this is the only reference
-            if @fetch_locks[key]? == key_mutex
-              @fetch_locks.delete(key)
-            end
+            lock.waiters -= 1
+            @fetch_locks.delete(key) if lock.waiters.zero?
           end
         end
+      end
+
+      # :nodoc:
+      def fetch_locks_held : Int32
+        @locks_mutex.synchronize { @fetch_locks.size }
       end
 
       private def create_store : Store

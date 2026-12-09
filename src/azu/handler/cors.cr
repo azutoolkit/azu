@@ -18,10 +18,10 @@ module Azu
       include HTTP::Handler
 
       alias OriginType = Array(String | Regex)
-      FORBIDDEN     = "Forbidden for invalid origins, methods or headers"
-      ALLOW_METHODS = %w(POST PUT PATCH DELETE)
+      # GET and HEAD are preflighted too, when the request carries a header such as `Authorization`
+      ALLOW_METHODS = %w[GET HEAD POST PUT PATCH DELETE]
       # `X-CSRF-TOKEN` is included so a session-cookie API behind `Handler::CSRF` works without configuration
-      ALLOW_HEADERS = %w(Accept Content-Type X-CSRF-TOKEN)
+      ALLOW_HEADERS = %w[Accept Content-Type X-CSRF-TOKEN]
       # SECURITY: Empty by default - origins must be explicitly configured
       # Previously was ["*", /./] which allowed all origins
       DEFAULT_ORIGINS = [] of (String | Regex)
@@ -81,7 +81,7 @@ module Azu
                                 "credentialed responses); list the allowed origins instead")
       end
 
-      def call(context : HTTP::Server::Context)
+      def call(context : HTTP::Server::Context) : Nil
         unless request_origin = @origin.of(context.request)
           # The answer depends on the Origin header even when it is absent: a cache must not hand this one to a request with one.
           Vary.add(context.response.headers, Headers::ORIGIN)
@@ -89,32 +89,50 @@ module Azu
         end
 
         if @origin.match?(request_origin)
-          # An origin listed by name (or pattern) is one CSRF may trust; a wildcard vouches for nobody, and `X-Origin`
-          # is not what a browser sends
-          context.request.cors_allowed = true if !@origin.wildcard? && context.request.headers.has_key?(Headers::ORIGIN)
-          is_preflight_request = preflight?(context)
-          # Set before a preflight is answered: its response is flushed, and what is set after that depends on how the
-          # server writes headers. A refusal below removes all of it again.
-          put_expose_header(context.response)
-          put_response_headers(context.response, request_origin)
-          # A refused preflight is already answered and closed: nothing more is granted on it.
-          # The answer to a preflight also depends on what it asks for.
-          Vary.add(context.response.headers, Headers::REQUEST_METHOD, Headers::REQUEST_HEADERS) if is_preflight_request
-          return if is_preflight_request && !Preflight.process(context, self)
-
-          call_next(context) unless is_preflight_request
+          grant(context, request_origin)
+        elsif preflight?(context) && !same_origin?(context.request, request_origin)
+          refuse_preflight(context)
         else
-          forbidden(context)
+          # Not an origin this handler grants anything to: the page's own origin (a browser names it on writes to its
+          # own server), or one that is not listed. The request goes on with no Access-Control-* header, so a browser
+          # keeps the response from the other site's script. CORS is not access control: a client that is not a
+          # browser sends any Origin it likes, and `Handler::CSRF` is what refuses another site's write.
+          Vary.add(context.response.headers, Headers::ORIGIN)
+          call_next(context)
         end
       end
 
-      def forbidden(context)
-        # A refusal grants nothing: drop whatever Access-Control-* header was already set for the request.
-        context.response.headers.map { |name, _| name }.each { |name| context.response.headers.delete(name) if name.downcase.starts_with?("access-control-") }
-        Vary.add(context.response.headers, Headers::ORIGIN)
-        error = Response::Forbidden.new
-        LogText.log_refusal(Log.for("Azu::Handler::CORS"), context.request, error, client: true)
-        error.to_s(context)
+      # A listed origin: its headers, and the answer to its preflight.
+      private def grant(context : HTTP::Server::Context, request_origin : String) : Nil
+        # An origin listed by name (or pattern) is one CSRF may trust; a wildcard vouches for nobody, and `X-Origin`
+        # is not what a browser sends
+        context.request.cors_allowed = true if !@origin.wildcard? && context.request.headers.has_key?(Headers::ORIGIN)
+        is_preflight_request = preflight?(context)
+        # Set before a preflight is answered: its response is flushed, and what is set after that depends on how the
+        # server writes headers. A refusal below removes all of it again.
+        put_expose_header(context.response)
+        put_response_headers(context.response, request_origin)
+        # A refused preflight is already answered and closed: nothing more is granted on it.
+        # The answer to a preflight also depends on what it asks for.
+        Vary.add(context.response.headers, Headers::REQUEST_METHOD, Headers::REQUEST_HEADERS) if is_preflight_request
+        return if is_preflight_request && !Preflight.process(context, self)
+
+        call_next(context) unless is_preflight_request
+      end
+
+      # The request's `Origin` is the origin it is served under (see `Handler::CSRF.same_origin?`). `X-Origin` is not
+      # what a browser sends and proves nothing.
+      private def same_origin?(request : HTTP::Request, request_origin : String) : Bool
+        request.headers[Headers::ORIGIN]? == request_origin && CSRF.same_origin?(request, request_origin)
+      end
+
+      # Answers a preflight that grants nothing: 204 with no Access-Control-* header, which is how a browser learns
+      # that the request it asked about is not allowed. The app is not called.
+      def refuse_preflight(context : HTTP::Server::Context) : Nil
+        headers = context.response.headers
+        headers.map { |name, _| name }.each { |name| headers.delete(name) if name.downcase.starts_with?("access-control-") }
+        Vary.add(headers, Headers::ORIGIN, Headers::REQUEST_METHOD, Headers::REQUEST_HEADERS)
+        context.response.status = HTTP::Status::NO_CONTENT
         context.response.close
       end
 
@@ -148,10 +166,11 @@ module Azu
     module Preflight
       extend self
 
-      # Answers the preflight: false when it was refused (a closed 403), true when its allow headers were written.
+      # Answers the preflight: false when it was refused (a closed 204 that allows nothing), true when its allow
+      # headers were written.
       def process(context, cors) : Bool
         unless valid?(context, cors)
-          cors.forbidden(context)
+          cors.refuse_preflight(context)
           return false
         end
 
@@ -159,14 +178,14 @@ module Azu
         true
       end
 
-      def valid?(context, cors)
+      def valid?(context, cors) : Bool
         valid_method?(context.request, cors.methods) &&
           valid_headers?(context.request, cors.headers)
       end
 
       # *allowed*: the headers a preflight may ask for. They are sent as configured (not as the request spelled them);
       # without it the request's own list is echoed.
-      def put_preflight_headers(request, response, max_age, allowed : Array(String)? = nil)
+      def put_preflight_headers(request, response, max_age, allowed : Array(String)? = nil) : Nil
         response.headers[Headers::ALLOW_METHODS] = request.headers[Headers::REQUEST_METHOD]
         request.headers[Headers::REQUEST_HEADERS]?.try do |requested|
           response.headers[Headers::ALLOW_HEADERS] = allowed ? allowed_spelling(requested, allowed) : requested
@@ -184,11 +203,11 @@ module Azu
         names.join(", ")
       end
 
-      def valid_method?(request, methods)
+      def valid_method?(request, methods) : Bool
         methods.includes? request.headers[Headers::REQUEST_METHOD]?
       end
 
-      def valid_headers?(request, headers)
+      def valid_headers?(request, headers) : Bool
         # Nothing asked for, nothing to allow: a bare preflight (a DELETE with no custom header) is decided by method.
         return true unless request_headers = request.headers[Headers::REQUEST_HEADERS]?
 
@@ -244,7 +263,7 @@ module Azu
         authority.each_char.all? { |char| char.ord > 0x20 && char.ord < 0x7f && !"/?#@,\\".includes?(char) }
       end
 
-      def wildcard?
+      def wildcard? : Bool
         @origins.includes? "*"
       end
 

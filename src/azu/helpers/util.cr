@@ -83,18 +83,14 @@ module Azu
         delimiter : String = ",",
         separator : String = ".",
       ) : String
-        # Handle negative numbers
-        negative = number < 0
-        number = number.abs
-
-        # Split into integer and decimal parts
-        str = number.to_s
-        parts = str.split(".")
+        # The sign is read from the text, not taken off with `abs`, which overflows for `Int64::MIN`
+        str = plain_digits(number)
+        negative = str.starts_with?('-')
+        parts = str.lchop('-').split(".")
         integer_part = parts[0]
         decimal_part = parts[1]?
 
-        # Add delimiters to integer part
-        formatted_integer = integer_part.reverse.gsub(/(\d{3})(?=\d)/, "\\1#{delimiter}").reverse
+        formatted_integer = delimit(integer_part, delimiter)
 
         # Combine parts
         result = if decimal_part
@@ -104,6 +100,22 @@ module Azu
                  end
 
         negative ? "-#{result}" : result
+      end
+
+      # The digits of *number* without an exponent: a float that holds a whole number is written as one (1234567.0
+      # is "1234567", 1e20 is a 1 and twenty zeros), a small fraction with its decimals (0.00001), where
+      # `Float#to_s` would write "1.0e+20" and "1.0e-5". A float that is not finite is written as `to_s` does.
+      private def plain_digits(number : Number) : String
+        return number.to_s unless number.is_a?(Float) && number.finite?
+        return "%.0f" % number if number == number.trunc
+
+        text = number.to_s
+        text.includes?('e') ? ("%.15f" % number).rstrip('0') : text
+      end
+
+      # *digits* in groups of three from the right.
+      private def delimit(digits : String, delimiter : String) : String
+        digits.reverse.gsub(/(\d{3})(?=\d)/, "\\1#{delimiter}").reverse
       end
 
       # Formats a number as currency.
@@ -122,10 +134,10 @@ module Azu
       ) : String
         formatted = "%.#{precision}f" % number.abs
         parts = formatted.split(".")
-        integer_part = parts[0].to_i64
         decimal_part = parts[1]?
 
-        formatted_integer = number_with_delimiter(integer_part, delimiter, separator)
+        # From the digits, not through an Int64: an amount beyond its range is still an amount
+        formatted_integer = delimit(parts[0], delimiter)
 
         result = if decimal_part && precision > 0
                    "#{formatted_integer}#{separator}#{decimal_part}"
@@ -148,6 +160,7 @@ module Azu
       # Util.percentage(0.756, precision: 1) # => "75.6%"
       # ```
       def percentage(number : Number, precision : Int32 = 0) : String
+        return "" if number.is_a?(Float) && !number.finite?
         value = (number * 100).round(precision)
         if precision > 0
           "%.#{precision}f%%" % value
@@ -413,6 +426,19 @@ module Azu
         text.split.map(&.capitalize).join(" ")
       end
 
+      # The attributes of HTML that are on by being present. For these, `"true"` writes the bare name and
+      # `"false"` leaves it out; for every other attribute they are values like any other (`value="true"`,
+      # `aria-hidden="false"`, `data-open="true"`).
+      BOOLEAN_ATTRIBUTES = Set{
+        "allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled",
+        "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule",
+        "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected",
+      }
+
+      def boolean_attribute?(name : String) : Bool
+        BOOLEAN_ATTRIBUTES.includes?(name.downcase)
+      end
+
       # Builds HTML attributes string from a hash. Values are escaped; an attribute whose name is not a valid
       # name (`[a-zA-Z_:][-a-zA-Z0-9_:.]*`) is left out and logged.
       #
@@ -425,9 +451,9 @@ module Azu
           if !attribute_name?(key.to_s)
             Log.for("azu.helpers").warn { "attribute #{key.to_s.inspect} was left out: not a valid attribute name" }
             nil
-          elsif value == "true" || value == true.to_s
+          elsif boolean_attribute?(key.to_s) && value == "true"
             key.to_s
-          elsif value == "false" || value == false.to_s
+          elsif boolean_attribute?(key.to_s) && value == "false"
             nil
           else
             "#{key}=\"#{escape_html(value.to_s)}\""
@@ -505,10 +531,11 @@ module Azu
           value = args[key_str]
           next if value.none? || value.undefined?
 
-          # Handle boolean attributes
-          if value.truthy? && (value.raw.is_a?(Bool) || value.to_s == "true")
-            result << %( #{key_str})
-          elsif !value.to_s.empty? && value.to_s != "false"
+          # A real boolean, or "true"/"false" for an attribute that is on by being present, toggles the attribute
+          toggle = value.raw.is_a?(Bool) || (boolean_attribute?(key_str) && {"true", "false"}.includes?(value.to_s))
+          if toggle
+            result << %( #{key_str}) if value.truthy? && value.to_s != "false"
+          elsif !value.to_s.empty?
             result << %( #{key_str}="#{escape_html(value.to_s)}")
           end
         end
@@ -524,16 +551,23 @@ module Azu
       # Util.parse_time(1705276800)   # => Time (from unix timestamp)
       # ```
       def parse_time(value) : Time
+        parse_time?(value) || Time.utc
+      end
+
+      # As `parse_time`, but nil for a value that is no time (nil, an empty or unreadable string, another type),
+      # where `parse_time` answers the current time. The template filters use it, so a missing date renders as
+      # nothing instead of as today.
+      def parse_time?(value) : Time?
         case value
         when Time
           value
         when Int32, Int64
           Time.unix(value.to_i64)
         when String
-          value =~ /^\d+$/ ? Time.unix(value.to_i64) : parse_time_string(value)
-        else
-          Time.utc
+          value =~ /\A\d+\z/ ? value.to_i64?.try { |seconds| Time.unix(seconds) } : parse_time_string(value)
         end
+      rescue ArgumentError
+        nil # a number of seconds no `Time` holds
       end
 
       # Formats without an offset, most specific first: `Time::Format#parse` stops at the end of
@@ -541,15 +575,15 @@ module Azu
       LOCAL_TIME_FORMATS = ["%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"]
 
       # Parses an RFC 3339 / ISO 8601 string with offset, then a local date-time (UTC), then a date;
-      # the current time when none matches.
-      private def parse_time_string(value : String) : Time
+      # nil when none matches.
+      private def parse_time_string(value : String) : Time?
         Time.parse_rfc3339(value)
       rescue Time::Format::Error | ArgumentError
         LOCAL_TIME_FORMATS.each do |format|
           return Time.parse(value, format, Time::Location::UTC)
         rescue Time::Format::Error | ArgumentError
         end
-        Time.utc
+        nil
       end
     end
   end

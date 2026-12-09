@@ -72,7 +72,7 @@ module Azu
               redis.eval(SCRIPT, [counter_key(key), block_key(key)], [limits.interval, limits.threshold, limits.duration])
             end
             verdict(answer.as(Int64).to_i32)
-          rescue error : ::Redis::Error | IO::Error | OpenSSL::Error
+          rescue error : ::Redis::Error | IO::Error | OpenSSL::Error | TypeCastError | OverflowError
             back_off(error)
             @fallback.hit(key, limits)
           end

@@ -32,7 +32,7 @@ module Azu
           memory_after = PerformanceMetrics.current_memory_usage
           processing_time = (end_time - start_time).total_milliseconds
 
-          endpoint_name = get_endpoint_name(context.request)
+          endpoint_name = get_endpoint_name(context)
 
           @metrics.record_request(
             endpoint: endpoint_name,
@@ -342,21 +342,13 @@ module Azu
         end
       end
 
-      private def get_endpoint_name(request : HTTP::Request) : String
-        # Try to get endpoint name from header set by endpoint handler
-        endpoint_name = request.headers["X-Azu-Endpoint"]?
-        return endpoint_name if endpoint_name
+      # What a request is counted under: the endpoint that served it, else the route pattern it matched
+      # (`/users/:id`, never the path), else UNMATCHED. The set of names is as large as the app's route table, whatever
+      # paths clients ask for.
+      UNMATCHED = "unmatched"
 
-        # Fallback to path-based name
-        path = request.resource.split('?').first
-        segments = path.split('/').reject(&.empty?)
-        return "root" if segments.empty?
-
-        # Create a normalized endpoint name
-        segments.map do |segment|
-          # Replace parameters with placeholder
-          segment.starts_with?(':') ? ":param" : segment
-        end.join("_")
+      private def get_endpoint_name(context : HTTP::Server::Context) : String
+        context.azu_endpoint || context.route_pattern || UNMATCHED
       end
 
       private def generate_request_id : String

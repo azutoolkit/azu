@@ -238,9 +238,8 @@ describe Azu::Handler::SimpleLogger do
       next_handler, verify = create_next_handler(1)
       handler.next = next_handler
 
-      headers = HTTP::Headers.new
-      headers["X-Azu-Endpoint"] = "UserEndpoint"
-      context, io = create_context("GET", "/test", headers)
+      context, io = create_context("GET", "/test")
+      context.azu_endpoint = "UserEndpoint"
 
       handler.call(context)
 

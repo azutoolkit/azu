@@ -76,7 +76,7 @@ module Azu
 
     # Build the handler chain, returning nil if empty
     def build? : HTTP::Handler?
-      return nil if @handlers.empty?
+      return if @handlers.empty?
       build
     end
 

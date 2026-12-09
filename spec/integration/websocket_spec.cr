@@ -99,10 +99,11 @@ describe "WebSocket Integration" do
       context.response.headers["Access-Control-Allow-Origin"].should eq("https://example.com")
     end
 
-    it "blocks WebSocket from invalid origin" do
+    # CORS does not gate an upgrade: the channel's own origin check does (`Azu::Channel.allowed_origins`).
+    it "passes a WebSocket upgrade from an origin it does not list on, with nothing granted" do
       cors = Azu::Handler::CORS.new(origins: ["https://allowed.com"])
 
-      ws_handler, verify = create_next_handler(0)
+      ws_handler, verify = create_next_handler(1)
       cors.next = ws_handler
 
       headers = HTTP::Headers.new
@@ -112,7 +113,7 @@ describe "WebSocket Integration" do
 
       cors.call(context)
 
-      context.response.status_code.should eq(403)
+      context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
       verify.call
     end
   end

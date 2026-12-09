@@ -265,15 +265,13 @@ module Azu
         return unless CONFIG.env.production?
 
         spawn(name: "external-log-sender") do
-          begin
-            # Example: Send to external service
-            # ExternalLogService.send_batch(batch)
-            Log.for("Azu::AsyncLogging").debug { "Sent #{batch.size} entries to external service" }
-          rescue ::Channel::ClosedError
-            # `Log` is closed: the program is exiting
-          rescue ex
-            Log.for("Azu::AsyncLogging").error(exception: ex) { "Failed to send to external service" }
-          end
+          # Example: Send to external service
+          # ExternalLogService.send_batch(batch)
+          Log.for("Azu::AsyncLogging").debug { "Sent #{batch.size} entries to external service" }
+        rescue ::Channel::ClosedError
+          # `Log` is closed: the program is exiting
+        rescue ex
+          Log.for("Azu::AsyncLogging").error(exception: ex) { "Failed to send to external service" }
         end
       end
 
@@ -358,9 +356,9 @@ module Azu
         }
 
         # Log the error
-        Log.for("Azu::ErrorReporter").error(exception: exception) {
+        Log.for("Azu::ErrorReporter").error(exception: exception) do
           "Error processed: #{exception.class.name}"
-        }
+        end
 
         # Send to external error reporting service
         send_to_error_service(exception, error_context)
@@ -375,15 +373,13 @@ module Azu
         return unless CONFIG.env.production?
 
         spawn(name: "external-error-sender") do
-          begin
-            # Example: Send to Sentry, Rollbar, etc.
-            # ErrorReportingService.report(exception, context)
-            Log.for("Azu::ErrorReporter").debug { "Error sent to external service" }
-          rescue ::Channel::ClosedError
-            # `Log` is closed: the program is exiting
-          rescue ex
-            Log.for("Azu::ErrorReporter").error(exception: ex) { "Failed to send error to external service" }
-          end
+          # Example: Send to Sentry, Rollbar, etc.
+          # ErrorReportingService.report(exception, context)
+          Log.for("Azu::ErrorReporter").debug { "Error sent to external service" }
+        rescue ::Channel::ClosedError
+          # `Log` is closed: the program is exiting
+        rescue ex
+          Log.for("Azu::ErrorReporter").error(exception: ex) { "Failed to send error to external service" }
         end
       end
 

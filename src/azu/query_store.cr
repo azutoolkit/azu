@@ -241,7 +241,7 @@ module Azu
     def n_plus_one(queries : Array(QueryMetric), threshold : Int32) : Array(NPlusOneAlert)
       groups = Hash({String?, String}, Array(QueryMetric)).new
       queries.each do |query|
-        next unless query.select? && !query.request_id.nil?
+        next if !query.select? || query.request_id.nil?
         (groups[{query.request_id, query.normalized_sql}] ||= [] of QueryMetric) << query
       end
 

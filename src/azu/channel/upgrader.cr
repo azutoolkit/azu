@@ -33,11 +33,12 @@ module Azu
         config = Azu.current_config
         app = Azu.current_app
         nodelay = config.websocket.tcp_nodelay?
+        write_timeout = config.websocket.write_timeout
         # The route's params: by the time the block runs a mount has put its own back on the request
         params = context.request.path_params?
         response.upgrade do |io|
           context.request.path_params = params
-          ServerLimits.release(io)
+          ServerLimits.release(io, write_timeout)
           TCPNoDelay.apply(io, nodelay)
           Azu.with_scope(app, config) do
             socket = HTTP::WebSocket.new(BoundedProtocol.new(io, @channel.max_message_size))

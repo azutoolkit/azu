@@ -66,8 +66,7 @@ describe "Number Helpers" do
       template = crinja.from_string("{{ 1234567 | number_with_delimiter }}")
       result = template.render
 
-      # Crinja treats integers as floats, so .0 is appended
-      result.should contain "1,234,567"
+      result.should eq "1,234,567"
     end
 
     it "supports custom delimiter" do

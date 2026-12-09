@@ -61,8 +61,8 @@ subscription.cancel
 | Backend | Reach | Notes |
 | --- | --- | --- |
 | `PubSub::Memory.new` | one process | The default. No fibers and no connections; `subscriber_count` returns the number of live subscriptions |
-| `PubSub::Redis.new(url = PubSub::Redis.default_url, prefix = "azu:pubsub:", listen_timeout = 2.seconds)` | every process on the same Redis and prefix | Acquires the shared [`Azu::Redis`](redis.md) client for *url* (a pool of 2, 5 second timeouts) and closes it on `shutdown` |
-| `PubSub::Redis.new(client : Azu::Redis::Client, prefix = "azu:pubsub:", owned = false, listen_timeout = 2.seconds)` | the same | Uses a client you built; it stays yours to close |
+| `PubSub::Redis.new(url = PubSub::Redis.default_url, prefix = "azu:pubsub:", listen_timeout = 2.seconds, heartbeat = 15.seconds)` | every process on the same Redis and prefix | Acquires the shared [`Azu::Redis`](redis.md) client for *url* (a pool of 2, 5 second timeouts) and closes it on `shutdown` |
+| `PubSub::Redis.new(client : Azu::Redis::Client, prefix = "azu:pubsub:", owned = false, listen_timeout = 2.seconds, heartbeat = 15.seconds)` | the same | Uses a client you built; it stays yours to close |
 
 `PubSub::Redis.default_url` reads `PUBSUB_REDIS_URL`, then `REDIS_URL`, then `redis://localhost:6379/0`:
 
@@ -140,6 +140,10 @@ from its transport, as `PubSub::Redis` does.
 - One dedicated connection, outside the pool, listens on `PSUBSCRIBE <prefix>*` and dispatches to the local
   subscribers. When it drops, the listener reconnects with jittered exponential backoff (0.5 seconds, doubling up to
   15) until `shutdown`. Messages published while it is away are lost.
+- Every `heartbeat` the backend publishes an empty message on `<prefix>\u001fheartbeat`. When one it published
+  did not come back by the next, the listener connection is closed and replaced: a link that died without closing
+  (a dropped NAT entry) is found within two heartbeats. Subscribers never receive that topic. A zero span turns the
+  check off.
 - `broadcast` publishes `<prefix><topic>` through the shared pool; a dead connection is replaced and the publish
   retried as the client's `retry` setting allows, and a failure beyond that is raised to the broadcaster.
 - `subscribe` returns once Redis has confirmed the pattern subscription, so a broadcast made right after it is

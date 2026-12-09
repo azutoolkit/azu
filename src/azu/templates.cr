@@ -213,7 +213,7 @@ module Azu
     # escaped: HTML escaping would corrupt them, and they need their own encoding (`| tojson` for JSON and
     # JavaScript). `xml`, `rss`, `atom`, `svg`, `html` and `htm` stay escaped. A single block opts out inside a
     # template: `{% autoescape false %}...{% endautoescape %}`.
-    PLAIN_TEXT_EXTENSIONS = %w(txt text json js mjs css csv md markdown yml yaml sql sh)
+    PLAIN_TEXT_EXTENSIONS = %w[txt text json js mjs css csv md markdown yml yaml sql sh]
 
     # The autoescape rule of the environment. Crinja decides per template from the file name, and only knows
     # `html`, `htm` and `xml`; a `.jinja` or `.j2` name (the framework's own default, see `Renderable#page_path`)
@@ -504,21 +504,19 @@ module Azu
           next false unless Dir.exists?(template_path)
 
           Dir.glob(File.join(template_path, "**", "*.{html,jinja,j2}")).any? do |file_path|
-            begin
-              current_mtime = File.info(file_path).modification_time
-              cached_mtime = @template_mtimes[file_path]?
+            current_mtime = File.info(file_path).modification_time
+            cached_mtime = @template_mtimes[file_path]?
 
-              if cached_mtime.nil? || current_mtime > cached_mtime
-                @template_mtimes[file_path] = current_mtime
-                return true
-              end
-
-              false
-            rescue File::NotFoundError
-              # File was deleted, consider it a change
-              @template_mtimes.delete(file_path)
-              true
+            if cached_mtime.nil? || current_mtime > cached_mtime
+              @template_mtimes[file_path] = current_mtime
+              return true
             end
+
+            false
+          rescue File::NotFoundError
+            # File was deleted, consider it a change
+            @template_mtimes.delete(file_path)
+            true
           end
         end
       end
@@ -533,11 +531,9 @@ module Azu
           next unless Dir.exists?(template_path)
 
           Dir.glob(File.join(template_path, "**", "*.{html,jinja,j2}")).each do |file_path|
-            begin
-              @template_mtimes[file_path] = File.info(file_path).modification_time
-            rescue File::NotFoundError
-              # Skip files that don't exist
-            end
+            @template_mtimes[file_path] = File.info(file_path).modification_time
+          rescue File::NotFoundError
+            # Skip files that don't exist
           end
         end
       end

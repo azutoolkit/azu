@@ -252,7 +252,7 @@ describe "Security Integration" do
       verify.call
     end
 
-    it "blocks invalid origins in preflight" do
+    it "allows nothing to an invalid origin's preflight, and does not call the app" do
       cors = Azu::Handler::CORS.new(origins: ["https://allowed.com"])
       final_handler, verify = create_next_handler(0)
       cors.next = final_handler
@@ -265,7 +265,9 @@ describe "Security Integration" do
 
       cors.call(context)
 
-      context.response.status_code.should eq(403)
+      context.response.status_code.should eq(204)
+      context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
+      context.response.headers.has_key?("Access-Control-Allow-Methods").should be_false
       verify.call
     end
   end

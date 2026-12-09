@@ -24,6 +24,9 @@ module Azu
     # Topic of messages a component sends to itself.
     SELF_TOPIC = "@self"
 
+    # Timers one component may have running at a time.
+    MAX_TIMERS = 64
+
     # All the live state of one client: its components and the work of mounting them, routing
     # events and messages to them and working out what changed in the DOM.
     #
@@ -205,6 +208,7 @@ module Azu
       # :nodoc:
       def schedule(id : String, interval : Time::Span, payload : String, repeat : Bool) : Nil
         return unless entry = @registry[id]?
+        return refuse_timer(entry) if entry.timers.add(1) >= MAX_TIMERS
         Azu.spawn_scoped("azu-spark-timer") do
           loop do
             select
@@ -215,7 +219,16 @@ module Azu
               break unless repeat
             end
           end
+        ensure
+          entry.timers.sub(1)
         end
+      end
+
+      # A component that starts a timer per event (an `every` in `handle_event`) would otherwise add a fiber for
+      # each one until it unmounts.
+      private def refuse_timer(entry : Entry) : Nil
+        entry.timers.sub(1)
+        Log.for("Azu::Spark").warn { "#{entry.component.class} already has #{MAX_TIMERS} timers running: this one was not started" }
       end
 
       # :nodoc:
@@ -265,7 +278,7 @@ module Azu
       end
 
       private def abandon(root_id : String) : Nil
-        @registry.entries.select { |entry| entry.root_id == root_id }.sort_by { |entry| -entry.depth }.each do |entry|
+        @registry.entries.select { |entry| entry.root_id == root_id }.sort_by! { |entry| -entry.depth }.each do |entry|
           @registry.delete(entry.id)
           retire(entry)
         end

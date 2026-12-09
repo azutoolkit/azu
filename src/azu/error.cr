@@ -76,7 +76,7 @@ module Azu
 
     # Lazy getter for environment data
     def environment : Hash(String, String)?
-      return nil unless @_load_environment
+      return unless @_load_environment
 
       @_environment ||= CachedEnvironment.get
     end
@@ -189,13 +189,13 @@ module Azu
 
     private def log : ::Log
       Azu.current_config.log
-    rescue ex : Exception
+    rescue Exception
       ::Log.for("Azu::ErrorReporter")
     end
 
     private def env : Environment
       Azu.current_config.env
-    rescue ex : Exception
+    rescue Exception
       Environment::Development
     end
 
@@ -256,13 +256,13 @@ module Azu
       @message = begin
         msg = error.message
         msg.nil? ? "Unknown error" : msg
-      rescue ex : Exception
+      rescue Exception
         "Unknown error"
       end
       @backtrace = begin
         bt = error.backtrace
         bt.nil? ? [] of String : bt
-      rescue ex : Exception
+      rescue Exception
         [] of String
       end
       @fingerprint = generate_fingerprint(error)
@@ -293,7 +293,7 @@ module Azu
             first_backtrace = first_trace
           end
         end
-      rescue ex : Exception
+      rescue Exception
         first_backtrace = "no_trace"
       end
 

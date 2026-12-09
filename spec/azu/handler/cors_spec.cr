@@ -3,6 +3,12 @@ require "../../support/integration_helpers"
 
 include IntegrationHelpers
 
+# The status of a response that grants nothing: it must carry no Access-Control-* header.
+private def ungranted_status(response) : Int32
+  response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
+  response.status_code
+end
+
 describe Azu::Handler::CORS do
   describe "initialization" do
     it "initializes with default values" do
@@ -102,9 +108,9 @@ describe Azu::Handler::CORS do
       verify.call
     end
 
-    it "rejects requests from non-matching origin" do
+    it "passes a request from a non-matching origin on, and grants it nothing" do
       handler = Azu::Handler::CORS.new(origins: ["https://example.com"])
-      next_handler, verify = create_next_handler(0)
+      next_handler, verify = create_next_handler(1)
       handler.next = next_handler
 
       headers = HTTP::Headers.new
@@ -113,8 +119,8 @@ describe Azu::Handler::CORS do
 
       handler.call(context)
 
-      context.response.status_code.should eq(403)
-      context.response.headers["Content-Type"].should eq("text/plain")
+      ungranted_status(context.response).should eq 200
+      get_response_body(context, io).should eq("OK")
       verify.call
     end
 
@@ -178,7 +184,7 @@ describe Azu::Handler::CORS do
 
       handler.call(context)
 
-      context.response.status_code.should eq(403)
+      ungranted_status(context.response).should eq 204
       verify.call
     end
 
@@ -193,7 +199,7 @@ describe Azu::Handler::CORS do
 
         handler.call(context)
 
-        context.response.status_code.should eq(403)
+        ungranted_status(context.response).should eq 204
         context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
         context.response.headers.has_key?("Access-Control-Allow-Credentials").should be_false
         context.response.headers["Vary"].split(',').map(&.strip).should contain("Origin")
@@ -207,7 +213,7 @@ describe Azu::Handler::CORS do
 
         handler.call(context)
 
-        context.response.status_code.should eq(403)
+        ungranted_status(context.response).should eq 200
         context.response.headers["Vary"].split(',').map(&.strip).should contain("Origin")
       end
     end
@@ -472,9 +478,9 @@ describe Azu::Handler::CORS do
   end
 
   describe "edge cases" do
-    it "handles empty origin list" do
+    it "grants nothing with an empty origin list, and passes the request on" do
       handler = Azu::Handler::CORS.new(origins: [] of String)
-      next_handler, verify = create_next_handler(0)
+      next_handler, verify = create_next_handler(1)
       handler.next = next_handler
 
       headers = HTTP::Headers.new
@@ -483,7 +489,7 @@ describe Azu::Handler::CORS do
 
       handler.call(context)
 
-      context.response.status_code.should eq(403)
+      ungranted_status(context.response).should eq 200
       verify.call
     end
 
@@ -581,7 +587,7 @@ describe Azu::Handler::CORS do
 
       response = serve.call(cors, ->(client : HTTP::Client) { client.options("/", preflight) })
 
-      response.status_code.should eq(403)
+      ungranted_status(response).should eq 204
       response.headers["Access-Control-Allow-Origin"]?.should be_nil
       response.headers["Access-Control-Allow-Methods"]?.should be_nil
     end
@@ -591,7 +597,7 @@ describe Azu::Handler::CORS do
 
       response = serve.call(cors, ->(client : HTTP::Client) { client.options("/", preflight) })
 
-      response.status_code.should eq(403)
+      ungranted_status(response).should eq 204
       response.headers["Access-Control-Allow-Origin"]?.should be_nil
     end
   end
@@ -652,7 +658,7 @@ describe Azu::Handler::CORS do
         "Access-Control-Request-Headers" => "Content-Type",
       })
 
-      response.status_code.should eq 403
+      ungranted_status(response).should eq 204
       response.headers["Access-Control-Allow-Origin"]?.should be_nil
     end
   end

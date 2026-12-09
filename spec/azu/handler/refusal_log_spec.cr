@@ -35,20 +35,14 @@ describe "refusals written by handlers" do
     context.response.status_code.should eq 403
   end
 
-  it "names the client and, for CORS, the origin in the line" do
+  it "names the client in the line" do
     spoof = Azu::Handler::IpSpoofing.new
     spoof.next = create_next_handler(0)[0]
     context, _ = create_context_with_remote_addr("GET", "/spoofed", "192.0.2.7", HTTP::Headers{"X-Forwarded-For" => "1.1.1.1", "X-Client-IP" => "2.2.2.2"})
-    cors = Azu::Handler::CORS.new(origins: ["https://example.com"])
-    cors.next = create_next_handler(0)[0]
-    refused, _ = create_context_with_remote_addr("GET", "/data", "192.0.2.8", HTTP::Headers{"Origin" => "https://evil.test\u202e"})
 
     Log.capture("*") do |logs|
       spoof.call(context)
       logs.next(:warn, /GET \/spoofed -> 403.*192\.0\.2\.7/)
-      cors.call(refused)
-      logs.next(:warn, /GET \/data -> 403.*192\.0\.2\.8.*https:\/\/evil\.test/)
-      logs.entry.message.should_not contain("\u202e")
     end
   end
 
@@ -64,19 +58,18 @@ describe "refusals written by handlers" do
     end
   end
 
-  it "logs a refused CORS origin and a refused preflight once each, at warn" do
+  it "logs nothing for an origin CORS does not list, or a preflight it does not allow: neither is a refusal" do
     handler = Azu::Handler::CORS.new(origins: ["https://example.com"], methods: ["POST"], headers: ["Content-Type"])
-    handler.next = create_next_handler(0)[0]
+    handler.next = create_next_handler(1)[0]
 
     Log.capture("*") do |logs|
       origin, _ = create_context("GET", "/data", HTTP::Headers{"Origin" => "https://evil.test"})
       handler.call(origin)
-      logs.next(:warn, /GET \/data -> 403/)
       logs.empty
 
       preflight, _ = create_context("OPTIONS", "/data", HTTP::Headers{"Origin" => "https://example.com", "Access-Control-Request-Method" => "DELETE", "Access-Control-Request-Headers" => "Content-Type"})
       handler.call(preflight)
-      logs.next(:warn, /OPTIONS \/data -> 403/)
+      preflight.response.status_code.should eq 204
       logs.empty
     end
   end

@@ -69,8 +69,8 @@ After the last handler the app's router takes the request. `Router#process`
 2. looks the method and path up in its segment tree; a WebSocket upgrade, which must be a `GET`, is looked up as its own method,
 3. answers an unmatched request itself with a `404` error response in the format of the `Accept` header, without
    raising, and logs the miss from the `Router` source,
-4. stores the matched parameters (`/users/:id`) in `context.request.path_params` and the endpoint name in the
-   `X-Azu-Endpoint` request header (which `Logger` prints), and
+4. stores the matched parameters (`/users/:id`) in `context.request.path_params`, and the endpoint (which keeps
+   its name in `context.azu_endpoint`, for `Logger` to print) is the one that runs, and
 5. calls the endpoint.
 
 Routes come from the endpoint macros (`get "/users/:id"` in the endpoint body, registered on `Azu::App.default`) or

@@ -111,6 +111,9 @@ module Azu
 
       STATE_CHANGING_METHODS = %w[POST PUT PATCH DELETE]
 
+      # The most clients whose anonymous events are counted at once (see `AuditConfiguration#anonymous_rate_limit`).
+      MAX_BUCKETS = 10_000
+
       private struct RateBucket
         property count : Int32
         property window_start : Time::Instant
@@ -225,6 +228,13 @@ module Azu
         )
       end
 
+      # :nodoc:
+      #
+      # How many clients have an anonymous rate-limit window open.
+      def tracked_clients : Int32
+        @buckets_mutex.synchronize { @buckets.size }
+      end
+
       # Resets anonymous rate-limit buckets (for specs).
       def reset_rate_limits! : Nil
         @buckets_mutex.synchronize { @buckets.clear }
@@ -291,17 +301,7 @@ module Azu
           key = event.client_address || "unknown"
           window = cfg.audit.anonymous_rate_window
           now = Time.instant
-          count = @buckets_mutex.synchronize do
-            bucket = @buckets[key]?
-            if bucket.nil? || (now - bucket.window_start) >= window
-              @buckets[key] = RateBucket.new(1, now)
-              1
-            else
-              next_count = bucket.count + 1
-              @buckets[key] = RateBucket.new(next_count, bucket.window_start)
-              next_count
-            end
-          end
+          count = @buckets_mutex.synchronize { count_anonymous(key, now, window) }
 
           if count == limit + 1
             rate_limited_event = Instrumentation::AuditEvent.new(
@@ -329,12 +329,35 @@ module Azu
         Instrumentation.report_audit(event)
       end
 
-      private def client_ip(context : HTTP::Server::Context) : String?
-        if forwarded = context.request.headers["X-Forwarded-For"]?
-          first = forwarded.split(',').first?.try(&.strip)
-          return first if first && !first.empty?
+      # Counts one anonymous event of *key* in its window. A window that ended starts over at the back of the table, so
+      # the table stays in the order the windows began: the ended ones are at the front and are dropped here, and past
+      # MAX_BUCKETS the oldest window goes. Call inside `@buckets_mutex`.
+      private def count_anonymous(key : String, now : Time::Instant, window : Time::Span) : Int32
+        while (first = @buckets.first_value?) && (now - first.window_start) >= window
+          @buckets.shift
         end
-        context.request.remote_address.try(&.to_s)
+
+        if bucket = @buckets[key]?
+          @buckets[key] = RateBucket.new(bucket.count + 1, bucket.window_start)
+          return bucket.count + 1
+        end
+
+        @buckets.shift if @buckets.size >= MAX_BUCKETS
+        @buckets[key] = RateBucket.new(1, now)
+        1
+      end
+
+      # The client the event is recorded for and anonymous events are counted under: the connection's peer, or the
+      # client `X-Forwarded-For` names when the peer is one of `config.trusted_proxies` (see `ClientAddress.client`).
+      # The header alone is never believed (the sender writes it), and the port is left out (it changes per connection).
+      private def client_ip(context : HTTP::Server::Context) : String?
+        peer = context.request.remote_address
+        return peer.try(&.to_s) unless peer.is_a?(Socket::IPAddress)
+        parsed = Handler::ClientAddress.parse(peer.address) || return peer.address
+
+        trusted = (@config || Azu.current_config).trusted_proxy_networks
+        client = Handler::ClientAddress.client(parsed, context.request.headers.get?("X-Forwarded-For"), trusted)
+        Handler::ClientAddress.to_s(client || parsed)
       end
     end
   end

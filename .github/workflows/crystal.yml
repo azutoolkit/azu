@@ -144,7 +144,7 @@ jobs:
         run: crystal run lib/ameba/bin/ameba.cr -- --no-color -f progress ./src
 
       # Every spec file, not a hand-picked list: a file that is not listed here is a file that is
-      # never run. spec/azu_spec.cr drives a prebuilt binary and is left out (it is stale).
+      # never run.
       - name: Run all specs
         run: crystal spec $(find spec -name '*_spec.cr' | sort)
 
@@ -289,7 +289,7 @@ jobs:
     env:
       CRYSTAL_ENV: pipeline
       CRYSTAL_WORKERS: "16"
-      CONCURRENCY_SPECS: spec/azu/mt_stress_spec.cr spec/azu/app_scope_spec.cr spec/azu/graceful_shutdown_spec.cr spec/azu/performance_scope_spec.cr spec/azu/json_response_spec.cr spec/azu/template_body_limit_spec.cr
+      CONCURRENCY_SPECS: spec/azu/mt_stress_spec.cr spec/azu/app_scope_spec.cr spec/azu/graceful_shutdown_spec.cr spec/azu/performance_scope_spec.cr spec/azu/json_response_spec.cr spec/azu/template_body_limit_spec.cr spec/azu/channel_outbox_spec.cr spec/azu/helpers/template_helper_fixes_spec.cr
     steps:
       - uses: actions/checkout@v7
 

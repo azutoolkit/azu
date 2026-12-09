@@ -3,7 +3,7 @@ require "mime"
 module Azu
   module Handler
     class Static < HTTP::StaticFileHandler
-      ZIPPED_FILE_EXTENSIONS = %w(.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2)
+      ZIPPED_FILE_EXTENSIONS = %w[.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2]
 
       # A single byte range: `bytes=first-last`, `bytes=first-` or `bytes=-suffix`
       RANGE_HEADER = /\Abytes=(\d*)-(\d*)\z/
@@ -453,7 +453,7 @@ module Azu
       end
 
       private def etag(context, file_path)
-        etag = %{W/"#{File.info(file_path).modification_time.to_unix}"}
+        etag = %(W/"#{File.info(file_path).modification_time.to_unix}")
         context.response.headers["ETag"] = etag
         return false if !context.request.headers["If-None-Match"]? || context.request.headers["If-None-Match"] != etag
         context.response.headers.delete "Content-Type"
@@ -508,9 +508,9 @@ module Azu
         File.open(file_path) do |file|
           next serve_range(file, env) if range_request?(env)
 
-          if request_headers.includes_word?("Accept-Encoding", "gzip") && filesize > minsize && zip_file?(file_path)
+          if Negotiation.accepts_encoding?(request_headers, "gzip") && filesize > minsize && zip_file?(file_path)
             gzip_encoding(env, file)
-          elsif request_headers.includes_word?("Accept-Encoding", "deflate") && filesize > minsize && zip_file?(file_path)
+          elsif Negotiation.accepts_encoding?(request_headers, "deflate") && filesize > minsize && zip_file?(file_path)
             deflate_endcoding(env, file)
           else
             env.response.content_length = filesize

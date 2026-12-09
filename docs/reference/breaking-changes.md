@@ -13,6 +13,131 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**Template helpers render nothing for a value that is not there.** A date filter given `nil` or text it could
+not read (`date_format`, `time_ago`, `relative_time`, `l`, `time_tag`, `distance_of_time_between`) rendered the
+current time, and `currency` rendered `$0.00` for `nil`. They now render an empty string, as do
+`number_with_delimiter`, `percentage` and `number_to_human` for a value that is no number (or is not finite,
+which used to raise). `Util.parse_time` still answers the current time; `Util.parse_time?` answers nil.
+
+**`number_with_delimiter` writes an integer as one.** `{{ 1234567 | number_with_delimiter }}` is `1,234,567`
+(it was `1,234,567.0`), and an integer past 2^53 keeps its digits. `number_to_human` moves a number that rounds
+up to a thousand of its unit to the next one: 999 950 is `1 million`, not `1000 thousand`.
+
+**Three unused methods are gone.** `Azu::Endpoint#json` (it called a `body` method the endpoint does not have, so an endpoint
+that used it never compiled: declare the fields on the request contract, or read `context.request.body`),
+`Response::Error#report_error` and
+`Handler::SimpleLogger#message` with its formatting helpers.
+
+**`"true"` and `"false"` are attribute values, except for boolean attributes.** A helper given `value="true"`
+wrote a bare `value`, and `aria-hidden="false"` or `data-open="false"` were left out. Only the attributes HTML
+turns on by their presence (`disabled`, `checked`, `required`, `hidden`, ... `Util::BOOLEAN_ATTRIBUTES`) are
+toggled by `"true"`/`"false"` now; every other attribute is written with the value it was given.
+
+**`t` fills a translation in one pass and falls back to the language.** A value passed for one placeholder is
+no longer searched for further placeholders (`name: "%{secret}"` stays that text). A locale with a region
+(`es-MX`, `es_MX`) falls back to its language (`es`) before the fallback and default locales.
+`TemplateContext#accept_language` answers the language with the highest `q`, not the first one listed.
+
+**`Channel#send` queues the frame; it no longer writes on the caller's fiber.** A broadcast wrote to each
+subscriber's socket in turn, on the broadcaster's fiber (with Redis, on the one fiber that listens), and an
+upgraded socket had no write timeout: one peer that stopped reading stalled every other subscriber, and its idle
+timeout never fired. Each connection now has an outbox of `websocket.outbox_capacity` frames (256,
+`WEBSOCKET_OUTBOX_CAPACITY`) written by a fiber of its own. What changes for a channel:
+
+- `send` and `close` return at once. `send` no longer raises `IO::Error` for a peer that is gone; a frame for a
+  connection that is closing is dropped. Code that rescued the error to notice a dead peer should use `on_close`.
+- A peer whose outbox is full is closed with `1013` (try again later) and its backlog dropped. Before a queue
+  counts as full, `send` gives the writer up to 5 ms, and at most 100 ms in all until the peer has caught up, so
+  a peer that reads too slowly for what it is sent is closed as well. The connection of a peer that does not
+  answer the close is ended a second later, also while a write to it is still waiting.
+- A frame is on the wire some time after `send` returns: a test that reads the socket's IO right after `send`
+  has to wait for it.
+- A write to an upgraded socket gives up after `websocket.write_timeout` (30 seconds, `WEBSOCKET_WRITE_TIMEOUT`,
+  `0` for none), which closes the connection.
+- A close reason longer than a control frame may carry (123 bytes after the code) is cut.
+
+**A cache `default_ttl` below one second is refused.** `CACHE_DEFAULT_TTL=0` used to build a cache whose
+Redis writes failed one by one (`SETEX` with a zero time). `Azu::Cache::Configuration#validate!` now raises
+`ArgumentError` for it when the cache is enabled. The Redis store also keeps a TTL to the millisecond
+(`PSETEX`, `PEXPIRE`), so `ttl: 500.milliseconds` lasts half a second, not a whole one or none.
+
+**A failed `Presence.untrack` is finished by the heartbeat.** When the store refused the delete, the meta was
+put back among the ones the node owns, and the heartbeat tracked it again for the life of the process although
+its socket was gone. The error is still raised, but the meta is no longer owned: the next `sweep` deletes it and
+publishes the leave. A second `untrack` for it returns an empty array.
+
+**`PubSub::Redis` publishes a heartbeat.** Every 15 seconds (`heartbeat:`, a zero span turns it off) it
+publishes an empty message on `<prefix>\u001fheartbeat` and replaces the listener connection when one it
+published never came back: a link that died without closing no longer stops deliveries for good. Subscribers
+never receive that topic; anything else that reads the prefix with `PSUBSCRIBE` sees it.
+
+**A Spark component runs at most 64 timers.** `socket.every` and `socket.send_after` past
+`Azu::Spark::MAX_TIMERS` running timers of one component log a warning and start nothing. A component that
+started a timer per event leaked a fiber for each until it unmounted.
+
+**`redirect` answers 303 unless told otherwise.** `redirect to: "/posts"` in an endpoint used to answer
+`301 Moved Permanently`, which a browser remembers for good and which may repeat a POST. The default is now
+`303 See Other`, the answer a form post wants. Pass `status: 301` (or `308`) where an address really moved.
+
+**`Endpoint.path` percent-encodes its values and fills whole segments.** `UserEndpoint.path(id: "a/b")` is now
+`/users/a%2Fb` (it was `/users/a/b`), and a value for `id` no longer rewrites the start of a segment named
+`:identifier`. Code that encoded a value before passing it must stop, or it is encoded twice.
+
+**The endpoint name is no longer a request header.** `Azu::Endpoint` used to write its name into the
+`X-Azu-Endpoint` request header, and the request log and the performance monitor read it back, so a request no
+endpoint served was logged under whatever the client sent in that header. The name is now
+`context.azu_endpoint` (nil when no endpoint ran); read that in a handler of your own. The performance monitor
+counts a request no endpoint served under the route pattern it matched, else under `unmatched`: it no longer
+builds a name from the path (`assets_app.css`), which grew without bound.
+
+**Database instrumentation is off outside development and test.** `database.instrument?` defaulted to `true`
+everywhere, so production walked the call stack for every query to fill a store only the development dashboard
+reads. It is now on by default when `CRYSTAL_ENV` is `development`, `test` or `pipeline`; set
+`AZU_DB_INSTRUMENT=true` to record queries elsewhere.
+
+**CORS lets the application's own origin through, and allows GET and HEAD preflights.** A browser names the
+`Origin` on a page's writes to its own server; `Handler::CORS` answered those `403` unless the application listed
+itself. A request whose `Origin` is the origin it is served under (by the rules of the CSRF origin check) now
+passes with no `Access-Control-*` header. The
+default `methods` now include `GET` and `HEAD`, so the preflight of a GET with an `Authorization` header from a
+listed origin is answered.
+
+**CORS no longer answers `403`.** `Handler::CORS` refused a request from an origin that is not listed, and a
+preflight it did not allow, with `403 Forbidden`. That broke server-to-server callers and tools that send an
+`Origin`, and it looked like access control, which CORS is not: only browsers honour it. A request from an origin
+that is not listed (or whose `Origin` is malformed) now goes to the next handler with no `Access-Control-*`
+header, so a browser still keeps the response from the other site's script, and `cors_allowed?` stays false. A
+preflight that is not allowed is answered `204` with no `Access-Control-*` header and the application is not
+called. These are no longer logged as refusals under `Azu::Handler::CORS`, and `CORS::FORBIDDEN` and
+`CORS#forbidden` are gone. **If the `403` was what kept another site's requests out, it no longer does:** a
+cross-origin `GET` and a simple cross-origin `POST` now reach the endpoint. Mount `Handler::CSRF` for
+cookie-authenticated writes (it refuses a write from an origin `CORS` did not allow) and authenticate the API. A
+WebSocket upgrade was never CORS's to refuse either: `Azu::Channel.allowed_origins` decides it, as before.
+
+**A cache that started without Redis asks for it again.** When Redis did not answer at boot, `config.cache`
+fell back to a manager that caches nothing, for the life of the process. It still falls back, and now tries Redis
+again every 30 seconds (`Azu::Configuration::CACHE_RECONNECT_INTERVAL`) on a fiber of its own; the first answer
+makes `config.cache` (and `Azu.cache`) the Redis-backed manager. Code that kept the manager it read at boot in a
+variable of its own keeps the one that caches nothing: read `Azu.cache` where it is used.
+
+**The development error detail names the cause.** `Response::Error.from_exception` set `detail` to
+`ex.cause.to_s`, an empty string for an exception without a cause. In development it is now the cause's message,
+or the exception's class name when there is no cause. Outside development nothing changes.
+
+**A `_method` form field is read from the first 8 KB of the body only.** The router looked for it by reading the
+whole urlencoded body (up to 10 MB) before authentication and before the route's own size limit. It now looks at
+`Azu::Router::METHOD_OVERRIDE_SCAN_LIMIT` bytes and replays them for the endpoint. Azu's form helpers write the
+field first; a hand-written form must not put it after 8 KB of other fields. An oversized form is answered `413`
+by the endpoint, after authentication, and no longer by the router for a path that matches no route.
+
+**CSRF `skip_routes` match whole path segments.** `skip_routes: ["/api"]` skipped every path that began with
+those letters, `/apiary/delete` included. An entry now skips itself and the paths below it (`/api`,
+`/api/users`). An entry that ends in `/` works as before.
+
+**The audit hook's client address no longer comes from `X-Forwarded-For` alone.** `AuditEvent#client_address`
+is the connection's peer, without its port, or the client a proxy in `config.trusted_proxies` reported. A
+deployment behind a proxy that is not listed there now records the proxy's address: list it.
+
 **Path parameters are percent-decoded.** `params["id"]` for `/users/a%20b` is now `a b` (it was `a%20b`), and an
 encoded slash (`%2F`) stays inside its segment, so `/users/a%2Fb` reads `a/b` without becoming two segments. A
 sequence that is not valid percent-encoding (`100%`) is left as written. Code that decoded a parameter itself must

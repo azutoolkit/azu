@@ -30,10 +30,10 @@ module Azu
     private LOG = Log.for("Azu::Router")
 
     alias Path = String
-    RESOURCES           = %w(connect delete get head options patch post put trace)
+    RESOURCES           = %w[connect delete get head options patch post put trace]
     METHOD_OVERRIDE     = "_method"
     OVERRIDE_HEADER     = "X-HTTP-Method-Override"
-    OVERRIDABLE_METHODS = %w(PUT PATCH DELETE)
+    OVERRIDABLE_METHODS = %w[PUT PATCH DELETE]
     # The methods an `OPTIONS` or `405` answer lists in `Allow`, in this order; `OPTIONS` itself comes last on `OPTIONS`.
     ALLOW_ORDER = [Azu::Method::Get, Azu::Method::Head, Azu::Method::Post, Azu::Method::Put, Azu::Method::Patch,
                    Azu::Method::Delete, Azu::Method::Connect, Azu::Method::Trace, Azu::Method::Options]
@@ -397,7 +397,7 @@ module Azu
     end
 
     {% for method in RESOURCES %}
-      def {{method.id}}(
+      def {{ method.id }}(
         path : Router::Path,
         handler : T,
         options : RouteOptions? = nil,
@@ -405,7 +405,7 @@ module Azu
         scope_options : RouteOptions? = nil,
         **opts,
       ) forall T
-        method = Azu::Method.parse({{method}})
+        method = Azu::Method.parse({{ method }})
         target = Target.wrap(handler)
         call_opts = options || RouteOptions.new(**opts)
         add path, target, method, call_opts, scope_options: scope_options
@@ -430,8 +430,8 @@ module Azu
       {% begin %}
         case verb
         {% for method in RESOURCES %}
-        when {{method}}
-          {{method.id}}(path, handler, call_opts, scope_options: scope_options)
+        when {{ method }}
+          {{ method.id }}(path, handler, call_opts, scope_options: scope_options)
         {% end %}
         else raise ArgumentError.new("unknown HTTP verb #{verb.inspect}")
         end
@@ -948,18 +948,53 @@ module Azu
       request.method = verb if verb && OVERRIDABLE_METHODS.includes?(verb)
     end
 
-    # Reads `_method` from a urlencoded form body and leaves the body readable for the endpoint.
+    # How much of a urlencoded form body is looked at for `_method`: the field has to end within these bytes (the form
+    # helpers write it first). This runs before the route is known, so before authentication and before the route's
+    # own body limit: an unauthenticated request must not be able to make the server buffer megabytes.
+    METHOD_OVERRIDE_SCAN_LIMIT = 8 * 1024
+
+    # Reads `_method` from the start of a urlencoded form body and leaves the whole body readable for the endpoint.
     private def form_override(request : HTTP::Request) : String?
       return unless request.content_type.sub_type == "x-www-form-urlencoded"
       return unless body = request.body
 
-      content = Params::Body.read(body)
-      request.body = IO::Memory.new(content)
-      Params::Form.parse_encoded(content)[METHOD_OVERRIDE]?
+      head, complete = override_head(request, body)
+      Params::Form.parse_encoded(whole_pairs(head, complete))[METHOD_OVERRIDE]?
     rescue ex : Params::TooLarge
       raise Response::PayloadTooLarge.new(ex.message.to_s)
     rescue MIME::Error # a Content-Type that does not parse is not a form; the endpoint answers it with 400
       nil
+    end
+
+    # The first METHOD_OVERRIDE_SCAN_LIMIT bytes of the body, and whether that is all of it. A body in memory is looked
+    # at in place. Any other is read that far (one byte more, to know whether it goes on) and put back: the bytes read,
+    # then the rest of the stream (`Handler::CSRF::ReplayedBody`), so a size limit applied later counts from byte 0.
+    private def override_head(request : HTTP::Request, body : IO) : {Bytes, Bool}
+      if body.is_a?(IO::Memory)
+        left = body.bytesize - body.pos
+        return {body.to_slice[body.pos, Math.min(left, METHOD_OVERRIDE_SCAN_LIMIT)], left <= METHOD_OVERRIDE_SCAN_LIMIT}
+      end
+
+      buffer = Bytes.new(METHOD_OVERRIDE_SCAN_LIMIT + 1)
+      filled = 0
+      while filled < buffer.size
+        count = body.read(buffer[filled..])
+        break if count.zero?
+        filled += count
+      end
+
+      complete = filled <= METHOD_OVERRIDE_SCAN_LIMIT
+      request.body = complete ? IO::Memory.new(buffer[0, filled]) : Handler::CSRF::ReplayedBody.new(buffer[0, filled], body)
+      {buffer[0, Math.min(filled, METHOD_OVERRIDE_SCAN_LIMIT)], complete}
+    end
+
+    # The pairs of *head* that are whole: all of it when the body ended there, else up to its last separator, so a
+    # pair the limit cut in two (`_method=put` of `_method=putrid`) is never read as a field.
+    private def whole_pairs(head : Bytes, complete : Bool) : String
+      return String.new(head) if complete
+
+      cut = head.rindex { |byte| byte == 0x26_u8 || byte == 0x3b_u8 } # & or ;
+      cut ? String.new(head[0, cut]) : ""
     end
 
     private def upgrade?(context)
@@ -1069,6 +1104,10 @@ class HTTP::Server::Context
 
   # :nodoc:
   property azu_last_error : Azu::Response::Error? = nil
+
+  # The name of the `Azu::Endpoint` that served the request (its class name without the namespace), for the request
+  # log and the performance monitor. Nil when no endpoint ran (a 404, a static file, a mounted handler).
+  property azu_endpoint : String? = nil
 
   # :nodoc:
   property azu_started_at : Time::Instant = Time.instant
