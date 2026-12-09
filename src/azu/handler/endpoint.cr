@@ -651,7 +651,7 @@ module Azu
         end,
         persistent: true)
 
-      def self.helper_path_name
+      def self.helper_path_name : Symbol
         :{{ resource_name }}_path
       end
 

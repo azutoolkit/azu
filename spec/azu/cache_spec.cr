@@ -807,3 +807,48 @@ describe Azu::Cache do
     end
   end
 end
+
+describe "Azu::Configuration#cache when Redis did not answer at boot" do
+  it "caches nothing at first, and uses Redis once it answers a later attempt" do
+    with_fake_clock do |clock|
+      config = Azu::Configuration.new
+      config.cache_config.store = "redis"
+      config.cache_config.redis_url = "redis://127.0.0.1:1/0"
+      config.cache_config.redis_timeout = 1
+      config.cache_config.cache_connection_retries = 1
+
+      config.cache.store.should be_a(Azu::Cache::NullStore)
+
+      # Redis is back, but it is not asked again before the interval has passed
+      config.cache_config.redis_url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
+      clock.advance(Azu::Configuration::CACHE_RECONNECT_INTERVAL - 1.second)
+      config.cache
+      sleep 50.milliseconds
+      config.cache.store.should be_a(Azu::Cache::NullStore)
+
+      clock.advance(2.seconds)
+      config.cache.store.should be_a(Azu::Cache::NullStore) # the caller does not wait for the attempt
+      wait_until { config.cache.store.is_a?(Azu::Cache::RedisStore) }.should be_true
+      config.cache.set("reconnect-spec", "1", 5.seconds)
+      config.cache.get("reconnect-spec").should eq "1"
+    ensure
+      config.try(&.cache.store.as?(Azu::Cache::RedisStore).try(&.close))
+    end
+  end
+
+  it "keeps the fallback while Redis stays unreachable" do
+    with_fake_clock do |clock|
+      config = Azu::Configuration.new
+      config.cache_config.store = "redis"
+      config.cache_config.redis_url = "redis://127.0.0.1:1/0"
+      config.cache_config.redis_timeout = 1
+      config.cache_config.cache_connection_retries = 1
+
+      fallback = config.cache
+      clock.advance(Azu::Configuration::CACHE_RECONNECT_INTERVAL + 1.second)
+      config.cache
+      sleep 300.milliseconds
+      config.cache.should be(fallback)
+    end
+  end
+end

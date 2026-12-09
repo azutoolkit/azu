@@ -149,7 +149,7 @@ module Azu
 
       # Only `Response::Error`s carry messages meant for clients. What any other exception says
       # ("password authentication failed for user x") reaches a client in development only.
-      def self.from_exception(ex, status = 500, context : ErrorContext? = nil)
+      def self.from_exception(ex, status = 500, context : ErrorContext? = nil) : self
         http_status = HTTP::Status.from_value(status)
         developer = Azu.current_config.env.development?
         error = new(
@@ -160,20 +160,30 @@ module Azu
           ex,
           code: default_code(http_status)
         )
-        error.detail = developer ? ex.cause.to_s : error.title
+        error.detail = developer ? developer_detail(ex) : error.title
         error
       end
 
-      def link
+      # What a developer reads under the message: what caused the exception when it wraps another, else its class.
+      # (`ex.cause.to_s` alone was an empty string for every exception without a cause.)
+      private def self.developer_detail(ex : Exception) : String
+        if cause = ex.cause
+          cause.message.presence || cause.class.name
+        else
+          ex.class.name
+        end
+      end
+
+      def link : String
         "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/#{status_code}"
       end
 
-      def html(context)
+      def html(context) : String
         return ExceptionPage.new(exception_report(context)).render if env.development?
         html
       end
 
-      def html
+      def html : String
         template_name = env.development? ? "error_debug.html" : "error.html"
         render template_name, {
           status:      status_code,
@@ -190,7 +200,7 @@ module Azu
         }
       end
 
-      def status_code
+      def status_code : Int32
         status.value
       end
 
@@ -201,7 +211,7 @@ module Azu
         templates.builtin_fallback(template, ex).render(data)
       end
 
-      def xml
+      def xml : String
         messages = errors.map { |e| "<message>#{HTML.escape(e)}</message>" }.join("")
         context_xml = debug_context.try { |ctx| build_context_xml(ctx) } || ""
         backtrace_xml = debug_backtrace.try { |trace| "<backtrace>#{HTML.escape(trace)}</backtrace>" } || ""
@@ -224,7 +234,7 @@ module Azu
       # status), `instance` is the request path once the error is written for a request. The request context and
       # backtrace are added in development only. `error_format = Legacy` keeps the pre-0.6 body, and
       # `error_format = Envelope` renders the structured JSON error envelope.
-      def json(http_context : HTTP::Server::Context? = nil)
+      def json(http_context : HTTP::Server::Context? = nil) : String
         config = Azu.current_config
         return legacy_json if config.error_format.legacy?
         return envelope_json(http_context) if config.error_format.envelope?
@@ -296,7 +306,7 @@ module Azu
         }.to_json
       end
 
-      def text
+      def text : String
         context_info = debug_context.try { |ctx| format_context_text(ctx) } || "Context: None"
 
         <<-TEXT
@@ -540,7 +550,7 @@ module Azu
       end
 
       # RFC 7807 problem details, unless the app asks for the legacy or envelope body.
-      def json(http_context : HTTP::Server::Context? = nil)
+      def json(http_context : HTTP::Server::Context? = nil) : String
         config = Azu.current_config
         return legacy_json if config.error_format.legacy?
         return envelope_json(http_context) if config.error_format.envelope?

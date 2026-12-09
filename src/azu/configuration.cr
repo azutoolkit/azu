@@ -446,9 +446,46 @@ module Azu
       database.show_params? && env.development?
     end
 
-    # Cache configuration and manager
-    getter cache : Cache::Manager do
-      initialize_cache_with_retry
+    # How often a cache that fell back to `NullStore` because Redis did not answer at boot asks Redis again.
+    CACHE_RECONNECT_INTERVAL = 30.seconds
+
+    @cache : Cache::Manager?
+    @cache_reconnect_at : Time::Instant?
+    @cache_lock = Mutex.new
+
+    # The cache manager, built on first use. When Redis did not answer then, this is a manager that caches
+    # nothing, and Redis is asked again every `CACHE_RECONNECT_INTERVAL` on a fiber of its own (no request waits
+    # for it): the first answer puts the Redis-backed manager here.
+    def cache : Cache::Manager
+      manager = @cache
+      return manager if manager && @cache_reconnect_at.nil?
+
+      @cache_lock.synchronize do
+        manager = @cache ||= initialize_cache_with_retry
+        if (due = @cache_reconnect_at) && Clock.instant >= due
+          @cache_reconnect_at = Clock.instant + CACHE_RECONNECT_INTERVAL
+          spawn(name: "azu-cache-reconnect") { reconnect_cache }
+        end
+        manager
+      end
+    end
+
+    # One attempt, without the boot's retries and waits.
+    private def reconnect_cache : Nil
+      manager = Cache::Manager.new(cache_config)
+      unless manager.ping == "PONG"
+        manager.store.as?(Cache::RedisStore).try(&.close)
+        return
+      end
+
+      @cache_lock.synchronize do
+        @cache = manager
+        @cache_reconnect_at = nil
+      end
+      log.info { "Redis cache connection successful, caching again" }
+    rescue ex
+      manager.try(&.store.as?(Cache::RedisStore).try(&.close))
+      log.warn(exception: ex) { "Redis cache is still unreachable" }
     end
 
     # Separate cache configuration object for advanced customization
@@ -505,7 +542,8 @@ module Azu
       raise ex
     rescue ex
       log.error(exception: ex) { "Cache initialization failed, falling back to NullStore" }
-      # Fall back to NullStore if initialization fails
+      # Fall back to NullStore if initialization fails; `cache` asks an unreachable Redis again later
+      @cache_reconnect_at = Clock.instant + CACHE_RECONNECT_INTERVAL if cache_config.store == "redis"
       fallback_config = Cache::Configuration.new
       fallback_config.enabled = false
       Cache::Manager.new(fallback_config)

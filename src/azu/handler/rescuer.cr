@@ -11,7 +11,7 @@ module Azu
         @slow_lines = LogBudget.new
       end
 
-      def call(context : HTTP::Server::Context)
+      def call(context : HTTP::Server::Context) : Nil
         call_next(context)
       rescue ex : HTTP::Server::ClientError
         @log.debug(exception: ex.cause) { ex.message }

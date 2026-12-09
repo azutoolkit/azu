@@ -518,7 +518,7 @@ module Azu
       end
 
       # Gives the pool back when this store acquired it; a client passed in stays open.
-      def close
+      def close : Nil
         @redis.close if @owned
       end
 

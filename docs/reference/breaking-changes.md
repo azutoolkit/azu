@@ -106,6 +106,16 @@ cross-origin `GET` and a simple cross-origin `POST` now reach the endpoint. Moun
 cookie-authenticated writes (it refuses a write from an origin `CORS` did not allow) and authenticate the API. A
 WebSocket upgrade was never CORS's to refuse either: `Azu::Channel.allowed_origins` decides it, as before.
 
+**A cache that started without Redis asks for it again.** When Redis did not answer at boot, `config.cache`
+fell back to a manager that caches nothing, for the life of the process. It still falls back, and now tries Redis
+again every 30 seconds (`Azu::Configuration::CACHE_RECONNECT_INTERVAL`) on a fiber of its own; the first answer
+makes `config.cache` (and `Azu.cache`) the Redis-backed manager. Code that kept the manager it read at boot in a
+variable of its own keeps the one that caches nothing: read `Azu.cache` where it is used.
+
+**The development error detail names the cause.** `Response::Error.from_exception` set `detail` to
+`ex.cause.to_s`, an empty string for an exception without a cause. In development it is now the cause's message,
+or the exception's class name when there is no cause. Outside development nothing changes.
+
 **A `_method` form field is read from the first 8 KB of the body only.** The router looked for it by reading the
 whole urlencoded body (up to 10 MB) before authentication and before the route's own size limit. It now looks at
 `Azu::Router::METHOD_OVERRIDE_SCAN_LIMIT` bytes and replays them for the endpoint. Azu's form helpers write the

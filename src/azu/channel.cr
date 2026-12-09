@@ -154,7 +154,7 @@ module Azu
     end
 
     # Handles the incoming WebSocket HTTP request
-    def call(context : HTTP::Server::Context)
+    def call(context : HTTP::Server::Context) : Nil
       @context = context
       on_connect
 
