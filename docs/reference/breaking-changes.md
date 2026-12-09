@@ -90,9 +90,21 @@ reads. It is now on by default when `CRYSTAL_ENV` is `development`, `test` or `p
 **CORS lets the application's own origin through, and allows GET and HEAD preflights.** A browser names the
 `Origin` on a page's writes to its own server; `Handler::CORS` answered those `403` unless the application listed
 itself. A request whose `Origin` is the origin it is served under (by the rules of the CSRF origin check) now
-passes with no `Access-Control-*` header. Any other origin that is not listed is still refused with `403`. The
+passes with no `Access-Control-*` header. The
 default `methods` now include `GET` and `HEAD`, so the preflight of a GET with an `Authorization` header from a
 listed origin is answered.
+
+**CORS no longer answers `403`.** `Handler::CORS` refused a request from an origin that is not listed, and a
+preflight it did not allow, with `403 Forbidden`. That broke server-to-server callers and tools that send an
+`Origin`, and it looked like access control, which CORS is not: only browsers honour it. A request from an origin
+that is not listed (or whose `Origin` is malformed) now goes to the next handler with no `Access-Control-*`
+header, so a browser still keeps the response from the other site's script, and `cors_allowed?` stays false. A
+preflight that is not allowed is answered `204` with no `Access-Control-*` header and the application is not
+called. These are no longer logged as refusals under `Azu::Handler::CORS`, and `CORS::FORBIDDEN` and
+`CORS#forbidden` are gone. **If the `403` was what kept another site's requests out, it no longer does:** a
+cross-origin `GET` and a simple cross-origin `POST` now reach the endpoint. Mount `Handler::CSRF` for
+cookie-authenticated writes (it refuses a write from an origin `CORS` did not allow) and authenticate the API. A
+WebSocket upgrade was never CORS's to refuse either: `Azu::Channel.allowed_origins` decides it, as before.
 
 **A `_method` form field is read from the first 8 KB of the body only.** The router looked for it by reading the
 whole urlencoded body (up to 10 MB) before authentication and before the route's own size limit. It now looks at

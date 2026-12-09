@@ -43,7 +43,7 @@ module Azu
       end
     end
 
-    # The line for a refusal a handler wrote itself (CSRF, CORS, Throttle, IpSpoofing), as the `Rescuer` writes a 4xx.
+    # The line for a refusal a handler wrote itself (CSRF, Throttle, IpSpoofing), as the `Rescuer` writes a 4xx.
     # With *client*, the line also names the peer address and the Origin header (cut and cleaned like the path).
     def self.log_refusal(log : ::Log, request : HTTP::Request, error : Azu::Response::Error, *, client : Bool = false) : Nil
       log_client_error(log, error.status_code) do

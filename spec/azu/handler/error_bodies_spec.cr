@@ -54,15 +54,16 @@ describe "error bodies written by handlers" do
     end
   end
 
-  it "answers a refused origin with a JSON problem" do
+  it "writes no body of its own for an origin CORS does not list: the app answers" do
     handler = Azu::Handler::CORS.new(origins: ["https://example.com"])
-    handler.next = ->(_context : HTTP::Server::Context) { }
+    handler.next = ->(context : HTTP::Server::Context) { context.response.print "app" }
     headers = HTTP::Headers{"Accept" => "application/json", "Origin" => "https://evil.com"}
     context, io = create_context("GET", "/test", headers)
     handler.call(context)
 
-    context.response.status_code.should eq 403
-    JSON.parse(get_response_body(context, io))["title"].should eq "Authorization Failed"
+    context.response.status_code.should eq 200
+    get_response_body(context, io).should eq "app"
+    context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
   end
 
   it "answers a spoofed forwarding header with a JSON problem" do

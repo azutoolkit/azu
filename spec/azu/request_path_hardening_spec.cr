@@ -282,19 +282,50 @@ describe "Request path hardening" do
       verify.call
     end
 
-    it "still refuses another origin, and an X-Origin that names the app" do
+    it "passes another origin on with nothing granted, and an X-Origin that names the app" do
       handler = Azu::Handler::CORS.new(origins: ["https://partner.example"])
-      next_handler, verify = create_next_handler(0)
+      next_handler, verify = create_next_handler(2)
       handler.next = next_handler
 
       foreign, _ = create_context("POST", "/posts", HTTP::Headers{"Host" => "app.example", "Origin" => "https://evil.example"})
       handler.call(foreign)
-      foreign.response.status_code.should eq 403
+      foreign.response.status_code.should eq 200
+      foreign.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
+      foreign.request.cors_allowed?.should be_false
 
       spoofed, _ = create_context("POST", "/posts", HTTP::Headers{"Host" => "app.example", "X-Origin" => "http://app.example"})
       handler.call(spoofed)
-      spoofed.response.status_code.should eq 403
+      spoofed.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
+      spoofed.request.cors_allowed?.should be_false
       verify.call
+    end
+
+    it "answers a preflight from another origin 204 with nothing allowed, without calling the app" do
+      handler = Azu::Handler::CORS.new(origins: ["https://partner.example"])
+      next_handler, verify = create_next_handler(0)
+      handler.next = next_handler
+
+      headers = HTTP::Headers{"Origin" => "https://evil.example", "Access-Control-Request-Method" => "POST"}
+      context, _ = create_context("OPTIONS", "/posts", headers)
+      handler.call(context)
+
+      context.response.status_code.should eq 204
+      context.response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
+      verify.call
+    end
+
+    it "leaves the write of another site to CSRF, which refuses it" do
+      cors = Azu::Handler::CORS.new(origins: ["https://partner.example"])
+      csrf = Azu::Handler::CSRF.new(secret_key: "k" * 32)
+      called = 0
+      cors.next = csrf
+      csrf.next = ->(_context : HTTP::Server::Context) { called += 1; nil }
+
+      context, _ = create_context("POST", "/posts", HTTP::Headers{"Host" => "app.example", "Origin" => "https://evil.example"})
+      cors.call(context)
+
+      context.response.status_code.should eq 403
+      called.should eq 0
     end
 
     it "answers the preflight of a GET with a custom header from a listed origin" do

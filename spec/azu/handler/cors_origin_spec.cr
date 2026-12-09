@@ -26,6 +26,12 @@ private def vary_of(context) : Array(String)
   (context.response.headers.get?("Vary") || [] of String).flat_map(&.split(',')).map(&.strip)
 end
 
+# The status of a response that grants nothing: it must carry no Access-Control-* header.
+private def ungranted_status(response) : Int32
+  response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
+  response.status_code
+end
+
 describe "Azu::Handler::CORS origins and credentials" do
   describe "a wildcard with credentials" do
     it "is refused at construction with a message naming both options" do
@@ -47,7 +53,7 @@ describe "Azu::Handler::CORS origins and credentials" do
       listed = Azu::Handler::CORS.new(origins: ["https://a.example"], credentials: true)
       expect_raises(ArgumentError) { listed.origins = ["*"] of (String | Regex) }
       listed.origins.should eq ["https://a.example"]
-      cors_get(listed, "https://evil.example").response.status_code.should eq 403
+      ungranted_status(cors_get(listed, "https://evil.example").response).should eq 200
     end
 
     it "is accepted without credentials, and credentials are accepted with listed origins and regexes" do
@@ -77,7 +83,7 @@ describe "Azu::Handler::CORS origins and credentials" do
 
     it "does not match Origin: null" do
       context = cors_get(Azu::Handler::CORS.new(origins: ["*"]), "null")
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 200
       context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
     end
   end
@@ -111,15 +117,15 @@ describe "Azu::Handler::CORS origins and credentials" do
       "null"                   => "null",
       "NULL"                   => "NULL",
     }.each do |name, origin|
-      it "refuses #{name} without any CORS header" do
+      it "passes #{name} on without any CORS header" do
         context = cors_get(cors.call(true), origin)
-        context.response.status_code.should eq 403
+        ungranted_status(context.response).should eq 200
         context.response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
         vary_of(context).should contain("Origin")
       end
     end
 
-    it "refuses two Origin headers even when the first is listed, and when both are" do
+    it "grants nothing to two Origin headers even when the first is listed, and when both are" do
       handler = cors.call(false)
       handler.next = ->(context : HTTP::Server::Context) { context.response.print "OK" }
       [["https://app.example", "https://evil.test"], ["https://evil.test", "https://app.example"], ["https://app.example", "https://app.example"]].each do |values|
@@ -127,12 +133,12 @@ describe "Azu::Handler::CORS origins and credentials" do
         values.each { |value| headers.add("Origin", value) }
         context, _ = create_context("GET", "/test", headers)
         handler.call(context)
-        context.response.status_code.should eq 403
+        ungranted_status(context.response).should eq 200
         context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
       end
     end
 
-    it "refuses two X-Origin headers" do
+    it "grants nothing to two X-Origin headers" do
       headers = HTTP::Headers.new
       headers.add("X-Origin", "https://app.example")
       headers.add("X-Origin", "https://evil.test")
@@ -140,7 +146,7 @@ describe "Azu::Handler::CORS origins and credentials" do
       handler.next = ->(context : HTTP::Server::Context) { }
       context, _ = create_context("GET", "/test", headers)
       handler.call(context)
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 200
     end
 
     it "lets Origin win over X-Origin" do
@@ -149,7 +155,7 @@ describe "Azu::Handler::CORS origins and credentials" do
       handler.next = ->(context : HTTP::Server::Context) { }
       context, _ = create_context("GET", "/test", headers)
       handler.call(context)
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 200
     end
   end
 
@@ -162,7 +168,7 @@ describe "Azu::Handler::CORS origins and credentials" do
 
     it "is not matched by a regex that matches everything" do
       context = cors_get(Azu::Handler::CORS.new(origins: [/.*/]), "null")
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 200
       context.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
     end
 
@@ -174,16 +180,16 @@ describe "Azu::Handler::CORS origins and credentials" do
     end
 
     it "is not matched by listing other origins, credentials or not" do
-      cors_get(Azu::Handler::CORS.new(origins: ["https://a.example"], credentials: true), "null").response.status_code.should eq 403
+      ungranted_status(cors_get(Azu::Handler::CORS.new(origins: ["https://a.example"], credentials: true), "null").response).should eq 200
     end
   end
 
   describe "regex origins" do
     it "never see a malformed Origin" do
       cors = Azu::Handler::CORS.new(origins: [/https:\/\/[a-z0-9]+\.example\.com/])
-      cors_get(cors, "https://evil.test/x.example.com").response.status_code.should eq 403
-      cors_get(cors, "https://evil.test/https://a.example.com").response.status_code.should eq 403
-      cors_get(cors, "https://evil.test,https://a.example.com").response.status_code.should eq 403
+      ungranted_status(cors_get(cors, "https://evil.test/x.example.com").response).should eq 200
+      ungranted_status(cors_get(cors, "https://evil.test/https://a.example.com").response).should eq 200
+      ungranted_status(cors_get(cors, "https://evil.test,https://a.example.com").response).should eq 200
       cors_get(cors, "https://a.example.com").response.status_code.should eq 200
     end
   end
@@ -193,7 +199,7 @@ describe "Azu::Handler::CORS origins and credentials" do
       cors = Azu::Handler::CORS.new(origins: [/good\.com/], credentials: true)
       ["https://good.com.evil.test", "https://evilgood.com", "https://good.com", "http://good.com", "https://sub.good.com"].each do |origin|
         context = cors_get(cors, origin)
-        context.response.status_code.should eq 403
+        ungranted_status(context.response).should eq 200
         context.response.headers.has_key?("Access-Control-Allow-Credentials").should be_false
       end
     end
@@ -204,7 +210,7 @@ describe "Azu::Handler::CORS origins and credentials" do
         cors_get(cors, origin).response.status_code.should eq 200
       end
       %w(https://a.test.evil https://xa.test https://f.test https://d.testx).each do |origin|
-        cors_get(cors, origin).response.status_code.should eq 403
+        ungranted_status(cors_get(cors, origin).response).should eq 200
       end
     end
 
@@ -221,7 +227,7 @@ describe "Azu::Handler::CORS origins and credentials" do
       cors.origins << "https://b.test"
       cors.origins << "*"
       cors.origins.should eq ["https://a.test"]
-      cors_get(cors, "https://b.test").response.status_code.should eq 403
+      ungranted_status(cors_get(cors, "https://b.test").response).should eq 200
       cors.origins = ["https://a.test", "https://b.test"] of (String | Regex)
       cors_get(cors, "https://b.test").response.status_code.should eq 200
     end
@@ -230,17 +236,17 @@ describe "Azu::Handler::CORS origins and credentials" do
       list = ["https://a.test"] of (String | Regex)
       cors = Azu::Handler::CORS.new(origins: list)
       list << "*"
-      cors_get(cors, "https://z.test").response.status_code.should eq 403
+      ungranted_status(cors_get(cors, "https://z.test").response).should eq 200
       source = ["https://a.test"] of (String | Regex)
       cors.origins = source
       source << "*"
-      cors_get(cors, "https://z.test").response.status_code.should eq 403
+      ungranted_status(cors_get(cors, "https://z.test").response).should eq 200
     end
 
     it "accepts an extended regex that ends in a comment" do
       cors = Azu::Handler::CORS.new(origins: [/https:\/\/a\.test  # the app/x])
       cors_get(cors, "https://a.test").response.status_code.should eq 200
-      cors_get(cors, "https://a.test.evil").response.status_code.should eq 403
+      ungranted_status(cors_get(cors, "https://a.test.evil").response).should eq 200
     end
   end
 
@@ -264,7 +270,7 @@ describe "Azu::Handler::CORS origins and credentials" do
       cors.next = ->(context : HTTP::Server::Context) { }
       refused, _ = create_context("OPTIONS", "/", HTTP::Headers{"Origin" => "https://app.example", "Access-Control-Request-Method" => "DELETE"})
       cors.call(refused)
-      refused.response.status_code.should eq 403
+      ungranted_status(refused.response).should eq 204
       vary_of(refused).should contain("Access-Control-Request-Method")
       ordinary = cors_get(cors, "https://app.example")
       vary_of(ordinary).should eq ["Origin"]
@@ -292,13 +298,13 @@ describe "Azu::Handler::CORS origins and credentials" do
 
     it "refuses when only some of the requested headers are allowed" do
       context = preflight.call(cors.call, "https://app.example", "POST", "Content-Type, X-Evil")
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 204
       context.response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
     end
 
     it "allows a preflight without Access-Control-Request-Headers and sends no Allow-Headers" do
       context = preflight.call(cors.call, "https://app.example", "DELETE", nil)
-      context.response.status_code.should eq 403 # DELETE is not in this handler's methods
+      ungranted_status(context.response).should eq 204 # DELETE is not in this handler's methods
 
       context = preflight.call(cors.call, "https://app.example", "PUT", nil)
       context.response.status_code.should eq 200
@@ -308,17 +314,17 @@ describe "Azu::Handler::CORS origins and credentials" do
     end
 
     it "still needs an allowed method and origin when no headers are requested" do
-      preflight.call(cors.call, "https://app.example", "DELETE", nil).response.status_code.should eq 403
-      preflight.call(cors.call, "https://evil.test", "PUT", nil).response.status_code.should eq 403
+      ungranted_status(preflight.call(cors.call, "https://app.example", "DELETE", nil).response).should eq 204
+      ungranted_status(preflight.call(cors.call, "https://evil.test", "PUT", nil).response).should eq 204
     end
 
     it "refuses a header list holding nothing but separators" do
-      preflight.call(cors.call, "https://app.example", "POST", " , ").response.status_code.should eq 403
+      ungranted_status(preflight.call(cors.call, "https://app.example", "POST", " , ").response).should eq 204
     end
 
     it "refuses a method that is not allowed, and a lower-case method" do
-      preflight.call(cors.call, "https://app.example", "DELETE", "Content-Type").response.status_code.should eq 403
-      preflight.call(cors.call, "https://app.example", "post", "Content-Type").response.status_code.should eq 403
+      ungranted_status(preflight.call(cors.call, "https://app.example", "DELETE", "Content-Type").response).should eq 204
+      ungranted_status(preflight.call(cors.call, "https://app.example", "post", "Content-Type").response).should eq 204
     end
 
     it "treats an OPTIONS request without Access-Control-Request-Method as an ordinary request" do
@@ -333,7 +339,7 @@ describe "Azu::Handler::CORS origins and credentials" do
 
       other, _ = create_context("OPTIONS", "/test", HTTP::Headers{"Origin" => "https://evil.test"})
       handler.call(other)
-      other.response.status_code.should eq 403
+      ungranted_status(other.response).should eq 200
     end
 
     it "sends the allowed headers in their configured spelling, in the order asked, without duplicates" do
@@ -344,13 +350,13 @@ describe "Azu::Handler::CORS origins and credentials" do
     it "drops every Access-Control header, the expose list included, from a refused preflight" do
       handler = Azu::Handler::CORS.new(origins: ["https://app.example"], methods: ["POST"], headers: ["Content-Type"], credentials: true, expose_headers: ["X-Request-ID"], max_age: 600)
       context = preflight.call(handler, "https://app.example", "DELETE", "Content-Type")
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 204
       context.response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
     end
 
     it "gives a non-listed origin no CORS header at all, whatever it asks for" do
       context = preflight.call(cors.call, "https://evil.test", "POST", "Content-Type")
-      context.response.status_code.should eq 403
+      ungranted_status(context.response).should eq 204
       context.response.headers.map { |name, _| name }.select(&.downcase.starts_with?("access-control-")).should be_empty
     end
 
@@ -397,19 +403,19 @@ describe "Azu::Handler::CORS origins and credentials" do
 
       ["null", "https://app.example.evil.test", "https://app.example:81"].each do |origin|
         refused = serve.call(cors, "GET", HTTP::Headers{"Origin" => origin})
-        refused.status_code.should eq 403
+        ungranted_status(refused).should eq 200
         refused.headers["Access-Control-Allow-Origin"]?.should be_nil
         refused.headers["Access-Control-Allow-Credentials"]?.should be_nil
       end
     end
 
-    it "refuses two Origin headers on the wire" do
+    it "grants nothing to two Origin headers on the wire" do
       cors = Azu::Handler::CORS.new(origins: ["https://app.example"])
       headers = HTTP::Headers.new
       headers.add("Origin", "https://app.example")
       headers.add("Origin", "https://evil.test")
       response = serve.call(cors, "GET", headers)
-      response.status_code.should eq 403
+      ungranted_status(response).should eq 200
       response.headers["Access-Control-Allow-Origin"]?.should be_nil
     end
 
@@ -443,7 +449,7 @@ describe "Azu::Handler::CORS origins and credentials" do
         "Access-Control-Request-Method"  => "POST",
         "Access-Control-Request-Headers" => "Content-Type, X-Evil",
       })
-      response.status_code.should eq 403
+      ungranted_status(response).should eq 204
       response.headers["Access-Control-Allow-Headers"]?.should be_nil
     end
   end
