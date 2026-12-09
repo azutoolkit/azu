@@ -62,6 +62,7 @@ private class OutboxSpecPeer < IO
       size = (bytes[at + 1] & 0x7f).to_i
       head = 2
       if size == 126
+        break if at + 4 > bytes.size # the writer, on another thread, is in the middle of this frame
         size = (bytes[at + 2].to_i << 8) | bytes[at + 3].to_i
         head = 4
       end
