@@ -241,10 +241,22 @@ module Azu
           tag, _, params = entry.partition(';')
           language = tag.strip.split('-').first
           next if language.empty? || language == "*"
-          weight = params.strip.lchop?("q=").try(&.to_f?) || (params.strip.empty? ? 1.0 : 0.0)
+          weight = language_weight(params)
           best, best_weight = language, weight if weight > best_weight
         end
         best
+      end
+
+      # The `q` among *params* (`q=0.8`, in any case, with or without spaces, beside other parameters). As
+      # `HTTP::Request#accept` reads it: one that is no number, or outside 0..1, counts as 1.
+      private def language_weight(params : String) : Float64
+        params.split(';') do |param|
+          name, _, value = param.partition('=')
+          next unless name.strip.downcase == "q"
+          weight = value.strip.to_f?
+          return weight && weight >= 0 && weight <= 1 ? weight : 1.0
+        end
+        1.0
       end
 
       # Convert context to a hash for template rendering: every variable `view` gives a template.

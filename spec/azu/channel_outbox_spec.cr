@@ -25,6 +25,7 @@ private class OutboxSpecPeer < IO
   getter written = IO::Memory.new
   property? stalled = false
   property? broken = false
+  property failure : Exception? = nil
   getter? closed = false
 
   def initialize
@@ -40,6 +41,7 @@ private class OutboxSpecPeer < IO
 
   def write(slice : Bytes) : Nil
     raise IO::Error.new("Broken pipe") if broken?
+    failure.try { |error| raise error }
     while stalled? && !closed?
       sleep 1.millisecond
     end
@@ -258,7 +260,7 @@ describe Azu::Channel::Outbox do
   it "says the queue is full only when the writer cannot take a frame" do
     peer = OutboxSpecPeer.new.tap(&.stalled=(true))
     socket = HTTP::WebSocket.new(peer)
-    stopped = ::Channel(IO::Error?).new(1)
+    stopped = ::Channel(Exception?).new(1)
     outbox = Azu::Channel::Outbox.new(socket, 2) { |error| stopped.send(error) }
 
     results = Array.new(5) { |i| outbox.push("m#{i}") }
@@ -269,5 +271,71 @@ describe Azu::Channel::Outbox do
     peer.close
     stopped.receive.should be_a(IO::Error)
     outbox.stopped?.should be_true
+  end
+
+  it "stops waiting for a peer that reads slower than it is sent to, once the waits add up" do
+    peer = OutboxSpecPeer.new.tap(&.stalled=(true))
+    socket = HTTP::WebSocket.new(peer)
+    outbox = Azu::Channel::Outbox.new(socket, 1) { |_error| }
+    budget = Azu::Channel::Outbox::FULL_BUDGET
+
+    started = Time.instant
+    refused = 0
+    200.times { |i| refused += 1 unless outbox.push("m#{i}") }
+
+    # Without the budget every refused push waits FULL_GRACE: 198 of them are a second
+    refused.should eq 198
+    (Time.instant - started).should be < budget * 3
+  ensure
+    peer.try(&.close)
+  end
+
+  it "ends the writer, and says why, when a write fails with something that is no IO::Error" do
+    peer = OutboxSpecPeer.new.tap(&.failure=(ArgumentError.new("not an IO::Error")))
+    stopped = ::Channel(Exception?).new(1)
+    outbox = Azu::Channel::Outbox.new(HTTP::WebSocket.new(peer), 4) { |error| stopped.send(error) }
+
+    outbox.push("m")
+
+    select
+    when error = stopped.receive
+      error.should be_a(ArgumentError)
+    when timeout(2.seconds)
+      fail "the writer did not report the failed write"
+    end
+    outbox.stopped?.should be_true
+  end
+end
+
+describe "Azu::ServerLimits.abort" do
+  it "ends a connection while a fiber is stuck writing to a peer that does not read" do
+    server = TCPServer.new("127.0.0.1", 0)
+    client = TCPSocket.new("127.0.0.1", server.local_address.port)
+    accepted = server.accept
+    accepted.sync = false # as HTTP::Server leaves it: close would flush, behind the stuck write
+
+    failed = ::Channel(Exception?).new(1)
+    spawn do
+      chunk = Bytes.new(8 * 1024)                    # smaller than the buffer, as a WebSocket frame: the flush is what waits
+      loop { accepted.write(chunk); accepted.flush } # fills the peer's window, then waits
+    rescue ex
+      failed.send(ex)
+    end
+    sleep 200.milliseconds # the writer is waiting now
+
+    started = Time.instant
+    Azu::ServerLimits.abort(accepted)
+
+    select
+    when error = failed.receive
+      error.should be_a(IO::Error)
+    when timeout(3.seconds)
+      fail "the write was still waiting 3 seconds after the abort"
+    end
+    (Time.instant - started).should be < 1.second
+    accepted.closed?.should be_true
+  ensure
+    client.try(&.close)
+    server.try(&.close)
   end
 end

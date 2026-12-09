@@ -52,8 +52,11 @@ module Azu
 
       # The response had started when the error came: its status and headers are on the wire, so no error page can be
       # written (setting the status would raise "Headers already sent" and hide *ex*). The error is logged and reported;
-      # the client gets what was written so far.
+      # the client gets what was written so far, and the connection ends with this response: a body shorter than
+      # its `Content-Length` would otherwise be completed by the next response on a kept-alive connection.
       private def started(context : HTTP::Server::Context, ex : Exception) : Nil
+        # `HTTP::Server` keeps the connection while the request asks for it: this one no longer does
+        context.request.headers["Connection"] = "close"
         @log.error(exception: ex) { "Error after the response had started: #{context.request.method} #{context.request.path}" }
         return unless Instrumentation.exception?
 

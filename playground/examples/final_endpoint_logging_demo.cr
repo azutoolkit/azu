@@ -36,13 +36,13 @@ module API
   end
 end
 
-# Routes a GET the way the server does: the router stores the endpoint's class name in the X-Azu-Endpoint header
+# Routes a GET the way the server does: the router keeps the endpoint's class name on the context
 def show(router : Azu::Router, path : String) : Nil
   context = HTTP::Server::Context.new(HTTP::Request.new("GET", path), HTTP::Server::Response.new(IO::Memory.new))
   router.process(context)
 
   # Simulate what the logger would do
-  full_name = context.request.headers["X-Azu-Endpoint"]?
+  full_name = context.azu_endpoint
   simplified_name = full_name.try(&.split("::").last) || "unknown"
 
   puts "   Full class name: #{full_name}"

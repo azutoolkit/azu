@@ -23,6 +23,11 @@ which used to raise). `Util.parse_time` still answers the current time; `Util.pa
 (it was `1,234,567.0`), and an integer past 2^53 keeps its digits. `number_to_human` moves a number that rounds
 up to a thousand of its unit to the next one: 999 950 is `1 million`, not `1000 thousand`.
 
+**Three unused methods are gone.** `Azu::Endpoint#json` (it called a `body` method the endpoint does not have, so an endpoint
+that used it never compiled: declare the fields on the request contract, or read `context.request.body`),
+`Response::Error#report_error` and
+`Handler::SimpleLogger#message` with its formatting helpers.
+
 **`"true"` and `"false"` are attribute values, except for boolean attributes.** A helper given `value="true"`
 wrote a bare `value`, and `aria-hidden="false"` or `data-open="false"` were left out. Only the attributes HTML
 turns on by their presence (`disabled`, `checked`, `required`, `hidden`, ... `Util::BOOLEAN_ATTRIBUTES`) are
@@ -41,7 +46,10 @@ timeout never fired. Each connection now has an outbox of `websocket.outbox_capa
 
 - `send` and `close` return at once. `send` no longer raises `IO::Error` for a peer that is gone; a frame for a
   connection that is closing is dropped. Code that rescued the error to notice a dead peer should use `on_close`.
-- A peer whose outbox is full is closed with `1013` (try again later) and its backlog dropped.
+- A peer whose outbox is full is closed with `1013` (try again later) and its backlog dropped. Before a queue
+  counts as full, `send` gives the writer up to 5 ms, and at most 100 ms in all until the peer has caught up, so
+  a peer that reads too slowly for what it is sent is closed as well. The connection of a peer that does not
+  answer the close is ended a second later, also while a write to it is still waiting.
 - A frame is on the wire some time after `send` returns: a test that reads the socket's IO right after `send`
   has to wait for it.
 - A write to an upgraded socket gives up after `websocket.write_timeout` (30 seconds, `WEBSOCKET_WRITE_TIMEOUT`,

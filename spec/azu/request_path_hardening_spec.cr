@@ -172,6 +172,42 @@ describe "Request path hardening" do
     end
   end
 
+  describe "an error after a response with a Content-Length has started, on the wire" do
+    it "closes the connection, so the next response cannot complete the short body" do
+      rescuer = Azu::Handler::Rescuer.new(Log.new("spec", Log::MemoryBackend.new, Log::Severity::Debug))
+      calls = 0
+      rescuer.next = ->(context : HTTP::Server::Context) do
+        calls += 1
+        if calls == 1
+          context.response.content_length = 100
+          context.response.print "0123456789"
+          context.response.flush
+          raise "late boom"
+        end
+        context.response.print "SECOND-RESPONSE"
+      end
+      server = HTTP::Server.new([rescuer] of HTTP::Handler)
+      address = server.bind_tcp("127.0.0.1", 0)
+      spawn { server.listen }
+      Fiber.yield
+
+      begin
+        socket = TCPSocket.new(address.address, address.port)
+        socket.read_timeout = 3.seconds
+        2.times { socket << "GET / HTTP/1.1\r\nHost: x\r\n\r\n" }
+        socket.flush
+        received = socket.gets_to_end # returns only because the server closes the connection
+
+        received.should contain "0123456789"
+        received.should_not contain "SECOND-RESPONSE"
+        received.scan("HTTP/1.1 ").size.should eq 1
+      ensure
+        socket.try(&.close)
+        server.close
+      end
+    end
+  end
+
   describe "Endpoint.path" do
     it "fills the segment of that name only" do
       HardeningPathEndpoint.path(id: "5").should eq "/hardening/:identifier/5"
@@ -189,6 +225,11 @@ describe "Request path hardening" do
 
     it "writes a backslash escape in a value as it is" do
       HardeningPathEndpoint.path(identifier: "n", id: "\\0").should eq "/hardening/n/%5C0"
+    end
+
+    it "encodes a value that is a dot segment, so it is not resolved away" do
+      HardeningPathEndpoint.path(identifier: "n", id: "..").should eq "/hardening/n/%2E%2E"
+      HardeningPathEndpoint.path(identifier: ".", id: "a.b").should eq "/hardening/%2E/a.b"
     end
 
     it "answers the declared path without values" do
@@ -314,6 +355,27 @@ describe "Request path hardening" do
       verify.call
     end
 
+    it "passes the preflight of the app's own origin on, and answers that of another origin naming the same host" do
+      handler = Azu::Handler::CORS.new(origins: ["https://partner.example"])
+      next_handler, verify = create_next_handler(1)
+      handler.next = next_handler
+      asks = {"Access-Control-Request-Method" => "POST"}
+
+      own, _ = create_context("OPTIONS", "/posts", HTTP::Headers{"Host" => "app.example", "Origin" => "http://app.example"}.merge!(asks))
+      handler.call(own)
+      own.response.status_code.should eq 200
+      own.response.headers.has_key?("Access-Control-Allow-Origin").should be_false
+
+      foreign, _ = create_context("OPTIONS", "/posts", HTTP::Headers{"Host" => "app.example", "Origin" => "https://evil.example"}.merge!(asks))
+      handler.call(foreign)
+      foreign.response.status_code.should eq 204
+
+      spoofed, _ = create_context("OPTIONS", "/posts", HTTP::Headers{"Host" => "app.example", "X-Origin" => "http://app.example"}.merge!(asks))
+      handler.call(spoofed)
+      spoofed.response.status_code.should eq 204
+      verify.call
+    end
+
     it "leaves the write of another site to CSRF, which refuses it" do
       cors = Azu::Handler::CORS.new(origins: ["https://partner.example"])
       csrf = Azu::Handler::CSRF.new(secret_key: "k" * 32)
@@ -341,7 +403,7 @@ describe "Request path hardening" do
       context, _ = create_context("OPTIONS", "/reports", headers)
       handler.call(context)
 
-      context.response.status_code.should_not eq 403
+      context.response.status_code.should eq 200
       context.response.headers["Access-Control-Allow-Methods"].should eq "GET"
       verify.call
     end

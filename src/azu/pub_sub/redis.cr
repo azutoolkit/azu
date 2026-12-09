@@ -46,7 +46,10 @@ module Azu
 
       def initialize(@client : Azu::Redis::Client, @prefix : String = DEFAULT_PREFIX, @owned : Bool = false, @listen_timeout : Time::Span = LISTEN_TIMEOUT,
                      @heartbeat : Time::Span = HEARTBEAT)
-        @probed = false
+        # The listener the last heartbeat was published for, and the one that was still waiting for Redis to
+        # confirm its subscription at the last tick
+        @probed = nil.as(::Redis?)
+        @unconfirmed = nil.as(::Redis?)
         @heard = false
         @replaced = 0
         @subscribers = Subscribers.new
@@ -160,7 +163,8 @@ module Azu
       private def forget_listener(listener : ::Redis) : Nil
         @mutex.synchronize do
           @listener = nil if @listener == listener
-          @probed = false
+          @probed = nil if @probed == listener
+          @unconfirmed = nil if @unconfirmed == listener
           @confirmed = ::Channel(Nil).new if @confirmed.closed? && !@done.closed?
         end
       end
@@ -177,8 +181,9 @@ module Azu
       private def watch_link : Nil
         while wait(@heartbeat)
           silent = @mutex.synchronize do
-            lost = @probed && !@heard ? @listener : nil
-            @probed = @heard = false
+            lost = silent_listener
+            @probed = nil
+            @heard = false
             @replaced += 1 if lost
             lost
           end
@@ -190,10 +195,22 @@ module Azu
         end
       end
 
+      # The caller holds @mutex. The listener to replace: the one a heartbeat was published for and that heard
+      # nothing since (not one that took its place meanwhile), or one whose subscription Redis has not confirmed
+      # for a whole interval, which a heartbeat cannot reach.
+      private def silent_listener : ::Redis?
+        listener = @listener
+        waiting = listener && !@confirmed.closed? ? listener : nil
+        stuck = waiting && waiting == @unconfirmed
+        @unconfirmed = stuck ? nil : waiting
+        return listener if stuck
+        listener if listener && listener == @probed && !@heard
+      end
+
       private def probe : Nil
-        return unless @mutex.synchronize { @listener && @confirmed.closed? }
+        return unless listener = @mutex.synchronize { @confirmed.closed? ? @listener : nil }
         @client.run("publish", retry: false) { |redis| redis.publish(channel_for(HEARTBEAT_TOPIC), "") }
-        @mutex.synchronize { @probed = true if @listener && @confirmed.closed? }
+        @mutex.synchronize { @probed = listener if @listener == listener && @confirmed.closed? }
       rescue ex
         Log.for("Azu::PubSub").debug(exception: ex) { "Redis heartbeat not published" }
       end

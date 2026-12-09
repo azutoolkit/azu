@@ -93,7 +93,6 @@ module Azu
       negotiate(formats, request) || raise Response::NotAcceptable.new(formats.map(&.media_type))
     end
 
-    # Tells caches that the answer depends on the `Accept` header.
     # Whether the client takes the content coding *coding* (`gzip`, `deflate`): `Accept-Encoding` names it and does
     # not refuse it with `q=0` (`gzip;q=0, identity` asks for the body as it is).
     def self.accepts_encoding?(headers : HTTP::Headers, coding : String) : Bool
@@ -116,6 +115,7 @@ module Azu
       end
     end
 
+    # Tells caches that the answer depends on the `Accept` header.
     def self.vary(response : HTTP::Server::Response) : Nil
       Vary.add(response.headers, "Accept")
     end

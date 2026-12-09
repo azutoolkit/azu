@@ -452,7 +452,12 @@ module Azu
 
       # :nodoc:
       def self._path_value(name : String, params) : String?
-        params.each { |key, value| return URI.encode_path_segment(value.to_s) if key.to_s == name }
+        params.each do |key, value|
+          next unless key.to_s == name
+          text = value.to_s
+          # `.` and `..` are unreserved, so they would stay as they are and a browser would resolve them away
+          return text == "." || text == ".." ? text.gsub('.', "%2E") : URI.encode_path_segment(text)
+        end
         nil
       end
 

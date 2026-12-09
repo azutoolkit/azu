@@ -179,4 +179,34 @@ describe Azu::Helpers::I18n do
 
     missing.get.should eq 0
   end
+
+  it "writes a number without an exponent, and the smallest integer without overflowing" do
+    Azu::Helpers::Util.number_with_delimiter(1e15).should eq "1,000,000,000,000,000"
+    Azu::Helpers::Util.number_with_delimiter(1e20).should eq "100,000,000,000,000,000,000"
+    Azu::Helpers::Util.number_with_delimiter(0.00001).should eq "0.00001"
+    Azu::Helpers::Util.number_with_delimiter(-1234.5).should eq "-1,234.5"
+    Azu::Helpers::Util.number_with_delimiter(Int64::MIN).should eq "-9,223,372,036,854,775,808"
+    Azu::Helpers::Util.currency(1e20).should eq "$100,000,000,000,000,000,000.00"
+  end
+
+  it "reads a time of nothing for a number of seconds no Time holds" do
+    Azu::Helpers::Util.parse_time?("99999999999999999999").should be_nil
+    Azu::Helpers::Util.parse_time?("9999999999999999").should be_nil
+    Azu::Helpers::Util.parse_time?(99_999_999_999_999_999_i64).should be_nil
+    Azu::Helpers::Util.parse_time?("1705276800").should eq Time.unix(1_705_276_800)
+  end
+
+  it "reads the q of Accept-Language in any case and spacing, and a q that is no weight as 1" do
+    language = ->(header : String) do
+      request = HTTP::Request.new("GET", "/", HTTP::Headers{"Accept-Language" => header})
+      Azu::Helpers::TemplateContext.new(HTTP::Server::Context.new(request, HTTP::Server::Response.new(IO::Memory.new))).accept_language
+    end
+
+    language.call("en;Q=0.9").should eq "en"
+    language.call("es;q=abc").should eq "es"
+    language.call("en; q = 0.8, fr;q=0.9").should eq "fr"
+    language.call("en;x=1;q=0.2, de;q=0.3").should eq "de"
+    language.call("fr, en;q=5").should eq "fr"
+    language.call("en;q=0, fr;q=0.1").should eq "fr"
+  end
 end

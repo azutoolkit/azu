@@ -19,10 +19,15 @@ module Azu
       # How long `push` waits for the writer to take a frame before it reports a full queue.
       FULL_GRACE       = 5.milliseconds
       FULL_GRACE_STEPS = 5
+      # How long, in all, pushes wait for the writer between two moments at which the queue was empty. A peer that
+      # reads, but slower than it is sent to, would otherwise hold every push for `FULL_GRACE`: the broadcaster
+      # (with Redis, the one fiber that listens for every topic) would run at that peer's pace for good.
+      FULL_BUDGET = 100.milliseconds
 
       # *on_stop* runs once on the writer's fiber when it ends: with the error when a write failed, with nil
       # when the queue was closed.
-      def initialize(@socket : HTTP::WebSocket, capacity : Int32, &@on_stop : IO::Error? ->)
+      def initialize(@socket : HTTP::WebSocket, capacity : Int32, &@on_stop : Exception? ->)
+        @waited = Atomic(Int64).new(0)
         @queue = ::Channel(Frame).new(capacity)
         @mutex = Mutex.new
         @started = false
@@ -42,13 +47,16 @@ module Azu
 
       # A burst from a fiber that never yields fills the queue of a healthy peer, so the writer gets a moment
       # before the queue counts as full: a yield, which is enough on one thread, then `FULL_GRACE` for a
-      # writer on another thread. A peer that is not reading costs its sender this wait once: the caller
-      # closes it.
+      # writer on another thread. A peer that is not reading costs its sender this wait once, and one that reads
+      # too slowly `FULL_BUDGET` in all: the caller closes it.
       private def offer_after_wait(frame : Frame) : Bool
         Fiber.yield
         return true if offer(frame)
+        step = FULL_GRACE / FULL_GRACE_STEPS
         FULL_GRACE_STEPS.times do
-          sleep FULL_GRACE / FULL_GRACE_STEPS
+          return false if @waited.get >= FULL_BUDGET.total_nanoseconds
+          sleep step
+          @waited.add(step.total_nanoseconds.to_i64)
           return true if offer(frame)
         end
         false
@@ -110,14 +118,17 @@ module Azu
         end
       end
 
+      # Any exception ends the writer as a failed write does: under TLS a write can fail with an
+      # `OpenSSL::SSL::Error`, which is no `IO::Error`, and a writer that died without saying so would leave the
+      # connection open with nobody writing to it.
       private def drain : Nil
-        error = nil.as(IO::Error?)
+        error = nil.as(Exception?)
         begin
-          while frame = @queue.receive?
+          while frame = next_frame
             write(frame) unless @discard.get
           end
           @close.try { |close| @socket.close(close.code, close.message) }
-        rescue ex : IO::Error
+        rescue ex
           error = ex
         end
         @mutex.synchronize do
@@ -125,6 +136,18 @@ module Azu
           @queue.close
         end
         @on_stop.call(error)
+      end
+
+      # The next frame, nil once the queue is closed and empty. An empty queue is the peer having caught up: the
+      # pushes may wait for it again.
+      private def next_frame : Frame?
+        select
+        when frame = @queue.receive?
+          frame
+        else
+          @waited.set(0)
+          @queue.receive?
+        end
       end
 
       private def write(frame : Frame) : Nil

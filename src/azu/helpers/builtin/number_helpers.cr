@@ -25,7 +25,7 @@ module Azu
         # a numeric string is read, and nil for anything that is no number (nil, "", "abc").
         private def self.number_of(value : Crinja::Value) : (Int64 | Float64)?
           case raw = value.raw
-          when Int   then raw.to_i64
+          when Int   then raw.to_i64.tap { |int| return if int == Int64::MIN } # no `abs`
           when Float then raw.to_f64
           when String
             raw.strip.to_i64? || raw.strip.to_f64?
@@ -111,7 +111,7 @@ module Azu
               formatted = if precision > 0
                             "%.#{precision}f" % value
                           else
-                            value.to_i.to_s
+                            "%.0f" % value
                           end
 
               format.gsub("%n", formatted)
@@ -171,7 +171,7 @@ module Azu
               formatted = if precision > 0 && unit != ""
                             "%.#{precision}f" % value
                           else
-                            value.to_i.to_s
+                            "%.0f" % value
                           end
 
               # Remove trailing zeros

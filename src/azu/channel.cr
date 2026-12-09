@@ -47,7 +47,7 @@ module Azu
       @closed = ::Channel(Nil).new
       @torn_down = false
       @last_frame_at = Atomic(Int64).new(Clock.coarse_nanoseconds)
-      @outbox = Outbox.new(socket, {self.class.outbox_capacity, 1}.max) { |error| writer_stopped(error) }
+      @outbox = Outbox.new(socket, {self.class.outbox_capacity, 1}.max) { |error| outbox_stopped(error) }
     end
 
     # True once the connection was torn down (closed by the peer, by `close`, or by the idle timeout).
@@ -173,12 +173,12 @@ module Azu
     # waits for the peer and never raises for a peer that is gone. A peer that is not reading (its
     # `outbox_capacity` frames are waiting) is closed with 1013.
     def send(message : String) : Nil
-      enqueue(message)
+      outbox_push(message)
     end
 
     # Queues a binary frame (a copy: the caller may reuse *bytes*). See `send(String)`.
     def send(bytes : Bytes) : Nil
-      enqueue(bytes.dup)
+      outbox_push(bytes.dup)
     end
 
     # Queues a close frame after what is already queued. Safe to call from any fiber; a socket that is already
@@ -187,19 +187,22 @@ module Azu
       @outbox.close(code, message)
     end
 
-    private def enqueue(frame : Outbox::Frame) : Nil
+    # (The names of these private methods say `outbox`: an application channel that defines an `enqueue` of its
+    # own must not replace them.)
+    private def outbox_push(frame : Outbox::Frame) : Nil
       return if @outbox.push(frame)
       return unless @outbox.close(HTTP::WebSocket::CloseCode::TryAgainLater, "outbox full", discard: true)
       Log.for("Azu::Channel").warn { "Closed a WebSocket whose peer stopped reading: #{self.class.outbox_capacity} frames were waiting" }
-      close_transport_after_grace
+      # The caller may be the fiber that fans a broadcast out: the subscriptions are released on another one
+      drop_transport_after_grace(teardown_first: true)
     end
 
     # The writer ended. After a failed write the peer is gone or stalled: the subscriptions are released and the
     # connection closed, which also ends the fiber reading it.
-    private def writer_stopped(error : IO::Error?) : Nil
+    private def outbox_stopped(error : Exception?) : Nil
       return unless error
       teardown
-      @transport.try { |transport| transport.close rescue nil }
+      @transport.try { |transport| ServerLimits.abort(transport) }
     end
 
     # Raises `ArgumentError` for the topics `Azu::Presence` owns (`PubSub::RESERVED_PREFIX`).
@@ -306,7 +309,7 @@ module Azu
           break
         when timeout(interval)
           break if idle_too_long(interval)
-          enqueue(Outbox::Ping.new)
+          outbox_push(Outbox::Ping.new)
         end
       end
     end
@@ -329,16 +332,19 @@ module Azu
       # The close frame is queued before the teardown ends the outbox, and is all the writer still sends
       @outbox.close(HTTP::WebSocket::CloseCode::GoingAway, "idle for #{limit.total_seconds.to_i} seconds", discard: true)
       teardown
-      close_transport_after_grace
+      drop_transport_after_grace
       true
     end
 
-    # Closes the connection underneath a peer that did not answer a close frame within `CLOSE_GRACE`.
-    private def close_transport_after_grace : Nil
-      return unless transport = @transport
+    # Ends the connection underneath a peer that did not answer a close frame within `CLOSE_GRACE`, also when the
+    # writer is still waiting for that peer to take a frame (`ServerLimits.abort`).
+    private def drop_transport_after_grace(*, teardown_first : Bool = false) : Nil
+      transport = @transport
+      return unless transport || teardown_first
       Azu.spawn_scoped("azu-ws-close") do
+        teardown if teardown_first
         sleep CLOSE_GRACE
-        transport.close rescue nil
+        transport.try { |io| ServerLimits.abort(io) }
       end
     end
   end

@@ -810,6 +810,16 @@ end
 
 describe "Azu::Configuration#cache when Redis did not answer at boot" do
   it "caches nothing at first, and uses Redis once it answers a later attempt" do
+    redis_url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
+    reachable = begin
+      uri = URI.parse(redis_url)
+      TCPSocket.new(uri.host || "localhost", uri.port || 6379, connect_timeout: 0.5.seconds).close
+      true
+    rescue Socket::Error | IO::Error
+      false
+    end
+    pending!("Redis is not reachable at #{redis_url}") unless reachable
+
     with_fake_clock do |clock|
       config = Azu::Configuration.new
       config.cache_config.store = "redis"

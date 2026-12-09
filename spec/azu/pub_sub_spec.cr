@@ -284,6 +284,27 @@ describe Azu::PubSub do
       relay.try(&.close)
     end
 
+    it "replaces a listener whose subscription Redis never confirmed" do
+      pending!("Redis is not reachable on localhost:6379") unless redis_available?
+
+      relay = SilentRelay.new(URI.parse(REDIS_URL))
+      relay.silent = true # the reply to PSUBSCRIBE never arrives
+      prefix = "azu:test:#{Random::Secure.hex(4)}:"
+      backend = Azu::PubSub::Redis.new("redis://127.0.0.1:#{relay.port}/0", prefix, heartbeat: 100.milliseconds)
+      waiting = backend
+      spawn { waiting.subscribe("early") { } rescue nil }
+
+      wait_until(5.seconds) { backend.listeners_replaced > 0 }.should be_true
+      relay.silent = false
+
+      received, _subscription = collect(backend, "room")
+      backend.broadcast("room", "after")
+      wait_until { received == ["after"] }.should be_true
+    ensure
+      backend.try(&.shutdown)
+      relay.try(&.close)
+    end
+
     it "stops its listener fiber and rejects further work on shutdown" do
       pending!("Redis is not reachable on localhost:6379") unless redis_available?
 

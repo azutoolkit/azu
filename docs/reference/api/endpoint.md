@@ -367,7 +367,7 @@ end
 
 **Parameters:**
 - `to : String` - Redirect URL
-- `status : Int32 = 301` - HTTP status code
+- `status : Int32 = 303` - HTTP status code
 
 ### Path parameters
 

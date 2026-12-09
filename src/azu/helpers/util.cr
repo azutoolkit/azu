@@ -83,19 +83,14 @@ module Azu
         delimiter : String = ",",
         separator : String = ".",
       ) : String
-        # Handle negative numbers
-        negative = number < 0
-        number = number.abs
-
-        # Split into integer and decimal parts. A float that holds a whole number is written as one (1234567.0
-        # is "1,234,567"), and never in the exponent form `Float#to_s` takes for a large value.
-        str = number.is_a?(Float) && number.finite? && number == number.trunc && number < 1e15 ? number.to_i64.to_s : number.to_s
-        parts = str.split(".")
+        # The sign is read from the text, not taken off with `abs`, which overflows for `Int64::MIN`
+        str = plain_digits(number)
+        negative = str.starts_with?('-')
+        parts = str.lchop('-').split(".")
         integer_part = parts[0]
         decimal_part = parts[1]?
 
-        # Add delimiters to integer part
-        formatted_integer = integer_part.reverse.gsub(/(\d{3})(?=\d)/, "\\1#{delimiter}").reverse
+        formatted_integer = delimit(integer_part, delimiter)
 
         # Combine parts
         result = if decimal_part
@@ -105,6 +100,22 @@ module Azu
                  end
 
         negative ? "-#{result}" : result
+      end
+
+      # The digits of *number* without an exponent: a float that holds a whole number is written as one (1234567.0
+      # is "1234567", 1e20 is a 1 and twenty zeros), a small fraction with its decimals (0.00001), where
+      # `Float#to_s` would write "1.0e+20" and "1.0e-5". A float that is not finite is written as `to_s` does.
+      private def plain_digits(number : Number) : String
+        return number.to_s unless number.is_a?(Float) && number.finite?
+        return "%.0f" % number if number == number.trunc
+
+        text = number.to_s
+        text.includes?('e') ? ("%.15f" % number).rstrip('0') : text
+      end
+
+      # *digits* in groups of three from the right.
+      private def delimit(digits : String, delimiter : String) : String
+        digits.reverse.gsub(/(\d{3})(?=\d)/, "\\1#{delimiter}").reverse
       end
 
       # Formats a number as currency.
@@ -123,10 +134,10 @@ module Azu
       ) : String
         formatted = "%.#{precision}f" % number.abs
         parts = formatted.split(".")
-        integer_part = parts[0].to_i64
         decimal_part = parts[1]?
 
-        formatted_integer = number_with_delimiter(integer_part, delimiter, separator)
+        # From the digits, not through an Int64: an amount beyond its range is still an amount
+        formatted_integer = delimit(parts[0], delimiter)
 
         result = if decimal_part && precision > 0
                    "#{formatted_integer}#{separator}#{decimal_part}"
@@ -553,8 +564,10 @@ module Azu
         when Int32, Int64
           Time.unix(value.to_i64)
         when String
-          value =~ /\A\d+\z/ ? Time.unix(value.to_i64) : parse_time_string(value)
+          value =~ /\A\d+\z/ ? value.to_i64?.try { |seconds| Time.unix(seconds) } : parse_time_string(value)
         end
+      rescue ArgumentError
+        nil # a number of seconds no `Time` holds
       end
 
       # Formats without an offset, most specific first: `Time::Format#parse` stops at the end of
