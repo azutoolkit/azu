@@ -96,7 +96,9 @@ describe "azu/joobq" do
     AzuSpecTracedJob.seen.clear
   end
 
-  Spec.after_suite do
+  # Right after these examples, not at the end of the suite: by then other specs have cut every client's connection
+  # to Redis on purpose, and JoobQ reports a command on a cut connection instead of retrying it.
+  after_all do
     JoobQ.store.clear_queue(QUEUE)
   end
 
