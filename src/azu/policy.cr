@@ -1,0 +1,42 @@
+require "./auth/principal"
+require "./auth/access"
+
+module Azu
+  # What one principal may do with one record: a struct whose methods answer yes or no.
+  #
+  # ```
+  # struct PostPolicy
+  #   include Azu::Policy(Post)
+  #
+  #   def update? : Bool
+  #     record.author_id == principal.id || role?(:admin)
+  #   end
+  # end
+  # ```
+  #
+  # An endpoint asks with `authorize post, PostPolicy, :update?` (403 unless the answer is yes) or
+  # `allowed?(post, PostPolicy, :update?)` (the answer itself). The question is a method call the compiler
+  # checks: one the policy does not define does not compile.
+  #
+  # Roles and permissions on the route (`require_role`, `requires:`) say who may call the endpoint at all;
+  # a policy says what that caller may do with this record.
+  module Policy(R)
+    # Who asks.
+    getter principal : Auth::Principal
+    # What they ask about.
+    getter record : R
+
+    def initialize(@principal : Auth::Principal, @record : R)
+    end
+
+    # Whether the principal has *role*, or one above it in `config.auth.roles` (`role_hierarchy`).
+    private def role?(role : Symbol | String) : Bool
+      Access.role(role).satisfied_by?(principal, Azu.current_config.auth.roles)
+    end
+
+    # Whether the principal holds *permission*.
+    private def permission?(permission : Symbol | String) : Bool
+      principal.has_permission?(permission)
+    end
+  end
+end

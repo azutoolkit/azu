@@ -99,6 +99,44 @@ On `HTTP::Server::Context`:
 `Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `scopes:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`) and composes in three layers:
 `scope_options.merge(endpoint.route_options).merge(call_site_options)`.
 
+### Policies (`Azu::Policy`)
+
+A route's requirement says who may call an endpoint. A policy says what that caller may do with one record: a
+struct that includes `Azu::Policy(Record)` and answers questions with `Bool` methods.
+
+```crystal
+record Post, id : Int64, author_id : String, published : Bool
+
+struct PostPolicy
+  include Azu::Policy(Post)
+
+  def show? : Bool
+    record.published || record.author_id == principal.id
+  end
+
+  def update? : Bool
+    record.author_id == principal.id || role?(:admin)
+  end
+end
+```
+
+| Inside a policy | Returns | Description |
+|---|---|---|
+| `principal` | `Auth::Principal` | Who asks |
+| `record` | the `Record` type | What they ask about |
+| `role?(role)` | `Bool` | Whether the principal has the role, or one above it in `config.auth.roles` |
+| `permission?(permission)` | `Bool` | Whether the principal holds the permission |
+
+| Inside an endpoint | Returns | Description |
+|---|---|---|
+| `authorize record, Policy, :question?` | the record | `401` without a principal; `403` (`config.auth.forbidden_code` and message) when the policy says no |
+| `authorize record, Policy, :question?, hide: true` | the record | As above, but a no is a `404`, for a record whose existence the caller should not learn |
+| `allowed?(record, Policy, :question?)` | `Bool` | The answer itself; `false` when nobody is signed in. Raises nothing |
+
+`authorize` and `allowed?` are macros: the question is a symbol that becomes a call to the policy's method, so
+a question the policy does not define does not compile. `authorize!(role: ...)`, without a record, checks an
+access requirement in the action instead.
+
 ### Handlers and router hooks
 
 | Type | Stage | Purpose |
