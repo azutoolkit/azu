@@ -46,12 +46,12 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `errors` | `ErrorStore` | `ErrorStore.instance` | The server errors of the Errors tab |
 | `jobs` | `JobStore` | `JobStore.instance` | The background jobs of the Jobs tab (filled by [`azu/joobq`](../api/joobq-bridge.md)) |
 
-`path`, `metrics`, `queries` and `log` are getters. While it serves, the handler answers:
+`path`, `metrics`, `queries`, `errors`, `jobs` and `log` are getters. While it serves, the handler answers:
 
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics` and `queries`, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors` and `jobs`, then `302` with `Location: {path}` and an empty body |
 | `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
 | Any other path | Passed to the next handler |
 

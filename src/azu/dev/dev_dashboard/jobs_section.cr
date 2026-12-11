@@ -11,32 +11,38 @@ module Azu
         abstract def jobs : JobStore
 
         private def render_jobs : Nil
-          recent = jobs.jobs
-          card "Background jobs", "clock", meta: recent.empty? ? nil : jobs_summary(recent) do
-            if recent.empty?
+          kept = jobs.jobs
+          card "Background jobs", "clock", meta: kept.empty? ? nil : jobs_summary(kept) do
+            if kept.empty?
               empty_state "No background jobs recorded",
                 "Jobs this process enqueues or runs appear here once the app requires azu/joobq and calls Azu::Jobs.install.", "clock"
             else
-              data_table "Background jobs, newest first", ["Job", "Queue", "State", "Request", "Time", "Error"] do
-                recent.last(JOB_ROWS).reverse_each { |job| render_job_row(job) }
+              data_table "Background jobs, newest first", ["Job", "Queue", "State", "Request", "Duration", "Error"] do
+                kept.last(JOB_ROWS).reverse_each { |job| render_job_row(job) }
               end
             end
           end
         end
 
-        private def jobs_summary(recent : Array(JobMetric)) : String
-          states = recent.tally_by(&.state).map { |state, count| "#{count} #{state}" }.join(", ")
-          "#{recent.size} job#{"s" unless recent.size == 1}: #{states}"
+        # Counts over every kept job (as the count next to the tab), and how many of them the table shows.
+        private def jobs_summary(kept : Array(JobMetric)) : String
+          states = kept.tally_by(&.state).map { |state, count| "#{count} #{state}" }.join(", ")
+          shown = kept.size > JOB_ROWS ? "the last #{JOB_ROWS} of #{kept.size} jobs" : "#{kept.size} job#{"s" unless kept.size == 1}"
+          "#{shown}: #{states}"
         end
 
         private def render_job_row(job : JobMetric) : Nil
-          tr data_filter: "#{job.job_class} #{job.queue} #{job.state} #{job.request_id} #{job.error}" do
+          tr data_filter: "#{job.job_class} #{job.queue} #{job.state} #{job.request_id} #{job.id} #{job.error}" do
             td job.job_class || "n/a", class: "azd-mono", title: job.id
             td job.queue, class: "azd-mono"
             td { badge job_status(job), job.state }
-            td job.request_id || "n/a", class: "azd-mono azd-trunc"
+            td { span job.request_id || "n/a", class: "azd-mono azd-trunc" }
             td job.duration_ms.try { |elapsed| Format.ms(elapsed) } || "n/a", class: "azd-num"
-            td job.error || "", class: "azd-wrap", title: job.error
+            if error = job.error
+              td error, class: "azd-wrap", title: error
+            else
+              td "", class: "azd-wrap"
+            end
           end
         end
 
