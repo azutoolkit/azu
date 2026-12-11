@@ -30,7 +30,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 
 ## Real-time
 
-- **WebSocket channels.** `Azu::Channel` classes with connect, message and close callbacks, limits on message size and origin. [Channel](../reference/api/channel.md), [Create a WebSocket channel](../how-to/real-time/create-websocket-channel.md).
+- **WebSocket channels.** `Azu::Channel` classes with connect, message and close callbacks, limits on message size and origin. `Channel::Messages` gives each message type a validated contract, as endpoints have. [Channel](../reference/api/channel.md), [Create a WebSocket channel](../how-to/real-time/create-websocket-channel.md).
 - **Pub/sub.** `Azu::PubSub` broadcasts to topics in memory, or through Redis across processes. [Broadcast messages](../how-to/real-time/broadcast-messages.md), [Real-time across processes](../how-to/deployment/scale-horizontally.md#real-time-across-processes).
 - **Presence.** Track who is in a topic across nodes and subscribe to joins and leaves. [Presence](../reference/api/presence.md).
 - **Spark live views.** Server-rendered Spark components (`Azu::Spark::Component`) with `prop`, `state` and `event def`; the browser sends events over a WebSocket and gets back only the HTML that changed, with reconnect and rehydration. [Build a live component](../how-to/real-time/build-live-component.md), [Spark live views](spark-live-views.md), [Spark client](../reference/spark-client.md).

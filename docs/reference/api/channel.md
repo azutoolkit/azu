@@ -219,33 +219,32 @@ end with the connection. For a list of who is connected, use [`Azu::Presence`](p
 
 ### Handling typed messages
 
+`Azu::Channel::Messages` gives a channel what request contracts give an endpoint: each message type has a
+contract, and the handler gets a parsed, validated value.
+
 ```crystal
-struct ChatMessage
-  include JSON::Serializable
-
-  getter type : String
-  getter text : String?
-end
-
 class ChatChannel < Azu::Channel
+  include Azu::Channel::Messages
+
   ws "/chat"
+
+  struct Say
+    include Azu::Request
+
+    getter text : String
+
+    validate text, presence: true, message: "must be present"
+  end
+
+  message "say", Say # frames of type "say" go to on_say(message : Say)
 
   def on_connect
     subscribe "chat"
   end
 
-  def on_message(message : String)
-    chat = ChatMessage.from_json(message)
-    case chat.type
-    when "say"
-      broadcast "chat", {type: "say", text: chat.text}.to_json
-    when "ping"
-      send({type: "pong"}.to_json)
-    else
-      send({type: "error", message: "unknown type"}.to_json)
-    end
-  rescue JSON::ParseException | JSON::SerializableError
-    send({type: "error", message: "invalid JSON"}.to_json)
+  def on_say(message : Say)
+    broadcast "chat", Azu::Channel::Messages.frame("said", {text: message.text})
+    reply "ok"
   end
 
   def on_binary(binary : Bytes)
@@ -261,6 +260,42 @@ class ChatChannel < Azu::Channel
   end
 end
 ```
+
+The module defines `on_message`. A text frame is one JSON object:
+
+```json
+{"type": "say", "payload": {"text": "hello"}, "ref": 7}
+```
+
+`type` picks the contract. `payload` is read as that contract and validated; left out, it is an empty object.
+`ref` is optional, a string or a number, and comes back on the `reply` so the client can match the two.
+
+| Method | Description |
+|---|---|
+| `message type, Contract` | Frames of `type` carry `Contract` (an `Azu::Request`) and go to `on_<type>`, with every character that cannot be in a method name written as `_` (`"room.join"` goes to `on_room_join`) |
+| `message type, Contract, to: :handler` | The same, to the named method |
+| `reply(type, payload = nil)` | Sends a frame with the `ref` of the frame being handled |
+| `push(type, payload = nil, ref: nil)` | Sends a frame; `payload` is anything with `to_json` |
+| `refuse(code, message, errors = nil)` | Answers the frame being handled with an error frame |
+| `on_unknown(type, payload)` | Called for a type no `message` declares, with the payload as JSON; answers `unknown_type` unless overridden |
+| `Azu::Channel::Messages.frame(type, payload = nil, ref = nil)` | The text of a frame, for `broadcast` |
+
+A frame that cannot be handled is answered with an error frame, and the connection stays open:
+
+```json
+{"type": "error", "code": "validation_failed", "message": "the message is not valid", "errors": {"text": ["must be present"]}, "ref": 7}
+```
+
+| `code` | When |
+|---|---|
+| `malformed` | The frame is not a JSON object, or has no `type` that is a string |
+| `unknown_type` | No `message` declares the type |
+| `invalid_payload` | The payload cannot be read as the contract: a field is missing or of another type |
+| `validation_failed` | A `validate` rule of the contract failed; `errors` lists the messages by field |
+
+The handler is checked by the compiler: a `message` whose handler does not exist, or takes another type, does
+not compile, and neither does a type declared twice. Include the module in the class that declares the
+messages. An exception a handler raises ends the connection, as in any channel.
 
 ### Shutdown
 
