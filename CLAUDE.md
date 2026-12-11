@@ -66,6 +66,8 @@ src/azu/
 ├── ui/                 # Markup widgets, status/format vocabulary, dashboard.css, theme_boot.js, icons.svg: shared by the dev dashboard and the exception page
 ├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard)
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
+├── job_store.cr        # Azu::JobStore: recent background jobs (fed by azu/joobq, read by the exception page's Jobs panel and Dev::Telemetry)
+├── joobq/              # Opt-in JoobQ bridge (`require "azu/joobq"`, module `Azu::Jobs`): Traced (request id in the job), Middleware, enqueue_later + Handler, Events; docs/reference/api/joobq-bridge.md
 ├── cql/                # Opt-in CQL bridge (`require "azu/cql"`), see docs/reference/database-dashboard.md; driver.cr picks CQL's native engine pool (default for postgres://) or crystal-db (`driver: :db`, `AZU_CQL_DRIVER`)
 ├── testing/            # Opt-in test client (`require "azu/testing"`, entry point testing/testing.cr): Client, WebSocket, Sessions, CookieJar
 ├── dev/                # Opt-in dev tooling (`require "azu/dev"`, entry point dev/dev.cr)

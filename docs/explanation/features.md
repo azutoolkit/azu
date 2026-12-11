@@ -44,6 +44,10 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 - **Internationalization.** `t` and `l` helpers over YAML locale files, and `Handler::Locale` to pick the locale from `Accept-Language`. [i18n helpers](../reference/templates/helpers.md#i18n-helpers).
 - **Markup components.** `Azu::Component` and the `Azu::Markup` DSL write static HTML in plain Crystal (live, stateful ones are Spark components). [Component](../reference/api/component.md).
 
+## Background jobs
+
+- **JoobQ bridge.** `require "azu/joobq"`: a job carries the id of the request that enqueued it and runs under it, `Azu::Jobs.enqueue_later` holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued. [JoobQ bridge](../reference/api/joobq-bridge.md).
+
 ## Security
 
 - **Authentication, roles and policies.** Bearer, JWT and Authly authenticators; roles, permissions and MFA declared per route; `Azu::Policy` structs for what a caller may do with one record, checked by the compiler. [Authentication and authorization](../reference/api/auth.md).

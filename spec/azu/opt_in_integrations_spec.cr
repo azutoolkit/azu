@@ -1,11 +1,11 @@
 require "../spec_helper"
 require "file_utils"
 
-# Azu core must stay usable without the cql shard: anything that needs it lives in
+# Azu core must stay usable without the cql and joobq shards: anything that needs one lives in
 # an opt-in directory that src/azu.cr does not glob. `dev` (the dashboard and performance tooling) and
 # `testing` (the in-process test client) are opt-in too, but need no extra shard.
 describe "opt-in database integrations" do
-  opt_in_dirs = %w(cql dev testing)
+  opt_in_dirs = %w(cql dev joobq testing)
 
   it "does not glob the whole azu directory" do
     File.read("src/azu.cr").should_not contain(%(require "./azu/**"))
@@ -18,10 +18,10 @@ describe "opt-in database integrations" do
     missing.should be_empty
   end
 
-  it "keeps `require \"cql\"` inside opt-in directories" do
+  it "keeps `require \"cql\"` and `require \"joobq\"` inside opt-in directories" do
     offenders = Dir.glob("src/azu/**/*.cr").select do |path|
       next false if opt_in_dirs.any? { |dir| path.starts_with?("src/azu/#{dir}/") }
-      File.read(path).each_line.any? { |line| line.strip.starts_with?(%(require "cql")) }
+      File.read(path).each_line.any? { |line| line.strip.starts_with?(%(require "cql")) || line.strip.starts_with?(%(require "joobq")) }
     end
     offenders.should be_empty
   end
