@@ -51,7 +51,7 @@ Azu::Jobs.install # after JoobQ.configure, before JoobQ.forge
 | `Azu::Jobs::Middleware` | Runs every job inside an `Azu::RequestContext` and records the run |
 | `Azu::Jobs.enqueue_later(job)` | Holds the job until the response is a success |
 | `Azu::Jobs::Handler` | The handler that holds and releases those jobs |
-| `Azu::JobStore` | The recent jobs of this process, read by the exception page and `azu dev` |
+| `Azu::JobStore` | The recent jobs of this process, read by the exception page, the dev dashboard and `azu dev` |
 
 ## The request id in a job
 
@@ -155,6 +155,8 @@ It is read by:
 
 - the development exception page: a **Jobs** panel lists the jobs the failing request had already enqueued, since
   they will run although the request failed;
+- the dev dashboard: a **Jobs** tab lists the last 100, newest first, and counts the failed and dead ones next to
+  its name ([Use the dev dashboard](../../how-to/performance/use-dev-dashboard.md));
 - `Azu::Dev::Telemetry`, whose snapshot has a `jobs` field (`counts` by state, the 30 most recent) when the store is
   not empty.
 

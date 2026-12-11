@@ -12,6 +12,7 @@ require "./dev_dashboard/logs_section"
 require "./dev_dashboard/errors_section"
 require "./dev_dashboard/tracing_section"
 require "./dev_dashboard/database_section"
+require "./dev_dashboard/jobs_section"
 require "./dev_dashboard/cache_section"
 require "./dev_dashboard/components_section"
 require "./dev_dashboard/config_section"
@@ -69,6 +70,7 @@ module Azu
       include Dashboard::ErrorsSection
       include Dashboard::TracingSection
       include Dashboard::DatabaseSection
+      include Dashboard::JobsSection
       include Dashboard::CacheSection
       include Dashboard::ComponentsSection
       include Dashboard::ConfigSection
@@ -86,6 +88,7 @@ module Azu
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),
+        Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
         Tab.new("config", "Config", "config", "System", "Operational switches of the running app"),
       ]
@@ -101,13 +104,15 @@ module Azu
       # Where the dashboard is mounted, for links to its own routes (a kept error's page).
       getter path : String
       getter errors : ErrorStore
+      getter jobs : JobStore
 
       private getter provider : DashboardDataProvider
 
       # `start_time` should be when the app booted (the handler passes its own), so
       # uptime is meaningful even though a component is built per request.
       def initialize(metrics : PerformanceMetrics? = nil, @log : ::Log = Azu.current_config.log, @start_time : Time = Time.utc,
-                     @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance)
+                     @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance,
+                     @jobs : JobStore = JobStore.instance)
         @metrics = metrics || Azu.current_config.performance_monitor.try(&.metrics) || PerformanceMetrics.new
         @provider = DashboardDataProvider.new(@metrics, @start_time, @log, @errors, @path)
       end
@@ -226,6 +231,7 @@ module Azu
                         when "logs"     then {provider.recent_errors.size, Status::Bad}
                         when "errors"   then {errors.size, Status::Bad}
                         when "database" then {provider.database_stats.slow, Status::Warn}
+                        when "jobs"     then {jobs.jobs.count(&.failed?), Status::Bad}
                         else                 {0, Status::Idle}
                         end
         span count.zero? ? "" : count.to_s, id: "count-#{tab.id}", class: "azd-count #{status.css}", data_live: nil
@@ -270,10 +276,18 @@ module Azu
         when "errors"     then render_errors
         when "routes"     then render_routes
         when "components" then render_components
-        when "tracing"    then render_tracing
-        when "database"   then render_database
-        when "cache"      then render_cache
         when "config"     then render_config
+        else                   render_performance_tab(id)
+        end
+      end
+
+      # The tabs of the "Performance" group.
+      private def render_performance_tab(id : String) : Nil
+        case id
+        when "tracing"  then render_tracing
+        when "database" then render_database
+        when "jobs"     then render_jobs
+        when "cache"    then render_cache
         end
       end
 

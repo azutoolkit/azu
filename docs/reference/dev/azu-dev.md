@@ -43,6 +43,8 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `metrics` | `PerformanceMetrics?` | the metrics of `Azu::CONFIG.performance_monitor`, else a new empty store | The request, cache and component numbers the page shows. Read once, when the handler is built |
 | `log` | `::Log` | `Azu::CONFIG.log` | Receives rendering errors and the "metrics cleared" line |
 | `queries` | `QueryStore` | `QueryStore.instance` | The store `?clear=true` empties and whose `adapter` the SQL playground uses. The Database tab itself always reads `QueryStore.instance` |
+| `errors` | `ErrorStore` | `ErrorStore.instance` | The server errors of the Errors tab |
+| `jobs` | `JobStore` | `JobStore.instance` | The background jobs of the Jobs tab (filled by [`azu/joobq`](../api/joobq-bridge.md)) |
 
 `path`, `metrics`, `queries` and `log` are getters. While it serves, the handler answers:
 
