@@ -64,6 +64,7 @@
 * [Deploy with Docker](how-to/deployment/deploy-with-docker.md)
 * [Scale horizontally](how-to/deployment/scale-horizontally.md)
 * [Shut down gracefully](how-to/deployment/graceful-shutdown.md)
+* [Enable HTTP/2](how-to/deployment/enable-http2.md)
 
 ## Reference
 

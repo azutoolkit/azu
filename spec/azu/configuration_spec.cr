@@ -87,6 +87,21 @@ describe Azu::Configuration do
       # That would be tested in integration tests with real certificates
     end
 
+    it "builds the TLS context from a certificate and a key, without a CA file" do
+      dir = Path[Dir.tempdir, "azu_configuration_spec_tls"].to_s
+      Dir.mkdir_p(dir)
+      key, cert = "#{dir}/key.pem", "#{dir}/cert.pem"
+      unless File.exists?(key) && File.exists?(cert)
+        Process.run("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "2", "-subj", "/CN=localhost"], output: Process::Redirect::Close, error: Process::Redirect::Close)
+      end
+
+      config = Azu::Configuration.new
+      config.ssl_cert = cert
+      config.ssl_key = key
+      config.ssl_ca = ""
+      config.tls.should be_a(OpenSSL::SSL::Context::Server)
+    end
+
     it "detects when TLS is enabled" do
       config = Azu::Configuration.new
       config.tls?.should be_false

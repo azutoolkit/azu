@@ -66,6 +66,7 @@ src/azu/
 ├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard)
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
 ├── cql/                # Opt-in CQL bridge (`require "azu/cql"`), see docs/reference/database-dashboard.md; driver.cr picks CQL's native engine pool (default for postgres://) or crystal-db (`driver: :db`, `AZU_CQL_DRIVER`)
+├── http2/              # Opt-in HTTP/2 (`require "azu/http2"`, needs the azutoolkit/http2 shard): ALPN `h2` on the TLS listener, `config.http2` (limits, `cleartext`), connections handed to `HTTP2::Server` with the HTTP/1 request clock released; docs/how-to/deployment/enable-http2.md
 ├── testing/            # Opt-in test client (`require "azu/testing"`, entry point testing/testing.cr): Client, WebSocket, Sessions, CookieJar
 ├── dev/                # Opt-in dev tooling (`require "azu/dev"`, entry point dev/dev.cr)
 │   ├── configuration.cr        # Configuration#performance_*, #performance_monitor, #development_tools

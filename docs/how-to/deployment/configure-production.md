@@ -33,6 +33,7 @@ PORT=4000
 | `UPLOAD_MAX_PARAMS` | `1000` | `name=value` pairs allowed in one query string or urlencoded body |
 | `THROTTLE_STORE`, `THROTTLE_REDIS_URL` | `memory`, `REDIS_URL` | where `Azu::Handler::Throttle` counts (`redis` shares the counters between instances) |
 | `SSL_CERT`, `SSL_KEY` | empty | PEM files; TLS is on when both are set (one without the other refuses to boot) |
+| `HTTP2_ENABLED`, `HTTP2_CLEARTEXT`, `HTTP2_MAX_CONCURRENT_STREAMS` | `true`, `false`, `100` | read with `require "azu/http2"`, see [Enable HTTP/2](enable-http2.md) |
 | `CACHE_STORE`, `CACHE_REDIS_URL` | `memory`, | see [Redis cache](../caching/setup-redis-cache.md) |
 | `SPARK_SECRET` | | signing secret for Spark live views, required in staging and production |
 | `WEBSOCKET_ALLOWED_ORIGINS` | empty | comma separated origins allowed to open a channel |

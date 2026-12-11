@@ -27,3 +27,6 @@ development_dependencies:
   ameba:
     github: crystal-ameba/ameba
     version: ~> 1.7.0
+  http2:
+    github: azutoolkit/http2
+    branch: claude/confident-feynman-prcxjr
