@@ -42,6 +42,20 @@ struct AzuSpecPlainJob
   end
 end
 
+struct AzuSpecSecretJob
+  include JoobQ::Job
+
+  encrypted_property card : String
+
+  def initialize(@card : String)
+    @queue = "azu_spec_bridge"
+  end
+
+  def perform
+    raise "charge failed for #{card}"
+  end
+end
+
 # The last handler of a chain: answers with a status and holds a job on the way.
 private class HoldAndAnswer
   include HTTP::Handler
@@ -105,7 +119,29 @@ describe "azu/joobq" do
     end
   end
 
+  describe Azu::Jobs::Traced do
+    it "does not take the id of a request that only reads a stored job" do
+      stored = AzuSpecTracedJob.new.to_json
+
+      read = Azu::RequestContext.with("req-reader") { AzuSpecTracedJob.from_json(stored) }
+      read.request_id.should be_nil
+    end
+  end
+
   describe Azu::Jobs::Middleware do
+    it "keeps the values of encrypted properties out of the recorded error" do
+      store = Azu::JobStore.new
+      job = AzuSpecSecretJob.new("4111-SECRET-CARD")
+
+      expect_raises(Exception, "4111-SECRET-CARD") do
+        Azu::Jobs::Middleware.new(store).call(job, spec_queue, "w1", -> { job.perform })
+      end
+
+      error = store.jobs.first.error.should_not be_nil
+      error.should_not contain "4111"
+      error.should start_with "Exception: charge failed for"
+    end
+
     it "runs a traced job under the id of the request that enqueued it" do
       store = Azu::JobStore.new
       job = Azu::RequestContext.with("req-run") { AzuSpecTracedJob.new }
@@ -154,6 +190,7 @@ describe "azu/joobq" do
 
   describe "Azu::Jobs.install" do
     it "adds the middleware last and only once" do
+      Azu::Jobs.uninstall
       Azu::Jobs.installed?.should be_false
       Azu::Jobs.install
       Azu::Jobs.install

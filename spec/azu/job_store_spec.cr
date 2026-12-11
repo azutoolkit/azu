@@ -35,6 +35,46 @@ describe Azu::JobStore do
     expect_raises(ArgumentError) { Azu::JobStore.new(0) }
   end
 
+  it "forgets the error and the duration of an earlier attempt when the job runs again" do
+    store = Azu::JobStore.new
+    store.record("j1", "mail", "failed", "WelcomeJob", duration_ms: 4.5, error: "Boom: no")
+    store.record("j1", "mail", "running")
+
+    running = store.jobs.first
+    running.error.should be_nil
+    running.duration_ms.should be_nil
+    running.job_class.should eq "WelcomeJob"
+
+    store.record("j1", "mail", "failed", error: "Boom: again")
+    store.record("j1", "mail", "completed", duration_ms: 2.0)
+    store.jobs.first.error.should be_nil
+    store.jobs.first.duration_ms.should eq 2.0
+  end
+
+  it "evicts the job that was updated longest ago, not the one first seen" do
+    store = Azu::JobStore.new(2)
+    store.record("a", "mail", "enqueued", "WelcomeJob", "req-1")
+    store.record("b", "mail", "enqueued")
+    store.record("a", "mail", "running")
+    store.record("c", "mail", "enqueued")
+
+    store.jobs.map(&.id).should eq %w[a c]
+    store.for_request("req-1").map(&.id).should eq ["a"]
+  end
+
+  it "note_enqueued says who enqueued a job without moving a job that already ran back" do
+    store = Azu::JobStore.new
+    store.record("j1", "mail", "completed", duration_ms: 1.0)
+    store.note_enqueued("j1", "mail", "WelcomeJob", "req-1")
+    store.note_enqueued("j2", "mail", "WelcomeJob", nil)
+
+    first, second = store.jobs.sort_by(&.id)
+    first.state.should eq "completed"
+    first.job_class.should eq "WelcomeJob"
+    first.request_id.should eq "req-1"
+    second.state.should eq "enqueued"
+  end
+
   it "record_new does not touch a job it already knows" do
     store = Azu::JobStore.new
     store.record("j1", "mail", "completed", "WelcomeJob")

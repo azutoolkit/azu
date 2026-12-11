@@ -9,6 +9,8 @@ module Azu
 
       STATES = {"job.retrying" => "retrying", "job.dead" => "dead"}
 
+      getter store : JobStore
+
       def initialize(@store : JobStore = JobStore.instance)
       end
 

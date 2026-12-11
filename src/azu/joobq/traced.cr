@@ -21,6 +21,9 @@ module Azu
     # runs the job under it.
     module Traced
       macro included
+        # Written as null too: a stored job without a request id must read back as nil, not take the id of
+        # whichever request is reading it (the default below is evaluated when the key is missing).
+        @[JSON::Field(emit_null: true)]
         property request_id : String? = ::Azu::RequestContext.current_id
       end
     end

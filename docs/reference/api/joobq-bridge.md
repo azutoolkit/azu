@@ -71,9 +71,17 @@ field of its own, so a job enqueued by one process keeps it when another process
 So `Azu::RequestContext.current_id` inside `perform` is the id of the request that enqueued the job, and the SQL the
 job runs through [`azu/cql`](cql-bridge.md) is tagged with it. A worker process must call `Azu::Jobs.install` too.
 
-`install` adds the middleware last, which makes it the innermost one: a job that raises is recorded as failed and the
-exception then reaches JoobQ's retry middleware unchanged. `JoobQ.configure` on a new configuration needs a new
-`install`.
+`install` adds the middleware last, after JoobQ's own: a job that raises is recorded as failed and the exception then
+reaches JoobQ's retry middleware unchanged. A middleware you add after `install` runs inside it. A new JoobQ
+configuration (`JoobQ.set_config`, `JoobQ.reset_config`) needs a new `install`.
+
+A stored job without a request id reads back without one, whichever request reads it.
+
+{% hint style="warning" %}
+Requiring JoobQ sets up `Log` from the environment (`Log.setup_from_env`, level `info` unless `LOG_LEVEL` says
+otherwise). Put `require "azu/joobq"` before the code that configures your logging, or your backends and level are
+replaced.
+{% endhint %}
 
 ## Enqueue after the request succeeds
 
@@ -128,10 +136,16 @@ The jobs are enqueued after the endpoint has returned. If the queue cannot be re
 not changed: the failure is logged as an error (`azu.jobs`) and the remaining jobs are still tried. Use
 `SomeJob.enqueue` inside the endpoint when a job that cannot be enqueued must fail the request.
 
+A streamed response (`Azu::Response::Stream`, server-sent events) writes its body inside the handler chain, so held
+jobs wait until the stream ends, and are dropped when it ends by raising. Enqueue directly in an endpoint that streams.
+A WebSocket channel's callbacks run outside the chain: `enqueue_later` there enqueues at once.
+
 ## What the process remembers
 
 `Azu::JobStore.instance` keeps the last 500 jobs this process enqueued or ran: id, queue, class, state (`enqueued`,
-`running`, `completed`, `failed`, `retrying`, `dead`), the request id, the duration and the error. It is filled by:
+`running`, `completed`, `failed`, `retrying`, `dead`), the request id, the duration and the error of the last attempt.
+The error is the exception's class and message, cut at 500 characters, with the values of the job's
+`encrypted_property` fields replaced as JoobQ does in its own records. It is filled by:
 
 - every `SomeJob.enqueue(...)` and `JoobQ.enqueue(job)`, with the id of the request that called it (traced or not);
 - `Azu::Jobs::Middleware`, for runs in this process;

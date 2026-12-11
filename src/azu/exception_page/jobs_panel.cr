@@ -24,7 +24,7 @@ module Azu
         rows = jobs.last(ROWS).map { |job| [job.job_class || "", job.queue, job.state, job.id, job.error || ""] }
         note = jobs.size > ROWS ? "The last #{ROWS} of #{jobs.size} jobs." : nil
         hint = Hint.new("This request enqueued #{jobs.size} #{jobs.size == 1 ? "job" : "jobs"} before it failed",
-          "They are in the queue and will run although the request did not succeed. Enqueue with " \
+          "A job that is enqueued runs although the request did not succeed. Enqueue with " \
           "`Azu::Jobs.enqueue_later` to hold a job until the response is a success.", Tone::Warn)
 
         [Panel.new("Jobs", "overview", stats, ["Job", "Queue", "State", "Id", "Error"], rows, [hint], note)]

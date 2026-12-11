@@ -4,8 +4,8 @@ module Azu
     # read `RequestContext.current_id`) is tagged, and records the run in `JobStore`.
     #
     # The id is the `request_id` of a `Traced` job, else `job_<jid>`. In the context the method is `JOB`, the path
-    # is the queue name and the endpoint is the job class. `Azu::Jobs.install` adds it last, which makes it the
-    # innermost middleware: a failure is recorded here and then reaches JoobQ's retry.
+    # is the queue name and the endpoint is the job class. `Azu::Jobs.install` adds it last, after JoobQ's own
+    # middlewares: a failure is recorded here and then reaches JoobQ's retry. A middleware added after `install` runs inside it.
     class Middleware
       include ::JoobQ::Middleware
 
@@ -27,10 +27,21 @@ module Azu
             next_middleware.call
           end
         rescue ex
-          @store.record(jid, queue.name, "failed", duration_ms: elapsed_ms(started), error: "#{ex.class.name}: #{ex.message}"[0, 500])
+          @store.record(jid, queue.name, "failed", duration_ms: elapsed_ms(started), error: error_text(ex, job)) unless abandoned?
           raise ex
         end
-        @store.record(jid, queue.name, "completed", duration_ms: elapsed_ms(started))
+        @store.record(jid, queue.name, "completed", duration_ms: elapsed_ms(started)) unless abandoned?
+      end
+
+      # The message without the values of the job's encrypted properties, as JoobQ records it.
+      private def error_text(ex : Exception, job : ::JoobQ::Job) : String
+        message = ex.message.try { |text| ::JoobQ::Encryption.scrub_for(text, job) }
+        "#{ex.class.name}: #{message}"[0, 500]
+      end
+
+      # JoobQ gave up on this execution at shutdown and put the job back on its queue: its outcome is not the job's.
+      private def abandoned? : Bool
+        ::JoobQ::InFlight.abandoned?
       end
 
       private def elapsed_ms(started : Time::Instant) : Float64

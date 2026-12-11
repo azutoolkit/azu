@@ -8,6 +8,9 @@
 #   end
 #   Azu::Jobs.install                      # after JoobQ is configured
 #
+# Requiring JoobQ sets up `Log` from the environment (`Log.setup_from_env`): require this file before the
+# application configures its own logging, not after.
+#
 # What it gives:
 #
 # * a job that includes `Azu::Jobs::Traced` carries the id of the request that enqueued it, and runs under
@@ -43,10 +46,11 @@ module Azu
       @@install_lock.synchronize do
         middlewares = ::JoobQ.config.middlewares
         middlewares << Middleware.new(store) unless middlewares.any?(Middleware)
-        unless @@sink
-          sink = @@sink = Events.new(store)
-          ::JoobQ::Events.subscribe(sink)
-        end
+        next if @@sink.try(&.store.same?(store))
+
+        @@sink.try { |old| ::JoobQ::Events.unsubscribe(old) }
+        sink = @@sink = Events.new(store)
+        ::JoobQ::Events.subscribe(sink)
       end
     end
 
@@ -84,7 +88,7 @@ module Azu
 
     # :nodoc:
     def self.note_enqueued(job : ::JoobQ::Job, store : JobStore = JobStore.instance) : Nil
-      store.record(job.jid.to_s, job.queue, "enqueued", job.class.name, request_id_of(job) || RequestContext.current_id)
+      store.note_enqueued(job.jid.to_s, job.queue, job.class.name, request_id_of(job) || RequestContext.current_id)
     rescue ex
       Log.debug { "job not recorded: #{ex.message}" } # telemetry never fails an enqueue
     end
