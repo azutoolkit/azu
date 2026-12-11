@@ -82,6 +82,7 @@ docs/how-to/middleware/use-sessions.md
 docs/how-to/middleware/protect-forms-and-apis.md
 docs/how-to/deployment/graceful-shutdown.md
 docs/how-to/deployment/enable-http2.md
+docs/how-to/deployment/enable-http3.md
 docs/reference/api/cql-bridge.md
 docs/reference/api/content-negotiation.md
 docs/reference/api/streaming.md

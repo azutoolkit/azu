@@ -209,7 +209,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Caching and jobs | [Set up a memory cache](how-to/caching/setup-memory-cache.md) · [Set up a Redis cache](how-to/caching/setup-redis-cache.md) · [Run background jobs](how-to/jobs/background-jobs.md) |
 | Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) |
 | Performance | [Optimize endpoints](how-to/performance/optimize-endpoints.md) · [Optimize database queries](how-to/performance/optimize-database-queries.md) · [Monitor performance in development](how-to/performance/monitor-performance.md) · [Use the dev dashboard](how-to/performance/use-dev-dashboard.md) |
-| Deployment | [Configure production](how-to/deployment/configure-production.md) · [Deploy with Docker](how-to/deployment/deploy-with-docker.md) · [Scale horizontally](how-to/deployment/scale-horizontally.md) · [Shut down gracefully](how-to/deployment/graceful-shutdown.md) · [Enable HTTP/2](how-to/deployment/enable-http2.md) |
+| Deployment | [Configure production](how-to/deployment/configure-production.md) · [Deploy with Docker](how-to/deployment/deploy-with-docker.md) · [Scale horizontally](how-to/deployment/scale-horizontally.md) · [Shut down gracefully](how-to/deployment/graceful-shutdown.md) · [Enable HTTP/2](how-to/deployment/enable-http2.md) · [Enable HTTP/3](how-to/deployment/enable-http3.md) |
 | Upgrading | [Migrate to 0.6](how-to/migrate-to-0.6.md): from the global `configure` style to `Azu::App` |
 
 ## Reference

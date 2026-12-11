@@ -65,6 +65,7 @@
 * [Scale horizontally](how-to/deployment/scale-horizontally.md)
 * [Shut down gracefully](how-to/deployment/graceful-shutdown.md)
 * [Enable HTTP/2](how-to/deployment/enable-http2.md)
+* [Enable HTTP/3](how-to/deployment/enable-http3.md)
 
 ## Reference
 

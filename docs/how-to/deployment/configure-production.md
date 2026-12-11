@@ -34,6 +34,7 @@ PORT=4000
 | `THROTTLE_STORE`, `THROTTLE_REDIS_URL` | `memory`, `REDIS_URL` | where `Azu::Handler::Throttle` counts (`redis` shares the counters between instances) |
 | `SSL_CERT`, `SSL_KEY` | empty | PEM files; TLS is on when both are set (one without the other refuses to boot) |
 | `HTTP2_ENABLED`, `HTTP2_CLEARTEXT`, `HTTP2_MAX_CONCURRENT_STREAMS` | `true`, `false`, `100` | read with `require "azu/http2"`, see [Enable HTTP/2](enable-http2.md) |
+| `HTTP3_ENABLED`, `HTTP3_PORT`, `HTTP3_ADVERTISED_PORT`, `HTTP3_MAX_CONNECTIONS`, `HTTP3_SECRET` | `false`, the TCP port, the port bound, `10000`, random | read with `require "azu/http3"` (experimental), see [Enable HTTP/3](enable-http3.md) |
 | `CACHE_STORE`, `CACHE_REDIS_URL` | `memory`, | see [Redis cache](../caching/setup-redis-cache.md) |
 | `SPARK_SECRET` | | signing secret for Spark live views, required in staging and production |
 | `WEBSOCKET_ALLOWED_ORIGINS` | empty | comma separated origins allowed to open a channel |

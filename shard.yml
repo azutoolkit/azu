@@ -30,3 +30,6 @@ development_dependencies:
   http2:
     github: azutoolkit/http2
     branch: claude/confident-feynman-prcxjr
+  http3:
+    github: azutoolkit/http3
+    branch: claude/confident-feynman-prcxjr
