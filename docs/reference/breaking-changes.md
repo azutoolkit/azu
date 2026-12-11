@@ -13,6 +13,10 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+No breaking change is waiting for a release.
+
+## 1.1.0
+
 **Template helpers render nothing for a value that is not there.** A date filter given `nil` or text it could
 not read (`date_format`, `time_ago`, `relative_time`, `l`, `time_tag`, `distance_of_time_between`) rendered the
 current time, and `currency` rendered `$0.00` for `nil`. They now render an empty string, as do

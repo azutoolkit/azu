@@ -46,6 +46,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 
 ## Security
 
+- **Authentication, roles and policies.** Bearer, JWT and Authly authenticators; roles, permissions and MFA declared per route; `Azu::Policy` structs for what a caller may do with one record, checked by the compiler. [Authentication and authorization](../reference/api/auth.md).
 - **CSRF protection.** Signed double-submit (the default), synchronizer-token and plain double-submit strategies; `CSRF_SECRET` is required in production. [Handler::CSRF](../reference/handlers/built-in.md#handlercsrf).
 - **Security headers.** `Handler::SecurityHeaders` sets the common browser-side protections. [Handler::SecurityHeaders](../reference/handlers/built-in.md#handlersecurityheaders).
 - **CORS.** No origin is granted anything until you list it. [Handler::CORS](../reference/handlers/built-in.md#handlercors).

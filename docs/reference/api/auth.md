@@ -99,6 +99,69 @@ On `HTTP::Server::Context`:
 `Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `scopes:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`) and composes in three layers:
 `scope_options.merge(endpoint.route_options).merge(call_site_options)`.
 
+### Policies (`Azu::Policy`)
+
+A route's requirement says who may call an endpoint. A policy says what that caller may do with one record: a
+struct that includes `Azu::Policy(Record)` and answers questions with `Bool` methods.
+
+```crystal
+record Post, id : Int64, author_id : String, published : Bool
+
+struct PostPolicy
+  include Azu::Policy(Post)
+
+  def show? : Bool
+    record.published || record.author_id == principal.id
+  end
+
+  def update? : Bool
+    record.author_id == principal.id || role?(:admin)
+  end
+end
+```
+
+| Inside a policy | Returns | Description |
+|---|---|---|
+| `principal` | `Auth::Principal` | Who asks |
+| `record` | the `Record` type | What they ask about |
+| `role?(role)` | `Bool` | Whether the principal has the role, or one above it in `config.auth.roles` |
+| `permission?(permission)` | `Bool` | Whether the principal holds the permission |
+
+| Inside an endpoint | Returns | Description |
+|---|---|---|
+| `authorize record, Policy, :question?` | the record, never `nil` | `401` without a principal (before the record is looked at); `404` when the record is `nil`; `403` (`config.auth.forbidden_code` and message) when the policy says no |
+| `authorize record, Policy, :question?, hide: true` | the record, never `nil` | As above, but a no is a `404`, for a record whose existence the caller should not learn |
+| `allowed?(record, Policy, :question?)` | `Bool` | The answer itself; `false` when nobody is signed in or the record is `nil`. Raises nothing of its own |
+
+`authorize` and `allowed?` are macros: the question is a symbol that becomes a call to the policy's method, so
+a question the policy does not define does not compile. `authorize!(role: ...)`, without a record, checks an
+access requirement in the action instead.
+
+Questions every policy shares go into a generic base of your own:
+
+```crystal
+abstract struct ApplicationPolicy(R)
+  include Azu::Policy(R)
+
+  def admin? : Bool
+    role?(:admin)
+  end
+end
+
+struct CommentPolicy < ApplicationPolicy(String)
+  def destroy? : Bool
+    admin? || record == principal.id
+  end
+end
+```
+
+Two things to know:
+
+- On a `public: true` route `Handler::Authentication` does not read credentials, so there is no principal even
+  when the request carries a valid token: `authorize` answers `401` and `allowed?` answers `false` there.
+- `Auth::AuditHook` records what the client was answered: a refusal is `Denied` (`403`), and one hidden with
+  `hide: true` is recorded as `Failed` with `404`, like any other missing record.
+
 ### Handlers and router hooks
 
 | Type | Stage | Purpose |
