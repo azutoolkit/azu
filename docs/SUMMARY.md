@@ -99,6 +99,7 @@
 * [Instrumentation](reference/api/instrumentation.md)
 * [Clock](reference/api/clock.md)
 * [CQL bridge](reference/api/cql-bridge.md)
+* [JoobQ bridge](reference/api/joobq-bridge.md)
 * [Dev tools](reference/dev/azu-dev.md)
 * [Database dashboard](reference/database-dashboard.md)
 * [CQL API](reference/database/cql-api.md)
