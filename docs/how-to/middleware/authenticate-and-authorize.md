@@ -107,7 +107,7 @@ Inside `#call` or any `before_action` hook:
 - `role?(:admin)` checks whether the principal satisfies `:admin` (taking `role_hierarchy` into account).
 - `scope?("queues:purge")` (or `permission?("queues:purge")`) checks whether the principal holds that scope or permission.
 - `authorize!(role: :admin)` or `forbidden!("reason", code: "...")` raises `403` with a stable error code.
-- `authorize post, PostPolicy, :update?` asks a [policy](../../reference/api/auth.md#policies-azupolicy) whether this caller may do that with this record, and raises `403` when it says no (`404` with `hide: true`); `allowed?(post, PostPolicy, :update?)` answers `true` or `false`.
+- `authorize post, PostPolicy, :update?` asks a [policy](../../reference/api/auth.md#policies-azupolicy) whether this caller may do that with this record, and raises `403` when it says no (`404` with `hide: true`, or when the record is `nil`); `allowed?(post, PostPolicy, :update?)` answers `true` or `false`.
 
 ## 3. Group routes under a shared scope requirement
 

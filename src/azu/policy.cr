@@ -20,18 +20,21 @@ module Azu
   #
   # Roles and permissions on the route (`require_role`, `requires:`) say who may call the endpoint at all;
   # a policy says what that caller may do with this record.
+  #
+  # The module can also go into a generic base of your own (`abstract struct ApplicationPolicy(R)`), for
+  # questions every policy shares.
   module Policy(R)
     # Who asks.
-    getter principal : Auth::Principal
+    getter principal : ::Azu::Auth::Principal
     # What they ask about.
     getter record : R
 
-    def initialize(@principal : Auth::Principal, @record : R)
+    def initialize(@principal : ::Azu::Auth::Principal, @record : R)
     end
 
     # Whether the principal has *role*, or one above it in `config.auth.roles` (`role_hierarchy`).
     private def role?(role : Symbol | String) : Bool
-      Access.role(role).satisfied_by?(principal, Azu.current_config.auth.roles)
+      ::Azu::Access.role(role).satisfied_by?(principal, ::Azu.current_config.auth.roles)
     end
 
     # Whether the principal holds *permission*.

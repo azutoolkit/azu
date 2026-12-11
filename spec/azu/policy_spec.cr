@@ -28,6 +28,30 @@ private struct PolicySpecPostPolicy
   end
 end
 
+# A base of the application's own, generic over the record.
+private abstract struct PolicySpecBase(R)
+  include Azu::Policy(R)
+
+  def admin? : Bool
+    role?(:admin)
+  end
+end
+
+private struct PolicySpecNotePolicy < PolicySpecBase(String)
+  def read? : Bool
+    admin? || record == principal.id
+  end
+end
+
+private module PolicySpecLookups
+  class_property count = 0
+
+  def self.find?(id : Int32) : PolicySpecPost?
+    self.count += 1
+    POSTS[id]?
+  end
+end
+
 private struct PolicySpecResponse
   include Azu::Response
 
@@ -66,6 +90,32 @@ private struct PolicySpecDestroy
   end
 end
 
+private struct PolicySpecFind
+  include Azu::Endpoint(Azu::Request, PolicySpecResponse)
+
+  def call : PolicySpecResponse
+    post = authorize PolicySpecLookups.find?(params["id"].to_i), PolicySpecPostPolicy, :update?
+    PolicySpecResponse.new("found #{post.id}") # post is not nilable here
+  end
+end
+
+private struct PolicySpecNote
+  include Azu::Endpoint(Azu::Request, PolicySpecResponse)
+
+  def call : PolicySpecResponse
+    PolicySpecResponse.new("note #{authorize params["owner"], PolicySpecNotePolicy, :read?}")
+  end
+end
+
+private struct PolicySpecPublicFind
+  include Azu::Endpoint(Azu::Request, PolicySpecResponse)
+
+  def call : PolicySpecResponse
+    post = authorize PolicySpecLookups.find?(params["id"].to_i), PolicySpecPostPolicy, :show?, hide: true
+    PolicySpecResponse.new("found #{post.id} #{allowed? PolicySpecLookups.find?(99), PolicySpecPostPolicy, :show?}")
+  end
+end
+
 # Public: nobody has to be signed in to reach `call`.
 private struct PolicySpecPeek
   include Azu::Endpoint(Azu::Request, PolicySpecResponse)
@@ -99,6 +149,9 @@ private def policy_app : Azu::App
   app.router.get "/posts/:id", PolicySpecShow.new
   app.router.put "/posts/:id", PolicySpecUpdate.new, requires: viewer
   app.router.delete "/posts/:id", PolicySpecDestroy.new, requires: viewer
+  app.router.get "/find/:id", PolicySpecFind.new
+  app.router.get "/notes/:owner", PolicySpecNote.new
+  app.router.get "/public/:id", PolicySpecPublicFind.new, public: true
   app.router.get "/peek", PolicySpecPeek.new, public: true
   app.router.put "/peek", PolicySpecPublicUpdate.new, public: true
   app
@@ -187,6 +240,30 @@ describe Azu::Policy do
     status, body = policy_call(policy_app, "PUT", "/peek")
     status.should eq 401
     JSON.parse(body)["error"]["code"].should eq "unauthorized"
+  end
+
+  it "answers 404 for a record that is nil, and hands on one that is not" do
+    policy_call(policy_app, "GET", "/find/1", "ann").should eq({200, "found 1"})
+    policy_call(policy_app, "GET", "/find/99", "ann")[0].should eq 404
+  end
+
+  it "evaluates the record once" do
+    PolicySpecLookups.count = 0
+    policy_call(policy_app, "GET", "/find/1", "ann")
+    PolicySpecLookups.count.should eq 1
+  end
+
+  it "refuses an anonymous caller before the record is looked at, so 401 says nothing about it" do
+    PolicySpecLookups.count = 0
+    policy_call(policy_app, "GET", "/public/1")[0].should eq 401
+    policy_call(policy_app, "GET", "/public/99")[0].should eq 401
+    PolicySpecLookups.count.should eq 0
+  end
+
+  it "works from a generic base policy of the application's own" do
+    policy_call(policy_app, "GET", "/notes/ann", "ann").should eq({200, "note ann"})
+    policy_call(policy_app, "GET", "/notes/ann", "admin").should eq({200, "note ann"})
+    policy_call(policy_app, "GET", "/notes/ann", "bob")[0].should eq 403
   end
 
   it "does not compile a question the policy does not define, or one that is not a symbol" do
