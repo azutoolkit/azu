@@ -219,33 +219,109 @@ end with the connection. For a list of who is connected, use [`Azu::Presence`](p
 
 ### Handling typed messages
 
+`Azu::Channel::Messages` gives a channel what request contracts give an endpoint: each message type has a
+contract, and the handler gets a parsed, validated value.
+
 ```crystal
-struct ChatMessage
-  include JSON::Serializable
-
-  getter type : String
-  getter text : String?
-end
-
 class ChatChannel < Azu::Channel
+  include Azu::Channel::Messages
+
   ws "/chat"
+
+  struct Say
+    include Azu::Request
+
+    getter text : String
+
+    validate text, presence: true, message: "must be present"
+  end
+
+  message "say", Say # frames of type "say" go to on_say(message : Say)
 
   def on_connect
     subscribe "chat"
   end
 
-  def on_message(message : String)
-    chat = ChatMessage.from_json(message)
-    case chat.type
-    when "say"
-      broadcast "chat", {type: "say", text: chat.text}.to_json
-    when "ping"
-      send({type: "pong"}.to_json)
-    else
-      send({type: "error", message: "unknown type"}.to_json)
+  def on_say(message : Say)
+    broadcast "chat", Azu::Channel::Messages.frame("said", {text: message.text})
+    reply "ok"
+  end
+
+  def on_binary(binary : Bytes)
+  end
+
+  def on_ping(message : String)
+  end
+
+  def on_pong(message : String)
+  end
+
+  def on_close(code : HTTP::WebSocket::CloseCode?, message : String?)
+  end
+end
+```
+
+The module defines `on_message`. A text frame is one JSON object:
+
+```json
+{"type": "say", "payload": {"text": "hello"}, "ref": 7}
+```
+
+`type` picks the contract. `payload` is read as that contract and validated; left out or `null`, it is an empty
+object. The contract reads the payload as the client sent it, so a number keeps every digit.
+`ref` is optional, a string or a number, and comes back on the `reply` so the client can match the two.
+
+| Method | Description |
+|---|---|
+| `message type, Contract` | Frames of `type` carry `Contract` (an `Azu::Request`) and go to `on_<type>`, with every character that cannot be in a method name written as `_` (`"room.join"` goes to `on_room_join`) |
+| `message type, Contract, to: :handler` | The same, to the named method. A type whose default handler would be one of the channel's own callbacks (`"ping"`, `"pong"`, `"close"`, `"connect"`, `"binary"`, `"message"`, `"broadcast"`, `"unknown"`) needs it |
+| `reply(type, payload = nil)` | Sends a frame with the `ref` of the frame being handled |
+| `reply_to(ref, type, payload = nil)` | `reply` to a frame whose `message_ref` was kept, for an answer sent after the handler returned |
+| `message_ref` | That `ref` as JSON text (`7`, `"a"`), or `nil`. It is set only while the handler runs |
+| `push(type, payload = nil, ref: nil)` | Sends a frame; `payload` is anything with `to_json`, `ref` a string or a number |
+| `refuse(code, message, errors = nil)` | Answers the frame being handled with an error frame |
+| `on_unknown(type, payload)` | Called for a type no `message` declares, with the payload as JSON; answers `unknown_type` unless overridden |
+| `Azu::Channel::Messages.frame(type, payload = nil, ref = nil)` | The text of a frame, for `broadcast` |
+
+A frame that cannot be handled is answered with an error frame, and the connection stays open:
+
+```json
+{"type": "error", "code": "validation_failed", "message": "the message is not valid", "errors": {"text": ["must be present"]}, "ref": 7}
+```
+
+| `code` | When |
+|---|---|
+| `malformed` | The frame is not one JSON object, has no `type` that is a string, or is nested deeper than 100 levels |
+| `unknown_type` | No `message` declares the type |
+| `invalid_payload` | The payload cannot be read as the contract: a field is missing, of another type or out of range |
+| `validation_failed` | A `validate` rule of the contract failed; `errors` lists the messages by field |
+
+The handler is checked by the compiler: a routed channel with a `message` whose handler does not exist, or
+takes another type, does not compile. A subclass answers its parent's messages and its own, so shared messages
+can live in an abstract base channel. An exception a handler raises ends the connection, as in any channel.
+
+`reply` knows the frame it answers only while the handler runs. A fiber the handler spawns takes the ref with
+it and answers with `reply_to`:
+
+```crystal
+class ReportChannel < Azu::Channel
+  include Azu::Channel::Messages
+
+  struct Build
+    include Azu::Request
+  end
+
+  message "build", Build
+
+  def on_build(message : Build)
+    ref = message_ref
+    spawn do
+      # ... slow work ...
+      reply_to ref, "built"
     end
-  rescue JSON::ParseException | JSON::SerializableError
-    send({type: "error", message: "invalid JSON"}.to_json)
+  end
+
+  def on_connect
   end
 
   def on_binary(binary : Bytes)

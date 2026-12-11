@@ -51,7 +51,7 @@ src/azu/
 ├── response.cr         # Response objects & error classes
 ├── response/           # Negotiable (Accept), Stream, EventStream (SSE), NotAcceptable
 ├── negotiation.cr      # Accept parsing & format selection
-├── channel.cr          # WebSocket channel handlers; `send` queues into channel/outbox.cr (one writer fiber per connection, `websocket.outbox_capacity`)
+├── channel.cr          # WebSocket channel handlers; `send` queues into channel/outbox.cr (one writer fiber per connection, `websocket.outbox_capacity`); `Channel::Messages` (channel/messages.cr) is the opt-in typed layer: `message "say", Say` reads `{type, payload, ref}` frames as `Azu::Request` contracts
 ├── presence.cr + presence/  # Azu::Presence: who is in a topic across nodes (Tracker, Store::Memory/Redis, Tracked channel module)
 ├── spark.cr            # Real-time component system
 ├── spark/client/azu_spark.js  # GENERATED minified Spark client; edit js/azu-spark.js, then `npm run build` in js/
