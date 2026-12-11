@@ -34,12 +34,14 @@ module Azu
       getter metrics : PerformanceMetrics
       getter queries : QueryStore
       getter errors : ErrorStore
+      getter jobs : JobStore
       getter log : ::Log
 
       @start_time : Time
 
       def initialize(@path = DEFAULT_PATH, metrics : PerformanceMetrics? = nil, @log : ::Log = Azu::CONFIG.log,
-                     @queries : QueryStore = QueryStore.instance, @errors : ErrorStore = ErrorStore.instance)
+                     @queries : QueryStore = QueryStore.instance, @errors : ErrorStore = ErrorStore.instance,
+                     @jobs : JobStore = JobStore.instance)
         monitored = metrics || Azu::CONFIG.performance_monitor.try(&.metrics)
         @metrics = monitored || PerformanceMetrics.new
         @start_time = @metrics.start_time
@@ -89,6 +91,7 @@ module Azu
           @metrics.clear
           @queries.clear
           @errors.clear
+          @jobs.clear
           @log.info { "Development dashboard metrics cleared" }
           context.response.status_code = 302
           context.response.headers["Location"] = @path
@@ -96,7 +99,7 @@ module Azu
         end
 
         # Render dashboard using the component
-        dashboard_component = Azu::Components::DevDashboardComponent.new(@metrics, @log, @start_time, @path, @errors)
+        dashboard_component = Azu::Components::DevDashboardComponent.new(@metrics, @log, @start_time, @path, @errors, @jobs)
         html_content = dashboard_component.render
 
         context.response.content_type = "text/html; charset=utf-8"
