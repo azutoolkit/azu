@@ -217,16 +217,68 @@ module Azu
       # Util.truncate_html("<p>Hello <b>World</b></p>", 10)
       # # => "<p>Hello <b>W...</b></p>"
       # ```
+      VOID_ELEMENTS = %w[area base br col embed hr img input link meta param source track wbr]
+
       def truncate_html(html : String, length : Int32 = 100, omission : String = "...") : String
-        # Simple approach: strip tags, truncate, then we lose formatting
-        # For a more robust solution, we'd need a full HTML parser
-        text_content = strip_tags(html)
+        limit = length - omission.size
+        limit = 0 if limit < 0
 
-        return html if text_content.size <= length
+        out = String::Builder.new
+        stack = [] of String
+        visible = 0
+        index = 0
 
-        # For now, do simple truncation
-        # TODO: Implement proper HTML-aware truncation
-        truncate(text_content, length, omission)
+        while index < html.size
+          if html[index] == '<'
+            close = html.index('>', index)
+            return html unless close
+
+            tag = html[index..close]
+            name = tag.sub(/^<\/?/, "").sub(/[\/\s>].*$/, "").downcase
+            self_closing = tag.ends_with?("/>")
+            closing = tag.starts_with?("</")
+
+            if !closing && !self_closing && (name == "script" || name == "style")
+              end_tag = html.index("</#{name}", index)
+              return html unless end_tag
+              end_close = html.index('>', end_tag)
+              return html unless end_close
+              out << html[index..end_close]
+              index = end_close + 1
+              next
+            end
+
+            out << tag
+            if closing
+              stack.pop if stack.last? == name
+            elsif !self_closing && !VOID_ELEMENTS.includes?(name)
+              stack << name
+            end
+            index = close + 1
+          elsif html[index] == '&'
+            semi = html.index(';', index)
+            if semi && semi - index <= 10
+              out << html[index..semi]
+              index = semi + 1
+            else
+              out << html[index]
+              index += 1
+            end
+            visible += 1
+            break if visible > limit
+          else
+            out << html[index]
+            index += 1
+            visible += 1
+            break if visible > limit
+          end
+        end
+
+        return html if index >= html.size
+
+        out << omission
+        stack.reverse_each { |name| out << "</#{name}>" }
+        out.to_s
       end
 
       # Strips HTML tags from a string.
