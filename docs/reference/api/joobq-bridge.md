@@ -78,9 +78,9 @@ configuration (`JoobQ.set_config`, `JoobQ.reset_config`) needs a new `install`.
 A stored job without a request id reads back without one, whichever request reads it.
 
 {% hint style="warning" %}
-Requiring JoobQ sets up `Log` from the environment (`Log.setup_from_env`, level `info` unless `LOG_LEVEL` says
-otherwise). Put `require "azu/joobq"` before the code that configures your logging, or your backends and level are
-replaced.
+JoobQ before 0.8.3 sets up `Log` from the environment when it is required (`Log.setup_from_env`, level `info`
+unless `LOG_LEVEL` says otherwise). From 0.8.3 it does so only when `LOG_LEVEL` is set. In both cases, put
+`require "azu/joobq"` before the code that configures your logging, or your backends and level are replaced.
 {% endhint %}
 
 ## Enqueue after the request succeeds
