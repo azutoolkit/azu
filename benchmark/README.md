@@ -2,7 +2,7 @@
 
 A reproducible suite that measures Azu next to other Crystal web frameworks on the same machine, with the
 same responses, the same compiler and the same load. It exists so that any statement about Azu's speed has a
-source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (One run is committed as a snapshot under `benchmark/snapshots/`, and the repository README quotes it. That run (Azu 0.5.123, Crystal 1.22.1) used an uncommitted bump of the `azu` app to CQL 0.0.808 on a dirty working tree; the committed app pins CQL 0.0.541, so the snapshot is not reproducible from a commit. It did not include Athena. That is older than the current release (0.9.x). It predates the near-zero default middleware (#229), the segment-tree router (#234) and the server limits (#256, #258), so the default-stack column and the middleware gap may not describe the current release; a re-run on 0.9.x is pending.) Numbers
+source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (One run is committed as a snapshot under `benchmark/snapshots/`, and the repository README quotes it: Azu 1.5.3 with CQL 1.1.2 on Crystal 1.22.1, from a clean tree at the commit the snapshot names, so `scripts/bench.sh` at that commit builds the same apps. The older snapshot beside it, Azu 0.5.123, is kept for the record and is not reproducible from a commit.) Numbers
 belong to a result file (`benchmark/results/`, git-ignored) and to the machine that produced it. The suite
 does not declare winners: it reports medians with their spread, and says when a run was too noisy to quote.
 
@@ -52,7 +52,7 @@ One program per framework in `benchmark/apps/<name>/src/app.cr`, built with `cry
 |---|---|---|
 | `baseline` | `HTTP::Server`, a hand-written `case` on the path, ECR, crystal-sqlite3, `HTTP::WebSocketHandler` | the ceiling for this stack with no framework; its "router" is not a router |
 | `azu` | `Azu::App`, default handler stack minus the request logger (`RequestId`, `Rescuer`, `SecurityHeaders`, `Static`), Crinja, CQL on SQLite, `Azu::Channel` | the only app whose DB scenarios go through an ORM; see "How to read the Azu rows" |
-| `kemal` 1.9.0 | default handlers, logging off, ECR, crystal-sqlite3, `ws` | |
+| `kemal` 1.15.0 | default handlers, logging off, ECR, crystal-sqlite3, `ws` | allows any WebSocket origin: the load generator sends none, and Kemal 1.15 refuses that by default |
 | `athena` 0.23.0 | default listeners, annotation routing, ECR, crystal-sqlite3 | has no WebSocket support, so `websocket` is skipped |
 | `lucky` 1.5.0 | `ErrorHandler`, `RouteHandler`, `RouteNotFoundHandler`, `HTMLPage`, crystal-sqlite3 | Avram is PostgreSQL-only, so raw SQLite; no WebSocket support |
 | `azu-min` (opt-in) | `azu` with `Handler::Rescuer` only, plus the `App::Scope` wrapper that every `Azu::App` puts in front of the chain (in-flight counter under a mutex, current app and config) | router + endpoint + Scope + Rescuer: separates the default middleware from the rest. It is not "nothing" |
@@ -104,7 +104,7 @@ skipped and said so in the result (`--require-all` turns that into a failure).
 5. **Same database access budget.** One SQLite file, pool of 4 connections (`BENCH_DB_POOL`) opened at boot for
    every app. With SQLite on a single-threaded runtime the pool size changes little: queries do not overlap.
    WAL mode is persistent in the file (`seed.sh`). The apps pass the same URI options and issue no pragma of their
-   own; a search of the CQL sources finds `PRAGMA` only in its schema dump, but what CQL 0.0.541 sends at runtime
+   own; a search of the CQL sources finds `PRAGMA` only in its schema dump, but what CQL 1.1.2 sends at runtime
    was not traced.
 6. **Same sockets.** Plain HTTP connections keep the socket defaults in every app. `TCP_NODELAY` is set on
    upgraded (WebSocket) sockets only, because without it a small frame waits about 40 ms for a delayed ACK. Azu does

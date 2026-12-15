@@ -3,7 +3,7 @@
   "apps": [
     { "name": "baseline", "dir": "baseline", "flags": [], "websocket": true, "default": true, "stack": "HTTP::Server, hand-written dispatch, ECR, crystal-sqlite3, HTTP::WebSocketHandler" },
     { "name": "azu", "dir": "azu", "flags": [], "websocket": true, "default": true, "stack": "Azu::App, default handlers without the request logger, Crinja, CQL (SQLite), Azu::Channel" },
-    { "name": "kemal", "dir": "kemal", "flags": [], "websocket": true, "default": true, "stack": "Kemal 1.9.0 default handlers, logging off, ECR, crystal-sqlite3, Kemal ws" },
+    { "name": "kemal", "dir": "kemal", "flags": [], "websocket": true, "default": true, "stack": "Kemal 1.15.0 default handlers, logging off, ECR, crystal-sqlite3, Kemal ws" },
     { "name": "athena", "dir": "athena", "flags": [], "websocket": false, "default": true, "stack": "Athena 0.23.0 default listeners, ECR, crystal-sqlite3; no WebSocket support" },
     { "name": "lucky", "dir": "lucky", "flags": [], "websocket": false, "default": true, "stack": "Lucky 1.5.0 ErrorHandler/RouteHandler, HTMLPage, crystal-sqlite3; no WebSocket support" },
     { "name": "azu-min", "dir": "azu", "flags": ["-Dbench_minimal_handlers"], "websocket": true, "default": false, "stack": "azu with Handler::Rescuer only, plus the App::Scope wrapper every Azu::App adds (in-flight counter, current app/config): router + endpoint + Scope + Rescuer, without RequestId, SecurityHeaders and Static" },

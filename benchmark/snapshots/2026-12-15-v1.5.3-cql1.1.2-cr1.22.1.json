@@ -1,0 +1,5545 @@
+{
+  "environment": {
+    "date": "2026-12-15T21:45:54.627Z",
+    "shard_lock_sha256": {
+      "baseline": "4098b5d6c78d",
+      "azu": "33636dcf8cd7",
+      "kemal": "a931410f4d20",
+      "athena": "a36c3ef2ba3e",
+      "lucky": "8867f5d392bd"
+    },
+    "shard_lock_modified": "no",
+    "kernel": "Linux 6.18.44-fc-v2641",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cpus": 4,
+    "memory_mb": 16087,
+    "swap_mb": 0,
+    "governor": "unknown (not exposed)",
+    "hypervisor": "yes (virtualised: expect noise)",
+    "loadavg": [
+      0.78,
+      0.98,
+      1.02
+    ],
+    "container": "no",
+    "crystal": "Crystal 1.22.1 [23828b0a4] (2026-10-22) | ",
+    "wrk": "wrk debian/4.1.0-4build2 [epoll] Copyright (C) 2012 Will Glozer",
+    "node": "v22.23.5",
+    "git": "8af4666",
+    "shards": {
+      "baseline": [
+        "db 0.15.0",
+        "sqlite3 0.24.0"
+      ],
+      "azu": [
+        "azu 1.5.3",
+        "cql 1.1.2",
+        "crinja 0.9.0",
+        "db 0.15.0",
+        "pool 0.2.4",
+        "redis 2.9.1",
+        "schema 0.2.7",
+        "sqlite3 0.24.0",
+        "ulid 0.1.0"
+      ],
+      "kemal": [
+        "backtracer 1.2.4",
+        "db 0.15.0",
+        "exception_page 0.5.0",
+        "kemal 1.15.0",
+        "radix 0.4.1",
+        "sqlite3 0.24.0"
+      ],
+      "athena": [
+        "athena 0.23.0",
+        "athena-contracts 0.1.1",
+        "athena-dependency_injection 0.4.6",
+        "athena-event_dispatcher 0.4.2",
+        "athena-http 0.1.1",
+        "athena-http_kernel 0.2.0",
+        "athena-mime 0.2.2",
+        "athena-routing 0.2.1",
+        "db 0.15.0",
+        "sqlite3 0.24.0"
+      ],
+      "lucky": [
+        "backtracer 1.2.4",
+        "cry 0.4.3",
+        "db 0.15.0",
+        "dexter 0.3.4",
+        "exception_page 0.5.0",
+        "habitat 0.4.9",
+        "lucky 1.5.0",
+        "lucky_cache 0.2.0",
+        "lucky_router 0.6.3",
+        "lucky_task 0.3.0",
+        "lucky_template 0.2.0",
+        "pulsar 0.2.3",
+        "shell-table 0.9.3",
+        "splay_tree_map 1.0.0",
+        "sqlite3 0.24.0",
+        "wordsmith 0.5.0"
+      ]
+    },
+    "force": false,
+    "quiet_wait_s": 38,
+    "noisy": [],
+    "foreign_cpu_pct": 0
+  },
+  "config": {
+    "runs": 5,
+    "duration": 10,
+    "warmup": 3,
+    "connections": 64,
+    "threads": 2,
+    "ws_clients": 50,
+    "ws_senders": 4,
+    "pinning": "server on CPUs 0,1, load generators on CPUs 2,3",
+    "label": "v1.5.3-cql1.1.2"
+  },
+  "apps": [
+    {
+      "name": "baseline",
+      "stack": "HTTP::Server, hand-written dispatch, ECR, crystal-sqlite3, HTTP::WebSocketHandler",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 23.315150000002177,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 11916
+    },
+    {
+      "name": "azu",
+      "stack": "Azu::App, default handlers without the request logger, Crinja, CQL (SQLite), Azu::Channel",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 10.523166999999376,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "x-request-id"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 421,
+        "json": 441,
+        "template": 1573,
+        "db_single": 457,
+        "db_multi": 1155,
+        "routing": 447
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 21640
+    },
+    {
+      "name": "kemal",
+      "stack": "Kemal 1.9.0 default handlers, logging off, ECR, crystal-sqlite3, Kemal ws",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 9.040675999996893,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "date"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 139,
+        "json": 159,
+        "template": 1291,
+        "db_single": 175,
+        "db_multi": 873,
+        "routing": 165
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 13200
+    },
+    {
+      "name": "athena",
+      "stack": "Athena 0.23.0 default listeners, ECR, crystal-sqlite3; no WebSocket support",
+      "websocket": false,
+      "status": "ok",
+      "startup_ms": 11.904046999996353,
+      "headers": [
+        "cache-control",
+        "connection",
+        "content-length",
+        "content-type",
+        "date"
+      ],
+      "content_types": {
+        "plaintext": "text/plain; charset=utf-8",
+        "json": "application/json",
+        "template": "text/html; charset=utf-8",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 188,
+        "json": 193,
+        "template": 1340,
+        "db_single": 209,
+        "db_multi": 907,
+        "routing": 199
+      },
+      "logs_on_404": {
+        "logs": true,
+        "bytes": 2000
+      },
+      "idle_rss_kb": 13264
+    },
+    {
+      "name": "lucky",
+      "stack": "Lucky 1.5.0 ErrorHandler/RouteHandler, HTMLPage, crystal-sqlite3; no WebSocket support",
+      "websocket": false,
+      "status": "ok",
+      "startup_ms": 9.088336000000709,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "date"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 139,
+        "json": 159,
+        "template": 1291,
+        "db_single": 175,
+        "db_multi": 873,
+        "routing": 165
+      },
+      "logs_on_404": {
+        "logs": true,
+        "bytes": 977
+      },
+      "idle_rss_kb": 11960
+    },
+    {
+      "name": "azu-min",
+      "stack": "azu with Handler::Rescuer only, plus the App::Scope wrapper every Azu::App adds (in-flight counter, current app/config): router + endpoint + Scope + Rescuer, without RequestId, SecurityHeaders and Static",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 14.79786900000181,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 21432
+    },
+    {
+      "name": "azu-ecr",
+      "stack": "azu default handlers without the request logger, using the shared compiled ECR template instead of Crinja",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 13.848515999998199,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "x-request-id"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 421,
+        "json": 441,
+        "template": 1573,
+        "db_single": 457,
+        "db_multi": 1155,
+        "routing": 447
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 21476
+    },
+    {
+      "name": "azu-min-ecr",
+      "stack": "azu-min using the shared compiled ECR template instead of Crinja: App::Scope, router, endpoint and Rescuer",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 14.350809999996272,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 20832
+    },
+    {
+      "name": "azu-min-rawdb",
+      "stack": "azu-min with crystal-sqlite3 instead of CQL: the closest Azu gets to the baseline, for the DB scenarios",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 14.566612000002351,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 21352
+    },
+    {
+      "name": "azu-rawdb",
+      "stack": "azu with crystal-sqlite3 instead of CQL: isolates the ORM cost in the DB scenarios",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 14.150498000002699,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "x-request-id"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 421,
+        "json": 441,
+        "template": 1573,
+        "db_single": 457,
+        "db_multi": 1155,
+        "routing": 447
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 21340
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "plaintext",
+      "kind": "http",
+      "path": "/plaintext",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 122508.13,
+            "min": 121831.06,
+            "max": 130500,
+            "mean": 125164.85999999999,
+            "stddev": 4035.3183587729454,
+            "rsd_pct": 3.2240026144502103
+          },
+          "p50_ms": 0.505,
+          "p99_ms": 1.16,
+          "p99_ms_worst": 1.22,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 128516.15,
+              "p50_ms": 0.484,
+              "p90_ms": 0.5730000000000001,
+              "p99_ms": 1.12,
+              "requests": 1297969,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 130500,
+              "p50_ms": 0.47500000000000003,
+              "p90_ms": 0.5660000000000001,
+              "p99_ms": 1.08,
+              "requests": 1307506,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 121831.06,
+              "p50_ms": 0.512,
+              "p90_ms": 0.596,
+              "p99_ms": 1.22,
+              "requests": 1220894,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 122508.13,
+              "p50_ms": 0.507,
+              "p90_ms": 0.599,
+              "p99_ms": 1.19,
+              "requests": 1227313,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 122468.96,
+              "p50_ms": 0.505,
+              "p90_ms": 0.594,
+              "p99_ms": 1.16,
+              "requests": 1228377,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 18392,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 103784.01,
+            "min": 101383.47,
+            "max": 108485.68,
+            "mean": 104389.26999999999,
+            "stddev": 2689.7187178680942,
+            "rsd_pct": 2.5766237448236726
+          },
+          "p50_ms": 0.59,
+          "p99_ms": 1.53,
+          "p99_ms_worst": 1.58,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 105295.25,
+              "p50_ms": 0.589,
+              "p90_ms": 0.6890000000000001,
+              "p99_ms": 1.51,
+              "requests": 1063436,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 101383.47,
+              "p50_ms": 0.598,
+              "p90_ms": 0.722,
+              "p99_ms": 1.58,
+              "requests": 1023973,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 103784.01,
+              "p50_ms": 0.59,
+              "p90_ms": 0.6930000000000001,
+              "p99_ms": 1.56,
+              "requests": 1040121,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 108485.68,
+              "p50_ms": 0.561,
+              "p90_ms": 0.674,
+              "p99_ms": 1.53,
+              "requests": 1087257,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 102997.94,
+              "p50_ms": 0.595,
+              "p90_ms": 0.7020000000000001,
+              "p99_ms": 1.5,
+              "requests": 1032252,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27456,
+          "peak_rss_kb": 32188
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 100145.88,
+            "min": 94265.07,
+            "max": 102358.66,
+            "mean": 98309.74799999999,
+            "stddev": 3653.2325748533995,
+            "rsd_pct": 3.7160430671161926
+          },
+          "p50_ms": 0.602,
+          "p99_ms": 1.29,
+          "p99_ms_worst": 1.33,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 100145.88,
+              "p50_ms": 0.602,
+              "p90_ms": 0.728,
+              "p99_ms": 1.28,
+              "requests": 1011441,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94265.07,
+              "p50_ms": 0.641,
+              "p90_ms": 0.745,
+              "p99_ms": 1.29,
+              "requests": 952083,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 102358.66,
+              "p50_ms": 0.594,
+              "p90_ms": 0.711,
+              "p99_ms": 1.29,
+              "requests": 1024926,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 100179.41,
+              "p50_ms": 0.598,
+              "p90_ms": 0.757,
+              "p99_ms": 1.33,
+              "requests": 1004422,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94599.72,
+              "p50_ms": 0.641,
+              "p90_ms": 0.736,
+              "p99_ms": 1.31,
+              "requests": 947265,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 17976,
+          "peak_rss_kb": 23816
+        },
+        {
+          "app": "athena",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 55370.79,
+            "min": 51408.1,
+            "max": 58818.35,
+            "mean": 54914.344000000005,
+            "stddev": 3210.47908497003,
+            "rsd_pct": 5.846339683070838
+          },
+          "p50_ms": 1.09,
+          "p99_ms": 2.03,
+          "p99_ms_worst": 2.12,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 51925.94,
+              "p50_ms": 1.11,
+              "p90_ms": 1.86,
+              "p99_ms": 2.03,
+              "requests": 524446,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 51408.1,
+              "p50_ms": 1.13,
+              "p90_ms": 1.85,
+              "p99_ms": 1.98,
+              "requests": 514958,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 58818.35,
+              "p50_ms": 1.03,
+              "p90_ms": 1.22,
+              "p99_ms": 1.96,
+              "requests": 588847,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 57048.54,
+              "p50_ms": 1.05,
+              "p90_ms": 1.31,
+              "p99_ms": 2.06,
+              "requests": 571358,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 55370.79,
+              "p50_ms": 1.09,
+              "p90_ms": 1.26,
+              "p99_ms": 2.12,
+              "requests": 559245,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26304,
+          "peak_rss_kb": 29236
+        },
+        {
+          "app": "lucky",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 97729.08,
+            "min": 95017.3,
+            "max": 98573.45,
+            "mean": 97180.38399999999,
+            "stddev": 1482.0821888579567,
+            "rsd_pct": 1.5250836926698672
+          },
+          "p50_ms": 0.623,
+          "p99_ms": 1.37,
+          "p99_ms_worst": 1.42,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 97729.08,
+              "p50_ms": 0.628,
+              "p90_ms": 0.732,
+              "p99_ms": 1.41,
+              "requests": 980336,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 98250.51,
+              "p50_ms": 0.621,
+              "p90_ms": 0.718,
+              "p99_ms": 1.33,
+              "requests": 984282,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 98573.45,
+              "p50_ms": 0.62,
+              "p90_ms": 0.73,
+              "p99_ms": 1.33,
+              "requests": 987056,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 95017.3,
+              "p50_ms": 0.636,
+              "p90_ms": 0.779,
+              "p99_ms": 1.42,
+              "requests": 959662,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 96331.58,
+              "p50_ms": 0.623,
+              "p90_ms": 0.748,
+              "p99_ms": 1.37,
+              "requests": 964604,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 17568,
+          "peak_rss_kb": 26224
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 118295.31,
+            "min": 116423.8,
+            "max": 122489.57,
+            "mean": 119362.01599999999,
+            "stddev": 2529.536727175552,
+            "rsd_pct": 2.1192141452902007
+          },
+          "p50_ms": 0.52,
+          "p99_ms": 1.4,
+          "p99_ms_worst": 1.47,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 118295.31,
+              "p50_ms": 0.524,
+              "p90_ms": 0.613,
+              "p99_ms": 1.39,
+              "requests": 1194761,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 118118.92,
+              "p50_ms": 0.52,
+              "p90_ms": 0.602,
+              "p99_ms": 1.4,
+              "requests": 1184295,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 121482.48,
+              "p50_ms": 0.502,
+              "p90_ms": 0.605,
+              "p99_ms": 1.4,
+              "requests": 1216499,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 122489.57,
+              "p50_ms": 0.498,
+              "p90_ms": 0.61,
+              "p99_ms": 1.39,
+              "requests": 1227704,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 116423.8,
+              "p50_ms": 0.528,
+              "p90_ms": 0.635,
+              "p99_ms": 1.47,
+              "requests": 1175897,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27988,
+          "peak_rss_kb": 31692
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 107751.01,
+            "min": 101408.42,
+            "max": 113498.28,
+            "mean": 107971.354,
+            "stddev": 4544.039832322114,
+            "rsd_pct": 4.208560570910423
+          },
+          "p50_ms": 0.562,
+          "p99_ms": 1.4,
+          "p99_ms_worst": 1.51,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 107751.01,
+              "p50_ms": 0.562,
+              "p90_ms": 0.67,
+              "p99_ms": 1.4,
+              "requests": 1080509,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 110616.51,
+              "p50_ms": 0.553,
+              "p90_ms": 0.678,
+              "p99_ms": 1.36,
+              "requests": 1117220,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 113498.28,
+              "p50_ms": 0.532,
+              "p90_ms": 0.653,
+              "p99_ms": 1.36,
+              "requests": 1137947,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 101408.42,
+              "p50_ms": 0.602,
+              "p90_ms": 0.711,
+              "p99_ms": 1.5,
+              "requests": 1017657,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 106582.55,
+              "p50_ms": 0.5640000000000001,
+              "p90_ms": 0.7020000000000001,
+              "p99_ms": 1.51,
+              "requests": 1067665,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27712,
+          "peak_rss_kb": 30160
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 123408.44,
+            "min": 115353.29,
+            "max": 132350.33,
+            "mean": 122794.11200000001,
+            "stddev": 6877.1752892026825,
+            "rsd_pct": 5.6005741457723
+          },
+          "p50_ms": 0.499,
+          "p99_ms": 1.35,
+          "p99_ms_worst": 1.45,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 117047.93,
+              "p50_ms": 0.525,
+              "p90_ms": 0.625,
+              "p99_ms": 1.35,
+              "requests": 1172607,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 132350.33,
+              "p50_ms": 0.464,
+              "p90_ms": 0.552,
+              "p99_ms": 1.27,
+              "requests": 1326556,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 115353.29,
+              "p50_ms": 0.531,
+              "p90_ms": 0.633,
+              "p99_ms": 1.45,
+              "requests": 1155152,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 123408.44,
+              "p50_ms": 0.499,
+              "p90_ms": 0.598,
+              "p99_ms": 1.35,
+              "requests": 1246370,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 125810.57,
+              "p50_ms": 0.484,
+              "p90_ms": 0.594,
+              "p99_ms": 1.36,
+              "requests": 1261374,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27952,
+          "peak_rss_kb": 32328
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 121202.66,
+            "min": 115485.08,
+            "max": 123205.19,
+            "mean": 120112.572,
+            "stddev": 2979.8397224129358,
+            "rsd_pct": 2.4808724622206375
+          },
+          "p50_ms": 0.508,
+          "p99_ms": 1.41,
+          "p99_ms_worst": 1.48,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 115485.08,
+              "p50_ms": 0.529,
+              "p90_ms": 0.624,
+              "p99_ms": 1.41,
+              "requests": 1157424,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 123205.19,
+              "p50_ms": 0.491,
+              "p90_ms": 0.633,
+              "p99_ms": 1.41,
+              "requests": 1233658,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 121610.23,
+              "p50_ms": 0.503,
+              "p90_ms": 0.594,
+              "p99_ms": 1.39,
+              "requests": 1217944,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 119059.7,
+              "p50_ms": 0.51,
+              "p90_ms": 0.63,
+              "p99_ms": 1.48,
+              "requests": 1191542,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 121202.66,
+              "p50_ms": 0.508,
+              "p90_ms": 0.618,
+              "p99_ms": 1.41,
+              "requests": 1224154,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27812,
+          "peak_rss_kb": 31580
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 104800.2,
+            "min": 102654.51,
+            "max": 108222.45,
+            "mean": 105503.848,
+            "stddev": 2422.240599645295,
+            "rsd_pct": 2.295878913957048
+          },
+          "p50_ms": 0.582,
+          "p99_ms": 1.47,
+          "p99_ms_worst": 1.55,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 104800.2,
+              "p50_ms": 0.594,
+              "p90_ms": 0.682,
+              "p99_ms": 1.44,
+              "requests": 1058482,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 108222.45,
+              "p50_ms": 0.56,
+              "p90_ms": 0.676,
+              "p99_ms": 1.47,
+              "requests": 1083722,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 102654.51,
+              "p50_ms": 0.591,
+              "p90_ms": 0.747,
+              "p99_ms": 1.55,
+              "requests": 1028017,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 104034.74,
+              "p50_ms": 0.582,
+              "p90_ms": 0.712,
+              "p99_ms": 1.53,
+              "requests": 1041836,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 107807.34,
+              "p50_ms": 0.562,
+              "p90_ms": 0.687,
+              "p99_ms": 1.45,
+              "requests": 1081498,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27328,
+          "peak_rss_kb": 29012
+        }
+      ]
+    },
+    {
+      "name": "json",
+      "kind": "http",
+      "path": "/json",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 117122.65,
+            "min": 112477.94,
+            "max": 121606.92,
+            "mean": 117397.60599999999,
+            "stddev": 4112.92468371717,
+            "rsd_pct": 3.503414442469271
+          },
+          "p50_ms": 0.524,
+          "p99_ms": 1.23,
+          "p99_ms_worst": 1.25,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 121606.92,
+              "p50_ms": 0.506,
+              "p90_ms": 0.618,
+              "p99_ms": 1.19,
+              "requests": 1228223,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 114341.87,
+              "p50_ms": 0.536,
+              "p90_ms": 0.641,
+              "p99_ms": 1.25,
+              "requests": 1145376,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 117122.65,
+              "p50_ms": 0.524,
+              "p90_ms": 0.63,
+              "p99_ms": 1.24,
+              "requests": 1173847,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 112477.94,
+              "p50_ms": 0.554,
+              "p90_ms": 0.644,
+              "p99_ms": 1.23,
+              "requests": 1136044,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 121438.65,
+              "p50_ms": 0.512,
+              "p90_ms": 0.604,
+              "p99_ms": 1.14,
+              "requests": 1226533,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 19484,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 98249.19,
+            "min": 96727.61,
+            "max": 101291.6,
+            "mean": 99011.196,
+            "stddev": 2046.7498519677522,
+            "rsd_pct": 2.067190312465019
+          },
+          "p50_ms": 0.612,
+          "p99_ms": 1.55,
+          "p99_ms_worst": 1.58,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 101047.32,
+              "p50_ms": 0.6,
+              "p90_ms": 0.724,
+              "p99_ms": 1.54,
+              "requests": 1010873,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 98249.19,
+              "p50_ms": 0.614,
+              "p90_ms": 0.735,
+              "p99_ms": 1.53,
+              "requests": 985714,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 101291.6,
+              "p50_ms": 0.594,
+              "p90_ms": 0.743,
+              "p99_ms": 1.55,
+              "requests": 1023005,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 96727.61,
+              "p50_ms": 0.627,
+              "p90_ms": 0.755,
+              "p99_ms": 1.57,
+              "requests": 976953,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 97740.26,
+              "p50_ms": 0.612,
+              "p90_ms": 0.77,
+              "p99_ms": 1.58,
+              "requests": 978571,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26820,
+          "peak_rss_kb": 32188
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 90429.81,
+            "min": 88643.21,
+            "max": 93068.23,
+            "mean": 90318.436,
+            "stddev": 1827.9666475020801,
+            "rsd_pct": 2.023913088466324
+          },
+          "p50_ms": 0.654,
+          "p99_ms": 1.4,
+          "p99_ms_worst": 1.44,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 88643.21,
+              "p50_ms": 0.67,
+              "p90_ms": 0.88,
+              "p99_ms": 1.44,
+              "requests": 888134,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 93068.23,
+              "p50_ms": 0.639,
+              "p90_ms": 0.837,
+              "p99_ms": 1.35,
+              "requests": 939992,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 90429.81,
+              "p50_ms": 0.65,
+              "p90_ms": 1.02,
+              "p99_ms": 1.42,
+              "requests": 913313,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 88657.18,
+              "p50_ms": 0.671,
+              "p90_ms": 0.87,
+              "p99_ms": 1.4,
+              "requests": 895434,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 90793.75,
+              "p50_ms": 0.654,
+              "p90_ms": 0.92,
+              "p99_ms": 1.4,
+              "requests": 909978,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 18792,
+          "peak_rss_kb": 23816
+        },
+        {
+          "app": "athena",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 52346.64,
+            "min": 49889.43,
+            "max": 54894.21,
+            "mean": 52245.544,
+            "stddev": 1814.6678767008575,
+            "rsd_pct": 3.4733447826686565
+          },
+          "p50_ms": 1.16,
+          "p99_ms": 2.2,
+          "p99_ms_worst": 2.23,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 49889.43,
+              "p50_ms": 1.21,
+              "p90_ms": 1.44,
+              "p99_ms": 2.22,
+              "requests": 503887,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 52346.64,
+              "p50_ms": 1.16,
+              "p90_ms": 1.52,
+              "p99_ms": 2.2,
+              "requests": 528702,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 51539.96,
+              "p50_ms": 1.17,
+              "p90_ms": 1.6,
+              "p99_ms": 2.23,
+              "requests": 520545,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 54894.21,
+              "p50_ms": 1.11,
+              "p90_ms": 1.36,
+              "p99_ms": 2.12,
+              "requests": 554412,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 52557.48,
+              "p50_ms": 1.15,
+              "p90_ms": 1.44,
+              "p99_ms": 2.13,
+              "requests": 526499,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26348,
+          "peak_rss_kb": 29320
+        },
+        {
+          "app": "lucky",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 83907.02,
+            "min": 83314.31,
+            "max": 86220.18,
+            "mean": 84585.25,
+            "stddev": 1383.0461516522116,
+            "rsd_pct": 1.6350914038230209
+          },
+          "p50_ms": 0.7000000000000001,
+          "p99_ms": 1.44,
+          "p99_ms_worst": 1.59,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 85936.86,
+              "p50_ms": 0.677,
+              "p90_ms": 1.13,
+              "p99_ms": 1.59,
+              "requests": 861092,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 83907.02,
+              "p50_ms": 0.7000000000000001,
+              "p90_ms": 1.15,
+              "p99_ms": 1.44,
+              "requests": 840589,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 83547.88,
+              "p50_ms": 0.7000000000000001,
+              "p90_ms": 1.16,
+              "p99_ms": 1.49,
+              "requests": 837695,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 86220.18,
+              "p50_ms": 0.685,
+              "p90_ms": 1.12,
+              "p99_ms": 1.41,
+              "requests": 870848,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 83314.31,
+              "p50_ms": 0.708,
+              "p90_ms": 1.14,
+              "p99_ms": 1.43,
+              "requests": 834715,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 16068,
+          "peak_rss_kb": 26224
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 109900.03,
+            "min": 102211.18,
+            "max": 113606.29,
+            "mean": 108582.98199999999,
+            "stddev": 4381.630018779541,
+            "rsd_pct": 4.035282452253468
+          },
+          "p50_ms": 0.552,
+          "p99_ms": 1.5,
+          "p99_ms_worst": 1.59,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 110746.51,
+              "p50_ms": 0.542,
+              "p90_ms": 0.679,
+              "p99_ms": 1.52,
+              "requests": 1109847,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 113606.29,
+              "p50_ms": 0.535,
+              "p90_ms": 0.655,
+              "p99_ms": 1.47,
+              "requests": 1147439,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 106450.9,
+              "p50_ms": 0.5650000000000001,
+              "p90_ms": 0.7030000000000001,
+              "p99_ms": 1.5,
+              "requests": 1066540,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 102211.18,
+              "p50_ms": 0.593,
+              "p90_ms": 0.719,
+              "p99_ms": 1.59,
+              "requests": 1032303,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 109900.03,
+              "p50_ms": 0.552,
+              "p90_ms": 0.6950000000000001,
+              "p99_ms": 1.46,
+              "requests": 1110002,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28016,
+          "peak_rss_kb": 32096
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 94482.02,
+            "min": 94311.02,
+            "max": 101712.64,
+            "mean": 97179.188,
+            "stddev": 3837.324013960769,
+            "rsd_pct": 3.948709690762974
+          },
+          "p50_ms": 0.635,
+          "p99_ms": 1.56,
+          "p99_ms_worst": 1.58,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 101712.64,
+              "p50_ms": 0.588,
+              "p90_ms": 0.757,
+              "p99_ms": 1.48,
+              "requests": 1027276,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94482.02,
+              "p50_ms": 0.64,
+              "p90_ms": 0.791,
+              "p99_ms": 1.58,
+              "requests": 954272,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94311.02,
+              "p50_ms": 0.635,
+              "p90_ms": 0.779,
+              "p99_ms": 1.56,
+              "requests": 944345,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94354.88,
+              "p50_ms": 0.636,
+              "p90_ms": 0.798,
+              "p99_ms": 1.58,
+              "requests": 945234,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 101035.38,
+              "p50_ms": 0.586,
+              "p90_ms": 0.778,
+              "p99_ms": 1.49,
+              "requests": 1020390,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29236,
+          "peak_rss_kb": 31120
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 108376.11,
+            "min": 103421.49,
+            "max": 117779.65,
+            "mean": 110391.504,
+            "stddev": 5988.16334424671,
+            "rsd_pct": 5.42447844921717
+          },
+          "p50_ms": 0.562,
+          "p99_ms": 1.49,
+          "p99_ms_worst": 1.62,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 103421.49,
+              "p50_ms": 0.586,
+              "p90_ms": 0.713,
+              "p99_ms": 1.62,
+              "requests": 1035763,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 107011.07,
+              "p50_ms": 0.5680000000000001,
+              "p90_ms": 0.6970000000000001,
+              "p99_ms": 1.49,
+              "requests": 1072381,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 115369.2,
+              "p50_ms": 0.53,
+              "p90_ms": 0.654,
+              "p99_ms": 1.46,
+              "requests": 1155651,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 108376.11,
+              "p50_ms": 0.562,
+              "p90_ms": 0.67,
+              "p99_ms": 1.52,
+              "requests": 1085708,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 117779.65,
+              "p50_ms": 0.52,
+              "p90_ms": 0.645,
+              "p99_ms": 1.4,
+              "requests": 1180410,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28232,
+          "peak_rss_kb": 32512
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 108211.26,
+            "min": 104308.39,
+            "max": 119788.25,
+            "mean": 109782.35,
+            "stddev": 5867.070298969495,
+            "rsd_pct": 5.344274647946135
+          },
+          "p50_ms": 0.5670000000000001,
+          "p99_ms": 1.54,
+          "p99_ms_worst": 1.55,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 108211.26,
+              "p50_ms": 0.5670000000000001,
+              "p90_ms": 0.669,
+              "p99_ms": 1.54,
+              "requests": 1085343,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 107687.05,
+              "p50_ms": 0.5720000000000001,
+              "p90_ms": 0.685,
+              "p99_ms": 1.51,
+              "requests": 1087676,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 108916.8,
+              "p50_ms": 0.555,
+              "p90_ms": 0.681,
+              "p99_ms": 1.54,
+              "requests": 1091695,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 104308.39,
+              "p50_ms": 0.585,
+              "p90_ms": 0.6890000000000001,
+              "p99_ms": 1.55,
+              "requests": 1045365,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 119788.25,
+              "p50_ms": 0.507,
+              "p90_ms": 0.631,
+              "p99_ms": 1.32,
+              "requests": 1209864,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27512,
+          "peak_rss_kb": 33164
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 100408.94,
+            "min": 98277.25,
+            "max": 101548.5,
+            "mean": 100255.03,
+            "stddev": 1396.4448014690736,
+            "rsd_pct": 1.3928925077066694
+          },
+          "p50_ms": 0.611,
+          "p99_ms": 1.54,
+          "p99_ms_worst": 1.6,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 99507.51,
+              "p50_ms": 0.613,
+              "p90_ms": 0.737,
+              "p99_ms": 1.54,
+              "requests": 1005018,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 98277.25,
+              "p50_ms": 0.625,
+              "p90_ms": 0.736,
+              "p99_ms": 1.6,
+              "requests": 992576,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 101548.5,
+              "p50_ms": 0.599,
+              "p90_ms": 0.707,
+              "p99_ms": 1.53,
+              "requests": 1017584,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 100408.94,
+              "p50_ms": 0.611,
+              "p90_ms": 0.731,
+              "p99_ms": 1.55,
+              "requests": 1005839,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 101532.95,
+              "p50_ms": 0.598,
+              "p90_ms": 0.726,
+              "p99_ms": 1.53,
+              "requests": 1015751,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27264,
+          "peak_rss_kb": 32232
+        }
+      ]
+    },
+    {
+      "name": "routing",
+      "kind": "http",
+      "path": "/api/v1/resource0/1",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 104170.6,
+            "min": 102964.6,
+            "max": 105485.84,
+            "mean": 104197.35800000001,
+            "stddev": 901.4086014788159,
+            "rsd_pct": 0.8650973678994969
+          },
+          "p50_ms": 0.59,
+          "p99_ms": 1.28,
+          "p99_ms_worst": 1.3,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 105485.84,
+              "p50_ms": 0.585,
+              "p90_ms": 0.6930000000000001,
+              "p99_ms": 1.25,
+              "requests": 1065402,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 104368.8,
+              "p50_ms": 0.588,
+              "p90_ms": 0.681,
+              "p99_ms": 1.26,
+              "requests": 1047200,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 104170.6,
+              "p50_ms": 0.59,
+              "p90_ms": 0.6880000000000001,
+              "p99_ms": 1.3,
+              "requests": 1043869,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 103996.95,
+              "p50_ms": 0.594,
+              "p90_ms": 0.68,
+              "p99_ms": 1.28,
+              "requests": 1050321,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 102964.6,
+              "p50_ms": 0.6,
+              "p90_ms": 0.6920000000000001,
+              "p99_ms": 1.28,
+              "requests": 1031123,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 18892,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 86808.23,
+            "min": 82718.07,
+            "max": 89533.24,
+            "mean": 86216.59199999999,
+            "stddev": 3270.6287161064297,
+            "rsd_pct": 3.7935026660604145
+          },
+          "p50_ms": 0.6930000000000001,
+          "p99_ms": 1.7,
+          "p99_ms_worst": 1.77,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 82920.25,
+              "p50_ms": 0.722,
+              "p90_ms": 0.87,
+              "p99_ms": 1.75,
+              "requests": 837490,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 89533.24,
+              "p50_ms": 0.667,
+              "p90_ms": 0.839,
+              "p99_ms": 1.66,
+              "requests": 904244,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 82718.07,
+              "p50_ms": 0.727,
+              "p90_ms": 0.88,
+              "p99_ms": 1.77,
+              "requests": 835460,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 86808.23,
+              "p50_ms": 0.6930000000000001,
+              "p90_ms": 0.85,
+              "p99_ms": 1.7,
+              "requests": 876731,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 89103.17,
+              "p50_ms": 0.666,
+              "p90_ms": 0.8290000000000001,
+              "p99_ms": 1.62,
+              "requests": 893707,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27252,
+          "peak_rss_kb": 32188
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 70601.72,
+            "min": 68924.51,
+            "max": 73729.38,
+            "mean": 70963.88,
+            "stddev": 1868.3743480229045,
+            "rsd_pct": 2.6328525836283254
+          },
+          "p50_ms": 0.811,
+          "p99_ms": 1.75,
+          "p99_ms_worst": 1.84,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 73729.38,
+              "p50_ms": 0.78,
+              "p90_ms": 1.35,
+              "p99_ms": 1.75,
+              "requests": 739867,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 70601.72,
+              "p50_ms": 0.811,
+              "p90_ms": 1.42,
+              "p99_ms": 1.84,
+              "requests": 707377,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 71771.56,
+              "p50_ms": 0.806,
+              "p90_ms": 1.42,
+              "p99_ms": 1.73,
+              "requests": 718450,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 69792.23,
+              "p50_ms": 0.833,
+              "p90_ms": 1.41,
+              "p99_ms": 1.74,
+              "requests": 704884,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 68924.51,
+              "p50_ms": 0.843,
+              "p90_ms": 1.46,
+              "p99_ms": 1.77,
+              "requests": 696144,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 17608,
+          "peak_rss_kb": 23816
+        },
+        {
+          "app": "athena",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 49967.39,
+            "min": 48529.28,
+            "max": 51642.05,
+            "mean": 50179.452000000005,
+            "stddev": 1159.583816880006,
+            "rsd_pct": 2.310873815202298
+          },
+          "p50_ms": 1.21,
+          "p99_ms": 2.21,
+          "p99_ms_worst": 2.25,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 49967.39,
+              "p50_ms": 1.21,
+              "p90_ms": 1.71,
+              "p99_ms": 2.17,
+              "requests": 500573,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 50821.68,
+              "p50_ms": 1.18,
+              "p90_ms": 1.74,
+              "p99_ms": 2.22,
+              "requests": 513280,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 48529.28,
+              "p50_ms": 1.24,
+              "p90_ms": 1.79,
+              "p99_ms": 2.25,
+              "requests": 486619,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 49936.86,
+              "p50_ms": 1.21,
+              "p90_ms": 1.67,
+              "p99_ms": 2.21,
+              "requests": 504362,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 51642.05,
+              "p50_ms": 1.16,
+              "p90_ms": 1.71,
+              "p99_ms": 2.2,
+              "requests": 521575,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26324,
+          "peak_rss_kb": 29812
+        },
+        {
+          "app": "lucky",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 79527.16,
+            "min": 74719.9,
+            "max": 85003.47,
+            "mean": 79848.518,
+            "stddev": 4275.3027860749235,
+            "rsd_pct": 5.354266920864985
+          },
+          "p50_ms": 0.744,
+          "p99_ms": 1.48,
+          "p99_ms_worst": 1.64,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 85003.47,
+              "p50_ms": 0.687,
+              "p90_ms": 1.13,
+              "p99_ms": 1.41,
+              "requests": 851231,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 74719.9,
+              "p50_ms": 0.773,
+              "p90_ms": 1.32,
+              "p99_ms": 1.64,
+              "requests": 748836,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 76826.66,
+              "p50_ms": 0.761,
+              "p90_ms": 1.25,
+              "p99_ms": 1.57,
+              "requests": 769947,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 83165.4,
+              "p50_ms": 0.704,
+              "p90_ms": 1.16,
+              "p99_ms": 1.43,
+              "requests": 832812,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 79527.16,
+              "p50_ms": 0.744,
+              "p90_ms": 1.17,
+              "p99_ms": 1.48,
+              "requests": 803178,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 16904,
+          "peak_rss_kb": 26224
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 92215.63,
+            "min": 91277.23,
+            "max": 97637.11,
+            "mean": 93944.446,
+            "stddev": 3119.0130237111885,
+            "rsd_pct": 3.3200611175153325
+          },
+          "p50_ms": 0.645,
+          "p99_ms": 1.62,
+          "p99_ms_worst": 1.71,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 97637.11,
+              "p50_ms": 0.609,
+              "p90_ms": 0.774,
+              "p99_ms": 1.62,
+              "requests": 978164,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 92215.63,
+              "p50_ms": 0.645,
+              "p90_ms": 0.846,
+              "p99_ms": 1.71,
+              "requests": 931398,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 91564.19,
+              "p50_ms": 0.653,
+              "p90_ms": 0.808,
+              "p99_ms": 1.64,
+              "requests": 916823,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 91277.23,
+              "p50_ms": 0.66,
+              "p90_ms": 0.8,
+              "p99_ms": 1.62,
+              "requests": 914413,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 97028.07,
+              "p50_ms": 0.624,
+              "p90_ms": 0.78,
+              "p99_ms": 1.62,
+              "requests": 979979,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28348,
+          "peak_rss_kb": 32240
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 84662.85,
+            "min": 80337.28,
+            "max": 89177.01,
+            "mean": 84821.93999999999,
+            "stddev": 3586.6527306319995,
+            "rsd_pct": 4.228449302894982
+          },
+          "p50_ms": 0.7000000000000001,
+          "p99_ms": 1.69,
+          "p99_ms_worst": 1.75,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 87447.26,
+              "p50_ms": 0.67,
+              "p90_ms": 0.87,
+              "p99_ms": 1.64,
+              "requests": 876399,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 80337.28,
+              "p50_ms": 0.739,
+              "p90_ms": 0.89,
+              "p99_ms": 1.75,
+              "requests": 805145,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 84662.85,
+              "p50_ms": 0.7000000000000001,
+              "p90_ms": 0.88,
+              "p99_ms": 1.69,
+              "requests": 847839,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 89177.01,
+              "p50_ms": 0.667,
+              "p90_ms": 0.833,
+              "p99_ms": 1.55,
+              "requests": 900693,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 82485.3,
+              "p50_ms": 0.72,
+              "p90_ms": 0.88,
+              "p99_ms": 1.71,
+              "requests": 825875,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28564,
+          "peak_rss_kb": 31120
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 94026.19,
+            "min": 93155.36,
+            "max": 95845.33,
+            "mean": 94374.89600000001,
+            "stddev": 1014.4456406974216,
+            "rsd_pct": 1.0749104726933119
+          },
+          "p50_ms": 0.645,
+          "p99_ms": 1.59,
+          "p99_ms_worst": 1.63,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 95845.33,
+              "p50_ms": 0.627,
+              "p90_ms": 0.796,
+              "p99_ms": 1.62,
+              "requests": 968019,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94026.19,
+              "p50_ms": 0.65,
+              "p90_ms": 0.781,
+              "p99_ms": 1.59,
+              "requests": 949672,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94011.14,
+              "p50_ms": 0.649,
+              "p90_ms": 0.756,
+              "p99_ms": 1.56,
+              "requests": 949506,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94836.46,
+              "p50_ms": 0.643,
+              "p90_ms": 0.759,
+              "p99_ms": 1.55,
+              "requests": 957823,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 93155.36,
+              "p50_ms": 0.645,
+              "p90_ms": 0.783,
+              "p99_ms": 1.63,
+              "requests": 933266,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27768,
+          "peak_rss_kb": 32512
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 94357.22,
+            "min": 89398.2,
+            "max": 99733.34,
+            "mean": 93998.92,
+            "stddev": 4022.5990469347043,
+            "rsd_pct": 4.279409855916115
+          },
+          "p50_ms": 0.644,
+          "p99_ms": 1.63,
+          "p99_ms_worst": 1.69,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 99733.34,
+              "p50_ms": 0.599,
+              "p90_ms": 0.791,
+              "p99_ms": 1.56,
+              "requests": 1007379,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 95424.74,
+              "p50_ms": 0.636,
+              "p90_ms": 0.765,
+              "p99_ms": 1.63,
+              "requests": 956118,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 89398.2,
+              "p50_ms": 0.678,
+              "p90_ms": 0.8230000000000001,
+              "p99_ms": 1.69,
+              "requests": 902904,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 94357.22,
+              "p50_ms": 0.644,
+              "p90_ms": 0.787,
+              "p99_ms": 1.6,
+              "requests": 952977,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 91081.1,
+              "p50_ms": 0.665,
+              "p90_ms": 0.794,
+              "p99_ms": 1.66,
+              "requests": 919910,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28188,
+          "peak_rss_kb": 33164
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 88134.82,
+            "min": 85481.5,
+            "max": 91318.92,
+            "mean": 88677.522,
+            "stddev": 2360.9411897631,
+            "rsd_pct": 2.6623896749878733
+          },
+          "p50_ms": 0.685,
+          "p99_ms": 1.68,
+          "p99_ms_worst": 1.71,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 91318.92,
+              "p50_ms": 0.657,
+              "p90_ms": 0.805,
+              "p99_ms": 1.67,
+              "requests": 915203,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 90676.71,
+              "p50_ms": 0.662,
+              "p90_ms": 0.809,
+              "p99_ms": 1.67,
+              "requests": 908771,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 88134.82,
+              "p50_ms": 0.685,
+              "p90_ms": 0.807,
+              "p99_ms": 1.69,
+              "requests": 890128,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 85481.5,
+              "p50_ms": 0.709,
+              "p90_ms": 0.8320000000000001,
+              "p99_ms": 1.68,
+              "requests": 863368,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 87775.66,
+              "p50_ms": 0.6890000000000001,
+              "p90_ms": 0.86,
+              "p99_ms": 1.71,
+              "requests": 878446,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27964,
+          "peak_rss_kb": 32532
+        }
+      ]
+    },
+    {
+      "name": "template",
+      "kind": "http",
+      "path": "/template",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 46613.17,
+            "min": 44663.35,
+            "max": 48716.4,
+            "mean": 46462.642,
+            "stddev": 1512.8826480166933,
+            "rsd_pct": 3.256127036462312
+          },
+          "p50_ms": 1.32,
+          "p99_ms": 2.05,
+          "p99_ms_worst": 2.08,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 46613.17,
+              "p50_ms": 1.32,
+              "p90_ms": 1.76,
+              "p99_ms": 2.06,
+              "requests": 467166,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 46722.6,
+              "p50_ms": 1.3,
+              "p90_ms": 1.77,
+              "p99_ms": 1.98,
+              "requests": 468298,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 48716.4,
+              "p50_ms": 1.25,
+              "p90_ms": 1.7,
+              "p99_ms": 1.9,
+              "requests": 487864,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 44663.35,
+              "p50_ms": 1.36,
+              "p90_ms": 1.89,
+              "p99_ms": 2.05,
+              "requests": 447650,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 45597.69,
+              "p50_ms": 1.34,
+              "p90_ms": 1.81,
+              "p99_ms": 2.08,
+              "requests": 460511,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 19184,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 25574.44,
+            "min": 25081.21,
+            "max": 25868.32,
+            "mean": 25511.874,
+            "stddev": 340.1249552443925,
+            "rsd_pct": 1.3332025520523991
+          },
+          "p50_ms": 2.21,
+          "p99_ms": 3.77,
+          "p99_ms_worst": 3.87,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 25247.3,
+              "p50_ms": 2.23,
+              "p90_ms": 3.55,
+              "p99_ms": 3.77,
+              "requests": 255000,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25788.1,
+              "p50_ms": 2.21,
+              "p90_ms": 3.51,
+              "p99_ms": 3.77,
+              "requests": 258426,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25574.44,
+              "p50_ms": 2.19,
+              "p90_ms": 3.29,
+              "p99_ms": 3.87,
+              "requests": 256141,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25868.32,
+              "p50_ms": 2.19,
+              "p90_ms": 3.33,
+              "p99_ms": 3.82,
+              "requests": 259336,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25081.21,
+              "p50_ms": 2.21,
+              "p90_ms": 3.38,
+              "p99_ms": 3.59,
+              "requests": 251653,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 31408,
+          "peak_rss_kb": 40356
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 39801.55,
+            "min": 39523.21,
+            "max": 41347.44,
+            "mean": 40229.028000000006,
+            "stddev": 765.9391258579245,
+            "rsd_pct": 1.9039463888064223
+          },
+          "p50_ms": 1.51,
+          "p99_ms": 2.52,
+          "p99_ms_worst": 2.54,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 39781.07,
+              "p50_ms": 1.52,
+              "p90_ms": 2.22,
+              "p99_ms": 2.52,
+              "requests": 398597,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 39523.21,
+              "p50_ms": 1.53,
+              "p90_ms": 2.27,
+              "p99_ms": 2.53,
+              "requests": 395908,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 40691.87,
+              "p50_ms": 1.48,
+              "p90_ms": 2.14,
+              "p99_ms": 2.54,
+              "requests": 410975,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 41347.44,
+              "p50_ms": 1.45,
+              "p90_ms": 2.1,
+              "p99_ms": 2.38,
+              "requests": 414109,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 39801.55,
+              "p50_ms": 1.51,
+              "p90_ms": 2.23,
+              "p99_ms": 2.46,
+              "requests": 398740,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 24340,
+          "peak_rss_kb": 30512
+        },
+        {
+          "app": "athena",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 34990.15,
+            "min": 34843.11,
+            "max": 36247.86,
+            "mean": 35296.994,
+            "stddev": 607.7047081683664,
+            "rsd_pct": 1.7216896945059017
+          },
+          "p50_ms": 1.73,
+          "p99_ms": 2.7,
+          "p99_ms_worst": 2.78,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 36247.86,
+              "p50_ms": 1.66,
+              "p90_ms": 2.31,
+              "p99_ms": 2.68,
+              "requests": 363524,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 34990.15,
+              "p50_ms": 1.73,
+              "p90_ms": 2.45,
+              "p99_ms": 2.77,
+              "requests": 350541,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 35558.88,
+              "p50_ms": 1.7,
+              "p90_ms": 2.37,
+              "p99_ms": 2.78,
+              "requests": 356420,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 34843.11,
+              "p50_ms": 1.73,
+              "p90_ms": 2.49,
+              "p99_ms": 2.68,
+              "requests": 348837,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 34844.97,
+              "p50_ms": 1.73,
+              "p90_ms": 2.44,
+              "p99_ms": 2.7,
+              "requests": 349249,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 24180,
+          "peak_rss_kb": 29812
+        },
+        {
+          "app": "lucky",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 23384.33,
+            "min": 22685.82,
+            "max": 24161.65,
+            "mean": 23398.152000000002,
+            "stddev": 552.1721773776732,
+            "rsd_pct": 2.3598965310494315
+          },
+          "p50_ms": 2.67,
+          "p99_ms": 3.68,
+          "p99_ms_worst": 3.87,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 23384.33,
+              "p50_ms": 2.67,
+              "p90_ms": 3.05,
+              "p99_ms": 3.68,
+              "requests": 234196,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22685.82,
+              "p50_ms": 2.77,
+              "p90_ms": 3.16,
+              "p99_ms": 3.87,
+              "requests": 229116,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23632.8,
+              "p50_ms": 2.63,
+              "p90_ms": 3.01,
+              "p99_ms": 3.66,
+              "requests": 236601,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23126.16,
+              "p50_ms": 2.7,
+              "p90_ms": 3.09,
+              "p99_ms": 3.76,
+              "requests": 231783,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24161.65,
+              "p50_ms": 2.59,
+              "p90_ms": 2.96,
+              "p99_ms": 3.48,
+              "requests": 241956,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 15876,
+          "peak_rss_kb": 26224
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 23899.17,
+            "min": 23768.42,
+            "max": 27879.8,
+            "mean": 25242.394,
+            "stddev": 1952.9299822523087,
+            "rsd_pct": 7.736706677870207
+          },
+          "p50_ms": 2.91,
+          "p99_ms": 3.54,
+          "p99_ms_worst": 3.61,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 23899.17,
+              "p50_ms": 2.91,
+              "p90_ms": 3.16,
+              "p99_ms": 3.61,
+              "requests": 239560,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23768.42,
+              "p50_ms": 2.93,
+              "p90_ms": 3.19,
+              "p99_ms": 3.56,
+              "requests": 238212,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23864.84,
+              "p50_ms": 2.91,
+              "p90_ms": 3.22,
+              "p99_ms": 3.54,
+              "requests": 238968,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27879.8,
+              "p50_ms": 2.05,
+              "p90_ms": 3.14,
+              "p99_ms": 3.52,
+              "requests": 279233,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26799.74,
+              "p50_ms": 2.09,
+              "p90_ms": 3.16,
+              "p99_ms": 3.46,
+              "requests": 268514,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 32132,
+          "peak_rss_kb": 40184
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 42279.31,
+            "min": 41620.68,
+            "max": 43966.06,
+            "mean": 42541.689999999995,
+            "stddev": 976.4531991857052,
+            "rsd_pct": 2.2952853993005577
+          },
+          "p50_ms": 1.43,
+          "p99_ms": 2.41,
+          "p99_ms_worst": 2.45,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 41620.68,
+              "p50_ms": 1.44,
+              "p90_ms": 2.17,
+              "p99_ms": 2.44,
+              "requests": 420363,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 42279.31,
+              "p50_ms": 1.43,
+              "p90_ms": 2.07,
+              "p99_ms": 2.45,
+              "requests": 427009,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 41773.56,
+              "p50_ms": 1.45,
+              "p90_ms": 2.12,
+              "p99_ms": 2.41,
+              "requests": 418269,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 43966.06,
+              "p50_ms": 1.36,
+              "p90_ms": 1.98,
+              "p99_ms": 2.32,
+              "requests": 441117,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 43068.84,
+              "p50_ms": 1.4,
+              "p90_ms": 2.01,
+              "p99_ms": 2.31,
+              "requests": 431424,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 31268,
+          "peak_rss_kb": 32796
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 44712.58,
+            "min": 43226.09,
+            "max": 45714.34,
+            "mean": 44540.024,
+            "stddev": 900.9199949662568,
+            "rsd_pct": 2.022720048301404
+          },
+          "p50_ms": 1.35,
+          "p99_ms": 2.33,
+          "p99_ms_worst": 2.38,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 43226.09,
+              "p50_ms": 1.39,
+              "p90_ms": 2.09,
+              "p99_ms": 2.37,
+              "requests": 433938,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 44759,
+              "p50_ms": 1.34,
+              "p90_ms": 2,
+              "p99_ms": 2.33,
+              "requests": 448216,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 45714.34,
+              "p50_ms": 1.32,
+              "p90_ms": 1.96,
+              "p99_ms": 2.24,
+              "requests": 461653,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 44288.11,
+              "p50_ms": 1.35,
+              "p90_ms": 2.01,
+              "p99_ms": 2.38,
+              "requests": 443465,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 44712.58,
+              "p50_ms": 1.35,
+              "p90_ms": 1.98,
+              "p99_ms": 2.28,
+              "requests": 448116,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27980,
+          "peak_rss_kb": 33168
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 23007.21,
+            "min": 22335.82,
+            "max": 24081.99,
+            "mean": 23186.376000000004,
+            "stddev": 721.0172984610017,
+            "rsd_pct": 3.109659303640213
+          },
+          "p50_ms": 3.01,
+          "p99_ms": 3.78,
+          "p99_ms_worst": 3.92,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 23007.21,
+              "p50_ms": 3.02,
+              "p90_ms": 3.33,
+              "p99_ms": 3.64,
+              "requests": 230441,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23759.79,
+              "p50_ms": 2.91,
+              "p90_ms": 3.19,
+              "p99_ms": 3.66,
+              "requests": 237938,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22747.07,
+              "p50_ms": 3.01,
+              "p90_ms": 3.34,
+              "p99_ms": 3.81,
+              "requests": 228256,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22335.82,
+              "p50_ms": 3.18,
+              "p90_ms": 3.35,
+              "p99_ms": 3.92,
+              "requests": 223689,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24081.99,
+              "p50_ms": 2.87,
+              "p90_ms": 3.16,
+              "p99_ms": 3.78,
+              "requests": 241272,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29280,
+          "peak_rss_kb": 34064
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 23054.3,
+            "min": 22753.64,
+            "max": 23580.22,
+            "mean": 23154.670000000002,
+            "stddev": 346.1482051087374,
+            "rsd_pct": 1.4949390559603628
+          },
+          "p50_ms": 2.96,
+          "p99_ms": 3.94,
+          "p99_ms_worst": 4.14,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 22753.64,
+              "p50_ms": 3.03,
+              "p90_ms": 3.35,
+              "p99_ms": 3.94,
+              "requests": 227830,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23580.22,
+              "p50_ms": 2.95,
+              "p90_ms": 3.15,
+              "p99_ms": 3.98,
+              "requests": 238161,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22943.19,
+              "p50_ms": 2.96,
+              "p90_ms": 3.36,
+              "p99_ms": 3.83,
+              "requests": 229840,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23442,
+              "p50_ms": 2.94,
+              "p90_ms": 3.24,
+              "p99_ms": 3.65,
+              "requests": 236764,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23054.3,
+              "p50_ms": 2.96,
+              "p90_ms": 3.3,
+              "p99_ms": 4.14,
+              "requests": 230977,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29592,
+          "peak_rss_kb": 33688
+        }
+      ]
+    },
+    {
+      "name": "db_single",
+      "kind": "http",
+      "path": "/db/item/1",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 80778.05,
+            "min": 76198.32,
+            "max": 83250.44,
+            "mean": 80101.41399999999,
+            "stddev": 2660.6156629396874,
+            "rsd_pct": 3.321558921468837
+          },
+          "p50_ms": 0.767,
+          "p99_ms": 1.47,
+          "p99_ms_worst": 1.61,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 76198.32,
+              "p50_ms": 0.808,
+              "p90_ms": 0.92,
+              "p99_ms": 1.61,
+              "requests": 762841,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 81302.92,
+              "p50_ms": 0.757,
+              "p90_ms": 0.86,
+              "p99_ms": 1.45,
+              "requests": 814181,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 83250.44,
+              "p50_ms": 0.738,
+              "p90_ms": 0.849,
+              "p99_ms": 1.42,
+              "requests": 835012,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 80778.05,
+              "p50_ms": 0.767,
+              "p90_ms": 0.86,
+              "p99_ms": 1.47,
+              "requests": 809834,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 78977.34,
+              "p50_ms": 0.787,
+              "p90_ms": 0.87,
+              "p99_ms": 1.47,
+              "requests": 791460,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 19612,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 61636.02,
+            "min": 61036.55,
+            "max": 64217.11,
+            "mean": 62216.89,
+            "stddev": 1250.467906125543,
+            "rsd_pct": 2.009852800623019
+          },
+          "p50_ms": 1,
+          "p99_ms": 2.15,
+          "p99_ms_worst": 2.28,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 61600.08,
+              "p50_ms": 1,
+              "p90_ms": 1.13,
+              "p99_ms": 2.28,
+              "requests": 617032,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 61036.55,
+              "p50_ms": 1.02,
+              "p90_ms": 1.12,
+              "p99_ms": 2.15,
+              "requests": 611113,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 64217.11,
+              "p50_ms": 0.97,
+              "p90_ms": 1.06,
+              "p99_ms": 1.96,
+              "requests": 644353,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 62594.69,
+              "p50_ms": 1,
+              "p90_ms": 1.09,
+              "p99_ms": 2.01,
+              "requests": 632184,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 61636.02,
+              "p50_ms": 1.01,
+              "p90_ms": 1.11,
+              "p99_ms": 2.16,
+              "requests": 617483,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 31456,
+          "peak_rss_kb": 40356
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 58636.23,
+            "min": 57796.08,
+            "max": 59428.2,
+            "mean": 58636.731999999996,
+            "stddev": 648.4670861886499,
+            "rsd_pct": 1.1059059126771422
+          },
+          "p50_ms": 1.06,
+          "p99_ms": 2.13,
+          "p99_ms_worst": 2.21,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 59078.52,
+              "p50_ms": 1.04,
+              "p90_ms": 1.17,
+              "p99_ms": 2.21,
+              "requests": 591972,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 57796.08,
+              "p50_ms": 1.07,
+              "p90_ms": 1.2,
+              "p99_ms": 2.15,
+              "requests": 583726,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 58244.63,
+              "p50_ms": 1.06,
+              "p90_ms": 1.18,
+              "p99_ms": 2.13,
+              "requests": 588276,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 59428.2,
+              "p50_ms": 1.05,
+              "p90_ms": 1.16,
+              "p99_ms": 2.01,
+              "requests": 600230,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 58636.23,
+              "p50_ms": 1.06,
+              "p90_ms": 1.17,
+              "p99_ms": 2.13,
+              "requests": 592233,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 21668,
+          "peak_rss_kb": 30512
+        },
+        {
+          "app": "athena",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 41499.8,
+            "min": 40065.75,
+            "max": 41641.12,
+            "mean": 41134.074,
+            "stddev": 664.6539621712947,
+            "rsd_pct": 1.6158233248943312
+          },
+          "p50_ms": 1.47,
+          "p99_ms": 2.44,
+          "p99_ms_worst": 2.5,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 41641.12,
+              "p50_ms": 1.46,
+              "p90_ms": 2.1,
+              "p99_ms": 2.44,
+              "requests": 417280,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 41499.8,
+              "p50_ms": 1.47,
+              "p90_ms": 2.06,
+              "p99_ms": 2.41,
+              "requests": 415980,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 40065.75,
+              "p50_ms": 1.52,
+              "p90_ms": 2.13,
+              "p99_ms": 2.5,
+              "requests": 404663,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 40903.39,
+              "p50_ms": 1.48,
+              "p90_ms": 2.09,
+              "p99_ms": 2.49,
+              "requests": 409781,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 41560.31,
+              "p50_ms": 1.46,
+              "p90_ms": 2.07,
+              "p99_ms": 2.43,
+              "requests": 416618,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 25440,
+          "peak_rss_kb": 29812
+        },
+        {
+          "app": "lucky",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 56734.79,
+            "min": 56371.21,
+            "max": 57388.51,
+            "mean": 56833.242000000006,
+            "stddev": 397.3112448949826,
+            "rsd_pct": 0.699082492768902
+          },
+          "p50_ms": 1.06,
+          "p99_ms": 1.83,
+          "p99_ms_worst": 1.89,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 56734.79,
+              "p50_ms": 1.05,
+              "p90_ms": 1.58,
+              "p99_ms": 1.89,
+              "requests": 568150,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 57059.37,
+              "p50_ms": 1.06,
+              "p90_ms": 1.53,
+              "p99_ms": 1.82,
+              "requests": 576297,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 56612.33,
+              "p50_ms": 1.07,
+              "p90_ms": 1.53,
+              "p99_ms": 1.8,
+              "requests": 567377,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 57388.51,
+              "p50_ms": 1.04,
+              "p90_ms": 1.54,
+              "p99_ms": 1.86,
+              "requests": 575148,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 56371.21,
+              "p50_ms": 1.07,
+              "p90_ms": 1.56,
+              "p99_ms": 1.83,
+              "requests": 565248,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 16612,
+          "peak_rss_kb": 26224
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 66633.72,
+            "min": 65980.61,
+            "max": 67503.18,
+            "mean": 66695.56199999999,
+            "stddev": 547.1294197628173,
+            "rsd_pct": 0.820338570297702
+          },
+          "p50_ms": 0.93,
+          "p99_ms": 1.99,
+          "p99_ms_worst": 2.05,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 67503.18,
+              "p50_ms": 0.92,
+              "p90_ms": 1.03,
+              "p99_ms": 1.96,
+              "requests": 681799,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 65980.61,
+              "p50_ms": 0.94,
+              "p90_ms": 1.04,
+              "p99_ms": 2.01,
+              "requests": 666383,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 66802.01,
+              "p50_ms": 0.93,
+              "p90_ms": 1.04,
+              "p99_ms": 1.96,
+              "requests": 674706,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 66558.29,
+              "p50_ms": 0.93,
+              "p90_ms": 1.04,
+              "p99_ms": 2.05,
+              "requests": 666861,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 66633.72,
+              "p50_ms": 0.94,
+              "p90_ms": 1.03,
+              "p99_ms": 1.99,
+              "requests": 673011,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 32416,
+          "peak_rss_kb": 40184
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 60306.75,
+            "min": 59968.66,
+            "max": 60762.42,
+            "mean": 60349.534,
+            "stddev": 327.6130428264398,
+            "rsd_pct": 0.5428592751460846
+          },
+          "p50_ms": 1,
+          "p99_ms": 1.99,
+          "p99_ms_worst": 2.06,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 60118.39,
+              "p50_ms": 1,
+              "p90_ms": 1.17,
+              "p99_ms": 2,
+              "requests": 607240,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 60591.45,
+              "p50_ms": 0.99,
+              "p90_ms": 1.25,
+              "p99_ms": 2.06,
+              "requests": 606821,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 60306.75,
+              "p50_ms": 1,
+              "p90_ms": 1.17,
+              "p99_ms": 1.99,
+              "requests": 609099,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 59968.66,
+              "p50_ms": 1,
+              "p90_ms": 1.17,
+              "p99_ms": 1.99,
+              "requests": 601937,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 60762.42,
+              "p50_ms": 0.98,
+              "p90_ms": 1.28,
+              "p99_ms": 1.97,
+              "requests": 613682,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29152,
+          "peak_rss_kb": 32796
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 66895.91,
+            "min": 66244.71,
+            "max": 68578.18,
+            "mean": 67340.696,
+            "stddev": 1133.541083785669,
+            "rsd_pct": 1.6832927948735026
+          },
+          "p50_ms": 0.91,
+          "p99_ms": 1.92,
+          "p99_ms_worst": 2.02,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 66452.32,
+              "p50_ms": 0.92,
+              "p90_ms": 1.05,
+              "p99_ms": 2.02,
+              "requests": 665875,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 66895.91,
+              "p50_ms": 0.91,
+              "p90_ms": 1.05,
+              "p99_ms": 1.92,
+              "requests": 675655,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 66244.71,
+              "p50_ms": 0.92,
+              "p90_ms": 1.05,
+              "p99_ms": 1.99,
+              "requests": 669065,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 68532.36,
+              "p50_ms": 0.89,
+              "p90_ms": 1.02,
+              "p99_ms": 1.88,
+              "requests": 686484,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 68578.18,
+              "p50_ms": 0.89,
+              "p90_ms": 1.01,
+              "p99_ms": 1.85,
+              "requests": 692644,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27184,
+          "peak_rss_kb": 33168
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 70875.66,
+            "min": 68385.28,
+            "max": 72179.04,
+            "mean": 70353.66400000002,
+            "stddev": 1728.9793310013852,
+            "rsd_pct": 2.4575540671220546
+          },
+          "p50_ms": 0.86,
+          "p99_ms": 1.9,
+          "p99_ms_worst": 1.97,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 68679.81,
+              "p50_ms": 0.87,
+              "p90_ms": 1.11,
+              "p99_ms": 1.97,
+              "requests": 688810,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 68385.28,
+              "p50_ms": 0.87,
+              "p90_ms": 1.22,
+              "p99_ms": 1.92,
+              "requests": 685421,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 72179.04,
+              "p50_ms": 0.845,
+              "p90_ms": 0.97,
+              "p99_ms": 1.82,
+              "requests": 722889,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 71648.53,
+              "p50_ms": 0.85,
+              "p90_ms": 0.97,
+              "p99_ms": 1.82,
+              "requests": 717796,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 70875.66,
+              "p50_ms": 0.86,
+              "p90_ms": 0.99,
+              "p99_ms": 1.9,
+              "requests": 709672,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27612,
+          "peak_rss_kb": 34064
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 67226.23,
+            "min": 65781.78,
+            "max": 68459.07,
+            "mean": 67032.576,
+            "stddev": 1087.7903486563964,
+            "rsd_pct": 1.6227786750376358
+          },
+          "p50_ms": 0.91,
+          "p99_ms": 1.89,
+          "p99_ms_worst": 1.97,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 67564.86,
+              "p50_ms": 0.9,
+              "p90_ms": 1.03,
+              "p99_ms": 1.89,
+              "requests": 682399,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 66130.94,
+              "p50_ms": 0.93,
+              "p90_ms": 1.03,
+              "p99_ms": 1.91,
+              "requests": 663026,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 67226.23,
+              "p50_ms": 0.91,
+              "p90_ms": 1.03,
+              "p99_ms": 1.85,
+              "requests": 673183,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 68459.07,
+              "p50_ms": 0.89,
+              "p90_ms": 1.01,
+              "p99_ms": 1.84,
+              "requests": 686117,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 65781.78,
+              "p50_ms": 0.92,
+              "p90_ms": 1.07,
+              "p99_ms": 1.97,
+              "requests": 659546,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28840,
+          "peak_rss_kb": 33688
+        }
+      ]
+    },
+    {
+      "name": "db_multi",
+      "kind": "http",
+      "path": "/db/items",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 33101.02,
+            "min": 32572.51,
+            "max": 33571.64,
+            "mean": 33116.506,
+            "stddev": 368.60686032682656,
+            "rsd_pct": 1.1130608414028538
+          },
+          "p50_ms": 1.86,
+          "p99_ms": 2.71,
+          "p99_ms_worst": 2.85,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 33300.44,
+              "p50_ms": 1.86,
+              "p90_ms": 2.33,
+              "p99_ms": 2.61,
+              "requests": 333606,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33571.64,
+              "p50_ms": 1.84,
+              "p90_ms": 2.33,
+              "p99_ms": 2.65,
+              "requests": 339068,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33036.92,
+              "p50_ms": 1.86,
+              "p90_ms": 2.39,
+              "p99_ms": 2.73,
+              "requests": 330814,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33101.02,
+              "p50_ms": 1.85,
+              "p90_ms": 2.36,
+              "p99_ms": 2.85,
+              "requests": 332137,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32572.51,
+              "p50_ms": 1.88,
+              "p90_ms": 2.44,
+              "p99_ms": 2.71,
+              "requests": 326236,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 16884,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 27510.95,
+            "min": 27298.59,
+            "max": 27805.69,
+            "mean": 27545.07,
+            "stddev": 183.2755645196593,
+            "rsd_pct": 0.6653661236644499
+          },
+          "p50_ms": 2.2,
+          "p99_ms": 3.49,
+          "p99_ms_worst": 3.54,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 27805.69,
+              "p50_ms": 2.2,
+              "p90_ms": 2.95,
+              "p99_ms": 3.28,
+              "requests": 278492,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27298.59,
+              "p50_ms": 2.24,
+              "p90_ms": 2.98,
+              "p99_ms": 3.45,
+              "requests": 273648,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27601.54,
+              "p50_ms": 2.19,
+              "p90_ms": 3.03,
+              "p99_ms": 3.53,
+              "requests": 276839,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27508.58,
+              "p50_ms": 2.21,
+              "p90_ms": 2.99,
+              "p99_ms": 3.54,
+              "requests": 275699,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27510.95,
+              "p50_ms": 2.2,
+              "p90_ms": 3.01,
+              "p99_ms": 3.49,
+              "requests": 275738,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 30440,
+          "peak_rss_kb": 40356
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 31293.18,
+            "min": 30353.81,
+            "max": 31770.1,
+            "mean": 31267.974,
+            "stddev": 556.7701779280198,
+            "rsd_pct": 1.7806404019909312
+          },
+          "p50_ms": 1.96,
+          "p99_ms": 3.04,
+          "p99_ms_worst": 3.25,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 31265.57,
+              "p50_ms": 1.97,
+              "p90_ms": 2.16,
+              "p99_ms": 3.03,
+              "requests": 313227,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31657.21,
+              "p50_ms": 1.94,
+              "p90_ms": 2.24,
+              "p99_ms": 3.04,
+              "requests": 317089,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31293.18,
+              "p50_ms": 1.96,
+              "p90_ms": 2.38,
+              "p99_ms": 3.07,
+              "requests": 316052,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31770.1,
+              "p50_ms": 1.93,
+              "p90_ms": 2.3,
+              "p99_ms": 3.04,
+              "requests": 318095,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30353.81,
+              "p50_ms": 2.01,
+              "p90_ms": 2.59,
+              "p99_ms": 3.25,
+              "requests": 304172,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 21728,
+          "peak_rss_kb": 30512
+        },
+        {
+          "app": "athena",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 27265.8,
+            "min": 26062,
+            "max": 27648.7,
+            "mean": 27063.940000000002,
+            "stddev": 605.7573408965013,
+            "rsd_pct": 2.238245210773085
+          },
+          "p50_ms": 2.23,
+          "p99_ms": 3.38,
+          "p99_ms_worst": 3.94,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 27341.91,
+              "p50_ms": 2.23,
+              "p90_ms": 2.95,
+              "p99_ms": 3.28,
+              "requests": 273813,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27648.7,
+              "p50_ms": 2.21,
+              "p90_ms": 2.9,
+              "p99_ms": 3.3,
+              "requests": 279244,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27001.29,
+              "p50_ms": 2.25,
+              "p90_ms": 3.03,
+              "p99_ms": 3.38,
+              "requests": 270226,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27265.8,
+              "p50_ms": 2.23,
+              "p90_ms": 2.93,
+              "p99_ms": 3.48,
+              "requests": 273056,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26062,
+              "p50_ms": 2.29,
+              "p90_ms": 3.12,
+              "p99_ms": 3.94,
+              "requests": 261128,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 24660,
+          "peak_rss_kb": 29812
+        },
+        {
+          "app": "lucky",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 30272.54,
+            "min": 29801.59,
+            "max": 30495.96,
+            "mean": 30172.48,
+            "stddev": 303.9141555604144,
+            "rsd_pct": 1.0072561339353423
+          },
+          "p50_ms": 1.99,
+          "p99_ms": 3.02,
+          "p99_ms_worst": 3.07,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 30495.96,
+              "p50_ms": 1.98,
+              "p90_ms": 2.48,
+              "p99_ms": 2.94,
+              "requests": 305854,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 29801.59,
+              "p50_ms": 2.03,
+              "p90_ms": 2.57,
+              "p99_ms": 3.07,
+              "requests": 298576,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 29905.47,
+              "p50_ms": 2.03,
+              "p90_ms": 2.58,
+              "p99_ms": 2.84,
+              "requests": 299604,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30272.54,
+              "p50_ms": 1.99,
+              "p90_ms": 2.52,
+              "p99_ms": 3.04,
+              "requests": 303143,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30386.84,
+              "p50_ms": 1.99,
+              "p90_ms": 2.51,
+              "p99_ms": 3.02,
+              "requests": 306894,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 16760,
+          "peak_rss_kb": 26224
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 28209.35,
+            "min": 27607.08,
+            "max": 28333.93,
+            "mean": 28113.386,
+            "stddev": 292.6264426363404,
+            "rsd_pct": 1.0408793968693077
+          },
+          "p50_ms": 2.16,
+          "p99_ms": 3.38,
+          "p99_ms_worst": 3.44,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 28209.35,
+              "p50_ms": 2.16,
+              "p90_ms": 2.93,
+              "p99_ms": 3.4,
+              "requests": 282495,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 28280.1,
+              "p50_ms": 2.15,
+              "p90_ms": 2.9,
+              "p99_ms": 3.3,
+              "requests": 283415,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 27607.08,
+              "p50_ms": 2.21,
+              "p90_ms": 3,
+              "p99_ms": 3.44,
+              "requests": 276815,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 28333.93,
+              "p50_ms": 2.14,
+              "p90_ms": 2.89,
+              "p99_ms": 3.38,
+              "requests": 283979,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 28136.47,
+              "p50_ms": 2.17,
+              "p90_ms": 2.91,
+              "p99_ms": 3.36,
+              "requests": 281731,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 31148,
+          "peak_rss_kb": 40408
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 25232.82,
+            "min": 23457.32,
+            "max": 26136.51,
+            "mean": 24779.98,
+            "stddev": 1116.1696650375332,
+            "rsd_pct": 4.504320282088739
+          },
+          "p50_ms": 2.3,
+          "p99_ms": 3.66,
+          "p99_ms_worst": 4.31,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 25268.14,
+              "p50_ms": 2.29,
+              "p90_ms": 3.15,
+              "p99_ms": 3.66,
+              "requests": 253186,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26136.51,
+              "p50_ms": 2.22,
+              "p90_ms": 3.01,
+              "p99_ms": 3.51,
+              "requests": 261747,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23805.11,
+              "p50_ms": 2.38,
+              "p90_ms": 3.33,
+              "p99_ms": 4.26,
+              "requests": 238484,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25232.82,
+              "p50_ms": 2.3,
+              "p90_ms": 3.13,
+              "p99_ms": 3.45,
+              "requests": 252785,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23457.32,
+              "p50_ms": 2.5,
+              "p90_ms": 3.42,
+              "p99_ms": 4.31,
+              "requests": 234927,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29436,
+          "peak_rss_kb": 32796
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 26231.09,
+            "min": 26190.01,
+            "max": 26894.13,
+            "mean": 26435.647999999997,
+            "stddev": 316.2234240533117,
+            "rsd_pct": 1.196200766681837
+          },
+          "p50_ms": 2.22,
+          "p99_ms": 3.51,
+          "p99_ms_worst": 3.84,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 26894.13,
+              "p50_ms": 2.18,
+              "p90_ms": 3,
+              "p99_ms": 3.46,
+              "requests": 269343,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26640.75,
+              "p50_ms": 2.19,
+              "p90_ms": 3.05,
+              "p99_ms": 3.48,
+              "requests": 266791,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26222.26,
+              "p50_ms": 2.22,
+              "p90_ms": 3.08,
+              "p99_ms": 3.66,
+              "requests": 262601,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26190.01,
+              "p50_ms": 2.22,
+              "p90_ms": 3.09,
+              "p99_ms": 3.51,
+              "requests": 262452,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26231.09,
+              "p50_ms": 2.22,
+              "p90_ms": 3.09,
+              "p99_ms": 3.84,
+              "requests": 262734,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26144,
+          "peak_rss_kb": 33168
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 31632.29,
+            "min": 30901.21,
+            "max": 32426.75,
+            "mean": 31639.72,
+            "stddev": 547.4372090020921,
+            "rsd_pct": 1.7302214084135137
+          },
+          "p50_ms": 1.92,
+          "p99_ms": 3.07,
+          "p99_ms_worst": 3.23,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 32426.75,
+              "p50_ms": 1.88,
+              "p90_ms": 2.54,
+              "p99_ms": 2.93,
+              "requests": 324825,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31747.7,
+              "p50_ms": 1.92,
+              "p90_ms": 2.6,
+              "p99_ms": 3.07,
+              "requests": 318297,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31490.65,
+              "p50_ms": 1.94,
+              "p90_ms": 2.62,
+              "p99_ms": 3.08,
+              "requests": 315476,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30901.21,
+              "p50_ms": 1.95,
+              "p90_ms": 2.71,
+              "p99_ms": 3.23,
+              "requests": 309637,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31632.29,
+              "p50_ms": 1.92,
+              "p90_ms": 2.61,
+              "p99_ms": 2.99,
+              "requests": 317163,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27728,
+          "peak_rss_kb": 34064
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 30906.31,
+            "min": 30612.54,
+            "max": 31160.77,
+            "mean": 30883.456,
+            "stddev": 217.4912782848999,
+            "rsd_pct": 0.7042323187045514
+          },
+          "p50_ms": 1.98,
+          "p99_ms": 3.06,
+          "p99_ms_worst": 3.15,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 30731.06,
+              "p50_ms": 2,
+              "p90_ms": 2.68,
+              "p99_ms": 3.06,
+              "requests": 307782,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30612.54,
+              "p50_ms": 1.99,
+              "p90_ms": 2.73,
+              "p99_ms": 3.15,
+              "requests": 309175,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30906.31,
+              "p50_ms": 1.98,
+              "p90_ms": 2.67,
+              "p99_ms": 3.02,
+              "requests": 309521,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31006.6,
+              "p50_ms": 1.96,
+              "p90_ms": 2.64,
+              "p99_ms": 3.1,
+              "requests": 310598,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31160.77,
+              "p50_ms": 1.95,
+              "p90_ms": 2.65,
+              "p99_ms": 3.03,
+              "requests": 312138,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27512,
+          "peak_rss_kb": 33688
+        }
+      ]
+    },
+    {
+      "name": "websocket",
+      "kind": "websocket",
+      "path": "/ws",
+      "results": [
+        {
+          "app": "baseline",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 347751.3104617649,
+            "min": 338568.9540128299,
+            "max": 361951.61561906955,
+            "mean": 349981.89095100376,
+            "stddev": 9953.591239470239,
+            "rsd_pct": 2.8440303618062646
+          },
+          "p50_ms": 0.3112429999746382,
+          "p99_ms": 1.4530760003253818,
+          "p99_ms_worst": 1.5688189999200404,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 100.76651557250236,
+            "round_p50_ms": 0.5315370000898838,
+            "round_p99_ms": 1.767200999893248
+          },
+          "samples": [
+            {
+              "rps": 338568.9540128299,
+              "rounds_per_s": 6771.379080256598,
+              "p50_ms": 0.3251690003089607,
+              "p90_ms": 0.5422530001960695,
+              "p99_ms": 1.1386090000160038,
+              "round_p50_ms": 0.5557989999651909,
+              "round_p99_ms": 1.4713479997590184,
+              "requests": 3386150,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.76651557250236
+            },
+            {
+              "rps": 347751.3104617649,
+              "rounds_per_s": 6955.026209235299,
+              "p50_ms": 0.31395799992606044,
+              "p90_ms": 0.5251619997434318,
+              "p99_ms": 1.3693639999255538,
+              "round_p50_ms": 0.5343539998866618,
+              "round_p99_ms": 1.6866369997151196,
+              "requests": 3479800,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.98271136561911
+            },
+            {
+              "rps": 361951.61561906955,
+              "rounds_per_s": 7239.032312381391,
+              "p50_ms": 0.2962170001119375,
+              "p90_ms": 0.4976429999805987,
+              "p99_ms": 1.4530760003253818,
+              "round_p50_ms": 0.5092520001344383,
+              "round_p99_ms": 1.767200999893248,
+              "requests": 3621050,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 101.15353412638216
+            },
+            {
+              "rps": 343190.2161785476,
+              "rounds_per_s": 6863.804323570951,
+              "p50_ms": 0.3112429999746382,
+              "p90_ms": 0.5304769999347627,
+              "p99_ms": 1.5688189999200404,
+              "round_p50_ms": 0.5315370000898838,
+              "round_p99_ms": 1.9238479998894036,
+              "requests": 3437600,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.59468700697568
+            },
+            {
+              "rps": 358447.35848280665,
+              "rounds_per_s": 7168.947169656133,
+              "p50_ms": 0.2982270000502467,
+              "p90_ms": 0.5060800001956522,
+              "p99_ms": 1.5516750002279878,
+              "round_p50_ms": 0.5092020002193749,
+              "round_p99_ms": 1.8755660001188517,
+              "requests": 3588900,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.76236000253458
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 24016,
+          "peak_rss_kb": 27304
+        },
+        {
+          "app": "azu",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 338686.76356318407,
+            "min": 323067.32527947525,
+            "max": 351716.78394960804,
+            "mean": 338474.361925377,
+            "stddev": 10564.143291924544,
+            "rsd_pct": 3.1211059035111224
+          },
+          "p50_ms": 0.33146500028669834,
+          "p99_ms": 1.614663999993354,
+          "p99_ms_worst": 1.8248890000395477,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 99.13973357869224,
+            "round_p50_ms": 0.5404509999789298,
+            "round_p99_ms": 1.8914760001935065
+          },
+          "samples": [
+            {
+              "rps": 335468.3023942547,
+              "rounds_per_s": 6709.366047885094,
+              "p50_ms": 0.3441420001909137,
+              "p90_ms": 0.5869700000621378,
+              "p99_ms": 1.438467999920249,
+              "round_p50_ms": 0.5778050003573298,
+              "round_p99_ms": 1.7103210003115237,
+              "requests": 3355750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.55411624586968
+            },
+            {
+              "rps": 323067.32527947525,
+              "rounds_per_s": 6461.346505589506,
+              "p50_ms": 0.3498819996602833,
+              "p90_ms": 0.6096769999712706,
+              "p99_ms": 1.6033210000023246,
+              "round_p50_ms": 0.5922289998270571,
+              "round_p99_ms": 1.8914760001935065,
+              "requests": 3232150,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.38029306927596
+            },
+            {
+              "rps": 351716.78394960804,
+              "rounds_per_s": 7034.335678992161,
+              "p50_ms": 0.318871000315994,
+              "p90_ms": 0.5545139997266233,
+              "p99_ms": 1.614663999993354,
+              "round_p50_ms": 0.5396529999561608,
+              "round_p99_ms": 1.8585219997912645,
+              "requests": 3518000,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.13973357869224
+            },
+            {
+              "rps": 338686.76356318407,
+              "rounds_per_s": 6773.735271263681,
+              "p50_ms": 0.33146500028669834,
+              "p90_ms": 0.5762499999254942,
+              "p99_ms": 1.7301069996319711,
+              "round_p50_ms": 0.5404509999789298,
+              "round_p99_ms": 1.9892850001342595,
+              "requests": 3387750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.3207749604389
+            },
+            {
+              "rps": 343432.63444036286,
+              "rounds_per_s": 6868.652688807257,
+              "p50_ms": 0.3226199997588992,
+              "p90_ms": 0.5606670002453029,
+              "p99_ms": 1.8248890000395477,
+              "round_p50_ms": 0.5304990001022816,
+              "round_p99_ms": 2.0966400001198053,
+              "requests": 3441650,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.59906878731766
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 35444,
+          "peak_rss_kb": 41308
+        },
+        {
+          "app": "kemal",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 340628.7508065232,
+            "min": 328190.3765027478,
+            "max": 349446.26769116893,
+            "mean": 339554.20573113434,
+            "stddev": 9190.752718982763,
+            "rsd_pct": 2.706711495206801
+          },
+          "p50_ms": 0.3162719998508692,
+          "p99_ms": 1.5074720000848174,
+          "p99_ms_worst": 1.8086560000665486,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 100.88045847584368,
+            "round_p50_ms": 0.547921999823302,
+            "round_p99_ms": 1.856637000106275
+          },
+          "samples": [
+            {
+              "rps": 347157.43355498696,
+              "rounds_per_s": 6943.148671099739,
+              "p50_ms": 0.3162719998508692,
+              "p90_ms": 0.5320470002479851,
+              "p99_ms": 1.2250800002366304,
+              "round_p50_ms": 0.5496660000644624,
+              "round_p99_ms": 1.5634540002793074,
+              "requests": 3473750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.78160932894696
+            },
+            {
+              "rps": 328190.3765027478,
+              "rounds_per_s": 6563.807530054956,
+              "p50_ms": 0.333602000027895,
+              "p90_ms": 0.5569290001876652,
+              "p99_ms": 1.5074720000848174,
+              "round_p50_ms": 0.5695850001648068,
+              "round_p99_ms": 1.856637000106275,
+              "requests": 3288600,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.88045847584368
+            },
+            {
+              "rps": 349446.26769116893,
+              "rounds_per_s": 6988.925353823378,
+              "p50_ms": 0.31104600010439754,
+              "p90_ms": 0.5182030000723898,
+              "p99_ms": 1.2891369997523725,
+              "round_p50_ms": 0.5367829999886453,
+              "round_p99_ms": 1.6021060002967715,
+              "requests": 3494950,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.99985498441943
+            },
+            {
+              "rps": 340628.7508065232,
+              "rounds_per_s": 6812.575016130463,
+              "p50_ms": 0.3158429996110499,
+              "p90_ms": 0.5392740000970662,
+              "p99_ms": 1.59046999970451,
+              "round_p50_ms": 0.5328680002130568,
+              "round_p99_ms": 1.9645700003020465,
+              "requests": 3410150,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 100.6841012669784
+            },
+            {
+              "rps": 332348.2001002448,
+              "rounds_per_s": 6646.9640020048955,
+              "p50_ms": 0.32385599985718727,
+              "p90_ms": 0.5472230003215373,
+              "p99_ms": 1.8086560000665486,
+              "round_p50_ms": 0.547921999823302,
+              "round_p99_ms": 2.176632999908179,
+              "requests": 3325900,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 101.04808247769598
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 22524,
+          "peak_rss_kb": 30512
+        },
+        {
+          "app": "athena",
+          "skipped": "no WebSocket support"
+        },
+        {
+          "app": "lucky",
+          "skipped": "no WebSocket support"
+        },
+        {
+          "app": "azu-min",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 329114.82800250285,
+            "min": 325035.6120311156,
+            "max": 362956.22227971494,
+            "mean": 335641.7258699956,
+            "stddev": 15510.929575152051,
+            "rsd_pct": 4.621275717417778
+          },
+          "p50_ms": 0.34280599979683757,
+          "p99_ms": 1.5719759999774396,
+          "p99_ms_worst": 1.6744659999385476,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 99.19880466646029,
+            "round_p50_ms": 0.5832259999588132,
+            "round_p99_ms": 1.820886000059545
+          },
+          "samples": [
+            {
+              "rps": 325035.6120311156,
+              "rounds_per_s": 6500.7122406223125,
+              "p50_ms": 0.35517700016498566,
+              "p90_ms": 0.6009680000133812,
+              "p99_ms": 1.5468739997595549,
+              "round_p50_ms": 0.5923760002478957,
+              "round_p99_ms": 1.820886000059545,
+              "requests": 3253650,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.467720367072
+            },
+            {
+              "rps": 328388.50009566534,
+              "rounds_per_s": 6567.770001913306,
+              "p50_ms": 0.3463399996981025,
+              "p90_ms": 0.6007249997928739,
+              "p99_ms": 1.5484070000238717,
+              "round_p50_ms": 0.5888299997895956,
+              "round_p99_ms": 1.8009250001050532,
+              "requests": 3284950,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.14981465420561
+            },
+            {
+              "rps": 329114.82800250285,
+              "rounds_per_s": 6582.2965600500565,
+              "p50_ms": 0.34047599975019693,
+              "p90_ms": 0.5938690002076328,
+              "p99_ms": 1.6744659999385476,
+              "round_p50_ms": 0.5832259999588132,
+              "round_p99_ms": 1.9684239998459816,
+              "requests": 3291600,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.19880466646029
+            },
+            {
+              "rps": 332713.46694097924,
+              "rounds_per_s": 6654.269338819585,
+              "p50_ms": 0.34280599979683757,
+              "p90_ms": 0.5910439998842776,
+              "p99_ms": 1.6344170002266765,
+              "round_p50_ms": 0.5750229996629059,
+              "round_p99_ms": 1.8887009997852147,
+              "requests": 3328950,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 99.29389388123911
+            },
+            {
+              "rps": 362956.22227971494,
+              "rounds_per_s": 7259.124445594299,
+              "p50_ms": 0.30512599973008037,
+              "p90_ms": 0.5349940001033247,
+              "p99_ms": 1.5719759999774396,
+              "round_p50_ms": 0.5046200002543628,
+              "round_p99_ms": 1.8155750003643334,
+              "requests": 3634750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.88968577555296
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 33792,
+          "peak_rss_kb": 42216
+        },
+        {
+          "app": "azu-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 320793.3086047059,
+            "min": 313784.42873890494,
+            "max": 338279.46037967765,
+            "mean": 323816.0748879927,
+            "stddev": 9167.312091240108,
+            "rsd_pct": 2.8310244000119704
+          },
+          "p50_ms": 0.349140000063926,
+          "p99_ms": 1.5394139997661114,
+          "p99_ms_worst": 1.743646000046283,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 97.52548009425168,
+            "round_p50_ms": 0.5860340003855526,
+            "round_p99_ms": 1.7989550000056624
+          },
+          "samples": [
+            {
+              "rps": 325958.10210561595,
+              "rounds_per_s": 6519.162042112319,
+              "p50_ms": 0.349140000063926,
+              "p90_ms": 0.6124249999411404,
+              "p99_ms": 1.4868060001172125,
+              "round_p50_ms": 0.5860340003855526,
+              "round_p99_ms": 1.773288999684155,
+              "requests": 3260650,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.02276345433266
+            },
+            {
+              "rps": 320793.3086047059,
+              "rounds_per_s": 6415.866172094117,
+              "p50_ms": 0.35251000011339784,
+              "p90_ms": 0.6231939997524023,
+              "p99_ms": 1.5178999998606741,
+              "round_p50_ms": 0.5957419998012483,
+              "round_p99_ms": 1.7989550000056624,
+              "requests": 3210000,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.20996201527828
+            },
+            {
+              "rps": 313784.42873890494,
+              "rounds_per_s": 6275.688574778099,
+              "p50_ms": 0.3599849999882281,
+              "p90_ms": 0.627828000113368,
+              "p99_ms": 1.6454489999450743,
+              "round_p50_ms": 0.6033600000664592,
+              "round_p99_ms": 1.9371609999798238,
+              "requests": 3142100,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.34122061910881
+            },
+            {
+              "rps": 338279.46037967765,
+              "rounds_per_s": 6765.589207593553,
+              "p50_ms": 0.33066600002348423,
+              "p90_ms": 0.5847779996693134,
+              "p99_ms": 1.5394139997661114,
+              "round_p50_ms": 0.5555059998296201,
+              "round_p99_ms": 1.7967380001209676,
+              "requests": 3383950,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.52548009425168
+            },
+            {
+              "rps": 320265.07461105887,
+              "rounds_per_s": 6405.301492221178,
+              "p50_ms": 0.34549999982118607,
+              "p90_ms": 0.6089989999309182,
+              "p99_ms": 1.743646000046283,
+              "round_p50_ms": 0.5646049999631941,
+              "round_p99_ms": 2.0632449998520315,
+              "requests": 3204400,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.05708844709584
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27820,
+          "peak_rss_kb": 32796
+        },
+        {
+          "app": "azu-min-ecr",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 317769.9723668464,
+            "min": 312020.68879056233,
+            "max": 338853.3594809045,
+            "mean": 323999.5457824794,
+            "stddev": 13667.038921966445,
+            "rsd_pct": 4.218227803054378
+          },
+          "p50_ms": 0.3531539998948574,
+          "p99_ms": 1.726966000162065,
+          "p99_ms_worst": 1.7415779996663332,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 98.06382719623915,
+            "round_p50_ms": 0.588980000000447,
+            "round_p99_ms": 2.0438540000468493
+          },
+          "samples": [
+            {
+              "rps": 312665.53783575003,
+              "rounds_per_s": 6253.310756715001,
+              "p50_ms": 0.3704490000382066,
+              "p90_ms": 0.6329560000449419,
+              "p99_ms": 1.5467949998565018,
+              "round_p50_ms": 0.6137259998358786,
+              "round_p99_ms": 1.814720000140369,
+              "requests": 3127450,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.31496381234159
+            },
+            {
+              "rps": 338688.1704383339,
+              "rounds_per_s": 6773.7634087666775,
+              "p50_ms": 0.33517100010067225,
+              "p90_ms": 0.5881340000778437,
+              "p99_ms": 1.384885000064969,
+              "round_p50_ms": 0.5657620001584291,
+              "round_p99_ms": 1.6439950000494719,
+              "requests": 3391400,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.06382719623915
+            },
+            {
+              "rps": 317769.9723668464,
+              "rounds_per_s": 6355.399447336928,
+              "p50_ms": 0.3531539998948574,
+              "p90_ms": 0.6151450001634657,
+              "p99_ms": 1.7415779996663332,
+              "round_p50_ms": 0.588980000000447,
+              "round_p99_ms": 2.05437000002712,
+              "requests": 3184250,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.49911250542013
+            },
+            {
+              "rps": 312020.68879056233,
+              "rounds_per_s": 6240.4137758112465,
+              "p50_ms": 0.35754500003531575,
+              "p90_ms": 0.6317590000107884,
+              "p99_ms": 1.7298280000686646,
+              "round_p50_ms": 0.60387699957937,
+              "round_p99_ms": 2.0730979996733367,
+              "requests": 3122250,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.67346859302634
+            },
+            {
+              "rps": 338853.3594809045,
+              "rounds_per_s": 6777.067189618089,
+              "p50_ms": 0.3229160001501441,
+              "p90_ms": 0.5709779998287559,
+              "p99_ms": 1.726966000162065,
+              "round_p50_ms": 0.5264559998176992,
+              "round_p99_ms": 2.0438540000468493,
+              "requests": 3389450,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 96.36348916889942
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26140,
+          "peak_rss_kb": 33168
+        },
+        {
+          "app": "azu-min-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 323040.8344983636,
+            "min": 312850.8136003819,
+            "max": 331402.74575488723,
+            "mean": 323370.28718784486,
+            "stddev": 8072.141920620841,
+            "rsd_pct": 2.4962534408523926
+          },
+          "p50_ms": 0.3443559999577701,
+          "p99_ms": 1.6664289999753237,
+          "p99_ms_worst": 1.7068830002099276,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 97.99873825129046,
+            "round_p50_ms": 0.5841880002990365,
+            "round_p99_ms": 1.9513250002637506
+          },
+          "samples": [
+            {
+              "rps": 318399.51636718505,
+              "rounds_per_s": 6367.990327343701,
+              "p50_ms": 0.3598249997012317,
+              "p90_ms": 0.6238789996132255,
+              "p99_ms": 1.539438999723643,
+              "round_p50_ms": 0.6042839996516705,
+              "round_p99_ms": 1.8111390001140535,
+              "requests": 3185750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.5069485946796
+            },
+            {
+              "rps": 331402.74575488723,
+              "rounds_per_s": 6628.054915097745,
+              "p50_ms": 0.3437890000641346,
+              "p90_ms": 0.591899000108242,
+              "p99_ms": 1.509992000181228,
+              "round_p50_ms": 0.57081100018695,
+              "round_p99_ms": 1.804393000435084,
+              "requests": 3330750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.48995685732442
+            },
+            {
+              "rps": 323040.8344983636,
+              "rounds_per_s": 6460.816689967272,
+              "p50_ms": 0.3443559999577701,
+              "p90_ms": 0.6080759996548295,
+              "p99_ms": 1.6664289999753237,
+              "round_p50_ms": 0.5841880002990365,
+              "round_p99_ms": 1.9513250002637506,
+              "requests": 3232100,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.93974228691619
+            },
+            {
+              "rps": 312850.8136003819,
+              "rounds_per_s": 6257.016272007638,
+              "p50_ms": 0.36099399998784065,
+              "p90_ms": 0.6320580001920462,
+              "p99_ms": 1.6767250001430511,
+              "round_p50_ms": 0.6088729999028146,
+              "round_p99_ms": 1.9780910001136363,
+              "requests": 3129100,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.15574049457067
+            },
+            {
+              "rps": 331157.52571840654,
+              "rounds_per_s": 6623.150514368132,
+              "p50_ms": 0.33572399988770485,
+              "p90_ms": 0.5860199998132885,
+              "p99_ms": 1.7068830002099276,
+              "round_p50_ms": 0.5475409999489784,
+              "round_p99_ms": 2.028241999913007,
+              "requests": 3313050,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.99873825129046
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26684,
+          "peak_rss_kb": 34064
+        },
+        {
+          "app": "azu-rawdb",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 329922.35353662656,
+            "min": 310779.76783905755,
+            "max": 338689.5201668937,
+            "mean": 328778.2598603756,
+            "stddev": 11303.2421610109,
+            "rsd_pct": 3.4379530343068065
+          },
+          "p50_ms": 0.33977899979799986,
+          "p99_ms": 1.5586509997956455,
+          "p99_ms_worst": 1.852661999873817,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "extra": {
+            "driver_cpu_pct_median": 97.94628565895177,
+            "round_p50_ms": 0.5763469999656081,
+            "round_p99_ms": 1.8160689999349415
+          },
+          "samples": [
+            {
+              "rps": 326616.80996233784,
+              "rounds_per_s": 6532.336199246757,
+              "p50_ms": 0.3494130000472069,
+              "p90_ms": 0.6058889999985695,
+              "p99_ms": 1.4674120000563562,
+              "round_p50_ms": 0.5861169998534024,
+              "round_p99_ms": 1.7255609999410808,
+              "requests": 3272900,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.49206795933156
+            },
+            {
+              "rps": 338689.5201668937,
+              "rounds_per_s": 6773.7904033378745,
+              "p50_ms": 0.3330359999090433,
+              "p90_ms": 0.5855120001360774,
+              "p99_ms": 1.440237999893725,
+              "round_p50_ms": 0.562859000172466,
+              "round_p99_ms": 1.6956369997933507,
+              "requests": 3392400,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.94628565895177
+            },
+            {
+              "rps": 329922.35353662656,
+              "rounds_per_s": 6598.447070732532,
+              "p50_ms": 0.33977899979799986,
+              "p90_ms": 0.5983620001934469,
+              "p99_ms": 1.5586509997956455,
+              "round_p50_ms": 0.5763469999656081,
+              "round_p99_ms": 1.8160689999349415,
+              "requests": 3304450,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.69248046683457
+            },
+            {
+              "rps": 310779.76783905755,
+              "rounds_per_s": 6215.595356781151,
+              "p50_ms": 0.36527099972590804,
+              "p90_ms": 0.6236280002631247,
+              "p99_ms": 1.852661999873817,
+              "round_p50_ms": 0.6074459999799728,
+              "round_p99_ms": 2.1697200001217425,
+              "requests": 3109750,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 98.78071585551689
+            },
+            {
+              "rps": 337882.84779696236,
+              "rounds_per_s": 6757.656955939247,
+              "p50_ms": 0.3269130000844598,
+              "p90_ms": 0.5724289999343455,
+              "p99_ms": 1.6990149999037385,
+              "round_p50_ms": 0.5399340000003576,
+              "round_p99_ms": 1.9486329997889698,
+              "requests": 3386100,
+              "non2xx": 0,
+              "socket_errors": 0,
+              "driver_cpu_pct": 97.43015214793206
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28520,
+          "peak_rss_kb": 33688
+        }
+      ]
+    }
+  ],
+  "invalid_rows": []
+}
