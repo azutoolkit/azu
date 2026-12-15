@@ -98,14 +98,12 @@ module Azu
             length = arguments["length"].to_i
             omission = arguments["omission"].to_s
 
-            result = Util.truncate_html(html, length, omission)
             if target.raw.is_a?(Crinja::SafeString)
-              # safe in, safe out: the result is the input or its text, both made of the same escaped HTML;
-              # the omission is the template author's argument and may hold anything, so it is escaped
-              result = result[0, result.size - omission.size] + Util.escape_html(omission) if result != html && result.ends_with?(omission)
-              Crinja::SafeString.new(result)
+              # safe in, safe out: the result is made of the input's own markup; the omission is the template
+              # author's argument and may hold anything, so it is escaped
+              Crinja::SafeString.new(Util.truncate_html(html, length, omission, escape_omission: true))
             else
-              result
+              Util.truncate_html(html, length, omission)
             end
           end
           Registry.register_filter(:truncate_html, filter)

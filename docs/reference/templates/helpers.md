@@ -958,12 +958,26 @@ already safe (a `SafeString`, e.g. after `| e`) is used as it is.
 
 ### truncate_html
 
-Filter that truncates HTML while preserving structure:
+Filter that truncates HTML to a number of visible characters and keeps the markup valid:
 
 ```jinja
-{{ html_content | truncate_html(100) }}
-{{ html_content | truncate_html(100, omission="...") }}
+{{ html_content | safe | truncate_html(100) }}
+{{ html_content | safe | truncate_html(100, omission="…") }}
+{# "<p>Hello <b>World</b></p>" | safe | truncate_html(10) → "<p>Hello <b>W...</b></p>" #}
 ```
+
+- `length` counts visible characters, the omission included (an omission longer than `length` is still written
+  whole). Tags and comments are kept and not counted; an entity such as `&amp;` counts as one character and is
+  never split.
+- `script`, `style`, `textarea`, `title`, `svg` and `math` elements are kept whole and their content is not
+  counted.
+- The elements open at the cut are closed after the omission (a `p` or `li` left open before the next one is
+  closed once). HTML whose visible text fits is returned unchanged.
+- Markup is read as a browser reads it: `/>` closes only void elements such as `<br/>`, a `>` inside a quoted
+  attribute value does not end the tag, and a tag or comment that never ends is not text.
+- It is not a sanitizer: unsafe markup in the input is still in the result. Mark as `safe` only HTML you trust
+  or have sanitized. For a safe input the result is safe and the omission is escaped; an input that is not safe
+  is truncated the same way and then escaped by the template, so its tags are printed as text.
 
 ### strip_tags
 

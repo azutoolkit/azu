@@ -87,6 +87,7 @@ src/azu/
     ├── context.cr      # HTTP context for templates
     ├── i18n.cr         # Internationalization system
     ├── util.cr         # Shared utility functions
+    ├── html_truncator.cr  # The scanner behind `Util.truncate_html` (tags kept, open elements closed at the cut)
     └── builtin/        # Built-in helpers
         ├── form_helpers.cr
         ├── asset_helpers.cr

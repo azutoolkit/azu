@@ -1,6 +1,7 @@
 require "crinja"
 require "html"
 require "uri"
+require "./html_truncator"
 
 module Azu
   module Helpers
@@ -209,24 +210,22 @@ module Azu
         text[0, stop] + omission
       end
 
-      # Truncates HTML while preserving tag structure.
+      # Truncates HTML to `length` visible characters, the omission included, and keeps the markup valid.
       #
-      # This is a simplified implementation that tries to keep tags balanced.
+      # Tags are kept and not counted, the elements open at the cut are closed, an entity counts as one character
+      # and is never split, and `script`, `style` and comments are neither counted nor cut. HTML whose visible
+      # text fits is returned unchanged. An omission longer than `length` is still written whole, as `truncate`
+      # writes it.
+      #
+      # This is not a sanitizer: unsafe markup in `html` is still in the result. The omission is written as it is
+      # given unless `escape_omission` is true.
       #
       # ```
       # Util.truncate_html("<p>Hello <b>World</b></p>", 10)
       # # => "<p>Hello <b>W...</b></p>"
       # ```
-      def truncate_html(html : String, length : Int32 = 100, omission : String = "...") : String
-        # Simple approach: strip tags, truncate, then we lose formatting
-        # For a more robust solution, we'd need a full HTML parser
-        text_content = strip_tags(html)
-
-        return html if text_content.size <= length
-
-        # For now, do simple truncation
-        # TODO: Implement proper HTML-aware truncation
-        truncate(text_content, length, omission)
+      def truncate_html(html : String, length : Int32 = 100, omission : String = "...", escape_omission : Bool = false) : String
+        HtmlTruncator.new(html).truncate(length, omission, escape_omission)
       end
 
       # Strips HTML tags from a string.
