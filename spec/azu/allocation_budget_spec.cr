@@ -2,14 +2,14 @@ require "../spec_helper"
 require "../../benchmark/micro/harness"
 
 # Bytes per request over the baseline handler. Each budget is the whole-suite `crystal spec` measurement plus ~10%,
-# rounded up to a multiple of 8 (measured 447 / 236 / 949 / 734 with the segment tree, in the order below; 784 / 575 /
+# rounded up to a multiple of 8 (measured 128 / 77 / 388 / 333, in the order below; 447 / 236 / 949 / 734 before response headers were written without an array each and params and the implicit request id were built on first read; 784 / 575 /
 # 1328 / 1119 with radix). Re-measure and lower them when a slice saves bytes or a new Crystal shifts stdlib
 # allocations. Per-request bytes can depend on the compiled program, so a single-file run may measure less: the
 # budgets are calibrated on the whole-suite file list.
-PLAINTEXT_AZU_BUDGET     =  496
-PLAINTEXT_AZU_MIN_BUDGET =  264
-RESOURCE_AZU_BUDGET      = 1048
-RESOURCE_AZU_MIN_BUDGET  =  808
+PLAINTEXT_AZU_BUDGET     = 144
+PLAINTEXT_AZU_MIN_BUDGET =  88
+RESOURCE_AZU_BUDGET      = 432
+RESOURCE_AZU_MIN_BUDGET  = 368
 
 private def bytes_over_baseline(stack : HotPath::Stack, path : String) : Float64
   HotPath.measure(stack, path).bytes - HotPath.measure(HotPath::Stack::Baseline, path).bytes

@@ -91,6 +91,29 @@ describe Azu::RequestContext do
     Azu::RequestContext.scope(context) { |info| info.request_id.should match(/\Areq_\d+_[0-9a-f]{8}\z/) }
   end
 
+  it "generates that id once, when it is first read" do
+    context, _io = create_context("GET", "/users")
+    Azu::RequestContext.scope(context) do |info|
+      first = info.request_id
+      info.request_id.should be first
+      Azu::RequestContext.current_id.should eq first
+    end
+  end
+
+  {% unless flag?(:preview_mt) %}
+    it "does not generate an id for a request whose id nobody reads" do
+      context, _io = create_context("GET", "/users")
+      measure = ->(read : Bool) do
+        200.times { Azu::RequestContext.scope(context) { |info| info.request_id if read } }
+        before = GC.stats.total_bytes
+        1000.times { Azu::RequestContext.scope(context) { |info| info.request_id if read } }
+        (GC.stats.total_bytes - before) / 1000
+      end
+
+      (measure.call(true) - measure.call(false)).should be >= 32
+    end
+  {% end %}
+
   it "is isolated per fiber" do
     seen = Channel(String?).new
     Azu::RequestContext.with("main") do

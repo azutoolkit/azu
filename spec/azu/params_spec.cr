@@ -337,6 +337,27 @@ describe Azu::Params do
       end
     end
 
+    it "builds no query and no form for a request without a query string or a Content-Type, and leaves its body alone" do
+      plain = HTTP::Request.new("GET", "/test")
+      plain.path_params = {"id" => "7"}
+      Azu::Params(TestRequest).new(plain)["id"] # warm
+      before = GC.stats.total_bytes
+      100.times { Azu::Params(TestRequest).new(plain)["id"] }
+      ((GC.stats.total_bytes - before) // 100).should be < 96 # the Params object alone; with the query and the body built it is 163
+
+      params = Azu::Params(TestRequest).new(plain)
+      params.query.size.should eq 0
+      params.form.size.should eq 0
+      params.files.should be_empty
+      params.json.should be_nil
+      params["missing"]?.should be_nil
+
+      raw = HTTP::Request.new("POST", "/test", body: "untouched")
+      untyped = Azu::Params(TestRequest).new(raw)
+      untyped.form.size.should eq 0
+      raw.body.try(&.gets_to_end).should eq "untouched"
+    end
+
     it "refuses a query string or a form body with more pairs than upload.max_params, and takes one at the limit" do
       at_limit = HTTP::Request.new("GET", "/test?a=1&b=2&c=3")
       Azu::Params(TestRequest).new(at_limit).query["c"].should eq "3"
