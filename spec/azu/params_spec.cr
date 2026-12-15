@@ -337,6 +337,22 @@ describe Azu::Params do
       end
     end
 
+    it "reads the query and the body when they are first asked for, when built without eager" do
+      over = HTTP::Request.new("GET", "/test?a=1&b=2&c=3&d=4")
+      over.path_params = {"id" => "7"}
+      params = Azu::Params(TestRequest).new(over, eager: false)
+
+      params["id"].should eq "7"
+      over.query_too_large?.should be_false # not parsed yet
+      expect_raises(Azu::Response::PayloadTooLarge) { params.query }
+      expect_raises(Azu::Response::PayloadTooLarge) { params["missing"]? }
+
+      form = HTTP::Request.new("POST", "/test", HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}, "a=&a=&a=&a=")
+      lazy = Azu::Params(TestRequest).new(form, eager: false)
+      lazy.cleanup_files # nothing was read, so nothing to clean
+      expect_raises(Azu::Response::PayloadTooLarge) { lazy.form }
+    end
+
     it "refuses a query string or a form body with more pairs than upload.max_params, and takes one at the limit" do
       at_limit = HTTP::Request.new("GET", "/test?a=1&b=2&c=3")
       Azu::Params(TestRequest).new(at_limit).query["c"].should eq "3"

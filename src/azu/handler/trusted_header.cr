@@ -23,6 +23,17 @@ module Azu
         headers.@hash[key] = value
       end
 
+      # Yields each header's name and value, a header with several values once per value, without the array
+      # `HTTP::Headers#each` makes around every single value (48 bytes per header per response).
+      def self.each_value(headers : HTTP::Headers, & : String, String ->) : Nil
+        headers.@hash.each do |key, value|
+          case value
+          in String        then yield key.name, value
+          in Array(String) then value.each { |item| yield key.name, item }
+          end
+        end
+      end
+
       # Yields the key of each header in *headers*, for comparing with `Key#==` as `HTTP::Headers` compares names.
       def self.each_key(headers : HTTP::Headers, & : HTTP::Headers::Key ->) : Nil
         headers.@hash.each_key { |key| yield key }
@@ -30,3 +41,19 @@ module Azu
     end
   end
 end
+
+{% if HTTP::Server::Response.has_method?(:write_headers) %}
+  class HTTP::Server::Response
+    # The status line and the headers, as the standard library writes them, read through
+    # `Azu::Handler::TrustedHeader.each_value`. Checked against Crystal 1.22.1; without a `write_headers` to replace
+    # (a later Crystal that names it differently) the standard library's own writer is used.
+    protected def write_headers
+      @io << @version << ' ' << @status.code << ' ' << status_message << "\r\n"
+      Azu::Handler::TrustedHeader.each_value(headers) do |name, value|
+        @io << name << ": " << value << "\r\n"
+      end
+      @io << "\r\n"
+      @wrote_headers = true
+    end
+  end
+{% end %}

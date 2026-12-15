@@ -12,7 +12,9 @@ module Azu
   # context being passed around. Entries live only for the duration of `scope`.
   module RequestContext
     class Info
-      getter request_id : String
+      # The id the request runs under. Without one from the RequestId handler or a usable `X-Request-ID` it is
+      # generated when it is first read (a log line, an error body, a SQL tag), not for every request.
+      getter request_id : String { RequestContext.generate_id(4) }
       getter method : String
       getter path : String
       property endpoint : String?
@@ -22,7 +24,7 @@ module Azu
       # When the context was opened, so an error can say how long the request ran before it failed.
       getter started_at : Time::Instant = Time.instant
 
-      def initialize(@request_id, @method, @path, @fiber_id, @endpoint = nil, @http_context = nil)
+      def initialize(@request_id : String?, @method, @path, @fiber_id, @endpoint = nil, @http_context = nil)
       end
 
       def route_pattern : String?
@@ -160,7 +162,7 @@ module Azu
     private def self.new_info(context : HTTP::Server::Context, fiber : Fiber, request_id : String?) : Info
       request = context.request
       request_id ||= request.headers["X-Request-ID"]?.try { |supplied| supplied if usable_id?(request.headers, supplied) }
-      Info.new(request_id || generate_id(4), request.method, request.path, fiber.object_id, http_context: context)
+      Info.new(request_id, request.method, request.path, fiber.object_id, http_context: context)
     end
 
     # The longest id taken from a request that no RequestId handler checked.
