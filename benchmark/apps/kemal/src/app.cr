@@ -71,6 +71,8 @@ end
 
 Kemal.config.logging = false
 Kemal.config.powered_by_header = false
+# The load generator is not a browser and sends no Origin; Kemal 1.15 refuses such an upgrade by default.
+Kemal.config.websocket_allowed_origins = ["*"]
 Kemal.config.env = "production"
 Kemal.config.host_binding = Bench::HOST
 Bench.quiet_logs
