@@ -1,6 +1,7 @@
 require "crinja"
 require "html"
 require "uri"
+require "./html_truncator"
 
 module Azu
   module Helpers
@@ -209,76 +210,21 @@ module Azu
         text[0, stop] + omission
       end
 
-      # Truncates HTML while preserving tag structure.
+      # Truncates HTML to `length` visible characters, the omission included, and keeps the markup valid.
       #
-      # This is a simplified implementation that tries to keep tags balanced.
+      # Tags are kept and not counted, the elements open at the cut are closed, an entity counts as one character
+      # and is never split, and `script`, `style` and comments are neither counted nor cut. HTML whose visible
+      # text fits, and HTML with an unfinished tag, is returned unchanged.
+      #
+      # This is not a sanitizer: unsafe markup in `html` is still in the result. The omission is written as it is
+      # given unless `escape_omission` is true.
       #
       # ```
       # Util.truncate_html("<p>Hello <b>World</b></p>", 10)
       # # => "<p>Hello <b>W...</b></p>"
       # ```
-      VOID_ELEMENTS = %w[area base br col embed hr img input link meta param source track wbr]
-
-      def truncate_html(html : String, length : Int32 = 100, omission : String = "...") : String
-        limit = length - omission.size
-        limit = 0 if limit < 0
-
-        out = String::Builder.new
-        stack = [] of String
-        visible = 0
-        index = 0
-
-        while index < html.size
-          if html[index] == '<'
-            close = html.index('>', index)
-            return html unless close
-
-            tag = html[index..close]
-            name = tag.sub(/^<\/?/, "").sub(/[\/\s>].*$/, "").downcase
-            self_closing = tag.ends_with?("/>")
-            closing = tag.starts_with?("</")
-
-            if !closing && !self_closing && (name == "script" || name == "style")
-              end_tag = html.index("</#{name}", index)
-              return html unless end_tag
-              end_close = html.index('>', end_tag)
-              return html unless end_close
-              out << html[index..end_close]
-              index = end_close + 1
-              next
-            end
-
-            out << tag
-            if closing
-              stack.pop if stack.last? == name
-            elsif !self_closing && !VOID_ELEMENTS.includes?(name)
-              stack << name
-            end
-            index = close + 1
-          elsif html[index] == '&'
-            semi = html.index(';', index)
-            if semi && semi - index <= 10
-              out << html[index..semi]
-              index = semi + 1
-            else
-              out << html[index]
-              index += 1
-            end
-            visible += 1
-            break if visible > limit
-          else
-            out << html[index]
-            index += 1
-            visible += 1
-            break if visible > limit
-          end
-        end
-
-        return html if index >= html.size
-
-        out << omission
-        stack.reverse_each { |name| out << "</#{name}>" }
-        out.to_s
+      def truncate_html(html : String, length : Int32 = 100, omission : String = "...", escape_omission : Bool = false) : String
+        HtmlTruncator.new(html).truncate(length, omission, escape_omission)
       end
 
       # Strips HTML tags from a string.

@@ -205,8 +205,8 @@ describe "helper output encoding" do
   describe "truncate_html omission" do
     it "escapes the omission when the input is safe (the result is marked safe)" do
       out = render("{{ (x | safe) | truncate_html(30, omission=o) }}", {"x" => "<p>Hello world, this is a long text</p>", "o" => "<script>alert(1)</script>"})
-      out.should eq "Hello&lt;script&gt;alert(1)&lt;/script&gt;"
-      render("{{ (x | safe) | truncate_html(8) }}", {"x" => "<p>Hello world</p>"}).should eq "Hello..."
+      out.should eq "<p>Hello&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+      render("{{ (x | safe) | truncate_html(8) }}", {"x" => "<p>Hello world</p>"}).should eq "<p>Hello...</p>"
       render("{{ (x | safe) | truncate_html(50) }}", {"x" => "<p>Hello</p>"}).should eq "<p>Hello</p>"
     end
   end
