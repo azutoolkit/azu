@@ -267,7 +267,7 @@ end
 # What rendering the same page with its request adds on the default stack: the request variables (the template reads
 # one), the CSRF token and its cookie. Measured 46 (2506 before the allocation patches: the lookups of the variable
 # were most of it); the budget leaves room for the byte counter's granularity on a 27 kB request.
-REQUEST_TEMPLATE_AZU_BUDGET = 256
+REQUEST_TEMPLATE_AZU_BUDGET = 128
 
 describe "allocation budget of a template render with its request" do
   it "answers /template/request with the page, the request variable it reads and the CSRF cookie" do

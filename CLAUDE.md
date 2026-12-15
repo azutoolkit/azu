@@ -272,6 +272,9 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
   `Azu.prepare` reads and parses every template file once into an immutable name => template map (the Crinja
   environment's loader, so includes/extends use it too) and `Templates#load` is a hash lookup; a syntax error
   fails the boot (`template_preload_ignore` globs opt files out). With it on (development) `Templates#load` checks mtimes and Crinja re-reads the file
+- Rendering: `src/azu/templates/crinja_patches.cr` reopens Crinja 0.9.0 to cut what it allocates per `{{ }}` and per
+  loop iteration (a loop body of plain tags shares one context); `spec/azu/templates_crinja_patches_spec.cr` pins the
+  output, `spec/azu/allocation_budget_spec.cr` the bytes. Check every reopening before moving the Crinja pin
 - Multi-store cache: Memory (default), Redis (production)
 
 ### Optimization Checklist

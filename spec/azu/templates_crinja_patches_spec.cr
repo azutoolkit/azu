@@ -1,7 +1,8 @@
 require "../spec_helper"
 
-# The allocation patches in `src/azu/templates/crinja_patches.cr` must not change what a template prints. Every
-# behaviour example here passes against Crinja without them too.
+# The allocation patches in `src/azu/templates/crinja_patches.cr` must not change what a template prints. The
+# behaviour examples were run against Crinja without the patches too (with `CrinjaText` stubbed by `HTML.escape`
+# and `Config::Autoescape#autoescape?`): only the examples that measure or compare identity failed there.
 module CrinjaPatchesSpec
   def self.env(autoescape = false, templates = {} of String => String) : Crinja
     env = Crinja.new
@@ -94,6 +95,28 @@ describe "Crinja allocation patches" do
       env.get_template("child.html").render({"items" => [1, 2, 3]}).should eq "[1][2][3]"
     end
 
+    it "calls super() from every iteration" do
+      templates = {
+        "base.html"  => "{% block b %}X{% endblock %}",
+        "mid.html"   => "{% extends 'base.html' %}{% block b %}M{{ super() }}{% endblock %}",
+        "child.html" => "{% extends 'mid.html' %}{% block b %}{% for i in items %}{{ i }}{{ super() }}{% endfor %}{% endblock %}",
+        "cond.html"  => "{% extends 'base.html' %}{% block b %}{% for i in items %}{% if i > 1 %}{{ super() }}{% endif %}{% endfor %}{% endblock %}",
+      }
+      env = CrinjaPatchesSpec.env(templates: templates)
+      env.get_template("child.html").render({"items" => [1, 2, 3]}).should eq "1MX2MX3MX"
+      env.get_template("cond.html").render({"items" => [1, 2, 3]}).should eq "XX"
+    end
+
+    it "cycles through values" do
+      source = "{% for n in items %}{{ loop.cycle('a', 'b') }}{% endfor %}"
+      CrinjaPatchesSpec.render(source, {"items" => [1, 2, 3]}).should eq "aba"
+    end
+
+    it "renders a loop longer than its output list is sized for" do
+      items = (1..5000).to_a
+      CrinjaPatchesSpec.render("{% for n in items %}{{ n }},{% endfor %}", {"items" => items}).should eq items.join(",") + ","
+    end
+
     it "includes a template per iteration" do
       templates = {"row.html" => "<{{ n }}>", "page.html" => "{% for n in items %}{% include 'row.html' %}{% endfor %}"}
       env = CrinjaPatchesSpec.env(templates: templates)
@@ -151,6 +174,13 @@ describe "Crinja allocation patches" do
       ["", "plain", "&", "<>\"'&", "a<b>c", "é<ü>", "tail&", "&head", "'" * 50, "x" * 200 + "<"].each do |text|
         Azu::Templates::CrinjaText.escape(text).should eq HTML.escape(text)
       end
+    end
+
+    it "replaces the bytes of an invalid encoding, as HTML.escape does" do
+      ["a\xFF", "a\xFF<\xC3", "\xC3", "é\xFFé&"].each do |text|
+        Azu::Templates::CrinjaText.escape(text).should eq HTML.escape(text)
+      end
+      CrinjaPatchesSpec.render("{{ text }}", {"text" => "a\xFF<"}, autoescape: true).should eq "a\uFFFD&lt;"
     end
 
     it "returns the text itself when it has nothing to escape" do

@@ -156,7 +156,13 @@ module Azu
       # (`HTML.escape` builds in a buffer that starts at 64 bytes and is then copied to size).
       def self.escape(text : String) : String
         extra = 0
-        text.each_byte { |byte| extra += escape_size(byte) }
+        ascii = true
+        text.each_byte do |byte|
+          extra += escape_size(byte)
+          ascii = false if byte >= 0x80
+        end
+        # `HTML.escape` reads characters: it replaces the bytes of an invalid encoding with U+FFFD
+        return HTML.escape(text) unless ascii || text.valid_encoding?
         return text if extra == 0
 
         String.new(text.bytesize + extra) do |buffer|
@@ -267,11 +273,21 @@ class Crinja::Tag::For
   def self.plain?(nodes : Array(AST::TemplateNode)) : Bool
     nodes.all? do |node|
       case node
-      when AST::TagNode  then PLAIN_TAGS.includes?(node.name) && plain?(node.block.children)
-      when AST::NodeList then plain?(node.children)
-      else                    true
+      when AST::TagNode        then PLAIN_TAGS.includes?(node.name) && plain?(node.block.children)
+      when AST::NodeList       then plain?(node.children)
+      when AST::PrintStatement then !super_call?(node)
+      else                          true
       end
     end
+  end
+
+  # `{{ super() }}` renders the parent block in the iteration's context and moves that context's place in the
+  # block chain (`Renderer#render_super`): it needs a context per iteration.
+  protected def self.super_call?(node : AST::PrintStatement) : Bool
+    expression = node.expression
+    return false unless expression.is_a?(AST::CallExpression)
+    identifier = expression.identifier
+    identifier.is_a?(AST::IdentifierLiteral) && identifier.name == "super"
   end
 
   private def plan(tag_node : TagNode, config) : Plan
@@ -311,6 +327,9 @@ class Crinja::Tag::For
   end
 
   class Runner
+    # The most nodes a loop's output list is sized for before its first iteration; a longer loop grows it.
+    MAX_PRESIZE = 4096_i64
+
     # :nodoc:
     property? azu_shared_context : Bool = false
 
@@ -327,7 +346,7 @@ class Crinja::Tag::For
       # The iterations write into the loop's own list: a list per iteration only wrapped the same nodes.
       children = @tag_node.block.children
       length = looper.length
-      Renderer::OutputList.sized(length > 0 ? length * children.size : 0).tap do |output|
+      Renderer::OutputList.sized(length > 0 ? Math.min(length.to_i64 * children.size, MAX_PRESIZE).to_i32 : 0).tap do |output|
         looper.each do |value|
           context = shared ||= Context.new(env.context)
           context.clear
@@ -435,6 +454,10 @@ class Crinja::Template
   @azu_size = Atomic(Int32).new(0)
 
   # :nodoc:
+  # The largest buffer a render starts with: one huge page does not make every later page reserve its size.
+  MAX_SIZE_HINT = 1 << 20
+
+  # :nodoc:
   # What `Config::Autoescape.match_extension?` compares with its lists: the lower case extension of the file
   # name without the dot, `.jinja` and `.j2` set aside; "" when there is none. A function of the name alone,
   # which Crinja worked out twice per render in a dozen strings.
@@ -450,7 +473,7 @@ class Crinja::Template
   # As in Crinja, with the buffer sized from this template's last page: the page is not copied on each doubling
   # from 64 bytes up.
   def render(bindings = nil)
-    page = String.build(@azu_size.get(:relaxed) + 64) do |io|
+    page = String.build(Math.min(@azu_size.get(:relaxed), MAX_SIZE_HINT) + 64) do |io|
       render(io, bindings)
     end
     @azu_size.set(page.bytesize, :relaxed)
