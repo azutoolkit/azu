@@ -215,7 +215,7 @@ abstract class Crinja::FeatureLibrary(T)
       raise SecurityError.new("access to #{name} `#{feature_name}` is disabled.")
     end
 
-    raise UnknownFeatureError.new(self.name, lookup) if feature.nil?
+    raise UnknownFeatureError.new(name, lookup) if feature.nil?
 
     feature
   end
@@ -376,7 +376,7 @@ class Crinja::Renderer
   def render(nodes : Array(AST::TemplateNode))
     OutputList.sized(nodes.size).tap do |output|
       nodes.each do |node|
-        output << self.render(node)
+        output << render(node)
       end
     end
   end
@@ -390,9 +390,9 @@ class Crinja::Renderer
     output = RenderedOutput.new Crinja::Renderer.trim_text(node, trim_blocks, lstrip_blocks)
     node.azu_output = FixedOutput.new(output, trim_blocks, lstrip_blocks)
     output
-  rescue exc : Crinja::Error
-    exc.at(node) unless exc.has_location?
-    raise exc
+  rescue ex : Crinja::Error
+    ex.at(node) unless ex.has_location?
+    raise ex
   end
 
   # As in Crinja, with the template's extension worked out once per template (`Template#azu_extension`) and
@@ -451,7 +451,7 @@ class Crinja::Template
   # from 64 bytes up.
   def render(bindings = nil)
     page = String.build(@azu_size.get(:relaxed) + 64) do |io|
-      self.render(io, bindings)
+      render(io, bindings)
     end
     @azu_size.set(page.bytesize, :relaxed)
     page
@@ -535,8 +535,8 @@ class Crinja::Renderer
     when Int32, Int64, Float64 then NumberOutput.new(raw)
     else                            RenderedOutput.new env.stringify(result)
     end
-  rescue exc : Crinja::Error
-    exc.at(node) unless exc.has_location?
-    raise exc
+  rescue ex : Crinja::Error
+    ex.at(node) unless ex.has_location?
+    raise ex
   end
 end

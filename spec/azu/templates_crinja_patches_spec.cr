@@ -142,8 +142,8 @@ describe "Crinja allocation patches" do
     end
 
     it "prints none, booleans, lists and dictionaries as Crinja does" do
-      values = {"n" => nil, "t" => true, "l" => ["a", 1], "d" => {"k" => "v"}}
-      CrinjaPatchesSpec.render("{{ n }} {{ t }} {{ l }} {{ d }}", Crinja.variables(values))
+      values = {"nothing" => nil, "flag" => true, "list" => ["a", 1], "table" => {"k" => "v"}}
+      CrinjaPatchesSpec.render("{{ nothing }} {{ flag }} {{ list }} {{ table }}", Crinja.variables(values))
         .should eq "none true ['a', 1] {'k' => 'v'}"
     end
 
