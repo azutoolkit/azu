@@ -969,8 +969,10 @@ Filter that truncates HTML to a number of visible characters and keeps the marku
 - `length` counts visible characters, the omission included (an omission longer than `length` is still written
   whole). Tags and comments are kept and not counted; an entity such as `&amp;` counts as one character and is
   never split.
-- `script`, `style`, `textarea`, `title` and CDATA sections are kept whole and their content is not counted.
-- The elements open at the cut are closed after the omission. HTML whose visible text fits is returned unchanged.
+- `script`, `style`, `textarea`, `title`, `svg` and `math` elements are kept whole and their content is not
+  counted.
+- The elements open at the cut are closed after the omission (a `p` or `li` left open before the next one is
+  closed once). HTML whose visible text fits is returned unchanged.
 - Markup is read as a browser reads it: `/>` closes only void elements such as `<br/>`, a `>` inside a quoted
   attribute value does not end the tag, and a tag or comment that never ends is not text.
 - It is not a sanitizer: unsafe markup in the input is still in the result. Mark as `safe` only HTML you trust

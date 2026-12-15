@@ -179,6 +179,71 @@ describe Azu::Helpers::Util do
       Azu::Helpers::Util.truncate_html("</i><p>Hello</x> world long</p>", 8).should eq("</i><p>Hello...</p>")
     end
 
+    it "ends a script, style or textarea only where a browser does" do
+      # \v is not HTML white space and İ is not i: neither of these is a closing tag
+      [
+        %(<script>var a = "</script\v>"; var secret = 1;</script>),
+        %(<script>var a = "</scrİpt>"; var secret = 1;</script>),
+        %(<style>a::before{content:"</style\v>"} body{color:red}</style>),
+        %(<title>a </tİtle> still title text here</title>),
+        %(<textarea>a </textarea\v> user text continues here</textarea>),
+        %(<script><!-- <script> </script\v> </script> var inside = 12345678; --></script>),
+      ].each do |element|
+        Azu::Helpers::Util.truncate_html(element + "<p>hello world again</p>", 8)
+          .should eq(element + "<p>hello...</p>")
+      end
+    end
+
+    it "opens a quoted value only where a browser's tokenizer does" do
+      # the attribute is named `="b` and its value is the quoted text: the tag ends at the last >
+      tag = %(<a ="b="> text in the attribute value">)
+      Azu::Helpers::Util.truncate_html(tag + "link text, a long one</a>", 8).should eq(tag + "link ...</a>")
+      # x=" is an unquoted value: the tag ends at the first >, and the script that follows is a script
+      script = %(<script>var x="</b>"; var code_is_here = 1;</script>)
+      Azu::Helpers::Util.truncate_html(%(<a href=x=">) + script + "Hello world</a>", 8)
+        .should eq(%(<a href=x=">) + script + "Hello...</a>")
+      Azu::Helpers::Util.truncate_html(%(<a=">) + script + "Hello world</a>", 8)
+        .should eq(%(<a=">) + script + "Hello...</a>")
+    end
+
+    it "ends <!…>, <?…> and </ …> at the first >, quotes or not" do
+      script = %(<script>var s=">";var code_is_here=1;</script>)
+      Azu::Helpers::Util.truncate_html(%(<!x =">) + script + "Hello world", 8).should eq(%(<!x =">) + script + "Hello...")
+      Azu::Helpers::Util.truncate_html(%(<?x =">) + script + "Hello world", 8).should eq(%(<?x =">) + script + "Hello...")
+      Azu::Helpers::Util.truncate_html(%(</ x=">) + script + "Hello world", 8).should eq(%(</ x=">) + script + "Hello...")
+      # outside svg and math a CDATA section is such a comment too
+      Azu::Helpers::Util.truncate_html("<![CDATA[ > Hello world ]]>", 8).should eq("<![CDATA[ > Hell...")
+    end
+
+    it "keeps svg and math whole and does not count their text" do
+      [
+        %(<svg><script><![CDATA[ var s = "</script>"; var code_is_here = 1; ]]></script></svg>),
+        %(<svg><style><!-- </style> </svg> comment text here --></style></svg>),
+        %(<svg><circle r="1"/><svg/><svg><text>inner</text></svg><text>hello world again</text></svg>),
+        %(<math><mspace width="1em"/><mtext>hello world again</mtext></math>),
+        %(<svg/>),
+      ].each do |element|
+        Azu::Helpers::Util.truncate_html(element + "<p>hello world again</p>", 8)
+          .should eq(element + "<p>hello...</p>")
+      end
+    end
+
+    it "does not close twice an element whose closing tag is optional" do
+      Azu::Helpers::Util.truncate_html("<p>one<p>two three four five", 10).should eq("<p>one<p>two ...</p>")
+      Azu::Helpers::Util.truncate_html("<p>text<div>block text that is long</div>", 12)
+        .should eq("<p>text<div>block...</div>")
+      Azu::Helpers::Util.truncate_html("<ul><li>one<li>two three four</ul>", 10).should eq("<ul><li>one<li>two ...</li></ul>")
+      Azu::Helpers::Util.truncate_html("<ul><li>one<ul><li>two three four</ul></ul>", 10)
+        .should eq("<ul><li>one<ul><li>two ...</li></ul></li></ul>")
+    end
+
+    it "takes the smallest length as no room, without overflowing" do
+      Azu::Helpers::Util.truncate_html("abc", Int32::MIN).should eq("...")
+      Azu::Helpers::Util.truncate_html("", Int32::MIN).should eq("")
+      Azu::Helpers::Util.truncate_html("<a", -1).should eq("<a")
+      Azu::Helpers::Util.truncate_html("abc", Int32::MAX).should eq("abc")
+    end
+
     it "takes time in proportion to the input" do
       html = "<a>" * 40_000 + "</x>" * 40_000 + "y" * 200
       elapsed = Time.measure { Azu::Helpers::Util.truncate_html(html, 100).size.should be > 100 }

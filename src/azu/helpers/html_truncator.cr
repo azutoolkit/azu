@@ -5,9 +5,10 @@ module Azu
     # Cuts HTML to a number of visible characters and keeps the markup valid: tags are kept and not counted, the
     # elements open at the cut are closed, an entity is one character and is never split.
     #
-    # It reads the markup as a browser does where that decides what is text (quoted attribute values, comments,
-    # `script` and the other elements whose content is not markup) and does not clean it: what is unsafe in the
-    # input is unsafe in the result. `Util.truncate_html` is the entry point.
+    # Where it decides what is text, it follows the HTML tokenizer a browser uses (where a tag ends, where a
+    # comment or a `script` ends), because a cut that a browser reads as inside a tag or a script breaks the
+    # page. It does not clean the markup: what is unsafe in the input is unsafe in the result.
+    # `Util.truncate_html` is the entry point.
     class HtmlTruncator
       # Elements without a closing tag. Only these are closed by `/>`: a browser ignores it on any other HTML
       # element.
@@ -15,7 +16,29 @@ module Azu
 
       # Elements whose content is not markup (code, styles, or text a browser does not parse as tags). They are
       # kept whole and their content is not counted.
-      OPAQUE_ELEMENTS = %w[script style textarea title xmp iframe noembed noframes]
+      OPAQUE_ELEMENTS = %w[script style textarea title xmp iframe noembed noframes noscript plaintext]
+
+      # Elements of another vocabulary, with rules of their own (`/>` closes any element, CDATA sections). They
+      # are kept whole and their content is not counted. Not followed: HTML inside `foreignObject`.
+      FOREIGN_ELEMENTS = %w[svg math]
+
+      # Opening one of these closes a `p` left open.
+      private CLOSES_PARAGRAPH = %w[
+        address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6
+        header hgroup main menu nav ol p pre section table ul
+      ]
+
+      # The elements an opening tag closes when they were left open right before it (their closing tag is
+      # optional).
+      IMPLIED_END = CLOSES_PARAGRAPH.to_h { |name| {name, %w[p]} }.merge({
+        "li"     => %w[li],
+        "dt"     => %w[dt dd],
+        "dd"     => %w[dt dd],
+        "tr"     => %w[td th tr],
+        "td"     => %w[td th],
+        "th"     => %w[td th],
+        "option" => %w[option],
+      })
 
       # The longest entity body read as one character (`&CounterClockwiseContourIntegral;` is the longest name).
       MAX_ENTITY_SIZE = 32
@@ -32,6 +55,22 @@ module Azu
 
       # `visible` is how many characters of the length the token takes; a text run has as many as its size.
       record Token, start : Int32, size : Int32, visible : Int32, kind : Kind, name : String = ""
+
+      # Where the tokenizer is inside a tag. A quote opens a value only in `BeforeValue`.
+      private enum TagState
+        Name
+        BeforeAttribute
+        Attribute
+        AfterAttribute
+        BeforeValue
+        Unquoted
+        DoubleQuoted
+        SingleQuoted
+
+        def quoted? : Bool
+          double_quoted? || single_quoted?
+        end
+      end
 
       private enum ScriptText
         Plain
@@ -53,6 +92,7 @@ module Azu
       # characters (none when the omission is that long), the omission, and the closing tags.
       # `escape_omission` writes the omission HTML-escaped; it still counts as the characters it shows.
       def truncate(length : Int32, omission : String, escape_omission : Bool = false) : String
+        length = Math.max(length, 0)
         tokens = scan
         return @html if tokens.sum(&.visible) <= length
 
@@ -86,6 +126,7 @@ module Azu
       private def track(token : Token) : Nil
         case token.kind
         when .open?
+          close_implied(token.name)
           @open << token.name
           @open_count[token.name] += 1
         when .close?
@@ -94,6 +135,14 @@ module Azu
             @open_count[name] -= 1
             break if name == token.name
           end
+        end
+      end
+
+      private def close_implied(name : String) : Nil
+        return unless closed = IMPLIED_END[name]?
+        while (top = @open.last?) && closed.includes?(top)
+          @open.pop
+          @open_count[top] -= 1
         end
       end
 
@@ -125,30 +174,41 @@ module Azu
       end
 
       private def markup_at(index : Int32) : Token
-        return comment_at(index) if at?(index, "<!--")
-        return cdata_at(index) if at?(index, "<![cdata[")
+        return other(index, comment_end(index)) if at?(index, "<!--")
 
+        case markup_kind(index)
+        when :text    then Token.new(index, 1, 1, Kind::Text)
+        when :bogus   then other(index, bogus_end(index))
+        when :closing then Token.new(index, tag_end(index) - index + 1, 0, Kind::Close, name_at(index + 2))
+        else               opening_at(index, tag_end(index))
+        end
+      end
+
+      # What the `<` at `index` starts: a tag needs a letter after `<` or `</`; `<!`, `<?` and `</` before
+      # anything else start what a browser reads as a comment up to the next `>`; any other `<` is text (`a < b`).
+      private def markup_kind(index : Int32) : Symbol
         following = @chars[index + 1]?
-        # `a < b`: a `<` that starts no tag is text
-        return Token.new(index, 1, 1, Kind::Text) unless following && tag_start?(following)
+        return :text unless following
+        return :opening if following.ascii_letter?
+        return :bogus if following.in?('!', '?')
+        return :text unless following == '/'
 
-        stop = tag_end(index)
-        return other(index, stop) if following.in?('!', '?')
-
-        tag_at(index, stop, closing: following == '/')
+        @chars[index + 2]?.try(&.ascii_letter?) ? :closing : :bogus
       end
 
-      private def tag_start?(char : Char) : Bool
-        char.ascii_letter? || char.in?('/', '!', '?')
-      end
-
-      private def tag_at(index : Int32, stop : Int32, closing : Bool) : Token
-        name = name_at(index + (closing ? 2 : 1))
-        return Token.new(index, stop - index + 1, 0, Kind::Close, name) if closing
+      private def opening_at(index : Int32, stop : Int32) : Token
+        name = name_at(index + 1)
         return other(index, stop) if VOID_ELEMENTS.includes?(name)
         return other(index, opaque_end(name, stop + 1)) if OPAQUE_ELEMENTS.includes?(name)
+        if FOREIGN_ELEMENTS.includes?(name)
+          return other(index, self_closed?(stop) ? stop : foreign_end(name, stop + 1))
+        end
 
         Token.new(index, stop - index + 1, 0, Kind::Open, name)
+      end
+
+      private def self_closed?(stop : Int32) : Bool
+        @chars[stop] == '>' && @chars[stop - 1] == '/'
       end
 
       # Markup from `index` to `stop`, both included.
@@ -166,55 +226,80 @@ module Azu
         end
       end
 
-      # A comment ends at `-->` or `--!>`; `<!-->` and `<!--->` are whole comments. One that never ends takes the
-      # rest of the input, as in a browser.
-      private def comment_at(index : Int32) : Token
+      # The index of the last character of the comment at `index`. It ends at `-->` or `--!>`; `<!-->` and
+      # `<!--->` are whole comments; one that never ends takes the rest of the input, as in a browser.
+      private def comment_end(index : Int32) : Int32
         stop = index + 4
-        return other(index, stop) if @chars[stop]? == '>'
-        return other(index, stop + 1) if at?(stop, "->")
+        return stop if @chars[stop]? == '>'
+        return stop + 1 if at?(stop, "->")
 
         while stop < @chars.size
-          return other(index, stop + 2) if at?(stop, "-->")
-          return other(index, stop + 3) if at?(stop, "--!>")
+          return stop + 2 if at?(stop, "-->")
+          return stop + 3 if at?(stop, "--!>")
           stop += 1
         end
-        other(index, last)
+        last
       end
 
-      private def cdata_at(index : Int32) : Token
-        stop = index + 9
-        while stop < @chars.size
-          return other(index, stop + 2) if at?(stop, "]]>")
-          stop += 1
-        end
-        other(index, last)
+      # The index of the next `>`: where `<!doctype …>`, `<?…>` and `</ …>` end, whatever they hold.
+      private def bogus_end(index : Int32) : Int32
+        index.upto(last) { |position| return position if @chars[position] == '>' }
+        last
       end
 
       # The index of the `>` that ends the tag starting at `index`, or of the last character when the tag never
-      # ends (a browser drops such a tag). A quote opens a value only where a value starts, after `=`; a `>`
-      # inside a quoted value does not end the tag.
+      # ends (a browser drops such a tag). A `>` inside a quoted attribute value does not end the tag.
       private def tag_end(index : Int32) : Int32
-        quote = nil
-        value_starts = false
+        state = TagState::Name
         (index + 1).upto(last) do |position|
           char = @chars[position]
-          if quote
-            quote = nil if char == quote
-          elsif char == '>'
-            return position
-          elsif value_starts && char.in?('"', '\'')
-            quote = char
-            value_starts = false
-          elsif !char.ascii_whitespace?
-            value_starts = char == '='
-          end
+          return position if char == '>' && !state.quoted?
+          state = tag_state(state, char)
         end
         last
+      end
+
+      private def tag_state(state : TagState, char : Char) : TagState
+        case state
+        in .double_quoted?    then char == '"' ? TagState::BeforeAttribute : state
+        in .single_quoted?    then char == '\'' ? TagState::BeforeAttribute : state
+        in .before_value?     then value_state(char)
+        in .unquoted?         then space?(char) ? TagState::BeforeAttribute : state
+        in .name?             then separator?(char) ? TagState::BeforeAttribute : state
+        in .before_attribute? then separator?(char) ? state : TagState::Attribute
+        in .attribute?, .after_attribute?
+          attribute_state(char)
+        end
+      end
+
+      private def attribute_state(char : Char) : TagState
+        return TagState::AfterAttribute if space?(char)
+        return TagState::BeforeAttribute if char == '/'
+
+        char == '=' ? TagState::BeforeValue : TagState::Attribute
+      end
+
+      private def value_state(char : Char) : TagState
+        case char
+        when '"'  then TagState::DoubleQuoted
+        when '\'' then TagState::SingleQuoted
+        else           space?(char) ? TagState::BeforeValue : TagState::Unquoted
+        end
+      end
+
+      # HTML's white space: not every character Unicode calls one.
+      private def space?(char : Char) : Bool
+        char.in?(' ', '\t', '\n', '\f', '\r')
+      end
+
+      private def separator?(char : Char) : Bool
+        space?(char) || char == '/'
       end
 
       # The index of the last character of the opaque element whose content starts at `index`: the `>` of its
       # closing tag, or the end of the input when there is none.
       private def opaque_end(name : String, index : Int32) : Int32
+        return last if name == "plaintext"
         return script_end(index) if name == "script"
 
         closing = "</#{name}"
@@ -249,18 +334,65 @@ module Azu
         tag_at?(index, "</script") ? ScriptText::Commented : state
       end
 
+      # The index of the last character of the foreign element (`svg`, `math`) whose content starts at `index`:
+      # the `>` of the closing tag that matches it, elements of the same name inside it counted.
+      private def foreign_end(name : String, index : Int32) : Int32
+        opening = "<#{name}"
+        closing = "</#{name}"
+        depth = 1
+        while index < @chars.size
+          stop = foreign_markup_end(index)
+          depth += foreign_depth(index, stop, opening, closing)
+          return stop if depth == 0
+          index = stop + 1
+        end
+        last
+      end
+
+      # The index of the last character of what starts at `index` inside a foreign element: a comment, a CDATA
+      # section, a tag, or one character of text.
+      private def foreign_markup_end(index : Int32) : Int32
+        return index unless @chars[index] == '<'
+        return comment_end(index) if at?(index, "<!--")
+        return cdata_end(index) if at?(index, "<![cdata[")
+
+        case markup_kind(index)
+        when :text  then index
+        when :bogus then bogus_end(index)
+        else             tag_end(index)
+        end
+      end
+
+      private def foreign_depth(index : Int32, stop : Int32, opening : String, closing : String) : Int32
+        return -1 if tag_at?(index, closing)
+        return 1 if tag_at?(index, opening) && !self_closed?(stop)
+
+        0
+      end
+
+      private def cdata_end(index : Int32) : Int32
+        stop = index + 9
+        while stop < @chars.size
+          return stop + 2 if at?(stop, "]]>")
+          stop += 1
+        end
+        last
+      end
+
       # Whether the tag `text` (`</style`, `<script`) is at `index`: the name must end there.
       private def tag_at?(index : Int32, text : String) : Bool
         return false unless at?(index, text)
         char = @chars[index + text.size]?
-        char.nil? || char.ascii_whitespace? || char.in?('/', '>')
+        char.nil? || separator?(char) || char == '>'
       end
 
-      # ASCII case-insensitive: tag names are.
+      # ASCII case-insensitive, as tag names are: `İ` is not `i`.
       private def at?(index : Int32, text : String) : Bool
         text.each_char_with_index do |expected, offset|
           actual = @chars[index + offset]?
-          return false unless actual && actual.downcase == expected
+          return false unless actual
+          actual = actual.downcase if actual.ascii_uppercase?
+          return false unless actual == expected
         end
         true
       end
