@@ -10,7 +10,7 @@ shards:
 
   db:
     git: https://github.com/crystal-lang/crystal-db.git
-    version: 0.13.1
+    version: 0.15.0
 
   dexter:
     git: https://github.com/luckyframework/dexter.git
@@ -34,7 +34,7 @@ shards:
 
   lucky_router:
     git: https://github.com/luckyframework/lucky_router.git
-    version: 0.6.2
+    version: 0.6.3
 
   lucky_task:
     git: https://github.com/luckyframework/lucky_task.git
@@ -54,11 +54,11 @@ shards:
 
   splay_tree_map:
     git: https://github.com/wyhaines/splay_tree_map.cr.git
-    version: 0.4.0
+    version: 1.0.0
 
   sqlite3:
     git: https://github.com/crystal-lang/crystal-sqlite3.git
-    version: 0.21.0
+    version: 0.24.0
 
   wordsmith:
     git: https://github.com/luckyframework/wordsmith.git

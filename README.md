@@ -231,30 +231,30 @@ Features marked *opt-in* need their own `require`. The [full list](docs/explanat
 
 ## Performance
 
-Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a [reproducible benchmark suite](benchmark/README.md) that compares it with a hand-written `HTTP::Server`, Kemal and Lucky: same machine, same responses, same load. The numbers below are one snapshot, not a promise.
+Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a [reproducible benchmark suite](benchmark/README.md) that compares it with a hand-written `HTTP::Server`, Kemal, Lucky and Athena: same machine, same responses, same load. The numbers below are one snapshot, not a promise.
 
-Measured on 2026-10-26 (UTC): Azu 0.5.123 at commit cc96c64 with CQL 0.0.808 (an uncommitted bump in the benchmark app on a dirty working tree; `scripts/bench.sh` as committed builds the app with CQL 0.0.541), Crystal 1.22.1 (`--release`), a 4 vCPU shared virtual machine, wrk with 64 connections, median of 5 runs of 10 seconds, servers and load generator on separate CPUs. That is older than the current release (0.9.x). It predates the near-zero default middleware (#229), the segment-tree router (#234) and the server limits (#256, #258), so the default-stack column and the middleware gap may not describe the current release; a re-run on 0.9.x is pending. Each cell is requests per second as a percentage of the baseline in the same scenario (82,261 req/s on plaintext), a hand-written `HTTP::Server`.
+Measured on 2026-12-15 (UTC): Azu 1.5.3 at commit 8af4666 (a clean tree) with CQL 1.1.2, Kemal 1.15.0, Lucky 1.5.0, Athena 0.23.0, crystal-sqlite3 0.24.0, Crystal 1.22.1 (`--release`). The machine is a 4 vCPU cloud virtual machine with the servers on two CPUs and the load generator on the other two; wrk with 64 connections, median of 5 runs of 10 seconds. Each cell is requests per second as a percentage of the baseline in the same scenario (122,508 req/s on plaintext), a hand-written `HTTP::Server`. Because server and load generator share one virtual machine, the percentages are the result, not the absolute requests per second.
 
-| Scenario | Azu (default stack) | Azu (minimal stack) | Kemal | Lucky |
-|---|---:|---:|---:|---:|
-| plaintext | 80 | 90 | 73 | 82 |
-| JSON | 80 | 84* | 73 | 80 |
-| 100 parameterized routes | 77 | 81 | 73 | 83* |
-| template† | **22** | **22** | 82 | 46 |
-| one SQLite row | 72 | 77 | 77 | 78 |
-| 20 SQLite rows | **73** | **75** | 90 | 91 |
+| Scenario | Azu (default stack) | Azu (minimal stack) | Kemal | Lucky | Athena |
+|---|---:|---:|---:|---:|---:|
+| plaintext | 85 | 97 | 82 | 80 | 45* |
+| JSON | 84 | 94 | 77 | 72 | 45 |
+| 100 parameterized routes | 83 | 89 | 68 | 76* | 48 |
+| template | **55** | **51*** | 85 | 50 | 75 |
+| one SQLite row | 76 | 82 | 73 | 70 | 51 |
+| 20 SQLite rows | **83** | **85** | 95 | 91 | 82 |
 
-\* the repetitions disagreed by more than 5 %, so treat the cell as indicative. † the baseline itself was noisy in this scenario (5.5 %), so the percentages in that row are soft; Azu's own numbers were steady. The WebSocket scenario is left out: Lucky has no WebSocket support, and for the others the load generator was the limit (about 190,000 deliveries per second each), so it says nothing about who is faster. Athena, which earlier snapshots included, was not part of this run.
+\* the repetitions disagreed by more than 5 %, so treat the cell as indicative. The WebSocket scenario is left out: Lucky and Athena have no WebSocket support, and for the others the load generator was the limit (about 340,000 deliveries per second each), so it says nothing about who is faster.
 
 Good to know when you read it:
 
-- **Two Azu columns.** The default stack runs `RequestId`, `SecurityHeaders` and `Static` on every request and sends more headers. The minimal stack is the router, the endpoint, `Rescuer` and the small `App::Scope` wrapper every `Azu::App` puts in front of the chain, so the gap between the columns is what that default middleware costs: about 10 points on plaintext, 4 to 5 on JSON, routing and one SQLite row, about 2 on 20 rows, and not measurable on templates.
-- **Templates are Azu's weak spot.** Jinja (Crinja) templates are parsed once at boot but interpreted on every render; the others run ECR the compiler turned into plain code. This compares template systems, not routers.
-- **The ORM costs something.** Azu is the only app going through an ORM (CQL 0.0.808); the others call SQLite directly. With raw SQLite in the same Azu app the 20 row scenario measured 92 to 93 % instead of 73 to 75 %, and the one row scenario 78 to 80 % instead of 72 to 77 %.
-- **Do not compare with older snapshots.** The previous one (Azu 0.5.119, Crystal 1.19.1) showed higher absolute numbers, but the whole machine was about 15 to 25 % slower this time (the unchanged baseline app lost that much), and the compiler changed too. We cannot tell the compiler effect from the machine's mood, so the percentages are only good within this one run, and differences of a few points are inside its run-to-run spread. Read it as "Azu sits between 77 and 90 % of the hand-written server on plaintext, JSON and routing", not as a speed-up or a regression.
-- One shared VM is noisy. Compare these numbers with each other, never with numbers from another machine.
+- **Two Azu columns.** The default stack runs `RequestId`, `SecurityHeaders` and `Static` on every request and sends seven more headers (421 bytes on the wire for plaintext instead of 102). The minimal stack is the router, the endpoint, `Rescuer` and the small `App::Scope` wrapper every `Azu::App` puts in front of the chain, so the gap between the columns is what that default middleware costs: about 12 points on plaintext, 10 on JSON, 6 on routing and one SQLite row, 2 on 20 rows. On templates the two columns are within the noise of each other.
+- **Templates are still the weak spot, by less.** Jinja (Crinja) templates are parsed once at boot but interpreted on every render; Kemal, Athena and the baseline run ECR the compiler turned into plain code. With the same compiled ECR template in the Azu app, the scenario measured 91 % (default stack) and 96 % (minimal). This row compares template systems, not routers.
+- **The ORM costs something.** Azu is the only app going through an ORM (CQL 1.1.2); the others call SQLite directly. With raw SQLite in the same Azu app the 20 row scenario measured 93 to 96 % instead of 83 to 85 %, and the one row scenario 83 to 88 % instead of 76 to 82 %.
+- **Do not compare with older snapshots.** The previous one (Azu 0.5.123, October 2026) ran on another machine with other versions of everything, the compared frameworks included. Azu 1.5.2, 1.5.3 and CQL 1.1.2 cut allocations in template rendering, the default stack, parameter handling and SQLite row mapping, and the template and 20 row cells are where that should show, but how much of a cell's change is that work and how much is the machine cannot be told from two runs on two machines.
+- One shared VM is noisy. Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.
 
-The raw snapshot is committed: [report](benchmark/snapshots/2026-10-26-v0.5.123-cql0.0.808-cr1.22.1.md) and [JSON](benchmark/snapshots/2026-10-26-v0.5.123-cql0.0.808-cr1.22.1.json). To reproduce on your own machine, run `scripts/bench.sh`; method, fairness rules and known confounds are in [benchmark/README.md](benchmark/README.md).
+The raw snapshot is committed: [report](benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.md) and [JSON](benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.json) (its app table still labels Kemal "1.9.0", the label the manifest had during the run; the shard list above it shows the 1.15.0 that was measured). To reproduce on your own machine, run `scripts/bench.sh`; method, fairness rules and known confounds are in [benchmark/README.md](benchmark/README.md).
 
 ## Documentation
 

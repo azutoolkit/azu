@@ -4,4 +4,4 @@ crystal: ">= 1.22.1"
 dependencies:
   sqlite3:
     github: crystal-lang/crystal-sqlite3
-    version: 0.21.0
+    version: 0.24.0

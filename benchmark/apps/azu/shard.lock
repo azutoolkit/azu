@@ -2,15 +2,11 @@ version: 2.0
 shards:
   azu:
     path: ../../..
-    version: 0.5.99
-
-  backtracer:
-    git: https://github.com/sija/backtracer.cr.git
-    version: 1.2.4
+    version: 1.5.3
 
   cql:
     git: https://github.com/azutoolkit/cql.git
-    version: 0.0.541
+    version: 1.1.2
 
   crinja:
     git: https://github.com/straight-shoota/crinja.git
@@ -18,11 +14,7 @@ shards:
 
   db:
     git: https://github.com/crystal-lang/crystal-db.git
-    version: 0.13.1
-
-  exception_page:
-    git: https://github.com/crystal-loot/exception_page.git
-    version: 0.5.0
+    version: 0.15.0
 
   pool:
     git: https://github.com/ysbaddaden/pool.git
@@ -38,7 +30,7 @@ shards:
 
   sqlite3:
     git: https://github.com/crystal-lang/crystal-sqlite3.git
-    version: 0.21.0
+    version: 0.24.0
 
   ulid:
     git: https://github.com/superpaintman/ulid.git
