@@ -966,10 +966,13 @@ Filter that truncates HTML to a number of visible characters and keeps the marku
 {# "<p>Hello <b>World</b></p>" | safe | truncate_html(10) → "<p>Hello <b>W...</b></p>" #}
 ```
 
-- `length` counts visible characters, the omission included. Tags, comments and the text of `script` and `style`
-  are kept and not counted; an entity such as `&amp;` counts as one character and is never split.
-- The elements open at the cut are closed after the omission. HTML whose visible text fits is returned unchanged,
-  and so is HTML with a tag, comment or `script` element that never ends.
+- `length` counts visible characters, the omission included (an omission longer than `length` is still written
+  whole). Tags and comments are kept and not counted; an entity such as `&amp;` counts as one character and is
+  never split.
+- `script`, `style`, `textarea`, `title` and CDATA sections are kept whole and their content is not counted.
+- The elements open at the cut are closed after the omission. HTML whose visible text fits is returned unchanged.
+- Markup is read as a browser reads it: `/>` closes only void elements such as `<br/>`, a `>` inside a quoted
+  attribute value does not end the tag, and a tag or comment that never ends is not text.
 - It is not a sanitizer: unsafe markup in the input is still in the result. Mark as `safe` only HTML you trust
   or have sanitized. For a safe input the result is safe and the omission is escaped; an input that is not safe
   is truncated the same way and then escaped by the template, so its tags are printed as text.

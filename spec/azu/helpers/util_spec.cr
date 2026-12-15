@@ -103,11 +103,88 @@ describe Azu::Helpers::Util do
       Azu::Helpers::Util.truncate_html("1 < 2 and 3 > 2, always", 8).should eq("1 < 2...")
     end
 
-    it "returns markup that never ends unchanged instead of raising" do
-      ["<p>Hello world <b", "<p>Hello world<!-- never closed", "<script>never closed, long text",
-       %(<p title="never closed>Hello world</p>)].each do |html|
+    it "reads markup that never ends as a browser does: it is not text, and nothing raises" do
+      Azu::Helpers::Util.truncate_html("<p>Hello world <b", 8).should eq("<p>Hello...</p>")
+      Azu::Helpers::Util.truncate_html("<p>Hello world<!-- never closed", 8).should eq("<p>Hello...</p>")
+      Azu::Helpers::Util.truncate_html("Hello world<script>never closed", 8).should eq("Hello...")
+      # the text of an unfinished tag cannot be used to get around the length
+      Azu::Helpers::Util.truncate_html("Hello world, long text <a", 8).should eq("Hello...")
+      ["<p>Hi <b", "<p>Hi<!-- never closed", "<script>never closed, long text"].each do |html|
         Azu::Helpers::Util.truncate_html(html, 8).should eq(html)
       end
+    end
+
+    it "does not raise on fragments of markup, whatever the length" do
+      ["", "<", "</", "<!", "<?", "<>", "</>", "<a", "&", "&#;", "&#x;", "a<", "a&", "<!--", "<![CDATA["].each do |html|
+        [-5, 0, 1, 8].each do |length|
+          Azu::Helpers::Util.truncate_html(html, length)
+          Azu::Helpers::Util.truncate_html(html + " and some more text", length)
+        end
+      end
+    end
+
+    it "writes the whole omission when the length is shorter than it" do
+      Azu::Helpers::Util.truncate_html("abcdef", 2).should eq("...")
+      Azu::Helpers::Util.truncate_html("abcdef", 0).should eq("...")
+      Azu::Helpers::Util.truncate_html("abcdef", -5).should eq("...")
+    end
+
+    it "reads /> as closing only a void element, as a browser does" do
+      Azu::Helpers::Util.truncate_html("<a href=/users/>Hello world long text</a> after", 8)
+        .should eq("<a href=/users/>Hello...</a>")
+      Azu::Helpers::Util.truncate_html("<div/>Hello world long text</div> after", 8)
+        .should eq("<div/>Hello...</div>")
+    end
+
+    it "never writes the omission inside a script or style written with />" do
+      html = "<script/>var a=1; var b=2; var c=3;</script>"
+      Azu::Helpers::Util.truncate_html(html, 12, ";alert(1)//").should eq(html)
+      Azu::Helpers::Util.truncate_html("<style/>p{} .long{color:red}</style>Hello world", 8, "}*{x:y}")
+        .should eq("<style/>p{} .long{color:red}</style>H}*{x:y}")
+    end
+
+    it "ends a script where a browser does when it holds a commented nested script" do
+      html = "<script><!-- <script>x</script> var long = 12345678; --></script>"
+      Azu::Helpers::Util.truncate_html(html + "Hello world", 8).should eq(html + "Hello...")
+      Azu::Helpers::Util.truncate_html("<script>a</scripty>b</script >Hello world", 8)
+        .should eq("<script>a</scripty>b</script >Hello...")
+    end
+
+    it "opens a quoted value only after =, as a browser does" do
+      # b's value is x' (no quote opens there), c's is the quoted >: the tag ends at its last >
+      tag = %(<a b=x' c='>' d="long visible looking text here">)
+      Azu::Helpers::Util.truncate_html(tag + "link</a>", 8).should eq(tag + "link</a>")
+      Azu::Helpers::Util.truncate_html(tag + "Hello world</a>", 8).should eq(tag + "Hello...</a>")
+      Azu::Helpers::Util.truncate_html(%(<p title=it's>Hello world, it's long</p>), 8)
+        .should eq(%(<p title=it's>Hello...</p>))
+    end
+
+    it "reads <!--> and <!---> as whole comments and --!> as the end of one" do
+      Azu::Helpers::Util.truncate_html("<!--> hello world long text", 8).should eq("<!--> hell...")
+      Azu::Helpers::Util.truncate_html("<!--->hello world long text", 8).should eq("<!--->hello...")
+      Azu::Helpers::Util.truncate_html("<!-- a --!>hello world long text", 8).should eq("<!-- a --!>hello...")
+    end
+
+    it "keeps a CDATA section and the text of a textarea or title whole" do
+      Azu::Helpers::Util.truncate_html("<svg><![CDATA[ x > y long text here ]]></svg>Hello world", 8)
+        .should eq("<svg><![CDATA[ x > y long text here ]]></svg>Hello...")
+      Azu::Helpers::Util.truncate_html("<textarea><b>hello world long</textarea>Hello world", 8)
+        .should eq("<textarea><b>hello world long</textarea>Hello...")
+    end
+
+    it "closes elements by the name they were opened with" do
+      Azu::Helpers::Util.truncate_html("<P>Hello <B>World</B></P>", 10).should eq("<P>Hello <B>W...</b></p>")
+      Azu::Helpers::Util.truncate_html("<foo_bar>Hello world long</foo_bar>", 8).should eq("<foo_bar>Hello...</foo_bar>")
+      Azu::Helpers::Util.truncate_html("<b><b>Hello</b> world long</b> text", 9).should eq("<b><b>Hello</b> ...</b>")
+      Azu::Helpers::Util.truncate_html("</i><p>Hello</x> world long</p>", 8).should eq("</i><p>Hello...</p>")
+    end
+
+    it "takes time in proportion to the input" do
+      html = "<a>" * 40_000 + "</x>" * 40_000 + "y" * 200
+      elapsed = Time.measure { Azu::Helpers::Util.truncate_html(html, 100).size.should be > 100 }
+      elapsed.should be < 2.seconds
+      text = "word " * 200_000
+      Azu::Helpers::Util.truncate_html(text, 8).should eq("word ...")
     end
 
     it "writes the omission as given, or escaped when asked" do

@@ -209,6 +209,17 @@ describe "helper output encoding" do
       render("{{ (x | safe) | truncate_html(8) }}", {"x" => "<p>Hello world</p>"}).should eq "<p>Hello...</p>"
       render("{{ (x | safe) | truncate_html(50) }}", {"x" => "<p>Hello</p>"}).should eq "<p>Hello</p>"
     end
+
+    it "escapes the omission wherever the cut is, and the whole result when the input is not safe" do
+      hostile = %("><img src=x onerror=alert(1)>)
+      out = render("{{ (x | safe) | truncate_html(40, omission=o) }}", {"x" => %(<div><a href="/x">Hello world, this is a long text that goes on and on</a></div>), "o" => hostile})
+      out.should eq %(<div><a href="/x">Hello worl&quot;&gt;&lt;img src=x onerror=alert(1)&gt;</a></div>)
+      crinja = Crinja.new
+      Azu::Helpers::Registry.apply_to(crinja)
+      crinja.config.autoescape = Crinja::Config::Autoescape.new(default_for_string: true)
+      crinja.from_string("{{ x | truncate_html(10) }}").render({"x" => "<p>Hello <b>World</b></p>"})
+        .should eq "&lt;p&gt;Hello &lt;b&gt;W...&lt;/b&gt;&lt;/p&gt;"
+    end
   end
 
   describe "urlize (Crinja's builds links from raw text and accepts any scheme)" do

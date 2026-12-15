@@ -214,7 +214,8 @@ module Azu
       #
       # Tags are kept and not counted, the elements open at the cut are closed, an entity counts as one character
       # and is never split, and `script`, `style` and comments are neither counted nor cut. HTML whose visible
-      # text fits, and HTML with an unfinished tag, is returned unchanged.
+      # text fits is returned unchanged. An omission longer than `length` is still written whole, as `truncate`
+      # writes it.
       #
       # This is not a sanitizer: unsafe markup in `html` is still in the result. The omission is written as it is
       # given unless `escape_omission` is true.
