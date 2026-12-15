@@ -1,3 +1,4 @@
+require "http/server"
 require "http/headers"
 
 module Azu

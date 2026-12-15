@@ -736,7 +736,7 @@ module Azu
     # that never reads them does not pay for parsing the query string and the body.
     # Raises if called before the endpoint is invoked via call(context)
     private def params : Params
-      @params ||= Params(Request).new(context.request, eager: false)
+      @params ||= Params(Request).new(context.request)
     end
 
     # Gets the request `raw` context

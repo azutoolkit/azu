@@ -337,20 +337,25 @@ describe Azu::Params do
       end
     end
 
-    it "reads the query and the body when they are first asked for, when built without eager" do
-      over = HTTP::Request.new("GET", "/test?a=1&b=2&c=3&d=4")
-      over.path_params = {"id" => "7"}
-      params = Azu::Params(TestRequest).new(over, eager: false)
+    it "builds no query and no form for a request without a query string or a Content-Type, and leaves its body alone" do
+      plain = HTTP::Request.new("GET", "/test")
+      plain.path_params = {"id" => "7"}
+      Azu::Params(TestRequest).new(plain)["id"] # warm
+      before = GC.stats.total_bytes
+      100.times { Azu::Params(TestRequest).new(plain)["id"] }
+      ((GC.stats.total_bytes - before) // 100).should be < 96 # the Params object alone; with the query and the body built it is 163
 
-      params["id"].should eq "7"
-      over.query_too_large?.should be_false # not parsed yet
-      expect_raises(Azu::Response::PayloadTooLarge) { params.query }
-      expect_raises(Azu::Response::PayloadTooLarge) { params["missing"]? }
+      params = Azu::Params(TestRequest).new(plain)
+      params.query.size.should eq 0
+      params.form.size.should eq 0
+      params.files.should be_empty
+      params.json.should be_nil
+      params["missing"]?.should be_nil
 
-      form = HTTP::Request.new("POST", "/test", HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}, "a=&a=&a=&a=")
-      lazy = Azu::Params(TestRequest).new(form, eager: false)
-      lazy.cleanup_files # nothing was read, so nothing to clean
-      expect_raises(Azu::Response::PayloadTooLarge) { lazy.form }
+      raw = HTTP::Request.new("POST", "/test", body: "untouched")
+      untyped = Azu::Params(TestRequest).new(raw)
+      untyped.form.size.should eq 0
+      raw.body.try(&.gets_to_end).should eq "untouched"
     end
 
     it "refuses a query string or a form body with more pairs than upload.max_params, and takes one at the limit" do

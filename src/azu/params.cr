@@ -13,15 +13,14 @@ module Azu
     @query : HTTP::Params?
     @body : {HTTP::Params, Hash(String, Multipart::File), String?}?
 
-    # With *eager* (the default) the query string and the body are read now, so one that cannot be read is refused
-    # here (400, 413). Without it each is read when it is first asked for: an endpoint without a request contract
-    # that reads a path parameter builds neither the query's parameters nor the body's.
-    def initialize(@request : HTTP::Request, eager : Bool = true)
+    # A query string and a body with a Content-Type are read now, so one that cannot be read is refused here (400,
+    # 413) and the body belongs to the parameters from this point, as it always did. A request with neither has
+    # nothing to refuse and nothing to consume: its (empty) query and form are built when they are first asked for,
+    # so an endpoint that only reads a path parameter builds neither.
+    def initialize(@request : HTTP::Request)
       @path = @request.path_params
-      if eager
-        query
-        body
-      end
+      query if @request.query.presence
+      body if Body.format?(@request)
     end
 
     def query : HTTP::Params
