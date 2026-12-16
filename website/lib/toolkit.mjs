@@ -255,6 +255,19 @@ export const projects = [
   </div>
 </section>
 <section class="section-tight">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">Mailers and Features</p>
+      <h2>Mail and flags, in the terminal</h2>
+      <p class="lead">An app that sends mail or defines feature flags gets two more panels: each delivery with its mailer, transport and outcome, and each flag with what decides it. The same data is in the browser on the <a href="{{root}}ecosystem/developer-dashboard/">development dashboard</a>.</p>
+    </div>
+    <div class="kit-split kit-even">
+      {{shot cli-dev-mailers}}
+      {{shot cli-dev-features}}
+    </div>
+  </div>
+</section>
+<section class="section-tight">
   <div class="wrap kit-split reveal">
     <div>
       <p class="eyebrow amber">Diagnostics</p>
@@ -451,6 +464,7 @@ const modules = [
     facts: ["Memory or Redis store", "Percentage rollouts"],
     note: "<code>require_feature</code> guards an endpoint, <code>feature()</code> a template block." },
   { name: "Dev tools", icon: "gauge", accent: "amber", path: "azu/dev", doc: "docs/reference/dev/azu-dev.md",
+    page: "{{root}}ecosystem/developer-dashboard/", pageLabel: "See the dashboard",
     tagline: "See what the app is doing.",
     lead: "A dashboard in the browser with requests, SQL and N+1 findings, errors, jobs, mail and feature flags, and a profiler beside it.",
     facts: ["For development", "Browser dashboard"],
@@ -466,14 +480,15 @@ const moduleCard = module => `    <article class="kit-card accent-${module.accen
       <header class="kit-card-head">
         <div class="card-icon accent-${module.accent}">${icon(module.icon)}</div>
         <div>
-          <h3><a href="{{doc ${module.doc}}}">${module.name}</a></h3>
+          <h3><a href="${module.page || `{{doc ${module.doc}}}`}">${module.name}</a></h3>
           <p class="kit-card-tagline">${module.tagline}</p>
         </div>
       </header>
       <p>${module.lead}</p>
       <ul class="kit-card-facts" aria-label="${module.name} at a glance"><li class="pill"><code>require "${module.path}"</code></li>${module.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
       <p class="kit-card-azu-note"><strong>With the toolkit</strong> ${module.note}</p>
-      <ul class="kit-card-links">
+      <ul class="kit-card-links">${module.page ? `
+        <li><a class="kit-card-more" href="${module.page}" aria-label="${module.name}: ${module.pageLabel}">${module.pageLabel} ${icon("arrow")}</a></li>` : ""}
         <li><a class="kit-card-more" href="{{doc ${module.doc}}}" aria-label="${module.name}: documentation">Read the reference ${out}</a></li>
       </ul>
     </article>`
@@ -482,4 +497,7 @@ export const moduleGrid = () => modules.map(moduleCard).join("\n")
 
 export const cards = () => projects.map(card).join("\n")
 export const footerLinks = () =>
-  projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`).join("\n")
+  [
+    ...projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`),
+    `        <li><a href="{{root}}ecosystem/developer-dashboard/">Dev dashboard</a></li>`,
+  ].join("\n")
