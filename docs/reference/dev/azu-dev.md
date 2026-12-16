@@ -253,4 +253,6 @@ Azu::Dev::IntegrationEvents.delivery("WelcomeMailer", "delivered")
 
 These APIs do nothing outside development. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
 
+Deliveries made through [`azu/mail`](../api/mail.md) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. With [`azu/features`](../api/features.md) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
+
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.
