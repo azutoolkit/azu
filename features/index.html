@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features · Azu</title>
+<meta name="description" content="Everything Azu ships today: typed endpoints, request contracts, real-time channels and live components, templates, security, operations and developer tools.">
+
+<link rel="canonical" href="https://azutoolkit.github.io/azu/features/">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Azu">
+<meta property="og:title" content="Features · Azu">
+<meta property="og:description" content="Everything Azu ships today: typed endpoints, request contracts, real-time channels and live components, templates, security, operations and developer tools.">
+<meta property="og:url" content="https://azutoolkit.github.io/azu/features/">
+<meta property="og:image" content="https://azutoolkit.github.io/azu/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function (d) { d.className = "js"; try { if (localStorage.getItem("azu-theme") === "light") { d.dataset.theme = "light" } } catch (e) {} })(document.documentElement)</script>
+</head>
+<body data-page="features">
+<a class="skip" href="#main">Skip to content</a>
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <filter id="rough" x="-5%" y="-40%" width="110%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 6h9v9M18 6 7 17"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.5v-1a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.2"/><circle cx="18.5" cy="6" r="2.2"/><path d="M7.7 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6.3"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M7 3.5h7.5L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19V5a1.500 1.500 0 0 1 1-1.500zM14 3.500V8.500h5"/><path d="m9.300 14.300 2.200 2.200 3.800-4.200"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9.500 7 4.500 12l5 5"/><path d="M4.500 12H14a5.500 5.500 0 0 1 5.500 5.500V19"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.200 2.800 5.500 13.500h5.300l-.9 7.700 8.600-11.400h-5.700z"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4c-2.500 0-3 1.200-3 3v2.500c0 1.300-.8 2.500-2.200 2.500 1.400 0 2.200 1.200 2.200 2.500V17c0 1.800.5 3 3 3M15 4c2.500 0 3 1.200 3 3v2.500c0 1.300.8 2.500 2.200 2.500-1.400 0-2.200 1.200-2.200 2.500V17c0 1.800-.5 3-3 3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.800v5.600c0 4.300 2.900 7.700 7 9.100 4.100-1.400 7-4.800 7-9.100V5.800z"/><path d="m9.200 12.200 2 2 3.700-4"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.800"/><path d="M5 6v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800v-6"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="4" rx="1.500"/><rect x="3.500" y="10.500" width="12" height="4" rx="1.500"/><rect x="3.500" y="16" width="7" height="4" rx="1.500"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.500" r="4"/><path d="m11 12.500 8.500-8.500M16 7.500l2.500 2.500M19.500 4l1 1"/></symbol>
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M20 12.500A8.500 8.500 0 1 1 11.500 4a3.500 3.500 0 0 0 4 4 3.500 3.500 0 0 0 4.500 4.500z"/><path d="M9 10.500v.01M13.500 13.500v.01M9.500 15.500v.01"/></symbol>
+  </g>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.200a10 10 0 0 0-3.200 19.500c.5.100.700-.200.700-.500v-1.700c-2.800.600-3.400-1.300-3.400-1.300-.500-1.200-1.100-1.500-1.100-1.500-.900-.600.100-.600.100-.600 1 .100 1.500 1 1.500 1 .900 1.500 2.300 1.100 2.900.800.100-.600.300-1.100.600-1.300-2.200-.300-4.600-1.100-4.600-5 0-1.100.400-2 1-2.700-.100-.300-.400-1.300.100-2.700 0 0 .800-.300 2.700 1a9.500 9.500 0 0 1 5 0c1.900-1.300 2.700-1 2.700-1 .500 1.400.200 2.400.100 2.700.600.700 1 1.600 1 2.700 0 3.900-2.400 4.700-4.600 5 .400.300.700.900.700 1.800v2.700c0 .300.200.600.700.500A10 10 0 0 0 12 2.200z"/></symbol>
+</svg>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="../" aria-label="Azu home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1344" role="img" aria-label="Azu"><g transform="translate(0,1344) scale(1,-1)" fill="currentColor"><path d="M1438 1341 c-3 -3 -5 -3 -21 -6 -4 -1 -9 -2 -11 -4 -3 -1 -7 -2 -11 -3 -3 -1 -7 -2 -10 -4 -3 -2 -7 -3 -10 -4 -4 0 -6 -1 -9 -4 -4 -3 -5 -3 -11 -4 -2 -1 -5 -2 -7 -4 -1 -2 -4 -3 -6 -4 -3 0 -6 -2 -8 -4 -2 -1 -6 -3 -8 -4 -2 -1 -5 -2 -7 -4 -1 -2 -5 -3 -7 -4 -2 0 -5 -2 -7 -4 -2 -2 -4 -4 -6 -4 -2 -1 -4 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -4 -2 -5 -4 -1 -1 -5 -3 -7 -5 -3 -1 -5 -3 -6 -3 -1 -1 -3 -3 -5 -4 -2 0 -5 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -3 -3 -1 -1 -4 -3 -7 -5 -3 -2 -6 -4 -6 -4 -1 -1 -2 -3 -4 -4 -2 -1 -5 -3 -7 -4 -8 -7 -13 -11 -15 -12 -2 -1 -5 -3 -7 -4 -2 -2 -4 -4 -6 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -6 -4 -3 -1 -6 -3 -7 -5 -1 -1 -4 -3 -7 -4 -2 0 -4 -2 -4 -2 0 -2 -5 -4 -9 -5 -3 -1 -6 -2 -7 -4 -2 -2 -5 -3 -8 -4 -4 -1 -7 -2 -8 -4 -2 -2 -5 -3 -8 -4 -3 -1 -5 -2 -7 -4 -2 -3 -4 -3 -9 -4 -4 -1 -7 -2 -9 -3 -1 -1 -5 -3 -7 -4 -3 -2 -6 -4 -7 -5 -2 -1 -4 -3 -5 -4 -3 -1 -15 -13 -24 -23 -6 -6 -6 -13 0 -20 2 -1 4 -5 5 -7 1 -2 3 -4 5 -5 2 -1 5 -3 8 -5 2 -2 5 -4 6 -4 0 0 4 -2 8 -3 5 -3 10 -4 16 -5 4 -1 13 -3 19 -5 6 -1 14 -3 16 -3 4 0 6 -1 10 -4 l4 -4 10 0 c10 0 12 1 16 5 2 1 5 2 9 3 4 1 6 2 8 4 2 2 5 3 9 4 3 1 7 2 9 4 3 2 6 3 9 4 2 0 5 2 7 3 3 4 6 5 9 5 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 2 0 5 2 7 4 2 1 5 3 8 4 2 1 5 2 6 4 2 1 5 3 8 4 3 2 8 6 15 13 5 5 11 10 13 11 1 1 3 3 4 4 1 2 2 3 2 3 0 0 3 2 5 4 3 2 6 5 9 6 2 1 4 3 5 4 1 1 5 2 8 3 3 1 8 2 12 4 12 5 25 6 28 2 3 -2 2 -12 0 -24 -1 -4 -3 -10 -4 -14 0 -3 -1 -8 -1 -11 0 -3 -1 -7 -3 -12 -2 -4 -4 -9 -5 -12 -1 -4 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -4 -3 -7 -4 -8 -1 -2 -3 -5 -4 -8 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -7 -2 -1 -3 -5 -4 -7 -1 -2 -3 -5 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -5 -8 -2 -2 -2 -5 -3 -9 0 -8 -1 -9 -4 -14 -2 -2 -4 -5 -4 -8 -1 -2 -3 -6 -4 -8 -3 -3 -5 -9 -5 -12 0 0 -1 -3 -3 -5 -2 -2 -3 -6 -4 -8 0 -2 -2 -6 -3 -7 -1 -1 -3 -5 -5 -8 -1 -3 -3 -7 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -6 -1 -2 -3 -6 -4 -8 -2 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -3 -4 -5 -3 -6 -12 -16 -15 -18 -3 -1 -10 -1 -12 0 -1 0 -3 2 -4 3 -4 7 -5 6 -16 -5 -12 -12 -15 -17 -17 -21 -1 -1 -3 -3 -4 -4 -1 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -2 -3 -4 -4 -7 -1 -2 -3 -6 -4 -7 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -3 -6 -1 -1 -3 -3 -4 -5 -2 -4 -8 -11 -13 -16 -1 -2 -3 -5 -4 -6 -1 -2 -3 -4 -4 -4 0 -1 -2 -3 -4 -6 -2 -3 -5 -8 -8 -11 -3 -4 -6 -8 -8 -10 -1 -3 -3 -5 -4 -5 0 -1 -2 -3 -4 -6 -1 -3 -4 -7 -5 -9 -2 -2 -5 -6 -7 -8 -1 -2 -4 -5 -5 -8 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -2 -3 -5 -4 -7 -1 -2 -3 -5 -4 -6 -1 -2 -3 -5 -4 -7 -1 -3 -3 -6 -4 -7 -2 -3 -5 -11 -5 -15 0 -6 6 -7 11 -2 5 5 10 6 14 3 4 -3 4 -3 -1 -15 -4 -13 -5 -25 -2 -31 2 -4 2 -5 0 -8 -1 -4 -1 -6 1 -11 2 -5 3 -10 0 -12 -2 -3 -4 -2 -8 1 -2 2 -7 5 -10 7 l-7 4 -5 -4 c-9 -9 -14 -14 -16 -18 -2 -2 -6 -7 -9 -11 -4 -4 -7 -7 -7 -7 0 -1 -2 -3 -4 -5 -3 -3 -7 -7 -9 -10 -2 -3 -6 -7 -8 -9 -5 -5 -8 -9 -11 -14 -2 -2 -7 -9 -13 -15 -5 -6 -10 -13 -11 -14 -1 -2 -3 -3 -3 -3 -1 0 -5 -6 -13 -16 -6 -8 -10 -13 -20 -25 -6 -7 -10 -12 -12 -15 -2 -3 -5 -7 -8 -10 -3 -4 -6 -8 -7 -10 -2 -2 -4 -5 -6 -7 -2 -2 -3 -4 -3 -4 0 -1 -2 -5 -11 -15 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -4 0 -1 -2 -4 -4 -7 -1 -3 -4 -6 -5 -7 -1 -1 -2 -3 -3 -5 -1 -2 -2 -4 -4 -5 -1 0 -3 -3 -4 -6 -1 -2 -3 -6 -4 -7 -2 -2 -3 -4 -3 -6 -1 -1 -3 -5 -5 -7 -2 -2 -4 -5 -4 -6 0 -3 -3 -7 -5 -5 -2 3 -2 8 0 13 1 2 2 5 1 6 0 3 -2 2 -3 -3 -1 -1 -3 -3 -3 -3 -2 0 -6 -4 -7 -8 0 -2 -2 -5 -4 -8 -2 -2 -4 -5 -4 -5 0 -1 -1 -3 -2 -4 -6 -5 -7 -16 -5 -45 1 -14 1 -17 4 -23 2 -5 3 -11 4 -15 1 -4 2 -8 4 -10 2 -3 3 -5 3 -5 0 -4 2 -9 5 -12 1 -2 3 -5 4 -7 1 -2 3 -6 5 -8 2 -2 3 -3 3 -4 0 -1 4 -5 13 -15 3 -2 6 -5 7 -6 2 -1 3 -2 4 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -4 1 -1 4 -3 8 -4 3 -2 6 -3 6 -4 1 -1 3 -3 7 -4 3 -1 7 -3 8 -4 2 -2 6 -3 9 -4 3 -1 8 -3 10 -4 3 -2 7 -3 12 -4 3 -1 10 -3 13 -4 5 -2 10 -3 17 -4 5 0 14 -2 20 -3 14 -4 29 -5 65 -5 34 0 44 1 53 4 4 2 9 3 18 4 10 1 13 1 19 4 5 2 10 3 16 4 7 1 10 2 15 4 4 2 8 3 14 4 6 1 10 2 14 4 4 2 9 3 13 4 4 1 11 3 15 4 4 2 10 4 13 4 3 1 8 2 11 4 4 2 8 3 13 4 6 1 9 1 12 4 4 2 7 3 13 4 9 1 10 1 15 5 2 1 6 2 10 3 4 0 10 2 14 4 4 2 10 4 14 4 4 1 10 2 13 4 4 2 8 3 14 4 4 1 11 2 16 5 5 1 10 3 11 3 4 0 7 1 10 5 1 1 4 2 7 3 2 1 5 2 6 3 2 3 6 5 9 5 2 0 4 1 6 3 5 4 7 5 11 5 2 0 7 2 11 5 2 1 5 3 9 3 4 1 8 2 10 4 3 2 7 3 11 4 3 1 6 2 8 3 5 3 9 5 12 5 4 0 7 1 11 4 1 1 5 3 8 4 4 0 8 2 11 4 2 1 7 3 10 4 3 1 7 2 9 4 2 1 5 3 8 4 3 1 6 3 7 4 0 1 3 3 6 4 3 2 7 4 9 5 2 1 5 2 9 2 6 0 11 2 14 6 2 2 4 3 5 3 1 0 3 1 5 3 1 2 4 4 7 5 2 0 5 3 7 4 2 2 5 4 7 4 1 1 4 2 5 3 1 1 3 3 6 4 2 1 5 4 7 6 2 1 5 3 5 3 1 0 3 1 6 2 6 3 14 6 17 6 1 0 4 1 6 2 1 1 5 4 7 6 8 5 11 15 7 18 -3 3 -6 3 -15 1 -4 -2 -8 -3 -9 -3 -2 0 -6 -2 -7 -5 -2 -3 -5 -4 -8 -3 -6 1 -6 6 0 9 2 1 5 3 7 5 1 2 4 4 5 5 4 3 3 7 -4 15 l-7 6 -16 0 c-20 0 -29 -1 -36 -5 -3 -1 -9 -2 -13 -3 -4 0 -8 -2 -9 -2 -2 -1 -3 -3 -5 -4 -1 0 -4 -1 -7 -2 -4 -1 -8 -2 -11 -4 -2 -1 -7 -3 -10 -4 -4 -1 -7 -2 -10 -4 -2 -2 -3 -3 -4 -3 -3 0 -11 -3 -14 -5 -4 -2 -9 -4 -14 -4 -1 0 -4 -1 -7 -3 -3 -3 -6 -3 -12 -4 -4 -1 -11 -2 -15 -3 -5 -1 -11 -3 -14 -4 -3 0 -12 -1 -21 -2 -14 -1 -15 -1 -20 -4 -2 -1 -7 -3 -10 -4 -3 -1 -7 -2 -8 -4 -2 -2 -6 -3 -9 -4 -3 -1 -6 -3 -7 -4 -2 -2 -6 -3 -13 -4 -2 -1 -5 -2 -7 -4 -8 -7 -20 -4 -22 7 -1 5 -2 6 -14 5 -10 -1 -11 -1 -15 -4 -3 -1 -8 -3 -11 -4 -4 -1 -6 -2 -8 -4 -1 -1 -5 -3 -8 -4 -3 0 -5 -2 -6 -3 -1 -1 -3 -3 -5 -5 -6 -3 -5 -7 3 -8 4 -1 5 -2 3 -5 -1 -2 -4 -3 -10 -4 -6 0 -10 -2 -13 -3 -6 -5 -10 -4 -13 4 -2 6 -3 6 -13 5 -5 0 -12 -2 -14 -3 -3 0 -9 -2 -14 -2 -7 -1 -10 -1 -16 -4 -6 -3 -9 -4 -12 -4 -5 0 -11 -2 -15 -5 -1 -1 -4 -2 -7 -2 -10 -2 -11 -2 -15 -5 -4 -2 -7 -3 -12 -4 -4 0 -8 -2 -12 -4 -4 -2 -8 -3 -13 -4 -5 0 -11 -2 -15 -4 -4 -2 -10 -4 -14 -4 -4 -1 -10 -2 -13 -3 -12 -4 -14 -5 -27 -5 -9 -1 -17 -2 -19 -3 -12 -3 -27 1 -31 9 -2 6 -1 18 3 26 2 3 3 8 4 10 0 2 1 6 3 7 1 2 3 6 4 8 2 2 4 5 5 6 1 1 3 4 5 7 1 2 3 4 3 4 1 0 2 2 3 4 1 3 6 8 10 13 15 16 38 40 42 44 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 2 2 3 4 4 8 0 2 1 7 3 10 1 3 2 7 2 10 1 2 1 5 2 6 0 2 2 5 3 7 2 2 4 6 5 9 1 3 2 6 4 7 1 1 3 5 4 8 0 2 2 6 4 7 2 2 4 5 5 8 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 3 6 2 3 4 6 5 8 1 1 3 3 4 5 2 4 6 9 12 18 3 3 5 6 11 15 4 5 9 12 14 17 2 3 8 8 12 13 9 10 11 12 12 12 1 0 2 1 3 3 1 2 2 3 4 4 1 1 3 3 4 5 1 2 3 4 3 4 1 0 3 2 4 5 2 3 5 6 5 7 1 1 3 3 4 5 1 2 3 4 4 6 1 1 3 3 4 5 1 2 3 4 4 5 1 1 2 4 4 7 1 2 3 5 4 7 1 1 3 3 4 6 1 2 3 6 4 7 2 2 3 5 4 7 1 2 2 5 4 6 1 1 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 7 2 3 3 6 4 6 1 1 2 3 4 6 1 3 3 5 4 6 1 0 3 3 4 5 2 3 4 5 4 5 1 0 2 2 3 4 1 2 5 8 9 12 4 3 8 8 8 9 1 1 5 4 8 8 3 4 7 9 9 11 1 3 2 5 3 6 1 0 2 2 3 5 2 2 4 5 5 6 1 1 2 3 4 5 1 3 3 5 4 5 0 1 2 3 4 6 2 6 6 11 12 16 1 2 3 5 4 6 1 1 2 4 4 6 1 1 4 5 6 8 1 2 4 6 6 9 1 2 3 4 4 5 1 1 3 3 4 5 1 2 3 4 4 5 0 1 2 3 3 6 2 2 4 5 5 7 2 1 4 4 5 6 0 2 2 4 3 5 1 2 3 5 4 8 1 4 3 6 4 7 1 0 2 3 4 6 1 4 3 7 4 8 1 1 3 4 5 6 1 3 2 5 3 6 1 0 2 3 3 5 2 3 4 7 5 8 2 1 4 4 5 7 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 4 7 1 4 3 7 4 8 1 1 3 3 3 6 1 3 4 7 5 9 2 2 4 5 4 6 0 2 1 4 6 12 1 1 2 4 2 6 1 2 2 5 4 7 2 3 3 7 4 9 1 3 2 7 4 9 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 8 1 3 2 8 4 10 2 3 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 11 1 3 2 7 4 10 2 2 3 6 4 9 1 3 2 7 4 10 2 2 3 6 4 8 0 5 1 6 5 12 1 2 2 5 3 8 1 3 2 7 4 10 2 2 3 6 4 9 1 4 2 7 4 10 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 9 1 3 2 6 4 8 1 1 3 5 4 7 2 5 6 10 12 18 2 2 4 6 5 8 1 2 2 5 4 6 1 2 2 6 3 9 1 3 3 8 4 12 3 5 3 7 4 22 1 11 2 17 4 19 2 4 1 12 -2 21 -2 4 -2 5 -1 10 4 12 -4 18 -13 11 -5 -5 -10 -6 -31 -4 -16 1 -17 1 -24 4 -4 2 -9 3 -14 4 -6 1 -10 2 -14 4 -3 2 -7 3 -10 4 -7 0 -23 4 -29 6 -3 0 -7 1 -10 1 -9 0 -12 1 -17 8 -3 3 -5 6 -5 7 0 2 -1 2 -21 2 l-20 0 -3 -3z m-215 -586 c1 -3 1 -9 0 -11 -3 -3 -11 0 -11 5 0 6 9 10 11 6z m-1 -126 c3 -4 0 -11 -5 -11 -5 0 -5 4 -1 9 3 3 4 4 6 2z M662 1269 c-3 -1 -6 -1 -14 -1 -10 1 -12 1 -15 -1 -3 -1 -7 -2 -18 -3 -9 0 -17 -1 -20 -2 -4 -1 -8 -2 -11 -1 -4 0 -5 0 -8 -2 -1 -1 -5 -2 -8 -3 -3 -1 -8 -2 -10 -4 -2 -2 -6 -3 -9 -4 -2 0 -5 -2 -6 -2 -2 -1 -4 -3 -5 -4 -1 -1 -4 -2 -7 -2 -2 -1 -6 -2 -9 -4 -2 -2 -7 -3 -10 -4 -4 -1 -10 -2 -14 -4 -6 -3 -17 -5 -34 -5 -2 0 -4 -1 -7 -3 -2 -2 -5 -4 -6 -4 -2 -1 -3 -2 -4 -3 -1 -1 -3 -3 -6 -4 -3 -2 -7 -4 -8 -6 -2 -2 -4 -3 -5 -3 0 0 -3 -2 -5 -4 -3 -2 -5 -4 -5 -4 -1 0 -4 -2 -6 -4 -3 -2 -6 -4 -6 -4 -1 0 -3 -2 -5 -4 -3 -2 -6 -4 -7 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -7 -4 -2 -2 -5 -4 -6 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -3 -5 -3 -1 -1 -5 -3 -6 -5 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -4 -4 -1 -2 -2 -3 -3 -4 -1 0 -4 -2 -6 -4 -7 -7 -12 -11 -16 -13 -2 0 -5 -2 -6 -4 -2 -1 -5 -5 -8 -7 -3 -2 -6 -6 -7 -7 -2 -1 -4 -4 -6 -5 -1 -2 -4 -5 -5 -7 -1 -3 -6 -9 -11 -14 -6 -6 -11 -12 -12 -14 -1 -3 -3 -6 -5 -7 -1 -2 -2 -5 -3 -7 0 -5 -2 -9 -4 -11 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -1 -2 -3 -6 -4 -10 -1 -3 -3 -7 -4 -9 -2 -1 -3 -4 -4 -6 -1 -2 -2 -3 -5 -4 -5 -1 -8 -4 -12 -11 -2 -3 -4 -6 -5 -8 -3 -3 -5 -6 -9 -14 -1 -2 -4 -5 -5 -7 -2 -1 -4 -4 -5 -7 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -3 -4 -4 -7 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -6 -2 -3 -3 -6 -4 -6 -1 -1 -2 -3 -3 -6 -1 -2 -4 -6 -6 -8 -1 -2 -3 -5 -3 -6 0 -3 -2 -6 -5 -8 -1 -1 -3 -4 -4 -7 0 -3 -2 -6 -3 -7 -1 -1 -3 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -2 -3 -3 -6 -4 -9 -1 -4 -2 -7 -4 -10 -2 -2 -3 -5 -4 -7 -1 -3 -3 -8 -4 -11 -2 -4 -4 -9 -4 -11 -1 -2 -2 -6 -4 -8 -2 -3 -3 -7 -4 -10 -1 -3 -2 -8 -4 -10 -2 -3 -3 -8 -4 -11 -1 -4 -2 -8 -4 -11 -2 -3 -3 -6 -4 -11 -1 -7 -2 -10 -5 -15 -2 -2 -3 -5 -3 -9 -1 -5 -2 -9 -4 -13 -2 -3 -4 -8 -4 -12 -1 -4 -2 -10 -4 -14 -2 -5 -4 -11 -5 -17 0 -6 -2 -13 -3 -15 -1 -3 -3 -9 -3 -14 -2 -21 -4 -31 -8 -33 -1 -1 -1 -17 -1 -46 l0 -45 3 -3 c2 -3 5 -11 5 -16 0 -6 2 -11 4 -15 2 -2 3 -5 4 -8 1 -6 2 -9 4 -12 2 -1 3 -5 4 -8 1 -3 3 -7 4 -8 1 -1 3 -4 5 -7 1 -2 2 -5 3 -5 1 -1 2 -3 4 -6 1 -3 3 -5 4 -6 1 -1 2 -3 4 -4 2 -4 4 -7 12 -15 l6 -6 6 0 c9 1 16 0 22 -4 4 -3 5 -3 14 -3 7 0 11 1 14 2 5 2 15 4 25 5 7 1 11 2 15 4 4 3 7 3 13 4 5 1 10 2 14 4 5 2 9 3 17 4 5 1 13 2 17 3 5 1 10 1 14 0 5 0 6 0 9 2 2 1 5 3 7 3 1 1 3 2 4 3 1 1 4 3 7 5 3 2 7 4 8 5 1 2 3 3 4 3 0 0 3 2 5 4 3 2 5 4 6 4 0 0 2 2 5 3 2 2 5 4 7 5 2 1 4 3 4 4 1 1 3 3 5 4 1 1 3 3 4 4 1 2 2 3 3 4 3 1 41 39 45 46 1 1 3 3 4 3 0 1 2 3 3 6 4 6 7 10 23 25 16 16 21 21 27 24 2 1 4 3 6 4 1 2 3 3 5 4 1 1 3 3 4 4 1 1 3 3 5 4 3 2 6 4 15 16 3 3 6 7 8 9 2 2 3 4 3 4 0 1 13 19 20 27 1 2 3 5 4 7 1 1 3 5 5 7 10 12 12 14 15 18 1 2 4 6 5 8 1 2 3 6 4 7 2 1 3 4 4 6 4 7 9 13 20 24 6 7 12 12 12 14 1 1 6 6 12 12 6 6 11 12 12 13 7 15 13 20 15 15 2 -5 0 -39 -3 -48 -3 -6 -3 -10 -4 -25 -1 -11 -2 -20 -3 -25 -1 -6 -2 -10 -1 -13 0 -3 0 -5 -2 -10 -2 -6 -2 -6 0 -10 1 -4 2 -5 0 -9 0 -2 -1 -10 -2 -19 -1 -13 -1 -17 -4 -25 -2 -8 -3 -14 -4 -26 -1 -9 -2 -18 -3 -19 -1 -4 3 -29 6 -33 3 -5 5 -9 5 -12 0 -2 1 -8 2 -13 1 -7 2 -12 2 -15 -1 -3 0 -10 2 -18 1 -8 2 -15 2 -17 0 -1 1 -5 3 -7 1 -3 3 -7 5 -10 3 -7 17 -20 26 -25 2 -1 4 -3 6 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -3 1 -1 3 -3 6 -5 3 -1 6 -3 6 -5 1 -1 4 -2 6 -3 3 -1 6 -3 8 -4 2 -2 4 -3 6 -4 1 0 5 -1 7 -2 4 -2 5 -2 7 -1 5 2 8 1 12 -1 2 -2 5 -3 7 -4 1 0 5 -2 8 -4 6 -4 10 -4 16 1 4 2 5 3 16 3 10 0 11 1 14 4 4 3 4 3 12 3 13 -2 20 2 18 10 0 4 1 7 6 13 2 2 4 5 4 5 0 1 1 4 3 8 4 7 4 11 0 16 -6 6 -5 10 1 13 4 2 4 6 0 10 -1 2 -4 5 -5 7 -2 6 -4 7 -8 3 -2 -1 -5 -4 -7 -5 -2 0 -5 -3 -7 -4 -5 -5 -9 -4 -17 3 -7 7 -8 9 -9 15 -1 2 -2 5 -4 8 -3 3 -3 6 -4 12 -1 9 -3 18 -5 23 -6 13 -4 89 2 110 2 7 3 14 4 47 1 18 1 26 2 29 1 2 2 5 3 8 1 2 3 6 6 9 2 4 5 7 6 11 1 3 2 7 3 9 1 2 2 7 3 11 0 4 2 9 4 13 3 5 3 7 4 15 1 11 2 17 5 23 2 4 2 9 3 22 1 12 2 19 3 21 2 5 3 12 4 29 3 37 3 40 6 48 1 5 2 11 3 18 1 9 1 11 4 17 2 4 3 9 4 14 1 8 2 11 6 18 1 2 2 5 2 8 0 4 1 8 5 13 1 2 3 6 3 10 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 7 2 8 1 2 3 3 3 5 1 1 2 4 3 8 1 3 2 7 4 9 2 3 3 7 4 10 1 3 2 7 3 9 3 3 5 6 5 10 1 2 2 5 4 8 2 2 4 7 4 11 1 3 3 8 4 11 2 3 3 8 4 12 0 4 1 9 4 15 6 12 6 35 0 39 -1 2 -3 5 -5 7 -4 8 -8 11 -17 11 -38 1 -46 0 -51 -4 -3 -3 -4 -3 -11 -4 -5 0 -8 -1 -10 -3 -1 -1 -4 -3 -5 -4 -2 -1 -5 -3 -8 -4 -4 -3 -6 -3 -13 -1 -3 1 -4 1 -10 -1 -3 -2 -9 -3 -12 -3 -4 -1 -7 -2 -9 -3 -1 -1 -4 -3 -7 -4 -2 -1 -6 -4 -8 -5 -1 -2 -7 -7 -12 -12 -18 -17 -50 -49 -61 -63 -3 -2 -6 -6 -8 -8 -2 -2 -5 -5 -5 -7 -1 -1 -3 -3 -4 -4 0 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -4 -4 -7 0 -3 -2 -7 -4 -9 -2 -2 -3 -5 -4 -7 -1 -7 -6 -21 -10 -24 -3 -3 -3 -4 0 -8 3 -4 3 -4 -2 -9 -2 -3 -4 -6 -5 -8 -2 -2 -4 -4 -7 -5 -5 -1 -6 -2 -8 -8 -2 -5 -4 -7 -20 -24 -11 -10 -19 -19 -19 -19 0 -1 -2 -3 -4 -5 -2 -3 -5 -6 -5 -8 -1 -3 -3 -5 -4 -6 -3 -4 -4 -8 -4 -18 0 -9 -1 -10 -3 -13 -2 -1 -4 -5 -5 -7 0 -3 -2 -6 -4 -6 -1 -1 -3 -3 -4 -5 -4 -9 -22 -27 -27 -27 -3 0 -5 -4 -5 -9 0 -4 0 -5 -4 -9 -3 -3 -6 -5 -7 -6 -5 -3 -19 -17 -22 -22 -1 -2 -3 -5 -4 -7 -2 -2 -3 -5 -3 -7 -1 -4 -9 -18 -11 -19 -4 -2 -5 -4 -5 -10 0 -3 -1 -6 -1 -8 -3 -5 -11 -12 -15 -14 -2 -2 -6 -4 -7 -5 -1 -2 -4 -4 -6 -5 -2 0 -3 -1 -3 -2 0 -2 -10 -11 -14 -13 -9 -4 -22 -17 -26 -27 -2 -3 -4 -7 -5 -8 -2 -3 -3 -5 -3 -11 0 -7 0 -8 -3 -10 -2 -2 -4 -5 -5 -8 -2 -2 -6 -8 -9 -11 -3 -4 -7 -9 -7 -12 -1 -2 -4 -7 -6 -10 -4 -5 -4 -5 -9 -5 -8 0 -19 -3 -22 -6 -1 -2 -4 -3 -6 -4 -4 0 -8 -2 -10 -4 -1 -1 -3 -3 -5 -4 -3 -1 -5 -2 -6 -3 -1 -1 -4 -4 -6 -6 -12 -8 -15 -10 -16 -11 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -2 -2 -3 -3 -4 -1 0 -9 -7 -18 -16 -18 -18 -20 -19 -25 -15 -3 4 -2 24 2 37 2 5 3 13 4 19 1 6 2 11 4 16 2 5 4 10 4 15 0 4 2 8 3 12 2 3 4 9 5 13 0 4 2 10 4 14 2 3 3 8 4 12 0 3 2 8 4 12 2 3 3 8 4 12 1 4 2 8 4 11 2 3 3 6 4 11 1 4 2 7 4 10 2 3 3 7 4 10 1 3 2 8 4 10 2 3 3 8 4 11 1 3 2 7 4 9 2 2 3 5 4 7 1 6 2 10 5 12 1 1 2 4 3 6 1 6 2 10 5 12 1 1 2 4 3 6 0 4 2 8 5 10 1 1 2 4 3 6 0 4 2 8 4 10 1 1 3 4 4 7 1 3 3 7 4 8 2 1 4 4 4 6 1 3 3 5 4 6 1 2 3 4 4 6 1 3 3 5 11 15 2 2 4 7 5 10 1 3 3 7 4 9 2 2 3 5 4 9 1 4 2 7 4 10 2 2 3 5 4 7 1 6 1 7 4 10 2 2 4 6 5 8 0 2 2 5 3 6 1 2 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 6 1 3 7 10 13 17 7 6 12 12 12 12 0 1 1 4 3 6 2 3 3 7 4 10 1 3 2 6 4 8 2 2 3 6 4 8 1 3 3 7 4 8 1 2 3 5 4 7 1 2 2 5 4 7 1 2 3 5 4 7 0 3 2 6 3 7 2 1 4 5 5 8 2 3 3 6 4 6 0 0 2 3 4 6 2 4 4 7 4 8 1 0 2 2 3 4 1 3 4 6 6 9 8 10 10 13 12 18 0 3 2 7 4 9 1 2 2 5 3 7 1 7 1 8 4 10 1 2 3 4 4 6 1 2 4 6 7 10 3 3 7 8 9 11 2 2 6 6 8 7 9 5 13 12 10 17 -4 5 -3 13 1 15 4 1 34 30 37 35 1 1 3 4 5 7 6 7 6 12 0 14 -8 1 -8 4 -1 11 7 6 12 7 12 0 0 -5 4 -6 10 -3 2 1 3 3 3 4 0 2 -3 5 -5 5 0 0 -2 1 -3 2 -3 2 -2 3 4 6 3 1 5 3 6 4 2 2 3 2 7 2 5 0 6 0 8 4 3 4 5 5 24 6 14 0 15 0 20 3 3 2 7 3 11 4 3 0 8 1 11 2 5 1 6 1 11 0 4 -1 7 -2 9 -2 1 0 3 -1 5 -3 2 -1 5 -3 7 -4 3 -2 7 -5 19 -17 4 -4 9 -8 10 -8 1 -1 2 -2 3 -4 1 -1 3 -3 5 -4 2 -1 5 -2 6 -4 1 -1 5 -3 7 -4 3 -1 6 -3 8 -4 1 -2 4 -3 6 -4 2 -1 6 -2 7 -4 3 -2 6 -3 9 -4 3 -1 7 -2 9 -4 4 -2 6 -3 12 -4 4 -1 10 -2 14 -4 11 -5 25 -5 27 -2 1 1 2 4 2 5 0 5 8 11 11 9 0 -1 2 -1 3 0 5 1 4 5 -1 9 -6 5 -6 8 -3 12 2 3 3 3 8 3 6 0 8 2 8 6 -1 4 -4 8 -8 10 -2 1 -6 4 -8 6 -6 8 -30 32 -37 38 -3 2 -8 6 -11 8 -2 2 -6 6 -8 7 -3 2 -6 4 -8 5 -1 1 -3 3 -4 4 -1 1 -4 3 -8 4 -3 2 -6 3 -6 4 0 1 -5 4 -9 5 -2 0 -5 2 -8 3 -2 2 -6 3 -10 4 -3 0 -7 1 -8 2 -3 2 -14 5 -17 5 -1 0 -4 -1 -6 -2z M2294 1154 c0 -1 -5 -1 -10 -2 -8 -1 -10 -1 -12 -4 -2 -1 -6 -3 -8 -4 -3 -1 -6 -3 -6 -4 -1 -2 -3 -3 -5 -4 -2 -1 -4 -3 -6 -6 -1 -2 -3 -4 -3 -4 -1 0 -2 -2 -4 -5 -1 -3 -3 -7 -4 -8 -1 -1 -3 -4 -5 -6 -1 -3 -3 -5 -3 -6 -1 -1 -3 -3 -4 -6 0 -3 -2 -6 -4 -8 -2 -2 -3 -6 -4 -8 0 -5 -1 -7 -5 -11 -1 -2 -2 -5 -3 -7 -1 -6 -2 -9 -4 -13 -2 -2 -3 -6 -4 -10 -1 -4 -2 -7 -4 -10 -2 -2 -3 -3 -3 -4 0 -3 -3 -12 -5 -16 -1 -3 -3 -8 -4 -11 -1 -3 -3 -7 -4 -9 -2 -2 -3 -6 -4 -9 -1 -3 -2 -6 -4 -9 -2 -2 -4 -6 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -6 -1 -1 -2 -4 -3 -6 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -6 -3 -5 -20 -25 -22 -26 -1 0 -4 -2 -7 -4 -2 -2 -5 -4 -6 -5 -2 -1 -3 -2 -4 -3 -1 -1 -4 -3 -8 -4 l-6 -2 -3 -7 c-1 -4 -3 -8 -4 -9 -3 -4 -4 -7 -5 -15 -1 -6 -1 -9 -4 -13 -2 -2 -3 -6 -3 -7 0 -4 -2 -8 -4 -10 -1 -1 -3 -3 -4 -5 -1 -2 -5 -7 -9 -11 -4 -5 -7 -9 -7 -9 0 -1 -4 -5 -8 -10 -15 -15 -15 -15 -18 -25 -2 -4 -4 -10 -5 -12 0 -2 -1 -6 -1 -10 0 -9 0 -10 -5 -15 -2 -2 -5 -6 -7 -8 -3 -3 -5 -6 -6 -7 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -5 -4 -1 -1 -2 -3 -3 -3 0 -1 -3 -4 -7 -7 l-6 -6 0 -9 c-1 -12 -3 -18 -13 -28 l-4 -4 0 -8 0 -8 -5 -5 c-2 -2 -4 -5 -5 -5 -1 -2 -11 -10 -20 -18 -5 -5 -12 -11 -15 -14 -2 -4 -6 -8 -7 -9 -4 -4 -4 -7 -4 -14 1 -7 -1 -11 -4 -11 -2 0 -4 -1 -6 -2 -8 -6 -12 -9 -12 -11 -1 0 -3 -2 -5 -3 -2 -1 -4 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -5 -7 -9 -4 -4 -8 -9 -10 -11 -1 -2 -4 -6 -7 -9 -3 -4 -6 -8 -7 -10 -3 -6 -8 -6 -10 0 0 2 0 22 0 45 1 43 1 45 5 48 4 2 5 8 3 15 -2 6 0 11 4 15 2 3 4 6 5 8 1 2 2 6 4 7 2 3 3 6 4 9 1 3 2 8 4 10 3 4 3 7 4 14 1 5 2 12 3 16 1 3 2 7 2 9 -1 2 0 7 1 11 1 3 2 8 2 11 1 2 2 6 4 9 2 2 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 10 1 3 3 8 4 12 3 6 5 17 5 27 0 20 0 25 3 31 2 3 3 8 4 12 1 6 2 9 5 12 0 1 2 4 3 7 1 3 3 7 4 7 1 1 3 4 3 7 1 3 3 6 5 7 1 1 3 5 4 8 2 2 3 5 4 5 1 1 2 3 3 6 2 2 4 5 5 6 1 1 2 4 4 7 1 3 3 7 5 8 1 1 3 4 3 7 1 2 3 6 4 7 2 2 3 5 4 7 1 3 2 6 4 9 2 2 3 6 4 11 1 3 2 8 4 11 2 3 2 6 3 16 1 14 1 16 -3 20 -1 1 -3 4 -4 6 -1 1 -3 4 -4 6 -2 2 -6 7 -8 10 -3 3 -8 9 -11 12 -10 10 -12 10 -19 7 -9 -4 -13 -3 -26 10 -11 12 -13 13 -22 13 -12 0 -13 -1 -19 -14 -3 -7 -6 -13 -7 -14 -2 -1 -4 -4 -5 -6 -1 -3 -3 -6 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -4 -8 -1 -3 -2 -5 -1 -7 0 -3 -2 -7 -5 -11 -2 -1 -4 -4 -5 -7 -1 -2 -3 -6 -4 -7 -1 -1 -4 -4 -5 -6 -6 -10 -7 -12 -10 -15 -2 -3 -5 -6 -6 -9 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -1 -2 -3 -6 -5 -8 -2 -1 -4 -5 -4 -7 -1 -3 -3 -6 -5 -9 -1 -2 -3 -6 -4 -8 0 -2 -1 -5 -3 -7 -3 -5 -4 -7 -5 -16 -1 -11 -3 -14 -10 -21 -8 -8 -8 -14 -2 -18 5 -2 8 -1 13 4 7 7 7 7 8 23 1 16 2 19 5 23 1 1 2 3 3 5 1 2 3 6 5 8 1 2 3 5 3 5 0 0 5 6 11 12 5 6 11 12 12 15 1 2 4 5 6 7 1 2 3 5 3 7 1 1 2 4 4 6 1 2 3 7 4 11 0 3 2 9 4 12 2 5 2 9 3 17 l1 10 3 0 4 0 0 -10 c1 -9 1 -10 -2 -19 -2 -5 -4 -12 -4 -16 -1 -5 -2 -8 -5 -13 -2 -4 -4 -10 -4 -12 -1 -3 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -3 -3 -7 -4 -9 -2 -2 -3 -4 -3 -4 0 -3 -2 -9 -5 -12 -1 -2 -3 -5 -4 -7 0 -3 -2 -6 -4 -7 -1 -1 -3 -5 -4 -8 0 -3 -2 -6 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -5 -4 -6 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -7 -1 0 -2 -3 -4 -6 -2 -4 -3 -7 -4 -7 -1 -1 -2 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -3 -3 -6 -1 -3 -4 -7 -5 -9 -2 -2 -4 -5 -4 -6 0 -2 -1 -4 -6 -12 -1 -1 -2 -3 -2 -4 0 -2 -1 -4 -5 -10 -1 -2 -3 -5 -3 -8 -1 -2 -2 -6 -4 -8 -2 -3 -4 -7 -4 -11 -1 -3 -3 -8 -5 -9 -2 -3 -2 -4 -3 -12 -1 -3 -2 -7 -4 -10 -3 -4 -3 -5 -4 -16 -1 -13 -2 -16 -3 -16 -2 0 -3 3 -5 10 -3 10 -7 8 -8 -4 -1 -3 -2 -9 -3 -12 -1 -3 -2 -8 -3 -10 0 -3 -1 -11 -2 -19 -1 -8 -2 -16 -3 -18 -3 -7 -5 -27 -5 -51 0 -19 0 -19 4 -22 4 -1 4 -4 0 -9 -4 -4 -4 -7 -4 -22 0 -12 1 -13 4 -18 1 -2 3 -7 4 -10 1 -3 2 -6 4 -8 1 -1 3 -5 4 -7 1 -3 3 -6 5 -9 2 -2 4 -5 5 -7 6 -9 9 -13 32 -36 9 -9 18 -17 18 -17 1 0 3 -2 5 -3 2 -2 5 -4 6 -5 2 -1 5 -3 7 -5 2 -2 5 -3 6 -3 1 0 6 -2 10 -4 l8 -3 19 0 c18 0 20 0 29 3 5 2 13 3 17 4 7 1 10 2 13 4 3 2 8 4 10 4 3 1 7 2 10 4 2 2 5 3 7 4 3 0 6 2 8 4 2 1 6 4 8 5 2 1 5 2 6 3 1 1 3 3 5 4 2 0 5 3 7 4 1 2 5 5 8 8 7 6 23 21 26 24 1 2 4 6 8 9 3 3 7 8 9 10 2 2 6 6 8 9 1 2 4 6 4 8 1 3 3 6 4 7 2 1 4 4 5 7 0 3 2 6 3 7 0 1 2 3 4 6 1 2 5 8 8 11 4 5 7 8 8 12 1 3 2 5 4 6 1 1 3 3 4 4 1 2 2 3 4 4 1 1 3 3 4 4 0 2 4 6 7 9 4 4 8 9 9 11 2 2 6 7 9 10 3 4 6 7 6 7 0 1 6 8 12 14 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 1 1 3 4 4 6 2 2 3 3 6 4 6 0 6 1 4 5 -1 5 0 7 4 9 7 2 10 -4 6 -9 -2 -3 -2 -3 -1 -6 3 -4 2 -4 -1 -8 -3 -3 -3 -4 -3 -9 0 -4 0 -5 -2 -7 -5 -4 -6 -5 -6 -10 0 -3 0 -5 -3 -7 -2 -1 -3 -3 -3 -4 0 -1 1 -3 3 -4 2 -1 3 -3 3 -5 0 -2 -1 -4 -3 -6 -3 -5 -4 -9 -1 -12 3 -4 3 -6 -1 -9 l-3 -2 0 -25 -1 -24 -2 -7 c-2 -3 -4 -9 -4 -14 -1 -4 -1 -9 -2 -11 0 -1 -1 -5 -3 -7 -2 -3 -3 -7 -4 -10 -1 -3 -2 -7 -3 -8 -3 -5 -3 -7 0 -11 4 -5 4 -12 -1 -22 -4 -9 -5 -20 -2 -30 l1 -6 -2 -2 c-6 -4 -6 -5 -6 -10 0 -3 1 -8 2 -13 2 -7 2 -7 1 -14 -2 -4 -2 -12 -2 -21 -1 -8 -1 -16 -2 -17 -2 -6 -1 -16 2 -23 5 -11 5 -13 1 -18 -5 -5 -5 -4 0 -9 3 -5 4 -6 1 -9 -1 -2 -2 -5 -2 -8 0 -4 0 -8 -1 -9 0 -2 0 -4 2 -8 2 -5 4 -24 3 -28 -1 -1 -1 -4 -1 -6 0 -4 1 -5 7 -4 8 1 10 -3 5 -10 -2 -2 -3 -5 -3 -6 0 0 -2 -3 -4 -5 -2 -3 -3 -5 -3 -7 1 -3 1 -4 9 -7 3 -2 5 -7 6 -20 1 -9 1 -11 4 -17 1 -3 3 -7 4 -9 0 -2 1 -5 3 -7 1 -2 3 -6 5 -8 4 -7 12 -14 17 -16 4 -1 5 -2 7 -7 3 -5 4 -6 8 -9 3 -1 7 -3 8 -5 2 -1 5 -2 8 -3 3 0 7 -2 9 -3 6 -4 8 -5 11 -5 2 0 7 -2 11 -4 7 -3 8 -4 19 -4 6 0 13 0 15 0 2 -1 4 -1 9 2 3 2 9 4 13 5 8 2 9 3 9 8 0 3 1 5 4 8 l4 4 -1 9 c0 7 -1 10 -3 14 -1 2 -3 7 -4 10 -1 3 -2 6 -3 8 -2 1 -4 4 -4 6 -1 2 -4 5 -5 7 -6 7 -11 14 -12 18 -1 2 -3 5 -4 8 -3 4 -4 5 -4 15 0 11 2 24 5 36 3 11 3 23 -2 32 l-3 7 0 40 c0 22 -1 44 -1 50 -1 9 -1 12 0 15 2 3 2 7 1 13 0 9 2 23 5 35 1 3 2 11 2 18 1 14 3 29 6 38 1 3 2 11 3 19 0 15 2 31 4 34 1 2 4 22 4 29 0 7 2 19 5 28 1 4 2 11 3 19 1 8 2 15 4 24 3 12 3 14 3 29 1 16 1 19 4 19 1 0 3 1 4 3 2 2 2 3 3 11 0 7 0 10 1 13 2 2 2 5 1 14 0 8 0 12 1 16 1 2 2 10 3 16 1 10 1 13 4 19 2 4 3 9 4 14 1 4 2 10 4 13 2 4 3 9 4 13 1 4 2 8 4 11 2 3 3 7 4 12 1 3 2 7 3 9 0 1 2 3 3 4 1 1 2 5 2 8 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 8 4 11 2 2 3 7 4 10 1 4 2 7 3 9 5 7 5 7 4 14 0 7 1 11 5 14 0 1 3 4 5 7 1 3 3 5 4 5 1 0 3 4 4 9 0 1 2 5 3 7 2 2 3 7 4 11 1 3 2 7 4 10 3 3 3 6 4 12 1 5 2 9 4 12 2 4 3 8 4 13 1 4 2 10 4 14 2 5 3 11 4 15 1 5 2 11 4 15 2 5 3 10 4 16 1 6 2 11 4 16 2 4 4 11 4 16 1 4 3 12 4 16 3 7 6 20 7 30 0 4 1 6 3 7 2 2 2 3 2 10 0 9 0 9 -3 9 -1 1 -3 3 -5 6 -2 2 -6 8 -10 11 -7 7 -8 7 -13 8 -3 1 -7 2 -8 3 -5 2 -27 2 -32 0 -5 -2 -11 -1 -15 2 -3 2 -6 3 -10 3 -3 1 -6 1 -8 2 -1 0 -2 0 -2 0z m-455 -151 c2 -3 0 -7 -3 -9 -2 -1 -4 -3 -4 -5 -1 -2 -3 -3 -4 -3 -3 0 -3 4 1 8 2 2 4 5 5 7 2 3 3 4 5 2z M1057 589 c-2 -1 -14 -15 -20 -22 -2 -2 -4 -5 -4 -7 -2 -4 -8 -10 -13 -16 -2 -1 -4 -4 -4 -6 -1 -2 -3 -4 -4 -5 0 -1 -2 -3 -3 -5 -1 -2 -3 -5 -5 -6 -1 -2 -3 -5 -5 -7 -1 -3 -2 -5 -3 -5 -1 0 -2 -3 -4 -6 -2 -3 -4 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -6 -2 -1 -3 -4 -4 -6 -1 -2 -3 -5 -5 -7 -1 -2 -3 -4 -3 -5 0 0 -2 -3 -4 -5 -2 -3 -4 -6 -5 -8 0 -1 -1 -4 -3 -6 -2 -4 -2 -7 1 -7 3 0 8 4 22 19 24 24 31 33 37 44 1 2 3 5 4 6 1 1 3 3 4 6 2 3 3 5 4 6 1 0 2 3 4 6 1 4 3 7 4 7 1 1 3 3 4 6 1 2 2 6 4 7 1 1 3 4 4 7 0 2 2 5 3 6 2 1 3 4 4 6 1 2 3 6 4 8 7 9 5 17 -2 13z"/></g></svg></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../features/" aria-current="page">Features</a></li>
+        <li><a href="../performance/">Performance</a></li>
+        <li><a href="../ecosystem/">Toolkit</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-github" href="https://github.com/azutoolkit/azu"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a class="btn btn-primary btn-small" href="../get-started/">Get started</a>
+      </div>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+      <svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Everything in the box</p>
+    <h1 class="reveal">46 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">What Azu ships today, grouped by what you are trying to do. A feature marked <strong>opt-in</strong> needs its own <code>require</code>; <code>require "azu"</code> alone does not load it.</p>
+    <nav class="bench-chips" aria-label="Feature groups" style="margin-top:1.75rem"><a class="chip" href="#routing-and-endpoints">Routing and endpoints</a><a class="chip" href="#request-contracts-and-validation">Request contracts and validation</a><a class="chip" href="#responses-and-errors">Responses and errors</a><a class="chip" href="#real-time">Real-time</a><a class="chip" href="#templates-and-helpers">Templates and helpers</a><a class="chip" href="#background-jobs">Background jobs</a><a class="chip" href="#security">Security</a><a class="chip" href="#performance-and-operations">Performance and operations</a><a class="chip" href="#developer-experience">Developer experience</a></nav>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <section class="feature-group reveal" id="routing-and-endpoints">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg></div>
+          <h2>Routing and endpoints</h2>
+          <p>5 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Typed endpoints</h3>
+          <p><code>Endpoint(Request, Response)</code> declares what a route accepts and returns, and the compiler holds you to it.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/endpoint.md">Endpoint</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/endpoints/create-endpoint.md">Create an endpoint</a></p>
+        </li>
+<li>
+          <h3>Segment-tree router</h3>
+          <p>Static, <code>:param</code> and <code>*wildcard</code> segments, <code>scope</code> for prefixes, <code>HEAD</code> registered with every <code>GET</code>, <code>OPTIONS</code> answered with an <code>Allow</code> header, and <code>_method</code> overrides for HTML forms.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/router.md">Router</a></p>
+        </li>
+<li>
+          <h3>Mounting</h3>
+          <p><code>mount</code> serves another app below a prefix, and <code>Endpoint.path</code> builds links that include it.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/apps/mount-an-app.md">Mount an app under a prefix</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/router.md#mounting-another-app">Router</a></p>
+        </li>
+<li>
+          <h3>Apps as values</h3>
+          <p><code>Azu::App.new</code> gives you an app with its own configuration, router and handlers, so several can live in one process. <code>include Azu</code> is the one-app shortcut over the same class.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/app.md">App</a></p>
+        </li>
+<li>
+          <h3>Generated link and form helpers</h3>
+          <p>Each endpoint gets <code>link_to_*</code>, <code>form_for_*</code> and <code>button_to_delete_*</code> template helpers that use its real path.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md#type-safe-endpoint-helpers">Template helpers</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="request-contracts-and-validation">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
+          <h2>Request contracts and validation</h2>
+          <p>4 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Request contracts</h3>
+          <p>A struct that includes <code>Azu::Request</code> is built from the path, query string, form or JSON body, and validated before your endpoint runs.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/request.md">Request</a></p>
+        </li>
+<li>
+          <h3>Validation rules</h3>
+          <p><code>presence</code>, <code>required</code>, <code>size</code>, <code>match</code>, <code>in</code>, <code>exclude</code>, <code>eq</code>, <code>gt</code>, <code>gte</code>, <code>lt</code> and <code>lte</code>, with custom messages.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/validation/validate-requests.md">Validate requests</a></p>
+        </li>
+<li>
+          <h3>Problem documents</h3>
+          <p>The endpoint answers a failed contract with <code>422</code> and the failing fields, as RFC 7807 JSON when the request accepts JSON.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/validation/handle-validation-errors.md">Handle validation errors</a></p>
+        </li>
+<li>
+          <h3>Parameters and uploads</h3>
+          <p>Typed access to route, query and body parameters, and multipart uploads with size limits.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/endpoints/handle-parameters.md">Handle parameters</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/file-handling/handle-file-uploads.md">Handle file uploads</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="responses-and-errors">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg></div>
+          <h2>Responses and errors</h2>
+          <p>4 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Response objects</h3>
+          <p>A response type turns your data into the body, and <code>Response::Empty</code> covers redirects and no-content answers.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/response.md">Response</a></p>
+        </li>
+<li>
+          <h3>Content negotiation</h3>
+          <p>One endpoint can answer JSON, HTML, XML or text, chosen from the <code>Accept</code> header, with <code>406</code> when nothing fits. Negotiated responses carry <code>Vary: Accept</code> so shared caches stay correct.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/content-negotiation.md">Content negotiation</a></p>
+        </li>
+<li>
+          <h3>Streaming and server-sent events</h3>
+          <p>Stream a body or push events to a browser.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/streaming.md">Streaming and SSE</a></p>
+        </li>
+<li>
+          <h3>Error classes and error pages</h3>
+          <p><code>Response::Error</code> subclasses map to status codes, <code>Handler::Rescuer</code> turns exceptions into JSON, text or HTML answers, and internal details stay out of production responses.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/errors/error-types.md">Error types</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/errors/handle-errors-gracefully.md">Handle errors gracefully</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="real-time">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
+          <h2>Real-time</h2>
+          <p>6 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>WebSocket channels</h3>
+          <p><code>Azu::Channel</code> classes with connect, message and close callbacks, limits on message size and origin. <code>Channel::Messages</code> gives each message type a validated contract, as endpoints have.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/channel.md">Channel</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/real-time/create-websocket-channel.md">Create a WebSocket channel</a></p>
+        </li>
+<li>
+          <h3>Pub/sub</h3>
+          <p><code>Azu::PubSub</code> broadcasts to topics in memory, or through Redis across processes.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/real-time/broadcast-messages.md">Broadcast messages</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/deployment/scale-horizontally.md#real-time-across-processes">Real-time across processes</a></p>
+        </li>
+<li>
+          <h3>Presence</h3>
+          <p>Track who is in a topic across nodes and subscribe to joins and leaves.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/presence.md">Presence</a></p>
+        </li>
+<li>
+          <h3>Spark live views</h3>
+          <p>Server-rendered Spark components (<code>Azu::Spark::Component</code>) with <code>prop</code>, <code>state</code> and <code>event def</code>; the browser sends events over a WebSocket and gets back only the HTML that changed, with reconnect and rehydration.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/real-time/build-live-component.md">Build a live component</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/spark-live-views.md">Spark live views</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/spark-client.md">Spark client</a></p>
+        </li>
+<li>
+          <h3>Spark security and limits</h3>
+          <p>A component can only be joined with a signed, expiring token (<code>SPARK_SECRET</code> is required in production and staging), reconnect snapshots are signed and size limited, and each connection has an event rate limiter and a frame size limit.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/spark-live-views.md#security-model">Spark live views</a></p>
+        </li>
+<li>
+          <h3>TCP_NODELAY on WebSockets</h3>
+          <p>Upgraded sockets send small frames at once instead of waiting for a delayed ACK; switch it off with <code>WEBSOCKET_TCP_NODELAY=false</code>.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/configuration/options.md">Options</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/concepts/real-time.md">Understanding real-time</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="templates-and-helpers">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></div>
+          <h2>Templates and helpers</h2>
+          <p>4 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Jinja templates</h3>
+          <p>Crinja renders <code>.jinja</code> templates; outside development they are preloaded (read and parsed once) at boot, so a syntax error stops startup, and in development they reload on change.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/templates/render-html-templates.md">Render HTML templates</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/templates/enable-hot-reload.md">Enable hot reload</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/engine.md">Template engine</a></p>
+        </li>
+<li>
+          <h3>Built-in helpers</h3>
+          <p>Forms with CSRF fields, links, assets, dates, numbers and HTML filters; register your own with <code>Azu::Helpers.filter</code> and <code>.function</code>.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md">Template helpers</a></p>
+        </li>
+<li>
+          <h3>Internationalization</h3>
+          <p><code>t</code> and <code>l</code> helpers over YAML locale files, and <code>Handler::Locale</code> to pick the locale from <code>Accept-Language</code>.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md#i18n-helpers">i18n helpers</a></p>
+        </li>
+<li>
+          <h3>Markup components</h3>
+          <p><code>Azu::Component</code> and the <code>Azu::Markup</code> DSL write static HTML in plain Crystal (live, stateful ones are Spark components).</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/component.md">Component</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="background-jobs">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg></div>
+          <h2>Background jobs</h2>
+          <p>1 feature</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>JoobQ bridge</h3>
+          <p><code>require &quot;azu/joobq&quot;</code>: a job carries the id of the request that enqueued it and runs under it, <code>Azu::Jobs.enqueue_later</code> holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/joobq-bridge.md">JoobQ bridge</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="security">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
+          <h2>Security</h2>
+          <p>7 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Authentication, roles and policies</h3>
+          <p>Bearer, JWT and Authly authenticators; roles, permissions and MFA declared per route; <code>Azu::Policy</code> structs for what a caller may do with one record, checked by the compiler.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/auth.md">Authentication and authorization</a></p>
+        </li>
+<li>
+          <h3>CSRF protection</h3>
+          <p>Signed double-submit (the default), synchronizer-token and plain double-submit strategies; <code>CSRF_SECRET</code> is required in production.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlercsrf">Handler::CSRF</a></p>
+        </li>
+<li>
+          <h3>Security headers</h3>
+          <p><code>Handler::SecurityHeaders</code> sets the common browser-side protections.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlersecurityheaders">Handler::SecurityHeaders</a></p>
+        </li>
+<li>
+          <h3>CORS</h3>
+          <p>No origin is granted anything until you list it.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlercors">Handler::CORS</a></p>
+        </li>
+<li>
+          <h3>Throttling</h3>
+          <p><code>Handler::Throttle</code> limits requests per address; <code>Handler::IpSpoofing</code> answers <code>403</code> when <code>X-Client-IP</code> or <code>X-Real-IP</code> disagree with <code>X-Forwarded-For</code>.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerthrottle">Handler::Throttle</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handleripspoofing">Handler::IpSpoofing</a></p>
+        </li>
+<li>
+          <h3>Sessions</h3>
+          <p>Azu reads sessions through <code>Azu::SessionAdapter</code>; the <a href="https://github.com/azutoolkit/session">session shard</a> fills it.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/middleware/use-sessions.md">Use sessions</a></p>
+        </li>
+<li>
+          <h3>Secrets</h3>
+          <p><code>Azu::Env.secret</code> reads a secret from the environment, makes up a random one outside the strict environments (<code>production</code> and <code>staging</code> by default, <code>AZU_STRICT_ENVS</code> replaces the list) and refuses to boot without it inside them; <code>Azu::Env.require_at_boot</code> names the application's own, checked before the server binds.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/configuration/env.md">Azu::Env</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="performance-and-operations">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+          <h2>Performance and operations</h2>
+          <p>9 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Caching</h3>
+          <p><code>Azu.cache</code> with memory, Redis and null stores, TTLs and hit metrics.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/cache.md">Cache</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/caching/setup-memory-cache.md">Set up a memory cache</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/caching/setup-redis-cache.md">Set up a Redis cache</a></p>
+        </li>
+<li>
+          <h3>Shared Redis</h3>
+          <p>One pool, configuration and retry policy serve the cache, pub/sub and presence.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/redis.md">Redis</a></p>
+        </li>
+<li>
+          <h3>Static files</h3>
+          <p><code>Handler::Static</code> with <code>except:</code> and <code>mime_types:</code>, byte ranges, weak <code>ETag</code>s with <code>304</code> answers, and long cache lifetimes for fingerprinted names.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerstatic">Handler::Static</a></p>
+        </li>
+<li>
+          <h3>Compression and health checks</h3>
+          <p><code>Handler::Compression</code> for gzip and deflate; <code>Handler::HealthCheck</code> answers <code>/health</code> for load balancers.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlercompression">Handler::Compression</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerhealthcheck">Handler::HealthCheck</a></p>
+        </li>
+<li>
+          <h3>Request ids and logging</h3>
+          <p>Every request gets an id that follows it into logs and error bodies; logging is structured and asynchronous, with <code>Handler::Logger</code> or the smaller <code>Handler::SimpleLogger</code>.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/middleware/add-logging.md">Add logging</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerrequestid">Handler::RequestId</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlersimplelogger">Handler::SimpleLogger</a></p>
+        </li>
+<li>
+          <h3>Graceful shutdown</h3>
+          <p>On SIGINT or SIGTERM Azu refuses new requests, closes WebSockets with a close frame and waits for requests in flight.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/deployment/graceful-shutdown.md">Shut down gracefully</a></p>
+        </li>
+<li>
+          <h3>Instrumentation</h3>
+          <p><code>Azu::Instrumentation</code> is the hook that metrics and APM code plug into; without a subscriber it costs a nil check.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/architecture/performance-design.md">Performance design</a></p>
+        </li>
+<li>
+          <h3>Injectable clock</h3>
+          <p><code>Azu::Clock</code> drives every TTL and window, so specs advance time instead of sleeping.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/testing.md">Testing reference</a></p>
+        </li>
+<li>
+          <h3>Benchmark suite</h3>
+          <p>A reproducible comparison with other Crystal frameworks.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/README.md">benchmark/README.md</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="developer-experience">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+          <h2>Developer experience</h2>
+          <p>6 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Project generator</h3>
+          <p>The <a href="https://github.com/azutoolkit/azu_cli">Azu CLI</a> creates projects and generates models, scaffolds, endpoints, channels and authentication, and has <code>azu dev</code>, <code>azu routes</code> and <code>azu doctor</code>. It is a separate tool.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu#get-started-in-5-minutes">Get started in 5 minutes</a></p>
+        </li>
+<li>
+          <h3>Dev dashboard <span class="tag">opt-in: azu/dev</span></h3>
+          <p>Routes, configuration, logs, request timings, cache and component metrics in the browser, in development only.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/tutorials/getting-started.md#5-the-development-dashboard">Getting started</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/architecture/performance-design.md">Performance design</a></p>
+        </li>
+<li>
+          <h3>SQL and N+1 insight <span class="tag">opt-in: azu/cql</span></h3>
+          <p>Every CQL query is tied to the request that ran it, with slow-query and N+1 detection and a SQL playground in the dashboard.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/cql-bridge.md">CQL bridge</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/database-dashboard.md">Database dashboard</a></p>
+        </li>
+<li>
+          <h3>Test client <span class="tag">opt-in: azu/testing</span></h3>
+          <p>Sends requests through the real handler chain and router, without a socket, and drives WebSockets and Spark components.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/testing.md">Testing</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/testing/test-endpoints.md">Test endpoints</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/testing/test-websockets.md">Test WebSockets</a></p>
+        </li>
+<li>
+          <h3>OpenAPI</h3>
+          <p>An OpenAPI 3.1 document generated from your contracts, served by <code>Azu::OpenAPI::Handler</code>, with an optional HTML reference page.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/openapi.md">OpenAPI</a></p>
+        </li>
+<li>
+          <h3><code>.env</code> files</h3>
+          <p><code>Azu::Env.load_all</code> loads <code>.env</code>, <code>.env.&lt;environment&gt;</code> and <code>.env.local</code>, and <code>Azu::Env</code> has typed accessors. <code>require &quot;azu&quot;</code> already loads <code>azu/env</code>, but configuration reads <code>PORT</code>, <code>HOST</code> and <code>CRYSTAL_ENV</code> when <code>azu</code> is required, so call it first, as generated apps do: <code>require &quot;azu/env&quot;</code>, <code>Azu::Env.load_all</code>, then <code>require &quot;azu&quot;</code>.</p>
+          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/configuration/env.md">Azu::Env</a></p>
+        </li></ul>
+      </section>
+    <p class="fine" style="margin-top:2rem">This page is generated from <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/features.md">docs/explanation/features.md</a>.</p>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <svg class="brush-rule" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 140 4, 260 20, 420 11 S 700 5, 860 13 S 1100 18, 1196 9"/></svg>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand-large" href="../" aria-label="Azu home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1344" role="img" aria-label="Azu"><g transform="translate(0,1344) scale(1,-1)" fill="currentColor"><path d="M1438 1341 c-3 -3 -5 -3 -21 -6 -4 -1 -9 -2 -11 -4 -3 -1 -7 -2 -11 -3 -3 -1 -7 -2 -10 -4 -3 -2 -7 -3 -10 -4 -4 0 -6 -1 -9 -4 -4 -3 -5 -3 -11 -4 -2 -1 -5 -2 -7 -4 -1 -2 -4 -3 -6 -4 -3 0 -6 -2 -8 -4 -2 -1 -6 -3 -8 -4 -2 -1 -5 -2 -7 -4 -1 -2 -5 -3 -7 -4 -2 0 -5 -2 -7 -4 -2 -2 -4 -4 -6 -4 -2 -1 -4 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -4 -2 -5 -4 -1 -1 -5 -3 -7 -5 -3 -1 -5 -3 -6 -3 -1 -1 -3 -3 -5 -4 -2 0 -5 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -3 -3 -1 -1 -4 -3 -7 -5 -3 -2 -6 -4 -6 -4 -1 -1 -2 -3 -4 -4 -2 -1 -5 -3 -7 -4 -8 -7 -13 -11 -15 -12 -2 -1 -5 -3 -7 -4 -2 -2 -4 -4 -6 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -6 -4 -3 -1 -6 -3 -7 -5 -1 -1 -4 -3 -7 -4 -2 0 -4 -2 -4 -2 0 -2 -5 -4 -9 -5 -3 -1 -6 -2 -7 -4 -2 -2 -5 -3 -8 -4 -4 -1 -7 -2 -8 -4 -2 -2 -5 -3 -8 -4 -3 -1 -5 -2 -7 -4 -2 -3 -4 -3 -9 -4 -4 -1 -7 -2 -9 -3 -1 -1 -5 -3 -7 -4 -3 -2 -6 -4 -7 -5 -2 -1 -4 -3 -5 -4 -3 -1 -15 -13 -24 -23 -6 -6 -6 -13 0 -20 2 -1 4 -5 5 -7 1 -2 3 -4 5 -5 2 -1 5 -3 8 -5 2 -2 5 -4 6 -4 0 0 4 -2 8 -3 5 -3 10 -4 16 -5 4 -1 13 -3 19 -5 6 -1 14 -3 16 -3 4 0 6 -1 10 -4 l4 -4 10 0 c10 0 12 1 16 5 2 1 5 2 9 3 4 1 6 2 8 4 2 2 5 3 9 4 3 1 7 2 9 4 3 2 6 3 9 4 2 0 5 2 7 3 3 4 6 5 9 5 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 2 0 5 2 7 4 2 1 5 3 8 4 2 1 5 2 6 4 2 1 5 3 8 4 3 2 8 6 15 13 5 5 11 10 13 11 1 1 3 3 4 4 1 2 2 3 2 3 0 0 3 2 5 4 3 2 6 5 9 6 2 1 4 3 5 4 1 1 5 2 8 3 3 1 8 2 12 4 12 5 25 6 28 2 3 -2 2 -12 0 -24 -1 -4 -3 -10 -4 -14 0 -3 -1 -8 -1 -11 0 -3 -1 -7 -3 -12 -2 -4 -4 -9 -5 -12 -1 -4 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -4 -3 -7 -4 -8 -1 -2 -3 -5 -4 -8 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -7 -2 -1 -3 -5 -4 -7 -1 -2 -3 -5 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -5 -8 -2 -2 -2 -5 -3 -9 0 -8 -1 -9 -4 -14 -2 -2 -4 -5 -4 -8 -1 -2 -3 -6 -4 -8 -3 -3 -5 -9 -5 -12 0 0 -1 -3 -3 -5 -2 -2 -3 -6 -4 -8 0 -2 -2 -6 -3 -7 -1 -1 -3 -5 -5 -8 -1 -3 -3 -7 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -6 -1 -2 -3 -6 -4 -8 -2 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -3 -4 -5 -3 -6 -12 -16 -15 -18 -3 -1 -10 -1 -12 0 -1 0 -3 2 -4 3 -4 7 -5 6 -16 -5 -12 -12 -15 -17 -17 -21 -1 -1 -3 -3 -4 -4 -1 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -2 -3 -4 -4 -7 -1 -2 -3 -6 -4 -7 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -3 -6 -1 -1 -3 -3 -4 -5 -2 -4 -8 -11 -13 -16 -1 -2 -3 -5 -4 -6 -1 -2 -3 -4 -4 -4 0 -1 -2 -3 -4 -6 -2 -3 -5 -8 -8 -11 -3 -4 -6 -8 -8 -10 -1 -3 -3 -5 -4 -5 0 -1 -2 -3 -4 -6 -1 -3 -4 -7 -5 -9 -2 -2 -5 -6 -7 -8 -1 -2 -4 -5 -5 -8 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -2 -3 -5 -4 -7 -1 -2 -3 -5 -4 -6 -1 -2 -3 -5 -4 -7 -1 -3 -3 -6 -4 -7 -2 -3 -5 -11 -5 -15 0 -6 6 -7 11 -2 5 5 10 6 14 3 4 -3 4 -3 -1 -15 -4 -13 -5 -25 -2 -31 2 -4 2 -5 0 -8 -1 -4 -1 -6 1 -11 2 -5 3 -10 0 -12 -2 -3 -4 -2 -8 1 -2 2 -7 5 -10 7 l-7 4 -5 -4 c-9 -9 -14 -14 -16 -18 -2 -2 -6 -7 -9 -11 -4 -4 -7 -7 -7 -7 0 -1 -2 -3 -4 -5 -3 -3 -7 -7 -9 -10 -2 -3 -6 -7 -8 -9 -5 -5 -8 -9 -11 -14 -2 -2 -7 -9 -13 -15 -5 -6 -10 -13 -11 -14 -1 -2 -3 -3 -3 -3 -1 0 -5 -6 -13 -16 -6 -8 -10 -13 -20 -25 -6 -7 -10 -12 -12 -15 -2 -3 -5 -7 -8 -10 -3 -4 -6 -8 -7 -10 -2 -2 -4 -5 -6 -7 -2 -2 -3 -4 -3 -4 0 -1 -2 -5 -11 -15 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -4 0 -1 -2 -4 -4 -7 -1 -3 -4 -6 -5 -7 -1 -1 -2 -3 -3 -5 -1 -2 -2 -4 -4 -5 -1 0 -3 -3 -4 -6 -1 -2 -3 -6 -4 -7 -2 -2 -3 -4 -3 -6 -1 -1 -3 -5 -5 -7 -2 -2 -4 -5 -4 -6 0 -3 -3 -7 -5 -5 -2 3 -2 8 0 13 1 2 2 5 1 6 0 3 -2 2 -3 -3 -1 -1 -3 -3 -3 -3 -2 0 -6 -4 -7 -8 0 -2 -2 -5 -4 -8 -2 -2 -4 -5 -4 -5 0 -1 -1 -3 -2 -4 -6 -5 -7 -16 -5 -45 1 -14 1 -17 4 -23 2 -5 3 -11 4 -15 1 -4 2 -8 4 -10 2 -3 3 -5 3 -5 0 -4 2 -9 5 -12 1 -2 3 -5 4 -7 1 -2 3 -6 5 -8 2 -2 3 -3 3 -4 0 -1 4 -5 13 -15 3 -2 6 -5 7 -6 2 -1 3 -2 4 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -4 1 -1 4 -3 8 -4 3 -2 6 -3 6 -4 1 -1 3 -3 7 -4 3 -1 7 -3 8 -4 2 -2 6 -3 9 -4 3 -1 8 -3 10 -4 3 -2 7 -3 12 -4 3 -1 10 -3 13 -4 5 -2 10 -3 17 -4 5 0 14 -2 20 -3 14 -4 29 -5 65 -5 34 0 44 1 53 4 4 2 9 3 18 4 10 1 13 1 19 4 5 2 10 3 16 4 7 1 10 2 15 4 4 2 8 3 14 4 6 1 10 2 14 4 4 2 9 3 13 4 4 1 11 3 15 4 4 2 10 4 13 4 3 1 8 2 11 4 4 2 8 3 13 4 6 1 9 1 12 4 4 2 7 3 13 4 9 1 10 1 15 5 2 1 6 2 10 3 4 0 10 2 14 4 4 2 10 4 14 4 4 1 10 2 13 4 4 2 8 3 14 4 4 1 11 2 16 5 5 1 10 3 11 3 4 0 7 1 10 5 1 1 4 2 7 3 2 1 5 2 6 3 2 3 6 5 9 5 2 0 4 1 6 3 5 4 7 5 11 5 2 0 7 2 11 5 2 1 5 3 9 3 4 1 8 2 10 4 3 2 7 3 11 4 3 1 6 2 8 3 5 3 9 5 12 5 4 0 7 1 11 4 1 1 5 3 8 4 4 0 8 2 11 4 2 1 7 3 10 4 3 1 7 2 9 4 2 1 5 3 8 4 3 1 6 3 7 4 0 1 3 3 6 4 3 2 7 4 9 5 2 1 5 2 9 2 6 0 11 2 14 6 2 2 4 3 5 3 1 0 3 1 5 3 1 2 4 4 7 5 2 0 5 3 7 4 2 2 5 4 7 4 1 1 4 2 5 3 1 1 3 3 6 4 2 1 5 4 7 6 2 1 5 3 5 3 1 0 3 1 6 2 6 3 14 6 17 6 1 0 4 1 6 2 1 1 5 4 7 6 8 5 11 15 7 18 -3 3 -6 3 -15 1 -4 -2 -8 -3 -9 -3 -2 0 -6 -2 -7 -5 -2 -3 -5 -4 -8 -3 -6 1 -6 6 0 9 2 1 5 3 7 5 1 2 4 4 5 5 4 3 3 7 -4 15 l-7 6 -16 0 c-20 0 -29 -1 -36 -5 -3 -1 -9 -2 -13 -3 -4 0 -8 -2 -9 -2 -2 -1 -3 -3 -5 -4 -1 0 -4 -1 -7 -2 -4 -1 -8 -2 -11 -4 -2 -1 -7 -3 -10 -4 -4 -1 -7 -2 -10 -4 -2 -2 -3 -3 -4 -3 -3 0 -11 -3 -14 -5 -4 -2 -9 -4 -14 -4 -1 0 -4 -1 -7 -3 -3 -3 -6 -3 -12 -4 -4 -1 -11 -2 -15 -3 -5 -1 -11 -3 -14 -4 -3 0 -12 -1 -21 -2 -14 -1 -15 -1 -20 -4 -2 -1 -7 -3 -10 -4 -3 -1 -7 -2 -8 -4 -2 -2 -6 -3 -9 -4 -3 -1 -6 -3 -7 -4 -2 -2 -6 -3 -13 -4 -2 -1 -5 -2 -7 -4 -8 -7 -20 -4 -22 7 -1 5 -2 6 -14 5 -10 -1 -11 -1 -15 -4 -3 -1 -8 -3 -11 -4 -4 -1 -6 -2 -8 -4 -1 -1 -5 -3 -8 -4 -3 0 -5 -2 -6 -3 -1 -1 -3 -3 -5 -5 -6 -3 -5 -7 3 -8 4 -1 5 -2 3 -5 -1 -2 -4 -3 -10 -4 -6 0 -10 -2 -13 -3 -6 -5 -10 -4 -13 4 -2 6 -3 6 -13 5 -5 0 -12 -2 -14 -3 -3 0 -9 -2 -14 -2 -7 -1 -10 -1 -16 -4 -6 -3 -9 -4 -12 -4 -5 0 -11 -2 -15 -5 -1 -1 -4 -2 -7 -2 -10 -2 -11 -2 -15 -5 -4 -2 -7 -3 -12 -4 -4 0 -8 -2 -12 -4 -4 -2 -8 -3 -13 -4 -5 0 -11 -2 -15 -4 -4 -2 -10 -4 -14 -4 -4 -1 -10 -2 -13 -3 -12 -4 -14 -5 -27 -5 -9 -1 -17 -2 -19 -3 -12 -3 -27 1 -31 9 -2 6 -1 18 3 26 2 3 3 8 4 10 0 2 1 6 3 7 1 2 3 6 4 8 2 2 4 5 5 6 1 1 3 4 5 7 1 2 3 4 3 4 1 0 2 2 3 4 1 3 6 8 10 13 15 16 38 40 42 44 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 2 2 3 4 4 8 0 2 1 7 3 10 1 3 2 7 2 10 1 2 1 5 2 6 0 2 2 5 3 7 2 2 4 6 5 9 1 3 2 6 4 7 1 1 3 5 4 8 0 2 2 6 4 7 2 2 4 5 5 8 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 3 6 2 3 4 6 5 8 1 1 3 3 4 5 2 4 6 9 12 18 3 3 5 6 11 15 4 5 9 12 14 17 2 3 8 8 12 13 9 10 11 12 12 12 1 0 2 1 3 3 1 2 2 3 4 4 1 1 3 3 4 5 1 2 3 4 3 4 1 0 3 2 4 5 2 3 5 6 5 7 1 1 3 3 4 5 1 2 3 4 4 6 1 1 3 3 4 5 1 2 3 4 4 5 1 1 2 4 4 7 1 2 3 5 4 7 1 1 3 3 4 6 1 2 3 6 4 7 2 2 3 5 4 7 1 2 2 5 4 6 1 1 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 7 2 3 3 6 4 6 1 1 2 3 4 6 1 3 3 5 4 6 1 0 3 3 4 5 2 3 4 5 4 5 1 0 2 2 3 4 1 2 5 8 9 12 4 3 8 8 8 9 1 1 5 4 8 8 3 4 7 9 9 11 1 3 2 5 3 6 1 0 2 2 3 5 2 2 4 5 5 6 1 1 2 3 4 5 1 3 3 5 4 5 0 1 2 3 4 6 2 6 6 11 12 16 1 2 3 5 4 6 1 1 2 4 4 6 1 1 4 5 6 8 1 2 4 6 6 9 1 2 3 4 4 5 1 1 3 3 4 5 1 2 3 4 4 5 0 1 2 3 3 6 2 2 4 5 5 7 2 1 4 4 5 6 0 2 2 4 3 5 1 2 3 5 4 8 1 4 3 6 4 7 1 0 2 3 4 6 1 4 3 7 4 8 1 1 3 4 5 6 1 3 2 5 3 6 1 0 2 3 3 5 2 3 4 7 5 8 2 1 4 4 5 7 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 4 7 1 4 3 7 4 8 1 1 3 3 3 6 1 3 4 7 5 9 2 2 4 5 4 6 0 2 1 4 6 12 1 1 2 4 2 6 1 2 2 5 4 7 2 3 3 7 4 9 1 3 2 7 4 9 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 8 1 3 2 8 4 10 2 3 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 11 1 3 2 7 4 10 2 2 3 6 4 9 1 3 2 7 4 10 2 2 3 6 4 8 0 5 1 6 5 12 1 2 2 5 3 8 1 3 2 7 4 10 2 2 3 6 4 9 1 4 2 7 4 10 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 9 1 3 2 6 4 8 1 1 3 5 4 7 2 5 6 10 12 18 2 2 4 6 5 8 1 2 2 5 4 6 1 2 2 6 3 9 1 3 3 8 4 12 3 5 3 7 4 22 1 11 2 17 4 19 2 4 1 12 -2 21 -2 4 -2 5 -1 10 4 12 -4 18 -13 11 -5 -5 -10 -6 -31 -4 -16 1 -17 1 -24 4 -4 2 -9 3 -14 4 -6 1 -10 2 -14 4 -3 2 -7 3 -10 4 -7 0 -23 4 -29 6 -3 0 -7 1 -10 1 -9 0 -12 1 -17 8 -3 3 -5 6 -5 7 0 2 -1 2 -21 2 l-20 0 -3 -3z m-215 -586 c1 -3 1 -9 0 -11 -3 -3 -11 0 -11 5 0 6 9 10 11 6z m-1 -126 c3 -4 0 -11 -5 -11 -5 0 -5 4 -1 9 3 3 4 4 6 2z M662 1269 c-3 -1 -6 -1 -14 -1 -10 1 -12 1 -15 -1 -3 -1 -7 -2 -18 -3 -9 0 -17 -1 -20 -2 -4 -1 -8 -2 -11 -1 -4 0 -5 0 -8 -2 -1 -1 -5 -2 -8 -3 -3 -1 -8 -2 -10 -4 -2 -2 -6 -3 -9 -4 -2 0 -5 -2 -6 -2 -2 -1 -4 -3 -5 -4 -1 -1 -4 -2 -7 -2 -2 -1 -6 -2 -9 -4 -2 -2 -7 -3 -10 -4 -4 -1 -10 -2 -14 -4 -6 -3 -17 -5 -34 -5 -2 0 -4 -1 -7 -3 -2 -2 -5 -4 -6 -4 -2 -1 -3 -2 -4 -3 -1 -1 -3 -3 -6 -4 -3 -2 -7 -4 -8 -6 -2 -2 -4 -3 -5 -3 0 0 -3 -2 -5 -4 -3 -2 -5 -4 -5 -4 -1 0 -4 -2 -6 -4 -3 -2 -6 -4 -6 -4 -1 0 -3 -2 -5 -4 -3 -2 -6 -4 -7 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -7 -4 -2 -2 -5 -4 -6 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -3 -5 -3 -1 -1 -5 -3 -6 -5 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -4 -4 -1 -2 -2 -3 -3 -4 -1 0 -4 -2 -6 -4 -7 -7 -12 -11 -16 -13 -2 0 -5 -2 -6 -4 -2 -1 -5 -5 -8 -7 -3 -2 -6 -6 -7 -7 -2 -1 -4 -4 -6 -5 -1 -2 -4 -5 -5 -7 -1 -3 -6 -9 -11 -14 -6 -6 -11 -12 -12 -14 -1 -3 -3 -6 -5 -7 -1 -2 -2 -5 -3 -7 0 -5 -2 -9 -4 -11 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -1 -2 -3 -6 -4 -10 -1 -3 -3 -7 -4 -9 -2 -1 -3 -4 -4 -6 -1 -2 -2 -3 -5 -4 -5 -1 -8 -4 -12 -11 -2 -3 -4 -6 -5 -8 -3 -3 -5 -6 -9 -14 -1 -2 -4 -5 -5 -7 -2 -1 -4 -4 -5 -7 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -3 -4 -4 -7 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -6 -2 -3 -3 -6 -4 -6 -1 -1 -2 -3 -3 -6 -1 -2 -4 -6 -6 -8 -1 -2 -3 -5 -3 -6 0 -3 -2 -6 -5 -8 -1 -1 -3 -4 -4 -7 0 -3 -2 -6 -3 -7 -1 -1 -3 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -2 -3 -3 -6 -4 -9 -1 -4 -2 -7 -4 -10 -2 -2 -3 -5 -4 -7 -1 -3 -3 -8 -4 -11 -2 -4 -4 -9 -4 -11 -1 -2 -2 -6 -4 -8 -2 -3 -3 -7 -4 -10 -1 -3 -2 -8 -4 -10 -2 -3 -3 -8 -4 -11 -1 -4 -2 -8 -4 -11 -2 -3 -3 -6 -4 -11 -1 -7 -2 -10 -5 -15 -2 -2 -3 -5 -3 -9 -1 -5 -2 -9 -4 -13 -2 -3 -4 -8 -4 -12 -1 -4 -2 -10 -4 -14 -2 -5 -4 -11 -5 -17 0 -6 -2 -13 -3 -15 -1 -3 -3 -9 -3 -14 -2 -21 -4 -31 -8 -33 -1 -1 -1 -17 -1 -46 l0 -45 3 -3 c2 -3 5 -11 5 -16 0 -6 2 -11 4 -15 2 -2 3 -5 4 -8 1 -6 2 -9 4 -12 2 -1 3 -5 4 -8 1 -3 3 -7 4 -8 1 -1 3 -4 5 -7 1 -2 2 -5 3 -5 1 -1 2 -3 4 -6 1 -3 3 -5 4 -6 1 -1 2 -3 4 -4 2 -4 4 -7 12 -15 l6 -6 6 0 c9 1 16 0 22 -4 4 -3 5 -3 14 -3 7 0 11 1 14 2 5 2 15 4 25 5 7 1 11 2 15 4 4 3 7 3 13 4 5 1 10 2 14 4 5 2 9 3 17 4 5 1 13 2 17 3 5 1 10 1 14 0 5 0 6 0 9 2 2 1 5 3 7 3 1 1 3 2 4 3 1 1 4 3 7 5 3 2 7 4 8 5 1 2 3 3 4 3 0 0 3 2 5 4 3 2 5 4 6 4 0 0 2 2 5 3 2 2 5 4 7 5 2 1 4 3 4 4 1 1 3 3 5 4 1 1 3 3 4 4 1 2 2 3 3 4 3 1 41 39 45 46 1 1 3 3 4 3 0 1 2 3 3 6 4 6 7 10 23 25 16 16 21 21 27 24 2 1 4 3 6 4 1 2 3 3 5 4 1 1 3 3 4 4 1 1 3 3 5 4 3 2 6 4 15 16 3 3 6 7 8 9 2 2 3 4 3 4 0 1 13 19 20 27 1 2 3 5 4 7 1 1 3 5 5 7 10 12 12 14 15 18 1 2 4 6 5 8 1 2 3 6 4 7 2 1 3 4 4 6 4 7 9 13 20 24 6 7 12 12 12 14 1 1 6 6 12 12 6 6 11 12 12 13 7 15 13 20 15 15 2 -5 0 -39 -3 -48 -3 -6 -3 -10 -4 -25 -1 -11 -2 -20 -3 -25 -1 -6 -2 -10 -1 -13 0 -3 0 -5 -2 -10 -2 -6 -2 -6 0 -10 1 -4 2 -5 0 -9 0 -2 -1 -10 -2 -19 -1 -13 -1 -17 -4 -25 -2 -8 -3 -14 -4 -26 -1 -9 -2 -18 -3 -19 -1 -4 3 -29 6 -33 3 -5 5 -9 5 -12 0 -2 1 -8 2 -13 1 -7 2 -12 2 -15 -1 -3 0 -10 2 -18 1 -8 2 -15 2 -17 0 -1 1 -5 3 -7 1 -3 3 -7 5 -10 3 -7 17 -20 26 -25 2 -1 4 -3 6 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -3 1 -1 3 -3 6 -5 3 -1 6 -3 6 -5 1 -1 4 -2 6 -3 3 -1 6 -3 8 -4 2 -2 4 -3 6 -4 1 0 5 -1 7 -2 4 -2 5 -2 7 -1 5 2 8 1 12 -1 2 -2 5 -3 7 -4 1 0 5 -2 8 -4 6 -4 10 -4 16 1 4 2 5 3 16 3 10 0 11 1 14 4 4 3 4 3 12 3 13 -2 20 2 18 10 0 4 1 7 6 13 2 2 4 5 4 5 0 1 1 4 3 8 4 7 4 11 0 16 -6 6 -5 10 1 13 4 2 4 6 0 10 -1 2 -4 5 -5 7 -2 6 -4 7 -8 3 -2 -1 -5 -4 -7 -5 -2 0 -5 -3 -7 -4 -5 -5 -9 -4 -17 3 -7 7 -8 9 -9 15 -1 2 -2 5 -4 8 -3 3 -3 6 -4 12 -1 9 -3 18 -5 23 -6 13 -4 89 2 110 2 7 3 14 4 47 1 18 1 26 2 29 1 2 2 5 3 8 1 2 3 6 6 9 2 4 5 7 6 11 1 3 2 7 3 9 1 2 2 7 3 11 0 4 2 9 4 13 3 5 3 7 4 15 1 11 2 17 5 23 2 4 2 9 3 22 1 12 2 19 3 21 2 5 3 12 4 29 3 37 3 40 6 48 1 5 2 11 3 18 1 9 1 11 4 17 2 4 3 9 4 14 1 8 2 11 6 18 1 2 2 5 2 8 0 4 1 8 5 13 1 2 3 6 3 10 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 7 2 8 1 2 3 3 3 5 1 1 2 4 3 8 1 3 2 7 4 9 2 3 3 7 4 10 1 3 2 7 3 9 3 3 5 6 5 10 1 2 2 5 4 8 2 2 4 7 4 11 1 3 3 8 4 11 2 3 3 8 4 12 0 4 1 9 4 15 6 12 6 35 0 39 -1 2 -3 5 -5 7 -4 8 -8 11 -17 11 -38 1 -46 0 -51 -4 -3 -3 -4 -3 -11 -4 -5 0 -8 -1 -10 -3 -1 -1 -4 -3 -5 -4 -2 -1 -5 -3 -8 -4 -4 -3 -6 -3 -13 -1 -3 1 -4 1 -10 -1 -3 -2 -9 -3 -12 -3 -4 -1 -7 -2 -9 -3 -1 -1 -4 -3 -7 -4 -2 -1 -6 -4 -8 -5 -1 -2 -7 -7 -12 -12 -18 -17 -50 -49 -61 -63 -3 -2 -6 -6 -8 -8 -2 -2 -5 -5 -5 -7 -1 -1 -3 -3 -4 -4 0 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -4 -4 -7 0 -3 -2 -7 -4 -9 -2 -2 -3 -5 -4 -7 -1 -7 -6 -21 -10 -24 -3 -3 -3 -4 0 -8 3 -4 3 -4 -2 -9 -2 -3 -4 -6 -5 -8 -2 -2 -4 -4 -7 -5 -5 -1 -6 -2 -8 -8 -2 -5 -4 -7 -20 -24 -11 -10 -19 -19 -19 -19 0 -1 -2 -3 -4 -5 -2 -3 -5 -6 -5 -8 -1 -3 -3 -5 -4 -6 -3 -4 -4 -8 -4 -18 0 -9 -1 -10 -3 -13 -2 -1 -4 -5 -5 -7 0 -3 -2 -6 -4 -6 -1 -1 -3 -3 -4 -5 -4 -9 -22 -27 -27 -27 -3 0 -5 -4 -5 -9 0 -4 0 -5 -4 -9 -3 -3 -6 -5 -7 -6 -5 -3 -19 -17 -22 -22 -1 -2 -3 -5 -4 -7 -2 -2 -3 -5 -3 -7 -1 -4 -9 -18 -11 -19 -4 -2 -5 -4 -5 -10 0 -3 -1 -6 -1 -8 -3 -5 -11 -12 -15 -14 -2 -2 -6 -4 -7 -5 -1 -2 -4 -4 -6 -5 -2 0 -3 -1 -3 -2 0 -2 -10 -11 -14 -13 -9 -4 -22 -17 -26 -27 -2 -3 -4 -7 -5 -8 -2 -3 -3 -5 -3 -11 0 -7 0 -8 -3 -10 -2 -2 -4 -5 -5 -8 -2 -2 -6 -8 -9 -11 -3 -4 -7 -9 -7 -12 -1 -2 -4 -7 -6 -10 -4 -5 -4 -5 -9 -5 -8 0 -19 -3 -22 -6 -1 -2 -4 -3 -6 -4 -4 0 -8 -2 -10 -4 -1 -1 -3 -3 -5 -4 -3 -1 -5 -2 -6 -3 -1 -1 -4 -4 -6 -6 -12 -8 -15 -10 -16 -11 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -2 -2 -3 -3 -4 -1 0 -9 -7 -18 -16 -18 -18 -20 -19 -25 -15 -3 4 -2 24 2 37 2 5 3 13 4 19 1 6 2 11 4 16 2 5 4 10 4 15 0 4 2 8 3 12 2 3 4 9 5 13 0 4 2 10 4 14 2 3 3 8 4 12 0 3 2 8 4 12 2 3 3 8 4 12 1 4 2 8 4 11 2 3 3 6 4 11 1 4 2 7 4 10 2 3 3 7 4 10 1 3 2 8 4 10 2 3 3 8 4 11 1 3 2 7 4 9 2 2 3 5 4 7 1 6 2 10 5 12 1 1 2 4 3 6 1 6 2 10 5 12 1 1 2 4 3 6 0 4 2 8 5 10 1 1 2 4 3 6 0 4 2 8 4 10 1 1 3 4 4 7 1 3 3 7 4 8 2 1 4 4 4 6 1 3 3 5 4 6 1 2 3 4 4 6 1 3 3 5 11 15 2 2 4 7 5 10 1 3 3 7 4 9 2 2 3 5 4 9 1 4 2 7 4 10 2 2 3 5 4 7 1 6 1 7 4 10 2 2 4 6 5 8 0 2 2 5 3 6 1 2 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 6 1 3 7 10 13 17 7 6 12 12 12 12 0 1 1 4 3 6 2 3 3 7 4 10 1 3 2 6 4 8 2 2 3 6 4 8 1 3 3 7 4 8 1 2 3 5 4 7 1 2 2 5 4 7 1 2 3 5 4 7 0 3 2 6 3 7 2 1 4 5 5 8 2 3 3 6 4 6 0 0 2 3 4 6 2 4 4 7 4 8 1 0 2 2 3 4 1 3 4 6 6 9 8 10 10 13 12 18 0 3 2 7 4 9 1 2 2 5 3 7 1 7 1 8 4 10 1 2 3 4 4 6 1 2 4 6 7 10 3 3 7 8 9 11 2 2 6 6 8 7 9 5 13 12 10 17 -4 5 -3 13 1 15 4 1 34 30 37 35 1 1 3 4 5 7 6 7 6 12 0 14 -8 1 -8 4 -1 11 7 6 12 7 12 0 0 -5 4 -6 10 -3 2 1 3 3 3 4 0 2 -3 5 -5 5 0 0 -2 1 -3 2 -3 2 -2 3 4 6 3 1 5 3 6 4 2 2 3 2 7 2 5 0 6 0 8 4 3 4 5 5 24 6 14 0 15 0 20 3 3 2 7 3 11 4 3 0 8 1 11 2 5 1 6 1 11 0 4 -1 7 -2 9 -2 1 0 3 -1 5 -3 2 -1 5 -3 7 -4 3 -2 7 -5 19 -17 4 -4 9 -8 10 -8 1 -1 2 -2 3 -4 1 -1 3 -3 5 -4 2 -1 5 -2 6 -4 1 -1 5 -3 7 -4 3 -1 6 -3 8 -4 1 -2 4 -3 6 -4 2 -1 6 -2 7 -4 3 -2 6 -3 9 -4 3 -1 7 -2 9 -4 4 -2 6 -3 12 -4 4 -1 10 -2 14 -4 11 -5 25 -5 27 -2 1 1 2 4 2 5 0 5 8 11 11 9 0 -1 2 -1 3 0 5 1 4 5 -1 9 -6 5 -6 8 -3 12 2 3 3 3 8 3 6 0 8 2 8 6 -1 4 -4 8 -8 10 -2 1 -6 4 -8 6 -6 8 -30 32 -37 38 -3 2 -8 6 -11 8 -2 2 -6 6 -8 7 -3 2 -6 4 -8 5 -1 1 -3 3 -4 4 -1 1 -4 3 -8 4 -3 2 -6 3 -6 4 0 1 -5 4 -9 5 -2 0 -5 2 -8 3 -2 2 -6 3 -10 4 -3 0 -7 1 -8 2 -3 2 -14 5 -17 5 -1 0 -4 -1 -6 -2z M2294 1154 c0 -1 -5 -1 -10 -2 -8 -1 -10 -1 -12 -4 -2 -1 -6 -3 -8 -4 -3 -1 -6 -3 -6 -4 -1 -2 -3 -3 -5 -4 -2 -1 -4 -3 -6 -6 -1 -2 -3 -4 -3 -4 -1 0 -2 -2 -4 -5 -1 -3 -3 -7 -4 -8 -1 -1 -3 -4 -5 -6 -1 -3 -3 -5 -3 -6 -1 -1 -3 -3 -4 -6 0 -3 -2 -6 -4 -8 -2 -2 -3 -6 -4 -8 0 -5 -1 -7 -5 -11 -1 -2 -2 -5 -3 -7 -1 -6 -2 -9 -4 -13 -2 -2 -3 -6 -4 -10 -1 -4 -2 -7 -4 -10 -2 -2 -3 -3 -3 -4 0 -3 -3 -12 -5 -16 -1 -3 -3 -8 -4 -11 -1 -3 -3 -7 -4 -9 -2 -2 -3 -6 -4 -9 -1 -3 -2 -6 -4 -9 -2 -2 -4 -6 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -6 -1 -1 -2 -4 -3 -6 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -6 -3 -5 -20 -25 -22 -26 -1 0 -4 -2 -7 -4 -2 -2 -5 -4 -6 -5 -2 -1 -3 -2 -4 -3 -1 -1 -4 -3 -8 -4 l-6 -2 -3 -7 c-1 -4 -3 -8 -4 -9 -3 -4 -4 -7 -5 -15 -1 -6 -1 -9 -4 -13 -2 -2 -3 -6 -3 -7 0 -4 -2 -8 -4 -10 -1 -1 -3 -3 -4 -5 -1 -2 -5 -7 -9 -11 -4 -5 -7 -9 -7 -9 0 -1 -4 -5 -8 -10 -15 -15 -15 -15 -18 -25 -2 -4 -4 -10 -5 -12 0 -2 -1 -6 -1 -10 0 -9 0 -10 -5 -15 -2 -2 -5 -6 -7 -8 -3 -3 -5 -6 -6 -7 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -5 -4 -1 -1 -2 -3 -3 -3 0 -1 -3 -4 -7 -7 l-6 -6 0 -9 c-1 -12 -3 -18 -13 -28 l-4 -4 0 -8 0 -8 -5 -5 c-2 -2 -4 -5 -5 -5 -1 -2 -11 -10 -20 -18 -5 -5 -12 -11 -15 -14 -2 -4 -6 -8 -7 -9 -4 -4 -4 -7 -4 -14 1 -7 -1 -11 -4 -11 -2 0 -4 -1 -6 -2 -8 -6 -12 -9 -12 -11 -1 0 -3 -2 -5 -3 -2 -1 -4 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -5 -7 -9 -4 -4 -8 -9 -10 -11 -1 -2 -4 -6 -7 -9 -3 -4 -6 -8 -7 -10 -3 -6 -8 -6 -10 0 0 2 0 22 0 45 1 43 1 45 5 48 4 2 5 8 3 15 -2 6 0 11 4 15 2 3 4 6 5 8 1 2 2 6 4 7 2 3 3 6 4 9 1 3 2 8 4 10 3 4 3 7 4 14 1 5 2 12 3 16 1 3 2 7 2 9 -1 2 0 7 1 11 1 3 2 8 2 11 1 2 2 6 4 9 2 2 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 10 1 3 3 8 4 12 3 6 5 17 5 27 0 20 0 25 3 31 2 3 3 8 4 12 1 6 2 9 5 12 0 1 2 4 3 7 1 3 3 7 4 7 1 1 3 4 3 7 1 3 3 6 5 7 1 1 3 5 4 8 2 2 3 5 4 5 1 1 2 3 3 6 2 2 4 5 5 6 1 1 2 4 4 7 1 3 3 7 5 8 1 1 3 4 3 7 1 2 3 6 4 7 2 2 3 5 4 7 1 3 2 6 4 9 2 2 3 6 4 11 1 3 2 8 4 11 2 3 2 6 3 16 1 14 1 16 -3 20 -1 1 -3 4 -4 6 -1 1 -3 4 -4 6 -2 2 -6 7 -8 10 -3 3 -8 9 -11 12 -10 10 -12 10 -19 7 -9 -4 -13 -3 -26 10 -11 12 -13 13 -22 13 -12 0 -13 -1 -19 -14 -3 -7 -6 -13 -7 -14 -2 -1 -4 -4 -5 -6 -1 -3 -3 -6 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -4 -8 -1 -3 -2 -5 -1 -7 0 -3 -2 -7 -5 -11 -2 -1 -4 -4 -5 -7 -1 -2 -3 -6 -4 -7 -1 -1 -4 -4 -5 -6 -6 -10 -7 -12 -10 -15 -2 -3 -5 -6 -6 -9 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -1 -2 -3 -6 -5 -8 -2 -1 -4 -5 -4 -7 -1 -3 -3 -6 -5 -9 -1 -2 -3 -6 -4 -8 0 -2 -1 -5 -3 -7 -3 -5 -4 -7 -5 -16 -1 -11 -3 -14 -10 -21 -8 -8 -8 -14 -2 -18 5 -2 8 -1 13 4 7 7 7 7 8 23 1 16 2 19 5 23 1 1 2 3 3 5 1 2 3 6 5 8 1 2 3 5 3 5 0 0 5 6 11 12 5 6 11 12 12 15 1 2 4 5 6 7 1 2 3 5 3 7 1 1 2 4 4 6 1 2 3 7 4 11 0 3 2 9 4 12 2 5 2 9 3 17 l1 10 3 0 4 0 0 -10 c1 -9 1 -10 -2 -19 -2 -5 -4 -12 -4 -16 -1 -5 -2 -8 -5 -13 -2 -4 -4 -10 -4 -12 -1 -3 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -3 -3 -7 -4 -9 -2 -2 -3 -4 -3 -4 0 -3 -2 -9 -5 -12 -1 -2 -3 -5 -4 -7 0 -3 -2 -6 -4 -7 -1 -1 -3 -5 -4 -8 0 -3 -2 -6 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -5 -4 -6 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -7 -1 0 -2 -3 -4 -6 -2 -4 -3 -7 -4 -7 -1 -1 -2 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -3 -3 -6 -1 -3 -4 -7 -5 -9 -2 -2 -4 -5 -4 -6 0 -2 -1 -4 -6 -12 -1 -1 -2 -3 -2 -4 0 -2 -1 -4 -5 -10 -1 -2 -3 -5 -3 -8 -1 -2 -2 -6 -4 -8 -2 -3 -4 -7 -4 -11 -1 -3 -3 -8 -5 -9 -2 -3 -2 -4 -3 -12 -1 -3 -2 -7 -4 -10 -3 -4 -3 -5 -4 -16 -1 -13 -2 -16 -3 -16 -2 0 -3 3 -5 10 -3 10 -7 8 -8 -4 -1 -3 -2 -9 -3 -12 -1 -3 -2 -8 -3 -10 0 -3 -1 -11 -2 -19 -1 -8 -2 -16 -3 -18 -3 -7 -5 -27 -5 -51 0 -19 0 -19 4 -22 4 -1 4 -4 0 -9 -4 -4 -4 -7 -4 -22 0 -12 1 -13 4 -18 1 -2 3 -7 4 -10 1 -3 2 -6 4 -8 1 -1 3 -5 4 -7 1 -3 3 -6 5 -9 2 -2 4 -5 5 -7 6 -9 9 -13 32 -36 9 -9 18 -17 18 -17 1 0 3 -2 5 -3 2 -2 5 -4 6 -5 2 -1 5 -3 7 -5 2 -2 5 -3 6 -3 1 0 6 -2 10 -4 l8 -3 19 0 c18 0 20 0 29 3 5 2 13 3 17 4 7 1 10 2 13 4 3 2 8 4 10 4 3 1 7 2 10 4 2 2 5 3 7 4 3 0 6 2 8 4 2 1 6 4 8 5 2 1 5 2 6 3 1 1 3 3 5 4 2 0 5 3 7 4 1 2 5 5 8 8 7 6 23 21 26 24 1 2 4 6 8 9 3 3 7 8 9 10 2 2 6 6 8 9 1 2 4 6 4 8 1 3 3 6 4 7 2 1 4 4 5 7 0 3 2 6 3 7 0 1 2 3 4 6 1 2 5 8 8 11 4 5 7 8 8 12 1 3 2 5 4 6 1 1 3 3 4 4 1 2 2 3 4 4 1 1 3 3 4 4 0 2 4 6 7 9 4 4 8 9 9 11 2 2 6 7 9 10 3 4 6 7 6 7 0 1 6 8 12 14 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 1 1 3 4 4 6 2 2 3 3 6 4 6 0 6 1 4 5 -1 5 0 7 4 9 7 2 10 -4 6 -9 -2 -3 -2 -3 -1 -6 3 -4 2 -4 -1 -8 -3 -3 -3 -4 -3 -9 0 -4 0 -5 -2 -7 -5 -4 -6 -5 -6 -10 0 -3 0 -5 -3 -7 -2 -1 -3 -3 -3 -4 0 -1 1 -3 3 -4 2 -1 3 -3 3 -5 0 -2 -1 -4 -3 -6 -3 -5 -4 -9 -1 -12 3 -4 3 -6 -1 -9 l-3 -2 0 -25 -1 -24 -2 -7 c-2 -3 -4 -9 -4 -14 -1 -4 -1 -9 -2 -11 0 -1 -1 -5 -3 -7 -2 -3 -3 -7 -4 -10 -1 -3 -2 -7 -3 -8 -3 -5 -3 -7 0 -11 4 -5 4 -12 -1 -22 -4 -9 -5 -20 -2 -30 l1 -6 -2 -2 c-6 -4 -6 -5 -6 -10 0 -3 1 -8 2 -13 2 -7 2 -7 1 -14 -2 -4 -2 -12 -2 -21 -1 -8 -1 -16 -2 -17 -2 -6 -1 -16 2 -23 5 -11 5 -13 1 -18 -5 -5 -5 -4 0 -9 3 -5 4 -6 1 -9 -1 -2 -2 -5 -2 -8 0 -4 0 -8 -1 -9 0 -2 0 -4 2 -8 2 -5 4 -24 3 -28 -1 -1 -1 -4 -1 -6 0 -4 1 -5 7 -4 8 1 10 -3 5 -10 -2 -2 -3 -5 -3 -6 0 0 -2 -3 -4 -5 -2 -3 -3 -5 -3 -7 1 -3 1 -4 9 -7 3 -2 5 -7 6 -20 1 -9 1 -11 4 -17 1 -3 3 -7 4 -9 0 -2 1 -5 3 -7 1 -2 3 -6 5 -8 4 -7 12 -14 17 -16 4 -1 5 -2 7 -7 3 -5 4 -6 8 -9 3 -1 7 -3 8 -5 2 -1 5 -2 8 -3 3 0 7 -2 9 -3 6 -4 8 -5 11 -5 2 0 7 -2 11 -4 7 -3 8 -4 19 -4 6 0 13 0 15 0 2 -1 4 -1 9 2 3 2 9 4 13 5 8 2 9 3 9 8 0 3 1 5 4 8 l4 4 -1 9 c0 7 -1 10 -3 14 -1 2 -3 7 -4 10 -1 3 -2 6 -3 8 -2 1 -4 4 -4 6 -1 2 -4 5 -5 7 -6 7 -11 14 -12 18 -1 2 -3 5 -4 8 -3 4 -4 5 -4 15 0 11 2 24 5 36 3 11 3 23 -2 32 l-3 7 0 40 c0 22 -1 44 -1 50 -1 9 -1 12 0 15 2 3 2 7 1 13 0 9 2 23 5 35 1 3 2 11 2 18 1 14 3 29 6 38 1 3 2 11 3 19 0 15 2 31 4 34 1 2 4 22 4 29 0 7 2 19 5 28 1 4 2 11 3 19 1 8 2 15 4 24 3 12 3 14 3 29 1 16 1 19 4 19 1 0 3 1 4 3 2 2 2 3 3 11 0 7 0 10 1 13 2 2 2 5 1 14 0 8 0 12 1 16 1 2 2 10 3 16 1 10 1 13 4 19 2 4 3 9 4 14 1 4 2 10 4 13 2 4 3 9 4 13 1 4 2 8 4 11 2 3 3 7 4 12 1 3 2 7 3 9 0 1 2 3 3 4 1 1 2 5 2 8 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 8 4 11 2 2 3 7 4 10 1 4 2 7 3 9 5 7 5 7 4 14 0 7 1 11 5 14 0 1 3 4 5 7 1 3 3 5 4 5 1 0 3 4 4 9 0 1 2 5 3 7 2 2 3 7 4 11 1 3 2 7 4 10 3 3 3 6 4 12 1 5 2 9 4 12 2 4 3 8 4 13 1 4 2 10 4 14 2 5 3 11 4 15 1 5 2 11 4 15 2 5 3 10 4 16 1 6 2 11 4 16 2 4 4 11 4 16 1 4 3 12 4 16 3 7 6 20 7 30 0 4 1 6 3 7 2 2 2 3 2 10 0 9 0 9 -3 9 -1 1 -3 3 -5 6 -2 2 -6 8 -10 11 -7 7 -8 7 -13 8 -3 1 -7 2 -8 3 -5 2 -27 2 -32 0 -5 -2 -11 -1 -15 2 -3 2 -6 3 -10 3 -3 1 -6 1 -8 2 -1 0 -2 0 -2 0z m-455 -151 c2 -3 0 -7 -3 -9 -2 -1 -4 -3 -4 -5 -1 -2 -3 -3 -4 -3 -3 0 -3 4 1 8 2 2 4 5 5 7 2 3 3 4 5 2z M1057 589 c-2 -1 -14 -15 -20 -22 -2 -2 -4 -5 -4 -7 -2 -4 -8 -10 -13 -16 -2 -1 -4 -4 -4 -6 -1 -2 -3 -4 -4 -5 0 -1 -2 -3 -3 -5 -1 -2 -3 -5 -5 -6 -1 -2 -3 -5 -5 -7 -1 -3 -2 -5 -3 -5 -1 0 -2 -3 -4 -6 -2 -3 -4 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -6 -2 -1 -3 -4 -4 -6 -1 -2 -3 -5 -5 -7 -1 -2 -3 -4 -3 -5 0 0 -2 -3 -4 -5 -2 -3 -4 -6 -5 -8 0 -1 -1 -4 -3 -6 -2 -4 -2 -7 1 -7 3 0 8 4 22 19 24 24 31 33 37 44 1 2 3 5 4 6 1 1 3 3 4 6 2 3 3 5 4 6 1 0 2 3 4 6 1 4 3 7 4 7 1 1 3 3 4 6 1 2 2 6 4 7 1 1 3 4 4 7 0 2 2 5 3 6 2 1 3 4 4 6 1 2 3 6 4 8 7 9 5 17 -2 13z"/></g></svg></a>
+      <p class="tagline">The artisan toolkit</p>
+      <p class="footer-note">A web framework for Crystal built on typed contracts and real-time. MIT licensed.</p>
+    </div>
+    <nav aria-label="Framework">
+      <h2>Framework</h2>
+      <ul>
+        <li><a href="../get-started/">Get started</a></li>
+        <li><a href="../features/">Features</a></li>
+        <li><a href="../performance/">Performance</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/releases">Releases</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Learn">
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="https://azutopia.gitbook.io/azu/">Documentation</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/tutorials/getting-started.md">Tutorial</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/examples.md">Examples</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/breaking-changes.md">Breaking changes</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Toolkit">
+      <h2>Toolkit</h2>
+      <ul>
+        <li><a href="../ecosystem/cql/">CQL</a></li>
+        <li><a href="../ecosystem/joobq/">JoobQ</a></li>
+        <li><a href="../ecosystem/authly/">Authly</a></li>
+        <li><a href="../ecosystem/session/">Session</a></li>
+        <li><a href="../ecosystem/cli/">Azu CLI</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Community">
+      <h2>Community</h2>
+      <ul>
+        <li><a href="https://github.com/azutoolkit/azu">GitHub</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/issues">Issues</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/contributing/setup.md">Contributing</a></li>
+        <li><a href="https://github.com/azutoolkit/azu/blob/master/SECURITY.md">Security</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <p>Azu 1.5.5 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
+    <p><a href="../legacy/">2021 documentation archive</a></p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+</body>
+</html>
