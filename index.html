@@ -47,6 +47,8 @@
     <symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4c-2.500 0-3 1.200-3 3v2.500c0 1.300-.8 2.500-2.200 2.500 1.400 0 2.200 1.200 2.200 2.500V17c0 1.800.5 3 3 3M15 4c2.500 0 3 1.200 3 3v2.500c0 1.300.8 2.500 2.200 2.500-1.400 0-2.200 1.200-2.200 2.500V17c0 1.800-.5 3-3 3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.800v5.600c0 4.300 2.900 7.700 7 9.100 4.100-1.400 7-4.800 7-9.100V5.800z"/><path d="m9.200 12.200 2 2 3.700-4"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.500 8.500 4.500-8.500 4.500L3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500M3.500 16l8.500 4.500 8.500-4.500"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.500 21V4M5.500 4.500c3.500-1.800 6 1.800 9.500 0 1.200-.6 2.300-.8 3.500-.5v9c-1.200-.3-2.300-.1-3.500.5-3.500 1.800-6-1.800-9.500 0"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
@@ -429,6 +431,24 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
         <a class="more" href="https://azutopia.gitbook.io/azu/reference/cache">Cache <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></div>
+        <h3>Frontends</h3>
+        <p>Vite assets with hot reload in development, and Inertia pages in React, Vue or Svelte answered by typed endpoints.</p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/inertia">Inertia <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
+        <h3>Mail</h3>
+        <p>Mailers with Jinja bodies, SMTP delivery from <code>MAIL_URL</code>, background sending and a mailbox to assert on in specs.</p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/mail">Mail <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></div>
+        <h3>Feature flags</h3>
+        <p>Switches, percentage rollouts and per-user scopes, in memory or Redis, checked in endpoints and templates.</p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/features">Features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
         <h3>Testing and docs</h3>
         <p>A test client that goes through the real router, and OpenAPI 3.1 from your contracts.</p>
@@ -437,7 +457,7 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
         <h3>Development</h3>
-        <p>A dashboard, SQL and N+1 insight, <code>.env</code> loading and a CLI that generates working apps.</p>
+        <p>A dashboard with requests, SQL, jobs, mail and flags, <code>.env</code> loading and a CLI that generates working apps.</p>
         <a class="more" href="./features/#developer-experience">Developer experience <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
     </div>
@@ -670,8 +690,46 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
       <article class="card">
         <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
         <h3>Azu CLI</h3>
-        <p>Creates projects and generates scaffolds, models, channels and authentication.</p>
+        <p>Creates projects and generates scaffolds, models, frontends, mailers and authentication.</p>
         <a class="more" href="./ecosystem/cli/">Azu CLI <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+    <p class="lead reveal" style="margin:2.5rem auto 1.25rem;text-align:center">And inside Azu itself, modules you opt into with one <code>require</code>. An app that does not ask for one pays nothing for it.</p>
+    <div class="kit reveal">
+      <article class="card">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
+        <h3>Mail</h3>
+        <p>Mailers with Jinja bodies, SMTP delivery and a mailbox for specs.</p>
+        <p><code>require "azu/mail"</code></p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/mail">Mail <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
+        <h3>Vite</h3>
+        <p>Script and style tags from the dev server or the build manifest.</p>
+        <p><code>require "azu/vite"</code></p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/vite">Vite <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></div>
+        <h3>Inertia</h3>
+        <p>React, Vue or Svelte pages answered by typed endpoints.</p>
+        <p><code>require "azu/inertia"</code></p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/inertia">Inertia <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></div>
+        <h3>Feature flags</h3>
+        <p>Switches and percentage rollouts, in memory or Redis.</p>
+        <p><code>require "azu/features"</code></p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/features">Feature flags <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+        <h3>Dev tools</h3>
+        <p>A dashboard for requests, SQL, jobs, mail and flags.</p>
+        <p><code>require "azu/dev"</code></p>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/azu-dev">Dev tools <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
     </div>
   </div>

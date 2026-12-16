@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azu CLI · The Azu Toolkit</title>
-<meta name="description" content="The command line for the Azu Toolkit. Creates projects and generates scaffolds, models, channels and authentication.">
+<meta name="description" content="The command line for the Azu Toolkit. Creates projects and generates scaffolds, models, frontends, mailers and authentication.">
 
 <link rel="canonical" href="https://azutoolkit.github.io/azu/ecosystem/cli/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="Azu CLI · The Azu Toolkit">
-<meta property="og:description" content="The command line for the Azu Toolkit. Creates projects and generates scaffolds, models, channels and authentication.">
+<meta property="og:description" content="The command line for the Azu Toolkit. Creates projects and generates scaffolds, models, frontends, mailers and authentication.">
 <meta property="og:url" content="https://azutoolkit.github.io/azu/ecosystem/cli/">
 <meta property="og:image" content="https://azutoolkit.github.io/azu/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,8 @@
     <symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4c-2.500 0-3 1.200-3 3v2.500c0 1.300-.8 2.500-2.200 2.500 1.400 0 2.200 1.200 2.200 2.500V17c0 1.800.5 3 3 3M15 4c2.500 0 3 1.200 3 3v2.500c0 1.300.8 2.500 2.200 2.500-1.400 0-2.200 1.200-2.200 2.500V17c0 1.800-.5 3-3 3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.800v5.600c0 4.300 2.900 7.700 7 9.100 4.100-1.400 7-4.800 7-9.100V5.800z"/><path d="m9.200 12.200 2 2 3.700-4"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.500 8.500 4.500-8.500 4.500L3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500M3.500 16l8.500 4.500 8.500-4.500"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.500 21V4M5.500 4.500c3.500-1.800 6 1.800 9.500 0 1.200-.6 2.300-.8 3.500-.5v9c-1.200-.3-2.300-.1-3.500.5-3.500 1.800-6-1.800-9.500 0"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
@@ -104,11 +106,14 @@
     <h2 class="sr-only">What Azu CLI gives you</h2>
     <div class="cards reveal">
       <article class="card"><h3>Project generator</h3><p><code>azu new</code> creates a web, API or CLI project. <code>--docker</code> adds a multi-stage Dockerfile; a GitHub Actions workflow comes by default.</p></article>
-      <article class="card"><h3>Generators</h3><p>Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, session authentication and jobs.</p></article>
+      <article class="card"><h3>Generators</h3><p>Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, jobs, mailers and feature flags.</p></article>
+      <article class="card"><h3>Frontends</h3><p><code>azu new --frontend</code> sets up Vite, or Inertia with React, Vue or Svelte; <code>scaffold --inertia</code> writes the CRUD pages as components, and <code>azu dev</code> runs Vite beside the app.</p></article>
+      <article class="card"><h3>Authentication</h3><p><code>azu generate auth</code> writes session sign-in; <code>--social</code> adds sign-in with Google, GitHub and other providers through Authly.</p></article>
       <article class="card"><h3>Database commands</h3><p>Create, migrate, roll back, seed, reset and status, on CQL migrations.</p></article>
       <article class="card"><h3>Development server</h3><p><code>azu dev</code> rebuilds and restarts the app when sources change, and keeps the running app when a build fails.</p></article>
       <article class="card"><h3>Diagnostics</h3><p><code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment and <code>azu console</code> opens Crystal's interpreter with the app loaded.</p></article>
       <article class="card"><h3>OpenAPI</h3><p>Export a document from the code, or generate code from a document.</p></article>
+      <article class="card"><h3>Ready for coding agents</h3><p>Every project gets an <code>AGENTS.md</code> that tells a coding agent how the app is laid out and where the installed shards keep their docs.</p></article>
     </div>
   </div>
 </section>
