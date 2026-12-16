@@ -3,12 +3,21 @@
 # Build flags (see benchmark/apps/manifest.json):
 #   -Dbench_minimal_handlers  only Rescuer, to separate the router/endpoint cost from the default middleware
 #   -Dbench_raw_db            the DB scenarios use crystal-sqlite3 directly instead of CQL
+#   -Dbench_pg               PostgreSQL instead of SQLite (CQL's own driver; crystal-pg with -Dbench_raw_db)
 #   -Dbench_ecr               render the shared compiled ECR template instead of Crinja
 require "../../../../src/azu"
 {% if flag?(:bench_ecr) %}
   require "ecr"
 {% end %}
-require "sqlite3"
+# With -Dbench_pg the CQL build loads no driver shard: CQL serves postgres:// with its own driver, which is
+# what an Azu app gets by default. The raw-database build uses crystal-pg, like the other frameworks.
+{% if flag?(:bench_pg) %}
+  {% if flag?(:bench_raw_db) %}
+    require "pg"
+  {% end %}
+{% else %}
+  require "sqlite3"
+{% end %}
 require "db"
 require "cql"
 require "../../common/bench"
@@ -56,18 +65,18 @@ module BenchApp
 
     def self.find_item(id : String) : Bench::Row?
       key = id.to_i64? || return nil
-      RAW_DB.query_one?("SELECT id, name, value FROM items WHERE id = ?", key, as: {Int64, String, Int64}).try { |r| Bench::Row.new(*r) }
+      RAW_DB.query_one?(Bench::SQL_FIND, key, as: {Int64, String, Int64}).try { |r| Bench::Row.new(*r) }
     end
 
     def self.list_items : Array(Bench::Row)
       rows = [] of Bench::Row
-      RAW_DB.query("SELECT id, name, value FROM items ORDER BY id LIMIT ?", Bench::DB_LIST_LIMIT) do |rs|
+      RAW_DB.query(Bench::SQL_LIST, Bench::DB_LIST_LIMIT) do |rs|
         rs.each { rows << Bench::Row.new(rs.read(Int64), rs.read(String), rs.read(Int64)) }
       end
       rows
     end
   {% else %}
-    BenchDB = CQL::Schema.define(:bench, adapter: CQL::Adapter::SQLite, uri: Bench::DB_URI) do
+    BenchDB = CQL::Schema.define(:bench, adapter: {% if flag?(:bench_pg) %}CQL::Adapter::Postgres{% else %}CQL::Adapter::SQLite{% end %}, uri: Bench::DB_URI) do
       table :items do
         primary :id, Int64
         text :name

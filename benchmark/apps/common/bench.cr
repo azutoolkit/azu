@@ -17,8 +17,20 @@ module Bench
   PORT          = (ENV["PORT"]? || "3000").to_i
   DB_PATH       = ENV["BENCH_DB"]? || File.join(__DIR__, "..", "..", "db", "bench.sqlite3")
   # Same pool for every app: initial = max = idle, so no framework pays for opening connections under load
-  DB_POOL = (ENV["BENCH_DB_POOL"]? || "4").to_i
-  DB_URI  = "sqlite3://#{File.expand_path(DB_PATH)}?max_pool_size=#{DB_POOL}&initial_pool_size=#{DB_POOL}&max_idle_pool_size=#{DB_POOL}"
+  DB_POOL     = (ENV["BENCH_DB_POOL"]? || "4").to_i
+  POOL_PARAMS = "max_pool_size=#{DB_POOL}&initial_pool_size=#{DB_POOL}&max_idle_pool_size=#{DB_POOL}"
+  # -Dbench_pg builds an app against PostgreSQL (`scripts/bench.sh --db postgres`): the same table, rows and
+  # queries, with PostgreSQL's placeholders.
+  {% if flag?(:bench_pg) %}
+    PG_URL   = ENV["BENCH_PG_URL"]? || "postgres://bench:bench@127.0.0.1:5432/bench"
+    DB_URI   = "#{PG_URL}#{PG_URL.includes?('?') ? '&' : '?'}#{POOL_PARAMS}"
+    SQL_FIND = "SELECT id, name, value FROM items WHERE id = $1"
+    SQL_LIST = "SELECT id, name, value FROM items ORDER BY id LIMIT $1"
+  {% else %}
+    DB_URI   = "sqlite3://#{File.expand_path(DB_PATH)}?#{POOL_PARAMS}"
+    SQL_FIND = "SELECT id, name, value FROM items WHERE id = ?"
+    SQL_LIST = "SELECT id, name, value FROM items ORDER BY id LIMIT ?"
+  {% end %}
 
   # The template scenario renders these 20 rows. The name carries characters that must be escaped.
   struct Item

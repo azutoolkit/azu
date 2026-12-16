@@ -1,7 +1,6 @@
 # Kemal with its default handler stack (init, static file, exception, route) and request logging switched off.
 require "kemal"
-require "db"
-require "sqlite3"
+require "../../common/db_driver"
 require "../../common/bench"
 require "../../common/ws_nodelay"
 
@@ -11,12 +10,12 @@ module KemalApp
 
   def self.find_item(id : String) : Bench::Row?
     key = id.to_i64? || return nil
-    DB.query_one?("SELECT id, name, value FROM items WHERE id = ?", key, as: {Int64, String, Int64}).try { |r| Bench::Row.new(*r) }
+    DB.query_one?(Bench::SQL_FIND, key, as: {Int64, String, Int64}).try { |r| Bench::Row.new(*r) }
   end
 
   def self.list_items : Array(Bench::Row)
     rows = [] of Bench::Row
-    DB.query("SELECT id, name, value FROM items ORDER BY id LIMIT ?", Bench::DB_LIST_LIMIT) do |rs|
+    DB.query(Bench::SQL_LIST, Bench::DB_LIST_LIMIT) do |rs|
       rs.each { rows << Bench::Row.new(rs.read(Int64), rs.read(String), rs.read(Int64)) }
     end
     rows

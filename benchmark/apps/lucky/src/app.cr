@@ -3,8 +3,7 @@
 # PostgreSQL-only, so the DB scenarios use crystal-sqlite3. Lucky has no WebSocket support: that scenario is
 # skipped for it (benchmark/apps/manifest.json).
 require "lucky"
-require "db"
-require "sqlite3"
+require "../../common/db_driver"
 require "../../common/bench"
 
 # Lucky logs every pipe of every request at INFO even without LogHandler: request logging is off for all apps
@@ -30,12 +29,12 @@ module LuckyApp
 
   def self.find_item(id : String) : Bench::Row?
     key = id.to_i64? || return nil
-    DB.query_one?("SELECT id, name, value FROM items WHERE id = ?", key, as: {Int64, String, Int64}).try { |r| Bench::Row.new(*r) }
+    DB.query_one?(Bench::SQL_FIND, key, as: {Int64, String, Int64}).try { |r| Bench::Row.new(*r) }
   end
 
   def self.list_items : Array(Bench::Row)
     rows = [] of Bench::Row
-    DB.query("SELECT id, name, value FROM items ORDER BY id LIMIT ?", Bench::DB_LIST_LIMIT) do |rs|
+    DB.query(Bench::SQL_LIST, Bench::DB_LIST_LIMIT) do |rs|
       rs.each { rows << Bench::Row.new(rs.read(Int64), rs.read(String), rs.read(Int64)) }
     end
     rows

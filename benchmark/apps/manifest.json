@@ -10,7 +10,15 @@
     { "name": "azu-ecr", "dir": "azu", "flags": ["-Dbench_ecr"], "websocket": true, "default": false, "stack": "azu default handlers without the request logger, using the shared compiled ECR template instead of Crinja" },
     { "name": "azu-min-ecr", "dir": "azu", "flags": ["-Dbench_minimal_handlers", "-Dbench_ecr"], "websocket": true, "default": false, "stack": "azu-min using the shared compiled ECR template instead of Crinja: App::Scope, router, endpoint and Rescuer" },
     { "name": "azu-min-rawdb", "dir": "azu", "flags": ["-Dbench_minimal_handlers", "-Dbench_raw_db"], "websocket": true, "default": false, "stack": "azu-min with crystal-sqlite3 instead of CQL: the closest Azu gets to the baseline, for the DB scenarios" },
-    { "name": "azu-rawdb", "dir": "azu", "flags": ["-Dbench_raw_db"], "websocket": true, "default": false, "stack": "azu with crystal-sqlite3 instead of CQL: isolates the ORM cost in the DB scenarios" }
+    { "name": "azu-rawdb", "dir": "azu", "flags": ["-Dbench_raw_db"], "websocket": true, "default": false, "stack": "azu with crystal-sqlite3 instead of CQL: isolates the ORM cost in the DB scenarios" },
+    { "name": "baseline-pg", "dir": "baseline", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "baseline": true, "stack": "baseline on PostgreSQL through crystal-pg" },
+    { "name": "azu-pg", "dir": "azu", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "stack": "azu on PostgreSQL through CQL and CQL's own PostgreSQL driver (no crystal-pg), crystal-db pool" },
+    { "name": "azu-min-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_minimal_handlers"], "websocket": true, "default": false, "postgres": true, "stack": "azu-min on PostgreSQL through CQL and CQL's own PostgreSQL driver" },
+    { "name": "azu-rawdb-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_raw_db"], "websocket": true, "default": false, "postgres": true, "stack": "azu on PostgreSQL through crystal-pg instead of CQL: isolates the ORM and driver cost" },
+    { "name": "azu-min-rawdb-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_minimal_handlers", "-Dbench_raw_db"], "websocket": true, "default": false, "postgres": true, "stack": "azu-min on PostgreSQL through crystal-pg instead of CQL" },
+    { "name": "kemal-pg", "dir": "kemal", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "stack": "kemal on PostgreSQL through crystal-pg" },
+    { "name": "athena-pg", "dir": "athena", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "athena on PostgreSQL through crystal-pg" },
+    { "name": "lucky-pg", "dir": "lucky", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "lucky on PostgreSQL through crystal-pg" }
   ],
   "scenarios": [
     { "name": "plaintext", "kind": "http", "path": "/plaintext" },

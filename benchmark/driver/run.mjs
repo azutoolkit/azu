@@ -53,6 +53,13 @@ const cap = (cmdline, args) => { const r = spawnSync(cmdline, args, { encoding: 
 // ---------- environment ----------
 function readFile(p) { try { return fs.readFileSync(p, "utf8"); } catch { return null; } }
 
+// What the PostgreSQL apps (-Dbench_pg) talk to: the server version and the settings that decide read speed.
+function postgresInfo(url) {
+  const ask = (sql) => cap("psql", [url, "-XAtc", sql])?.trim() || "unknown";
+  const where = new URL(url);
+  return `${ask("SHOW server_version")} at ${where.hostname}:${where.port || 5432} (shared_buffers ${ask("SHOW shared_buffers")}, max_connections ${ask("SHOW max_connections")}, ssl ${ask("SHOW ssl")})`;
+}
+
 export function environment() {
   const cpuinfo = readFile("/proc/cpuinfo") || "";
   const model = /model name\s*:\s*(.+)/.exec(cpuinfo)?.[1] || os.cpus()[0]?.model || "unknown";
@@ -89,6 +96,7 @@ export function environment() {
     node: process.version,
     git: cap("git", ["-C", root, "rev-parse", "--short", "HEAD"]) + (cap("git", ["-C", root, "status", "--porcelain", "--untracked-files=no"]) ? " (dirty)" : ""),
     shards,
+    ...(process.env.BENCH_PG_URL ? { postgres: postgresInfo(process.env.BENCH_PG_URL) } : {}),
   };
 }
 
@@ -329,7 +337,7 @@ export function markdown(result) {
     L.push(`## ${sc.name}`, "");
     const unit = sc.name === "websocket" ? "deliveries/s" : "req/s";
     L.push(`| app | ${unit} median | min | max | rsd % | p50 ms | p99 ms (median / worst run) | RSS MiB (peak so far) | errors | % of baseline | flags |`, "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|");
-    const base = sc.results.find((r) => r.app === "baseline");
+    const base = sc.results.find((r) => r.app === "baseline") || sc.results.find((r) => manifest.apps.find((a) => a.name === r.app)?.baseline);
     for (const r of sc.results) {
       if (r.skipped) { L.push(`| ${r.app} | skipped: ${r.skipped} | | | | | | | | | ${r.invalid ? "INVALID" : ""} |`); continue; }
       const rel = base && !base.skipped && !base.invalid && !r.invalid ? `${fmt((r.rps.median / base.rps.median) * 100, 0)}` : "";

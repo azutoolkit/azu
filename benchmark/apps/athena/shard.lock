@@ -36,6 +36,10 @@ shards:
     git: https://github.com/crystal-lang/crystal-db.git
     version: 0.15.0
 
+  pg:
+    git: https://github.com/will/crystal-pg.git
+    version: 0.32.0
+
   sqlite3:
     git: https://github.com/crystal-lang/crystal-sqlite3.git
     version: 0.24.0

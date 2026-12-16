@@ -27,6 +27,9 @@
 #                     (default: the run fails and names them; --require-all is accepted and means the default)
 #   --no-build        run: use the binaries that exist
 #   --reseed          recreate the SQLite database
+#   --postgres        measure the database scenarios on PostgreSQL: seeds the database at BENCH_PG_URL (default
+#                     postgres://bench:bench@127.0.0.1:5432/bench), and uses the -pg apps and db_single,db_multi
+#                     unless --apps / --scenarios say otherwise
 #   --wait-quiet S    wait up to S seconds (default 300) for the machine to become quiet before refusing; the load
 #                     average lags for minutes after a build
 #   --allow-errors    accept a run with INVALID rows (non-2xx, socket errors, failed runs); default: exit 4
@@ -43,18 +46,25 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 cmd=run
-case "${1:-}" in env|build|conformance|run) cmd=$1; shift ;; -h|--help) sed -n '2,42p' "$0"; exit 0 ;; esac
+case "${1:-}" in env|build|conformance|run) cmd=$1; shift ;; -h|--help) sed -n '2,45p' "$0"; exit 0 ;; esac
 
-build=1 reseed=0
+build=1 reseed=0 postgres=0
 passthru=()
 for a in "$@"; do
   case "$a" in
     --no-build) build=0 ;;
     --reseed) reseed=1 ;;
-    -h|--help) sed -n '2,42p' "$0"; exit 0 ;;
+    --postgres) postgres=1 ;;
+    -h|--help) sed -n '2,45p' "$0"; exit 0 ;;
     *) passthru+=("$a") ;;
   esac
 done
+
+if [ "$postgres" = 1 ]; then
+  export BENCH_PG_URL=${BENCH_PG_URL:-postgres://bench:bench@127.0.0.1:5432/bench}
+  case " ${passthru[*]-} " in *" --apps "*) ;; *) passthru+=(--apps baseline-pg,azu-pg,azu-min-pg,kemal-pg,athena-pg,lucky-pg,azu-rawdb-pg,azu-min-rawdb-pg) ;; esac
+  case " ${passthru[*]-} " in *" --scenarios "*) ;; *) passthru+=(--scenarios db_single,db_multi) ;; esac
+fi
 
 command -v node >/dev/null || { echo "node (22+) is required" >&2; exit 1; }
 crystal=${BENCH_CRYSTAL:-crystal}
@@ -95,5 +105,6 @@ build_apps() {
 if [ "$cmd" = build ]; then build_apps; exit $?; fi
 
 if [ "$reseed" = 1 ] || [ ! -f "$db" ]; then benchmark/db/seed.sh "$db" >&2; fi
+if [ "$postgres" = 1 ]; then benchmark/db/seed_pg.sh "$BENCH_PG_URL" >&2; fi
 if [ "$build" = 1 ]; then build_apps; fi
 exec node "$runner" "$cmd" ${passthru[@]+"${passthru[@]}"}
