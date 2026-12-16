@@ -619,7 +619,8 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-split > div > .window { margin-top: 1.25rem; }
 .kit-split > div:last-child > .window:first-child, .kit-split > .window { margin-top: 0; }
 .kit-split .sim { margin-top: 0.8rem; }
-@media (max-width: 900px) { .kit-split { grid-template-columns: minmax(0, 1fr); } }
+.kit-split.kit-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
+@media (max-width: 900px) { .kit-split, .kit-split.kit-even { grid-template-columns: minmax(0, 1fr); } }
 .kit-more { margin-bottom: 2rem; }
 .kit-table th, .kit-table td { text-align: left; white-space: normal; vertical-align: top; }
 .kit-table tbody th { min-width: 14rem; }

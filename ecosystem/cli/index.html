@@ -211,9 +211,9 @@
     <figure class="capture capture-term">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev</span></div>
-    <a class="capture-link" href="../../assets/img/shots/cli-dev-overview.webp"><img src="../../assets/img/shots/cli-dev-overview.webp" width="2248" height="1512" loading="lazy" decoding="async" alt="The azu dev terminal dashboard on its Overview panel: a navigation column, a system health card, and cards for uptime, memory, latency, routes, traffic, errors, cache and database of the running app."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-overview.webp"><img src="../../assets/img/shots/cli-dev-overview.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The azu dev terminal dashboard on its Overview panel: a navigation column ending in Mailers and Features, a system health card at 70, cards for uptime, memory, latency, routes, traffic, errors, cache, database, components and runtime, and the latest log lines and queries of the running app."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
-  <figcaption><code>azu dev</code> after a few requests to the scaffolded blog. The app reports its own numbers to the terminal: latency, traffic, a 404, 56 queries.</figcaption>
+  <figcaption><code>azu dev</code> after a few requests to the scaffolded blog. The app reports its own numbers to the terminal: 16 requests, a 404, 8 queries.</figcaption>
 </figure>
   </div>
 </section>
@@ -227,10 +227,35 @@
     <figure class="capture capture-term">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Commands</span></div>
-    <a class="capture-link" href="../../assets/img/shots/cli-dev-commands.webp"><img src="../../assets/img/shots/cli-dev-commands.webp" width="2248" height="1512" loading="lazy" decoding="async" alt="The Commands panel of azu dev: the CLI's commands grouped under health, app, database, sessions and other, with the output of azu doctor in the pane beside it."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-commands.webp"><img src="../../assets/img/shots/cli-dev-commands.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The Commands panel of azu dev: the CLI's commands grouped under health, app, database, sessions and other, with the output of azu doctor, nine checks passing, in the pane beside it."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>The Commands panel runs the other commands without leaving the dashboard. Those that change the database ask for a <kbd>y</kbd> first.</figcaption>
 </figure>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">Mailers and Features</p>
+      <h2>Mail and flags, in the terminal</h2>
+      <p class="lead">An app that sends mail or defines feature flags gets two more panels: each delivery with its mailer, transport and outcome, and each flag with what decides it. The same data is in the browser on the <a href="../../ecosystem/developer-dashboard/">development dashboard</a>.</p>
+    </div>
+    <div class="kit-split kit-even">
+      <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Mailers</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-mailers.webp"><img src="../../assets/img/shots/cli-dev-mailers.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The Mailers panel of azu dev: three delivered, none failed, a list of three UserMailer deliveries on the log transport, and the details of the selected one: time, transport, recipients and duration."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The Mailers panel after three posts were created, each sending a welcome email. It shows the mailer, the transport and the outcome, never an address, a subject or a body.</figcaption>
+</figure>
+      <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Features</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-features.webp"><img src="../../assets/img/shots/cli-dev-features.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The Features panel of azu dev: two flags, one on. new_checkout is off on a 25% rollout, beta_search is on by a switch, and the details pane says what decides the selected flag."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The Features panel: every flag the app defines, whether it is on, and what decides it. The panel only reads; flags change in code or the environment.</figcaption>
+</figure>
+    </div>
   </div>
 </section>
 <section class="section-tight">
@@ -330,6 +355,7 @@
         <li><a href="../../ecosystem/authly/">Authly</a></li>
         <li><a href="../../ecosystem/session/">Session</a></li>
         <li><a href="../../ecosystem/cli/">Azu CLI</a></li>
+        <li><a href="../../ecosystem/developer-dashboard/">Dev dashboard</a></li>
       </ul>
     </nav>
     <nav aria-label="Community">
