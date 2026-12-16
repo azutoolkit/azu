@@ -75,8 +75,9 @@ for (const file of walk(join(site, "assets")).filter(file => /\.(css|js)$/.test(
 }
 
 const readme = readFileSync(join(repo, "README.md"), "utf8")
+// src/snippets/toolkit holds code from the other projects' READMEs, which are not checked out here.
 for (const name of readdirSync(join(here, "src", "snippets"))) {
-  if (OWN.has(name)) continue
+  if (OWN.has(name) || name === "toolkit") continue
   const snippet = readFileSync(join(here, "src", "snippets", name), "utf8")
   if (!readme.includes(snippet)) problems.push(`src/snippets/${name} is no longer code the README shows: update one of them`)
 }

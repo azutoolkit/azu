@@ -550,6 +550,35 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-row .card-icon .i { width: 27px; height: 27px; }
 .kit-row .links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 @media (max-width: 760px) { .kit-row { grid-template-columns: minmax(0, 1fr); } }
+.kit-row h2 a { color: inherit; text-decoration: none; }
+.kit-row h2 a:hover { color: var(--teal); }
+.kit-row .links { flex-direction: column; align-items: stretch; }
+.kit-row .links .btn { justify-content: center; }
+.kit-row-azu { border-color: rgb(var(--teal-rgb) / 0.45); }
+.card-icon.accent-teal { background: rgb(var(--teal-rgb) / 0.12); color: var(--teal); }
+.card-icon.accent-amber { background: rgb(255 184 77 / 0.14); color: var(--amber-text); }
+.card-icon.accent-violet { background: rgb(var(--violet-rgb) / 0.12); color: var(--violet); }
+.crumbs { font-size: 0.9rem; color: var(--faint); margin: 0 0 1.5rem; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--teal); }
+.kit-title { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1rem; }
+.kit-title h1 { margin: 0; }
+.kit-title .card-icon { width: 64px; height: 64px; margin: 0; }
+.kit-title .card-icon .i { width: 31px; height: 31px; }
+.kit-tagline { font: italic 480 clamp(1.3rem, 1.2vw + 1rem, 1.7rem)/1.3 var(--font-display); margin: 0 0 0.8rem; max-width: 34rem; }
+.page-hero .hero-cta { margin-top: 1.75rem; }
+.page-hero ul.hero-meta { list-style: none; padding: 0; margin: 0; }
+.kit-split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.kit-split h2 { font-size: clamp(1.7rem, 1.8vw + 1rem, 2.4rem); margin-bottom: 0.9rem; }
+.kit-split .lead { font-size: 1.05rem; }
+.kit-split > div > .window { margin-top: 1.25rem; }
+.kit-split > div:last-child > .window:first-child, .kit-split > .window { margin-top: 0; }
+.kit-split .sim { margin-top: 0.8rem; }
+@media (max-width: 900px) { .kit-split { grid-template-columns: minmax(0, 1fr); } }
+.kit-more { margin-bottom: 2rem; }
+.kit-table th, .kit-table td { text-align: left; white-space: normal; vertical-align: top; }
+.kit-table tbody th { min-width: 14rem; }
+.cards .card h3 + p { margin-top: 0.2rem; }
 
 .lost { min-height: 62vh; display: grid; place-items: center; text-align: center; padding: 4rem 0; }
 .lost-code { font: 600 clamp(6rem, 22vw, 13rem)/0.9 var(--font-display); color: var(--teal); font-variation-settings: "SOFT" 100, "WONK" 1; transform: rotate(-4deg); display: block; margin-bottom: 1.5rem; }

@@ -15,6 +15,7 @@ import { createServer } from "node:http"
 import { highlight, escapeHtml } from "./lib/highlight.mjs"
 import { benchmarks } from "./lib/benchmarks.mjs"
 import { features } from "./lib/features.mjs"
+import * as toolkit from "./lib/toolkit.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -93,13 +94,19 @@ function build() {
 
   const layout = partials.layout
   const pages = []
-  for (const name of readdirSync(join(src, "pages")).sort()) {
-    const { meta, body } = frontMatter(read(join(src, "pages", name)))
+  // Pages are the files in src/pages plus one generated page per toolkit project.
+  const sources = [
+    ...readdirSync(join(src, "pages")).sort().map(name => frontMatter(read(join(src, "pages", name)))),
+    ...toolkit.projects.map(toolkit.page),
+  ]
+  for (const { meta, body } of sources) {
     const target = meta.out
     const depth = target.split("/").length - 1
     // The 404 page is served for any missing path, so its links are absolute.
     const root = meta.absolute ? BASE_PATH : depth === 0 ? "./" : "../".repeat(depth)
     const path = target.replace(/index\.html$/, "")
+    const blob = `${REPO_URL}/blob/master`
+    const local = html => html.replaceAll("{{root}}", root).replaceAll("{{blob}}", blob)
     const vars = {
       title: meta.title,
       description: meta.description,
@@ -109,7 +116,7 @@ function build() {
       site_url: SITE_URL,
       repo_url: REPO_URL,
       docs_url: DOCS_URL,
-      blob: `${REPO_URL}/blob/master`,
+      blob,
       page: meta.page || "",
       robots: meta.noindex ? '<meta name="robots" content="noindex">' : "",
       year: String(new Date().getUTCFullYear()),
@@ -118,6 +125,9 @@ function build() {
       features: featureList.html,
       features_toc: featureList.toc,
       features_count: featureList.count,
+      toolkit_cards: local(toolkit.cards()),
+      toolkit_rows: local(toolkit.rows()),
+      toolkit_footer: local(toolkit.footerLinks()),
     }
     for (const key of ["home", "start", "features", "performance", "ecosystem"]) {
       vars[`current_${key}`] = meta.page === key ? ' aria-current="page"' : ""
@@ -137,7 +147,7 @@ function build() {
   writeFileSync(join(out, ".nojekyll"), "")
   // The deploy workflow leaves a branch alone unless this marker says the root is this site.
   writeFileSync(join(out, ".azu-site"), `azu ${version}\n`)
-  console.log(`built ${readdirSync(join(src, "pages")).length} pages for azu ${version} -> ${out}`)
+  console.log(`built ${sources.length} pages for azu ${version} -> ${out}`)
 }
 
 const TYPES = {

@@ -102,7 +102,7 @@ spec/
 ├── azu/handler/        # Handler-specific tests
 └── azu/dev/            # azu/dev specs (they require "../../../src/azu/dev/dev")
 
-website/                # The marketing site: src/ (pages, partials, snippets, assets), build.mjs (no dependencies; charts from benchmark/snapshots, features page from docs/explanation/features.md, version from shard.yml), check.mjs, deploy.sh
+website/                # The marketing site: src/ (pages, partials, snippets, assets), lib/toolkit.mjs (one page per toolkit project: CQL, JoobQ, Authly, Session, CLI), build.mjs (no dependencies; charts from benchmark/snapshots, features page from docs/explanation/features.md, version from shard.yml), check.mjs, deploy.sh
 js/                     # Spark client source (azu-spark.js), build.mjs, typings, node tests (dev-only node)
 playground/             # Example application
 docs/                   # Comprehensive documentation

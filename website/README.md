@@ -40,3 +40,11 @@ The site is black by default and has a paper (light) theme behind the header tog
 property at the top of `src/assets/css/site.css`: `:root` holds the black theme, `:root[data-theme="light"]` the
 light one. The choice is kept in `localStorage` (`azu-theme`) and applied by the inline script in
 `src/partials/layout.html` before the first paint. Without JavaScript the site is black and the toggle is hidden.
+
+## Toolkit pages
+
+`lib/toolkit.mjs` has one entry per toolkit project (CQL, JoobQ, Authly, Session, Azu CLI). Each entry becomes a
+page under `ecosystem/<slug>/`, a row on the toolkit page, a card on the home page and a footer link. Their code
+samples are in `src/snippets/toolkit/`, copied from each project's README (the "with Azu" samples from Azu's own
+docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
+project's README changes, update its entry and its snippets by hand.

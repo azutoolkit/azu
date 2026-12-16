@@ -1,0 +1,349 @@
+// The Azu Toolkit: one entry per project. Each becomes a page under
+// ecosystem/<slug>/, a row on the toolkit page and a card on the home page.
+//
+// The words and the code come from each project's own README (and, for the
+// "with Azu" part, from Azu's docs). Those repositories are not checked out
+// when the site is built, so nothing can verify them here: when a project's
+// README changes, update its entry and its files in src/snippets/toolkit/.
+
+const GITHUB = "https://github.com/azutoolkit"
+
+export const projects = [
+  {
+    slug: "cql",
+    name: "CQL",
+    icon: "db",
+    accent: "teal",
+    repo: `${GITHUB}/cql`,
+    docs: "https://azutopia.gitbook.io/cql",
+    short: "A type-safe query builder and ORM for SQLite, PostgreSQL, MySQL and CockroachDB.",
+    tagline: "A type-safe query builder and Active Record ORM for Crystal.",
+    lead: "Schemas, models and queries are Crystal code, so a misspelled column or a value of the wrong type stops the build instead of failing in production. For SQLite, PostgreSQL, MySQL and CockroachDB.",
+    facts: ["MIT", "Crystal 1.19.1+", "SQLite · PostgreSQL · MySQL · CockroachDB"],
+    features: [
+      ["Mistakes stop the build", "A misspelled column, or a string compared with an integer column, is a compiler error with a message that says so."],
+      ["Values are always bound", "Every value reaches the database as a parameter. Names that cannot be bound, such as index and alias names, are validated."],
+      ["PostgreSQL needs no extra shard", "CQL ships its own wire-protocol driver, with a fiber-safe pool, streaming, pipelining, <code>COPY</code> and <code>LISTEN</code>/<code>NOTIFY</code>."],
+      ["Schema and migrations", "Tables, indexes and foreign keys in <code>CQL::Schema.define</code>, and versioned migrations that apply, roll back and redo."],
+      ["Models and associations", "Validations, callbacks, scopes, soft deletes and optimistic locking, with <code>belongs_to</code>, <code>has_many</code>, <code>many_to_many</code> and <code>preload</code>."],
+      ["Telemetry and N+1 detection", "<code>CQL::Telemetry.subscribe</code> sees every statement, and <code>CQL::Performance</code> adds a profiler and N+1 detection. Both stay off until you enable them."],
+    ],
+    install: { file: "cql-install.yml", title: "shard.yml" },
+    start: { file: "cql-quickstart.cr", title: "src/app.cr", caption: "A schema, two models and the queries they run: the quick start from the CQL README." },
+    extra: `
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">The compiler reads your queries</p>
+      <h2>Neither of these lines compiles</h2>
+      <p class="lead">Take a <code>users</code> table with a text <code>name</code> and an integer <code>age</code>. The first line misspells a column; the second compares an integer column with a string.</p>
+    </div>
+    <div>
+      <div class="window">
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">queries</span></div>
+        {{code toolkit/cql-errors.cr}}
+      </div>
+      <div class="window" style="margin-top:1rem">
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">crystal build</span></div>
+        {{code toolkit/cql-errors.txt label="Compiler errors"}}
+      </div>
+    </div>
+  </div>
+</section>`,
+    azu: {
+      title: "Every query, tied to its request",
+      text: `<code>require "azu/cql"</code> declares the schema with <code>Azu::CQL.schema</code>, builds a model from a request contract with <code>FromRequest</code>, and ties every query to the request that ran it. The development dashboard shows slow queries and N+1 patterns, and has a SQL playground.`,
+      code: { file: "cql-azu.cr", title: "with azu/cql" },
+      link: ["The CQL bridge", "{{blob}}/docs/reference/api/cql-bridge.md"],
+    },
+  },
+  {
+    slug: "joobq",
+    name: "JoobQ",
+    icon: "queue",
+    accent: "amber",
+    repo: `${GITHUB}/joobq`,
+    docs: `${GITHUB}/joobq/blob/master/docs/README.md`,
+    short: "Background jobs on your own Redis: typed jobs, retries, dead letters and cron.",
+    tagline: "Background jobs for Crystal on your own Redis.",
+    lead: "Typed jobs, retries, dead letters and cron. The shard runs jobs in any Crystal program, straight on your Redis, with no server and no licence key.",
+    facts: ["MIT", "Crystal 1.22+", "Redis 6.2+"],
+    features: [
+      ["Typed jobs", "A job is a Crystal struct with typed arguments and a <code>perform</code> method. Enqueue it with <code>MyJob.enqueue(...)</code>."],
+      ["Retries with backoff", "A failed job is retried with exponential backoff, or with a retry strategy of your own."],
+      ["Dead letters", "A job that runs out of retries, or passes its <code>expires</code> deadline, goes to the dead-letter queue instead of disappearing."],
+      ["Cron and delayed jobs", "Recurring jobs on a cron schedule, and jobs that run after a delay."],
+      ["Throttling and priorities", "Rate limits per queue, and a worker count per queue so the important ones get more of the machine."],
+      ["At-least-once delivery", "A job can run more than once, so write jobs that tolerate redelivery. A worker that is stopped finishes its job first."],
+    ],
+    install: { file: "joobq-install.yml", title: "shard.yml" },
+    start: { file: "joobq-quickstart.cr", title: "src/worker.cr", caption: "A job, a queue with two workers and one enqueue: the quick start from the JoobQ README. Among the log lines it prints <code>Processed order 42</code>." },
+    extra: `
+<section class="section-tight">
+  <div class="wrap reveal">
+    <p class="eyebrow">Beyond Crystal</p>
+    <h2>SDKs, workflows and a console</h2>
+    <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it:</p>
+    <div class="table-scroll" style="margin-top:1.5rem" role="region" aria-label="What builds on JoobQ" tabindex="0">
+      <table class="bench-table kit-table">
+        <thead><tr><th scope="col">You need</th><th scope="col">Use</th><th scope="col">Licence</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
+          <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
+          <tr><th scope="row">Durable workflows, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>Commercial, included with every JoobQUI licence</td></tr>
+          <tr><th scope="row">A console for operators: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>`,
+    azu: {
+      title: "A job knows the request that enqueued it",
+      text: `<code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success with <code>Azu::Jobs.enqueue_later</code>, and lists a failing request's jobs on the exception page.`,
+      code: { file: "joobq-azu.cr", title: "with azu/joobq" },
+      link: ["The JoobQ bridge", "{{blob}}/docs/reference/api/joobq-bridge.md"],
+    },
+  },
+  {
+    slug: "authly",
+    name: "Authly",
+    icon: "key",
+    accent: "violet",
+    repo: `${GITHUB}/authly`,
+    docs: `${GITHUB}/authly/blob/master/docs/README.md`,
+    short: "OAuth 2.0 and OpenID Connect, as an authorization server or to protect an API.",
+    tagline: "OAuth 2.0 and OpenID Connect for Crystal.",
+    lead: "A library built on Crystal's standard <code>HTTP::Handler</code>. Mount it as an authorization server, protect your API routes as a resource server, or run both in the same process.",
+    facts: ["MIT", "Crystal 1.22+", "No framework required"],
+    features: [
+      ["The OAuth 2.0 grants", "Authorization code, client credentials, refresh tokens with rotation and reuse detection, device authorization and challenge-response."],
+      ["OpenID Connect", "ID tokens, <code>/oauth/userinfo</code>, discovery at <code>/.well-known/openid-configuration</code> and a JWKS endpoint."],
+      ["Social sign-in", "Adapters for Google, GitHub, Apple, Microsoft Entra ID and Discord, and for any OAuth 2.0 or OpenID Connect provider."],
+      ["Advanced security", "PKCE with <code>S256</code> enforced, pushed authorization requests, JARM, certificate-bound access tokens and dynamic client registration."],
+      ["Token lifecycle", "JWT or opaque tokens, asymmetric key rotation, introspection and revocation."],
+      ["Resource server", "<code>Authly::Handler::Bearer</code> verifies the token and its audience; <code>Authly::Handler::RequireScope</code> enforces scopes per route."],
+    ],
+    install: { file: "authly-install.yml", title: "shard.yml" },
+    start: { file: "authly-quickstart.cr", title: "server.cr", caption: "An authorization server and a protected API in one file: the quick start from the Authly README." },
+    extra: `
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Try it</p>
+      <h2>Issue a token, call the API</h2>
+      <p class="lead">With the server above running, the billing service asks for a token with its client credentials and uses it on the protected route.</p>
+    </div>
+    <div class="window" data-copy>
+      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+      {{code toolkit/authly-curl.sh}}
+    </div>
+  </div>
+</section>`,
+    azu: {
+      title: "Roles and scopes, declared on the route",
+      text: `Azu has an Authly authenticator beside its bearer and JWT ones: <code>config.auth.authly(verifier)</code> turns an Authly token into the request's principal. An endpoint then says what it needs with <code>require_role</code> and <code>require_scopes</code>, and the router answers 401 or 403 before <code>call</code> runs.`,
+      code: { file: "authly-azu.cr", title: "an Azu endpoint" },
+      link: ["Authentication and authorization", "{{blob}}/docs/reference/api/auth.md"],
+    },
+  },
+  {
+    slug: "session",
+    name: "Session",
+    icon: "cookie",
+    accent: "teal",
+    repo: `${GITHUB}/session`,
+    docs: "https://azutopia.gitbook.io/session",
+    short: "Type-safe sessions in a cookie, in memory or in Redis.",
+    tagline: "Type-safe session management for Crystal.",
+    lead: "A session is a Crystal class with typed properties, kept in a cookie, in memory, in Redis or in clustered Redis.",
+    facts: ["MIT", "Crystal 1.22.1+", "Cookie · Memory · Redis"],
+    features: [
+      ["Sessions are classes", "Define the session's data as properties of a Crystal class, and the compiler checks every read and write."],
+      ["Four stores", "Cookie, memory, Redis or clustered Redis. Pick the one that fits and change it in one place."],
+      ["Encrypted and signed", "AES-256 encryption, HMAC-SHA256 signatures, PBKDF2 key derivation and client binding."],
+      ["Safe cookie defaults", "Cookies are <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Strict</code> unless you say otherwise."],
+      ["Built for a bad day", "Circuit breakers, retries and graceful degradation when the store behind the sessions misbehaves."],
+      ["Flash messages", "<code>context.flash</code> carries a message to the next request, and <code>flash.now</code> to this one."],
+    ],
+    install: { file: "session-install.yml", title: "shard.yml" },
+    start: { file: "session-quickstart.cr", title: "session.cr", caption: "A session class, a store and a first session: the quick start from the Session README." },
+    extra: "",
+    azu: {
+      title: "A typed session on every request",
+      text: `Azu reads sessions through <code>Azu::SessionAdapter</code>, and <code>require "session/azu"</code> fills it: an endpoint gets a typed <code>context.session</code> and <code>context.flash</code>, with the secret read through <code>Azu::Env.secret</code>.`,
+      code: { file: "session-azu.cr", title: "with session/azu" },
+      link: ["Use sessions", "{{blob}}/docs/how-to/middleware/use-sessions.md"],
+    },
+  },
+  {
+    slug: "cli",
+    name: "Azu CLI",
+    icon: "terminal",
+    accent: "amber",
+    repo: `${GITHUB}/azu_cli`,
+    docs: `${GITHUB}/azu_cli/blob/master/CLI_REFERENCE.md`,
+    docsLabel: "Commands",
+    short: "Creates projects and generates scaffolds, models, channels and authentication.",
+    tagline: "The command line for the Azu Toolkit.",
+    lead: "It creates Azu projects, generates code, manages the CQL database and runs a development server that rebuilds when your sources change.",
+    facts: ["MIT", "Crystal 1.22.1+", "Web, API and CLI projects"],
+    features: [
+      ["Project generator", "<code>azu new</code> creates a web, API or CLI project. <code>--docker</code> adds a multi-stage Dockerfile; a GitHub Actions workflow comes by default."],
+      ["Generators", "Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, session authentication and jobs."],
+      ["Database commands", "Create, migrate, roll back, seed, reset and status, on CQL migrations."],
+      ["Development server", "<code>azu dev</code> rebuilds and restarts the app when sources change, and keeps the running app when a build fails."],
+      ["Diagnostics", "<code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment and <code>azu console</code> opens Crystal's interpreter with the app loaded."],
+      ["OpenAPI", "Export a document from the code, or generate code from a document."],
+    ],
+    install: { file: "cli-install.sh", title: "terminal" },
+    start: { file: "cli-quickstart.sh", title: "terminal", caption: "A project, a CRUD scaffold, a database and a running server. Then open <code>http://localhost:4000/posts</code>." },
+    extra: `
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Generators</p>
+      <h2>One line per piece</h2>
+      <p class="lead">Each generator writes code in the same contract style as the rest of the app, and a scaffold adds its section to the navigation.</p>
+    </div>
+    <div class="window" data-copy>
+      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+      {{code toolkit/cli-generators.sh}}
+    </div>
+  </div>
+</section>`,
+    azu: null,
+  },
+]
+
+const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
+const bar = title => `<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${title}</span></div>`
+const window_ = ({ file, title }) => `<div class="window" data-copy>\n${bar(title)}\n{{code toolkit/${file}}}\n</div>`
+
+// The source of one project's page, in the same form as a file in src/pages.
+export function page(project) {
+  const { slug, name, azu } = project
+  const others = projects.filter(other => other !== project)
+  const body = `
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> ${name}</p>
+    <div class="kit-title reveal">
+      <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
+      <h1>${name}</h1>
+    </div>
+    <p class="kit-tagline">${project.tagline}</p>
+    <p class="lead">${project.lead}</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="${project.repo}">${icon("github")} ${name} on GitHub</a>
+      <a class="btn btn-ghost" href="${project.docs}">${project.docsLabel || "Documentation"} <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
+    </div>
+    <ul class="hero-meta">${project.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <h2 class="sr-only">What ${name} gives you</h2>
+    <div class="cards reveal">
+${project.features.map(([title, text]) => `      <article class="card"><h3>${title}</h3><p>${text}</p></article>`).join("\n")}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Start here</p>
+      <h2>${slug === "cli" ? "Install it" : "Add the shard"}</h2>
+      <p class="lead">${slug === "cli" ? "Build the <code>azu</code> binary from the repository:" : "Add it to <code>shard.yml</code> and run <code>shards install</code>:"}</p>
+      ${window_(project.install)}
+    </div>
+    <div>
+      ${window_(project.start)}
+      <p class="sim">${project.start.caption}</p>
+    </div>
+  </div>
+</section>
+${project.extra}
+${
+  azu
+    ? `
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">With Azu</p>
+      <h2>${azu.title}</h2>
+      <p class="lead">${azu.text}</p>
+      <p><a class="btn btn-ghost btn-small" href="${azu.link[1]}">${azu.link[0]} <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    ${window_(azu.code)}
+  </div>
+</section>`
+    : `
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="note"><strong>With Azu.</strong> The CLI is where most Azu apps start: <a href="{{root}}get-started/">Get started</a> walks through a first project.</div>
+  </div>
+</section>`
+}
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The rest of the toolkit</p>
+    <h2 class="kit-more">Made to fit together</h2>
+    <div class="kit reveal">
+      <article class="card">
+        <div class="card-icon">${icon("bolt")}</div>
+        <h3>Azu</h3>
+        <p>The web framework: typed contracts and built-in real-time.</p>
+        <a class="more" href="{{root}}">Azu ${icon("arrow")}</a>
+      </article>
+${others.map(card).join("\n")}
+    </div>
+  </div>
+</section>
+`
+  return {
+    meta: {
+      title: `${name} · The Azu Toolkit`,
+      description: `${project.tagline} ${project.short}`,
+      out: `ecosystem/${slug}/index.html`,
+      page: "ecosystem",
+    },
+    body,
+  }
+}
+
+// A card that links to the project's page (home page and "the rest of the toolkit").
+export function card(project) {
+  return `      <article class="card">
+        <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
+        <h3>${project.name}</h3>
+        <p>${project.short}</p>
+        <a class="more" href="{{root}}ecosystem/${project.slug}/">${project.name} ${icon("arrow")}</a>
+      </article>`
+}
+
+// A row of the toolkit page.
+export function row(project) {
+  const azu = project.azu
+    ? project.azu.text
+    : `it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.`
+  return `    <article class="kit-row reveal">
+      <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
+      <div>
+        <h2><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></h2>
+        <p>${project.lead}</p>
+        <p><strong>With Azu:</strong> ${azu}</p>
+      </div>
+      <div class="links">
+        <a class="btn btn-primary btn-small" href="{{root}}ecosystem/${project.slug}/">Learn more ${icon("arrow")}</a>
+        <a class="btn btn-ghost btn-small" href="${project.repo}">${icon("github")} Repository</a>
+      </div>
+    </article>`
+}
+
+export const cards = () => projects.map(card).join("\n")
+export const rows = () => projects.map(row).join("\n")
+export const footerLinks = () =>
+  projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`).join("\n")

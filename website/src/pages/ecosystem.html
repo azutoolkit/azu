@@ -1,6 +1,6 @@
 <!--
 title: The toolkit · Azu
-description: Azu is the web framework of the Azu Toolkit: CQL for the database, JoobQ for background jobs, Session, Authly and a CLI that generates working apps.
+description: The Azu Toolkit: Azu for the web, CQL for the database, JoobQ for background jobs, Authly for OAuth 2.0, Session, and a CLI that generates working apps.
 out: ecosystem/index.html
 page: ecosystem
 -->
@@ -14,70 +14,25 @@ page: ecosystem
 
 <section class="section-tight">
   <div class="wrap kit-rows">
-    <article class="kit-row reveal">
-      <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg></div>
+    <article class="kit-row kit-row-azu reveal">
+      <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
       <div>
-        <h2>CQL</h2>
-        <p>A type-safe query builder and Active Record ORM for Crystal, for SQLite, PostgreSQL, MySQL and CockroachDB, with migrations.</p>
-        <p><strong>With Azu:</strong> <code>require "azu/cql"</code> ties every query to the request that ran it, with slow-query and N+1 detection and a SQL playground in the development dashboard.</p>
+        <h2><a href="{{root}}">Azu</a></h2>
+        <p>The web framework: every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.</p>
+        <p><strong>In the toolkit:</strong> it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>.</p>
       </div>
       <div class="links">
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/cql"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-        <a class="btn btn-ghost btn-small" href="https://azutopia.gitbook.io/cql">Docs</a>
+        <a class="btn btn-primary btn-small" href="{{root}}features/">Features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-small" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
       </div>
     </article>
+{{toolkit_rows}}
+  </div>
+</section>
 
-    <article class="kit-row reveal">
-      <div class="card-icon" style="background:rgb(255 184 77 / .12);color:var(--amber)"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg></div>
-      <div>
-        <h2>JoobQ</h2>
-        <p>Background jobs for Crystal on your own Redis: typed jobs, retries, dead letters and cron.</p>
-        <p><strong>With Azu:</strong> <code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success, and lists a failing request's jobs on the exception page.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/joobq"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-        <a class="btn btn-ghost btn-small" href="{{blob}}/docs/reference/api/joobq-bridge.md">Bridge</a>
-      </div>
-    </article>
-
-    <article class="kit-row reveal">
-      <div class="card-icon" style="background:rgb(201 176 255 / .12);color:#c9b0ff"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
-      <div>
-        <h2>Azu CLI</h2>
-        <p>Creates projects and generates models, scaffolds, endpoints, channels and authentication. It has <code>azu dev</code> to build, serve and rebuild on change, <code>azu routes</code> to list routes with their contract types, and <code>azu doctor</code>.</p>
-        <p><strong>With Azu:</strong> it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/azu_cli"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">Commands</a>
-      </div>
-    </article>
-
-    <article class="kit-row reveal">
-      <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-cookie"/></svg></div>
-      <div>
-        <h2>Session</h2>
-        <p>Type-safe session management: sessions are Crystal classes, stored in a cookie, in memory, in Redis or in clustered Redis.</p>
-        <p><strong>With Azu:</strong> Azu reads sessions through <code>Azu::SessionAdapter</code>, and <code>require "session/azu"</code> fills it with a typed <code>context.session</code>.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/session"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-        <a class="btn btn-ghost btn-small" href="{{blob}}/docs/how-to/middleware/use-sessions.md">Guide</a>
-      </div>
-    </article>
-
-    <article class="kit-row reveal">
-      <div class="card-icon" style="background:rgb(255 184 77 / .12);color:var(--amber)"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></div>
-      <div>
-        <h2>Authly</h2>
-        <p>An OAuth 2.0 and OpenID Connect library built on Crystal's standard <code>HTTP::Handler</code>: mount it as an authorization server, or protect API routes as a resource server.</p>
-        <p><strong>With Azu:</strong> an Authly authenticator sits beside the bearer and JWT ones, with roles and permissions declared per route.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/authly"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-        <a class="btn btn-ghost btn-small" href="{{blob}}/docs/reference/api/auth.md">Auth</a>
-      </div>
-    </article>
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="note"><strong>More from the same workshop.</strong> JoobQ is also the open-source core of <a href="https://www.joobq.io">joobq.io</a>: worker SDKs for nine more languages, durable workflows (JoobQ Pro) and an operator console (JoobQUI) are commercial products built on it. The <a href="{{root}}ecosystem/joobq/">JoobQ page</a> says which is which.</div>
   </div>
 </section>
 

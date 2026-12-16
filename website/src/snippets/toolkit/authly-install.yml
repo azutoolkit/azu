@@ -1,0 +1,3 @@
+dependencies:
+  authly:
+    github: azutoolkit/authly

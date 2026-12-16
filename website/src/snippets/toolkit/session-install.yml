@@ -1,0 +1,3 @@
+dependencies:
+  session:
+    github: azutoolkit/session
