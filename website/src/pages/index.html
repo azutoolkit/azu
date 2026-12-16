@@ -323,6 +323,44 @@ page: home
     <div class="kit reveal">
 {{toolkit_cards}}
     </div>
+    <p class="lead reveal" style="margin:2.5rem auto 1.25rem;text-align:center">And inside Azu itself, modules you opt into with one <code>require</code>. An app that does not ask for one pays nothing for it.</p>
+    <div class="kit reveal">
+      <article class="card">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
+        <h3>Mail</h3>
+        <p>Mailers with Jinja bodies, SMTP delivery and a mailbox for specs.</p>
+        <p><code>require "azu/mail"</code></p>
+        <a class="more" href="{{doc docs/reference/api/mail.md}}">Mail <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
+        <h3>Vite</h3>
+        <p>Script and style tags from the dev server or the build manifest.</p>
+        <p><code>require "azu/vite"</code></p>
+        <a class="more" href="{{doc docs/reference/templates/vite.md}}">Vite <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></div>
+        <h3>Inertia</h3>
+        <p>React, Vue or Svelte pages answered by typed endpoints.</p>
+        <p><code>require "azu/inertia"</code></p>
+        <a class="more" href="{{doc docs/reference/api/inertia.md}}">Inertia <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></div>
+        <h3>Feature flags</h3>
+        <p>Switches and percentage rollouts, in memory or Redis.</p>
+        <p><code>require "azu/features"</code></p>
+        <a class="more" href="{{doc docs/reference/api/features.md}}">Feature flags <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card">
+        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+        <h3>Dev tools</h3>
+        <p>A dashboard for requests, SQL, jobs, mail and flags.</p>
+        <p><code>require "azu/dev"</code></p>
+        <a class="more" href="{{doc docs/reference/dev/azu-dev.md}}">Dev tools <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
   </div>
 </section>
 
