@@ -71,10 +71,11 @@ module Azu
     end
 
     private def self.register : Nil
-      tags = Crinja.function({nonce: nil}, :vite_tags) do
+      # No declared parameters: a declared `nonce` would take the first positional argument, the entry.
+      tags = Crinja.function(:vite_tags) do
         entries = arguments.varargs.map(&.to_s)
-        nonce = arguments["nonce"]
-        Crinja::SafeString.new(Vite.tags(entries, nonce: nonce.none? ? nil : nonce.to_s))
+        nonce = arguments.kwargs["nonce"]?
+        Crinja::SafeString.new(Vite.tags(entries, nonce: (nonce.nil? || nonce.none?) ? nil : nonce.to_s))
       end
       Helpers::Registry.register_function(:vite_tags, tags)
 

@@ -73,8 +73,11 @@ The template named by `config.inertia.root_template` gets two variables:
 
 | Variable | Value |
 |---|---|
-| `inertia_root` | `<div id="app" data-page="...">`, ready to print |
+| `inertia_root` | the page object and the element the client mounts on, ready to print |
 | `inertia_page` | the page object as a JSON string, for a root element of your own |
+
+`config.inertia.template_data { |context| {"csrf_token" => Azu::Handler::CSRF.token(context)} }` adds
+variables of your own (a `Hash(String, String)`, computed on a first visit only).
 
 ### Testing
 
@@ -91,6 +94,7 @@ The template named by `config.inertia.root_template` gets two variables:
 |---|---|---|---|
 | `config.inertia.root_template` | `String` | `app.jinja` | the template of a first visit |
 | `config.inertia.root_id` | `String` | `app` | the id of the element the client mounts on |
+| `config.inertia.initial_page` | `InitialPage` | `Script` | where a first visit carries the page: `Script` is `<script data-page="app" type="application/json">` (Inertia 3), `Attribute` is `data-page` on the root element (Inertia 1 and 2) |
 | `config.inertia.version` | `String` | digest of the build manifest | the asset version |
 | `config.inertia.manifest_path` | `String` | `public/build/.vite/manifest.json` | the file the default version is a digest of |
 | `config.inertia.share { \|context\| ... }` | block | none | props every page gets; the block returns a JSON object |
@@ -120,8 +124,8 @@ The template named by `config.inertia.root_template` gets two variables:
 
 - Props are computed before they are filtered: there are no lazy, deferred or merged props, and no
   server-side rendering.
-- CSRF: the token cookie is `HttpOnly`, so the client cannot read it. Print `csrf_metatag` in the root
-  template and send its content as `X-CSRF-TOKEN` ([Build Inertia pages](../../how-to/endpoints/build-inertia-pages.md)
+- CSRF: the token cookie is `HttpOnly`, so the client cannot read it. Hand the token to the root template
+  with `config.inertia.template_data`, print it with `csrf_meta()` and send its content as `X-CSRF-TOKEN` ([Build Inertia pages](../../how-to/endpoints/build-inertia-pages.md)
   shows it).
 - The version check covers `GET` only, as the protocol says.
 

@@ -19,6 +19,17 @@ module Azu
         {component: @component, props: @props}.to_json
       end
 
+      # The markup a first visit mounts on, with the page object where the configured client looks for it.
+      # In a script element only `<` needs escaping: it is what could end the element or open a comment.
+      def self.root(config : Configuration, page : String) : String
+        id = HTML.escape(config.root_id)
+        if config.initial_page.script?
+          %(<script data-page="#{id}" type="application/json">#{page.gsub("<", "\\u003c")}</script><div id="#{id}"></div>)
+        else
+          %(<div id="#{id}" data-page="#{HTML.escape(page)}"></div>)
+        end
+      end
+
       def write_to(context : HTTP::Server::Context) : Nil
         app = Azu.current_config
         page = Page.build(context, app.inertia, @component, @props)
@@ -30,12 +41,13 @@ module Azu
           response.content_type = "application/json"
           response << page
         else
-          root = %(<div id="#{HTML.escape(app.inertia.root_id)}" data-page="#{HTML.escape(page)}"></div>)
+          root = Response.root(app.inertia, page)
           response.content_type = "text/html; charset=utf-8"
-          response << app.templates.render(app.inertia.root_template, {
-            "inertia_root" => Crinja::SafeString.new(root),
-            "inertia_page" => page,
-          })
+          data = {} of String => String | Crinja::SafeString
+          data.merge!(app.inertia.template_data(context))
+          data["inertia_root"] = Crinja::SafeString.new(root)
+          data["inertia_page"] = page
+          response << app.templates.render(app.inertia.root_template, data)
         end
       end
     end

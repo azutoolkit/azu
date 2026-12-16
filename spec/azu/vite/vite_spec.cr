@@ -165,4 +165,18 @@ describe Azu::Vite do
       html.should contain(%(<script type="module" src="/build/assets/admin-aaaa.js" nonce="abc"></script>))
     end
   end
+
+  it "does not take the entry for the nonce" do
+    project do |_config, dir|
+      templates = File.join(dir, "templates")
+      Dir.mkdir_p(templates)
+      File.write(File.join(templates, "page.jinja"), %({{ vite_tags("frontend/admin.ts") }}))
+      app = Azu::Configuration.new
+      app.templates.path = templates
+      app.vite.public_directory = dir
+      html = Azu.with_config(app) { app.templates.render("page.jinja") }
+      html.should contain(%(<script type="module" src="/build/assets/admin-aaaa.js"></script>))
+      html.should_not contain("nonce")
+    end
+  end
 end

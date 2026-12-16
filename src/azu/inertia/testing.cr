@@ -22,10 +22,15 @@ module Azu
 
   module Testing
     struct Response
-      # The Inertia page in this response: the JSON body of a client visit, or `data-page` of a first visit.
+      # The Inertia page in this response: the JSON body of a client visit, or what a first visit carries
+      # (the JSON script element, or the root element's `data-page`).
       def inertia : Inertia::TestPage
         return Inertia::TestPage.from_json(body) if headers[Inertia::HEADER]? == "true"
-        node = XML.parse_html(body).xpath_node("//*[@data-page]") || raise "The response is not an Inertia page (status #{status_code})"
+        document = XML.parse_html(body)
+        if script = document.xpath_node("//script[@data-page][@type='application/json']")
+          return Inertia::TestPage.from_json(script.content)
+        end
+        node = document.xpath_node("//*[@data-page]") || raise "The response is not an Inertia page (status #{status_code})"
         Inertia::TestPage.from_json(node["data-page"])
       end
     end

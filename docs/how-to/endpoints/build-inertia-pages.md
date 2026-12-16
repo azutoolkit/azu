@@ -4,8 +4,9 @@ description: Serve React, Vue or Svelte pages from Azu endpoints with Inertia, w
 
 # Build Inertia pages
 
-Before you start: an app set up with [Vite](../templates/use-vite.md). The steps use React; Vue and Svelte
-differ only in the client adapter.
+Before you start: an app set up with [Vite](../templates/use-vite.md). The steps use React and the Inertia 3
+client; Vue and Svelte differ only in the client adapter. For an Inertia 1 or 2 client set
+`config.inertia.initial_page = Azu::Inertia::InitialPage::Attribute`.
 
 {% stepper %}
 {% step %}
@@ -23,14 +24,15 @@ entry.
 {% step %}
 #### Write the root template
 
-`public/templates/app.jinja`. `csrf_metatag` carries the token the client sends with every write.
+`public/templates/app.jinja`. `csrf_meta()` prints the token the client sends with every write; the app
+hands it to the template (last step).
 
 ```jinja
 <!doctype html>
 <html>
   <head>
     <meta charset="utf-8">
-    {{ csrf_metatag | safe }}
+    {{ csrf_meta() }}
     {{ vite_react_refresh() }}
     {{ vite_tags("frontend/app.jsx") }}
   </head>
@@ -47,11 +49,13 @@ entry.
 `frontend/app.jsx`:
 
 ```jsx
-import { createInertiaApp } from "@inertiajs/react"
+import { createInertiaApp, router } from "@inertiajs/react"
 import { createRoot } from "react-dom/client"
-import axios from "axios"
 
-axios.defaults.headers.common["X-CSRF-TOKEN"] = document.querySelector('meta[name="csrf-token"]')?.content
+const csrf = document.querySelector('meta[name="csrf-token"]')?.content
+router.on("before", event => {
+  if (csrf) event.detail.visit.headers["X-CSRF-TOKEN"] = csrf
+})
 
 createInertiaApp({
   resolve: name => {
@@ -106,11 +110,15 @@ export default function Index({ users }) {
 {% step %}
 #### Mount the handler
 
-After the rescuer, before your own handlers:
+After the rescuer, before your own handlers. `template_data` gives the root template the CSRF token:
 
 ```crystal
 module MyApp
   include Azu
+
+  configure do |config|
+    config.inertia.template_data { |context| {"csrf_token" => Azu::Handler::CSRF.token(context)} }
+  end
 end
 
 MyApp.start [

@@ -1,13 +1,24 @@
 module Azu
   module Inertia
     # `config.inertia`.
+    enum InitialPage
+      # `<script data-page="app" type="application/json">` before the root element (Inertia 3)
+      Script
+      # `data-page` on the root element (Inertia 1 and 2)
+      Attribute
+    end
+
     class Configuration
       alias Shared = Proc(HTTP::Server::Context, Hash(String, JSON::Any))
+      alias TemplateData = Proc(HTTP::Server::Context, Hash(String, String))
 
       # The template a first visit renders. It prints `{{ inertia_root }}` where the app mounts.
       property root_template : String = "app.jinja"
       # The id of the element the client mounts on.
       property root_id : String = "app"
+      # Where a first visit carries the page object. The Inertia 3 client reads a JSON script element; the
+      # clients before it read the root element's `data-page` attribute.
+      property initial_page : InitialPage = InitialPage::Script
       # The asset version. Unset, it is a digest of the build manifest, so a new build makes clients reload.
       setter version : String?
       # The file whose content stands for the build (Vite's manifest).
@@ -17,6 +28,7 @@ module Azu
       setter secret : String?
 
       @shared = [] of Shared
+      @template_data : TemplateData?
       @digest : {Time, String}?
       @lock = Mutex.new
 
@@ -38,6 +50,18 @@ module Azu
 
       def shared(context : HTTP::Server::Context) : Hash(String, JSON::Any)
         @shared.each_with_object({} of String => JSON::Any) { |share, props| props.merge!(share.call(context)) }
+      end
+
+      # Variables the root template gets beside `inertia_root` and `inertia_page`, computed on a first visit
+      # only (an Inertia request renders no template). The CSRF token the client sends back is the usual one:
+      #
+      #   config.inertia.template_data { |context| {"csrf_token" => Azu::Handler::CSRF.token(context)} }
+      def template_data(&block : HTTP::Server::Context -> Hash(String, String)) : Nil
+        @template_data = block
+      end
+
+      def template_data(context : HTTP::Server::Context) : Hash(String, String)
+        @template_data.try(&.call(context)) || {} of String => String
       end
 
       def version : String

@@ -71,7 +71,7 @@ module InertiaSpec
     File.write(File.join(dir, "app.jinja"), "<html><body>{{ inertia_root }}</body></html>")
     app = app(dir)
     handlers = [Azu::Handler::Rescuer.new, Azu::Inertia::Handler.new] of HTTP::Handler
-    yield Azu::Testing::Client.new(app, handlers), app
+    yield Azu::Testing::Client.new(app, handlers), app, dir
   ensure
     FileUtils.rm_rf(dir) if dir
   end
@@ -85,14 +85,36 @@ describe Azu::Inertia do
       response.headers["Content-Type"].should start_with("text/html")
       response.headers["Vary"].should contain("X-Inertia")
       response.headers["X-Inertia"]?.should be_nil
-      response.body.should start_with(%(<html><body><div id="app" data-page="{&quot;component&quot;))
-      response.body.should_not contain(%(<b>"x"</b>))
+      response.body.should start_with(%(<html><body><script data-page="app" type="application/json">{"component":))
+      response.body.should end_with(%(</script><div id="app"></div></body></html>))
+      response.body.should_not contain("<b>")
+      response.body.should contain(%(\\u003cb>\\"x\\"\\u003c/b>))
 
       page = response.inertia
       page.component.should eq "Users/Index"
       page.url.should eq "/users?page=2"
       page.version.should eq "v1"
       page.props["users"].as_a.map(&.as_s).should eq ["ada", %(<b>"x"</b>)]
+    end
+  end
+
+  it "puts the page in the root element's data-page for the clients before Inertia 3" do
+    InertiaSpec.client do |client, app|
+      app.config.inertia.initial_page = Azu::Inertia::InitialPage::Attribute
+      response = client.get("/users")
+      response.body.should start_with(%(<html><body><div id="app" data-page="{&quot;component&quot;))
+      response.body.should_not contain(%(<b>"x"</b>))
+      response.inertia.props["users"].as_a.map(&.as_s).should eq ["ada", %(<b>"x"</b>)]
+    end
+  end
+
+  it "gives the root template the variables of config.inertia.template_data, escaped" do
+    InertiaSpec.client do |client, app, dir|
+      File.write(File.join(dir, "app.jinja"), %(<meta name="t" content="{{ token }}">{{ inertia_root }}))
+      app.config.inertia.template_data { |context| {"token" => %(#{context.request.path}"><x>)} }
+      body = client.get("/users").body
+      body.should start_with(%(<meta name="t" content="/users&quot;&gt;&lt;x&gt;"><script data-page="app"))
+      client.get("/users", headers: Azu::Inertia.headers("v1")).body.should_not contain("meta")
     end
   end
 
