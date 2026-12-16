@@ -1,0 +1,1725 @@
+{
+  "environment": {
+    "date": "2026-12-16T00:40:09.859Z",
+    "shard_lock_sha256": {
+      "baseline": "568dad17ee8e",
+      "azu": "66c187f0786b",
+      "kemal": "541d9709f020",
+      "athena": "c4221bda0328",
+      "lucky": "aee3e873383d"
+    },
+    "shard_lock_modified": "no",
+    "kernel": "Linux 6.18.44-fc-v2641",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cpus": 4,
+    "memory_mb": 16087,
+    "swap_mb": 0,
+    "governor": "unknown (not exposed)",
+    "hypervisor": "yes (virtualised: expect noise)",
+    "loadavg": [
+      1.23,
+      1.89,
+      1.8
+    ],
+    "container": "no",
+    "crystal": "Crystal 1.22.1 [23828b0a4] (2026-10-22) | ",
+    "wrk": "wrk debian/4.1.0-4build2 [epoll] Copyright (C) 2012 Will Glozer",
+    "node": "v22.23.5",
+    "git": "0c89a85",
+    "shards": {
+      "baseline": [
+        "db 0.15.0",
+        "pg 0.32.0",
+        "sqlite3 0.24.0"
+      ],
+      "azu": [
+        "azu 1.5.4",
+        "cql 1.1.2",
+        "crinja 0.9.0",
+        "db 0.15.0",
+        "pg 0.32.0",
+        "pool 0.2.4",
+        "redis 2.9.1",
+        "schema 0.2.7",
+        "sqlite3 0.24.0",
+        "ulid 0.1.0"
+      ],
+      "kemal": [
+        "backtracer 1.2.4",
+        "db 0.15.0",
+        "exception_page 0.5.0",
+        "kemal 1.15.0",
+        "pg 0.32.0",
+        "radix 0.4.1",
+        "sqlite3 0.24.0"
+      ],
+      "athena": [
+        "athena 0.23.0",
+        "athena-contracts 0.1.1",
+        "athena-dependency_injection 0.4.6",
+        "athena-event_dispatcher 0.4.2",
+        "athena-http 0.1.1",
+        "athena-http_kernel 0.2.0",
+        "athena-mime 0.2.2",
+        "athena-routing 0.2.1",
+        "db 0.15.0",
+        "pg 0.32.0",
+        "sqlite3 0.24.0"
+      ],
+      "lucky": [
+        "backtracer 1.2.4",
+        "cry 0.4.3",
+        "db 0.15.0",
+        "dexter 0.3.4",
+        "exception_page 0.5.0",
+        "habitat 0.4.9",
+        "lucky 1.5.0",
+        "lucky_cache 0.2.0",
+        "lucky_router 0.6.3",
+        "lucky_task 0.3.0",
+        "lucky_template 0.2.0",
+        "pg 0.32.0",
+        "pulsar 0.2.3",
+        "shell-table 0.9.3",
+        "splay_tree_map 1.0.0",
+        "sqlite3 0.24.0",
+        "wordsmith 0.5.0"
+      ]
+    },
+    "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) at 127.0.0.1:5432 (shared_buffers 128MB, max_connections 100, ssl off)",
+    "force": false,
+    "quiet_wait_s": 62,
+    "noisy": [],
+    "foreign_cpu_pct": 6.5
+  },
+  "config": {
+    "runs": 5,
+    "duration": 10,
+    "warmup": 3,
+    "connections": 64,
+    "threads": 2,
+    "ws_clients": 50,
+    "ws_senders": 4,
+    "pinning": "server on CPUs 0,1, load generators on CPUs 2,3",
+    "label": "v1.5.4-cql1.1.2-postgres16"
+  },
+  "apps": [
+    {
+      "name": "baseline-pg",
+      "stack": "baseline on PostgreSQL through crystal-pg",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 27.70304099999339,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 10300
+    },
+    {
+      "name": "azu-pg",
+      "stack": "azu on PostgreSQL through CQL and CQL's own PostgreSQL driver (no crystal-pg), crystal-db pool",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 26.361289000000397,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "x-request-id"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 421,
+        "json": 441,
+        "template": 1573,
+        "db_single": 457,
+        "db_multi": 1155,
+        "routing": 447
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 20372
+    },
+    {
+      "name": "azu-min-pg",
+      "stack": "azu-min on PostgreSQL through CQL and CQL's own PostgreSQL driver",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 25.967913000000408,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 20132
+    },
+    {
+      "name": "azu-crystalpg-pg",
+      "stack": "azu on PostgreSQL through CQL on crystal-pg instead of CQL's own driver: tells the ORM cost from the driver's",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 25.947245000003022,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "x-request-id"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 421,
+        "json": 441,
+        "template": 1573,
+        "db_single": 457,
+        "db_multi": 1155,
+        "routing": 447
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 20140
+    },
+    {
+      "name": "azu-rawdb-pg",
+      "stack": "azu on PostgreSQL through crystal-pg instead of CQL: isolates the ORM and driver cost",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 25.05492900000536,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy",
+        "permissions-policy",
+        "referrer-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "x-request-id"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 421,
+        "json": 441,
+        "template": 1573,
+        "db_single": 457,
+        "db_multi": 1155,
+        "routing": 447
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 19608
+    },
+    {
+      "name": "azu-min-rawdb-pg",
+      "stack": "azu-min on PostgreSQL through crystal-pg instead of CQL",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 26.093437000003178,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 102,
+        "json": 122,
+        "template": 1254,
+        "db_single": 138,
+        "db_multi": 836,
+        "routing": 128
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 19460
+    },
+    {
+      "name": "kemal-pg",
+      "stack": "kemal on PostgreSQL through crystal-pg",
+      "websocket": true,
+      "status": "ok",
+      "startup_ms": 20.150370999996085,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "date"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 139,
+        "json": 159,
+        "template": 1291,
+        "db_single": 175,
+        "db_multi": 873,
+        "routing": 165
+      },
+      "logs_on_404": {
+        "logs": false,
+        "bytes": 0
+      },
+      "idle_rss_kb": 11856
+    },
+    {
+      "name": "athena-pg",
+      "stack": "athena on PostgreSQL through crystal-pg",
+      "websocket": false,
+      "status": "ok",
+      "startup_ms": 22.870200999997905,
+      "headers": [
+        "cache-control",
+        "connection",
+        "content-length",
+        "content-type",
+        "date"
+      ],
+      "content_types": {
+        "plaintext": "text/plain; charset=utf-8",
+        "json": "application/json",
+        "template": "text/html; charset=utf-8",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 188,
+        "json": 193,
+        "template": 1340,
+        "db_single": 209,
+        "db_multi": 907,
+        "routing": 199
+      },
+      "logs_on_404": {
+        "logs": true,
+        "bytes": 2000
+      },
+      "idle_rss_kb": 14080
+    },
+    {
+      "name": "lucky-pg",
+      "stack": "lucky on PostgreSQL through crystal-pg",
+      "websocket": false,
+      "status": "ok",
+      "startup_ms": 25.86752400000114,
+      "headers": [
+        "connection",
+        "content-length",
+        "content-type",
+        "date"
+      ],
+      "content_types": {
+        "plaintext": "text/plain",
+        "json": "application/json",
+        "template": "text/html",
+        "db_single": "application/json",
+        "db_multi": "application/json",
+        "routing": "application/json"
+      },
+      "response_bytes": {
+        "plaintext": 139,
+        "json": 159,
+        "template": 1291,
+        "db_single": 175,
+        "db_multi": 873,
+        "routing": 165
+      },
+      "logs_on_404": {
+        "logs": true,
+        "bytes": 1013
+      },
+      "idle_rss_kb": 12680
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "db_single",
+      "kind": "http",
+      "path": "/db/item/1",
+      "results": [
+        {
+          "app": "baseline-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 32143.58,
+            "min": 30706.41,
+            "max": 32824.85,
+            "mean": 31808.397999999997,
+            "stddev": 868.7941524722637,
+            "rsd_pct": 2.7313357701078305
+          },
+          "p50_ms": 0.215,
+          "p99_ms": 196.81,
+          "p99_ms_worst": 198.04,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 32143.58,
+              "p50_ms": 0.214,
+              "p90_ms": 160.35,
+              "p99_ms": 196.73,
+              "requests": 321848,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30706.41,
+              "p50_ms": 0.231,
+              "p90_ms": 160.56,
+              "p99_ms": 198.04,
+              "requests": 310129,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32824.85,
+              "p50_ms": 0.212,
+              "p90_ms": 159.36,
+              "p99_ms": 196.55,
+              "requests": 328896,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32244,
+              "p50_ms": 0.215,
+              "p90_ms": 160.47,
+              "p99_ms": 196.81,
+              "requests": 323038,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31123.15,
+              "p50_ms": 0.227,
+              "p90_ms": 159.37,
+              "p99_ms": 197.78,
+              "requests": 314345,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 17564,
+          "peak_rss_kb": 21240
+        },
+        {
+          "app": "azu-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 35063.61,
+            "min": 34305.57,
+            "max": 35735.5,
+            "mean": 35062.792,
+            "stddev": 608.8211053092695,
+            "rsd_pct": 1.7363737186396035
+          },
+          "p50_ms": 1.69,
+          "p99_ms": 41.84,
+          "p99_ms_worst": 42.38,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 35063.61,
+              "p50_ms": 1.69,
+              "p90_ms": 17.64,
+              "p99_ms": 40.58,
+              "requests": 351273,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 34305.57,
+              "p50_ms": 1.73,
+              "p90_ms": 17.93,
+              "p99_ms": 41.84,
+              "requests": 346481,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 35735.5,
+              "p50_ms": 1.66,
+              "p90_ms": 18.08,
+              "p99_ms": 42.38,
+              "requests": 360909,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 35580.68,
+              "p50_ms": 1.68,
+              "p90_ms": 16.23,
+              "p99_ms": 37.44,
+              "requests": 356218,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 34628.6,
+              "p50_ms": 1.7,
+              "p90_ms": 17.9,
+              "p99_ms": 42.37,
+              "requests": 349739,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 26424,
+          "peak_rss_kb": 30972
+        },
+        {
+          "app": "azu-min-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 35439.49,
+            "min": 34326.5,
+            "max": 36649.24,
+            "mean": 35472.119999999995,
+            "stddev": 862.8613828709675,
+            "rsd_pct": 2.4325058182904424
+          },
+          "p50_ms": 1.67,
+          "p99_ms": 36.09,
+          "p99_ms_worst": 38.7,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 36649.24,
+              "p50_ms": 1.62,
+              "p90_ms": 15.65,
+              "p99_ms": 36.09,
+              "requests": 370153,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 34326.5,
+              "p50_ms": 1.72,
+              "p90_ms": 16.55,
+              "p99_ms": 38.7,
+              "requests": 346700,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 35846.18,
+              "p50_ms": 1.67,
+              "p90_ms": 15.14,
+              "p99_ms": 35.26,
+              "requests": 359001,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 35439.49,
+              "p50_ms": 1.68,
+              "p90_ms": 15.22,
+              "p99_ms": 35.31,
+              "requests": 355175,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 35099.19,
+              "p50_ms": 1.65,
+              "p90_ms": 16.32,
+              "p99_ms": 37.7,
+              "requests": 354496,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27756,
+          "peak_rss_kb": 30824
+        },
+        {
+          "app": "azu-crystalpg-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 33176.85,
+            "min": 32120.51,
+            "max": 33681.27,
+            "mean": 33086.598,
+            "stddev": 651.2511240067082,
+            "rsd_pct": 1.9683230170920207
+          },
+          "p50_ms": 1.84,
+          "p99_ms": 7.7,
+          "p99_ms_worst": 7.95,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 32120.51,
+              "p50_ms": 1.88,
+              "p90_ms": 4.43,
+              "p99_ms": 7.94,
+              "requests": 324411,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32801.81,
+              "p50_ms": 1.84,
+              "p90_ms": 4,
+              "p99_ms": 7.11,
+              "requests": 328635,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33681.27,
+              "p50_ms": 1.82,
+              "p90_ms": 4.05,
+              "p99_ms": 7.7,
+              "requests": 337406,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33176.85,
+              "p50_ms": 1.84,
+              "p90_ms": 4,
+              "p99_ms": 7.43,
+              "requests": 335073,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33652.55,
+              "p50_ms": 1.84,
+              "p90_ms": 4.08,
+              "p99_ms": 7.95,
+              "requests": 337076,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 30352,
+          "peak_rss_kb": 38044
+        },
+        {
+          "app": "azu-rawdb-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 31589.02,
+            "min": 31509.66,
+            "max": 32935.46,
+            "mean": 32000.262,
+            "stddev": 640.373258201808,
+            "rsd_pct": 2.0011500474646366
+          },
+          "p50_ms": 0.212,
+          "p99_ms": 197.01,
+          "p99_ms_worst": 197.51,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 32405.1,
+              "p50_ms": 0.20600000000000002,
+              "p90_ms": 159.71,
+              "p99_ms": 196.67,
+              "requests": 324454,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31589.02,
+              "p50_ms": 0.212,
+              "p90_ms": 159.73,
+              "p99_ms": 197.07,
+              "requests": 316342,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32935.46,
+              "p50_ms": 0.20500000000000002,
+              "p90_ms": 159.46,
+              "p99_ms": 196.59,
+              "requests": 330003,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31509.66,
+              "p50_ms": 0.212,
+              "p90_ms": 159.68,
+              "p99_ms": 197.51,
+              "requests": 315675,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31562.07,
+              "p50_ms": 0.214,
+              "p90_ms": 159.71,
+              "p99_ms": 197.01,
+              "requests": 316162,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29212,
+          "peak_rss_kb": 33132
+        },
+        {
+          "app": "azu-min-rawdb-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 32919.96,
+            "min": 32164.8,
+            "max": 33512.32,
+            "mean": 32864.868,
+            "stddev": 596.0633797424565,
+            "rsd_pct": 1.8136795186350863
+          },
+          "p50_ms": 0.21,
+          "p99_ms": 196.62,
+          "p99_ms_worst": 196.93,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 32164.8,
+              "p50_ms": 0.214,
+              "p90_ms": 160.39,
+              "p99_ms": 196.93,
+              "requests": 322172,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33512.32,
+              "p50_ms": 0.20500000000000002,
+              "p90_ms": 160.1,
+              "p99_ms": 196.56,
+              "requests": 335765,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32919.96,
+              "p50_ms": 0.21,
+              "p90_ms": 159.45,
+              "p99_ms": 196.71,
+              "requests": 329872,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 33368.03,
+              "p50_ms": 0.209,
+              "p90_ms": 159.93,
+              "p99_ms": 196.49,
+              "requests": 337005,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 32359.23,
+              "p50_ms": 0.217,
+              "p90_ms": 160.33,
+              "p99_ms": 196.62,
+              "requests": 324120,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 28392,
+          "peak_rss_kb": 32708
+        },
+        {
+          "app": "kemal-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 31511.41,
+            "min": 29518.72,
+            "max": 31948.17,
+            "mean": 31190.851999999995,
+            "stddev": 956.0875490612763,
+            "rsd_pct": 3.0652819264484226
+          },
+          "p50_ms": 0.215,
+          "p99_ms": 197.01,
+          "p99_ms_worst": 198.02,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 31426.62,
+              "p50_ms": 0.215,
+              "p90_ms": 159.56,
+              "p99_ms": 197.2,
+              "requests": 314908,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31948.17,
+              "p50_ms": 0.20600000000000002,
+              "p90_ms": 160.17,
+              "p99_ms": 196.97,
+              "requests": 320480,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31549.34,
+              "p50_ms": 0.214,
+              "p90_ms": 159.7,
+              "p99_ms": 196.95,
+              "requests": 316033,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 29518.72,
+              "p50_ms": 0.233,
+              "p90_ms": 159.35,
+              "p99_ms": 198.02,
+              "requests": 295825,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31511.41,
+              "p50_ms": 0.217,
+              "p90_ms": 159.65,
+              "p99_ms": 197.01,
+              "requests": 315642,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 23288,
+          "peak_rss_kb": 26652
+        },
+        {
+          "app": "athena-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 28436.65,
+            "min": 26167.54,
+            "max": 28699.31,
+            "mean": 27998.974000000006,
+            "stddev": 1051.5205629610866,
+            "rsd_pct": 3.7555681967528036
+          },
+          "p50_ms": 0.227,
+          "p99_ms": 197.96,
+          "p99_ms_worst": 197.99,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 28436.65,
+              "p50_ms": 0.227,
+              "p90_ms": 159.81,
+              "p99_ms": 197.96,
+              "requests": 287199,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 28075.33,
+              "p50_ms": 0.223,
+              "p90_ms": 159.62,
+              "p99_ms": 197.95,
+              "requests": 281361,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 28699.31,
+              "p50_ms": 0.218,
+              "p90_ms": 160.13,
+              "p99_ms": 197.99,
+              "requests": 287436,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26167.54,
+              "p50_ms": 0.249,
+              "p90_ms": 161.09,
+              "p99_ms": 197.83,
+              "requests": 261956,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 28616.04,
+              "p50_ms": 0.227,
+              "p90_ms": 160.02,
+              "p99_ms": 197.96,
+              "requests": 289006,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 22312,
+          "peak_rss_kb": 25840
+        },
+        {
+          "app": "lucky-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 30974.81,
+            "min": 30513.6,
+            "max": 31421.41,
+            "mean": 30991.964,
+            "stddev": 345.4339309911527,
+            "rsd_pct": 1.1145919341902717
+          },
+          "p50_ms": 0.218,
+          "p99_ms": 198.04,
+          "p99_ms_worst": 198.07,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 31421.41,
+              "p50_ms": 0.212,
+              "p90_ms": 159.57,
+              "p99_ms": 197.36,
+              "requests": 314624,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 31200.45,
+              "p50_ms": 0.218,
+              "p90_ms": 159.33,
+              "p99_ms": 197.1,
+              "requests": 312586,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30849.55,
+              "p50_ms": 0.222,
+              "p90_ms": 160.74,
+              "p99_ms": 198.05,
+              "requests": 309243,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30974.81,
+              "p50_ms": 0.216,
+              "p90_ms": 159.68,
+              "p99_ms": 198.07,
+              "requests": 310225,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 30513.6,
+              "p50_ms": 0.221,
+              "p90_ms": 160.35,
+              "p99_ms": 198.04,
+              "requests": 305779,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 18092,
+          "peak_rss_kb": 22896
+        }
+      ]
+    },
+    {
+      "name": "db_multi",
+      "kind": "http",
+      "path": "/db/items",
+      "results": [
+        {
+          "app": "baseline-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 25233.14,
+            "min": 24469.77,
+            "max": 25269.5,
+            "mean": 24998.435999999998,
+            "stddev": 359.95111852861334,
+            "rsd_pct": 1.4398945539177466
+          },
+          "p50_ms": 0.258,
+          "p99_ms": 197.74,
+          "p99_ms_worst": 197.74,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 24775.42,
+              "p50_ms": 0.26,
+              "p90_ms": 160.23,
+              "p99_ms": 197.74,
+              "requests": 248514,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25233.14,
+              "p50_ms": 0.254,
+              "p90_ms": 159.78,
+              "p99_ms": 197.74,
+              "requests": 252922,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25269.5,
+              "p50_ms": 0.258,
+              "p90_ms": 159.79,
+              "p99_ms": 197.73,
+              "requests": 253285,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24469.77,
+              "p50_ms": 0.264,
+              "p90_ms": 161.04,
+              "p99_ms": 197.72,
+              "requests": 245037,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25244.35,
+              "p50_ms": 0.257,
+              "p90_ms": 159.78,
+              "p99_ms": 197.74,
+              "requests": 252939,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 15444,
+          "peak_rss_kb": 21240
+        },
+        {
+          "app": "azu-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 20877.28,
+            "min": 19703.66,
+            "max": 21468.94,
+            "mean": 20792.232,
+            "stddev": 664.6386381861947,
+            "rsd_pct": 3.196571864849309
+          },
+          "p50_ms": 2.62,
+          "p99_ms": 110.7,
+          "p99_ms_worst": 113.84,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 20877.28,
+              "p50_ms": 2.62,
+              "p90_ms": 44.01,
+              "p99_ms": 106.75,
+              "requests": 209246,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 21468.94,
+              "p50_ms": 2.57,
+              "p90_ms": 47.7,
+              "p99_ms": 113.84,
+              "requests": 215142,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 19703.66,
+              "p50_ms": 2.74,
+              "p90_ms": 40.52,
+              "p99_ms": 99.01,
+              "requests": 197521,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 20777.57,
+              "p50_ms": 2.62,
+              "p90_ms": 45.79,
+              "p99_ms": 111.61,
+              "requests": 209865,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 21133.71,
+              "p50_ms": 2.59,
+              "p90_ms": 45.15,
+              "p99_ms": 110.7,
+              "requests": 211815,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27748,
+          "peak_rss_kb": 30972
+        },
+        {
+          "app": "azu-min-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 20996.44,
+            "min": 20604.13,
+            "max": 22123.04,
+            "mean": 21298.9,
+            "stddev": 660.7702946940032,
+            "rsd_pct": 3.102368172506576
+          },
+          "p50_ms": 2.48,
+          "p99_ms": 96.14,
+          "p99_ms_worst": 100.2,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 20996.44,
+              "p50_ms": 2.48,
+              "p90_ms": 39.83,
+              "p99_ms": 94.69,
+              "requests": 210966,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22123.04,
+              "p50_ms": 2.45,
+              "p90_ms": 41.58,
+              "p99_ms": 96.58,
+              "requests": 221612,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 20604.13,
+              "p50_ms": 2.57,
+              "p90_ms": 35.04,
+              "p99_ms": 81.01,
+              "requests": 208098,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 21874.37,
+              "p50_ms": 2.45,
+              "p90_ms": 41.82,
+              "p99_ms": 100.2,
+              "requests": 219253,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 20896.52,
+              "p50_ms": 2.57,
+              "p90_ms": 40.39,
+              "p99_ms": 96.14,
+              "requests": 209274,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 27392,
+          "peak_rss_kb": 30824
+        },
+        {
+          "app": "azu-crystalpg-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 22916.77,
+            "min": 21618.68,
+            "max": 23181.06,
+            "mean": 22717.676000000003,
+            "stddev": 641.309889780284,
+            "rsd_pct": 2.822955524941389
+          },
+          "p50_ms": 2.67,
+          "p99_ms": 35.19,
+          "p99_ms_worst": 37.9,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 23181.06,
+              "p50_ms": 2.65,
+              "p90_ms": 15.59,
+              "p99_ms": 34.08,
+              "requests": 232307,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23145.32,
+              "p50_ms": 2.67,
+              "p90_ms": 16.1,
+              "p99_ms": 35.19,
+              "requests": 233770,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22726.55,
+              "p50_ms": 2.68,
+              "p90_ms": 16.16,
+              "p99_ms": 35.26,
+              "requests": 229528,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 21618.68,
+              "p50_ms": 2.81,
+              "p90_ms": 17.33,
+              "p99_ms": 37.9,
+              "requests": 216705,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22916.77,
+              "p50_ms": 2.66,
+              "p90_ms": 15.64,
+              "p99_ms": 33.9,
+              "requests": 231449,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 32012,
+          "peak_rss_kb": 38044
+        },
+        {
+          "app": "azu-rawdb-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 24844.34,
+            "min": 23991.52,
+            "max": 25438.64,
+            "mean": 24814.358,
+            "stddev": 585.9742518404705,
+            "rsd_pct": 2.3614322475740477
+          },
+          "p50_ms": 0.247,
+          "p99_ms": 197.73,
+          "p99_ms_worst": 197.77,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 24516.83,
+              "p50_ms": 0.25,
+              "p90_ms": 161.08,
+              "p99_ms": 197.7,
+              "requests": 245625,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24844.34,
+              "p50_ms": 0.247,
+              "p90_ms": 159.93,
+              "p99_ms": 197.73,
+              "requests": 248836,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25438.64,
+              "p50_ms": 0.24,
+              "p90_ms": 160.07,
+              "p99_ms": 197.77,
+              "requests": 254880,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23991.52,
+              "p50_ms": 0.257,
+              "p90_ms": 160.33,
+              "p99_ms": 197.67,
+              "requests": 240330,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25280.46,
+              "p50_ms": 0.246,
+              "p90_ms": 159.86,
+              "p99_ms": 197.77,
+              "requests": 253006,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 30824,
+          "peak_rss_kb": 33612
+        },
+        {
+          "app": "azu-min-rawdb-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 25281.84,
+            "min": 24216.89,
+            "max": 25898.04,
+            "mean": 25142.218,
+            "stddev": 667.0328809511574,
+            "rsd_pct": 2.6530391270617306
+          },
+          "p50_ms": 0.246,
+          "p99_ms": 197.75,
+          "p99_ms_worst": 197.81,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 24216.89,
+              "p50_ms": 0.261,
+              "p90_ms": 160.65,
+              "p99_ms": 197.67,
+              "requests": 242540,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25281.84,
+              "p50_ms": 0.245,
+              "p90_ms": 159.84,
+              "p99_ms": 197.75,
+              "requests": 255338,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25564.77,
+              "p50_ms": 0.246,
+              "p90_ms": 160.27,
+              "p99_ms": 197.8,
+              "requests": 256267,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24749.55,
+              "p50_ms": 0.249,
+              "p90_ms": 160.93,
+              "p99_ms": 197.74,
+              "requests": 247870,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25898.04,
+              "p50_ms": 0.242,
+              "p90_ms": 160.71,
+              "p99_ms": 197.81,
+              "requests": 259302,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 29992,
+          "peak_rss_kb": 32708
+        },
+        {
+          "app": "kemal-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 24913.59,
+            "min": 24374.56,
+            "max": 26464.86,
+            "mean": 25083.492000000002,
+            "stddev": 837.4199802787126,
+            "rsd_pct": 3.338530298248396
+          },
+          "p50_ms": 0.246,
+          "p99_ms": 197.75,
+          "p99_ms_worst": 197.87,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 24374.56,
+              "p50_ms": 0.253,
+              "p90_ms": 160.89,
+              "p99_ms": 197.69,
+              "requests": 244296,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24913.59,
+              "p50_ms": 0.246,
+              "p90_ms": 159.86,
+              "p99_ms": 197.75,
+              "requests": 249687,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24486.4,
+              "p50_ms": 0.259,
+              "p90_ms": 161.04,
+              "p99_ms": 197.7,
+              "requests": 245296,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 25178.05,
+              "p50_ms": 0.242,
+              "p90_ms": 159.72,
+              "p99_ms": 197.75,
+              "requests": 252458,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 26464.86,
+              "p50_ms": 0.228,
+              "p90_ms": 159.86,
+              "p99_ms": 197.87,
+              "requests": 265116,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 22080,
+          "peak_rss_kb": 26652
+        },
+        {
+          "app": "athena-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 21190.08,
+            "min": 20434.58,
+            "max": 23168.96,
+            "mean": 21597.453999999998,
+            "stddev": 1119.9651081082827,
+            "rsd_pct": 5.185634881353528
+          },
+          "p50_ms": 0.306,
+          "p99_ms": 197.57,
+          "p99_ms_worst": 197.65,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": true,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 20434.58,
+              "p50_ms": 0.339,
+              "p90_ms": 160.53,
+              "p99_ms": 197.65,
+              "requests": 204716,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 22314.26,
+              "p50_ms": 0.277,
+              "p90_ms": 160.25,
+              "p99_ms": 197.53,
+              "requests": 223572,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 20879.39,
+              "p50_ms": 0.315,
+              "p90_ms": 160.56,
+              "p99_ms": 197.43,
+              "requests": 209216,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 21190.08,
+              "p50_ms": 0.306,
+              "p90_ms": 161.1,
+              "p99_ms": 197.57,
+              "requests": 212213,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 23168.96,
+              "p50_ms": 0.273,
+              "p90_ms": 161.55,
+              "p99_ms": 197.63,
+              "requests": 231980,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 21876,
+          "peak_rss_kb": 25840
+        },
+        {
+          "app": "lucky-pg",
+          "runs": 5,
+          "rps": {
+            "n": 5,
+            "median": 24639.79,
+            "min": 23698.75,
+            "max": 24945.93,
+            "mean": 24526.352,
+            "stddev": 512.001746891551,
+            "rsd_pct": 2.087557688528449
+          },
+          "p50_ms": 0.259,
+          "p99_ms": 197.74,
+          "p99_ms_worst": 197.76,
+          "non2xx": 0,
+          "socket_errors": 0,
+          "invalid": false,
+          "noisy": false,
+          "few_runs": false,
+          "samples": [
+            {
+              "rps": 23698.75,
+              "p50_ms": 0.28200000000000003,
+              "p90_ms": 159.92,
+              "p99_ms": 197.66,
+              "requests": 237349,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24639.79,
+              "p50_ms": 0.264,
+              "p90_ms": 161.25,
+              "p99_ms": 197.74,
+              "requests": 246809,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24945.93,
+              "p50_ms": 0.257,
+              "p90_ms": 159.67,
+              "p99_ms": 197.76,
+              "requests": 249864,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24417.37,
+              "p50_ms": 0.259,
+              "p90_ms": 160.97,
+              "p99_ms": 197.73,
+              "requests": 244490,
+              "non2xx": 0,
+              "socket_errors": 0
+            },
+            {
+              "rps": 24929.92,
+              "p50_ms": 0.255,
+              "p90_ms": 159.49,
+              "p99_ms": 197.74,
+              "requests": 249812,
+              "non2xx": 0,
+              "socket_errors": 0
+            }
+          ],
+          "warmup_errors": 0,
+          "rss_kb": 19412,
+          "peak_rss_kb": 22896
+        }
+      ]
+    }
+  ],
+  "invalid_rows": []
+}

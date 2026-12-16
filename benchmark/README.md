@@ -173,6 +173,27 @@ scripts/bench.sh --apps azu,azu-min,azu-rawdb,baseline --scenarios plaintext,db_
 
 `.github/workflows/bench.yml` runs the same thing on demand (`workflow_dispatch`) and uploads the result files.
 
+### PostgreSQL
+
+`scripts/bench.sh --postgres` measures `db_single` and `db_multi` against PostgreSQL. It seeds the same 1000 rows
+(`benchmark/db/seed_pg.sh`) into the database at `BENCH_PG_URL` (default
+`postgres://bench:bench@127.0.0.1:5432/bench`) and uses the `-pg` apps of the manifest: each app built with
+`-Dbench_pg`, which swaps crystal-sqlite3 for crystal-pg and `?` for `$1` and changes nothing else. It needs a
+running PostgreSQL server, the `bench` role and database, and `psql`.
+
+- `baseline-pg`, `kemal-pg`, `lucky-pg`, `athena-pg`, `azu-rawdb-pg`, `azu-min-rawdb-pg`: crystal-pg through
+  crystal-db's pool.
+- `azu-pg`, `azu-min-pg`: CQL with no driver shard loaded, so CQL's own PostgreSQL driver, through crystal-db's
+  pool. This is what `CQL::Schema.define` gives an app that does not require `pg`.
+- `azu-crystalpg-pg`: CQL on crystal-pg, to tell the ORM's cost from its driver's.
+
+The pool is the same four connections for every app, and each driver prepares and caches statements as it does
+by default. The server is not started or pinned by the script: where it runs decides the result. For the committed
+snapshot it ran on the apps' two CPUs (`taskset -c 0,1 pg_ctlcluster 16 main start`) with default settings and
+`ssl = off`, so that no driver paid for TLS; the result records the server version, `shared_buffers`,
+`max_connections` and `ssl`. A database on the same CPUs takes most of them, so this run says less about the
+frameworks than the SQLite one does.
+
 ## Reading results
 
 - **Use the median** and look at **min and max** and the **rsd** (relative standard deviation, percent) next to

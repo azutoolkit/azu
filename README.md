@@ -254,6 +254,22 @@ Good to know when you read it:
 - **Do not compare with older snapshots.** The previous one (Azu 0.5.123, October 2026) ran on another machine with other versions of everything, the compared frameworks included. Azu 1.5.2, 1.5.3 and CQL 1.1.2 cut allocations in template rendering, the default stack, parameter handling and SQLite row mapping, and the template and 20 row cells are where that should show, but how much of a cell's change is that work and how much is the machine cannot be told from two runs on two machines.
 - One shared VM is noisy. Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.
 
+### On PostgreSQL
+
+The two database scenarios again, against PostgreSQL 16.15 instead of SQLite (2026-12-16, Azu 1.5.4 at commit 0c89a85, CQL 1.1.2, crystal-pg 0.32.0, same machine and load). The baseline, Kemal, Lucky and Athena use crystal-pg; Azu goes through CQL, which talks to PostgreSQL with its own driver. Each cell is a percentage of the baseline on crystal-pg (32,144 req/s for one row, 25,233 for 20).
+
+| Scenario | Azu (default stack) | Azu (minimal stack) | Kemal | Lucky | Athena |
+|---|---:|---:|---:|---:|---:|
+| one PostgreSQL row | 109 | 110 | 98 | 96 | 88 |
+| 20 PostgreSQL rows | **83** | **83** | 99 | 98 | 84* |
+
+- **The database is most of this measurement.** PostgreSQL ran with its default settings on the same two CPUs as the app, over TCP on localhost without TLS, behind a pool of four connections per app. The baseline served about 40 % as many one-row requests as on SQLite the day before and about 76 % as many 20-row requests, and the frameworks sit closer together than on SQLite because they mostly wait for the same database.
+- **One row: Azu is level or slightly ahead.** With CQL on crystal-pg instead of its own driver the same app measured 103 %, and with no ORM 98 to 102 %, so the few points above the baseline come from CQL's driver.
+- **20 rows: the ORM path is behind, as on SQLite.** The same Azu app measured 91 % with CQL on crystal-pg and 98 to 100 % with crystal-pg and no ORM. So about half of the gap is the ORM mapping rows, and the other half is CQL's own driver reading a multi-row result more slowly than crystal-pg.
+- **Tail latency differed more than throughput.** The apps that call crystal-pg directly, the baseline included, reported a median near 0.2 ms and a 99th percentile near 197 ms: with 64 client connections on a pool of four, a few connections were served quickly and the rest waited. Through CQL the median was 1.7 to 2.7 ms and the 99th percentile 36 to 42 ms for one row and 96 to 111 ms for 20. We did not find out why, and wrk's percentiles are partly synthetic (see the benchmark README), so read this as an observation to reproduce, not a result.
+
+Snapshot: [report](benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.md) and [JSON](benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.json); `scripts/bench.sh --postgres` runs it.
+
 The raw snapshot is committed: [report](benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.md) and [JSON](benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.json) (its app table still labels Kemal "1.9.0", the label the manifest had during the run; the shard list above it shows the 1.15.0 that was measured). To reproduce on your own machine, run `scripts/bench.sh`; method, fairness rules and known confounds are in [benchmark/README.md](benchmark/README.md).
 
 ## Documentation
