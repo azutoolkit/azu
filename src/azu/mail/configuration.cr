@@ -23,9 +23,14 @@ module Azu
         @transport ||= Configuration.transport_from(Env.fetch?("MAIL_URL"), from)
       end
 
+      # A process that runs specs: `CRYSTAL_ENV=test`, or `pipeline`, the name CI gives the same thing.
+      def self.test_process? : Bool
+        Env.environment.in?("test", "pipeline")
+      end
+
       def self.transport_from(url : String?, from : Address? = nil) : Transport
         case url
-        when nil       then Env.environment == "test" ? Transport::Memory.new : Transport::Log.new
+        when nil       then Configuration.test_process? ? Transport::Memory.new : Transport::Log.new
         when "log:"    then Transport::Log.new
         when "memory:" then Transport::Memory.new
         else                Transport::Smtp.from_url(url, helo: helo_name(from))
@@ -52,11 +57,11 @@ module Azu
   class Configuration
     getter mail : Mail::Configuration = Mail::Configuration.new
 
-    # Adds mail to the boot checks. A test process (`CRYSTAL_ENV=test`) is exempt whatever `env` a spec gave
+    # Adds mail to the boot checks. A test process (`CRYSTAL_ENV=test` or `pipeline`) is exempt whatever `env` a spec gave
     # this configuration: its mail is meant to stay in memory.
     def check_boot : Nil
       previous_def
-      mail.check_boot!(strict_environment? && Env.environment != "test")
+      mail.check_boot!(strict_environment? && !Mail::Configuration.test_process?)
     end
   end
 end
