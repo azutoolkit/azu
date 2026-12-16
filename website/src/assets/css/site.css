@@ -424,6 +424,10 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .bar-track { margin: 0; position: relative; height: 26px; display: flex; align-items: center; gap: 0.6rem; }
 .bar-fill { display: block; flex: none; height: 100%; width: calc((100% - 3.6rem) * var(--f)); border-radius: 3px 5px 5px 3px; background: var(--slate); transform-origin: left; }
 .bar-row[data-kind="azu"] .bar-fill { background: var(--teal); }
+.bars-rank { padding-bottom: 0.4rem; }
+.bars-rank::before { display: none; }
+.bar-row[data-kind="base"] .bar-fill { background: transparent; box-shadow: inset 0 0 0 2px var(--slate); }
+.row-note { display: block; font-size: 0.75rem; color: var(--faint); font-weight: 400; }
 .bar-row[data-kind="azu-min"] .bar-fill { background: repeating-linear-gradient(135deg, var(--teal) 0 5px, var(--teal-2) 5px 9px); }
 .bar-value { font: 600 0.9rem/1 var(--font-mono); color: var(--text); font-variant-numeric: tabular-nums; position: relative; z-index: 1; background: var(--panel); padding: 0.15rem 0.1rem; }
 .bar-star { color: var(--amber-text); text-decoration: none; cursor: help; }

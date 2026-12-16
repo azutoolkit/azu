@@ -32,3 +32,13 @@ dump.rdb
 
 # The website's build output (node website/build.mjs)
 website/_site/
+# Cross-language benchmark apps: installed dependencies and build output
+/benchmark/apps/*/vendor/
+/benchmark/apps/*/target/
+/benchmark/apps/*/.venv/
+/benchmark/apps/*/.bundle/
+/benchmark/apps/*/tmp/
+/benchmark/apps/*/log/
+/benchmark/apps/*/storage/
+/benchmark/apps/*/bootstrap/cache/
+__pycache__/

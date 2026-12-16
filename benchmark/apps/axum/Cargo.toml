@@ -1,0 +1,18 @@
+[package]
+name = "axum-bench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "axum"
+path = "src/main.rs"
+
+# Exact versions; Cargo.lock is committed and build.sh builds with --locked.
+# The release profile is Cargo's default (opt-level 3, no LTO, 16 codegen units, system allocator).
+[dependencies]
+axum = "=0.8.9"
+tokio = { version = "=1.54.2", features = ["macros", "rt-multi-thread", "net"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+minijinja = { version = "=3.1.0", features = ["serde"] }
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "derive"] }

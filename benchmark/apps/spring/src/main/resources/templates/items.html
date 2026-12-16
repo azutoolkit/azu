@@ -1,0 +1,1 @@
+<!DOCTYPE html><html><head><title>Items</title></head><body><h1>Items</h1><ul><li th:each="item : ${items}" th:class="|item-${item.id}|" th:text="|${item.name} (${item.price})|"></li></ul></body></html>

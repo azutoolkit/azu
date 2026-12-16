@@ -1,5 +1,5 @@
 {
-  "comment": "Apps and scenarios of the benchmark suite. `dir` is a directory of benchmark/apps; `flags` are extra compiler flags; an app is built to benchmark/apps/<dir>/bin/<name>. `default: false` apps run only when named in --apps.",
+  "comment": "Apps and scenarios of the benchmark suite. `dir` is a directory of benchmark/apps; `flags` are extra compiler flags; an app is built to benchmark/apps/<dir>/bin/<name>. `default: false` apps run only when named in --apps. An app with `build` is not Crystal: that command, run in its directory, installs its pinned dependencies and writes the launcher bin/<name> (benchmark/README.md, \"Other languages\").",
   "apps": [
     { "name": "baseline", "dir": "baseline", "flags": [], "websocket": true, "default": true, "stack": "HTTP::Server, hand-written dispatch, ECR, crystal-sqlite3, HTTP::WebSocketHandler" },
     { "name": "azu", "dir": "azu", "flags": [], "websocket": true, "default": true, "stack": "Azu::App, default handlers without the request logger, Crinja, CQL (SQLite), Azu::Channel" },
@@ -19,7 +19,14 @@
     { "name": "azu-min-rawdb-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_minimal_handlers", "-Dbench_raw_db"], "websocket": true, "default": false, "postgres": true, "stack": "azu-min on PostgreSQL through crystal-pg instead of CQL" },
     { "name": "kemal-pg", "dir": "kemal", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "stack": "kemal on PostgreSQL through crystal-pg" },
     { "name": "athena-pg", "dir": "athena", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "athena on PostgreSQL through crystal-pg" },
-    { "name": "lucky-pg", "dir": "lucky", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "lucky on PostgreSQL through crystal-pg" }
+    { "name": "lucky-pg", "dir": "lucky", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "lucky on PostgreSQL through crystal-pg" },
+    { "name": "rails", "dir": "rails", "flags": [], "build": "./build.sh", "lang": "Ruby", "websocket": false, "default": false, "stack": "Rails 8.1.4.1 full stack (ActionController::Base, production middleware of rails new), log level warn, Puma 8.2.0 one process x 3 threads, ERB, Active Record on sqlite3 2.10.2, Ruby 3.3.6" },
+    { "name": "laravel", "dir": "laravel", "flags": [], "build": "./build.sh", "lang": "PHP", "websocket": false, "default": false, "stack": "TODO" },
+    { "name": "django", "dir": "django", "flags": [], "build": "./build.sh", "lang": "Python", "websocket": false, "default": false, "stack": "Django 6.1.4 default startproject middleware, Gunicorn 27.0.1 (gthread worker, one process x 1 thread), Django templates (cached loader), Django ORM on sqlite3 (persistent connection), CPython 3.13.18" },
+    { "name": "fastapi", "dir": "fastapi", "flags": [], "build": "./build.sh", "lang": "Python", "websocket": false, "default": false, "stack": "FastAPI 0.168.1 (Starlette 1.10.0, Pydantic 2.14.4), Uvicorn 0.58.0 with uvloop and httptools, one worker, access log off, Jinja2 3.1.6, SQLAlchemy 2.1.10 ORM (sync, pool 4), CPython 3.13.18" },
+    { "name": "spring", "dir": "spring", "flags": [], "build": "./build.sh", "lang": "Java", "websocket": false, "default": false, "stack": "Spring Boot 4.2.0 (Spring MVC 7.1.0), embedded Tomcat 11.0.27 with its default 200 threads, virtual threads off, Jackson 3.1.8, Thymeleaf 3.1.7, Spring Data JPA / Hibernate 7.4.15 on sqlite-jdbc 3.53.4.0, HikariCP (pool 4), OpenJDK 21.0.13, default JVM flags" },
+    { "name": "gin", "dir": "gin", "flags": [], "build": "./build.sh", "lang": "Go", "websocket": false, "default": false, "stack": "Gin 1.11.0 release mode (gin.New + Recovery: gin.Default without its logger), net/http, html/template, database/sql + mattn/go-sqlite3 1.14.55 (raw SQL, pool 4), Go 1.24.7" },
+    { "name": "axum", "dir": "axum", "flags": [], "build": "./build.sh", "lang": "Rust", "websocket": false, "default": false, "stack": "Axum 0.8.9 (hyper 1.13.1, Tokio 1.54.2), no middleware (Axum has none by default), serde_json, minijinja 3.1.0, sqlx 0.9.1 (raw SQL, pool 4), Rust 1.97.0 default release profile" }
   ],
   "scenarios": [
     { "name": "plaintext", "kind": "http", "path": "/plaintext" },

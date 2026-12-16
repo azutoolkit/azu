@@ -1,0 +1,5 @@
+# The complete, exactly pinned dependency set (pip freeze of the two packages asked for: Django and gunicorn).
+Django==6.1.4
+gunicorn==27.0.1
+asgiref==3.14.0
+sqlparse==0.6.1

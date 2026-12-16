@@ -31,6 +31,10 @@
 #                     the database at BENCH_PG_URL (default
 #                     postgres://bench:bench@127.0.0.1:5432/bench), and uses the -pg apps and db_single,db_multi
 #                     unless --apps / --scenarios say otherwise
+#   --languages      the cross-language comparison: baseline, azu and azu-min next to Axum, Gin, Spring Boot,
+#                     FastAPI, Django, Rails and Laravel, the six HTTP scenarios, every server on one core
+#                     (--server-cpus 0), unless --apps / --scenarios / --server-cpus say otherwise. Needs Ruby, PHP,
+#                     Python, Java, Go and Rust toolchains (benchmark/README.md, "Other languages")
 #   --wait-quiet S    wait up to S seconds (default 300) for the machine to become quiet before refusing; the load
 #                     average lags for minutes after a build
 #   --allow-errors    accept a run with INVALID rows (non-2xx, socket errors, failed runs); default: exit 4
@@ -47,16 +51,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 cmd=run
-case "${1:-}" in env|build|conformance|run) cmd=$1; shift ;; -h|--help) sed -n '2,45p' "$0"; exit 0 ;; esac
+case "${1:-}" in env|build|conformance|run) cmd=$1; shift ;; -h|--help) sed -n '2,49p' "$0"; exit 0 ;; esac
 
-build=1 reseed=0 postgres=0
+build=1 reseed=0 postgres=0 languages=0
 passthru=()
 for a in "$@"; do
   case "$a" in
     --no-build) build=0 ;;
     --reseed) reseed=1 ;;
     --postgres) postgres=1 ;;
-    -h|--help) sed -n '2,45p' "$0"; exit 0 ;;
+    --languages) languages=1 ;;
+    -h|--help) sed -n '2,49p' "$0"; exit 0 ;;
     *) passthru+=("$a") ;;
   esac
 done
@@ -71,6 +76,21 @@ if [ "$postgres" = 1 ]; then
   [ "$has_scenarios" = 1 ] || passthru+=(--scenarios db_single,db_multi)
 fi
 
+if [ "$languages" = 1 ]; then
+  has_apps=0 has_scenarios=0 has_cpus=0
+  for a in ${passthru[@]+"${passthru[@]}"}; do
+    case "$a" in --apps) has_apps=1 ;; --scenarios) has_scenarios=1 ;; --server-cpus|--load-cpus) has_cpus=1 ;; esac
+  done
+  [ "$has_apps" = 1 ] || passthru+=(--apps baseline,azu,azu-min,axum,gin,spring,fastapi,django,rails,laravel)
+  [ "$has_scenarios" = 1 ] || passthru+=(--scenarios plaintext,json,routing,template,db_single,db_multi)
+  # one core for every server, whatever its runtime would do with more
+  if [ "$has_cpus" = 0 ] && [ -z "${BENCH_SERVER_CPUS:-}${BENCH_LOAD_CPUS:-}" ]; then
+    cpus=$(nproc)
+    [ "$cpus" -ge 3 ] || { echo "--languages needs 3 CPUs or more (one for the servers, the rest for the load generator), or --server-cpus/--load-cpus" >&2; exit 2; }
+    passthru+=(--server-cpus 0 --load-cpus "1-$((cpus - 1))")
+  fi
+fi
+
 command -v node >/dev/null || { echo "node (22+) is required" >&2; exit 1; }
 crystal=${BENCH_CRYSTAL:-crystal}
 shards=${BENCH_SHARDS:-shards}
@@ -81,12 +101,17 @@ if [ "$cmd" = env ]; then exec node "$runner" env; fi
 
 build_apps() {
   command -v "$crystal" >/dev/null || { echo "no Crystal compiler ($crystal): set BENCH_CRYSTAL" >&2; return 1; }
-  local plan failed=0 name dir flags
+  local plan failed=0 name dir build flags
   # not `done < <(...)`: a failing plan must stop the script, and a process substitution hides its exit status
   plan=$(node "$runner" plan ${passthru[@]+"${passthru[@]}"})
-  while IFS=$'\t' read -r name dir flags; do
+  while IFS=$'\t' read -r name dir build flags; do
     [ -n "$name" ] || continue
     echo "== build $name" >&2
+    if [ "$build" != - ]; then
+      # not a Crystal app: its own build command installs the pinned dependencies and writes bin/<name>
+      ( cd "benchmark/apps/$dir" && $build >&2 ) || { echo "SKIP $name: build failed" >&2; failed=1; }
+      continue
+    fi
     # a subshell on the left of || runs with set -e off: every command ends in || exit 1
     (
       cd "benchmark/apps/$dir" || exit 1

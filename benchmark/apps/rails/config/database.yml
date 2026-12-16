@@ -1,0 +1,5 @@
+production:
+  adapter: sqlite3
+  database: <%= ENV.fetch("BENCH_DB") { File.expand_path("../../db/bench.sqlite3", Rails.root) } %>
+  max_connections: <%= ENV.fetch("BENCH_DB_POOL", 4) %>
+  timeout: 5000

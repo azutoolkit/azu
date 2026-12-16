@@ -366,7 +366,7 @@ export function markdown(result) {
 
 // ---------- main ----------
 async function main() {
-  if (cmd === "plan") { for (const a of appList()) console.log([a.name, a.dir, a.flags.join(" ")].join("\t")); return; }
+  if (cmd === "plan") { for (const a of appList()) console.log([a.name, a.dir, a.build || "-", (a.flags || []).join(" ")].join("\t")); return; }
   const env = environment();
   printEnvironment(env);
   if (cmd === "env") return;
