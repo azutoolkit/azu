@@ -4,6 +4,7 @@
 #   -Dbench_minimal_handlers  only Rescuer, to separate the router/endpoint cost from the default middleware
 #   -Dbench_raw_db            the DB scenarios use crystal-sqlite3 directly instead of CQL
 #   -Dbench_pg               PostgreSQL instead of SQLite (CQL's own driver; crystal-pg with -Dbench_raw_db)
+#   -Dbench_cql_crystal_pg    with -Dbench_pg: CQL on crystal-pg instead of its own driver, to tell the ORM from the driver
 #   -Dbench_ecr               render the shared compiled ECR template instead of Crinja
 require "../../../../src/azu"
 {% if flag?(:bench_ecr) %}
@@ -12,7 +13,7 @@ require "../../../../src/azu"
 # With -Dbench_pg the CQL build loads no driver shard: CQL serves postgres:// with its own driver, which is
 # what an Azu app gets by default. The raw-database build uses crystal-pg, like the other frameworks.
 {% if flag?(:bench_pg) %}
-  {% if flag?(:bench_raw_db) %}
+  {% if flag?(:bench_raw_db) || flag?(:bench_cql_crystal_pg) %}
     require "pg"
   {% end %}
 {% else %}

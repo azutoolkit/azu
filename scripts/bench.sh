@@ -62,7 +62,7 @@ done
 
 if [ "$postgres" = 1 ]; then
   export BENCH_PG_URL=${BENCH_PG_URL:-postgres://bench:bench@127.0.0.1:5432/bench}
-  case " ${passthru[*]-} " in *" --apps "*) ;; *) passthru+=(--apps baseline-pg,azu-pg,azu-min-pg,kemal-pg,athena-pg,lucky-pg,azu-rawdb-pg,azu-min-rawdb-pg) ;; esac
+  case " ${passthru[*]-} " in *" --apps "*) ;; *) passthru+=(--apps baseline-pg,azu-pg,azu-min-pg,azu-crystalpg-pg,kemal-pg,athena-pg,lucky-pg,azu-rawdb-pg,azu-min-rawdb-pg) ;; esac
   case " ${passthru[*]-} " in *" --scenarios "*) ;; *) passthru+=(--scenarios db_single,db_multi) ;; esac
 fi
 
