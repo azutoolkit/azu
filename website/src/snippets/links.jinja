@@ -1,0 +1,5 @@
+{{ link_to_get_posts_show("Read it", id=post.id) }}
+{{ form_for_patch_posts_update(id=post.id) }}
+  {{ csrf_field() }}
+  ...
+{{ end_form() }}

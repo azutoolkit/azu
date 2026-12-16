@@ -1,0 +1,7 @@
+name: hello
+version: 0.1.0
+crystal: ">= 1.22.1"
+dependencies:
+  azu:
+    github: azutoolkit/azu
+    version: ~> {{minor}}.0

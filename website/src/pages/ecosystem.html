@@ -1,0 +1,49 @@
+<!--
+title: The toolkit · Azu
+description: The Azu Toolkit: Azu for the web, CQL for the database, JoobQ for background jobs, Authly for OAuth 2.0, Session, and a CLI that generates working apps.
+out: ecosystem/index.html
+page: ecosystem
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">The toolkit</p>
+    <h1 class="reveal">Made to fit <span class="stroke">together<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">Azu is the web framework of the Azu Toolkit. Each piece is its own shard, open source and useful on its own; Azu has a bridge for each, so together they feel like one framework.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-rows">
+    <article class="kit-row kit-row-azu reveal">
+      <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
+      <div>
+        <h2><a href="{{root}}">Azu</a></h2>
+        <p>The web framework: every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.</p>
+        <p><strong>In the toolkit:</strong> it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>.</p>
+      </div>
+      <div class="links">
+        <a class="btn btn-primary btn-small" href="{{root}}features/">Features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-small" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
+      </div>
+    </article>
+{{toolkit_rows}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="note"><strong>More from the same workshop.</strong> JoobQ is also the open-source core of <a href="https://www.joobq.io">joobq.io</a>: worker SDKs for nine more languages, durable workflows (JoobQ Pro) and an operator console (JoobQUI) are commercial products built on it. The <a href="{{root}}ecosystem/joobq/">JoobQ page</a> says which is which.</div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
+  <div class="wrap reveal">
+    <h2>Start with all of it</h2>
+    <p class="lead"><code>azu new</code> generates a project with Azu, CQL and JoobQ already wired together.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="https://github.com/azutoolkit">The Azu Toolkit on GitHub</a>
+    </div>
+  </div>
+</section>

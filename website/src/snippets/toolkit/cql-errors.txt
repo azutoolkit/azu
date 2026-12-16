@@ -1,0 +1,2 @@
+Error: undefined local variable or method 'nmae' for User::Columns (with ... yield) and top-level (current scope)
+Error: CQL: cannot compare a Int32 column with String using `==`; use a Int32 value or another Int32 column

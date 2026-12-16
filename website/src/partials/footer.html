@@ -1,0 +1,47 @@
+<footer class="site-footer">
+  <svg class="brush-rule" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 140 4, 260 20, 420 11 S 700 5, 860 13 S 1100 18, 1196 9"/></svg>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand-large" href="{{root}}" aria-label="Azu home">{{> mark}}</a>
+      <p class="tagline">The artisan toolkit</p>
+      <p class="footer-note">A web framework for Crystal built on typed contracts and real-time. MIT licensed.</p>
+    </div>
+    <nav aria-label="Framework">
+      <h2>Framework</h2>
+      <ul>
+        <li><a href="{{root}}get-started/">Get started</a></li>
+        <li><a href="{{root}}features/">Features</a></li>
+        <li><a href="{{root}}performance/">Performance</a></li>
+        <li><a href="{{repo_url}}/releases">Releases</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Learn">
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="{{docs_url}}">Documentation</a></li>
+        <li><a href="{{blob}}/docs/tutorials/getting-started.md">Tutorial</a></li>
+        <li><a href="{{blob}}/docs/examples.md">Examples</a></li>
+        <li><a href="{{blob}}/docs/reference/breaking-changes.md">Breaking changes</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Toolkit">
+      <h2>Toolkit</h2>
+      <ul>
+{{toolkit_footer}}
+      </ul>
+    </nav>
+    <nav aria-label="Community">
+      <h2>Community</h2>
+      <ul>
+        <li><a href="{{repo_url}}">GitHub</a></li>
+        <li><a href="{{repo_url}}/issues">Issues</a></li>
+        <li><a href="{{blob}}/docs/contributing/setup.md">Contributing</a></li>
+        <li><a href="{{blob}}/SECURITY.md">Security</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <p>Azu {{version}} · © {{year}} the Azu contributors · <a href="{{blob}}/LICENSE">MIT License</a></p>
+    <p><a href="{{root}}legacy/">2021 documentation archive</a></p>
+  </div>
+</footer>

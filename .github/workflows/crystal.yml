@@ -48,6 +48,8 @@ jobs:
           else
             while IFS= read -r f; do
               case "$f" in
+                # The website has its own workflow (website.yml), which builds and checks it.
+                website/*|.github/workflows/website.yml) ;;
                 .github/workflows/*) code=true; docs=true; spark=true ;;
                 docs/*|README.md|scripts/check_doc*|scripts/mermaid/*) docs=true ;;
                 js/*) spark=true ;;
@@ -210,6 +212,11 @@ jobs:
 
       - name: Parse every diagram
         run: node scripts/mermaid/parse.mjs $(git ls-files 'docs/*.md' 'docs/**/*.md')
+
+      # The website takes its code samples from the README and its features page from docs/explanation/features.md:
+      # a docs edit that breaks it should fail here, not later in the Website workflow.
+      - name: The website still builds from the README and the docs
+        run: node website/build.mjs && node website/check.mjs
 
   # The same suite on the newest Crystal, so a release of the language never breaks the framework
   # unnoticed. It gates a release together with the job above (the oldest supported version).

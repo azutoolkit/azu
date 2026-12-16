@@ -1,0 +1,89 @@
+<!--
+title: Performance · Azu
+description: A reproducible benchmark of Azu against a hand-written HTTP::Server, Kemal, Lucky and Athena, on SQLite and PostgreSQL, with the caveats left in.
+out: performance/index.html
+page: performance
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Performance</p>
+    <h1 class="reveal">Measured, with the <span class="stroke amber">caveats<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 70 4, 140 13, 210 7 S 275 6, 296 10"/></svg></span> left in</h1>
+    <p class="lead">Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a reproducible benchmark suite that compares it with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. The numbers below are one snapshot, not a promise.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap split">
+    <div>
+      <div class="prose">
+        <h2 id="method" style="margin-top:0">How it was measured</h2>
+        <p>Measured on {{bench date-sqlite}} (UTC): Azu 1.5.3 at commit <code>{{bench commit-sqlite}}</code> with CQL 1.1.2, Kemal 1.15.0, Lucky 1.5.0, Athena 0.23.0, crystal-sqlite3 0.24.0 and Crystal 1.22.1 (<code>--release</code>). The machine is a 4 vCPU cloud virtual machine with the servers on two CPUs and the load generator on the other two; wrk with 64 connections, median of 5 runs of 10 seconds.</p>
+        <p>Each number is requests per second as a percentage of the baseline in the same scenario, a hand-written <code>HTTP::Server</code>. Because server and load generator share one virtual machine, the percentages are the result, not the absolute requests per second.</p>
+        <h2 id="sqlite">Results</h2>
+      </div>
+      <div class="window bench-box reveal" style="margin:1.5rem 0">
+        {{bench charts-sqlite}}
+        <ul class="legend" aria-hidden="true">
+          <li class="l-azu"><i></i> Azu, default stack</li>
+          <li class="l-min"><i></i> Azu, minimal stack</li>
+          <li><i></i> other frameworks</li>
+        </ul>
+      </div>
+      {{bench table-sqlite}}
+      <div class="prose">
+        <p class="fine" style="margin-top:1rem">The WebSocket scenario is left out: Lucky and Athena have no WebSocket support, and for the others the load generator was the limit, so it says nothing about who is faster.</p>
+        <h2 id="reading">Good to know when you read it</h2>
+        <ul>
+          <li><strong>Two Azu rows.</strong> The default stack runs <code>RequestId</code>, <code>SecurityHeaders</code> and <code>Static</code> on every request and sends seven more headers. The minimal stack is the router, the endpoint, <code>Rescuer</code> and the small wrapper every <code>Azu::App</code> puts in front of the chain. The gap between the rows is what the default middleware costs.</li>
+          <li><strong>Templates are the weak spot.</strong> Jinja (Crinja) templates are parsed once at boot but interpreted on every render; Kemal, Athena and the baseline run ECR that the compiler turned into plain code. With the same compiled ECR template in the Azu app, the scenario measured 91 % (default stack) and 96 % (minimal). The row compares template systems, not routers.</li>
+          <li><strong>The ORM costs something.</strong> Azu is the only app going through an ORM (CQL); the others call SQLite directly. With raw SQLite in the same Azu app the 20 row scenario measured 93 to 96 % and the one row scenario 83 to 88 %.</li>
+          <li><strong>One shared VM is noisy.</strong> Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.</li>
+        </ul>
+
+        <h2 id="postgres">On PostgreSQL</h2>
+        <p>The two database scenarios again, against PostgreSQL 16 instead of SQLite ({{bench date-postgres}}, Azu 1.5.4 at commit <code>{{bench commit-postgres}}</code>, CQL 1.1.2, crystal-pg 0.32.0, same machine and load). The baseline, Kemal, Lucky and Athena use crystal-pg; Azu goes through CQL, which talks to PostgreSQL with its own driver.</p>
+      </div>
+      <div class="window bench-box reveal" style="margin:1.5rem 0">
+        {{bench charts-postgres}}
+        <ul class="legend" aria-hidden="true">
+          <li class="l-azu"><i></i> Azu, default stack</li>
+          <li class="l-min"><i></i> Azu, minimal stack</li>
+          <li><i></i> other frameworks</li>
+        </ul>
+      </div>
+      {{bench table-postgres}}
+      <div class="prose">
+        <ul style="margin-top:1.5rem">
+          <li><strong>The database is most of this measurement.</strong> PostgreSQL ran with its default settings on the same two CPUs as the app, over TCP on localhost without TLS, behind a pool of four connections per app. The frameworks sit closer together than on SQLite because they mostly wait for the same database.</li>
+          <li><strong>Above 100 is the driver, not the framework.</strong> crystal-pg sends the statement to be parsed on every execution; CQL's driver prepares it once per connection and reuses it. With CQL on crystal-pg the same Azu app measured 103 %, and with crystal-pg and no ORM 98 to 102 %. Read the one-row numbers as "level with the others, plus what a prepared statement saves".</li>
+          <li><strong>20 rows: the ORM path is behind, as on SQLite.</strong> The same Azu app measured 91 % with CQL on crystal-pg and 98 to 100 % with crystal-pg and no ORM.</li>
+          <li><strong>The tail latencies are odd, and unexplained.</strong> Every app that calls crystal-pg directly, the baseline included, reported a median near 0.2 ms and a 99th percentile near 197 ms; the Azu builds that go through CQL did not. Treat it as an observation to reproduce: the <a href="{{blob}}/README.md#on-postgresql">README</a> has the detail.</li>
+          <li><strong>Nobody else uses an ORM here, by our choice.</strong> Lucky has one for PostgreSQL (Avram), but its app keeps the raw queries it uses on SQLite, so Azu is still the only app paying for an ORM.</li>
+        </ul>
+
+        <h2 id="reproduce">Run it yourself</h2>
+        <p>The raw snapshots are committed, and one script reproduces them on your own machine. Method, fairness rules and known confounds are in the benchmark README.</p>
+        <div class="window" data-copy>
+          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+          {{code bench.sh}}
+        </div>
+        <ul>
+          <li><a href="{{blob}}/benchmark/README.md">benchmark/README.md</a>: method, fairness rules, known confounds</li>
+          <li><a href="{{blob}}/benchmark/snapshots/{{bench file-sqlite}}.md">The SQLite snapshot</a> and <a href="{{blob}}/benchmark/snapshots/{{bench file-postgres}}.md">the PostgreSQL snapshot</a>: every run, latency and memory (the SQLite snapshot's app table labels Kemal "1.9.0"; its shard list shows the 1.15.0 that was measured)</li>
+          <li><a href="{{blob}}/README.md#performance">The README's performance section</a>: every caveat in full</li>
+          <li><a href="{{blob}}/docs/explanation/request-path-performance.md">Request-path performance</a>: typed endpoints, multi-core configuration and streaming tradeoffs</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#method">How it was measured</a></li>
+        <li><a href="#sqlite">Results</a></li>
+        <li><a href="#reading">Good to know</a></li>
+        <li><a href="#postgres">On PostgreSQL</a></li>
+        <li><a href="#reproduce">Run it yourself</a></li>
+      </ul>
+    </aside>
+  </div>
+</section>
