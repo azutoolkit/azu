@@ -19,7 +19,7 @@ module Bench
   # Same pool for every app: initial = max = idle, so no framework pays for opening connections under load
   DB_POOL     = (ENV["BENCH_DB_POOL"]? || "4").to_i
   POOL_PARAMS = "max_pool_size=#{DB_POOL}&initial_pool_size=#{DB_POOL}&max_idle_pool_size=#{DB_POOL}"
-  # -Dbench_pg builds an app against PostgreSQL (`scripts/bench.sh --db postgres`): the same table, rows and
+  # -Dbench_pg builds an app against PostgreSQL (`scripts/bench.sh --postgres`): the same table, rows and
   # queries, with PostgreSQL's placeholders.
   {% if flag?(:bench_pg) %}
     PG_URL   = ENV["BENCH_PG_URL"]? || "postgres://bench:bench@127.0.0.1:5432/bench"

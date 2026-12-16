@@ -2,7 +2,7 @@
 
 A reproducible suite that measures Azu next to other Crystal web frameworks on the same machine, with the
 same responses, the same compiler and the same load. It exists so that any statement about Azu's speed has a
-source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (One run is committed as a snapshot under `benchmark/snapshots/`, and the repository README quotes it: Azu 1.5.3 with CQL 1.1.2 on Crystal 1.22.1, from a clean tree at the commit the snapshot names, so `scripts/bench.sh` at that commit builds the same apps. The older snapshot beside it, Azu 0.5.123, is kept for the record and is not reproducible from a commit.) Numbers
+source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (Two runs are committed as snapshots under `benchmark/snapshots/`, and the repository README quotes them: one of the database scenarios on PostgreSQL (see [PostgreSQL](#postgresql)), and the main one: Azu 1.5.3 with CQL 1.1.2 on Crystal 1.22.1, from a clean tree at the commit the snapshot names, so `scripts/bench.sh` at that commit builds the same apps. The older snapshot beside it, Azu 0.5.123, is kept for the record and is not reproducible from a commit.) Numbers
 belong to a result file (`benchmark/results/`, git-ignored) and to the machine that produced it. The suite
 does not declare winners: it reports medians with their spread, and says when a run was too noisy to quote.
 
@@ -178,7 +178,7 @@ scripts/bench.sh --apps azu,azu-min,azu-rawdb,baseline --scenarios plaintext,db_
 `scripts/bench.sh --postgres` measures `db_single` and `db_multi` against PostgreSQL. It seeds the same 1000 rows
 (`benchmark/db/seed_pg.sh`) into the database at `BENCH_PG_URL` (default
 `postgres://bench:bench@127.0.0.1:5432/bench`) and uses the `-pg` apps of the manifest: each app built with
-`-Dbench_pg`, which swaps crystal-sqlite3 for crystal-pg and `?` for `$1` and changes nothing else. It needs a
+`-Dbench_pg`, which changes the driver and the placeholders (`?` to `$1`) and nothing else. It needs a
 running PostgreSQL server, the `bench` role and database, and `psql`.
 
 - `baseline-pg`, `kemal-pg`, `lucky-pg`, `athena-pg`, `azu-rawdb-pg`, `azu-min-rawdb-pg`: crystal-pg through
@@ -187,8 +187,14 @@ running PostgreSQL server, the `bench` role and database, and `psql`.
   pool. This is what `CQL::Schema.define` gives an app that does not require `pg`.
 - `azu-crystalpg-pg`: CQL on crystal-pg, to tell the ORM's cost from its driver's.
 
-The pool is the same four connections for every app, and each driver prepares and caches statements as it does
-by default. The server is not started or pinned by the script: where it runs decides the result. For the committed
+The pool is the same four connections for every app, and each driver handles statements as it does by default,
+which is not the same thing: crystal-pg sends a statement to be parsed on every execution, CQL's driver prepares
+it once per connection and reuses it. That difference is part of what the `azu-pg` rows measure. Lucky's app
+does not use Avram here either: every app but the CQL ones runs the same two raw queries.
+
+An `items` table that is already seeded is kept (`--reseed` recreates it), and one that is not the benchmark's
+is refused. PostgreSQL apps and SQLite apps cannot share a run. The CI workflow (`bench.yml`) has no PostgreSQL
+service and does not run this mode. The server is not started or pinned by the script: where it runs decides the result. For the committed
 snapshot it ran on the apps' two CPUs (`taskset -c 0,1 pg_ctlcluster 16 main start`) with default settings and
 `ssl = off`, so that no driver paid for TLS; the result records the server version, `shared_buffers`,
 `max_connections` and `ssl`. A database on the same CPUs takes most of them, so this run says less about the

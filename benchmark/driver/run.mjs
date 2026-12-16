@@ -54,10 +54,12 @@ const cap = (cmdline, args) => { const r = spawnSync(cmdline, args, { encoding: 
 function readFile(p) { try { return fs.readFileSync(p, "utf8"); } catch { return null; } }
 
 // What the PostgreSQL apps (-Dbench_pg) talk to: the server version and the settings that decide read speed.
+// Only what psql answers is recorded: never the URL (it carries the password) and never an error text.
 function postgresInfo(url) {
-  const ask = (sql) => cap("psql", [url, "-XAtc", sql])?.trim() || "unknown";
-  const where = new URL(url);
-  return `${ask("SHOW server_version")} at ${where.hostname}:${where.port || 5432} (shared_buffers ${ask("SHOW shared_buffers")}, max_connections ${ask("SHOW max_connections")}, ssl ${ask("SHOW ssl")})`;
+  const ask = (sql) => { const r = spawnSync("psql", [url, "-XAtc", sql], { encoding: "utf8" }); return r.error || r.status !== 0 ? "unknown" : r.stdout.trim() || "unknown"; };
+  let where = "unknown host";
+  try { const u = new URL(url); where = `${u.hostname || "local socket"}:${u.port || 5432}`; } catch { /* not a URL the WHATWG parser takes */ }
+  return `${ask("SHOW server_version")} at ${where} (shared_buffers ${ask("SHOW shared_buffers")}, max_connections ${ask("SHOW max_connections")}, ssl ${ask("SHOW ssl")})`;
 }
 
 export function environment() {
@@ -96,7 +98,7 @@ export function environment() {
     node: process.version,
     git: cap("git", ["-C", root, "rev-parse", "--short", "HEAD"]) + (cap("git", ["-C", root, "status", "--porcelain", "--untracked-files=no"]) ? " (dirty)" : ""),
     shards,
-    ...(process.env.BENCH_PG_URL ? { postgres: postgresInfo(process.env.BENCH_PG_URL) } : {}),
+    ...(process.env.BENCH_PG_URL && usesPostgres() ? { postgres: postgresInfo(process.env.BENCH_PG_URL) } : {}),
   };
 }
 
@@ -223,6 +225,17 @@ const pin = (cpus, cmdline, args) => (cpus ? ["taskset", ["-c", cpus, cmdline, .
 function appList() {
   const wanted = opts.apps;
   return manifest.apps.filter((a) => (wanted ? wanted.includes(a.name) : a.default !== false));
+}
+
+// The apps of one run share one database, so "% of baseline" has one meaning: a PostgreSQL app next to a SQLite
+// one is refused, and a PostgreSQL app needs the database `scripts/bench.sh --postgres` seeds and names.
+function usesPostgres() { return appList().some((a) => a.postgres); }
+function checkDatabase() {
+  const apps = appList();
+  if (!usesPostgres()) return;
+  const sqlite = apps.filter((a) => !a.postgres).map((a) => a.name);
+  if (sqlite.length) die(`PostgreSQL apps and SQLite apps cannot share a run (SQLite: ${sqlite.join(", ")}): the percentages would compare two databases`);
+  if (!process.env.BENCH_PG_URL) die("the -pg apps need a PostgreSQL database: run scripts/bench.sh with --postgres");
 }
 
 function binaryOf(app) { return path.join(appsDir, app.dir, "bin", app.name); }
@@ -371,6 +384,7 @@ async function main() {
     env.noisy = q.problems;
   }
 
+  checkDatabase();
   if (!fs.existsSync(opts.db)) die(`no database at ${opts.db}: run benchmark/db/seed.sh`);
   const cpus = cpuSets();
   console.error(`== pinning: ${cpus.note}`);

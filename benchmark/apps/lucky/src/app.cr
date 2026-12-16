@@ -1,6 +1,7 @@
 # Lucky, headless: actions, a page class for the template and Lucky's own handler chain
 # (ErrorHandler, RouteHandler, RouteNotFoundHandler) without the LogHandler. Lucky's ORM (Avram) is
-# PostgreSQL-only, so the DB scenarios use crystal-sqlite3. Lucky has no WebSocket support: that scenario is
+# PostgreSQL-only, so the DB scenarios use crystal-sqlite3; the PostgreSQL build (-Dbench_pg) keeps the same raw
+# queries on crystal-pg and does not use Avram either. Lucky has no WebSocket support: that scenario is
 # skipped for it (benchmark/apps/manifest.json).
 require "lucky"
 require "../../common/db_driver"
