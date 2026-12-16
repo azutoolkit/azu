@@ -254,6 +254,23 @@ Good to know when you read it:
 - **Do not compare with older snapshots.** The previous one (Azu 0.5.123, October 2026) ran on another machine with other versions of everything, the compared frameworks included. Azu 1.5.2, 1.5.3 and CQL 1.1.2 cut allocations in template rendering, the default stack, parameter handling and SQLite row mapping, and the template and 20 row cells are where that should show, but how much of a cell's change is that work and how much is the machine cannot be told from two runs on two machines.
 - One shared VM is noisy. Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.
 
+### On PostgreSQL
+
+The two database scenarios again, against PostgreSQL 16.15 instead of SQLite (2026-12-16, Azu 1.5.4 at commit 0c89a85, CQL 1.1.2, crystal-pg 0.32.0, same machine and load). The baseline, Kemal, Lucky and Athena use crystal-pg; Azu goes through CQL, which talks to PostgreSQL with its own driver. Each cell is a percentage of the baseline on crystal-pg (32,144 req/s for one row, 25,233 for 20).
+
+| Scenario | Azu (default stack) | Azu (minimal stack) | Kemal | Lucky | Athena |
+|---|---:|---:|---:|---:|---:|
+| one PostgreSQL row | 109 | 110 | 98 | 96 | 88 |
+| 20 PostgreSQL rows | **83** | **83** | 99 | 98 | 84* |
+
+- **The database is most of this measurement.** PostgreSQL ran with its default settings on the same two CPUs as the app, over TCP on localhost without TLS, behind a pool of four connections per app. The frameworks sit closer together than on SQLite because they mostly wait for the same database. (Roughly, and across two sessions: the baseline served about 40 % as many one-row requests as on SQLite the day before, and about 76 % as many 20-row requests.)
+- **109 % is the driver, not the framework.** crystal-pg sends the statement to be parsed on every execution; CQL's driver prepares it once per connection and reuses it. So for the baseline, Kemal, Lucky and Athena PostgreSQL parses and plans every request, on the CPUs it shares with the app, and for the Azu columns it does not. With CQL on crystal-pg the same Azu app measured 103 %, and with crystal-pg and no ORM 98 to 102 %. Read the one-row cells as "level with the others, plus what a prepared statement saves".
+- **20 rows: the ORM path is behind, as on SQLite.** The same Azu app measured 91 % with CQL on crystal-pg and 98 to 100 % with crystal-pg and no ORM. About half of the gap goes away without the ORM's row mapping; the other half appears when CQL's own driver replaces crystal-pg, although that driver saves the parse. We did not look into why.
+- **Nobody else uses an ORM here, by our choice.** Lucky has one for PostgreSQL (Avram), but its app keeps the raw queries it uses on SQLite, so Azu is still the only app paying for an ORM.
+- **The tail latencies are odd, and unexplained.** Every app that calls crystal-pg through crystal-db directly, the baseline included, reported a median near 0.2 ms and a 99th percentile near 197 ms: with 64 client connections, some were served quickly and the rest waited. The three Azu builds that go through CQL did not show it (median 1.7 to 2.7 ms; 99th percentile 8 to 42 ms for one row, 35 to 111 ms for 20), including the one on crystal-pg, so the cause is in how the query reaches the pool and not in the driver or the pool size. That the Azu app measured 103 % with CQL on crystal-pg and 98 % with no ORM on the same driver suggests the direct path, the baseline's included, loses throughput to it as well. wrk's percentiles are partly synthetic (see the benchmark README), so treat this as an observation to reproduce.
+
+Snapshot: [report](benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.md) and [JSON](benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.json); `scripts/bench.sh --postgres` runs it. The commit the snapshot names was on the pull request's branch; the apps on master are the same but for comments.
+
 The raw snapshot is committed: [report](benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.md) and [JSON](benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.json) (its app table still labels Kemal "1.9.0", the label the manifest had during the run; the shard list above it shows the 1.15.0 that was measured). To reproduce on your own machine, run `scripts/bench.sh`; method, fairness rules and known confounds are in [benchmark/README.md](benchmark/README.md).
 
 ## Documentation

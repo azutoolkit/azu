@@ -2,7 +2,7 @@ version: 2.0
 shards:
   azu:
     path: ../../..
-    version: 1.5.3
+    version: 1.5.4
 
   cql:
     git: https://github.com/azutoolkit/cql.git
@@ -15,6 +15,10 @@ shards:
   db:
     git: https://github.com/crystal-lang/crystal-db.git
     version: 0.15.0
+
+  pg:
+    git: https://github.com/will/crystal-pg.git
+    version: 0.32.0
 
   pool:
     git: https://github.com/ysbaddaden/pool.git
