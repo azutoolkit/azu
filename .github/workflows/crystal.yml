@@ -138,8 +138,9 @@ jobs:
       - name: Check the playground examples compile
         run: for f in playground/examples/*.cr; do crystal build --no-codegen "$f" || exit 1; done
 
+      # website/ holds README excerpts and other projects' samples: fragments, not files to format.
       - name: Check code style
-        run: crystal tool format --check --exclude lib --exclude playground/lib
+        run: crystal tool format --check --exclude lib --exclude playground/lib --exclude website
 
       # .ameba.yml records the findings that predate this step; new code passes every rule.
       - name: Lint
