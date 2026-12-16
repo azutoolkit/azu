@@ -297,7 +297,7 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
   A `changes` job in `crystal.yml` classifies the push by its git diff (a path is code unless known to be docs, so a new
   path runs the tests): docs-only pushes run only the docs jobs, `js/**` only the Spark client job, and the release needs
   a push that changed code. A new job that must run for some paths goes into that classifier's `case`, not into a path filter
-- **Website:** `website.yml` builds `website/` and pushes it to the `gh-pages` branch (GitHub Pages, https://azutoolkit.github.io/azu/;
+- **Website:** documentation links on the site go to GitBook (`{{doc docs/<file>.md}}`, addresses derived from `docs/SUMMARY.md` by `website/lib/docs.mjs`). `website.yml` builds `website/` and pushes it to the `gh-pages` branch (GitHub Pages, https://azutoolkit.github.io/azu/;
   the 2021 MkDocs site stays under `/legacy/`), on a push that changes `website/**` and after each Crystal CI run on master.
   The classifier ignores `website/*`: a site-only push tests and releases nothing. `website/check.mjs` fails when a snippet
   in `website/src/snippets/` is no longer README code, so change both together

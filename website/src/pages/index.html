@@ -101,32 +101,32 @@ page: home
         <div class="window tour-panel" role="tabpanel" id="panel-contract" aria-labelledby="tab-contract" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello.cr</span></div>
           {{code hello.cr}}
-          <p class="tour-more">The whole app: a request, a response and an endpoint. <a href="{{blob}}/docs/how-to/validation/handle-validation-errors.md">Handle validation errors</a></p>
+          <p class="tour-more">The whole app: a request, a response and an endpoint. <a href="{{doc docs/how-to/validation/handle-validation-errors.md}}">Handle validation errors</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-links" aria-labelledby="tab-links" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">show_page.jinja</span></div>
           {{code links.jinja}}
-          <p class="tour-more">Helpers are named after the endpoint. <a href="{{blob}}/docs/reference/templates/helpers.md">Template helpers</a></p>
+          <p class="tour-more">Helpers are named after the endpoint. <a href="{{doc docs/reference/templates/helpers.md}}">Template helpers</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-spark" aria-labelledby="tab-spark" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">counter.cr</span></div>
           {{code counter.cr}}
-          <p class="tour-more">Props, state and events are typed. <a href="{{blob}}/docs/explanation/spark-live-views.md">Spark live views</a></p>
+          <p class="tour-more">Props, state and events are typed. <a href="{{doc docs/explanation/spark-live-views.md}}">Spark live views</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-channel" aria-labelledby="tab-channel" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">room_channel.cr</span></div>
           {{code room.cr}}
-          <p class="tour-more">Joins and leaves reach every socket in the room. <a href="{{blob}}/docs/reference/api/presence.md">Presence</a></p>
+          <p class="tour-more">Joins and leaves reach every socket in the room. <a href="{{doc docs/reference/api/presence.md}}">Presence</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-testing" aria-labelledby="tab-testing" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello_spec.cr</span></div>
           {{code testing.cr}}
-          <p class="tour-more">It drives WebSockets and Spark components too. <a href="{{blob}}/docs/reference/api/testing.md">Testing</a></p>
+          <p class="tour-more">It drives WebSockets and Spark components too. <a href="{{doc docs/reference/api/testing.md}}">Testing</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-openapi" aria-labelledby="tab-openapi" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">openapi.cr</span></div>
           {{code openapi.cr}}
-          <p class="tour-more">OpenAPI 3.1, with an optional HTML reference page. <a href="{{blob}}/docs/reference/api/openapi.md">OpenAPI</a></p>
+          <p class="tour-more">OpenAPI 3.1, with an optional HTML reference page. <a href="{{doc docs/reference/api/openapi.md}}">OpenAPI</a></p>
         </div>
       </div>
     </div>
@@ -199,49 +199,49 @@ page: home
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg></div>
         <h3>Routing</h3>
         <p>Typed endpoints on a segment-tree router, with <code>scope</code>, <code>mount</code> and apps as values.</p>
-        <a class="more" href="{{blob}}/docs/reference/api/router.md">Router <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/api/router.md}}">Router <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
         <h3>Contracts</h3>
         <p>Request structs with validation rules, typed params, uploads and 422 problem documents.</p>
-        <a class="more" href="{{blob}}/docs/reference/api/request.md">Request <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/api/request.md}}">Request <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg></div>
         <h3>Responses</h3>
         <p>Content negotiation, streaming and server-sent events, error classes and error pages.</p>
-        <a class="more" href="{{blob}}/docs/reference/api/response.md">Response <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/api/response.md}}">Response <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
         <h3>Real-time</h3>
         <p>Channels, pub/sub in memory or through Redis, presence and Spark live views.</p>
-        <a class="more" href="{{blob}}/docs/reference/api/channel.md">Channel <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/api/channel.md}}">Channel <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></div>
         <h3>Templates</h3>
         <p>Jinja templates preloaded at boot, with form, link, asset, date, number, HTML and i18n helpers.</p>
-        <a class="more" href="{{blob}}/docs/reference/templates/helpers.md">Helpers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/templates/helpers.md}}">Helpers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
         <h3>Security</h3>
         <p>CSRF, security headers, CORS, throttling, an IP spoofing guard, sessions and secrets.</p>
-        <a class="more" href="{{blob}}/docs/reference/handlers/built-in.md">Handlers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/handlers/built-in.md}}">Handlers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
         <h3>Operations</h3>
         <p>Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown.</p>
-        <a class="more" href="{{blob}}/docs/reference/api/cache.md">Cache <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/api/cache.md}}">Cache <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
         <h3>Testing and docs</h3>
         <p>A test client that goes through the real router, and OpenAPI 3.1 from your contracts.</p>
-        <a class="more" href="{{blob}}/docs/reference/api/testing.md">Testing <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{doc docs/reference/api/testing.md}}">Testing <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
