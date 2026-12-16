@@ -118,7 +118,7 @@ blog/
 └── .env                 # PORT, CSRF_SECRET (git-ignored)
 ```
 
-`azu new` defaults to PostgreSQL; pass `--db sqlite` to try things without a database server. All commands are in the [CLI reference](https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md).
+`azu new` uses SQLite unless you pass `--db postgresql` or `--db mysql`, so the first app needs no database server. All commands are in the [CLI reference](https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md).
 
 ## A tour
 

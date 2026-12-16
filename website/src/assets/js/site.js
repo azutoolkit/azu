@@ -104,7 +104,11 @@
         other.tabIndex = on ? 0 : -1
         document.getElementById(other.getAttribute("aria-controls")).hidden = !on
       }
-      if (focus) tab.focus()
+      if (focus) {
+        tab.focus()
+        // On a phone the tabs are a strip that scrolls sideways: keep the selected one in view.
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" })
+      }
     }
     tabs.forEach((tab, index) => {
       tab.addEventListener("click", () => select(tab, false))
@@ -147,7 +151,9 @@
     }
     // The contract in the window above: `validate name, size: 2..30`.
     const respond = name => {
-      const valid = name.length >= 2 && name.length <= 30
+      // Crystal counts characters, not UTF-16 units: an emoji is one.
+      const size = [...name].length
+      const valid = size >= 2 && size <= 30
       const status = document.createElement("span")
       status.className = `try-status ${valid ? "ok" : "fail"}`
       set("request", "ok")
@@ -177,7 +183,12 @@
       event.preventDefault()
       respond(input.value)
     })
-    input.addEventListener("input", () => respond(input.value))
+    // Answer once typing pauses, so a screen reader hears one result and not one per key.
+    let pending = 0
+    input.addEventListener("input", () => {
+      clearTimeout(pending)
+      pending = setTimeout(() => respond(input.value), 350)
+    })
   }
 
   // ---- Spark counter illustration

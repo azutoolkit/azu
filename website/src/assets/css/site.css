@@ -561,6 +561,15 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+/* Paper: everything visible, no chrome, ink on white whatever the theme. */
+@media print {
+  .js .reveal, .js .reveal .bar-fill { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .js .reveal .stroke > svg path { stroke-dashoffset: 0 !important; }
+  .site-header, .skip, .copy, .theme-toggle, body::before { display: none !important; }
+  [role="tabpanel"][hidden] { display: block !important; }
+}
+/* Without the script the demos cannot answer, so their controls are not shown. */
+.no-js .stage button, .no-js .say, .no-js [data-try] button { display: none; }
 @media (forced-colors: active) {
   .bar-fill { background: CanvasText !important; }
   .bar-row[data-kind="azu-min"] .bar-fill { background: repeating-linear-gradient(135deg, CanvasText 0 5px, Canvas 5px 9px) !important; forced-color-adjust: none; }

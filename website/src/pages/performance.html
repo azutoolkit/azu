@@ -57,6 +57,7 @@ page: performance
           <li><strong>The database is most of this measurement.</strong> PostgreSQL ran with its default settings on the same two CPUs as the app, over TCP on localhost without TLS, behind a pool of four connections per app. The frameworks sit closer together than on SQLite because they mostly wait for the same database.</li>
           <li><strong>Above 100 is the driver, not the framework.</strong> crystal-pg sends the statement to be parsed on every execution; CQL's driver prepares it once per connection and reuses it. With CQL on crystal-pg the same Azu app measured 103 %, and with crystal-pg and no ORM 98 to 102 %. Read the one-row numbers as "level with the others, plus what a prepared statement saves".</li>
           <li><strong>20 rows: the ORM path is behind, as on SQLite.</strong> The same Azu app measured 91 % with CQL on crystal-pg and 98 to 100 % with crystal-pg and no ORM.</li>
+          <li><strong>The tail latencies are odd, and unexplained.</strong> Every app that calls crystal-pg directly, the baseline included, reported a median near 0.2 ms and a 99th percentile near 197 ms; the Azu builds that go through CQL did not. Treat it as an observation to reproduce: the <a href="{{blob}}/README.md#on-postgresql">README</a> has the detail.</li>
           <li><strong>Nobody else uses an ORM here, by our choice.</strong> Lucky has one for PostgreSQL (Avram), but its app keeps the raw queries it uses on SQLite, so Azu is still the only app paying for an ORM.</li>
         </ul>
 
@@ -68,7 +69,7 @@ page: performance
         </div>
         <ul>
           <li><a href="{{blob}}/benchmark/README.md">benchmark/README.md</a>: method, fairness rules, known confounds</li>
-          <li><a href="{{blob}}/benchmark/snapshots/{{bench file-sqlite}}.md">The SQLite snapshot</a> and <a href="{{blob}}/benchmark/snapshots/{{bench file-postgres}}.md">the PostgreSQL snapshot</a>: every run, latency and memory</li>
+          <li><a href="{{blob}}/benchmark/snapshots/{{bench file-sqlite}}.md">The SQLite snapshot</a> and <a href="{{blob}}/benchmark/snapshots/{{bench file-postgres}}.md">the PostgreSQL snapshot</a>: every run, latency and memory (the SQLite snapshot's app table labels Kemal "1.9.0"; its shard list shows the 1.15.0 that was measured)</li>
           <li><a href="{{blob}}/README.md#performance">The README's performance section</a>: every caveat in full</li>
           <li><a href="{{blob}}/docs/explanation/request-path-performance.md">Request-path performance</a>: typed endpoints, multi-core configuration and streaming tradeoffs</li>
         </ul>

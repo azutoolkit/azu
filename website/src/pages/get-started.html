@@ -30,7 +30,7 @@ page: start
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">what you get</span></div>
         {{code tree.txt}}
       </div>
-      <div class="note"><strong>Good to know.</strong> <code>azu new</code> defaults to PostgreSQL; pass <code>--db sqlite</code> to try things without a database server. The JoobQ job queue it includes by default needs Redis; <code>--no-joobq</code> leaves it out. All commands are in the <a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">CLI reference</a>.</div>
+      <div class="note"><strong>Good to know.</strong> <code>azu new</code> uses SQLite unless you pass <code>--db postgresql</code> or <code>--db mysql</code>, so the first app needs no database server. The JoobQ job queue it includes by default needs Redis; <code>--no-joobq</code> leaves it out. All commands are in the <a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">CLI reference</a>.</div>
 
       <h2 id="by-hand">The slow way: one file, by hand</h2>
       <p>An Azu endpoint is <code>Endpoint(Request, Response)</code>: the request contract it accepts and the response it returns. Put this in <code>hello.cr</code>:</p>
