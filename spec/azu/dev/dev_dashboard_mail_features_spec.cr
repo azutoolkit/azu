@@ -121,3 +121,53 @@ describe "Azu::Features::Registry#flags" do
     Azu::Instrumentation.feature_flags.should_not be_nil
   end
 end
+
+describe "Dashboard telemetry for azu dev" do
+  it "exports the mail deliveries newest first, with counts, and no addresses" do
+    store = Azu::Dev::MailStore.instance
+    store.clear
+    store.record(event("WelcomeMailer#welcome", recipients: 3), Time.utc(2026, 1, 1, 10, 0, 0))
+    store.record(event("ResetMailer#reset", delivered: false, error: "Azu::Mail::DeliveryError"), Time.utc(2026, 1, 1, 10, 0, 5))
+    config = Azu.current_config
+    metrics = Azu::PerformanceMetrics.new
+    data = JSON.parse(Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log).telemetry(config).to_json)
+
+    mailers = data["mailers"]
+    mailers["delivered"].as_i.should eq(1)
+    mailers["failed"].as_i.should eq(1)
+    mailers["recent"].as_a.map(&.["name"].as_s).should eq(["ResetMailer#reset", "WelcomeMailer#welcome"])
+    mailers["recent"][0]["outcome"].as_s.should eq("failed")
+    mailers["recent"][0]["error"].as_s.should eq("Azu::Mail::DeliveryError")
+    mailers["recent"][1]["transport"].as_s.should eq("smtp")
+    mailers["recent"][1]["recipients"].as_i.should eq(3)
+    mailers["recent"][1]["ms"].as_f.should eq(12.0)
+    data["features"]["mailers"].as_s.should eq("enabled")
+  ensure
+    Azu::Dev::MailStore.instance.clear
+  end
+
+  it "exports the feature flags, and says so when azu/features is not loaded" do
+    config = Azu.current_config
+    metrics = Azu::PerformanceMetrics.new
+    snapshot = Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log)
+    flags = [Azu::Instrumentation::FeatureFlag.new("new_checkout", "The new flow", false, 25, "rollout", false, 2),
+             Azu::Instrumentation::FeatureFlag.new("beta", nil, true, nil, "default", true, 0)]
+
+    with_flags(-> { flags }) do
+      data = JSON.parse(snapshot.telemetry(config).to_json)
+      data["flags"]["total"].as_i.should eq(2)
+      data["flags"]["on"].as_i.should eq(1)
+      first = data["flags"]["list"][0]
+      first["name"].as_s.should eq("new_checkout")
+      first["source"].as_s.should eq("rollout")
+      first["percentage"].as_i.should eq(25)
+      first["scoped"].as_i.should eq(2)
+      data["features"]["flags"].as_s.should eq("enabled")
+    end
+    with_flags(nil) do
+      data = JSON.parse(snapshot.telemetry(config).to_json)
+      data["flags"].raw.should be_nil
+      data["features"]["flags"].as_s.should eq("unavailable")
+    end
+  end
+end
