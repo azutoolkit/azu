@@ -125,24 +125,25 @@ describe Azu::Vite do
     it "refuses declared entries the build does not have" do
       project do |config|
         config.entrypoints = ["frontend/app.ts"]
-        config.check_boot!(false)
+        config.check_boot!
         config.entrypoints = ["frontend/app.ts", "frontend/nope.ts"]
-        expect_raises(Azu::Configuration::BootError, /Vite build has no frontend\/nope\.ts/) { config.check_boot!(false) }
+        expect_raises(Azu::Configuration::BootError, /Vite build has no frontend\/nope\.ts/) { config.check_boot! }
       end
     end
 
-    it "wants a manifest in a strict environment, and nothing while the dev server runs" do
+    it "wants nothing without declared entries, or while the dev server runs" do
       project(manifest: nil) do |config|
-        config.check_boot!(false)
-        expect_raises(Azu::Configuration::BootError, /No Vite manifest/) { config.check_boot!(true) }
+        config.check_boot!
+        config.entrypoints = ["frontend/app.ts"]
+        expect_raises(Azu::Configuration::BootError, /No Vite manifest/) { config.check_boot! }
       end
       project(manifest: nil, hot: "http://localhost:5173") do |config|
         config.entrypoints = ["frontend/app.ts"]
-        config.check_boot!(false)
+        config.check_boot!
       end
     end
 
-    it "is part of Configuration#check_boot, test processes exempt from the strict rule" do
+    it "is part of Configuration#check_boot" do
       config = Azu::Configuration.new
       config.vite.public_directory = File.tempname("azu-vite-none")
       config.vite.entrypoints = ["frontend/app.ts"]

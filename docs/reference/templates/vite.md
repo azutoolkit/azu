@@ -67,9 +67,8 @@ style tag.
 - **Missing entry.** An entry the manifest does not have, or a missing manifest, raises
   `Azu::Vite::MissingEntry` when the template renders.
 - **Boot check.** Unless the dev server runs, `App#start` raises `Configuration::BootError` when an entry in
-  `config.vite.entrypoints` is not in the manifest, and in a strict environment also when there is no
-  manifest. A process started with `CRYSTAL_ENV=test` is exempt from the strict rule. Templates are not
-  scanned: only declared entries are checked at boot.
+  `config.vite.entrypoints` is not in the manifest, or when there is no manifest to look in. Templates are
+  not scanned: only declared entries are checked at boot.
 - **Caching.** Built file names carry a content hash. Serve `/build/assets` with a long lifetime.
 
 ## Limits

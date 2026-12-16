@@ -62,11 +62,9 @@ module Azu
         end
       end
 
-      # What must hold before the server binds: without a dev server, the declared entries are built; in a
-      # strict environment the manifest is there even when no entry is declared.
-      def check_boot!(strict : Bool) : Nil
-        return if dev_server
-        return if entrypoints.empty? && !strict
+      # What must hold before the server binds: without a dev server, the declared entries are built.
+      def check_boot! : Nil
+        return if dev_server || entrypoints.empty?
         built = manifest
         missing = entrypoints.reject { |entry| built.entry?(entry) }
         return if missing.empty?
@@ -82,7 +80,7 @@ module Azu
 
     def check_boot : Nil
       previous_def
-      vite.check_boot!(strict_environment? && Env.environment != "test")
+      vite.check_boot!
     end
   end
 end
