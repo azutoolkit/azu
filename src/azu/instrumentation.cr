@@ -74,6 +74,15 @@ module Azu
       request_id : String?,
       client_address : String? = nil
 
+    # One delivery attempt of `azu/mail`: who built the message and how it went. No address, subject or body.
+    record MailEvent,
+      origin : String,
+      transport : String,
+      recipients : Int32,
+      delivered : Bool,
+      error : String?,
+      duration : Time::Span
+
     alias Hook = Configuration ->
 
     private record Subscription(T), enabled : Proc(Bool), callback : Proc(T, Nil)
@@ -84,6 +93,7 @@ module Azu
     @@exception_subscriptions = [] of Subscription(ExceptionPage::Report)
     @@response_subscriptions = [] of Subscription(RequestEvent)
     @@audit_subscriptions = [] of Subscription(AuditEvent)
+    @@mail_subscriptions = [] of Subscription(MailEvent)
     @@prepare_hooks = [] of Hook
     @@finalize_hooks = [] of Hook
 
@@ -157,6 +167,21 @@ module Azu
       end
     end
 
+    # Listens to mail deliveries (`MailEvent`, reported by `azu/mail`); see `on_cache` for `enabled`.
+    def self.on_mail(enabled : Proc(Bool) = -> { true }, &block : MailEvent ->) : Nil
+      @@mail_subscriptions << Subscription(MailEvent).new(enabled, ->(event : MailEvent) { block.call(event); nil })
+    end
+
+    # Whether any mail subscriber is enabled.
+    def self.mail? : Bool
+      active?(@@mail_subscriptions)
+    end
+
+    # Reports a delivery attempt to the enabled mail subscribers.
+    def self.report_mail(event : MailEvent) : Nil
+      notify(@@mail_subscriptions, event)
+    end
+
     # Runs when `Configuration#prepare` starts what an app needs to run.
     def self.on_prepare(&hook : Hook) : Nil
       @@prepare_hooks << hook
@@ -186,6 +211,7 @@ module Azu
         @@audit_subscriptions,
         @@prepare_hooks,
         @@finalize_hooks,
+        @@mail_subscriptions,
       }
       @@cache_subscriptions = [] of Subscription(CacheOperation)
       @@component_subscriptions = [] of Subscription(ComponentEvent)
@@ -193,12 +219,13 @@ module Azu
       @@exception_subscriptions = [] of Subscription(ExceptionPage::Report)
       @@response_subscriptions = [] of Subscription(RequestEvent)
       @@audit_subscriptions = [] of Subscription(AuditEvent)
+      @@mail_subscriptions = [] of Subscription(MailEvent)
       @@prepare_hooks = [] of Hook
       @@finalize_hooks = [] of Hook
       begin
         yield
       ensure
-        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks = saved
+        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions = saved
       end
     end
 

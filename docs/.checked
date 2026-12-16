@@ -106,3 +106,5 @@ docs/reference/templates/renderable.md
 docs/how-to/errors/debug-exceptions.md
 docs/how-to/middleware/authenticate-and-authorize.md
 docs/reference/api/auth.md
+docs/reference/api/mail.md
+docs/how-to/mail/send-email.md

@@ -5,7 +5,7 @@ require "file_utils"
 # an opt-in directory that src/azu.cr does not glob. `dev` (the dashboard and performance tooling) and
 # `testing` (the in-process test client) are opt-in too, but need no extra shard.
 describe "opt-in database integrations" do
-  opt_in_dirs = %w(cql dev joobq testing)
+  opt_in_dirs = %w(cql dev joobq mail testing)
 
   it "does not glob the whole azu directory" do
     File.read("src/azu.cr").should_not contain(%(require "./azu/**"))
@@ -47,7 +47,7 @@ private def loaded_dev_constants(requires : String, flags : Array(String) = [] o
     #{requires}
     {% begin %}
       {% names = [] of String %}
-      {% for name in %w(PerformanceMetrics PerformanceReporter DevelopmentTools Testing) %}
+      {% for name in %w(PerformanceMetrics PerformanceReporter DevelopmentTools Testing Mail Mailer) %}
         {% names << name if Azu.has_constant?(name) %}
       {% end %}
       {% for name in %w(DevDashboard PerformanceMonitor) %}
@@ -75,6 +75,15 @@ describe "opt-in test client" do
 
     loaded_dev_constants(%(require "azu")).should be_empty
     loaded_dev_constants(%(require "azu/testing")).should eq ["Testing"]
+  end
+end
+
+describe "opt-in mail" do
+  it "is loaded by `require \"azu/mail\"` and not by `require \"azu\"`" do
+    next pending!("crystal is not installed") unless Process.find_executable("crystal")
+
+    loaded_dev_constants(%(require "azu")).should be_empty
+    loaded_dev_constants(%(require "azu/mail")).should eq ["Mail", "Mailer"]
   end
 end
 

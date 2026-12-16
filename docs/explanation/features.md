@@ -48,6 +48,12 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 
 - **JoobQ bridge.** `require "azu/joobq"`: a job carries the id of the request that enqueued it and runs under it, `Azu::Jobs.enqueue_later` holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued. [JoobQ bridge](../reference/api/joobq-bridge.md).
 
+## Mail
+
+- **Mailers (opt-in: `azu/mail`).** `Azu::Mailer` renders an email's HTML and text bodies from Jinja templates; `Azu::Mail::Message` writes the MIME document, attachments included, and refuses addresses and headers that would inject recipients. [Mail](../reference/api/mail.md), [Send email](../how-to/mail/send-email.md).
+- **Transports.** SMTP with required TLS and verified certificates, a log transport for development and an in-memory one for specs (`Azu::Mail.deliveries`). A production app without a real transport refuses to boot. [Mail](../reference/api/mail.md#transports).
+- **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success. [Mail](../reference/api/mail.md#queued-delivery).
+
 ## Security
 
 - **Authentication, roles and policies.** Bearer, JWT and Authly authenticators; roles, permissions and MFA declared per route; `Azu::Policy` structs for what a caller may do with one record, checked by the compiler. [Authentication and authorization](../reference/api/auth.md).

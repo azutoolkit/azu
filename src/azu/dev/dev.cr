@@ -46,6 +46,11 @@ module Azu
 
   ExceptionPage.on_panels { |report| Dev::ExceptionSignals.panels(report) }
 
+  # `azu/mail` deliveries, for the dashboard's mailers list: the mailer's name and the outcome only.
+  Instrumentation.on_mail(-> { Azu.current_config.env.development? }) do |event|
+    Dev::IntegrationEvents.delivery(event.origin, event.delivered ? "delivered" : "failed")
+  end
+
   Instrumentation.on_prepare do |config|
     config.development_tools.profiler.enabled = true if config.performance_profiling_enabled?
     if config.performance_memory_monitoring?

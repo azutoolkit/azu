@@ -13,6 +13,7 @@ const ICONS = {
   "Real-time": "bolt",
   "Templates and helpers": "braces",
   "Background jobs": "queue",
+  Mail: "mail",
   Security: "shield",
   "Performance and operations": "gauge",
   "Developer experience": "terminal",
