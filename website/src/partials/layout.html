@@ -7,8 +7,8 @@
 <meta name="description" content="{{description}}">
 {{robots}}
 <link rel="canonical" href="{{canonical}}">
-<meta name="theme-color" content="#0c1017">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="{{title}}">
@@ -20,7 +20,7 @@
 <link rel="preload" href="{{root}}assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{root}}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}assets/css/site.css">
-<script>document.documentElement.className = "js"</script>
+<script>(function (d) { d.className = "js"; try { if (localStorage.getItem("azu-theme") === "light") { d.dataset.theme = "light" } } catch (e) {} })(document.documentElement)</script>
 </head>
 <body data-page="{{page}}">
 <a class="skip" href="#main">Skip to content</a>

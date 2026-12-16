@@ -24,6 +24,31 @@
     })
   }
 
+  // ---- theme: black by default, paper on request; the choice is kept in
+  // localStorage and applied before first paint by the inline script in <head>.
+  const themeButton = $(".theme-toggle")
+  if (themeButton) {
+    const root = document.documentElement
+    const meta = $('meta[name="theme-color"]')
+    const show = () => {
+      const light = root.dataset.theme === "light"
+      themeButton.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme")
+      if (meta) meta.content = light ? "#faf8f3" : "#000000"
+    }
+    themeButton.addEventListener("click", () => {
+      const light = root.dataset.theme !== "light"
+      if (light) root.dataset.theme = "light"
+      else delete root.dataset.theme
+      try {
+        localStorage.setItem("azu-theme", light ? "light" : "dark")
+      } catch (error) {
+        // Storage can be refused (private mode): the theme still changes for this page.
+      }
+      show()
+    })
+    show()
+  }
+
   // ---- reveal on scroll
   const reveals = $$(".reveal")
   if (calm || !("IntersectionObserver" in window)) {

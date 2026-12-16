@@ -33,3 +33,10 @@ prose of `src/pages/performance.html`.
 `.github/workflows/website.yml` builds and checks the site, then `deploy.sh` copies it into the `gh-pages` branch,
 which GitHub Pages serves. The 2021 MkDocs site that branch held lives on under `/legacy/`: the first deploy moved it
 there and later deploys replace everything except that folder.
+
+## Themes
+
+The site is black by default and has a paper (light) theme behind the header toggle. Every colour is a custom
+property at the top of `src/assets/css/site.css`: `:root` holds the black theme, `:root[data-theme="light"]` the
+light one. The choice is kept in `localStorage` (`azu-theme`) and applied by the inline script in
+`src/partials/layout.html` before the first paint. Without JavaScript the site is black and the toggle is hidden.
