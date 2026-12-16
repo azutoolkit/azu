@@ -17,6 +17,7 @@ import { benchmarks } from "./lib/benchmarks.mjs"
 import { features } from "./lib/features.mjs"
 import * as toolkit from "./lib/toolkit.mjs"
 import { docs } from "./lib/docs.mjs"
+import * as shots from "./lib/shots.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -79,6 +80,7 @@ function render(template, vars) {
   }
   html = html.replace(/\{\{code\s+(\S+?)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, file, rest) => snippet(file, attributes(rest)))
   html = html.replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
+  html = html.replace(/\{\{shot\s+([\w-]+)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, name, rest) => shots.render(name, { eager: attributes(rest).eager === "yes" }))
   html = html.replace(/\{\{bench\s+([\w-]+)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, what, rest) => bench.render(what, attributes(rest)))
   html = html.replace(/\{\{(\w+)\}\}/g, (whole, name) => {
     if (!(name in vars)) throw new Error(`unknown variable ${whole}`)
@@ -162,7 +164,7 @@ function build() {
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
-  ".png": "image/png", ".woff2": "font/woff2", ".xml": "application/xml", ".json": "application/json", ".txt": "text/plain",
+  ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".xml": "application/xml", ".json": "application/json", ".txt": "text/plain",
 }
 
 function serve(port) {
