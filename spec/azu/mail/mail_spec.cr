@@ -305,12 +305,33 @@ describe Azu::Mail do
 end
 
 describe "Azu::Configuration#check_boot with azu/mail" do
+  it "treats CI's pipeline environment as a test process" do
+    original = ENV["CRYSTAL_ENV"]?
+    ENV["CRYSTAL_ENV"] = "pipeline"
+    begin
+      Azu::Mail::Configuration.test_process?.should be_true
+      Azu::Mail::Configuration.transport_from(nil).should be_a(Azu::Mail::Transport::Memory)
+
+      config = Azu::Configuration.new
+      config.env = Azu::Environment::Production
+      config.host = "127.0.0.1"
+      config.mail.transport = Azu::Mail::Transport::Log.new
+      config.check_boot
+
+      ENV["CRYSTAL_ENV"] = "development"
+      Azu::Mail::Configuration.test_process?.should be_false
+      Azu::Mail::Configuration.transport_from(nil).should be_a(Azu::Mail::Transport::Log)
+    ensure
+      ENV["CRYSTAL_ENV"] = original
+    end
+  end
+
   it "refuses a production boot without a real transport, except in a test process" do
     config = Azu::Configuration.new
     config.env = Azu::Environment::Production
     config.host = "127.0.0.1"
     config.mail.transport = Azu::Mail::Transport::Log.new
-    config.check_boot # CRYSTAL_ENV is test here
+    config.check_boot # CRYSTAL_ENV is test (or pipeline, in CI) here
 
     original = ENV["CRYSTAL_ENV"]?
     ENV["CRYSTAL_ENV"] = "production"

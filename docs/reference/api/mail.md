@@ -60,8 +60,8 @@ cannot add recipients or headers.
 | Transport | Delivers | Chosen by |
 |---|---|---|
 | `Transport::Smtp` | over SMTP | `MAIL_URL=smtp://...` or `smtps://...` |
-| `Transport::Log` | nothing; logs the subject and recipients at `info`, the body at `debug` | `MAIL_URL=log:`, and the default outside the test environment |
-| `Transport::Memory` | nothing; keeps the messages for `Azu::Mail.deliveries` | `MAIL_URL=memory:`, and the default in the test environment |
+| `Transport::Log` | nothing; logs the subject and recipients at `info`, the body at `debug` | `MAIL_URL=log:`, and the default outside a test process |
+| `Transport::Memory` | nothing; keeps the messages for `Azu::Mail.deliveries` | `MAIL_URL=memory:`, and the default in a test process (`CRYSTAL_ENV=test` or `pipeline`) |
 
 A transport of your own subclasses `Azu::Mail::Transport` and implements `deliver(message : Message) : Nil`.
 
@@ -103,7 +103,7 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
   server's answer. Once the server has accepted the message, a failure while saying goodbye is not an error.
 - **Boot check.** In a strict environment (`production` and `staging` by default) `App#start` raises
   `Configuration::BootError` when the transport is `Log` or `Memory`: mail would be lost silently. A process
-  started with `CRYSTAL_ENV=test` is exempt.
+  started with `CRYSTAL_ENV=test` or `pipeline` is exempt.
 - **Instrumentation.** Each attempt is reported to `Azu::Instrumentation.on_mail` as a `MailEvent`: the mailer's
   name, the transport, the number of recipients, the outcome and the duration. It carries no address, subject
   or body. With `azu/dev` the dev dashboard's Mail tab lists the deliveries.

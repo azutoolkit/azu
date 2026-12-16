@@ -62,7 +62,7 @@ MAIL_URL="smtp://localhost:1025?tls=none"
 {% step %}
 #### Test it
 
-With `CRYSTAL_ENV=test` messages are kept in memory:
+With `CRYSTAL_ENV=test` (or `pipeline`, the name Azu gives a CI run) messages are kept in memory:
 
 <!-- skip -->
 ```crystal
