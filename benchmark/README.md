@@ -85,6 +85,60 @@ One program per framework in `benchmark/apps/<name>/src/app.cr`, built with `cry
 Add `--apps` to choose; the manifest is `benchmark/apps/manifest.json`. An app that cannot be built here is
 skipped and said so in the result (`--require-all` turns that into a failure).
 
+## Other languages
+
+`scripts/bench.sh --languages` measures `baseline`, `azu` and `azu-min` next to one framework app per other
+language. They serve the same six HTTP scenarios with byte-identical bodies and pass the same conformance check.
+
+| App | Stack | Data layer |
+|---|---|---|
+| `axum` | Axum 0.8 on Tokio, no middleware (Axum has none by default), minijinja | sqlx, raw SQL |
+| `gin` | Gin 1.11 in release mode, `gin.Default()` without its request logger, `html/template` | `database/sql` + go-sqlite3, raw SQL |
+| `spring` | Spring Boot 4.2 (Spring MVC on Tomcat, 200 threads), Thymeleaf, default JVM flags | Spring Data JPA (Hibernate) |
+| `fastapi` | FastAPI on Uvicorn (uvloop, httptools), one worker, Jinja2 | SQLAlchemy ORM, sync |
+| `django` | Django 6.1, the `startproject` middleware, Gunicorn `gthread` (one process, one thread), Django templates | Django ORM |
+| `rails` | Rails 8.1 full stack, the production middleware of `rails new`, Puma (one process, 3 threads), ERB | Active Record |
+| `laravel` | Laravel 13, the default global and `web` middleware, Octane on FrankenPHP (one worker), Blade | Eloquent |
+
+Each app's directory has a README with its exact versions, every departure from the framework's defaults and
+why. Versions are pinned by a committed lock file; the manifest's `stack` field goes into the result.
+
+How these apps plug in: the manifest entry has a `build` command (`./build.sh`), run in the app's directory by
+`scripts/bench.sh build`. It installs the pinned dependencies inside that directory and writes the launcher
+`bin/<name>`, which the driver starts exactly like a Crystal binary (`PORT`, `HOST`, `BENCH_DB`). They need
+Ruby 3.3 with Bundler, PHP 8.3 with Composer, Python 3.13, JDK 21 with Maven, Go 1.24, Rust 1.94 or newer and a
+C compiler.
+
+Rules of this comparison, on top of the fairness rules below:
+
+- **One core per server.** `--languages` pins every server to CPU 0 and the load generator to the others. Crystal
+  1.22 runs one scheduler thread, so a Crystal app uses one core whatever the machine has; Go, the JVM and Tokio
+  would use more. On one core each runtime sees a one-CPU machine and sizes itself (one Tokio worker, `GOMAXPROCS`
+  1, the JVM's serial collector), and the process-based servers run one worker (`BENCH_WORKERS`). The numbers are
+  requests per second per core. They say nothing about how each stack scales across cores.
+- **Default stack, production mode, request logging off**, as for the Crystal apps. What a default stack does per
+  request differs a lot: Rails runs 21 middleware and computes an ETag, Laravel encrypts three cookies into every
+  response, Django runs its seven middleware, Axum runs none.
+- **The framework's own data layer.** Rails, Laravel, Django, Spring and FastAPI (SQLAlchemy) go through an ORM, as
+  Azu does with CQL. Gin and Axum have no data layer and send raw SQL, like the baseline.
+- **The framework's own template engine.** Only the baseline renders a compiled template; the others interpret
+  one that was parsed once.
+
+Known confounds, beyond those listed under "Known confounds":
+
+- **Not the configuration people deploy.** Nobody runs Spring Boot, Gin or Axum on one core, or Rails, Django and
+  Laravel with one worker. A deployment sized to the machine gives other absolute numbers.
+- **Server choices.** Laravel runs on Octane, its application server, not PHP-FPM, and Octane restarts its worker
+  every 500 requests by default. Django's Gunicorn uses the `gthread` worker because the default `sync` worker
+  closes every connection. FastAPI's database endpoints are synchronous and run in a thread pool, as its
+  tutorial writes them.
+- **Runtimes.** The JVM gets a 3 second warm-up per scenario, which may not reach its steady state on one core.
+  Ruby runs without YJIT (Rails turns it on from Ruby 3.4). The FrankenPHP binary carries its own PHP 8.6.
+- **Not tuned.** Rust is built with Cargo's default release profile, the JVM with default flags, Python on the
+  standard GIL build. Tuning any of them moves its numbers.
+- **Memory and startup columns** of the report describe the process the driver started. For a server with worker
+  processes that is the master, so those columns are not comparable for these apps.
+
 ## Fairness rules
 
 1. **Same compiler, same flags.** One Crystal version for every app, `--release --no-debug`, no
