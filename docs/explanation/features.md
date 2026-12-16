@@ -77,6 +77,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 - **Instrumentation.** `Azu::Instrumentation` is the hook that metrics and APM code plug into; without a subscriber it costs a nil check. [Performance design](architecture/performance-design.md).
 - **Injectable clock.** `Azu::Clock` drives every TTL and window, so specs advance time instead of sleeping. [Testing reference](../reference/api/testing.md).
 - **Benchmark suite.** A reproducible comparison with other Crystal frameworks. [benchmark/README.md](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md).
+- **Feature flags (opt-in: `azu/features`).** Flags defined in code and switched at runtime for everyone, one account or a percentage, from memory or Redis; `FEATURE_<NAME>` overrides them, `require_feature` gates an endpoint and `feature()` a template. [Feature flags](../reference/api/features.md), [Use feature flags](../how-to/deployment/use-feature-flags.md).
 
 ## Developer experience
 

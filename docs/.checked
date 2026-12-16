@@ -111,3 +111,5 @@ docs/how-to/mail/send-email.md
 docs/how-to/templates/use-vite.md
 docs/reference/api/inertia.md
 docs/how-to/endpoints/build-inertia-pages.md
+docs/reference/api/features.md
+docs/how-to/deployment/use-feature-flags.md

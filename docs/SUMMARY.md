@@ -67,6 +67,7 @@
 * [Deploy with Docker](how-to/deployment/deploy-with-docker.md)
 * [Scale horizontally](how-to/deployment/scale-horizontally.md)
 * [Shut down gracefully](how-to/deployment/graceful-shutdown.md)
+* [Use feature flags](how-to/deployment/use-feature-flags.md)
 
 ## Reference
 
@@ -106,6 +107,7 @@
 * [JoobQ bridge](reference/api/joobq-bridge.md)
 * [Mail](reference/api/mail.md)
 * [Inertia](reference/api/inertia.md)
+* [Feature flags](reference/api/features.md)
 * [Dev tools](reference/dev/azu-dev.md)
 * [Database dashboard](reference/database-dashboard.md)
 * [CQL API](reference/database/cql-api.md)
