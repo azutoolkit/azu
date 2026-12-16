@@ -138,6 +138,7 @@ function build() {
       features_toc: featureList.toc,
       features_count: featureList.count,
       toolkit_cards: local(toolkit.cards()),
+      toolkit_modules: local(toolkit.moduleGrid()),
       toolkit_grid: local(toolkit.grid({ repo: REPO_URL, docs: DOCS_URL, crystal, version })),
       toolkit_footer: local(toolkit.footerLinks()),
     }

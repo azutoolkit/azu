@@ -428,6 +428,58 @@ export function grid(azu) {
   return [first, ...projects.map(projectCard)].join("\n")
 }
 
+// What ships inside the azu shard behind a require of its own (the toolkit page's second grid).
+const modules = [
+  { name: "Mail", icon: "mail", accent: "teal", path: "azu/mail", doc: "docs/reference/api/mail.md",
+    tagline: "Mailers with Jinja bodies.",
+    lead: "An <code>Azu::Mailer</code> builds a message from templates, checks its headers and hands it to a transport chosen by <code>MAIL_URL</code>.",
+    facts: ["SMTP, log and memory transports", "Specs read the mailbox"],
+    note: "<code>deliver_later</code> sends through a JoobQ job, and the dev dashboard lists recent deliveries." },
+  { name: "Vite", icon: "bolt", accent: "amber", path: "azu/vite", doc: "docs/reference/templates/vite.md",
+    tagline: "Front-end assets, built by Vite.",
+    lead: "<code>vite_tags</code> prints the script and style tags: from the dev server while it runs, from the build manifest otherwise.",
+    facts: ["Hot reload in development", "Hashed files in production"],
+    note: "<code>azu new --frontend vite</code> sets it up, and <code>azu dev</code> starts Vite beside the app." },
+  { name: "Inertia", icon: "layers", accent: "violet", path: "azu/inertia", doc: "docs/reference/api/inertia.md",
+    tagline: "React, Vue or Svelte pages, no API to write.",
+    lead: "An endpoint answers with a page component and typed props. Shared props, partial reloads and validation errors follow the Inertia protocol.",
+    facts: ["Inertia 3", "React, Vue, Svelte"],
+    note: "<code>azu generate scaffold --inertia</code> writes a resource's CRUD pages as components." },
+  { name: "Feature flags", icon: "flag", accent: "teal", path: "azu/features", doc: "docs/reference/api/features.md",
+    tagline: "Ship it off, turn it on later.",
+    lead: "Define a flag in code, then switch it for everyone, for one user or for a percentage. <code>FEATURE_&lt;NAME&gt;</code> in the environment decides first.",
+    facts: ["Memory or Redis store", "Percentage rollouts"],
+    note: "<code>require_feature</code> guards an endpoint, <code>feature()</code> a template block." },
+  { name: "Dev tools", icon: "gauge", accent: "amber", path: "azu/dev", doc: "docs/reference/dev/azu-dev.md",
+    tagline: "See what the app is doing.",
+    lead: "A dashboard in the browser with requests, SQL and N+1 findings, errors, jobs, mail and feature flags, and a profiler beside it.",
+    facts: ["For development", "Browser dashboard"],
+    note: "it also feeds the terminal dashboard of <code>azu dev</code>." },
+  { name: "Testing", icon: "flask", accent: "violet", path: "azu/testing", doc: "docs/reference/api/testing.md",
+    tagline: "Specs through the real router.",
+    lead: "A test client that sends requests through the handlers and the router without a socket, with a cookie jar, sessions and WebSocket connections.",
+    facts: ["No server to boot", "WebSocket client"],
+    note: "the Inertia module adds <code>response.inertia</code>, and specs read sent mail from <code>Azu::Mail.deliveries</code>." },
+]
+
+const moduleCard = module => `    <article class="kit-card accent-${module.accent}">
+      <header class="kit-card-head">
+        <div class="card-icon accent-${module.accent}">${icon(module.icon)}</div>
+        <div>
+          <h3><a href="{{doc ${module.doc}}}">${module.name}</a></h3>
+          <p class="kit-card-tagline">${module.tagline}</p>
+        </div>
+      </header>
+      <p>${module.lead}</p>
+      <ul class="kit-card-facts" aria-label="${module.name} at a glance"><li class="pill"><code>require "${module.path}"</code></li>${module.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+      <p class="kit-card-azu-note"><strong>With the toolkit</strong> ${module.note}</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="{{doc ${module.doc}}}" aria-label="${module.name}: documentation">Read the reference ${out}</a></li>
+      </ul>
+    </article>`
+
+export const moduleGrid = () => modules.map(moduleCard).join("\n")
+
 export const cards = () => projects.map(card).join("\n")
 export const footerLinks = () =>
   projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`).join("\n")
