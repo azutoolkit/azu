@@ -87,6 +87,28 @@ module Azu
         end
       end
 
+      # Every flag as a development tool shows it (`Instrumentation::FeatureFlag`).
+      def flags : Array(Instrumentation::FeatureFlag)
+        definitions.map do |definition|
+          state = Env.fetch?(definition.variable) ? nil : store.get(definition.name)
+          Instrumentation::FeatureFlag.new(definition.name, definition.description, definition.default,
+            state.try(&.percentage) || definition.percentage, source(definition, state), active?(definition.name),
+            state.try(&.scopes.size) || 0)
+        end
+      end
+
+      private def source(definition : Definition, state : State?) : String
+        if Env.fetch?(definition.variable)
+          "environment"
+        elsif state && !state.enabled.nil?
+          "switch"
+        elsif state.try(&.percentage) || definition.percentage
+          "rollout"
+        else
+          "default"
+        end
+      end
+
       def check_environment! : Nil
         definitions.each { |definition| Env.bool(definition.variable) if Env.fetch?(definition.variable) }
       end

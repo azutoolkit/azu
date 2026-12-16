@@ -78,6 +78,7 @@ module Azu
     end
 
     register
+    Instrumentation.feature_flags = -> { registry.flags }
   end
 
   class Configuration

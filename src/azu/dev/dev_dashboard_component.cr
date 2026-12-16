@@ -13,6 +13,8 @@ require "./dev_dashboard/errors_section"
 require "./dev_dashboard/tracing_section"
 require "./dev_dashboard/database_section"
 require "./dev_dashboard/jobs_section"
+require "./dev_dashboard/mail_section"
+require "./dev_dashboard/features_section"
 require "./dev_dashboard/cache_section"
 require "./dev_dashboard/components_section"
 require "./dev_dashboard/config_section"
@@ -71,6 +73,8 @@ module Azu
       include Dashboard::TracingSection
       include Dashboard::DatabaseSection
       include Dashboard::JobsSection
+      include Dashboard::MailSection
+      include Dashboard::FeaturesSection
       include Dashboard::CacheSection
       include Dashboard::ComponentsSection
       include Dashboard::ConfigSection
@@ -86,6 +90,8 @@ module Azu
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
+        Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted: mailer, transport and outcome, never the message"),
+        Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
         Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
@@ -105,6 +111,7 @@ module Azu
       getter path : String
       getter errors : ErrorStore
       getter jobs : JobStore
+      getter mail : Dev::MailStore
 
       private getter provider : DashboardDataProvider
 
@@ -112,7 +119,7 @@ module Azu
       # uptime is meaningful even though a component is built per request.
       def initialize(metrics : PerformanceMetrics? = nil, @log : ::Log = Azu.current_config.log, @start_time : Time = Time.utc,
                      @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance,
-                     @jobs : JobStore = JobStore.instance)
+                     @jobs : JobStore = JobStore.instance, @mail : Dev::MailStore = Dev::MailStore.instance)
         @metrics = metrics || Azu.current_config.performance_monitor.try(&.metrics) || PerformanceMetrics.new
         @provider = DashboardDataProvider.new(@metrics, @start_time, @log, @errors, @path)
       end
@@ -232,6 +239,7 @@ module Azu
                         when "errors"   then {errors.size, Status::Bad}
                         when "database" then {provider.database_stats.slow, Status::Warn}
                         when "jobs"     then {jobs.jobs.count(&.failed?), Status::Bad}
+                        when "mail"     then {mail.failed, Status::Bad}
                         else                 {0, Status::Idle}
                         end
         span count.zero? ? "" : count.to_s, id: "count-#{tab.id}", class: "azd-count #{status.css}", data_live: nil
@@ -276,6 +284,8 @@ module Azu
         when "errors"     then render_errors
         when "routes"     then render_routes
         when "components" then render_components
+        when "mail"       then render_mail
+        when "features"   then render_features
         when "config"     then render_config
         else                   render_performance_tab(id)
         end

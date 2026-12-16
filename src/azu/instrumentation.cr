@@ -83,6 +83,21 @@ module Azu
       error : String?,
       duration : Time::Span
 
+    # One feature flag as a development tool shows it: its definition, what decides it right now (`source`:
+    # "environment", "switch", "rollout" or "default"), whether it is on for a request without a scope, and how
+    # many scopes have a switch of their own. No scope ids.
+    record FeatureFlag,
+      name : String,
+      description : String?,
+      default : Bool,
+      percentage : Int32?,
+      source : String,
+      active : Bool,
+      scoped : Int32
+
+    # Set by `azu/features`; nil while the app does not load it.
+    class_property feature_flags : Proc(Array(FeatureFlag))? = nil
+
     alias Hook = Configuration ->
 
     private record Subscription(T), enabled : Proc(Bool), callback : Proc(T, Nil)

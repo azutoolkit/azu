@@ -109,6 +109,8 @@ A flag is decided by the first of these that says something:
   quietly off.
 - **Apps.** Definitions and the store belong to the configuration (`config.features`), so two `Azu::App`s in
   one process have separate flags.
+- **Dev dashboard.** With `azu/dev` the dashboard's Features tab lists the flags, whether each is on and what
+  decides it. It reads `config.features.flags` (`Array(Instrumentation::FeatureFlag)`) and switches nothing.
 
 ## Limits
 

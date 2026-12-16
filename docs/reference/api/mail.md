@@ -106,7 +106,7 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
   started with `CRYSTAL_ENV=test` is exempt.
 - **Instrumentation.** Each attempt is reported to `Azu::Instrumentation.on_mail` as a `MailEvent`: the mailer's
   name, the transport, the number of recipients, the outcome and the duration. It carries no address, subject
-  or body. With `azu/dev` the dev dashboard lists the deliveries.
+  or body. With `azu/dev` the dev dashboard's Mail tab lists the deliveries.
 
 ### Queued delivery
 
