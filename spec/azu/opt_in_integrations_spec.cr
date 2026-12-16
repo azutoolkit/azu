@@ -95,6 +95,14 @@ describe "opt-in vite" do
   end
 end
 
+describe "opt-in inertia" do
+  it "is loaded by `require \"azu/inertia\"` and not by `require \"azu\"`" do
+    next pending!("crystal is not installed") unless Process.find_executable("crystal")
+
+    loaded_dev_constants(%(require "azu/inertia")).should eq ["Inertia"]
+  end
+end
+
 describe "opt-in development tooling" do
   everything = %w(PerformanceMetrics PerformanceReporter DevelopmentTools Handler::DevDashboard Handler::PerformanceMonitor Configuration#development_tools)
 

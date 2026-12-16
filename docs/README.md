@@ -197,7 +197,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 
 | Area | Guides |
 |---|---|
-| Endpoints | [Create an endpoint](how-to/endpoints/create-endpoint.md) · [Handle parameters](how-to/endpoints/handle-parameters.md) (path, query, form, JSON) · [Return different formats](how-to/endpoints/return-different-formats.md) |
+| Endpoints | [Create an endpoint](how-to/endpoints/create-endpoint.md) · [Handle parameters](how-to/endpoints/handle-parameters.md) (path, query, form, JSON) · [Return different formats](how-to/endpoints/return-different-formats.md) · [Build Inertia pages](how-to/endpoints/build-inertia-pages.md) |
 | Apps and APIs | [Mount an app under a prefix](how-to/apps/mount-an-app.md) · [Run several apps in one process](how-to/apps/run-several-apps.md) · [Publish your OpenAPI document](how-to/api/publish-openapi.md) |
 | Validation | [Validate requests](how-to/validation/validate-requests.md) · [Handle validation errors](how-to/validation/handle-validation-errors.md) |
 | Files | [Handle file uploads](how-to/file-handling/handle-file-uploads.md) · [Validate file types](how-to/file-handling/validate-file-types.md) |
@@ -221,7 +221,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Real-time | [Channel](reference/api/channel.md) · [PubSub](reference/api/pubsub.md) · [Presence](reference/api/presence.md) · [Component](reference/api/component.md) · [Spark client and reconnects](reference/spark-client.md) · [Spark benchmarks](reference/spark-benchmarks.md) |
 | Configuration | [Configuration options](reference/configuration/options.md) · [Spark configuration](reference/configuration/spark.md) · [Environments](reference/configuration/environments.md) · [`Azu::Env`](reference/configuration/env.md) |
 | Templates | [Templates and Renderable](reference/templates/renderable.md) · [Template engine](reference/templates/engine.md) · [Template helpers](reference/templates/helpers.md) · [Vite](reference/templates/vite.md) |
-| Data and caching | [Cache](reference/api/cache.md) · [Redis](reference/api/redis.md) · [Instrumentation](reference/api/instrumentation.md) · [Clock](reference/api/clock.md) · [CQL bridge](reference/api/cql-bridge.md) · [JoobQ bridge](reference/api/joobq-bridge.md) · [Mail](reference/api/mail.md) · [Database dashboard](reference/database-dashboard.md) · [CQL API](reference/database/cql-api.md) · [Query methods](reference/database/query-methods.md) · [Validations](reference/database/validations.md) |
+| Data and caching | [Cache](reference/api/cache.md) · [Redis](reference/api/redis.md) · [Instrumentation](reference/api/instrumentation.md) · [Clock](reference/api/clock.md) · [CQL bridge](reference/api/cql-bridge.md) · [JoobQ bridge](reference/api/joobq-bridge.md) · [Mail](reference/api/mail.md) · [Inertia](reference/api/inertia.md) · [Database dashboard](reference/database-dashboard.md) · [CQL API](reference/database/cql-api.md) · [Query methods](reference/database/query-methods.md) · [Validations](reference/database/validations.md) |
 | Testing | [Testing](reference/api/testing.md) |
 | Development | [Dev tools](reference/dev/azu-dev.md) (`azu/dev`) · [Database dashboard](reference/database-dashboard.md) |
 | Releases | [Breaking changes](reference/breaking-changes.md): what changed in each version and how to adapt |

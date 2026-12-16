@@ -109,3 +109,5 @@ docs/reference/api/auth.md
 docs/reference/api/mail.md
 docs/how-to/mail/send-email.md
 docs/how-to/templates/use-vite.md
+docs/reference/api/inertia.md
+docs/how-to/endpoints/build-inertia-pages.md
