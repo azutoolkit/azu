@@ -1,0 +1,26 @@
+{
+    "name": "azu-benchmark/laravel",
+    "type": "project",
+    "description": "Laravel app of the Azu cross-language benchmark.",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "13.48.0",
+        "laravel/octane": "2.28.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.6"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
