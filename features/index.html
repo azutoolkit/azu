@@ -46,6 +46,7 @@
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.200 2.800 5.500 13.500h5.300l-.9 7.700 8.600-11.400h-5.700z"/></symbol>
     <symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4c-2.500 0-3 1.200-3 3v2.500c0 1.300-.8 2.500-2.200 2.500 1.400 0 2.200 1.200 2.200 2.500V17c0 1.800.5 3 3 3M15 4c2.500 0 3 1.200 3 3v2.500c0 1.300.8 2.500 2.200 2.500-1.400 0-2.200 1.200-2.200 2.500V17c0 1.800-.5 3-3 3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.800v5.600c0 4.300 2.900 7.700 7 9.100 4.100-1.400 7-4.800 7-9.100V5.800z"/><path d="m9.200 12.200 2 2 3.700-4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
@@ -83,9 +84,9 @@
 <section class="page-hero">
   <div class="wrap">
     <p class="eyebrow">Everything in the box</p>
-    <h1 class="reveal">46 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <h1 class="reveal">52 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
     <p class="lead">What Azu ships today, grouped by what you are trying to do. A feature marked <strong>opt-in</strong> needs its own <code>require</code>; <code>require "azu"</code> alone does not load it.</p>
-    <nav class="bench-chips" aria-label="Feature groups" style="margin-top:1.75rem"><a class="chip" href="#routing-and-endpoints">Routing and endpoints</a><a class="chip" href="#request-contracts-and-validation">Request contracts and validation</a><a class="chip" href="#responses-and-errors">Responses and errors</a><a class="chip" href="#real-time">Real-time</a><a class="chip" href="#templates-and-helpers">Templates and helpers</a><a class="chip" href="#background-jobs">Background jobs</a><a class="chip" href="#security">Security</a><a class="chip" href="#performance-and-operations">Performance and operations</a><a class="chip" href="#developer-experience">Developer experience</a></nav>
+    <nav class="bench-chips" aria-label="Feature groups" style="margin-top:1.75rem"><a class="chip" href="#routing-and-endpoints">Routing and endpoints</a><a class="chip" href="#request-contracts-and-validation">Request contracts and validation</a><a class="chip" href="#responses-and-errors">Responses and errors</a><a class="chip" href="#real-time">Real-time</a><a class="chip" href="#templates-and-helpers">Templates and helpers</a><a class="chip" href="#background-jobs">Background jobs</a><a class="chip" href="#mail">Mail</a><a class="chip" href="#security">Security</a><a class="chip" href="#performance-and-operations">Performance and operations</a><a class="chip" href="#developer-experience">Developer experience</a></nav>
   </div>
 </section>
 <section class="section-tight">
@@ -217,7 +218,7 @@
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></div>
           <h2>Templates and helpers</h2>
-          <p>4 features</p>
+          <p>6 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Jinja templates</h3>
@@ -228,6 +229,16 @@
           <h3>Built-in helpers</h3>
           <p>Forms with CSRF fields, links, assets, dates, numbers and HTML filters; register your own with <code>Azu::Helpers.filter</code> and <code>.function</code>.</p>
           <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/helpers">Template helpers</a></p>
+        </li>
+<li>
+          <h3>Vite <span class="tag">opt-in: azu/vite</span></h3>
+          <p><code>vite_tags</code> loads scripts and styles from the Vite dev server, with hot module replacement, in development and from the build's manifest elsewhere; a deploy without the entries it declares refuses to boot.</p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/vite">Vite</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/use-vite">Use Vite</a></p>
+        </li>
+<li>
+          <h3>Inertia <span class="tag">opt-in: azu/inertia</span></h3>
+          <p>Endpoints answer with a React, Vue or Svelte page component and typed props; the handler covers asset versions, redirects and partial reloads, and a failed request contract comes back to the form as <code>props.errors</code>.</p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/inertia">Inertia</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/build-inertia-pages">Build Inertia pages</a></p>
         </li>
 <li>
           <h3>Internationalization</h3>
@@ -250,6 +261,28 @@
           <h3>JoobQ bridge</h3>
           <p><code>require &quot;azu/joobq&quot;</code>: a job carries the id of the request that enqueued it and runs under it, <code>Azu::Jobs.enqueue_later</code> holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued.</p>
           <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/joobq-bridge">JoobQ bridge</a></p>
+        </li></ul>
+      </section>
+<section class="feature-group reveal" id="mail">
+        <header>
+          <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
+          <h2>Mail</h2>
+          <p>3 features</p>
+        </header>
+        <ul class="feature-list"><li>
+          <h3>Mailers <span class="tag">opt-in: azu/mail</span></h3>
+          <p><code>Azu::Mailer</code> renders an email's HTML and text bodies from Jinja templates; <code>Azu::Mail::Message</code> writes the MIME document, attachments included, and refuses addresses and headers that would inject recipients.</p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/mail">Mail</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/send-email">Send email</a></p>
+        </li>
+<li>
+          <h3>Transports</h3>
+          <p>SMTP with required TLS and verified certificates, a log transport for development and an in-memory one for specs (<code>Azu::Mail.deliveries</code>). A production app without a real transport refuses to boot.</p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/mail#transports">Mail</a></p>
+        </li>
+<li>
+          <h3>Queued delivery</h3>
+          <p>With JoobQ, <code>deliver_later</code> stores the rendered message in a job and enqueues it once the response is a success.</p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/mail#queued-delivery">Mail</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="security">
@@ -298,7 +331,7 @@
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
           <h2>Performance and operations</h2>
-          <p>9 features</p>
+          <p>10 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Caching</h3>
@@ -344,6 +377,11 @@
           <h3>Benchmark suite</h3>
           <p>A reproducible comparison with other Crystal frameworks.</p>
           <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/README.md">benchmark/README.md</a></p>
+        </li>
+<li>
+          <h3>Feature flags <span class="tag">opt-in: azu/features</span></h3>
+          <p>Flags defined in code and switched at runtime for everyone, one account or a percentage, from memory or Redis; <code>FEATURE_&lt;NAME&gt;</code> overrides them, <code>require_feature</code> gates an endpoint and <code>feature()</code> a template.</p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/features">Feature flags</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/use-feature-flags">Use feature flags</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="developer-experience">
