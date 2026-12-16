@@ -13,21 +13,11 @@ page: ecosystem
 </section>
 
 <section class="section-tight">
-  <div class="wrap kit-rows">
-    <article class="kit-row kit-row-azu reveal">
-      <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
-      <div>
-        <h2><a href="{{root}}">Azu</a></h2>
-        <p>The web framework: every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.</p>
-        <p><strong>In the toolkit:</strong> it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="{{root}}features/">Features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
-    </article>
-{{toolkit_rows}}
-  </div>
+  <div class="wrap">
+    <h2 class="sr-only">The projects</h2>
+    <div class="kit-grid reveal">
+{{toolkit_grid}}
+    </div>
 </section>
 
 <section class="section-tight">

@@ -1,5 +1,5 @@
 // The Azu Toolkit: one entry per project. Each becomes a page under
-// ecosystem/<slug>/, a row on the toolkit page and a card on the home page.
+// ecosystem/<slug>/, a card on the toolkit page and a card on the home page.
 //
 // The words and the code come from each project's own README (and, for the
 // "with Azu" part, from Azu's docs). Those repositories are not checked out
@@ -54,7 +54,7 @@ export const projects = [
       title: "Every query, tied to its request",
       text: `<code>require "azu/cql"</code> declares the schema with <code>Azu::CQL.schema</code>, builds a model from a request contract with <code>FromRequest</code>, and ties every query to the request that ran it. The development dashboard shows slow queries and N+1 patterns, and has a SQL playground.`,
       code: { file: "cql-azu.cr", title: "with azu/cql" },
-      link: ["The CQL bridge", "{{blob}}/docs/reference/api/cql-bridge.md"],
+      link: ["The CQL bridge", "{{doc docs/reference/api/cql-bridge.md}}"],
     },
   },
   {
@@ -101,7 +101,7 @@ export const projects = [
       title: "A job knows the request that enqueued it",
       text: `<code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success with <code>Azu::Jobs.enqueue_later</code>, and lists a failing request's jobs on the exception page.`,
       code: { file: "joobq-azu.cr", title: "with azu/joobq" },
-      link: ["The JoobQ bridge", "{{blob}}/docs/reference/api/joobq-bridge.md"],
+      link: ["The JoobQ bridge", "{{doc docs/reference/api/joobq-bridge.md}}"],
     },
   },
   {
@@ -143,7 +143,7 @@ export const projects = [
       title: "Roles and scopes, declared on the route",
       text: `Azu has an Authly authenticator beside its bearer and JWT ones: <code>config.auth.authly(verifier)</code> turns an Authly token into the request's principal. An endpoint then says what it needs with <code>require_role</code> and <code>require_scopes</code>, and the router answers 401 or 403 before <code>call</code> runs.`,
       code: { file: "authly-azu.cr", title: "an Azu endpoint" },
-      link: ["Authentication and authorization", "{{blob}}/docs/reference/api/auth.md"],
+      link: ["Authentication and authorization", "{{doc docs/reference/api/auth.md}}"],
     },
   },
   {
@@ -172,7 +172,7 @@ export const projects = [
       title: "A typed session on every request",
       text: `Azu reads sessions through <code>Azu::SessionAdapter</code>, and <code>require "session/azu"</code> fills it: an endpoint gets a typed <code>context.session</code> and <code>context.flash</code>, with the secret read through <code>Azu::Env.secret</code>.`,
       code: { file: "session-azu.cr", title: "with session/azu" },
-      link: ["Use sessions", "{{blob}}/docs/how-to/middleware/use-sessions.md"],
+      link: ["Use sessions", "{{doc docs/how-to/middleware/use-sessions.md}}"],
     },
   },
   {
@@ -201,6 +201,16 @@ export const projects = [
 <section class="section-tight">
   <div class="wrap kit-split reveal">
     <div>
+      <p class="eyebrow amber">azu new</p>
+      <h2>A project that already compiles</h2>
+      <p class="lead">One command writes the project, generates its secrets into a git-ignored <code>.env</code>, makes the first commit, installs the shards and type-checks the result. Without <code>--yes</code> it asks, one step per option.</p>
+    </div>
+    {{shot cli-new}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
       <p class="eyebrow amber">Generators</p>
       <h2>One line per piece</h2>
       <p class="lead">Each generator writes code in the same contract style as the rest of the app, and a scaffold adds its section to the navigation.</p>
@@ -209,6 +219,46 @@ export const projects = [
       <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
       {{code toolkit/cli-generators.sh}}
     </div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Preview</p>
+      <h2>See the files before they exist</h2>
+      <p class="lead">A generator run on a terminal opens a preview: every file it would create or change, with its content. <code>--dry-run</code> prints the same plan and writes nothing.</p>
+    </div>
+    {{shot cli-generate}}
+  </div>
+</section>
+<section class="section-tight" id="dev">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">azu dev</p>
+      <h2>A dashboard in the terminal</h2>
+      <p class="lead"><code>azu dev</code> builds the app, runs it and rebuilds when a source file changes. On a terminal it opens a dashboard: the build, the app's requests, queries, errors and log, sent by the app itself.</p>
+    </div>
+    {{shot cli-dev-overview}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Commands panel</p>
+      <h2>The other commands, one key away</h2>
+      <p class="lead">Migrations, tests, routes and the doctor run from the dashboard while the app keeps serving. A Console panel evaluates Crystal with the app loaded.</p>
+    </div>
+    {{shot cli-dev-commands}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Diagnostics</p>
+      <h2>What is routed, and what is wrong</h2>
+      <p class="lead"><code>azu routes</code> reads the routes and their contract types from the compiled app. <code>azu doctor</code> runs checks that change nothing and says which one failed.</p>
+    </div>
+    {{shot cli-routes-doctor}}
   </div>
 </section>`,
     azu: null,
@@ -324,26 +374,57 @@ export function card(project) {
       </article>`
 }
 
-// A row of the toolkit page.
-export function row(project) {
-  const azu = project.azu
-    ? project.azu.text
-    : `it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.`
-  return `    <article class="kit-row reveal">
-      <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
-      <div>
-        <h2><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></h2>
-        <p>${project.lead}</p>
-        <p><strong>With Azu:</strong> ${azu}</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="{{root}}ecosystem/${project.slug}/">Learn more ${icon("arrow")}</a>
-        <a class="btn btn-ghost btn-small" href="${project.repo}">${icon("github")} Repository</a>
-      </div>
+// The toolkit page's grid: one card for Azu, then one per project. A card is
+// not a link itself: its title and its three links are, so nothing nests.
+const out = `<svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg>`
+
+function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, pageLabel, repo, docs, docsLabel, featured }) {
+  return `    <article class="kit-card accent-${accent}${featured ? " kit-card-azu" : ""}">
+      <header class="kit-card-head">
+        <div class="card-icon accent-${accent}">${icon(glyph)}</div>
+        <div>
+          <h2><a href="${page}">${name}</a></h2>
+          <p class="kit-card-tagline">${tagline}</p>
+        </div>
+      </header>
+      <p>${lead}</p>
+      <ul class="kit-card-facts" aria-label="${name} at a glance">${facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+      <p class="kit-card-azu-note"><strong>${note[0]}</strong> ${note[1]}</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="${page}">${pageLabel} ${icon("arrow")}</a></li>
+        <li><a href="${repo}" aria-label="${name} repository on GitHub">${icon("github")} Repository</a></li>
+        <li><a href="${docs}" aria-label="${name}: ${(docsLabel || "Documentation").toLowerCase()}">${docsLabel === "CLI reference" ? "Reference" : "Docs"} ${out}</a></li>
+      </ul>
     </article>`
 }
 
+const projectCard = project =>
+  kitCard({
+    ...project,
+    note: ["With Azu", project.azu ? project.azu.text : `it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.`],
+    page: `{{root}}ecosystem/${project.slug}/`,
+    pageLabel: `Explore ${project.name}`,
+  })
+
+// `azu` is what the build knows about Azu itself: { repo, docs, crystal, version }.
+export function grid(azu) {
+  const first = kitCard({
+    name: "Azu",
+    icon: "bolt",
+    accent: "teal",
+    featured: true,
+    tagline: "The web framework of the toolkit.",
+    lead: "Every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.",
+    facts: ["MIT", `Crystal ${azu.crystal}+`, `v${azu.version}`],
+    note: ["In the toolkit", "it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>."],
+    page: "{{root}}features/",
+    pageLabel: "See the features",
+    repo: azu.repo,
+    docs: azu.docs,
+  })
+  return [first, ...projects.map(projectCard)].join("\n")
+}
+
 export const cards = () => projects.map(card).join("\n")
-export const rows = () => projects.map(row).join("\n")
 export const footerLinks = () =>
   projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`).join("\n")

@@ -66,6 +66,7 @@ for (const file of pages) {
     if (!ids.get(file).has(id)) problems.push(`${name}: icon ${id} is not in the sprite`)
   }
   if (/<link[^>]+href="https?:[^"]+"[^>]+rel="stylesheet"|<link[^>]+rel="stylesheet"[^>]+href="https?:/.test(html)) problems.push(`${name}: stylesheet from another host`)
+  if (/github\.com\/azutoolkit\/azu\/(?:blob|tree)\/master\/docs\//.test(html)) problems.push(`${name}: a documentation link goes to GitHub; use {{doc docs/<file>.md}} so it goes to GitBook`)
   if (/\{\{/.test(html.replace(/<pre[\s\S]*?<\/pre>/g, ""))) problems.push(`${name}: an unrendered {{...}} is left`)
 }
 

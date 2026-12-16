@@ -14,7 +14,7 @@ page: start
 
 <section class="section-tight">
   <div class="wrap split">
-    <div class="prose">
+    <div class="prose prose-wide">
       <h2 id="before">Before you start</h2>
       <p>You need <a href="https://crystal-lang.org/install/">Crystal</a> 1.22.1 or newer with <code>shards</code>, a C toolchain, and the development libraries Crystal and the CLI link against. On Debian or Ubuntu those are <code>build-essential</code>, <code>libreadline-dev</code>, <code>libevent-dev</code>, <code>libssl-dev</code>, <code>libxml2-dev</code>, <code>libyaml-dev</code>, <code>libgmp-dev</code> and <code>libsqlite3-dev</code>.</p>
 
@@ -25,11 +25,14 @@ page: start
         {{code cli.sh}}
       </div>
       <p>The first <code>azu dev</code> build takes a minute or so. Then open <code>http://localhost:4000/posts</code>.</p>
+      {{shot cli-dev-build}}
       <p>The scaffold gave you a model, a migration, request contracts, endpoints, pages, templates and CSRF-protected forms, named <code>Blog::Posts::CreateEndpoint</code>, <code>Blog::Posts::CreateRequest</code> and so on. <code>azu routes</code> lists them with their contract types.</p>
       <div class="window">
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">what you get</span></div>
         {{code tree.txt}}
       </div>
+      <p>While it runs in development, the app also serves a dashboard of its own at <code>http://localhost:4000/dev-dashboard</code>: routes, logs, request timings and every query, in the browser.</p>
+      {{shot dev-dashboard-overview}}
       <div class="note"><strong>Good to know.</strong> <code>azu new</code> uses SQLite unless you pass <code>--db postgresql</code> or <code>--db mysql</code>, so the first app needs no database server. The JoobQ job queue it includes by default needs Redis; <code>--no-joobq</code> leaves it out. All commands are in the <a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">CLI reference</a>.</div>
 
       <h2 id="by-hand">The slow way: one file, by hand</h2>
@@ -52,10 +55,10 @@ page: start
 
       <h2 id="next">Where to go next</h2>
       <ul>
-        <li><strong>New here?</strong> The <a href="{{blob}}/docs/tutorials/getting-started.md">getting started tutorial</a> builds an app step by step, then <a href="{{blob}}/docs/tutorials/building-a-user-api.md">Building a user API</a>.</li>
-        <li><strong>Doing a task?</strong> The <a href="{{blob}}/docs/README.md#how-to-guides">how-to guides</a>.</li>
-        <li><strong>Looking something up?</strong> The <a href="{{blob}}/docs/README.md#reference">reference</a>.</li>
-        <li><strong>Want running code?</strong> The <a href="{{blob}}/docs/examples.md">examples</a> in <code>playground/</code>.</li>
+        <li><strong>New here?</strong> The <a href="{{doc docs/tutorials/getting-started.md}}">getting started tutorial</a> builds an app step by step, then <a href="{{doc docs/tutorials/building-a-user-api.md}}">Building a user API</a>.</li>
+        <li><strong>Doing a task?</strong> The <a href="{{doc docs/README.md#how-to-guides}}">how-to guides</a>.</li>
+        <li><strong>Looking something up?</strong> The <a href="{{doc docs/README.md#reference}}">reference</a>.</li>
+        <li><strong>Want running code?</strong> The <a href="{{doc docs/examples.md}}">examples</a> in <code>playground/</code>.</li>
         <li><strong>Everything, searchable:</strong> the <a href="{{docs_url}}">documentation site</a>.</li>
       </ul>
     </div>

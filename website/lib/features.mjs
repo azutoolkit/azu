@@ -1,6 +1,6 @@
 // Renders the features page from docs/explanation/features.md, so the site
 // lists exactly what the documentation lists. Links are resolved against the
-// docs folder and must point at a file that exists.
+// docs folder, must point at a file that exists, and go to the page on GitBook.
 
 import { readFileSync, existsSync } from "node:fs"
 import { join, dirname, normalize } from "node:path"
@@ -21,7 +21,7 @@ const ICONS = {
 
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
-export function features(repo, blob) {
+export function features(repo, blob, docPages) {
   const source = "docs/explanation/features.md"
   const markdown = readFileSync(join(repo, source), "utf8").replace(/^---[\s\S]*?---\n/, "")
 
@@ -30,6 +30,8 @@ export function features(repo, blob) {
     const [path, anchor] = target.split("#")
     const file = normalize(join(dirname(source), path))
     if (!existsSync(join(repo, file))) throw new Error(`features.md links to a missing file: ${target}`)
+    // A documentation page is linked on GitBook; anything else (a script, a snapshot) on GitHub.
+    if (file.startsWith("docs/") && file.endsWith(".md")) return docPages.url(file + (anchor ? `#${anchor}` : ""))
     return `${blob}/${file}${anchor ? `#${anchor}` : ""}`
   }
   const inline = text =>

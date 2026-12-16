@@ -16,6 +16,8 @@ import { highlight, escapeHtml } from "./lib/highlight.mjs"
 import { benchmarks } from "./lib/benchmarks.mjs"
 import { features } from "./lib/features.mjs"
 import * as toolkit from "./lib/toolkit.mjs"
+import { docs } from "./lib/docs.mjs"
+import * as shots from "./lib/shots.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -31,12 +33,16 @@ const DOCS_URL = "https://azutopia.gitbook.io/azu/"
 const read = path => readFileSync(path, "utf8")
 const version = (read(join(repo, "shard.yml")).match(/^version:\s*(\S+)/m) || [])[1]
 if (!version) throw new Error("no version in shard.yml")
+const crystal = (read(join(repo, "shard.yml")).match(/^crystal:\s*['"]?>=\s*([\d.]+)/m) || [])[1]
+if (!crystal) throw new Error("no crystal version in shard.yml")
 
 const partials = Object.fromEntries(
   readdirSync(join(src, "partials")).map(name => [name.replace(/\.[^.]+$/, ""), read(join(src, "partials", name)).trimEnd()]),
 )
 const bench = benchmarks(join(repo, "benchmark", "snapshots"))
-const featureList = features(repo, `${REPO_URL}/blob/master`)
+// Documentation links go to GitBook; lib/docs.mjs knows each page's address there.
+const docPages = docs(repo, DOCS_URL)
+const featureList = features(repo, `${REPO_URL}/blob/master`, docPages)
 
 function frontMatter(source) {
   const match = source.match(/^<!--\n([\s\S]*?)\n-->\n/)
@@ -73,6 +79,8 @@ function render(template, vars) {
     })
   }
   html = html.replace(/\{\{code\s+(\S+?)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, file, rest) => snippet(file, attributes(rest)))
+  html = html.replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
+  html = html.replace(/\{\{shot\s+([\w-]+)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, name, rest) => shots.render(name, { eager: attributes(rest).eager === "yes" }))
   html = html.replace(/\{\{bench\s+([\w-]+)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, what, rest) => bench.render(what, attributes(rest)))
   html = html.replace(/\{\{(\w+)\}\}/g, (whole, name) => {
     if (!(name in vars)) throw new Error(`unknown variable ${whole}`)
@@ -106,7 +114,11 @@ function build() {
     const root = meta.absolute ? BASE_PATH : depth === 0 ? "./" : "../".repeat(depth)
     const path = target.replace(/index\.html$/, "")
     const blob = `${REPO_URL}/blob/master`
-    const local = html => html.replaceAll("{{root}}", root).replaceAll("{{blob}}", blob)
+    const local = html =>
+      html
+        .replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
+        .replaceAll("{{root}}", root)
+        .replaceAll("{{blob}}", blob)
     const vars = {
       title: meta.title,
       description: meta.description,
@@ -126,7 +138,7 @@ function build() {
       features_toc: featureList.toc,
       features_count: featureList.count,
       toolkit_cards: local(toolkit.cards()),
-      toolkit_rows: local(toolkit.rows()),
+      toolkit_grid: local(toolkit.grid({ repo: REPO_URL, docs: DOCS_URL, crystal, version })),
       toolkit_footer: local(toolkit.footerLinks()),
     }
     for (const key of ["home", "start", "features", "performance", "ecosystem"]) {
@@ -152,7 +164,7 @@ function build() {
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
-  ".png": "image/png", ".woff2": "font/woff2", ".xml": "application/xml", ".json": "application/json", ".txt": "text/plain",
+  ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".xml": "application/xml", ".json": "application/json", ".txt": "text/plain",
 }
 
 function serve(port) {
