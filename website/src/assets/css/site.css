@@ -488,6 +488,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
 .kit .card { padding: 1.25rem; }
 .kit h3 { font-size: 1.2rem; }
+.kit .card code { font-size: 0.74rem; overflow-wrap: anywhere; }
 @media (max-width: 1080px) { .kit { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .kit { grid-template-columns: minmax(0, 1fr); } }
@@ -576,9 +577,9 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-card-head .card-icon { width: 52px; height: 52px; margin: 0; flex: none; }
 .kit-card-head .card-icon .i { width: 25px; height: 25px; }
 .kit-card:nth-child(even) .card-icon { transform: rotate(2deg); }
-.kit-card h2 { font-size: 1.7rem; }
-.kit-card h2 a { color: inherit; text-decoration: none; }
-.kit-card h2 a:hover { color: var(--accent); }
+.kit-card h2, .kit-card h3 { font-size: 1.7rem; }
+.kit-card h2 a, .kit-card h3 a { color: inherit; text-decoration: none; }
+.kit-card h2 a:hover, .kit-card h3 a:hover { color: var(--accent); }
 .kit-card p { color: var(--muted); font-size: 0.96rem; margin: 0; }
 .kit-card p.kit-card-tagline { font: italic 480 1.02rem/1.3 var(--font-display); color: var(--text); margin-top: 0.15rem; }
 .kit-card-facts, .kit-card-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }

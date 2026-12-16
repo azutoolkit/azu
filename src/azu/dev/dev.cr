@@ -47,11 +47,10 @@ module Azu
 
   ExceptionPage.on_panels { |report| Dev::ExceptionSignals.panels(report) }
 
-  # `azu/mail` deliveries, for the dashboard's Mail tab and the exported mailers list: who built the message and
+  # `azu/mail` deliveries, for the dashboard's Mail tab and the telemetry `azu dev` reads: who built the message and
   # the outcome, never the message.
   Instrumentation.on_mail(-> { Azu.current_config.env.development? }) do |event|
     Dev::MailStore.instance.record(event)
-    Dev::IntegrationEvents.delivery(event.origin, event.delivered ? "delivered" : "failed")
   end
 
   Instrumentation.on_prepare do |config|

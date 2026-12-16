@@ -80,7 +80,7 @@ src/azu/
 │   ├── performance_monitor.cr  # Handler::PerformanceMonitor
 │   ├── performance_reporter.cr # Log/JSON reporters
 │   ├── development_tools.cr    # Profiler, memory leak detector
-│   ├── telemetry.cr            # Dev::Telemetry: 1 Hz JSON snapshots to azu dev's dashboard over AZU_TELEMETRY_SOCKET
+│   ├── telemetry.cr            # Dev::Telemetry: 1 Hz JSON snapshots to azu dev's dashboard over AZU_TELEMETRY_SOCKET (`dashboard_export.cr` is its `dashboard` section: mail deliveries from `MailStore` under `mailers`, the flags under `flags`)
 │   ├── dev_dashboard.cr        # Handler::DevDashboard (also /errors/<id>, errors.json)
 │   ├── error_store.cr          # ErrorStore: server errors kept for the Errors tab (fed by Instrumentation.on_exception)
 │   ├── mail_store.cr           # Dev::MailStore: recent azu/mail deliveries for the Mail tab (fed by Instrumentation.on_mail; metadata only). The Features tab reads `Instrumentation.feature_flags`, which azu/features sets

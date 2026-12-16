@@ -83,14 +83,14 @@ export const projects = [
   <div class="wrap reveal">
     <p class="eyebrow">Beyond Crystal</p>
     <h2>SDKs, workflows and a console</h2>
-    <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it:</p>
+    <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it, and under which licence:</p>
     <div class="table-scroll" style="margin-top:1.5rem" role="region" aria-label="What builds on JoobQ" tabindex="0">
       <table class="bench-table kit-table">
         <thead><tr><th scope="col">You need</th><th scope="col">Use</th><th scope="col">Licence</th></tr></thead>
         <tbody>
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
-          <tr><th scope="row">Durable workflows, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>Commercial, included with every JoobQUI licence</td></tr>
+          <tr><th scope="row">Durable workflows, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>MIT, free</td></tr>
           <tr><th scope="row">A console for operators: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
         </tbody>
       </table>
@@ -118,7 +118,7 @@ export const projects = [
     features: [
       ["The OAuth 2.0 grants", "Authorization code, client credentials, refresh tokens with rotation and reuse detection, device authorization and challenge-response."],
       ["OpenID Connect", "ID tokens, <code>/oauth/userinfo</code>, discovery at <code>/.well-known/openid-configuration</code> and a JWKS endpoint."],
-      ["Social sign-in", "Adapters for Google, GitHub, Apple, Microsoft Entra ID and Discord, and for any OAuth 2.0 or OpenID Connect provider."],
+      ["Social sign-in", "Adapters for Google, GitHub, Apple, Microsoft Entra ID and Discord, and for any OAuth 2.0 or OpenID Connect provider. ID tokens are verified against the provider's keys, and the flow is bound to the browser that started it."],
       ["Advanced security", "PKCE with <code>S256</code> enforced, pushed authorization requests, JARM, certificate-bound access tokens and dynamic client registration."],
       ["Token lifecycle", "JWT or opaque tokens, asymmetric key rotation, introspection and revocation."],
       ["Resource server", "<code>Authly::Handler::Bearer</code> verifies the token and its audience; <code>Authly::Handler::RequireScope</code> enforces scopes per route."],
@@ -183,17 +183,20 @@ export const projects = [
     repo: `${GITHUB}/azu_cli`,
     docs: `${GITHUB}/azu_cli/blob/master/CLI_REFERENCE.md`,
     docsLabel: "Commands",
-    short: "Creates projects and generates scaffolds, models, channels and authentication.",
+    short: "Creates projects and generates scaffolds, models, frontends, mailers and authentication.",
     tagline: "The command line for the Azu Toolkit.",
     lead: "It creates Azu projects, generates code, manages the CQL database and runs a development server that rebuilds when your sources change.",
     facts: ["MIT", "Crystal 1.22.1+", "Web, API and CLI projects"],
     features: [
       ["Project generator", "<code>azu new</code> creates a web, API or CLI project. <code>--docker</code> adds a multi-stage Dockerfile; a GitHub Actions workflow comes by default."],
-      ["Generators", "Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, session authentication and jobs."],
+      ["Generators", "Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, jobs, mailers and feature flags."],
+      ["Frontends", "<code>azu new --frontend</code> sets up Vite, or Inertia with React, Vue or Svelte; <code>scaffold --inertia</code> writes the CRUD pages as components, and <code>azu dev</code> runs Vite beside the app."],
+      ["Authentication", "<code>azu generate auth</code> writes session sign-in; <code>--social</code> adds sign-in with Google, GitHub and other providers through Authly."],
       ["Database commands", "Create, migrate, roll back, seed, reset and status, on CQL migrations."],
       ["Development server", "<code>azu dev</code> rebuilds and restarts the app when sources change, and keeps the running app when a build fails."],
       ["Diagnostics", "<code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment and <code>azu console</code> opens Crystal's interpreter with the app loaded."],
       ["OpenAPI", "Export a document from the code, or generate code from a document."],
+      ["Ready for coding agents", "Every project gets an <code>AGENTS.md</code> that tells a coding agent how the app is laid out and where the installed shards keep their docs."],
     ],
     install: { file: "cli-install.sh", title: "terminal" },
     start: { file: "cli-quickstart.sh", title: "terminal", caption: "A project, a CRUD scaffold, a database and a running server. Then open <code>http://localhost:4000/posts</code>." },
@@ -424,6 +427,58 @@ export function grid(azu) {
   })
   return [first, ...projects.map(projectCard)].join("\n")
 }
+
+// What ships inside the azu shard behind a require of its own (the toolkit page's second grid).
+const modules = [
+  { name: "Mail", icon: "mail", accent: "teal", path: "azu/mail", doc: "docs/reference/api/mail.md",
+    tagline: "Mailers with Jinja bodies.",
+    lead: "An <code>Azu::Mailer</code> builds a message from templates, checks its headers and hands it to a transport chosen by <code>MAIL_URL</code>.",
+    facts: ["SMTP, log and memory transports", "Specs read the mailbox"],
+    note: "<code>deliver_later</code> sends through a JoobQ job, and the dev dashboard lists recent deliveries." },
+  { name: "Vite", icon: "bolt", accent: "amber", path: "azu/vite", doc: "docs/reference/templates/vite.md",
+    tagline: "Front-end assets, built by Vite.",
+    lead: "<code>vite_tags</code> prints the script and style tags: from the dev server while it runs, from the build manifest otherwise.",
+    facts: ["Hot reload in development", "Hashed files in production"],
+    note: "<code>azu new --frontend vite</code> sets it up, and <code>azu dev</code> starts Vite beside the app." },
+  { name: "Inertia", icon: "layers", accent: "violet", path: "azu/inertia", doc: "docs/reference/api/inertia.md",
+    tagline: "React, Vue or Svelte pages, no API to write.",
+    lead: "An endpoint answers with a page component and typed props. Shared props, partial reloads and validation errors follow the Inertia protocol.",
+    facts: ["Inertia 3", "React, Vue, Svelte"],
+    note: "<code>azu generate scaffold --inertia</code> writes a resource's CRUD pages as components." },
+  { name: "Feature flags", icon: "flag", accent: "teal", path: "azu/features", doc: "docs/reference/api/features.md",
+    tagline: "Ship it off, turn it on later.",
+    lead: "Define a flag in code, then switch it for everyone, for one user or for a percentage. <code>FEATURE_&lt;NAME&gt;</code> in the environment decides first.",
+    facts: ["Memory or Redis store", "Percentage rollouts"],
+    note: "<code>require_feature</code> guards an endpoint, <code>feature()</code> a template block." },
+  { name: "Dev tools", icon: "gauge", accent: "amber", path: "azu/dev", doc: "docs/reference/dev/azu-dev.md",
+    tagline: "See what the app is doing.",
+    lead: "A dashboard in the browser with requests, SQL and N+1 findings, errors, jobs, mail and feature flags, and a profiler beside it.",
+    facts: ["For development", "Browser dashboard"],
+    note: "it also feeds the terminal dashboard of <code>azu dev</code>." },
+  { name: "Testing", icon: "flask", accent: "violet", path: "azu/testing", doc: "docs/reference/api/testing.md",
+    tagline: "Specs through the real router.",
+    lead: "A test client that sends requests through the handlers and the router without a socket, with a cookie jar, sessions and WebSocket connections.",
+    facts: ["No server to boot", "WebSocket client"],
+    note: "the Inertia module adds <code>response.inertia</code>, and specs read sent mail from <code>Azu::Mail.deliveries</code>." },
+]
+
+const moduleCard = module => `    <article class="kit-card accent-${module.accent}">
+      <header class="kit-card-head">
+        <div class="card-icon accent-${module.accent}">${icon(module.icon)}</div>
+        <div>
+          <h3><a href="{{doc ${module.doc}}}">${module.name}</a></h3>
+          <p class="kit-card-tagline">${module.tagline}</p>
+        </div>
+      </header>
+      <p>${module.lead}</p>
+      <ul class="kit-card-facts" aria-label="${module.name} at a glance"><li class="pill"><code>require "${module.path}"</code></li>${module.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+      <p class="kit-card-azu-note"><strong>With the toolkit</strong> ${module.note}</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="{{doc ${module.doc}}}" aria-label="${module.name}: documentation">Read the reference ${out}</a></li>
+      </ul>
+    </article>`
+
+export const moduleGrid = () => modules.map(moduleCard).join("\n")
 
 export const cards = () => projects.map(card).join("\n")
 export const footerLinks = () =>
