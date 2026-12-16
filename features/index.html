@@ -99,27 +99,27 @@
         <ul class="feature-list"><li>
           <h3>Typed endpoints</h3>
           <p><code>Endpoint(Request, Response)</code> declares what a route accepts and returns, and the compiler holds you to it.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/endpoint.md">Endpoint</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/endpoints/create-endpoint.md">Create an endpoint</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/endpoint">Endpoint</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/create-endpoint">Create an endpoint</a></p>
         </li>
 <li>
           <h3>Segment-tree router</h3>
           <p>Static, <code>:param</code> and <code>*wildcard</code> segments, <code>scope</code> for prefixes, <code>HEAD</code> registered with every <code>GET</code>, <code>OPTIONS</code> answered with an <code>Allow</code> header, and <code>_method</code> overrides for HTML forms.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/router.md">Router</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/router">Router</a></p>
         </li>
 <li>
           <h3>Mounting</h3>
           <p><code>mount</code> serves another app below a prefix, and <code>Endpoint.path</code> builds links that include it.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/apps/mount-an-app.md">Mount an app under a prefix</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/router.md#mounting-another-app">Router</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/mount-an-app">Mount an app under a prefix</a> <a href="https://azutopia.gitbook.io/azu/reference/router#mounting-another-app">Router</a></p>
         </li>
 <li>
           <h3>Apps as values</h3>
           <p><code>Azu::App.new</code> gives you an app with its own configuration, router and handlers, so several can live in one process. <code>include Azu</code> is the one-app shortcut over the same class.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/app.md">App</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/app">App</a></p>
         </li>
 <li>
           <h3>Generated link and form helpers</h3>
           <p>Each endpoint gets <code>link_to_*</code>, <code>form_for_*</code> and <code>button_to_delete_*</code> template helpers that use its real path.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md#type-safe-endpoint-helpers">Template helpers</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/helpers#type-safe-endpoint-helpers">Template helpers</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="request-contracts-and-validation">
@@ -131,22 +131,22 @@
         <ul class="feature-list"><li>
           <h3>Request contracts</h3>
           <p>A struct that includes <code>Azu::Request</code> is built from the path, query string, form or JSON body, and validated before your endpoint runs.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/request.md">Request</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/request">Request</a></p>
         </li>
 <li>
           <h3>Validation rules</h3>
           <p><code>presence</code>, <code>required</code>, <code>size</code>, <code>match</code>, <code>in</code>, <code>exclude</code>, <code>eq</code>, <code>gt</code>, <code>gte</code>, <code>lt</code> and <code>lte</code>, with custom messages.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/validation/validate-requests.md">Validate requests</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/validate-requests">Validate requests</a></p>
         </li>
 <li>
           <h3>Problem documents</h3>
           <p>The endpoint answers a failed contract with <code>422</code> and the failing fields, as RFC 7807 JSON when the request accepts JSON.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/validation/handle-validation-errors.md">Handle validation errors</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/handle-validation-errors">Handle validation errors</a></p>
         </li>
 <li>
           <h3>Parameters and uploads</h3>
           <p>Typed access to route, query and body parameters, and multipart uploads with size limits.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/endpoints/handle-parameters.md">Handle parameters</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/file-handling/handle-file-uploads.md">Handle file uploads</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/handle-parameters">Handle parameters</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/handle-file-uploads">Handle file uploads</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="responses-and-errors">
@@ -158,22 +158,22 @@
         <ul class="feature-list"><li>
           <h3>Response objects</h3>
           <p>A response type turns your data into the body, and <code>Response::Empty</code> covers redirects and no-content answers.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/response.md">Response</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/response">Response</a></p>
         </li>
 <li>
           <h3>Content negotiation</h3>
           <p>One endpoint can answer JSON, HTML, XML or text, chosen from the <code>Accept</code> header, with <code>406</code> when nothing fits. Negotiated responses carry <code>Vary: Accept</code> so shared caches stay correct.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/content-negotiation.md">Content negotiation</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/content-negotiation">Content negotiation</a></p>
         </li>
 <li>
           <h3>Streaming and server-sent events</h3>
           <p>Stream a body or push events to a browser.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/streaming.md">Streaming and SSE</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/streaming">Streaming and SSE</a></p>
         </li>
 <li>
           <h3>Error classes and error pages</h3>
           <p><code>Response::Error</code> subclasses map to status codes, <code>Handler::Rescuer</code> turns exceptions into JSON, text or HTML answers, and internal details stay out of production responses.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/errors/error-types.md">Error types</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/errors/handle-errors-gracefully.md">Handle errors gracefully</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/error-types">Error types</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/handle-errors-gracefully">Handle errors gracefully</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="real-time">
@@ -185,32 +185,32 @@
         <ul class="feature-list"><li>
           <h3>WebSocket channels</h3>
           <p><code>Azu::Channel</code> classes with connect, message and close callbacks, limits on message size and origin. <code>Channel::Messages</code> gives each message type a validated contract, as endpoints have.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/channel.md">Channel</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/real-time/create-websocket-channel.md">Create a WebSocket channel</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/channel">Channel</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/create-websocket-channel">Create a WebSocket channel</a></p>
         </li>
 <li>
           <h3>Pub/sub</h3>
           <p><code>Azu::PubSub</code> broadcasts to topics in memory, or through Redis across processes.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/real-time/broadcast-messages.md">Broadcast messages</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/deployment/scale-horizontally.md#real-time-across-processes">Real-time across processes</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/broadcast-messages">Broadcast messages</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/scale-horizontally#real-time-across-processes">Real-time across processes</a></p>
         </li>
 <li>
           <h3>Presence</h3>
           <p>Track who is in a topic across nodes and subscribe to joins and leaves.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/presence.md">Presence</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/presence">Presence</a></p>
         </li>
 <li>
           <h3>Spark live views</h3>
           <p>Server-rendered Spark components (<code>Azu::Spark::Component</code>) with <code>prop</code>, <code>state</code> and <code>event def</code>; the browser sends events over a WebSocket and gets back only the HTML that changed, with reconnect and rehydration.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/real-time/build-live-component.md">Build a live component</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/spark-live-views.md">Spark live views</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/spark-client.md">Spark client</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/build-live-component">Build a live component</a> <a href="https://azutopia.gitbook.io/azu/concepts/spark-live-views">Spark live views</a> <a href="https://azutopia.gitbook.io/azu/reference/spark-client">Spark client</a></p>
         </li>
 <li>
           <h3>Spark security and limits</h3>
           <p>A component can only be joined with a signed, expiring token (<code>SPARK_SECRET</code> is required in production and staging), reconnect snapshots are signed and size limited, and each connection has an event rate limiter and a frame size limit.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/spark-live-views.md#security-model">Spark live views</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/concepts/spark-live-views#security-model">Spark live views</a></p>
         </li>
 <li>
           <h3>TCP_NODELAY on WebSockets</h3>
           <p>Upgraded sockets send small frames at once instead of waiting for a delayed ACK; switch it off with <code>WEBSOCKET_TCP_NODELAY=false</code>.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/configuration/options.md">Options</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/concepts/real-time.md">Understanding real-time</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/options">Options</a> <a href="https://azutopia.gitbook.io/azu/concepts/real-time">Understanding real-time</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="templates-and-helpers">
@@ -222,22 +222,22 @@
         <ul class="feature-list"><li>
           <h3>Jinja templates</h3>
           <p>Crinja renders <code>.jinja</code> templates; outside development they are preloaded (read and parsed once) at boot, so a syntax error stops startup, and in development they reload on change.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/templates/render-html-templates.md">Render HTML templates</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/templates/enable-hot-reload.md">Enable hot reload</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/engine.md">Template engine</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/render-html-templates">Render HTML templates</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/enable-hot-reload">Enable hot reload</a> <a href="https://azutopia.gitbook.io/azu/reference/engine">Template engine</a></p>
         </li>
 <li>
           <h3>Built-in helpers</h3>
           <p>Forms with CSRF fields, links, assets, dates, numbers and HTML filters; register your own with <code>Azu::Helpers.filter</code> and <code>.function</code>.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md">Template helpers</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/helpers">Template helpers</a></p>
         </li>
 <li>
           <h3>Internationalization</h3>
           <p><code>t</code> and <code>l</code> helpers over YAML locale files, and <code>Handler::Locale</code> to pick the locale from <code>Accept-Language</code>.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md#i18n-helpers">i18n helpers</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/helpers#i18n-helpers">i18n helpers</a></p>
         </li>
 <li>
           <h3>Markup components</h3>
           <p><code>Azu::Component</code> and the <code>Azu::Markup</code> DSL write static HTML in plain Crystal (live, stateful ones are Spark components).</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/component.md">Component</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/component">Component</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="background-jobs">
@@ -249,7 +249,7 @@
         <ul class="feature-list"><li>
           <h3>JoobQ bridge</h3>
           <p><code>require &quot;azu/joobq&quot;</code>: a job carries the id of the request that enqueued it and runs under it, <code>Azu::Jobs.enqueue_later</code> holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/joobq-bridge.md">JoobQ bridge</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/joobq-bridge">JoobQ bridge</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="security">
@@ -261,37 +261,37 @@
         <ul class="feature-list"><li>
           <h3>Authentication, roles and policies</h3>
           <p>Bearer, JWT and Authly authenticators; roles, permissions and MFA declared per route; <code>Azu::Policy</code> structs for what a caller may do with one record, checked by the compiler.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/auth.md">Authentication and authorization</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/auth">Authentication and authorization</a></p>
         </li>
 <li>
           <h3>CSRF protection</h3>
           <p>Signed double-submit (the default), synchronizer-token and plain double-submit strategies; <code>CSRF_SECRET</code> is required in production.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlercsrf">Handler::CSRF</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-csrf">Handler::CSRF</a></p>
         </li>
 <li>
           <h3>Security headers</h3>
           <p><code>Handler::SecurityHeaders</code> sets the common browser-side protections.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlersecurityheaders">Handler::SecurityHeaders</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-securityheaders">Handler::SecurityHeaders</a></p>
         </li>
 <li>
           <h3>CORS</h3>
           <p>No origin is granted anything until you list it.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlercors">Handler::CORS</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-cors">Handler::CORS</a></p>
         </li>
 <li>
           <h3>Throttling</h3>
           <p><code>Handler::Throttle</code> limits requests per address; <code>Handler::IpSpoofing</code> answers <code>403</code> when <code>X-Client-IP</code> or <code>X-Real-IP</code> disagree with <code>X-Forwarded-For</code>.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerthrottle">Handler::Throttle</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handleripspoofing">Handler::IpSpoofing</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-throttle">Handler::Throttle</a> <a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-ipspoofing">Handler::IpSpoofing</a></p>
         </li>
 <li>
           <h3>Sessions</h3>
           <p>Azu reads sessions through <code>Azu::SessionAdapter</code>; the <a href="https://github.com/azutoolkit/session">session shard</a> fills it.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/middleware/use-sessions.md">Use sessions</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/use-sessions">Use sessions</a></p>
         </li>
 <li>
           <h3>Secrets</h3>
           <p><code>Azu::Env.secret</code> reads a secret from the environment, makes up a random one outside the strict environments (<code>production</code> and <code>staging</code> by default, <code>AZU_STRICT_ENVS</code> replaces the list) and refuses to boot without it inside them; <code>Azu::Env.require_at_boot</code> names the application's own, checked before the server binds.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/configuration/env.md">Azu::Env</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/env">Azu::Env</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="performance-and-operations">
@@ -303,42 +303,42 @@
         <ul class="feature-list"><li>
           <h3>Caching</h3>
           <p><code>Azu.cache</code> with memory, Redis and null stores, TTLs and hit metrics.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/cache.md">Cache</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/caching/setup-memory-cache.md">Set up a memory cache</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/caching/setup-redis-cache.md">Set up a Redis cache</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/cache">Cache</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/setup-memory-cache">Set up a memory cache</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/setup-redis-cache">Set up a Redis cache</a></p>
         </li>
 <li>
           <h3>Shared Redis</h3>
           <p>One pool, configuration and retry policy serve the cache, pub/sub and presence.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/redis.md">Redis</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/redis">Redis</a></p>
         </li>
 <li>
           <h3>Static files</h3>
           <p><code>Handler::Static</code> with <code>except:</code> and <code>mime_types:</code>, byte ranges, weak <code>ETag</code>s with <code>304</code> answers, and long cache lifetimes for fingerprinted names.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerstatic">Handler::Static</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-static">Handler::Static</a></p>
         </li>
 <li>
           <h3>Compression and health checks</h3>
           <p><code>Handler::Compression</code> for gzip and deflate; <code>Handler::HealthCheck</code> answers <code>/health</code> for load balancers.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlercompression">Handler::Compression</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerhealthcheck">Handler::HealthCheck</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-compression">Handler::Compression</a> <a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-healthcheck">Handler::HealthCheck</a></p>
         </li>
 <li>
           <h3>Request ids and logging</h3>
           <p>Every request gets an id that follows it into logs and error bodies; logging is structured and asynchronous, with <code>Handler::Logger</code> or the smaller <code>Handler::SimpleLogger</code>.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/middleware/add-logging.md">Add logging</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlerrequestid">Handler::RequestId</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md#handlersimplelogger">Handler::SimpleLogger</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/add-logging">Add logging</a> <a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-requestid">Handler::RequestId</a> <a href="https://azutopia.gitbook.io/azu/reference/built-in#handler-simplelogger">Handler::SimpleLogger</a></p>
         </li>
 <li>
           <h3>Graceful shutdown</h3>
           <p>On SIGINT or SIGTERM Azu refuses new requests, closes WebSockets with a close frame and waits for requests in flight.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/deployment/graceful-shutdown.md">Shut down gracefully</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/how-to-guides/graceful-shutdown">Shut down gracefully</a></p>
         </li>
 <li>
           <h3>Instrumentation</h3>
           <p><code>Azu::Instrumentation</code> is the hook that metrics and APM code plug into; without a subscriber it costs a nil check.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/architecture/performance-design.md">Performance design</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/concepts/performance-design">Performance design</a></p>
         </li>
 <li>
           <h3>Injectable clock</h3>
           <p><code>Azu::Clock</code> drives every TTL and window, so specs advance time instead of sleeping.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/testing.md">Testing reference</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/testing">Testing reference</a></p>
         </li>
 <li>
           <h3>Benchmark suite</h3>
@@ -360,30 +360,30 @@
 <li>
           <h3>Dev dashboard <span class="tag">opt-in: azu/dev</span></h3>
           <p>Routes, configuration, logs, request timings, cache and component metrics in the browser, in development only.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/tutorials/getting-started.md#5-the-development-dashboard">Getting started</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/architecture/performance-design.md">Performance design</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/start-here/getting-started#id-5.-the-development-dashboard">Getting started</a> <a href="https://azutopia.gitbook.io/azu/concepts/performance-design">Performance design</a></p>
         </li>
 <li>
           <h3>SQL and N+1 insight <span class="tag">opt-in: azu/cql</span></h3>
           <p>Every CQL query is tied to the request that ran it, with slow-query and N+1 detection and a SQL playground in the dashboard.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/cql-bridge.md">CQL bridge</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/database-dashboard.md">Database dashboard</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/cql-bridge">CQL bridge</a> <a href="https://azutopia.gitbook.io/azu/reference/database-dashboard">Database dashboard</a></p>
         </li>
 <li>
           <h3>Test client <span class="tag">opt-in: azu/testing</span></h3>
           <p>Sends requests through the real handler chain and router, without a socket, and drives WebSockets and Spark components.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/testing.md">Testing</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/testing/test-endpoints.md">Test endpoints</a> <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/testing/test-websockets.md">Test WebSockets</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/testing">Testing</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/test-endpoints">Test endpoints</a> <a href="https://azutopia.gitbook.io/azu/how-to-guides/test-websockets">Test WebSockets</a></p>
         </li>
 <li>
           <h3>OpenAPI</h3>
           <p>An OpenAPI 3.1 document generated from your contracts, served by <code>Azu::OpenAPI::Handler</code>, with an optional HTML reference page.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/openapi.md">OpenAPI</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/openapi">OpenAPI</a></p>
         </li>
 <li>
           <h3><code>.env</code> files</h3>
           <p><code>Azu::Env.load_all</code> loads <code>.env</code>, <code>.env.&lt;environment&gt;</code> and <code>.env.local</code>, and <code>Azu::Env</code> has typed accessors. <code>require &quot;azu&quot;</code> already loads <code>azu/env</code>, but configuration reads <code>PORT</code>, <code>HOST</code> and <code>CRYSTAL_ENV</code> when <code>azu</code> is required, so call it first, as generated apps do: <code>require &quot;azu/env&quot;</code>, <code>Azu::Env.load_all</code>, then <code>require &quot;azu&quot;</code>.</p>
-          <p class="links"><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/configuration/env.md">Azu::Env</a></p>
+          <p class="links"><a href="https://azutopia.gitbook.io/azu/reference/env">Azu::Env</a></p>
         </li></ul>
       </section>
-    <p class="fine" style="margin-top:2rem">This page is generated from <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/features.md">docs/explanation/features.md</a>.</p>
+    <p class="fine" style="margin-top:2rem">This page is generated from <a href="https://azutopia.gitbook.io/azu/start-here/features">docs/explanation/features.md</a>.</p>
   </div>
 </section>
 
@@ -409,9 +409,9 @@
       <h2>Learn</h2>
       <ul>
         <li><a href="https://azutopia.gitbook.io/azu/">Documentation</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/tutorials/getting-started.md">Tutorial</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/examples.md">Examples</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/breaking-changes.md">Breaking changes</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/start-here/getting-started">Tutorial</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/start-here/examples">Examples</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/reference/breaking-changes">Breaking changes</a></li>
       </ul>
     </nav>
     <nav aria-label="Toolkit">
@@ -429,7 +429,7 @@
       <ul>
         <li><a href="https://github.com/azutoolkit/azu">GitHub</a></li>
         <li><a href="https://github.com/azutoolkit/azu/issues">Issues</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/contributing/setup.md">Contributing</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/contributing/setup">Contributing</a></li>
         <li><a href="https://github.com/azutoolkit/azu/blob/master/SECURITY.md">Security</a></li>
       </ul>
     </nav>

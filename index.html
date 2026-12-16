@@ -234,7 +234,7 @@
 <span class="tok-k">end</span>
 
 <span class="tok-t">Hello</span>.start</code></pre>
-          <p class="tour-more">The whole app: a request, a response and an endpoint. <a href="https://github.com/azutoolkit/azu/blob/master/docs/how-to/validation/handle-validation-errors.md">Handle validation errors</a></p>
+          <p class="tour-more">The whole app: a request, a response and an endpoint. <a href="https://azutopia.gitbook.io/azu/how-to-guides/handle-validation-errors">Handle validation errors</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-links" aria-labelledby="tab-links" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">show_page.jinja</span></div>
@@ -243,7 +243,7 @@
   <span class="tok-k">{{</span> <span class="tok-f">csrf_field</span>() <span class="tok-k">}}</span>
   ...
 <span class="tok-k">{{</span> <span class="tok-f">end_form</span>() <span class="tok-k">}}</span></code></pre>
-          <p class="tour-more">Helpers are named after the endpoint. <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md">Template helpers</a></p>
+          <p class="tour-more">Helpers are named after the endpoint. <a href="https://azutopia.gitbook.io/azu/reference/helpers">Template helpers</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-spark" aria-labelledby="tab-spark" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">counter.cr</span></div>
@@ -265,7 +265,7 @@
     <span class="tok-k">end</span>
   <span class="tok-k">end</span>
 <span class="tok-k">end</span></code></pre>
-          <p class="tour-more">Props, state and events are typed. <a href="https://github.com/azutoolkit/azu/blob/master/docs/explanation/spark-live-views.md">Spark live views</a></p>
+          <p class="tour-more">Props, state and events are typed. <a href="https://azutopia.gitbook.io/azu/concepts/spark-live-views">Spark live views</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-channel" aria-labelledby="tab-channel" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">room_channel.cr</span></div>
@@ -300,7 +300,7 @@
     <span class="tok-s">&quot;room:#{context.request.path_params[&quot;</span>room<span class="tok-s">&quot;]}&quot;</span>
   <span class="tok-k">end</span>
 <span class="tok-k">end</span></code></pre>
-          <p class="tour-more">Joins and leaves reach every socket in the room. <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/presence.md">Presence</a></p>
+          <p class="tour-more">Joins and leaves reach every socket in the room. <a href="https://azutopia.gitbook.io/azu/reference/presence">Presence</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-testing" aria-labelledby="tab-testing" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello_spec.cr</span></div>
@@ -310,13 +310,13 @@ client = <span class="tok-t">Azu</span>::<span class="tok-t">Testing</span>::<sp
 response = client.get <span class="tok-s">&quot;/hello&quot;</span>, params: {name: <span class="tok-s">&quot;Ada&quot;</span>}
 response.status_code        <span class="tok-c"># =&gt; 200</span>
 response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="tok-c"># =&gt; &quot;Hello, Ada!&quot;</span></code></pre>
-          <p class="tour-more">It drives WebSockets and Spark components too. <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/testing.md">Testing</a></p>
+          <p class="tour-more">It drives WebSockets and Spark components too. <a href="https://azutopia.gitbook.io/azu/reference/testing">Testing</a></p>
         </div>
         <div class="window tour-panel" role="tabpanel" id="panel-openapi" aria-labelledby="tab-openapi" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">openapi.cr</span></div>
           <pre class="code" data-lang="cr" tabindex="0"><code>info = <span class="tok-t">Azu</span>::<span class="tok-t">OpenAPI</span>::<span class="tok-t">Info</span>.new(<span class="tok-s">&quot;Hello API&quot;</span>, <span class="tok-s">&quot;1.0.0&quot;</span>)
 <span class="tok-k">puts</span> <span class="tok-t">Azu</span>::<span class="tok-t">OpenAPI</span>.document(<span class="tok-t">Azu</span>::<span class="tok-t">App</span>.default, info).to_json(pretty: <span class="tok-k">true</span>)</code></pre>
-          <p class="tour-more">OpenAPI 3.1, with an optional HTML reference page. <a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/openapi.md">OpenAPI</a></p>
+          <p class="tour-more">OpenAPI 3.1, with an optional HTML reference page. <a href="https://azutopia.gitbook.io/azu/reference/openapi">OpenAPI</a></p>
         </div>
       </div>
     </div>
@@ -389,49 +389,49 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg></div>
         <h3>Routing</h3>
         <p>Typed endpoints on a segment-tree router, with <code>scope</code>, <code>mount</code> and apps as values.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/router.md">Router <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/router">Router <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
         <h3>Contracts</h3>
         <p>Request structs with validation rules, typed params, uploads and 422 problem documents.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/request.md">Request <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/request">Request <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg></div>
         <h3>Responses</h3>
         <p>Content negotiation, streaming and server-sent events, error classes and error pages.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/response.md">Response <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/response">Response <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
         <h3>Real-time</h3>
         <p>Channels, pub/sub in memory or through Redis, presence and Spark live views.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/channel.md">Channel <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/channel">Channel <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></div>
         <h3>Templates</h3>
         <p>Jinja templates preloaded at boot, with form, link, asset, date, number, HTML and i18n helpers.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/templates/helpers.md">Helpers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/helpers">Helpers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
         <h3>Security</h3>
         <p>CSRF, security headers, CORS, throttling, an IP spoofing guard, sessions and secrets.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/handlers/built-in.md">Handlers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/built-in">Handlers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
         <h3>Operations</h3>
         <p>Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/cache.md">Cache <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/cache">Cache <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
         <h3>Testing and docs</h3>
         <p>A test client that goes through the real router, and OpenAPI 3.1 from your contracts.</p>
-        <a class="more" href="https://github.com/azutoolkit/azu/blob/master/docs/reference/api/testing.md">Testing <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="https://azutopia.gitbook.io/azu/reference/testing">Testing <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
@@ -739,9 +739,9 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
       <h2>Learn</h2>
       <ul>
         <li><a href="https://azutopia.gitbook.io/azu/">Documentation</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/tutorials/getting-started.md">Tutorial</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/examples.md">Examples</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/reference/breaking-changes.md">Breaking changes</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/start-here/getting-started">Tutorial</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/start-here/examples">Examples</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/reference/breaking-changes">Breaking changes</a></li>
       </ul>
     </nav>
     <nav aria-label="Toolkit">
@@ -759,7 +759,7 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
       <ul>
         <li><a href="https://github.com/azutoolkit/azu">GitHub</a></li>
         <li><a href="https://github.com/azutoolkit/azu/issues">Issues</a></li>
-        <li><a href="https://github.com/azutoolkit/azu/blob/master/docs/contributing/setup.md">Contributing</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/contributing/setup">Contributing</a></li>
         <li><a href="https://github.com/azutoolkit/azu/blob/master/SECURITY.md">Security</a></li>
       </ul>
     </nav>
