@@ -61,12 +61,16 @@ src/azu/
 ├── params.cr           # Parameter extraction & uploads
 ├── handler/            # Middleware handlers; throttle/ holds Throttle::Store (Memory, Redis). Default stack: RequestId, Logger, Rescuer, SecurityHeaders (hsts :auto), Static; `start(handlers, defaults: true)` composes. CSRF checks Origin/Referer (CORS marks allowed origins on the request: `cors_allowed?`); `config.trusted_proxies` decides whose X-Forwarded-* are believed (TemplateContext, Throttle)
 ├── templates.cr        # Crinja template engine
-├── instrumentation.cr  # The seam optional subsystems plug into: cache/component/exception hooks, prepare/finalize hooks
+├── instrumentation.cr  # The seam optional subsystems plug into: cache/component/exception hooks, prepare/finalize hooks, `on_mail`
 ├── exception_page.cr + exception_page/  # Development exception page: Report (frames, redacted request), triage hints (`ExceptionPage.hint`), panels (`ExceptionPage.on_panels`, core Database panel), page.cr/css/js; production uses templates/error.html
 ├── ui/                 # Markup widgets, status/format vocabulary, dashboard.css, theme_boot.js, icons.svg: shared by the dev dashboard and the exception page
 ├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard)
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
 ├── job_store.cr        # Azu::JobStore: recent background jobs (fed by azu/joobq, read by the exception page's Jobs panel, the dev dashboard's Jobs tab and Dev::Telemetry)
+├── mail/               # Opt-in mail (`require "azu/mail"`): `Azu::Mailer` (Jinja bodies), Mail::Message (MIME, header-injection checks), Transport::Smtp/Log/Memory from `MAIL_URL`, `config.mail` (strict environments refuse a transport that only records), `Azu::Mail.deliveries` in specs; mail/joobq.cr adds `deliver_later` + DeliveryJob; docs/reference/api/mail.md
+├── vite/               # Opt-in Vite (`require "azu/vite"`): `vite_tags`/`vite_react_refresh` template functions, Manifest (build manifest → tags), `config.vite` (hot file ignored in strict environments; boot check for declared `entrypoints` only); docs/reference/templates/vite.md
+├── inertia/            # Opt-in Inertia (`require "azu/inertia"`): `Inertia::Response(Props)` (page JSON or root template with `data-page`), `Inertia::Handler` (409 on stale version, 302→303), Page (shared props, partial reloads, `errors`), Flash::Cookie (`INERTIA_SECRET`); reopens `Response::ValidationError#to_s(context)` so an Inertia request is redirected back with errors; inertia/testing.cr adds `response.inertia`; docs/reference/api/inertia.md
+├── features/           # Opt-in feature flags (`require "azu/features"`): `Azu::Features.define/active?/enable/rollout/with`, Registry (`config.features`; order: `FEATURE_<NAME>`, scope switch, global switch, percentage, default), Store::Memory/Redis (cached per ttl), `require_feature` endpoint macro, `feature()` template function; docs/reference/api/features.md
 ├── joobq/              # Opt-in JoobQ bridge (`require "azu/joobq"`, module `Azu::Jobs`): Traced (request id in the job), Middleware, enqueue_later + Handler, Events; docs/reference/api/joobq-bridge.md
 ├── cql/                # Opt-in CQL bridge (`require "azu/cql"`), see docs/reference/database-dashboard.md; driver.cr picks CQL's native engine pool (default for postgres://) or crystal-db (`driver: :db`, `AZU_CQL_DRIVER`)
 ├── testing/            # Opt-in test client (`require "azu/testing"`, entry point testing/testing.cr): Client, WebSocket, Sessions, CookieJar
@@ -79,6 +83,7 @@ src/azu/
 │   ├── telemetry.cr            # Dev::Telemetry: 1 Hz JSON snapshots to azu dev's dashboard over AZU_TELEMETRY_SOCKET
 │   ├── dev_dashboard.cr        # Handler::DevDashboard (also /errors/<id>, errors.json)
 │   ├── error_store.cr          # ErrorStore: server errors kept for the Errors tab (fed by Instrumentation.on_exception)
+│   ├── mail_store.cr           # Dev::MailStore: recent azu/mail deliveries for the Mail tab (fed by Instrumentation.on_mail; metadata only). The Features tab reads `Instrumentation.feature_flags`, which azu/features sets
 │   ├── exception_signals.cr    # The exception page's "Performance context" panel
 │   └── dev_dashboard_component.cr + dev_dashboard/  # The dashboard page and its sections
 └── helpers/            # Template helpers DSL

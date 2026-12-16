@@ -8,6 +8,7 @@ require "../../azu"
 require "./configuration"
 require "./performance_reporter"
 require "./error_store"
+require "./mail_store"
 require "./exception_signals"
 require "./dev_dashboard_component"
 require "./dev_dashboard"
@@ -45,6 +46,13 @@ module Azu
   end
 
   ExceptionPage.on_panels { |report| Dev::ExceptionSignals.panels(report) }
+
+  # `azu/mail` deliveries, for the dashboard's Mail tab and the exported mailers list: who built the message and
+  # the outcome, never the message.
+  Instrumentation.on_mail(-> { Azu.current_config.env.development? }) do |event|
+    Dev::MailStore.instance.record(event)
+    Dev::IntegrationEvents.delivery(event.origin, event.delivered ? "delivered" : "failed")
+  end
 
   Instrumentation.on_prepare do |config|
     config.development_tools.profiler.enabled = true if config.performance_profiling_enabled?

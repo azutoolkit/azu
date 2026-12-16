@@ -106,3 +106,10 @@ docs/reference/templates/renderable.md
 docs/how-to/errors/debug-exceptions.md
 docs/how-to/middleware/authenticate-and-authorize.md
 docs/reference/api/auth.md
+docs/reference/api/mail.md
+docs/how-to/mail/send-email.md
+docs/how-to/templates/use-vite.md
+docs/reference/api/inertia.md
+docs/how-to/endpoints/build-inertia-pages.md
+docs/reference/api/features.md
+docs/how-to/deployment/use-feature-flags.md

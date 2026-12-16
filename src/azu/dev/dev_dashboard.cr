@@ -92,6 +92,7 @@ module Azu
           @queries.clear
           @errors.clear
           @jobs.clear
+          Dev::MailStore.instance.clear
           @log.info { "Development dashboard metrics cleared" }
           context.response.status_code = 302
           context.response.headers["Location"] = @path
