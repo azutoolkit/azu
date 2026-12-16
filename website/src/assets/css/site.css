@@ -488,6 +488,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
 .kit .card { padding: 1.25rem; }
 .kit h3 { font-size: 1.2rem; }
+.kit .card code { font-size: 0.74rem; overflow-wrap: anywhere; }
 @media (max-width: 1080px) { .kit { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .kit { grid-template-columns: minmax(0, 1fr); } }
