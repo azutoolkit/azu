@@ -87,7 +87,7 @@ export const projects = [
       <h2>Work that outlives the process running it</h2>
       <p class="lead">A workflow is a declared graph of steps. Each state change is an event appended to the run's history in Redis, and the state is always rebuilt from that history, so a run continues after a worker crashes or is redeployed.</p>
       <p>Workflows come from the <code>joobq_pro</code> shard, which builds on JoobQ: activities run as ordinary JoobQ jobs on the queues you already have.</p>
-      <p><a class="btn btn-ghost btn-small" href="${GITHUB}/joobq/blob/master/docs/guides/workflows.md">The workflows guide <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p><a class="btn btn-ghost btn-small" href="${GITHUB}/joobq/blob/master/docs/how-to/build-and-run-workflows.md">Build and run workflows <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div>
       <div class="window" data-copy>
