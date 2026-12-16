@@ -44,7 +44,8 @@ light one. The choice is kept in `localStorage` (`azu-theme`) and applied by the
 ## Toolkit pages
 
 `lib/toolkit.mjs` has one entry per toolkit project (CQL, JoobQ, Authly, Session, Azu CLI). Each entry becomes a
-page under `ecosystem/<slug>/`, a row on the toolkit page, a card on the home page and a footer link. Their code
+page under `ecosystem/<slug>/`, a card on the toolkit page (`grid()`, which puts a card for Azu first: its facts come
+from `shard.yml`), a smaller card on the home page (`cards()`) and a footer link. Their code
 samples are in `src/snippets/toolkit/`, copied from each project's README (the "with Azu" samples from Azu's own
 docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
 project's README changes, update its entry and its snippets by hand.

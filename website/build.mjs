@@ -32,6 +32,8 @@ const DOCS_URL = "https://azutopia.gitbook.io/azu/"
 const read = path => readFileSync(path, "utf8")
 const version = (read(join(repo, "shard.yml")).match(/^version:\s*(\S+)/m) || [])[1]
 if (!version) throw new Error("no version in shard.yml")
+const crystal = (read(join(repo, "shard.yml")).match(/^crystal:\s*['"]?>=\s*([\d.]+)/m) || [])[1]
+if (!crystal) throw new Error("no crystal version in shard.yml")
 
 const partials = Object.fromEntries(
   readdirSync(join(src, "partials")).map(name => [name.replace(/\.[^.]+$/, ""), read(join(src, "partials", name)).trimEnd()]),
@@ -134,7 +136,7 @@ function build() {
       features_toc: featureList.toc,
       features_count: featureList.count,
       toolkit_cards: local(toolkit.cards()),
-      toolkit_rows: local(toolkit.rows()),
+      toolkit_grid: local(toolkit.grid({ repo: REPO_URL, docs: DOCS_URL, crystal, version })),
       toolkit_footer: local(toolkit.footerLinks()),
     }
     for (const key of ["home", "start", "features", "performance", "ecosystem"]) {

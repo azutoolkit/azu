@@ -1,5 +1,5 @@
 // The Azu Toolkit: one entry per project. Each becomes a page under
-// ecosystem/<slug>/, a row on the toolkit page and a card on the home page.
+// ecosystem/<slug>/, a card on the toolkit page and a card on the home page.
 //
 // The words and the code come from each project's own README (and, for the
 // "with Azu" part, from Azu's docs). Those repositories are not checked out
@@ -324,26 +324,57 @@ export function card(project) {
       </article>`
 }
 
-// A row of the toolkit page.
-export function row(project) {
-  const azu = project.azu
-    ? project.azu.text
-    : `it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.`
-  return `    <article class="kit-row reveal">
-      <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
-      <div>
-        <h2><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></h2>
-        <p>${project.lead}</p>
-        <p><strong>With Azu:</strong> ${azu}</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="{{root}}ecosystem/${project.slug}/">Learn more ${icon("arrow")}</a>
-        <a class="btn btn-ghost btn-small" href="${project.repo}">${icon("github")} Repository</a>
-      </div>
+// The toolkit page's grid: one card for Azu, then one per project. A card is
+// not a link itself: its title and its three links are, so nothing nests.
+const out = `<svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg>`
+
+function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, pageLabel, repo, docs, docsLabel, featured }) {
+  return `    <article class="kit-card accent-${accent}${featured ? " kit-card-azu" : ""}">
+      <header class="kit-card-head">
+        <div class="card-icon accent-${accent}">${icon(glyph)}</div>
+        <div>
+          <h2><a href="${page}">${name}</a></h2>
+          <p class="kit-card-tagline">${tagline}</p>
+        </div>
+      </header>
+      <p>${lead}</p>
+      <ul class="kit-card-facts" aria-label="${name} at a glance">${facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+      <p class="kit-card-azu-note"><strong>${note[0]}</strong> ${note[1]}</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="${page}">${pageLabel} ${icon("arrow")}</a></li>
+        <li><a href="${repo}" aria-label="${name} repository on GitHub">${icon("github")} Repository</a></li>
+        <li><a href="${docs}" aria-label="${name}: ${(docsLabel || "Documentation").toLowerCase()}">${docsLabel === "CLI reference" ? "Reference" : "Docs"} ${out}</a></li>
+      </ul>
     </article>`
 }
 
+const projectCard = project =>
+  kitCard({
+    ...project,
+    note: ["With Azu", project.azu ? project.azu.text : `it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.`],
+    page: `{{root}}ecosystem/${project.slug}/`,
+    pageLabel: `Explore ${project.name}`,
+  })
+
+// `azu` is what the build knows about Azu itself: { repo, docs, crystal, version }.
+export function grid(azu) {
+  const first = kitCard({
+    name: "Azu",
+    icon: "bolt",
+    accent: "teal",
+    featured: true,
+    tagline: "The web framework of the toolkit.",
+    lead: "Every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.",
+    facts: ["MIT", `Crystal ${azu.crystal}+`, `v${azu.version}`],
+    note: ["In the toolkit", "it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>."],
+    page: "{{root}}features/",
+    pageLabel: "See the features",
+    repo: azu.repo,
+    docs: azu.docs,
+  })
+  return [first, ...projects.map(projectCard)].join("\n")
+}
+
 export const cards = () => projects.map(card).join("\n")
-export const rows = () => projects.map(row).join("\n")
 export const footerLinks = () =>
   projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`).join("\n")
