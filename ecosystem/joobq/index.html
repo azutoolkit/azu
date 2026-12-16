@@ -210,10 +210,47 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
           <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>MIT, free</td></tr>
-          <tr><th scope="row">A console for operators: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
+          <tr><th scope="row"><a href="#console">A console for operators</a>: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+</section>
+<section class="section-tight" id="console">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow">JoobQUI</p>
+      <h2>A console for the people on call</h2>
+      <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, commercial product that you host on your own servers, next to your Redis.</p>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Overview</span></div>
+    <a class="capture-link" href="../../assets/img/shots/joobqui-overview.webp"><img src="../../assets/img/shots/joobqui-overview.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Overview page of the JoobQUI console in mock mode: tiles for 8 active workflows, 60.6 jobs per second, 48 failed jobs, 5 worker nodes and a p99 of 226 ms, charts of throughput and latency, and the queues with their waiting and busy counts."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The console's Overview in its mock mode, which the banner at the top states: the data is synthetic, the pages are the real ones.</figcaption>
+</figure>
+    <div class="kit-split kit-even" style="margin-top:2rem"><figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Workflows</span></div>
+    <a class="capture-link" href="../../assets/img/shots/joobqui-workflow.webp"><img src="../../assets/img/shots/joobqui-workflow.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="A workflow run in the JoobQUI console in mock mode: its search attributes, a history slider, and a graph where three completed extract steps feed a running transform step, followed by two pending steps."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>One run as a graph: three extract steps done, <code>transform</code> running, two steps pending. The slider above it replays the run's history.</figcaption>
+</figure><figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Dead letters</span></div>
+    <a class="capture-link" href="../../assets/img/shots/joobqui-dead-letters.webp"><img src="../../assets/img/shots/joobqui-dead-letters.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Dead letters page of the JoobQUI console in mock mode: a table of jobs that ran out of retries, each with its queue, the error class and message, and when it failed; 39 in total."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>Dead letters, each with its queue and the error that stopped it.</figcaption>
+</figure></div>
+    <div style="margin-top:2rem"><figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Queues</span></div>
+    <a class="capture-link" href="../../assets/img/shots/joobqui-queues.webp"><img src="../../assets/img/shots/joobqui-queues.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.</figcaption>
+</figure></div>
+    <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
