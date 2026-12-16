@@ -64,11 +64,12 @@ export const projects = [
     accent: "amber",
     repo: `${GITHUB}/joobq`,
     docs: `${GITHUB}/joobq/blob/master/docs/README.md`,
-    short: "Background jobs on your own Redis: typed jobs, retries, dead letters and cron.",
-    tagline: "Background jobs for Crystal on your own Redis.",
-    lead: "Typed jobs, retries, dead letters and cron. The shard runs jobs in any Crystal program, straight on your Redis, with no server and no licence key.",
+    short: "Background jobs and durable workflows on your own Redis: typed jobs, retries, dead letters and cron.",
+    tagline: "Background jobs and durable workflows for Crystal on your own Redis.",
+    lead: "Typed jobs, retries, dead letters and cron, and workflows that pick up where they stopped after a crash. It all runs in any Crystal program, straight on your Redis, with no server to operate.",
     facts: ["MIT", "Crystal 1.22+", "Redis 6.2+"],
     features: [
+      ["Durable workflows", "Several steps as one unit: activities, signals, timers and child workflows, with every state change kept as history in Redis. <a href=\"#workflows\">See workflows</a>."],
       ["Typed jobs", "A job is a Crystal struct with typed arguments and a <code>perform</code> method. Enqueue it with <code>MyJob.enqueue(...)</code>."],
       ["Retries with backoff", "A failed job is retried with exponential backoff, or with a retry strategy of your own."],
       ["Dead letters", "A job that runs out of retries, or passes its <code>expires</code> deadline, goes to the dead-letter queue instead of disappearing."],
@@ -79,10 +80,39 @@ export const projects = [
     install: { file: "joobq-install.yml", title: "shard.yml" },
     start: { file: "joobq-quickstart.cr", title: "src/worker.cr", caption: "A job, a queue with two workers and one enqueue: the quick start from the JoobQ README. Among the log lines it prints <code>Processed order 42</code>." },
     extra: `
+<section class="section-tight" id="workflows">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Workflows</p>
+      <h2>Work that outlives the process running it</h2>
+      <p class="lead">A workflow is a declared graph of steps. Each state change is an event appended to the run's history in Redis, and the state is always rebuilt from that history, so a run continues after a worker crashes or is redeployed.</p>
+      <p>Workflows come from the <code>joobq_pro</code> shard, which builds on JoobQ: activities run as ordinary JoobQ jobs on the queues you already have.</p>
+      <p><a class="btn btn-ghost btn-small" href="${GITHUB}/joobq/blob/master/docs/guides/workflows.md">The workflows guide <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/workflows/checkout.cr</span></div>
+{{code toolkit/joobq-workflow.cr}}
+</div>
+      <p class="sim">A charge retried up to three times, then a wait of up to an hour for an <code>approve</code> signal: the workflow DSL from the JoobQ Pro README.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="cards reveal" style="margin-top:2rem">
+      <article class="card"><h3>Steps of four kinds</h3><p>Activities, signals to wait for, timers and child workflows. Steps run in sequence, in <code>parallel</code> blocks, or are skipped by a <code>condition</code>.</p></article>
+      <article class="card"><h3>Sagas with compensation</h3><p>Give a step a <code>compensate</code> activity. When the workflow fails, is cancelled or times out, the compensations run newest first.</p></article>
+      <article class="card"><h3>Retries and timeouts per step</h3><p>Backoff, errors that are not retried, a timeout, a heartbeat and a limit on time spent queued, each set on the step. A timeout on the definition bounds the whole run.</p></article>
+      <article class="card"><h3>Signals and queries</h3><p>Send a run a signal from any process, ask it for its state, or wait for its result. Starting a run twice with the same id starts it once.</p></article>
+      <article class="card"><h3>Find runs by what they are about</h3><p>Typed search attributes, such as a customer or a total, set at the start or from inside an activity, and a filter to list runs by them.</p></article>
+      <article class="card"><h3>Controls for operators</h3><p>Cancel a run, which compensates first, terminate it, or retry one failed step. Cancelling and terminating reach child workflows too.</p></article>
+    </div>
+    <div class="note reveal" style="margin-top:1.5rem"><strong>What it relies on.</strong> A run can only be rebuilt from history Redis kept, and an activity can run more than once: configure Redis to persist, and make activities idempotent with the key the activity context gives them.</div>
+  </div>
+</section>
 <section class="section-tight">
   <div class="wrap reveal">
     <p class="eyebrow">Beyond Crystal</p>
-    <h2>SDKs, workflows and a console</h2>
+    <h2>SDKs and a console</h2>
     <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it, and under which licence:</p>
     <div class="table-scroll" style="margin-top:1.5rem" role="region" aria-label="What builds on JoobQ" tabindex="0">
       <table class="bench-table kit-table">
@@ -90,7 +120,7 @@ export const projects = [
         <tbody>
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
-          <tr><th scope="row">Durable workflows, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>MIT, free</td></tr>
+          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>MIT, free</td></tr>
           <tr><th scope="row">A console for operators: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
         </tbody>
       </table>
