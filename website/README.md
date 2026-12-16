@@ -33,7 +33,8 @@ prose of `src/pages/performance.html`.
 
 `{{shot name}}` in a page becomes a framed `<figure>` with the image, its size, alt text and caption from
 `lib/shots.mjs`; the files are in `src/assets/img/shots/`. Every one shows what the program printed: nothing is drawn
-by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 and azu 1.0 were used):
+by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 and azu 1.0 were used for `cli-new`, `cli-generate` and
+`cli-routes-doctor`; azu_cli 0.1.64 and azu 1.6.0 for the `cli-dev-*` and `dev-dashboard-*` ones):
 
 1. Build the CLI (`shards build` in `azu_cli`) and put `bin/azu` on `PATH`. Use a clean `HOME` with a git identity,
    so the prompt reads `~` and `~/blog`.
@@ -46,17 +47,26 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    | `cli-new` | 98x46 | `azu new blog --db sqlite --no-joobq --yes` (in `~`) |
    | `cli-generate` | 110x37 | `azu generate scaffold Post title:string body:text`, Down eight times; saved before Enter |
    | `cli-routes-doctor` | 98x34 | `azu routes`, then `azu doctor` (after `azu db:setup`) |
-   | `cli-dev-overview`, `-commands`, `-build` | 120x36 | `azu dev`; once the app runs, some requests with curl (pages, three form posts with their CSRF token, one 404); then the keys `x` and `d` |
+   | `cli-dev-overview`, `-commands`, `-build`, `-mailers`, `-features` | 140x44 | `azu dev`; once the app runs, some requests with curl (pages, three form posts with their CSRF token, one 404); then the keys `x`, `d`, `m` and `F` |
 
-3. Replay the bytes in xterm.js (`@xterm/xterm` with `@xterm/addon-canvas`, JetBrains Mono 15 px, background
+   Before `azu dev`, the blog gets mail and flags, so those panels have something to show: `azu` in `shard.yml`
+   set to `~> 1.6` and `shards update azu` (a new project pins `~> 1.0.4`, which has no `azu/mail`), then
+   `azu generate mailer User welcome password_reset`, `azu generate feature new_checkout --percentage 25` and
+   `azu generate feature beta_search`. By hand: `UserMailer.new.welcome("ada@example.com").deliver` in
+   `Posts::CreateEndpoint#call`, `Azu::Features.enable :beta_search` at the end of `src/initializers/features.cr`, and
+   `MAIL_FROM="Blog <noreply@example.com>"` in `.env.development`.
+
+3. Replay the bytes in xterm.js (`@xterm/xterm`; the first three also used `@xterm/addon-canvas`, which drew the
+   later ones at the wrong scale and was left out for them; JetBrains Mono 15 px, background
    `#0b0e14`) in headless Chromium and screenshot the terminal at twice the size; rows below the last line are cut off
    the inline ones. Save as lossless WebP (Pillow: `lossless=True, method=6`).
-4. `dev-dashboard-overview` and `dev-dashboard-database`: while that `azu dev` runs, Playwright at 1440x920,
-   `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard` and `/dev-dashboard#database`; WebP quality 90.
+4. `dev-dashboard-overview`, `-database`, `-mail` and `-features`: while that `azu dev` runs, Playwright at 1440x920,
+   `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard`, `/dev-dashboard#database`, `#mail` and
+   `#features`; WebP quality 90.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
    that are in the image.
 
-The files are 41 to 196 KB, 0.65 MB together. Keep a new one under about 250 KB.
+The files are 41 to 196 KB, about 1 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 

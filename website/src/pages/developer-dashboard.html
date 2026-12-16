@@ -1,0 +1,133 @@
+<!--
+title: Development dashboard · Azu
+description: The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and feature flags of the running app, in the browser at /dev-dashboard and in the terminal with azu dev.
+out: ecosystem/developer-dashboard/index.html
+page: ecosystem
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> Development dashboard</p>
+    <div class="kit-title reveal">
+      <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+      <h1>Development dashboard</h1>
+    </div>
+    <p class="kit-tagline">See what the app is doing while you write it.</p>
+    <p class="lead">One <code>require</code> gives the running app a dashboard: its requests, SQL, errors, jobs, mail and feature flags. Open it in the browser at <code>/dev-dashboard</code>, or read the same numbers in the terminal with <code>azu dev</code>.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{doc docs/how-to/performance/use-dev-dashboard.md}}">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="{{doc docs/reference/dev/azu-dev.md}}">Reference <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
+    </div>
+    <ul class="hero-meta"><li class="pill"><code>require "azu/dev"</code></li><li class="pill">Serves in development only</li><li class="pill">Part of Azu, no extra shard</li></ul>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">In the browser</p>
+      <h2>One page for the whole app</h2>
+      <p class="lead">The dashboard is a single document with nothing loaded from elsewhere. It refreshes while you work and keeps the tab and filters you had open.</p>
+    </div>
+    {{shot dev-dashboard-overview eager="yes"}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <h2 class="sr-only">What the dashboard shows</h2>
+    <div class="cards reveal">
+      <article class="card"><h3>Overview</h3><p>A health score with what lowers it, uptime, memory, latency, traffic and the error rate.</p></article>
+      <article class="card"><h3>Logs and errors</h3><p>Requests, cache operations and component events as they happen, and every server error since boot, grouped by where it was raised.</p></article>
+      <article class="card"><h3>Routes and components</h3><p>The middleware pipeline, every registered endpoint, and the lifecycle of live components.</p></article>
+      <article class="card"><h3>Tracing</h3><p>Where request time goes, endpoint by endpoint.</p></article>
+      <article class="card"><h3>Jobs and cache</h3><p>The background jobs this process enqueued or ran, with the request behind each, and the cache's hit rate and recent operations.</p></article>
+      <article class="card"><h3>Config</h3><p>The operational switches of the running app.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Database</p>
+      <h2>Every query, and the request that ran it</h2>
+      <p class="lead">With the CQL bridge each statement is listed with its time, the request it belongs to and the line it came from. Slow statements and N+1 patterns are called out, and a SQL playground runs a query against the development database.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/database-dashboard.md}}">Database dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-database}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Mail</p>
+      <h2>What was sent, without the message</h2>
+      <p class="lead">An app that loads <code>azu/mail</code> gets a Mail tab: the last 100 deliveries with mailer, transport, recipient count, outcome and duration. It never shows an address, a subject or a body, and the count beside the tab is the failed deliveries.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/mail.md}}">Mail <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-mail}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Feature flags</p>
+      <h2>Which flags are on, and why</h2>
+      <p class="lead">An app that loads <code>azu/features</code> gets a Features tab: every flag, whether it is on, and what decides it: the environment, a switch, a rollout or the default. The tab only reads.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/features.md}}">Feature flags <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-features}}
+  </div>
+</section>
+
+<section class="section-tight" id="terminal">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">In the terminal</p>
+      <h2>The same numbers beside your editor</h2>
+      <p class="lead"><code>azu dev</code> builds and runs the app, and the app sends it a snapshot every second. The terminal dashboard draws it: health, requests, queries, errors, jobs, mail and flags, next to the build and the log.</p>
+    </div>
+    {{shot cli-dev-overview}}
+    <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/cli/#dev">azu dev on the CLI page <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">When a request fails</p>
+      <h2>An exception page that triages</h2>
+      <p class="lead">In development a server error answers with the failing line, the likely cause, the request and the stack. The dashboard's Errors tab keeps each one, so the page can be opened again later.</p>
+    </div>
+    <figure class="capture capture-web">
+      <div class="window">
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">exception page</span></div>
+        <img src="{{root}}assets/img/exception-page.png" width="1600" height="900" loading="lazy" decoding="async" alt="The Azu exception page: the error, its likely cause, the failing source line and the stack.">
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Start here</p>
+      <h2>Turn it on</h2>
+      <p class="lead">Require <code>azu/dev</code> after <code>azu</code> and put the dashboard and the performance monitor in the handler chain. <code>require "azu"</code> alone loads none of it, and the dashboard passes every request on outside development.</p>
+      <p>A project from <code>azu new</code> already mounts both.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/how-to/performance/use-dev-dashboard.md}}">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div class="window" data-copy>
+      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/my_app.cr</span></div>
+      {{code toolkit/azu-dev.cr}}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="note"><strong>Development tooling, not production monitoring.</strong> The numbers live in the memory of one process and are gone when it stops.</div>
+  </div>
+</section>
