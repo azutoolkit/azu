@@ -149,6 +149,22 @@
 <section class="section-tight">
   <div class="wrap kit-split reveal">
     <div>
+      <p class="eyebrow amber">azu new</p>
+      <h2>A project that already compiles</h2>
+      <p class="lead">One command writes the project, generates its secrets into a git-ignored <code>.env</code>, makes the first commit, installs the shards and type-checks the result. Without <code>--yes</code> it asks, one step per option.</p>
+    </div>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu new</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-new.webp"><img src="../../assets/img/shots/cli-new.webp" width="1852" height="1472" loading="lazy" decoding="async" alt="Terminal output of azu new blog: a Project card listing the web project's options, a progress card with files, secrets, git, shards and type-check ticked, and a green card with the next commands."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption><code>azu new blog --db sqlite --no-joobq --yes</code>: 58 files, a first commit, the shards installed and the project type-checked.</figcaption>
+</figure>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
       <p class="eyebrow amber">Generators</p>
       <h2>One line per piece</h2>
       <p class="lead">Each generator writes code in the same contract style as the rest of the app, and a scaffold adds its section to the navigation.</p>
@@ -161,6 +177,70 @@
 <span class="tok-d">azu</span> generate auth
 <span class="tok-d">azu</span> generate job SendEmail user_id:int64</code></pre>
     </div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Preview</p>
+      <h2>See the files before they exist</h2>
+      <p class="lead">A generator run on a terminal opens a preview: every file it would create or change, with its content. <code>--dry-run</code> prints the same plan and writes nothing.</p>
+    </div>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu generate scaffold</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-generate.webp"><img src="../../assets/img/shots/cli-generate.webp" width="2068" height="1512" loading="lazy" decoding="async" alt="The preview of azu generate scaffold Post: a list of 29 new and 2 changed files on the left, the generated create endpoint on the right, and the keys to write or cancel."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>On a terminal <code>azu generate</code> shows what it would write, and type-checks the project with those files, before you press Enter. <code>azu undo</code> reverts it.</figcaption>
+</figure>
+  </div>
+</section>
+<section class="section-tight" id="dev">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">azu dev</p>
+      <h2>A dashboard in the terminal</h2>
+      <p class="lead"><code>azu dev</code> builds the app, runs it and rebuilds when a source file changes. On a terminal it opens a dashboard: the build, the app's requests, queries, errors and log, sent by the app itself.</p>
+    </div>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-overview.webp"><img src="../../assets/img/shots/cli-dev-overview.webp" width="2248" height="1512" loading="lazy" decoding="async" alt="The azu dev terminal dashboard on its Overview panel: a navigation column, a system health card, and cards for uptime, memory, latency, routes, traffic, errors, cache and database of the running app."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption><code>azu dev</code> after a few requests to the scaffolded blog. The app reports its own numbers to the terminal: latency, traffic, a 404, 56 queries.</figcaption>
+</figure>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Commands panel</p>
+      <h2>The other commands, one key away</h2>
+      <p class="lead">Migrations, tests, routes and the doctor run from the dashboard while the app keeps serving. A Console panel evaluates Crystal with the app loaded.</p>
+    </div>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Commands</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-commands.webp"><img src="../../assets/img/shots/cli-dev-commands.webp" width="2248" height="1512" loading="lazy" decoding="async" alt="The Commands panel of azu dev: the CLI's commands grouped under health, app, database, sessions and other, with the output of azu doctor in the pane beside it."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The Commands panel runs the other commands without leaving the dashboard. Those that change the database ask for a <kbd>y</kbd> first.</figcaption>
+</figure>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Diagnostics</p>
+      <h2>What is routed, and what is wrong</h2>
+      <p class="lead"><code>azu routes</code> reads the routes and their contract types from the compiled app. <code>azu doctor</code> runs checks that change nothing and says which one failed.</p>
+    </div>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu routes, azu doctor</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-routes-doctor.webp"><img src="../../assets/img/shots/cli-routes-doctor.webp" width="1852" height="1352" loading="lazy" decoding="async" alt="Terminal output of azu routes, a table of nine routes with method, path, endpoint and request to response types, followed by azu doctor with nine checks passing."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption><code>azu routes</code> prints each route with its endpoint and contract types; <code>azu doctor</code> checks Crystal, the shards, the database, the environment and the port.</figcaption>
+</figure>
   </div>
 </section>
 

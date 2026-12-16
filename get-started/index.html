@@ -90,7 +90,7 @@
 
 <section class="section-tight">
   <div class="wrap split">
-    <div class="prose">
+    <div class="prose prose-wide">
       <h2 id="before">Before you start</h2>
       <p>You need <a href="https://crystal-lang.org/install/">Crystal</a> 1.22.1 or newer with <code>shards</code>, a C toolchain, and the development libraries Crystal and the CLI link against. On Debian or Ubuntu those are <code>build-essential</code>, <code>libreadline-dev</code>, <code>libevent-dev</code>, <code>libssl-dev</code>, <code>libxml2-dev</code>, <code>libyaml-dev</code>, <code>libgmp-dev</code> and <code>libsqlite3-dev</code>.</p>
 
@@ -110,6 +110,13 @@
 <span class="tok-d">azu</span> dev                                  <span class="tok-c"># builds, serves, and rebuilds when you change code</span></code></pre>
       </div>
       <p>The first <code>azu dev</code> build takes a minute or so. Then open <code>http://localhost:4000/posts</code>.</p>
+      <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Build</span></div>
+    <a class="capture-link" href="../assets/img/shots/cli-dev-build.webp"><img src="../assets/img/shots/cli-dev-build.webp" width="2248" height="1512" loading="lazy" decoding="async" alt="The Build panel of azu dev: built in 13 seconds, the app's uptime, restarts, crashes and memory, and the application's request log below."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption><code>azu dev</code> on its Build panel: the build, the running app and its log. Save a source file and it rebuilds; a failed build keeps the running app.</figcaption>
+</figure>
       <p>The scaffold gave you a model, a migration, request contracts, endpoints, pages, templates and CSRF-protected forms, named <code>Blog::Posts::CreateEndpoint</code>, <code>Blog::Posts::CreateRequest</code> and so on. <code>azu routes</code> lists them with their contract types.</p>
       <div class="window">
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">what you get</span></div>
@@ -127,6 +134,14 @@
 ├── spec/
 └── .env                 <span class="tok-c"># PORT, CSRF_SECRET (git-ignored)</span></code></pre>
       </div>
+      <p>While it runs in development, the app also serves a dashboard of its own at <code>http://localhost:4000/dev-dashboard</code>: routes, logs, request timings and every query, in the browser.</p>
+      <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard</span></div>
+    <a class="capture-link" href="../assets/img/shots/dev-dashboard-overview.webp"><img src="../assets/img/shots/dev-dashboard-overview.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Azu development dashboard in a browser, Overview page: a health score of 86, uptime, memory, latency, active routes, traffic, errors, cache, database, components and runtime cards."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The development dashboard of the generated app at <code>/dev-dashboard</code>, after the same requests.</figcaption>
+</figure>
       <div class="note"><strong>Good to know.</strong> <code>azu new</code> uses SQLite unless you pass <code>--db postgresql</code> or <code>--db mysql</code>, so the first app needs no database server. The JoobQ job queue it includes by default needs Redis; <code>--no-joobq</code> leaves it out. All commands are in the <a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">CLI reference</a>.</div>
 
       <h2 id="by-hand">The slow way: one file, by hand</h2>

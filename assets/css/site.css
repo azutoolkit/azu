@@ -455,6 +455,21 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 
 /* ---------- developer experience ---------- */
 .dx { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+/* ---------- screenshots ({{shot name}}, lib/shots.mjs) ---------- */
+/* Terminal shots are dark whatever the theme: the frame is the site's window, so on paper it reads as a terminal. */
+.capture { margin: 1.5rem 0 0; min-width: 0; }
+.capture .window { margin: 0; }
+.capture-link { display: block; background: #0b0e14; }
+.capture-link:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.capture img { display: block; width: 100%; max-width: 100%; height: auto; }
+.capture figcaption { margin-top: 0.8rem; font-size: 0.88rem; line-height: 1.55; color: var(--muted); max-width: 46rem; }
+.capture figcaption code, .capture figcaption kbd { font-size: 0.92em; color: var(--text); }
+.capture kbd { border: 1px solid var(--line); border-radius: 5px; padding: 0 0.35em; }
+.prose .capture { margin: 1.5rem 0 2rem; }
+.kit-split > .capture { margin-top: 0; }
+.feature-shot { margin-top: clamp(3rem, 6vw, 5rem); }
+.feature-shot h2 { font-size: clamp(1.7rem, 1.8vw + 1rem, 2.4rem); margin-bottom: 0.9rem; }
+.feature-shot .lead { margin-bottom: 1.75rem; }
 .shots { position: relative; padding: 0 0 12% 0; }
 .shot { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--panel); transition: transform 0.5s var(--ease); }
 .shot img { display: block; width: 100%; height: auto; }
@@ -519,6 +534,9 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .prose li strong, .prose p strong { color: var(--text); }
 .prose p { color: var(--muted); }
 .prose .window { margin: 1.25rem 0 1.75rem; }
+/* A page whose prose holds screenshots: the text keeps its measure, a figure may use the whole column. */
+.prose-wide { max-width: none; }
+.prose-wide > :not(.capture) { max-width: 46rem; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 3rem; align-items: start; }
 .toc { position: sticky; top: 96px; border-left: 1px solid var(--line); padding-left: 1.1rem; font-size: 0.9rem; }
 .toc h2 { font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-bottom: 0.9rem; font-variation-settings: normal; }
