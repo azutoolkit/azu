@@ -68,6 +68,7 @@ src/azu/
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
 ├── job_store.cr        # Azu::JobStore: recent background jobs (fed by azu/joobq, read by the exception page's Jobs panel, the dev dashboard's Jobs tab and Dev::Telemetry)
 ├── mail/               # Opt-in mail (`require "azu/mail"`): `Azu::Mailer` (Jinja bodies), Mail::Message (MIME, header-injection checks), Transport::Smtp/Log/Memory from `MAIL_URL`, `config.mail` (strict environments refuse a transport that only records), `Azu::Mail.deliveries` in specs; mail/joobq.cr adds `deliver_later` + DeliveryJob; docs/reference/api/mail.md
+├── vite/               # Opt-in Vite (`require "azu/vite"`): `vite_tags`/`vite_react_refresh` template functions, Manifest (build manifest → tags), `config.vite` (hot file ignored in strict environments; boot check for `entrypoints`); docs/reference/templates/vite.md
 ├── joobq/              # Opt-in JoobQ bridge (`require "azu/joobq"`, module `Azu::Jobs`): Traced (request id in the job), Middleware, enqueue_later + Handler, Events; docs/reference/api/joobq-bridge.md
 ├── cql/                # Opt-in CQL bridge (`require "azu/cql"`), see docs/reference/database-dashboard.md; driver.cr picks CQL's native engine pool (default for postgres://) or crystal-db (`driver: :db`, `AZU_CQL_DRIVER`)
 ├── testing/            # Opt-in test client (`require "azu/testing"`, entry point testing/testing.cr): Client, WebSocket, Sessions, CookieJar

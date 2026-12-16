@@ -108,3 +108,4 @@ docs/how-to/middleware/authenticate-and-authorize.md
 docs/reference/api/auth.md
 docs/reference/api/mail.md
 docs/how-to/mail/send-email.md
+docs/how-to/templates/use-vite.md
