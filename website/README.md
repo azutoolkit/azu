@@ -65,8 +65,14 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    `#features`; WebP quality 90.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
    that are in the image.
+6. `joobqui-overview`, `-queues`, `-dead-letters` and `-workflow` (the JoobQ page) are the JoobQUI console from
+   `azutoolkit/joobqui` in mock mode, the way its own `docs/scripts/screenshots.mjs` takes them:
+   `NUXT_PUBLIC_MOCK_MODE=true pnpm dev --port 3311` in `frontend/`, then Playwright at 1440x920,
+   `deviceScaleFactor: 2`, dark (`localStorage` `joobqui.theme` = `dark`), on `/`, `/queues`, `/dlq` and the Graph tab
+   of the first run under `/workflows`; WebP quality 90. The data is synthetic: the console's banner says so, and
+   the captions and alt text must keep saying so.
 
-The files are 41 to 196 KB, about 1 MB together. Keep a new one under about 250 KB.
+The files are 41 to 207 KB, about 1.7 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 

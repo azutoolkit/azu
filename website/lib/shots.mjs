@@ -1,4 +1,5 @@
-// The screenshots in src/assets/img/shots: real output of the CLI and of a generated app
+// The screenshots in src/assets/img/shots: real output of the CLI and of a generated app; the joobqui-* ones are
+// the JoobQUI console in its mock mode (synthetic data, stated in the image and the caption)
 // (README.md says how to retake them). `{{shot name}}` in a page becomes the figure below.
 // width and height are the file's pixels, so the page reserves the space before it loads.
 const term = { kind: "term" }
@@ -100,6 +101,38 @@ export const shots = {
     title: "/dev-dashboard · Features",
     alt: "The Features page of the Azu development dashboard: two flags, one on. beta_search is on by a switch; new_checkout is off on a 25% rollout.",
     caption: "The Features page lists the flags from <code>azu/features</code> and what decides each one right now.",
+  },
+  "joobqui-overview": {
+    ...web,
+    width: 2880,
+    height: 1840,
+    title: "JoobQUI · Overview",
+    alt: "The Overview page of the JoobQUI console in mock mode: tiles for 8 active workflows, 60.6 jobs per second, 48 failed jobs, 5 worker nodes and a p99 of 226 ms, charts of throughput and latency, and the queues with their waiting and busy counts.",
+    caption: "The console's Overview in its mock mode, which the banner at the top states: the data is synthetic, the pages are the real ones.",
+  },
+  "joobqui-workflow": {
+    ...web,
+    width: 2880,
+    height: 1840,
+    title: "JoobQUI · Workflows",
+    alt: "A workflow run in the JoobQUI console in mock mode: its search attributes, a history slider, and a graph where three completed extract steps feed a running transform step, followed by two pending steps.",
+    caption: "One run as a graph: three extract steps done, <code>transform</code> running, two steps pending. The slider above it replays the run's history.",
+  },
+  "joobqui-dead-letters": {
+    ...web,
+    width: 2880,
+    height: 1840,
+    title: "JoobQUI · Dead letters",
+    alt: "The Dead letters page of the JoobQUI console in mock mode: a table of jobs that ran out of retries, each with its queue, the error class and message, and when it failed; 39 in total.",
+    caption: "Dead letters, each with its queue and the error that stopped it.",
+  },
+  "joobqui-queues": {
+    ...web,
+    width: 2880,
+    height: 1840,
+    title: "JoobQUI · Queues",
+    alt: "The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons.",
+    caption: "A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.",
   },
 }
 

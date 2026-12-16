@@ -121,10 +121,23 @@ export const projects = [
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
           <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>MIT, free</td></tr>
-          <tr><th scope="row">A console for operators: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
+          <tr><th scope="row"><a href="#console">A console for operators</a>: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+</section>
+<section class="section-tight" id="console">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow">JoobQUI</p>
+      <h2>A console for the people on call</h2>
+      <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, commercial product that you host on your own servers, next to your Redis.</p>
+    </div>
+    {{shot joobqui-overview}}
+    <div class="kit-split kit-even" style="margin-top:2rem">{{shot joobqui-workflow}}{{shot joobqui-dead-letters}}</div>
+    <div style="margin-top:2rem">{{shot joobqui-queues}}</div>
+    <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>`,
     azu: {
