@@ -134,10 +134,10 @@
         <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg></div>
         <div>
           <h2><a href="../ecosystem/joobq/">JoobQ</a></h2>
-          <p class="kit-card-tagline">Background jobs for Crystal on your own Redis.</p>
+          <p class="kit-card-tagline">Background jobs and durable workflows for Crystal on your own Redis.</p>
         </div>
       </header>
-      <p>Typed jobs, retries, dead letters and cron. The shard runs jobs in any Crystal program, straight on your Redis, with no server and no licence key.</p>
+      <p>Typed jobs, retries, dead letters and cron, and workflows that pick up where they stopped after a crash. It all runs in any Crystal program, straight on your Redis, with no server to operate.</p>
       <ul class="kit-card-facts" aria-label="JoobQ at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22+</li><li class="pill">Redis 6.2+</li></ul>
       <p class="kit-card-azu-note"><strong>With Azu</strong> <code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success with <code>Azu::Jobs.enqueue_later</code>, and lists a failing request's jobs on the exception page.</p>
       <ul class="kit-card-links">
