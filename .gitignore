@@ -29,3 +29,6 @@ playground/bin/
 /benchmark/results/
 dump.rdb
 *.rdb
+
+# The website's build output (node website/build.mjs)
+website/_site/

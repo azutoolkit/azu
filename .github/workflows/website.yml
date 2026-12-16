@@ -1,0 +1,80 @@
+name: Website
+
+# Builds the site in website/ and publishes it with GitHub Pages, which serves the gh-pages branch of this
+# repository at https://azutoolkit.github.io/azu/. The 2021 MkDocs site that branch held is kept under /legacy/
+# (website/deploy.sh moves it there on the first run and never touches it again).
+#
+# It runs when a push to master changes the site, and after every Crystal CI run on master: the site shows the
+# version in shard.yml, the feature list in docs/, the README's code and the benchmark snapshots, and the release
+# commit that bumps the version carries [skip ci], so only the end of that run can pick it up. A run that changes
+# nothing on gh-pages commits nothing.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "website/**"
+      - ".github/workflows/website.yml"
+  workflow_run:
+    workflows: ["Crystal CI"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, and never cancel one halfway through a push.
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  # The build and its checks run before the published branch is checked out, so they never see a token that can
+  # write. Only master publishes: a manual run on another branch stops after the checks.
+  website:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build the site
+        run: node website/build.mjs
+
+      - name: Check links, anchors, snippets and that nothing loads from another host
+        run: node website/check.mjs
+
+      - name: Check out the published branch
+        if: github.ref == 'refs/heads/master'
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Put the site in place (the 2021 site moves to legacy/ the first time)
+        if: github.ref == 'refs/heads/master'
+        run: website/deploy.sh website/_site pages
+
+      - name: Commit and push when something changed
+        if: github.ref == 'refs/heads/master'
+        working-directory: pages
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages already holds this build"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Deploy the website ($(cat .azu-site), source ${SOURCE:0:7})"
+          git push origin HEAD:gh-pages

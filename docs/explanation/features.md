@@ -4,7 +4,7 @@ description: What Azu ships today, grouped by what you are trying to do, with a 
 
 # Everything in the box
 
-A feature marked **opt-in** needs its own `require`; `require "azu"` alone does not load it. Azu is 0.x software: [breaking changes](../reference/breaking-changes.md) are listed per release.
+A feature marked **opt-in** needs its own `require`; `require "azu"` alone does not load it. [Breaking changes](../reference/breaking-changes.md) are listed per release.
 
 ## Routing and endpoints
 

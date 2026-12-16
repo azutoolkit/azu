@@ -1,0 +1,13 @@
+blog/
+├── src/
+│   ├── blog.cr          # the app: handlers, CSRF, configuration
+│   ├── server.cr        # Blog.start
+│   ├── endpoints/       # Endpoint(Request, Response)
+│   ├── requests/        # contracts and validation
+│   ├── pages/           # responses that render templates
+│   ├── models/          # CQL models
+│   ├── db/              # schema.cr and migrations/
+│   └── channels/ components/ services/ middleware/
+├── public/              # static files and Jinja templates
+├── spec/
+└── .env                 # PORT, CSRF_SECRET (git-ignored)

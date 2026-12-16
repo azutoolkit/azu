@@ -4,8 +4,8 @@
 
 Azu is released from `master` on every green merge (see the `release` job in `.github/workflows/crystal.yml`). Security
 fixes land on `master` and ship in the next release; they are not backported to earlier minor versions. Keep your
-application on the latest release of the minor line you use (`version: ~> 0.10.0` in `shard.yml` follows the
-patch releases of 0.10) and read [Breaking changes](docs/reference/breaking-changes.md) before moving to a newer minor.
+application on the latest release of the minor line you use (`version: ~> 1.5.0` in `shard.yml` follows the
+patch releases of 1.5) and read [Breaking changes](docs/reference/breaking-changes.md) before moving to a newer minor.
 
 | Version | Supported |
 | --- | --- |

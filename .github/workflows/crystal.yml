@@ -48,6 +48,8 @@ jobs:
           else
             while IFS= read -r f; do
               case "$f" in
+                # The website has its own workflow (website.yml), which builds and checks it.
+                website/*|.github/workflows/website.yml) ;;
                 .github/workflows/*) code=true; docs=true; spark=true ;;
                 docs/*|README.md|scripts/check_doc*|scripts/mermaid/*) docs=true ;;
                 js/*) spark=true ;;

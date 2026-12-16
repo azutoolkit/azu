@@ -6,6 +6,8 @@
 
 **Azu is a web framework for Crystal built on typed contracts and real-time.** Every endpoint declares the request it accepts and the response it returns, Azu validates the request before your code runs, and the same contracts give you links, an OpenAPI document and tests. Live components, WebSockets, pub/sub and presence are in the box.
 
+**Website:** <https://azutoolkit.github.io/azu/> · **Docs:** <https://azutopia.gitbook.io/azu/>
+
 For allocation-sensitive APIs, `Azu::Response::Json.new({message: "Hello, World!"})`
 serializes directly to buffered HTTP IO. See the [request-path performance guide](docs/explanation/request-path-performance.md)
 for typed endpoints, multi-core configuration, measurements and streaming tradeoffs.
@@ -64,7 +66,7 @@ crystal: ">= 1.22.1"
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 0.10.0
+    version: ~> 1.5.0
 ```
 
 ```bash
@@ -284,7 +286,7 @@ The raw snapshot is committed: [report](benchmark/snapshots/2026-12-15-v1.5.3-cq
 
 ## Status and compatibility
 
-- Azu is 0.x: the API can still change between minor versions, and every break is written down in [breaking changes](docs/reference/breaking-changes.md).
+- Azu is 1.x. Every break is written down in [breaking changes](docs/reference/breaking-changes.md): read it before you move to a newer minor version.
 - Crystal 1.22.1 or newer. CI runs 1.22.1 (the oldest supported version) and the latest release.
 - Redis is optional for Azu: it backs the cache, pub/sub and presence when you want them shared between processes. The JoobQ job queue that `azu new` includes by default does need it (`--no-joobq` leaves it out).
 - Databases go through [CQL](https://github.com/azutoolkit/cql) (`azu/cql` needs cql 0.0.609 or newer, see the [CQL bridge page](docs/reference/api/cql-bridge.md)). The end-to-end checks of generated apps run on SQLite; PostgreSQL apps are only booted in CI.

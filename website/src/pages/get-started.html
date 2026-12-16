@@ -1,0 +1,72 @@
+<!--
+title: Get started · Azu
+description: Generate a working Azu app with the CLI in five minutes, or write your first typed endpoint by hand in one file.
+out: get-started/index.html
+page: start
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Get started</p>
+    <h1 class="reveal">From nothing to a running app in <span class="stroke amber">five minutes<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 70 4, 140 13, 210 7 S 275 6, 296 10"/></svg></span></h1>
+    <p class="lead">Two ways in: let the CLI generate a whole project, or write one file by hand to see how a contract works.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap split">
+    <div class="prose">
+      <h2 id="before">Before you start</h2>
+      <p>You need <a href="https://crystal-lang.org/install/">Crystal</a> 1.22.1 or newer with <code>shards</code>, a C toolchain, and the development libraries Crystal and the CLI link against. On Debian or Ubuntu those are <code>build-essential</code>, <code>libreadline-dev</code>, <code>libevent-dev</code>, <code>libssl-dev</code>, <code>libxml2-dev</code>, <code>libyaml-dev</code>, <code>libgmp-dev</code> and <code>libsqlite3-dev</code>.</p>
+
+      <h2 id="cli">The quick way: the Azu CLI</h2>
+      <p>The <a href="https://github.com/azutoolkit/azu_cli">Azu CLI</a> generates a working app: a project, a scaffold and a development server.</p>
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+        {{code cli.sh}}
+      </div>
+      <p>The first <code>azu dev</code> build takes a minute or so. Then open <code>http://localhost:4000/posts</code>.</p>
+      <p>The scaffold gave you a model, a migration, request contracts, endpoints, pages, templates and CSRF-protected forms, named <code>Blog::Posts::CreateEndpoint</code>, <code>Blog::Posts::CreateRequest</code> and so on. <code>azu routes</code> lists them with their contract types.</p>
+      <div class="window">
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">what you get</span></div>
+        {{code tree.txt}}
+      </div>
+      <div class="note"><strong>Good to know.</strong> <code>azu new</code> defaults to PostgreSQL; pass <code>--db sqlite</code> to try things without a database server. The JoobQ job queue it includes by default needs Redis; <code>--no-joobq</code> leaves it out. All commands are in the <a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">CLI reference</a>.</div>
+
+      <h2 id="by-hand">The slow way: one file, by hand</h2>
+      <p>An Azu endpoint is <code>Endpoint(Request, Response)</code>: the request contract it accepts and the response it returns. Put this in <code>hello.cr</code>:</p>
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello.cr</span></div>
+        {{code hello.cr}}
+      </div>
+      <p>with a <code>shard.yml</code> next to it:</p>
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">shard.yml</span></div>
+        {{code shard.yml}}
+      </div>
+      <p>Install, run, and call it twice:</p>
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+        {{code run.sh}}
+      </div>
+      <p><code>call</code> never ran for the second request: the contract failed first.</p>
+
+      <h2 id="next">Where to go next</h2>
+      <ul>
+        <li><strong>New here?</strong> The <a href="{{blob}}/docs/tutorials/getting-started.md">getting started tutorial</a> builds an app step by step, then <a href="{{blob}}/docs/tutorials/building-a-user-api.md">Building a user API</a>.</li>
+        <li><strong>Doing a task?</strong> The <a href="{{blob}}/docs/README.md#how-to-guides">how-to guides</a>.</li>
+        <li><strong>Looking something up?</strong> The <a href="{{blob}}/docs/README.md#reference">reference</a>.</li>
+        <li><strong>Want running code?</strong> The <a href="{{blob}}/docs/examples.md">examples</a> in <code>playground/</code>.</li>
+        <li><strong>Everything, searchable:</strong> the <a href="{{docs_url}}">documentation site</a>.</li>
+      </ul>
+    </div>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#before">Before you start</a></li>
+        <li><a href="#cli">The Azu CLI</a></li>
+        <li><a href="#by-hand">One file, by hand</a></li>
+        <li><a href="#next">Where to go next</a></li>
+      </ul>
+    </aside>
+  </div>
+</section>

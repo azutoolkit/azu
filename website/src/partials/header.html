@@ -1,0 +1,20 @@
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="{{root}}" aria-label="Azu home">{{> mark}}</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="{{root}}features/"{{current_features}}>Features</a></li>
+        <li><a href="{{root}}performance/"{{current_performance}}>Performance</a></li>
+        <li><a href="{{root}}ecosystem/"{{current_ecosystem}}>Toolkit</a></li>
+        <li><a href="{{docs_url}}">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-github" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a class="btn btn-primary btn-small" href="{{root}}get-started/"{{current_start}}>Get started</a>
+      </div>
+    </nav>
+  </div>
+</header>
