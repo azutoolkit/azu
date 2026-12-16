@@ -18,6 +18,7 @@ node website/check.mjs            # links, anchors, snippets, no third-party req
 | The features page | `docs/explanation/features.md` (`lib/features.mjs`) | the site lists what the docs list |
 | The version | `shard.yml` | it follows releases |
 | Dashboard and exception page screenshots | `docs/assets/` | one copy of each image |
+| CLI, terminal dashboard and dev dashboard screenshots | `src/assets/img/shots/` (`lib/shots.mjs`) | they are real output, retaken as described below |
 
 Pages are `src/pages/*.html` with a small header (`title`, `description`, `out`); `src/partials/layout.html` wraps
 them. `{{> name}}` includes a partial, `{{code file}}` a highlighted snippet, `{{bench charts-sqlite}}` a chart.
@@ -27,6 +28,35 @@ fonts are in `src/assets/fonts`, under the SIL Open Font License).
 
 To use a newer benchmark snapshot, change the file names at the top of `lib/benchmarks.mjs` and the versions in the
 prose of `src/pages/performance.html`.
+
+## Screenshots
+
+`{{shot name}}` in a page becomes a framed `<figure>` with the image, its size, alt text and caption from
+`lib/shots.mjs`; the files are in `src/assets/img/shots/`. Every one shows what the program printed: nothing is drawn
+by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 and azu 1.0 were used):
+
+1. Build the CLI (`shards build` in `azu_cli`) and put `bin/azu` on `PATH`. Use a clean `HOME` with a git identity,
+   so the prompt reads `~` and `~/blog`.
+2. Record each command in a pseudo-terminal of a fixed size: an interactive `bash --norc` started with Python's
+   `pty.fork`, `TIOCSWINSZ` set, `TERM=xterm-256color COLORTERM=truecolor`, the command typed into it and every byte it
+   writes saved. For a full-screen command save the bytes up to the moment you want.
+
+   | File | Size | Typed |
+   |---|---|---|
+   | `cli-new` | 98x46 | `azu new blog --db sqlite --no-joobq --yes` (in `~`) |
+   | `cli-generate` | 110x37 | `azu generate scaffold Post title:string body:text`, Down eight times; saved before Enter |
+   | `cli-routes-doctor` | 98x34 | `azu routes`, then `azu doctor` (after `azu db:setup`) |
+   | `cli-dev-overview`, `-commands`, `-build` | 120x36 | `azu dev`; once the app runs, some requests with curl (pages, three form posts with their CSRF token, one 404); then the keys `x` and `d` |
+
+3. Replay the bytes in xterm.js (`@xterm/xterm` with `@xterm/addon-canvas`, JetBrains Mono 15 px, background
+   `#0b0e14`) in headless Chromium and screenshot the terminal at twice the size; rows below the last line are cut off
+   the inline ones. Save as lossless WebP (Pillow: `lossless=True, method=6`).
+4. `dev-dashboard-overview` and `dev-dashboard-database`: while that `azu dev` runs, Playwright at 1440x920,
+   `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard` and `/dev-dashboard#database`; WebP quality 90.
+5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
+   that are in the image.
+
+The files are 41 to 196 KB, 0.65 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 

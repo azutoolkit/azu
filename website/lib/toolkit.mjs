@@ -201,6 +201,16 @@ export const projects = [
 <section class="section-tight">
   <div class="wrap kit-split reveal">
     <div>
+      <p class="eyebrow amber">azu new</p>
+      <h2>A project that already compiles</h2>
+      <p class="lead">One command writes the project, generates its secrets into a git-ignored <code>.env</code>, makes the first commit, installs the shards and type-checks the result. Without <code>--yes</code> it asks, one step per option.</p>
+    </div>
+    {{shot cli-new}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
       <p class="eyebrow amber">Generators</p>
       <h2>One line per piece</h2>
       <p class="lead">Each generator writes code in the same contract style as the rest of the app, and a scaffold adds its section to the navigation.</p>
@@ -209,6 +219,46 @@ export const projects = [
       <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
       {{code toolkit/cli-generators.sh}}
     </div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Preview</p>
+      <h2>See the files before they exist</h2>
+      <p class="lead">A generator run on a terminal opens a preview: every file it would create or change, with its content. <code>--dry-run</code> prints the same plan and writes nothing.</p>
+    </div>
+    {{shot cli-generate}}
+  </div>
+</section>
+<section class="section-tight" id="dev">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">azu dev</p>
+      <h2>A dashboard in the terminal</h2>
+      <p class="lead"><code>azu dev</code> builds the app, runs it and rebuilds when a source file changes. On a terminal it opens a dashboard: the build, the app's requests, queries, errors and log, sent by the app itself.</p>
+    </div>
+    {{shot cli-dev-overview}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Commands panel</p>
+      <h2>The other commands, one key away</h2>
+      <p class="lead">Migrations, tests, routes and the doctor run from the dashboard while the app keeps serving. A Console panel evaluates Crystal with the app loaded.</p>
+    </div>
+    {{shot cli-dev-commands}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Diagnostics</p>
+      <h2>What is routed, and what is wrong</h2>
+      <p class="lead"><code>azu routes</code> reads the routes and their contract types from the compiled app. <code>azu doctor</code> runs checks that change nothing and says which one failed.</p>
+    </div>
+    {{shot cli-routes-doctor}}
   </div>
 </section>`,
     azu: null,
