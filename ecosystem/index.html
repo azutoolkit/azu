@@ -89,80 +89,112 @@
 </section>
 
 <section class="section-tight">
-  <div class="wrap kit-rows">
-    <article class="kit-row kit-row-azu reveal">
-      <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
-      <div>
-        <h2><a href="../">Azu</a></h2>
-        <p>The web framework: every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.</p>
-        <p><strong>In the toolkit:</strong> it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="../features/">Features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/azu"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
+  <div class="wrap">
+    <h2 class="sr-only">The projects</h2>
+    <div class="kit-grid reveal">
+    <article class="kit-card accent-teal kit-card-azu">
+      <header class="kit-card-head">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
+        <div>
+          <h2><a href="../features/">Azu</a></h2>
+          <p class="kit-card-tagline">The web framework of the toolkit.</p>
+        </div>
+      </header>
+      <p>Every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.</p>
+      <ul class="kit-card-facts" aria-label="Azu at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22.1+</li><li class="pill">v1.5.6</li></ul>
+      <p class="kit-card-azu-note"><strong>In the toolkit</strong> it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../features/">See the features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/azu" aria-label="Azu repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://azutopia.gitbook.io/azu/" aria-label="Azu: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
     </article>
-    <article class="kit-row reveal">
-      <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg></div>
-      <div>
-        <h2><a href="../ecosystem/cql/">CQL</a></h2>
-        <p>Schemas, models and queries are Crystal code, so a misspelled column or a value of the wrong type stops the build instead of failing in production. For SQLite, PostgreSQL, MySQL and CockroachDB.</p>
-        <p><strong>With Azu:</strong> <code>require "azu/cql"</code> declares the schema with <code>Azu::CQL.schema</code>, builds a model from a request contract with <code>FromRequest</code>, and ties every query to the request that ran it. The development dashboard shows slow queries and N+1 patterns, and has a SQL playground.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="../ecosystem/cql/">Learn more <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/cql"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
+    <article class="kit-card accent-teal">
+      <header class="kit-card-head">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg></div>
+        <div>
+          <h2><a href="../ecosystem/cql/">CQL</a></h2>
+          <p class="kit-card-tagline">A type-safe query builder and Active Record ORM for Crystal.</p>
+        </div>
+      </header>
+      <p>Schemas, models and queries are Crystal code, so a misspelled column or a value of the wrong type stops the build instead of failing in production. For SQLite, PostgreSQL, MySQL and CockroachDB.</p>
+      <ul class="kit-card-facts" aria-label="CQL at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.19.1+</li><li class="pill">SQLite · PostgreSQL · MySQL · CockroachDB</li></ul>
+      <p class="kit-card-azu-note"><strong>With Azu</strong> <code>require "azu/cql"</code> declares the schema with <code>Azu::CQL.schema</code>, builds a model from a request contract with <code>FromRequest</code>, and ties every query to the request that ran it. The development dashboard shows slow queries and N+1 patterns, and has a SQL playground.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../ecosystem/cql/">Explore CQL <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/cql" aria-label="CQL repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://azutopia.gitbook.io/cql" aria-label="CQL: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
     </article>
-    <article class="kit-row reveal">
-      <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg></div>
-      <div>
-        <h2><a href="../ecosystem/joobq/">JoobQ</a></h2>
-        <p>Typed jobs, retries, dead letters and cron. The shard runs jobs in any Crystal program, straight on your Redis, with no server and no licence key.</p>
-        <p><strong>With Azu:</strong> <code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success with <code>Azu::Jobs.enqueue_later</code>, and lists a failing request's jobs on the exception page.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="../ecosystem/joobq/">Learn more <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/joobq"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
+    <article class="kit-card accent-amber">
+      <header class="kit-card-head">
+        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg></div>
+        <div>
+          <h2><a href="../ecosystem/joobq/">JoobQ</a></h2>
+          <p class="kit-card-tagline">Background jobs for Crystal on your own Redis.</p>
+        </div>
+      </header>
+      <p>Typed jobs, retries, dead letters and cron. The shard runs jobs in any Crystal program, straight on your Redis, with no server and no licence key.</p>
+      <ul class="kit-card-facts" aria-label="JoobQ at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22+</li><li class="pill">Redis 6.2+</li></ul>
+      <p class="kit-card-azu-note"><strong>With Azu</strong> <code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success with <code>Azu::Jobs.enqueue_later</code>, and lists a failing request's jobs on the exception page.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../ecosystem/joobq/">Explore JoobQ <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/joobq" aria-label="JoobQ repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://github.com/azutoolkit/joobq/blob/master/docs/README.md" aria-label="JoobQ: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
     </article>
-    <article class="kit-row reveal">
-      <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></div>
-      <div>
-        <h2><a href="../ecosystem/authly/">Authly</a></h2>
-        <p>A library built on Crystal's standard <code>HTTP::Handler</code>. Mount it as an authorization server, protect your API routes as a resource server, or run both in the same process.</p>
-        <p><strong>With Azu:</strong> Azu has an Authly authenticator beside its bearer and JWT ones: <code>config.auth.authly(verifier)</code> turns an Authly token into the request's principal. An endpoint then says what it needs with <code>require_role</code> and <code>require_scopes</code>, and the router answers 401 or 403 before <code>call</code> runs.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="../ecosystem/authly/">Learn more <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/authly"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
+    <article class="kit-card accent-violet">
+      <header class="kit-card-head">
+        <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></div>
+        <div>
+          <h2><a href="../ecosystem/authly/">Authly</a></h2>
+          <p class="kit-card-tagline">OAuth 2.0 and OpenID Connect for Crystal.</p>
+        </div>
+      </header>
+      <p>A library built on Crystal's standard <code>HTTP::Handler</code>. Mount it as an authorization server, protect your API routes as a resource server, or run both in the same process.</p>
+      <ul class="kit-card-facts" aria-label="Authly at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22+</li><li class="pill">No framework required</li></ul>
+      <p class="kit-card-azu-note"><strong>With Azu</strong> Azu has an Authly authenticator beside its bearer and JWT ones: <code>config.auth.authly(verifier)</code> turns an Authly token into the request's principal. An endpoint then says what it needs with <code>require_role</code> and <code>require_scopes</code>, and the router answers 401 or 403 before <code>call</code> runs.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../ecosystem/authly/">Explore Authly <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/authly" aria-label="Authly repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://github.com/azutoolkit/authly/blob/master/docs/README.md" aria-label="Authly: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
     </article>
-    <article class="kit-row reveal">
-      <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-cookie"/></svg></div>
-      <div>
-        <h2><a href="../ecosystem/session/">Session</a></h2>
-        <p>A session is a Crystal class with typed properties, kept in a cookie, in memory, in Redis or in clustered Redis.</p>
-        <p><strong>With Azu:</strong> Azu reads sessions through <code>Azu::SessionAdapter</code>, and <code>require "session/azu"</code> fills it: an endpoint gets a typed <code>context.session</code> and <code>context.flash</code>, with the secret read through <code>Azu::Env.secret</code>.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="../ecosystem/session/">Learn more <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/session"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
+    <article class="kit-card accent-teal">
+      <header class="kit-card-head">
+        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-cookie"/></svg></div>
+        <div>
+          <h2><a href="../ecosystem/session/">Session</a></h2>
+          <p class="kit-card-tagline">Type-safe session management for Crystal.</p>
+        </div>
+      </header>
+      <p>A session is a Crystal class with typed properties, kept in a cookie, in memory, in Redis or in clustered Redis.</p>
+      <ul class="kit-card-facts" aria-label="Session at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22.1+</li><li class="pill">Cookie · Memory · Redis</li></ul>
+      <p class="kit-card-azu-note"><strong>With Azu</strong> Azu reads sessions through <code>Azu::SessionAdapter</code>, and <code>require "session/azu"</code> fills it: an endpoint gets a typed <code>context.session</code> and <code>context.flash</code>, with the secret read through <code>Azu::Env.secret</code>.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../ecosystem/session/">Explore Session <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/session" aria-label="Session repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://azutopia.gitbook.io/session" aria-label="Session: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
     </article>
-    <article class="kit-row reveal">
-      <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
-      <div>
-        <h2><a href="../ecosystem/cli/">Azu CLI</a></h2>
-        <p>It creates Azu projects, generates code, manages the CQL database and runs a development server that rebuilds when your sources change.</p>
-        <p><strong>With Azu:</strong> it is where most apps start. See <a href="../get-started/">Get started</a>.</p>
-      </div>
-      <div class="links">
-        <a class="btn btn-primary btn-small" href="../ecosystem/cli/">Learn more <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/azu_cli"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a>
-      </div>
+    <article class="kit-card accent-amber">
+      <header class="kit-card-head">
+        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+        <div>
+          <h2><a href="../ecosystem/cli/">Azu CLI</a></h2>
+          <p class="kit-card-tagline">The command line for the Azu Toolkit.</p>
+        </div>
+      </header>
+      <p>It creates Azu projects, generates code, manages the CQL database and runs a development server that rebuilds when your sources change.</p>
+      <ul class="kit-card-facts" aria-label="Azu CLI at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22.1+</li><li class="pill">Web, API and CLI projects</li></ul>
+      <p class="kit-card-azu-note"><strong>With Azu</strong> it is where most apps start. See <a href="../get-started/">Get started</a>.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../ecosystem/cli/">Explore Azu CLI <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/azu_cli" aria-label="Azu CLI repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md" aria-label="Azu CLI: commands">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
     </article>
-  </div>
+    </div>
 </section>
 
 <section class="section-tight">

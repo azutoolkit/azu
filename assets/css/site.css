@@ -542,19 +542,45 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 @media (max-width: 900px) { .feature-group { grid-template-columns: minmax(0, 1fr); } .feature-group > header { position: static; } }
 @media (max-width: 620px) { .feature-list { grid-template-columns: minmax(0, 1fr); } }
 
-.kit-rows { display: grid; gap: 1.25rem; }
-.kit-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem; }
-.kit-row h2 { font-size: 1.6rem; }
-.kit-row p { color: var(--muted); margin: 0.4rem 0 0; max-width: 44rem; }
-.kit-row .card-icon { width: 56px; height: 56px; margin: 0; }
-.kit-row .card-icon .i { width: 27px; height: 27px; }
-.kit-row .links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-@media (max-width: 760px) { .kit-row { grid-template-columns: minmax(0, 1fr); } }
-.kit-row h2 a { color: inherit; text-decoration: none; }
-.kit-row h2 a:hover { color: var(--teal); }
-.kit-row .links { flex-direction: column; align-items: stretch; }
-.kit-row .links .btn { justify-content: center; }
-.kit-row-azu { border-color: rgb(var(--teal-rgb) / 0.45); }
+/* The toolkit page: a grid of cards. A card is not a link; its title and footer links are. */
+.kit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 1140px) { .kit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 660px) { .kit-grid { grid-template-columns: minmax(0, 1fr); } }
+.kit-card { --accent: var(--teal); --accent-rgb: var(--teal-rgb); position: relative; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem 1.5rem 1.1rem; overflow: hidden; transition: transform 0.3s var(--ease), border-color 0.3s, background 0.3s; }
+.kit-card.accent-amber { --accent: var(--amber-text); --accent-rgb: 255 184 77; }
+.kit-card.accent-violet { --accent: var(--violet); --accent-rgb: var(--violet-rgb); }
+/* The accent: a hand-drawn stroke along the top edge, wider when the card is active. */
+.kit-card::before { content: ""; position: absolute; top: 0; left: 1.5rem; width: 3.25rem; height: 3px; border-radius: 0 0 3px 4px; background: var(--accent); transition: width 0.35s var(--ease); }
+.kit-card:hover, .kit-card:focus-within { transform: translateY(-4px); border-color: rgb(var(--accent-rgb) / 0.55); background: var(--panel-2); }
+.kit-card:hover::before, .kit-card:focus-within::before { width: calc(100% - 3rem); }
+.kit-card-azu { border-color: rgb(var(--teal-rgb) / 0.45); }
+.kit-card-head { display: flex; align-items: center; gap: 1rem; }
+.kit-card-head .card-icon { width: 52px; height: 52px; margin: 0; flex: none; }
+.kit-card-head .card-icon .i { width: 25px; height: 25px; }
+.kit-card:nth-child(even) .card-icon { transform: rotate(2deg); }
+.kit-card h2 { font-size: 1.7rem; }
+.kit-card h2 a { color: inherit; text-decoration: none; }
+.kit-card h2 a:hover { color: var(--accent); }
+.kit-card p { color: var(--muted); font-size: 0.96rem; margin: 0; }
+.kit-card p.kit-card-tagline { font: italic 480 1.02rem/1.3 var(--font-display); color: var(--text); margin-top: 0.15rem; }
+.kit-card-facts, .kit-card-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
+.kit-card-facts { gap: 0.4rem; }
+.kit-card-facts .pill { font-size: 0.8rem; padding: 0.22rem 0.65rem; }
+.kit-card p.kit-card-azu-note { font-size: 0.9rem; line-height: 1.55; padding-left: 0.9rem; border-left: 2px solid rgb(var(--accent-rgb) / 0.5); }
+.kit-card-azu-note strong { display: block; font: 600 0.72rem/1.6 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.kit-card-azu-note code { overflow-wrap: anywhere; white-space: normal; }
+.kit-card-links { margin-top: auto; padding-top: 0.7rem; border-top: 1px dashed var(--line); gap: 0 0.95rem; align-items: center; }
+.kit-card-links li:first-child { margin-right: auto; }
+.kit-card-links a { display: inline-flex; align-items: center; gap: 0.4em; min-height: 2.25rem; font-size: 0.9rem; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.kit-card-links a:hover { color: var(--text-strong); text-decoration: underline; }
+.kit-card-links a.kit-card-more { font-weight: 600; color: var(--accent); }
+.kit-card-links a.kit-card-more:hover { color: var(--text-strong); }
+.kit-card-more .i { transition: transform 0.2s var(--ease); }
+.kit-card-more:hover .i { transform: translateX(3px); }
+/* A narrow card puts its main link on a line of its own, so no card wraps its links unevenly. */
+.kit-card { container-type: inline-size; }
+@container (max-width: 318px) { .kit-card-links li:first-child { flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { .kit-card:hover, .kit-card:focus-within { transform: none; } }
 .card-icon.accent-teal { background: rgb(var(--teal-rgb) / 0.12); color: var(--teal); }
 .card-icon.accent-amber { background: rgb(255 184 77 / 0.14); color: var(--amber-text); }
 .card-icon.accent-violet { background: rgb(var(--violet-rgb) / 0.12); color: var(--violet); }
