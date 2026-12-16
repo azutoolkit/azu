@@ -48,3 +48,11 @@ page under `ecosystem/<slug>/`, a row on the toolkit page, a card on the home pa
 samples are in `src/snippets/toolkit/`, copied from each project's README (the "with Azu" samples from Azu's own
 docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
 project's README changes, update its entry and its snippets by hand.
+
+## Documentation links
+
+A link to a documentation page is written `{{doc docs/<file>.md}}` (an `#anchor` may follow, in GitHub's form) and
+goes to the page on GitBook. `lib/docs.mjs` works out the address from `docs/SUMMARY.md`: the slug of the page's
+section, then the file's name, so `docs/reference/api/auth.md` is `reference/auth`. The links in `features.md`
+go through the same map. `check.mjs` fails when a built page links to `docs/` on GitHub. The build cannot fetch
+GitBook, so after renaming a section in `SUMMARY.md` check a few links by hand once GitBook has synced.

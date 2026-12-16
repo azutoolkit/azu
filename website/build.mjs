@@ -16,6 +16,7 @@ import { highlight, escapeHtml } from "./lib/highlight.mjs"
 import { benchmarks } from "./lib/benchmarks.mjs"
 import { features } from "./lib/features.mjs"
 import * as toolkit from "./lib/toolkit.mjs"
+import { docs } from "./lib/docs.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -36,7 +37,9 @@ const partials = Object.fromEntries(
   readdirSync(join(src, "partials")).map(name => [name.replace(/\.[^.]+$/, ""), read(join(src, "partials", name)).trimEnd()]),
 )
 const bench = benchmarks(join(repo, "benchmark", "snapshots"))
-const featureList = features(repo, `${REPO_URL}/blob/master`)
+// Documentation links go to GitBook; lib/docs.mjs knows each page's address there.
+const docPages = docs(repo, DOCS_URL)
+const featureList = features(repo, `${REPO_URL}/blob/master`, docPages)
 
 function frontMatter(source) {
   const match = source.match(/^<!--\n([\s\S]*?)\n-->\n/)
@@ -73,6 +76,7 @@ function render(template, vars) {
     })
   }
   html = html.replace(/\{\{code\s+(\S+?)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, file, rest) => snippet(file, attributes(rest)))
+  html = html.replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
   html = html.replace(/\{\{bench\s+([\w-]+)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, what, rest) => bench.render(what, attributes(rest)))
   html = html.replace(/\{\{(\w+)\}\}/g, (whole, name) => {
     if (!(name in vars)) throw new Error(`unknown variable ${whole}`)
@@ -106,7 +110,11 @@ function build() {
     const root = meta.absolute ? BASE_PATH : depth === 0 ? "./" : "../".repeat(depth)
     const path = target.replace(/index\.html$/, "")
     const blob = `${REPO_URL}/blob/master`
-    const local = html => html.replaceAll("{{root}}", root).replaceAll("{{blob}}", blob)
+    const local = html =>
+      html
+        .replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
+        .replaceAll("{{root}}", root)
+        .replaceAll("{{blob}}", blob)
     const vars = {
       title: meta.title,
       description: meta.description,

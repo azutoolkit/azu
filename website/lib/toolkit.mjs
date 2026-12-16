@@ -54,7 +54,7 @@ export const projects = [
       title: "Every query, tied to its request",
       text: `<code>require "azu/cql"</code> declares the schema with <code>Azu::CQL.schema</code>, builds a model from a request contract with <code>FromRequest</code>, and ties every query to the request that ran it. The development dashboard shows slow queries and N+1 patterns, and has a SQL playground.`,
       code: { file: "cql-azu.cr", title: "with azu/cql" },
-      link: ["The CQL bridge", "{{blob}}/docs/reference/api/cql-bridge.md"],
+      link: ["The CQL bridge", "{{doc docs/reference/api/cql-bridge.md}}"],
     },
   },
   {
@@ -101,7 +101,7 @@ export const projects = [
       title: "A job knows the request that enqueued it",
       text: `<code>require "azu/joobq"</code> makes a job carry the id of the request that enqueued it, holds a job until the response is a success with <code>Azu::Jobs.enqueue_later</code>, and lists a failing request's jobs on the exception page.`,
       code: { file: "joobq-azu.cr", title: "with azu/joobq" },
-      link: ["The JoobQ bridge", "{{blob}}/docs/reference/api/joobq-bridge.md"],
+      link: ["The JoobQ bridge", "{{doc docs/reference/api/joobq-bridge.md}}"],
     },
   },
   {
@@ -143,7 +143,7 @@ export const projects = [
       title: "Roles and scopes, declared on the route",
       text: `Azu has an Authly authenticator beside its bearer and JWT ones: <code>config.auth.authly(verifier)</code> turns an Authly token into the request's principal. An endpoint then says what it needs with <code>require_role</code> and <code>require_scopes</code>, and the router answers 401 or 403 before <code>call</code> runs.`,
       code: { file: "authly-azu.cr", title: "an Azu endpoint" },
-      link: ["Authentication and authorization", "{{blob}}/docs/reference/api/auth.md"],
+      link: ["Authentication and authorization", "{{doc docs/reference/api/auth.md}}"],
     },
   },
   {
@@ -172,7 +172,7 @@ export const projects = [
       title: "A typed session on every request",
       text: `Azu reads sessions through <code>Azu::SessionAdapter</code>, and <code>require "session/azu"</code> fills it: an endpoint gets a typed <code>context.session</code> and <code>context.flash</code>, with the secret read through <code>Azu::Env.secret</code>.`,
       code: { file: "session-azu.cr", title: "with session/azu" },
-      link: ["Use sessions", "{{blob}}/docs/how-to/middleware/use-sessions.md"],
+      link: ["Use sessions", "{{doc docs/how-to/middleware/use-sessions.md}}"],
     },
   },
   {
