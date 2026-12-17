@@ -1,0 +1,27 @@
+# Blog: guide for coding agents
+
+Read this before changing the project. It says how the code is laid out, which commands check a change, and
+where the documentation of the installed framework versions is.
+
+## Commands
+
+```bash
+shards install                 # dependencies (run it first: the docs below live in lib/)
+azu db:setup                   # create the database and run the migrations
+azu dev                        # run the app, rebuilding on change
+crystal spec                   # tests
+crystal tool format --check    # formatting, as CI checks it
+azu routes                     # every route with its request and response types
+azu generate --help            # the generators; prefer them to writing a layer by hand
+```
+
+## Documentation for the installed versions
+
+After `shards install` the documentation of each library, at the version this project uses, is on disk.
+Read it there instead of answering from memory: these libraries change between releases.
+
+| Library | Start at | For |
+|---|---|---|
+| Azu | `lib/azu/docs/SUMMARY.md` | endpoints, request contracts, responses, templates, channels, handlers |
+| CQL | `lib/cql/docs/SUMMARY.md` | models, queries, migrations, schema |
+

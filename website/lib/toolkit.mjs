@@ -238,6 +238,7 @@ export const projects = [
       ["Database commands", "Create, migrate, roll back, seed, reset and status, on CQL migrations."],
       ["Development server", "<code>azu dev</code> rebuilds and restarts the app when sources change, and keeps the running app when a build fails."],
       ["Diagnostics", "<code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment and <code>azu console</code> opens Crystal's interpreter with the app loaded."],
+      ["Ready for coding agents", "Every new project has an <code>AGENTS.md</code> with its commands, layout and rules, and <code>azu mcp</code> connects an assistant to the toolkit. <a href=\"{{root}}ecosystem/ai-agents/\">Azu and AI agents</a>."],
       ["OpenAPI", "Export a document from the code, or generate code from a document."],
       ["Ready for coding agents", "Every project gets an <code>AGENTS.md</code> that tells a coding agent how the app is laid out and where the installed shards keep their docs."],
     ],
@@ -543,4 +544,5 @@ export const footerLinks = () =>
   [
     ...projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`),
     `        <li><a href="{{root}}ecosystem/developer-dashboard/">Dev dashboard</a></li>`,
+    `        <li><a href="{{root}}ecosystem/ai-agents/">AI agents</a></li>`,
   ].join("\n")

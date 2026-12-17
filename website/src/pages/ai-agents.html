@@ -1,0 +1,93 @@
+<!--
+title: Azu and AI agents · Azu
+description: How coding agents work in an Azu project: an AGENTS.md in every new project, version-matched documentation on disk, typed contracts the compiler checks, and a local MCP server for the toolkit.
+out: ecosystem/ai-agents/index.html
+page: ecosystem
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> AI agents</p>
+    <div class="kit-title reveal">
+      <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+      <h1>Azu and AI agents</h1>
+    </div>
+    <p class="kit-tagline">A project a coding agent can read, change and check.</p>
+    <p class="lead">A new Azu project tells an agent how it is laid out and which commands prove a change. The documentation of the installed versions is on disk, the compiler checks the contracts an agent writes, and a local MCP server gives an assistant the toolkit's source, generators and telemetry.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#agents-md">What a project ships <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="https://github.com/azutoolkit/mcp">Azu Toolkit MCP <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
+    </div>
+    <ul class="hero-meta"><li class="pill"><code>AGENTS.md</code> in every new project</li><li class="pill">Docs in <code>lib/</code>, at your versions</li><li class="pill">MCP server: preview</li></ul>
+  </div>
+</section>
+
+<section class="section-tight" id="agents-md">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">In every new project</p>
+      <h2>A guide the agent reads first</h2>
+      <p class="lead"><code>azu new</code> writes an <code>AGENTS.md</code>: the commands that install, run and test the project, where each layer lives, and the rules of the codebase, such as one response type per endpoint, validation in the request contract and secrets from the environment.</p>
+      <p>It ends with the rule that matters most for generated work: run the tests and the format check before saying a change is done, and report a failure as it is.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/cli/">The Azu CLI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">AGENTS.md</span></div>
+{{code toolkit/agents-md.txt label="AGENTS.md"}}
+</div>
+      <p class="sim">The start of the <code>AGENTS.md</code> that <code>azu new blog</code> writes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Why it works</p>
+      <h2>Less to guess, more that is checked</h2>
+      <p class="lead">An agent is most useful where a wrong answer is caught early and the right one is written down nearby.</p>
+    </div>
+    <div class="cards reveal">
+      <article class="card"><h3>Docs at the installed version</h3><p>After <code>shards install</code> the documentation of Azu, CQL and JoobQ is in <code>lib/&lt;shard&gt;/docs</code>, at the versions the project uses. The guide tells the agent to read it there, not to answer from memory.</p></article>
+      <article class="card"><h3>Contracts the compiler checks</h3><p>An endpoint names its request and response types. A handler that returns the wrong type, or reads a field the contract does not have, fails the build, before any request is made.</p></article>
+      <article class="card"><h3>Generators with a preview</h3><p><code>azu generate</code> writes a whole layer the way the project already does it. <code>--dry-run</code> shows the files first, and <code>azu undo</code> reverts the last one.</p></article>
+      <article class="card"><h3>Commands that answer in text</h3><p><code>azu routes</code> lists every route with its types and <code>azu doctor</code> checks the environment. Commands print plain lines off a terminal, and <code>--ui json</code> gives one JSON object per line.</p></article>
+      <article class="card"><h3>An API that describes itself</h3><p>The OpenAPI 3.1 document is built from the endpoint contracts, so what an agent reads about the API is what the code does. <a href="{{doc docs/reference/api/openapi.md}}">OpenAPI</a>.</p></article>
+      <article class="card"><h3>One way to write each thing</h3><p>Endpoints, requests, pages and services have fixed names and places. A change by an agent looks like a change by the team, and is reviewed the same way.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="mcp">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Model Context Protocol</p>
+      <h2>The toolkit as tools for your assistant</h2>
+      <p class="lead">Azu Toolkit MCP is a server written in Crystal that runs on your machine over stdio, with no hosted service. It covers Azu, the CLI, CQL, JoobQ, JoobQ Pro, Authly, Session and Schema.</p>
+      <p><code>azu mcp</code> starts it or prints the configuration for your client; it does not change editor settings. With <code>azu dev --snapshot</code> the assistant reads the same telemetry as the terminal dashboard.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/azu_cli/blob/master/docs/command-reference/azu-mcp.md">azu mcp <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp/blob/main/docs/clients.md">VS Code, Codex and Claude Code <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">config.yml</span></div>
+{{code toolkit/mcp-config.yml}}
+</div>
+      <div class="window" style="margin-top:1rem" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code toolkit/mcp-setup.sh}}
+</div>
+      <p class="sim">A workspace in a configuration file you own, outside the project, then the server. From the <code>azu mcp</code> reference.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="cards reveal" style="margin-top:2rem">
+      <article class="card"><h3>Source and docs, version-matched</h3><p>Search the documentation, read source and find symbols of the versions the project has installed.</p></article>
+      <article class="card"><h3>Compiler evidence</h3><p>The type at a position, a definition, and the diagnostics of a build, from Crystal's own tools.</p></article>
+      <article class="card"><h3>Generators as reviewed plans</h3><p>A generator call returns the exact files with their hashes and a plan that expires. You approve it in your terminal before anything is written.</p></article>
+      <article class="card"><h3>Builds, tests and doctor</h3><p>Each returns an operation id whose status the assistant has to check, so a queued run is never reported as a pass.</p></article>
+      <article class="card"><h3>The running app</h3><p>Requests, errors, routes, queries, migrations, jobs, workflows, dead letters, sessions, cache, components and mailers, from the telemetry snapshot.</p></article>
+      <article class="card"><h3>Operations with approval</h3><p>A change to production needs a named target and a separate approval in the terminal. Where a library lacks the reviewed API, the server refuses.</p></article>
+    </div>
+    <div class="note reveal" style="margin-top:1.5rem"><strong>A preview, and not a sandbox.</strong> The server is installed separately from the CLI and is in preview. Trusting a workspace lets it compile and run that project's code as your user, so trust only projects whose macros and initializers you would run yourself.</div>
+  </div>
+</section>
