@@ -1,0 +1,6 @@
+# ~/.config/azu-mcp/config.yml
+workspaces:
+  store:
+    root: /absolute/path/to/store
+    trusted: true
+    snapshot: /absolute/private/path/store/snapshot.json
