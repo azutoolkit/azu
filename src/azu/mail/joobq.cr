@@ -14,6 +14,20 @@ require "../joobq/joobq"
 
 module Azu
   module Mail
+    # JoobQ describes a job's fields with `json_schema`, which it gives only to types that include
+    # JSON::Serializable after joobq is loaded: when `azu/mail` came first, the message types lack it.
+    class Message
+      extend ::JSON::Schema
+    end
+
+    struct Attachment
+      extend ::JSON::Schema
+    end
+
+    struct Address
+      extend ::JSON::Schema
+    end
+
     struct DeliveryJob
       include ::JoobQ::Job
       include ::Azu::Jobs::Traced

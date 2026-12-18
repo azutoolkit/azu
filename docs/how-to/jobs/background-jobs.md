@@ -31,7 +31,7 @@ JoobQ reads its Redis connection from the environment (`REDIS_HOST`, `REDIS_PORT
 
 A job is a struct that includes `JoobQ::Job`, with the data it needs and a `perform` method. `queue "default", 2, EmailJob` starts two workers for that queue.
 
-<!-- skip -->
+<!-- prelude -->
 ```crystal
 require "joobq"
 
@@ -68,7 +68,6 @@ Generated projects keep the same settings in `config/joobq.<environment>.yml` an
 
 `enqueue` puts the job on the queue now, `enqueue_at` delays it by a time span, and `schedule(every:)` repeats it.
 
-<!-- skip -->
 ```crystal
 struct WelcomeRequest
   include Azu::Request

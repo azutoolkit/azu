@@ -8,6 +8,7 @@ description: "Azu::Mailer, Azu::Mail::Message and the SMTP, log and memory trans
 document, and transports that deliver it. It is opt-in (`require "azu"` alone does not load it) and needs no
 extra shard. It sends mail; it does not receive it, and it has no provider HTTP APIs: delivery is SMTP.
 
+<!-- prelude -->
 ```crystal
 require "azu"
 require "azu/mail"
@@ -113,7 +114,6 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 `require "azu/mail/joobq"` (after `azu/joobq`) adds `Message#deliver_later` and `Azu::Mail::DeliveryJob`. Register
 the job on a queue named `config.mail.queue`:
 
-<!-- skip -->
 ```crystal
 require "azu/joobq"
 require "azu/mail/joobq"
