@@ -49,7 +49,7 @@
 - [Public API](https://azutoolkit.github.io/azu/docs/joobq/reference/public-api): The public Crystal API of JoobQ Core that is frozen for 1.0, what is deprecated, and what is not covered.
 - [Error codes](https://azutoolkit.github.io/azu/docs/joobq/reference/error-codes): The diagnostic codes JoobQ Core puts at the end of its own error messages, with what each means and what to do.
 - [Delivery guarantees](https://azutoolkit.github.io/azu/docs/joobq/reference/delivery-guarantees): What JoobQ Core promises after each failure, when a job body can run twice, and what it does not guarantee.
-- [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro 0.2.4 beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs, metrics and licensing.
+- [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro 0.8.0 beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs, metrics and licensing.
 - [Workflow DSL reference](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-dsl): The complete preview authoring surface, with explicit ordering and data references.
 - [Lifecycle controls](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls): Use existing lifecycle capabilities through declarative Crystal helpers.
 - [Azu CLI and terminal dashboard](https://azutoolkit.github.io/azu/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.62 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard.

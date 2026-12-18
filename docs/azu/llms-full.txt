@@ -56,10 +56,7 @@ module MyApp
   end
 end
 
-MyApp.start [
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start
 ```
 
 ```bash [Terminal]
@@ -69,7 +66,7 @@ curl "http://127.0.0.1:3000/hello?name=Ada"  # Hello, Ada!
 ```
 
 - `hello_request` is the `HelloRequest` Azu built for this request. Reading a field the contract does not declare, or returning anything but a `HelloResponse`, is a compile error.
-- The handler array is used exactly as given. `MyApp.start` with no argument uses the default stack: request id, logging, error pages, security headers and static files.
+- `MyApp.start` serves the default stack: request id, logging, error pages, security headers and static files. An array passed to it is used exactly as given (see [App](/azu/reference/api/app#start)).
 - The project setup (`shard.yml`, a test, templates) is in [Getting started](/azu/tutorials/getting-started). To have a project generated for you, see [Get started in 5 minutes](https://github.com/azutoolkit/azu#get-started-in-5-minutes).
 
 ## Design pillars
@@ -874,40 +871,37 @@ handlers.
 
 <summary>How do I handle authentication?</summary>
 
-Implement it as a handler that runs before the router, and reject unauthenticated requests there:
+Configure an authenticator on `config.auth` and declare who may call each endpoint with `require_role`
+(or `public!`). With auth configured, the default stack authenticates before routing (`401`) and checks the role
+after it (`403`):
 
 ```crystal
-class AuthenticationHandler
-  include HTTP::Handler
-
-  def initialize(@token : String)
-  end
-
-  def call(context : HTTP::Server::Context)
-    unless context.request.headers["Authorization"]? == "Bearer #{@token}"
-      context.response.status = HTTP::Status::UNAUTHORIZED
-      context.response.print "Authentication required"
-      return
-    end
-
-    call_next(context)
-  end
-end
-
 module MyApp
   include Azu
+
+  configure do |config|
+    config.auth.bearer({Azu::Env.secret("API_TOKEN") => Azu::Auth::Identity.new("ops", roles: ["admin"])})
+    # or: config.auth.jwt Azu::Env.secret("JWT_SECRET")
+    config.auth.role_hierarchy :viewer, :admin
+  end
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  AuthenticationHandler.new(ENV["API_TOKEN"]),
-] of HTTP::Handler
+struct ReportsEndpoint
+  include Azu::Endpoint(Azu::Request, Azu::Response::Empty)
+
+  get "/reports"
+  require_role :admin
+
+  def call : Azu::Response::Empty
+    Azu::Response::Empty.new
+  end
+end
+
+MyApp.start
 ```
 
-An array passed to `start` replaces the default handler stack, so list the handlers you still want. See
-[Create Custom Middleware](/azu/how-to/middleware/create-custom-middleware).
+See [Authentication and authorization](/azu/reference/api/auth) and
+[Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize).
 
 </details>
 
@@ -1239,15 +1233,12 @@ module MyApp
 end
 
 MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
   Azu::Handler::CORS.new(
     origins: ["http://localhost:3000"],
     methods: %w(GET POST PUT PATCH DELETE OPTIONS),
     headers: %w(Accept Content-Type Authorization)
   ),
-] of HTTP::Handler
+] of HTTP::Handler, defaults: true
 ```
 
 </details>
@@ -2143,8 +2134,8 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/user_api_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
-  c.pool.size = ENV["DATABASE_POOL_SIZE"]?.try(&.to_i) || 10
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/user_api_#{Azu::Env.environment}.db")
+  c.pool.size = Azu::Env.int("DATABASE_POOL_SIZE", 10)
 end
 
 Azu::CQL.attach { UserApiDB }
@@ -4822,13 +4813,13 @@ OPENAPI_INFO = Azu::OpenAPI::Info.new("Shop API", "1.0.0")
 
 ## Serve the document
 
-Add `Azu::OpenAPI::Handler` after the default handlers, in development only:
+Add `Azu::OpenAPI::Handler` to the default stack, in development only:
 
 ```crystal
-handlers = Azu::App.default.default_handlers
+handlers = [] of HTTP::Handler
 handlers << Azu::OpenAPI::Handler.new(Azu::App.default, info: OPENAPI_INFO) if MyApp.env.development?
 
-MyApp.start handlers
+MyApp.start handlers, defaults: true
 ```
 
 `GET /openapi.json` now answers `200` with the document as `application/json`, and `HEAD` with its
@@ -4845,7 +4836,7 @@ your authentication handler: the document lists every route, its parameters and 
 Pass `docs:` and the same handler serves a readable page of the document:
 
 ```crystal
-handlers = Azu::App.default.default_handlers
+handlers = [] of HTTP::Handler
 handlers << Azu::OpenAPI::Handler.new(Azu::App.default, info: OPENAPI_INFO, docs: "/docs") if MyApp.env.development?
 ```
 
@@ -4960,10 +4951,7 @@ class OpenAPIDocument
   end
 end
 
-handlers = Azu::App.default.default_handlers
-handlers << OpenAPIDocument.new(document.to_json)
-
-MyApp.start handlers
+MyApp.start [OpenAPIDocument.new(document.to_json)] of HTTP::Handler, defaults: true
 ```
 
 Build the document after every route is declared, as here at boot. The script above can make the same edits before it
@@ -5863,13 +5851,7 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  ValidationErrorHandler.new,
-  # ... other handlers
-] of HTTP::Handler
+MyApp.start [ValidationErrorHandler.new] of HTTP::Handler, defaults: true
 ```
 
 With it, `POST /register` with `email=ada@example.com` gets
@@ -6015,10 +5997,7 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::Rescuer.new,
-  # ... other handlers
-] of HTTP::Handler
+MyApp.start # the default stack: RequestId, Logger, Rescuer, ...
 ```
 
 ## HTTP error responses
@@ -6501,17 +6480,15 @@ end
 
 ## Error handler integration
 
-Custom errors need no handler of their own: `Rescuer` rescues every `Azu::Response::Error`, including yours.
+Custom errors need no handler of their own: `Rescuer`, part of the default stack, rescues every
+`Azu::Response::Error`, including yours.
 
 ```crystal
 module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start
 ```
 
 ## Using custom errors in endpoints
@@ -6750,7 +6727,7 @@ These are commonly written by hand and exist already:
 | You want | Use |
 |---|---|
 | Allow another origin to call the API | `Azu::Handler::CORS.new(origins: [...] of (String \| Regex))`, which also answers preflight requests |
-| Limit requests per client | `Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String)` |
+| Limit requests per client | `Azu::Handler::Throttle.new` |
 | A request id on every request and response | `Azu::Handler::RequestId.new` |
 | Gzip or deflate responses | `Azu::Handler::Compression.new`, after `Static` |
 | Security headers | `Azu::Handler::SecurityHeaders.new` |
@@ -6806,7 +6783,7 @@ class OnlyFor
   end
 end
 
-OnlyFor.new("/api", Azu::Handler::Throttle.new(interval: 5, duration: 60, threshold: 20, blacklist: [] of String, whitelist: [] of String))
+OnlyFor.new("/api", Azu::Handler::Throttle.new(duration: 60, threshold: 20))
 ```
 
 ## Handler ordering
@@ -6825,7 +6802,7 @@ MyApp.start [
   Azu::Handler::SecurityHeaders.new,
   Azu::Handler::CORS.new(origins: ["https://app.example.com"] of (String | Regex)), # before authentication
   Azu::Handler::Static.new(fallthrough: true),        # public files need no authentication
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
+  Azu::Handler::Throttle.new,
 ] of HTTP::Handler
 ```
 
@@ -7268,10 +7245,10 @@ Session::Web.use_store(Session::RedisStore(UserSession))
 pool = Session::ConnectionPool.new(Session::ConnectionPoolConfig.new(
   size: 20,
   timeout: 1.second,
-  redis_host: ENV.fetch("REDIS_HOST", "127.0.0.1"),
-  redis_port: ENV.fetch("REDIS_PORT", "6379").to_i,
-  redis_database: ENV.fetch("REDIS_DATABASE", "0").to_i,
-  redis_password: ENV["REDIS_PASSWORD"]?,
+  redis_host: Azu::Env.fetch("REDIS_HOST", "127.0.0.1"),
+  redis_port: Azu::Env.int("REDIS_PORT", 6379),
+  redis_database: Azu::Env.int("REDIS_DATABASE", 0),
+  redis_password: Azu::Env.fetch?("REDIS_PASSWORD"),
 ))
 Session.configure do |config|
   config.secret = Azu::Env.secret("SESSION_SECRET")
@@ -7826,9 +7803,7 @@ end
 ```
 
 ```crystal
-ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(
-  interval: 60, duration: 900, threshold: 5, blacklist: [] of String, whitelist: [] of String,
-))
+ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(interval: 60, threshold: 5))
 ```
 
 Five attempts a minute pass. The sixth is answered `429` with `Retry-After: 900` and the error body your client
@@ -7875,9 +7850,7 @@ MyApp.start [
     headers: %w(Content-Type Authorization),
     max_age: 600,
   ),
-  ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(
-    interval: 60, duration: 900, threshold: 5, blacklist: [] of String, whitelist: [] of String,
-  )),
+  ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(interval: 60, threshold: 5)),
   Azu::Handler::CSRF.new(skip_routes: ["/webhooks/", "/api/"]),
 ] of HTTP::Handler
 ```
@@ -7900,9 +7873,7 @@ def protected_handlers : Array(HTTP::Handler)
   [
     Azu::Handler::RequestId.new,
     Azu::Handler::Rescuer.new,
-    ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(
-      interval: 60, duration: 900, threshold: 5, blacklist: [] of String, whitelist: [] of String,
-    )),
+    ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(interval: 60, threshold: 5)),
     Azu::Handler::CSRF.new(skip_routes: ["/webhooks/", "/api/"]),
   ] of HTTP::Handler
 end
@@ -8520,12 +8491,7 @@ A `load_path` none of whose directories exists at that moment is ignored, and tr
 Add `Azu::Handler::Locale` to the handlers:
 
 ```crystal
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  Azu::Handler::Locale.new,
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Locale.new] of HTTP::Handler, defaults: true
 ```
 
 A browser that sends `Accept-Language: es-MX,es;q=0.9,en;q=0.8` is served in `es`, and one that asks only for
@@ -8882,16 +8848,16 @@ Because every connection has its own instance, per-connection state is a plain i
 ```crystal
 class CounterChannel < Azu::Channel
   @messages = 0
-  @joined_at = Time.utc
+  @joined_at = Azu::Clock.instant
 
   def on_connect
-    @joined_at = Time.utc
+    @joined_at = Azu::Clock.instant
     send "connected"
   end
 
   def on_message(message : String)
     @messages += 1
-    send({messages: @messages, seconds: (Time.utc - @joined_at).total_seconds.to_i}.to_json)
+    send({messages: @messages, seconds: (Azu::Clock.instant - @joined_at).total_seconds.to_i}.to_json)
   end
 
   def on_binary(binary : Bytes)
@@ -8988,8 +8954,8 @@ class PrivateChannel < Azu::Channel
 
   # Replace with a real check: a signed token, a session lookup, ...
   private def authenticate(token : String?) : String?
-    expected = ENV["CHANNEL_TOKEN"]?
-    return nil if token.nil? || expected.nil? || expected.empty?
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
+    return nil unless token && expected
     "alice" if Crypto::Subtle.constant_time_compare(token, expected)
   end
 end
@@ -9342,7 +9308,7 @@ The default backend is in memory: a broadcast reaches the subscribers in the sam
 Redis backend once at boot and every process receives every broadcast:
 
 ```crystal
-Azu::PubSub.backend = Azu::PubSub::Redis.new(ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
+Azu::PubSub.backend = Azu::PubSub::Redis.new # PUBSUB_REDIS_URL, then REDIS_URL
 ```
 
 Nothing connects until the first subscribe or broadcast, and the listener reconnects with backoff when
@@ -9970,7 +9936,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr
@@ -10181,7 +10147,7 @@ The URL picks the adapter. Set it in `src/initializers/cql_config.cr`, or leave 
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_development.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme_development.db")
 end
 ```
 
@@ -10194,7 +10160,7 @@ A `postgres://` or `postgresql://` URL runs on CQL's own PostgreSQL engine, so n
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "postgres://localhost/acme_development"
+  c.db = Azu::Env.fetch("DATABASE_URL", "postgres://localhost/acme_development")
   c.pool.size = 10
 end
 ```
@@ -10211,7 +10177,7 @@ Add the `mysql` shard and `require "mysql"` in place of `sqlite3`:
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "mysql://root@localhost/acme_development"
+  c.db = Azu::Env.fetch("DATABASE_URL", "mysql://root@localhost/acme_development")
 end
 ```
 
@@ -10229,7 +10195,7 @@ end
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme_#{Azu::Env.environment}.db")
 end
 ```
 
@@ -10286,7 +10252,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr
@@ -10656,7 +10622,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr
@@ -11104,7 +11070,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr
@@ -11436,7 +11402,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr
@@ -12003,8 +11969,7 @@ module MyApp
   include Azu
 
   configure do |config|
-    config.cache_config.store = "redis"
-    config.cache_config.redis_url = ENV["CACHE_REDIS_URL"]
+    config.cache_config.store = "redis" # the URL is read from CACHE_REDIS_URL
   end
 end
 ```
@@ -12375,9 +12340,10 @@ Ask the database how it runs a statement. `EXPLAIN` is a SQL statement like any 
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :users do
     primary :id, Int64
     column :email, String
@@ -12763,10 +12729,11 @@ and parameters already in the URL win (see [Configure production](/azu/how-to/de
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-pool_size = ENV.fetch("DB_POOL_SIZE", "20").to_i
-base = ENV["DATABASE_URL"]
+pool_size = Azu::Env.int("DB_POOL_SIZE", 20)
+base = Azu::Env.fetch("DATABASE_URL")
 
 AcmeDB = CQL::Schema.define(
   :acme,
@@ -12847,16 +12814,17 @@ writes keep going through the primary models:
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :reports do
     primary :id, Int64
     column :title, String
   end
 end
 
-ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_REPLICA_URL"]) do
+ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_REPLICA_URL")) do
   table :reports do
     primary :id, Int64
     column :title, String
@@ -14107,16 +14075,11 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Throttle.new] of HTTP::Handler, defaults: true
 ```
 
-A client over `threshold` requests in `interval` seconds is blocked for `duration` seconds and receives `429`
-with a `Retry-After` header.
+A client over `threshold` requests (100) in `interval` seconds (5) is blocked for `duration` seconds (900) and
+receives `429` with a `Retry-After` header.
 
 ## Production checklist
 
@@ -14309,25 +14272,9 @@ Things that are per process in Azu:
 
 ## Session storage
 
-A session is a random id in a cookie that points at data in a shared store. With a shared cache:
-
-```crystal
-require "json"
-
-class SessionStore
-  def self.create(user_id : Int64) : String
-    session_id = Random::Secure.hex(32)
-    Azu.cache.set("session:#{session_id}", {user_id: user_id}.to_json, 24.hours)
-    session_id
-  end
-
-  def self.get(session_id : String) : Int64?
-    data = Azu.cache.get("session:#{session_id}")
-    return unless data
-    JSON.parse(data)["user_id"].as_i64
-  end
-end
-```
+A session is a random id in a cookie that points at data in a shared store. Use the session shard's Redis store
+with a connection pool ([Use a connection pool for Redis](/azu/how-to/middleware/use-sessions#use-a-connection-pool-for-redis))
+and the same `SESSION_SECRET` on every node.
 
 ## Load balancer configuration
 
@@ -14366,10 +14313,9 @@ Select the Redis PubSub backend and the Redis presence store at boot, before the
 every node receives every broadcast and lists the users of every node:
 
 ```crystal
-url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
-Azu::PubSub.backend = Azu::PubSub::Redis.new(url)
+Azu::PubSub.backend = Azu::PubSub::Redis.new # both read REDIS_URL
 Azu::Presence.default = Azu::Presence::Tracker.new(
-  Azu::Presence::Store::Redis.new(url),
+  Azu::Presence::Store::Redis.new,
   node: "#{System.hostname}-#{Random::Secure.hex(4)}",
   ttl: 30.seconds)
 
@@ -14423,16 +14369,17 @@ Define one schema per database and point read-only work at the replica:
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :users do
     primary :id, Int64
     column :name, String
   end
 end
 
-ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_REPLICA_URL"]) do
+ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_REPLICA_URL")) do
   table :users do
     primary :id, Int64
     column :name, String
@@ -14489,7 +14436,7 @@ module MyApp
   include Azu
 end
 
-MyApp.log.info { "instance #{ENV.fetch("HOSTNAME", "unknown")} version #{ENV.fetch("APP_VERSION", "unknown")}" }
+MyApp.log.info { "instance #{Azu::Env.fetch("HOSTNAME", "unknown")} version #{Azu::Env.fetch("APP_VERSION", "unknown")}" }
 ```
 
 ## See also
@@ -15158,7 +15105,7 @@ describe "the rate limit" do
   it "blocks a client for a minute after three requests" do
     app = Azu::App.new
     app.routes { get "/ping", Ping }
-    throttle = Azu::Handler::Throttle.new(interval: 60, duration: 60, threshold: 3, blacklist: [] of String, whitelist: [] of String)
+    throttle = Azu::Handler::Throttle.new(interval: 60, duration: 60, threshold: 3)
     client = Azu::Testing::Client.new(app, [Azu::Handler::Rescuer.new, throttle] of HTTP::Handler, clock: Azu::Clock::Fake.new)
 
     3.times { client.get("/ping").status_code.should eq 200 }
@@ -15688,7 +15635,7 @@ This one shows which release is running, and warns when the error comes from an 
 
 ```crystal
 Azu::ExceptionPage.on_panels do |_report|
-  commit = ENV["GIT_SHA"]? || "unknown"
+  commit = Azu::Env.fetch("GIT_SHA", "unknown")
   hints = [] of Azu::ExceptionPage::Hint
   hints << Azu::ExceptionPage::Hint.new("This build is not from a commit", "Set `GIT_SHA` when you build.", :info) if commit == "unknown"
 
@@ -16128,11 +16075,9 @@ module MyApp
 end
 
 MyApp.start [
-  Azu::Handler::Rescuer.new,
   Azu::Inertia::Handler.new,
   Azu::Handler::CSRF.new,
-  Azu::Handler::Static.new,
-] of HTTP::Handler
+] of HTTP::Handler, defaults: true
 ```
 
 </div>
@@ -16390,17 +16335,18 @@ app.start # serves until SIGINT/SIGTERM or app.stop
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `start(handlers = default_handlers, *, signals = true, teardown = true)` | `Nil` | Serves until the app stops (see [start](#start)) |
+| `start(handlers = nil, *, defaults = false, signals = true, teardown = true)` | `Nil` | Serves until the app stops (see [start](#start)). No `handlers`: the default stack. With `defaults: true`, `handlers` go inside it (`default_handlers(handlers)`) |
 | `stop(timeout = config.shutdown_timeout)` | `Bool` | Refuses new requests, closes the server and waits for the requests in flight. `true` when none was dropped. `start` returns afterwards. Safe to call twice |
 | `running?` | `Bool` | True from `start` until it returns |
 | `address` | `Socket::IPAddress?` | Where the server listens, once bound; with `config.port = 0` the port the system picked. nil before `start` has bound and after the server has closed |
 | `begin_shutdown`, `draining?`, `drain(timeout)` | `Nil`, `Bool`, `Bool` | The pieces `stop` is made of |
 | `shutdown_signal` | `::Channel(Nil)` | Closed when shutdown begins; `Azu.shutdown_signal` returns it for the app serving the request |
-| `prepare` | `Nil` | What `start` does before it serves: compiles the templates and starts the parts that need a running app (step 2 of [start](#start)). `Azu.prepare` is `App.default.prepare` |
+| `prepare` | `Nil` | What `start` does before it serves: preloads the templates and starts the parts that need a running app (step 2 of [start](#start)). `Azu.prepare` is `App.default.prepare` |
 | `config` | `Configuration` | |
 | `router` | `Router` | `config.router` |
 | `routes(&)` | `Nil` | Declares the app's routes: the verbs, `endpoint`, `ws`, `scope` and `mount` (see [Router](/azu/reference/api/router#routerbuilder)) |
 | `default_handlers` | `Array(HTTP::Handler)` | The default stack, new instances on every call |
+| `default_handlers(handlers)` | `Array(HTTP::Handler)` | The default stack with `handlers` after `SecurityHeaders` (and `Authentication`) and before `Static`. A handler that is an authentication stage replaces `Authentication` |
 | `server(handlers = [] of HTTP::Handler)` | `HTTP::Server` | The app's chain for `handlers` in an `HTTP::Server` you drive yourself: it is not bound or started. `stop` closes the server built last |
 | `dispatcher(handlers = [] of HTTP::Handler)` | `HTTP::Handler` | The first handler of that chain, ending in the router: calling it handles a request without a socket (what `Azu::Testing::Client` does). Applies the app's `i18n` settings to the process-wide `Helpers::I18n` |
 | `chain(handlers = [] of HTTP::Handler)` | `Array(HTTP::Handler)` | `App::Scope` followed by `handlers`. Raises `ArgumentError` ("Azu::Handler::RequestId is already part of a chain; use one handler instance per server") for a handler already linked into a chain |
@@ -16457,7 +16403,7 @@ MyApp.start # Azu::App.default.start
 | `env` | `Environment` | `Azu::CONFIG.env`, so `MyApp.env.production?` |
 | `log` | `Log` | `Azu::CONFIG.log`, the logger the framework writes to |
 | `start` | `Nil` | `Azu::App.default.start`: the default handlers, signals trapped, teardown on (see [start](#start)) |
-| `start(handlers : Array(HTTP::Handler))` | `Nil` | `Azu::App.default.start(handlers)`: the array exactly as given |
+| `start(handlers : Array(HTTP::Handler), *, defaults : Bool = false)` | `Nil` | `Azu::App.default.start(handlers, defaults: defaults)`: the array exactly as given, or inside the default stack with `defaults: true` |
 
 #### Module functions
 
@@ -16499,18 +16445,24 @@ app.start(signals: false, teardown: false) # embedded in a program (or a spec) t
 ```
 
 `default_handlers` is the default stack, in this order: `RequestId`, `Logger` (writing to `config.log`), `Rescuer`,
-`SecurityHeaders` (HSTS when `config.tls?`) and `Static` (files from `public/`, falling through to the router). It
-returns new instances on every call, since a handler belongs to one chain. An array you pass instead is used exactly
-as given and nothing is added to it; its handlers run in the order listed, and the chain ends in the router. Endpoints
-are not handlers: they are reached through the router.
+`SecurityHeaders` (HSTS when `config.tls?`), `Authentication` when `config.auth` is enabled, and `Static` (files from
+`public/`, falling through to the router). It returns new instances on every call, since a handler belongs to one chain.
+An array you pass instead is used exactly as given and nothing is added to it; its handlers run in the order listed,
+and the chain ends in the router. Endpoints are not handlers: they are reached through the router. With
+`defaults: true` the array goes inside the default stack, before `Static`:
+
+```crystal
+app.start [Azu::Handler::CSRF.new] of HTTP::Handler, defaults: true
+# RequestId, Logger, Rescuer, SecurityHeaders, CSRF, Static
+```
 
 `start` blocks until the app stops. It does, in order:
 
 1. Builds the server for the handlers (`App#server`) and binds `config.host`:`config.port`, over TLS when `config.tls?`. A bind
    error (the port is taken) is raised to the caller with nothing left behind: nothing was prepared, the handlers are
    unchained, so the same array can be passed to a second `start`.
-2. `prepare`: compiles the templates (unless `template_hot_reload` is on; a template that does not parse raises
-   `Azu::Templates::CompileError` and the server is closed), the async log pipeline, the cache settings check, the
+2. `prepare`: preloads the templates (unless `template_hot_reload` is on; a template that does not parse raises
+   `Azu::Templates::PreloadError` and the server is closed), the async log pipeline, the cache settings check, the
    upload temp directory and its cleanup, and the `azu/dev` hooks. Then the log lines about the environment and the
    address: one INFO when the environment is the default (`CRYSTAL_ENV` not set, see
    [Environments](/azu/reference/configuration/environments#the-default-environment)), and the WARNs about a loopback address inside
@@ -16580,7 +16532,7 @@ site.start
 ```
 
 An app can be mounted once, and `Endpoint.path` includes the prefix. The mounted app is not started: its handlers do
-not run, `site.start` does not prepare it (call `admin.prepare` to compile its templates at boot) or apply its i18n
+not run, `site.start` does not prepare it (call `admin.prepare` to preload its templates at boot) or apply its i18n
 settings, and `Azu.current_app` stays `site`. What a mount registers is on
 [Router](/azu/reference/api/router#mounting-another-app); the steps are on [Mount an app under a prefix](/azu/how-to/apps/mount-an-app).
 
@@ -16694,8 +16646,7 @@ without a receiver. Each returns `Nil`.
 | `mount_prefix` | `String` | What precedes every path of this router in a URL: the mount paths of every level, `""` when not mounted |
 | `route_info` | `Array(Hash(String, String))` | One hash per route, in declaration order: `"method"`, `"path"`, `"resource"` (the route key, method and path: `/get/users`), `"handler"` (the class name, or the channel's), `"description"` |
 | `route_table(include_mounts = true)` | `Array(Router::RouteEntry)` | Low-cardinality route table (including mounted apps) with `method`, `pattern`, `handler`, and `options` (`requires`, `public?`, `summary`, etc.) |
-| `registered_routes` | `Array(Router::Route)` | The routes in declaration order; a `Route` has `endpoint`, `method`, `path`, `resource`, and `options` |
-| `clear_path_cache` | `Nil` | Does nothing: the router keeps no cache (see [Lookup cost](#lookup-cost)) |
+| `registered_routes` | `Array(Router::Route)` | The routes in declaration order; a `Route` has `target` (a `Router::Target`: `endpoint_class_name`, `unwrap`), `method`, `path`, `resource`, and `options` |
 
 `Router::Mount#prefix` is the full path a mount is served under, including the mounts above it, and
 `Router::Mount#child` the mounted app's configuration.
@@ -16935,8 +16886,7 @@ in [Error types](/azu/reference/errors/error-types).
 
 The router keeps no cache. It finds a route by walking a tree of path segments, reading the request path in place: a
 static route allocates nothing, and a route with parameters allocates only their values and the params hash. A path
-with more segments than any route is refused before it is read whole. `clear_path_cache` is kept for the code that
-calls it and does nothing.
+with more segments than any route is refused before it is read whole. `clear_path_cache` is a no-op kept for compatibility.
 
 `route_info` lists the routes, for tooling:
 
@@ -17490,8 +17440,7 @@ end
 
 Including `Azu::Request` adds `JSON::Serializable`, `URI::Params::Serializable` and the
 [Schema](https://github.com/eliasjpr/schema) validation macros, so a contract can be built with
-`MyRequest.new`, `MyRequest.from_json(string)` or `MyRequest.from_www_form(string)`
-(`from_query` is an alias of `from_www_form`).
+`MyRequest.new`, `MyRequest.from_json(string)` or `MyRequest.from_www_form(string)`.
 
 ## API
 
@@ -18106,26 +18055,29 @@ end
 
 ### Content negotiation
 
-Errors are negotiated for you from the `Accept` header, and so is a response that includes
-`Azu::Response::Negotiable` (see [Content negotiation](/azu/reference/api/content-negotiation)). By hand, read the header in the
-endpoint and let the response choose the format:
+Errors are negotiated for you from the `Accept` header. A response that includes `Azu::Response::Negotiable` is too:
+define a `render_<format>` per format, and `prefer` picks the format for `Accept: */*` (see
+[Content negotiation](/azu/reference/api/content-negotiation)):
 
 ```crystal
 struct NegotiatedResponse
-  include Azu::Response
+  include Azu::Response::Negotiable
 
-  def initialize(@data : Hash(String, String), @accept : String)
+  prefer :json, :html
+
+  def initialize(@data : Hash(String, String))
   end
 
-  def render
-    case @accept
-    when "text/html"
-      "<dl>#{@data.map { |key, value| "<dt>#{HTML.escape(key)}</dt><dd>#{HTML.escape(value)}</dd>" }.join}</dl>"
-    when "text/plain"
-      @data.map { |key, value| "#{key}: #{value}" }.join("\n")
-    else
-      @data.to_json
-    end
+  def render_json : String
+    @data.to_json
+  end
+
+  def render_html : String
+    "<dl>#{@data.map { |key, value| "<dt>#{HTML.escape(key)}</dt><dd>#{HTML.escape(value)}</dd>" }.join}</dl>"
+  end
+
+  def render_text : String
+    @data.map { |key, value| "#{key}: #{value}" }.join("\n")
   end
 end
 
@@ -18135,9 +18087,7 @@ struct NegotiatedEndpoint
   get "/negotiated"
 
   def call : NegotiatedResponse
-    accept = header["Accept"]?.try(&.split(",").first) || "application/json"
-    content_type accept
-    NegotiatedResponse.new({"name" => "Ada"}, accept)
+    NegotiatedResponse.new({"name" => "Ada"})
   end
 end
 ```
@@ -21089,7 +21039,7 @@ struct FormEndpoint
   get "/form"
 
   def call : FormPage
-    FormPage.new(Azu::Handler::CSRF.token(context))
+    FormPage.new(csrf_token)
   end
 end
 ```
@@ -21361,7 +21311,7 @@ app.routes { get "/hello", HelloEndpoint }
 
 pipeline = Azu::HandlerPipeline.new
   .use(Azu::Handler::RequestId.new)
-  .use_if(ENV["ENABLE_CORS"]? == "true", Azu::Handler::CORS.new(origins: ["https://app.example.com"] of String | Regex))
+  .use_if(Azu::Env.bool("ENABLE_CORS", false), Azu::Handler::CORS.new(origins: ["https://app.example.com"] of String | Regex))
   .use { |context| context.response.headers["X-Served-By"] = "pipeline" }
   .use(app.dispatcher([Azu::Handler::Rescuer.new] of HTTP::Handler))
 
@@ -21525,7 +21475,7 @@ once, before serving.
 # Templates and Renderable
 
 `Azu::Templates` is the template set of a configuration (`config.templates`): the directories it searches, the Crinja
-environment that renders them, and the rules for reloading, compiling and escaping. `Azu::Templates::Renderable` is
+environment that renders them, and the rules for reloading, preloading and escaping. `Azu::Templates::Renderable` is
 the module a response (or an endpoint) includes to render one of them with `view`. Both come with `require "azu"`.
 The template syntax is on [Template engine](/azu/reference/templates/engine), the helpers and request variables on
 [Template helpers](/azu/reference/templates/helpers), and the options that build `config.templates` on
@@ -21564,14 +21514,14 @@ response rendered by an endpoint sees the same variables. A key in *data* wins o
 
 ### Templates
 
-`Azu::Templates.new(path, error_path, hot_reload = nil, compile_ignore = [] of String, autoescape = true)`:
+`Azu::Templates.new(path, error_path, hot_reload = nil, preload_ignore = [] of String, autoescape = true)`:
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `path` | `Array(String)` | | Directories searched in order; the first that has a name wins |
 | `error_path` | `String` | | A directory searched after them, for error pages |
-| `hot_reload` | `Bool?` | `nil`: on in `development`, `test` and `pipeline` (from `CRYSTAL_ENV`) | Re-read changed files instead of compiling |
-| `compile_ignore` | `Array(String)` | `[]` | Globs of names not compiled at boot |
+| `hot_reload` | `Bool?` | `nil`: on in `development`, `test` and `pipeline` (from `CRYSTAL_ENV`) | Re-read changed files instead of preloading |
+| `preload_ignore` | `Array(String)` | `[]` | Globs of names not preloaded at boot |
 | `autoescape` | `Bool` | `true` | Escape `{{ }}` output of every template but plain-text formats (see [Escaping](#escaping)) |
 
 `config.templates` builds one from the configuration's options on first use; you rarely build one yourself.
@@ -21579,17 +21529,17 @@ response rendered by an endpoint sees the same variables. A key in *data* wins o
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `load(template : String)` | `Crinja::Template` | The parsed template; raises `Crinja::TemplateNotFoundError` when no directory has it |
-| `prepare` | `Nil` | Compiles every template now and raises `Templates::CompileError` for the first that does not parse or a directory that cannot be read. A no-op with hot reload on. `App#start` calls it once the server is bound, before anything else is started |
-| `compiled?` | `Bool` | True when hot reload is off |
-| `hot_reload=(enabled : Bool)` | | Switches between reloading and compiling; `config.template_hot_reload=` calls it |
+| `prepare` | `Nil` | Preloads every template now and raises `Templates::PreloadError` for the first that does not parse or a directory that cannot be read. A no-op with hot reload on. `App#start` calls it once the server is bound, before anything else is started |
+| `preloaded?` | `Bool` | True when hot reload is off |
+| `hot_reload=(enabled : Bool)` | | Switches between reloading and preloading; `config.template_hot_reload=` calls it |
 | `path` / `path=(path : String)` | `Array(String)` | `path=` **adds** a directory (expanded against the working directory) to the end of the list |
 | `error_path` / `error_path=(path : String)` | `String` | Replaces the error directory |
-| `compile_ignore` / `compile_ignore=(patterns : Array(String))` | `Array(String)` | `config.template_compile_ignore=` calls the setter |
+| `preload_ignore` / `preload_ignore=(patterns : Array(String))` | `Array(String)` | `config.template_preload_ignore=` calls the setter |
 | `autoescape?` / `autoescape=(enabled : Bool)` | `Bool` | `config.template_autoescape=` calls the setter |
 | `crinja` | `Crinja` | The environment, with Azu's helpers applied |
 | `builtin(name : String)` | `Crinja::Template` | Azu's own `error.html` or `error_debug.html`, ignoring every directory |
 
-`Templates::CompileError` is a `Crinja::Error`. Its message names the template, its file and Crinja's line:
+`Templates::PreloadError` is a `Crinja::Error`. Its message names the template, its file and Crinja's line:
 `template users/show.jinja (/app/templates/users/show.jinja): ...`.
 
 ## Behavior
@@ -21602,49 +21552,49 @@ The directories of `path` are searched in order, then `error_path`, then the bui
 `error.html` and `error_debug.html` are compiled into the binary, so they are found from any working directory; an
 `error.html` in your directories replaces the built-in one. A directory that does not exist is skipped.
 
-### Compiled or reloaded
+### Preloaded or reloaded
 
 With hot reload on, `load` checks the files' modification times at most once a second and re-reads what changed.
-With it off the templates are **compiled**: `prepare` finds every `*.html`, `*.jinja` and `*.j2` file below the
+With it off the templates are **preloaded**: `prepare` finds every `*.html`, `*.jinja` and `*.j2` file below the
 directories, reads and parses each once, and `load` looks the parsed template up by name. Includes and `extends`
 resolve through the same map. Nothing is read from disk per request, so an edit to a template file needs a restart.
-A file added after the compile is still found by the file loader. Without `prepare`, the compile happens on the
+A file added after the preload is still found by the file loader. Without `prepare`, the preload happens on the
 first `load`.
 
 | Environment (`CRYSTAL_ENV`) | Templates |
 |---|---|
 | `development` | reloaded (modification time checked at most once a second) |
 | `test`, `pipeline` | reloaded, so specs can write templates while running |
-| `staging`, `production`, `build`, `integration`, `acceptance` | compiled |
+| `staging`, `production`, `build`, `integration`, `acceptance` | preloaded |
 | `template_hot_reload` / `TEMPLATE_HOT_RELOAD` set | wins over the environment, e.g. reload in staging |
 
 The default is read from `CRYSTAL_ENV` when the configuration is built; assigning `config.env = ...` afterwards does
 not change it, while assigning `config.template_hot_reload = ...` does, also for templates already built. All
-compiled templates stay in memory, and a template mounted from a volume or ConfigMap needs a restart to change.
+preloaded templates stay in memory, and a template mounted from a volume or ConfigMap needs a restart to change.
 
-### Compile errors
+### Preload errors
 
 A template with a syntax error stops the start with its name and line, instead of failing its first request. An
 `error.html` of the app that does not parse is the exception: it is logged and the built-in page is used. Without
 `prepare`, a broken template is logged once and left to the file loader, which raises when it is rendered.
 
 Every `*.html`, `*.jinja` and `*.j2` file below the directories is parsed at boot, so a vendored page (a Swagger UI
-`index.html`) or a template directory that is really `public/` can stop the boot. `compile_ignore` names what to
+`index.html`) or a template directory that is really `public/` can stop the boot. `preload_ignore` names what to
 skip, with globs on the path relative to a template directory (`*` does not cross `/`, `**` does); the files are
-still found when asked for. `TEMPLATE_COMPILE_IGNORE` splits on commas, so brace alternation such as `{a,b}` can only
+still found when asked for. `TEMPLATE_PRELOAD_IGNORE` splits on commas, so brace alternation such as `{a,b}` can only
 be written with the Crystal setter. Dot directories and symlinked directories are not walked either; the file loader
 serves what is in them.
 
 ```crystal
 require "azu"
 
-Azu::CONFIG.template_compile_ignore = ["vendor/**", "swagger/*.html"]
+Azu::CONFIG.template_preload_ignore = ["vendor/**", "swagger/*.html"]
 ```
 
 A directory that cannot be read stops the boot with its name. On a first render without `prepare` it is logged once
 and skipped, and because the names inside it are unknown, a valid copy of one of them in a later directory is served
 instead. A name that does not parse in one directory is not replaced by a copy in a later directory; `prepare`
-validates again even when a first render compiled earlier. A very broad directory such as `.` is scanned whole at
+validates again even when a first render preloaded earlier. A very broad directory such as `.` is scanned whole at
 boot, with the count and time logged at debug level.
 
 ### Escaping
@@ -21655,13 +21605,13 @@ templates included (Crinja alone only escapes `html`, `htm` and `xml`), except t
 extension (`mail.txt.jinja`, `data.json.jinja`; `Templates::PLAIN_TEXT_EXTENSIONS`). With it off, Crinja's own rule
 applies. `| safe` marks one value as
 markup, and `{% autoescape false %}...{% endautoescape %}` turns escaping off for a block. Autoescape is decided at
-render time, so it applies to compiled templates too. With it off, `App#start` logs a warning: every `{{ }}` of a
+render time, so it applies to preloaded templates too. With it off, `App#start` logs a warning: every `{{ }}` of a
 `.jinja` page is then raw HTML.
 
 ## Limits
 
 - One `Templates` per configuration; `Azu::Helpers` registrations are process-wide and shared by all of them.
-- Only `.html`, `.jinja` and `.j2` files are compiled and watched for changes; a template with another extension is
+- Only `.html`, `.jinja` and `.j2` files are preloaded and watched for changes; a template with another extension is
   read by the file loader when it is asked for.
 
 ## See also
@@ -23221,11 +23171,7 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Locale.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Locale.new] of HTTP::Handler, defaults: true
 ```
 
 To choose the locale yourself, for example from a user setting, wrap the work in `with_locale`. The locale belongs to the current fiber, so concurrent requests never see each other's, and the previous locale is restored afterwards:
@@ -23693,7 +23639,7 @@ require "crypto/subtle"
 
 class SecureChannel < Azu::Channel
   def on_connect
-    expected = ENV["CHANNEL_TOKEN"]?.presence
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
     given = params["token"]?
     unless expected && given && Crypto::Subtle.constant_time_compare(given, expected)
       close(HTTP::WebSocket::CloseCode::PolicyViolation, "Unauthorized")
@@ -23931,7 +23877,7 @@ subscription.cancel
 ```crystal
 require "azu"
 
-Azu::PubSub.backend = Azu::PubSub::Redis.new(Azu::PubSub::Redis.default_url)
+Azu::PubSub.backend = Azu::PubSub::Redis.new
 ```
 
 ### Writing a backend
@@ -24127,12 +24073,11 @@ node the same `Store::Redis` and use the Redis PubSub backend, so diffs cross no
 ```crystal
 require "azu"
 
-url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
-Azu::PubSub.backend = Azu::PubSub::Redis.new(url)
-Azu::Presence.default = Azu::Presence::Tracker.new(Azu::Presence::Store::Redis.new(url), ttl: 30.seconds)
+Azu::PubSub.backend = Azu::PubSub::Redis.new
+Azu::Presence.default = Azu::Presence::Tracker.new(Azu::Presence::Store::Redis.new, ttl: 30.seconds)
 ```
 
-Both build their connections with [`Azu::Redis`](/azu/reference/api/redis) and share one pool when they use the same URL; to choose
+Both build their connections with [`Azu::Redis`](/azu/reference/api/redis) and share one pool when they read the same URL; to choose
 the pool yourself pass an `Azu::Redis::Client` instead of the URL (`Store::Redis.new(client)`). Without an argument
 `Store::Redis` reads `PRESENCE_REDIS_URL`, then `PUBSUB_REDIS_URL`, then `REDIS_URL`; the backend reads
 `PUBSUB_REDIS_URL`, then `REDIS_URL`.
@@ -26934,9 +26879,10 @@ also installs the dashboard instrumentation:
 
 ```crystal
 require "cql"
+require "azu/env"
 
 CQL.configure do |config|
-  config.db = ENV.fetch("DATABASE_URL", "sqlite3://./db/development.db")
+  config.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/development.db")
   config.sql_logging = true
   config.pool_size = 10
 end
@@ -28139,15 +28085,15 @@ Azu::CONFIG.log = Log.for("my_app")
 |---|---|---|---|
 | `template_hot_reload?` | `Bool` | `true` for `development`, `test` and `pipeline`, else `false` | `TEMPLATE_HOT_RELOAD` |
 | `template_autoescape?` | `Bool` | `true` | `TEMPLATE_AUTOESCAPE` (`false` turns it off; a value other than `true` keeps it on and `App#start` logs a warning) |
-| `template_compile_ignore` | `Array(String)` | `[]` | `TEMPLATE_COMPILE_IGNORE` (comma separated globs) |
+| `template_preload_ignore` | `Array(String)` | `[]` | `TEMPLATE_PRELOAD_IGNORE` (comma separated globs) |
 | `templates.path` | `Array(String)` | the working directory's `../../templates` | `TEMPLATES_PATH` (comma separated) |
 | `templates.error_path` | `String` | the error templates inside the azu source (compile-time path) | `ERROR_TEMPLATE` |
 
 `templates` is the configuration's `Azu::Templates`, built on first use from these options. `templates.path = "..."`
-**adds** a directory to the list. Assigning `template_hot_reload`, `template_autoescape` or `template_compile_ignore`
+**adds** a directory to the list. Assigning `template_hot_reload`, `template_autoescape` or `template_preload_ignore`
 also changes templates that were built already; the default of `template_hot_reload` is read from `CRYSTAL_ENV` when
 the configuration is built, so assigning `config.env` afterwards does not change it. What each option does
-(reloading, compiling at boot, escaping) is on [Templates and Renderable](/azu/reference/templates/renderable).
+(reloading, preloading at boot, escaping) is on [Templates and Renderable](/azu/reference/templates/renderable).
 `template_autoescape` makes `.jinja`, `.j2` and string templates escape `{{ }}` output like `.html` (Crinja alone only
 escapes `html`, `htm` and `xml`). Templates of other formats (`*.txt`, `*.json.jinja`, `*.md.jinja`, ... see [breaking changes](/azu/reference/breaking-changes)) are not
 escaped. `App#start` logs a warning while `template_autoescape` is off. Turn it off
@@ -28335,7 +28281,7 @@ Only the instrumentation of `azu/cql` is configured here; the connection is CQL'
 
 | Option | Type | Default | Environment |
 |---|---|---|---|
-| `database.uri` | `String?` | `nil` | `DATABASE_URL` |
+| `database.uri` | `String?` | `nil` | `DATABASE_URL`. Deprecated: a fallback for `Azu::CQL.schema` when CQL has no URL; set it with `Azu::CQL.configure { \|c\| c.db = ... }` |
 | `database.lazy_connect?` | `Bool` | `true` | `AZU_DB_LAZY` |
 | `database.driver` | `String?` | `nil` (engine for `postgres://`) | `AZU_CQL_DRIVER` (`engine` or `db`) |
 | `database.instrument?` | `Bool` | `true` in development, test and pipeline, else `false` | `AZU_DB_INSTRUMENT` |
@@ -28440,8 +28386,7 @@ module MyApp
     case config.env
     when .production?
       config.template_hot_reload = false
-      config.cache_config.store = "redis"
-      config.cache_config.redis_url = ENV["CACHE_REDIS_URL"]
+      config.cache_config.store = "redis" # on CACHE_REDIS_URL
     when .test?
       config.port = 4001
     else
@@ -28648,8 +28593,7 @@ module MyApp
   configure do |config|
     config.template_hot_reload = false
     config.shutdown_timeout = 20.seconds
-    config.cache_config.store = "redis"
-    config.cache_config.redis_url = ENV["CACHE_REDIS_URL"]
+    config.cache_config.store = "redis" # on CACHE_REDIS_URL
   end
 end
 ```
@@ -30887,7 +30831,7 @@ See [request-path performance](/azu/explanation/request-path-performance) for co
 | Each app has its own | Shared by every app in the process |
 | --- | --- |
 | Router and routes | The routes of the endpoint verb macros and of a class-level `Channel.ws`, which go to `Azu::App.default` |
-| Templates: directories, hot reload, the compiled set | The template helper registry, including the generated `link_to_*` and `form_for_*` helpers |
+| Templates: directories, hot reload, the preloaded set | The template helper registry, including the generated `link_to_*` and `form_for_*` helpers |
 | `env`, `log`, `cache`, `error_format`, `format_parameter`, `session_adapter` | The i18n tables: building an app's server applies the `i18n` settings that differ from the defaults, and the last app built wins |
 | `upload`, `websocket` and `spark` settings | PubSub backend, Spark connections, the default Presence tracker, the Redis pools, `QueryStore` |
 | Handler chain, server, requests in flight, open WebSockets, shutdown signal | The SIGINT/SIGTERM trap, `Azu.on_shutdown` hooks and `Azu.shutdown`, the async log pipeline, the `Handler::CSRF.exempt` paths |
@@ -30934,8 +30878,8 @@ What follows from that:
   errors the admin app answers itself (its `404`, a contract's `400` and `422`) follow `admin.config`. An exception
   that escapes the admin endpoint is rendered by the parent's `Rescuer`, after the mount has put the parent's
   configuration and the full path back.
-- **No boot of its own.** `start` compiles the templates of the app it starts and applies its i18n settings. The
-  mounted app's templates (with hot reload off) are compiled on their first render unless you call `admin.prepare`,
+- **No boot of its own.** `start` preloads the templates of the app it starts and applies its i18n settings. The
+  mounted app's templates (with hot reload off) are preloaded on their first render unless you call `admin.prepare`,
   and its i18n settings are not applied.
 - **Links.** `Endpoint.path` adds the prefix the app is mounted at (`Router#mount_prefix`, which adds up through
   nested mounts), so a link built inside the admin app is right. What the admin app reads from the request has no
@@ -31709,10 +31653,12 @@ The handler chain catches and converts these to HTTP responses (`Azu::Handler::R
 
 ## Testing endpoints
 
-Endpoints are easy to test in isolation: build an `HTTP::Server::Context` and call the endpoint with it.
+`Azu::Testing::Client` sends a request through the app's handler chain and router without a socket, so a spec tests
+the endpoint as a client sees it ([Testing](/azu/reference/api/testing)):
 
 ```crystal
 require "azu"
+require "azu/testing"
 require "spec"
 
 struct UserResponse
@@ -31749,16 +31695,10 @@ end
 
 describe CreateUserEndpoint do
   it "creates a user" do
-    io = IO::Memory.new
-    headers = HTTP::Headers{"Content-Type" => "application/json"}
-    request = HTTP::Request.new("POST", "/users", headers, {name: "Alice"}.to_json)
-    response = HTTP::Server::Response.new(io)
-    context = HTTP::Server::Context.new(request, response)
+    response = Azu::Testing::Client.new.post("/users", json: {name: "Alice"})
 
-    CreateUserEndpoint.new.call(context)
-    response.close
-
-    io.to_s.should contain(%({"name":"Alice"}))
+    response.status_code.should eq 200
+    response.body.should eq %({"name":"Alice"})
   end
 end
 ```
@@ -32576,7 +32516,7 @@ MyApp.start [
   Azu::Handler::SecurityHeaders.new,
   Azu::Handler::CORS.new(origins: ["https://app.example.com"] of (String | Regex)),
   Azu::Handler::Static.new(fallthrough: true),
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
+  Azu::Handler::Throttle.new,
 ] of HTTP::Handler
 ```
 
@@ -32759,6 +32699,8 @@ A room is just a topic name:
 
 ```crystal
 class RoomChannel < Azu::Channel
+  ws "/rooms/:room"
+
   def on_connect
     subscribe "room:#{context.request.path_params["room"]}"
   end
@@ -32779,8 +32721,6 @@ class RoomChannel < Azu::Channel
   def on_close(code : HTTP::WebSocket::CloseCode?, message : String?)
   end
 end
-
-Azu::CONFIG.router.ws "/rooms/:room", RoomChannel
 ```
 
 ### Messages to one user
@@ -32864,30 +32804,31 @@ servers, give every node `Azu::Presence::Store::Redis` and the Redis PubSub back
 
 ## Message protocol
 
-A channel moves strings (and bytes). Most applications send JSON with a `type` field and parse it into
-a `JSON::Serializable` type so that bad input fails in one place:
+A channel moves strings (and bytes). `Azu::Channel::Messages` adds a JSON protocol on top: each frame is
+`{type, payload, ref}`, each `type` has an `Azu::Request` contract, and its handler gets the parsed, validated
+payload, so bad input fails in one place and is answered with an error frame:
 
 ```crystal
-struct Incoming
-  include JSON::Serializable
-
-  getter type : String
-  getter body : String?
-end
-
 class JsonChannel < Azu::Channel
-  def on_connect
+  include Azu::Channel::Messages
+
+  struct Say
+    include Azu::Request
+
+    getter body : String
+
+    validate body, presence: true
   end
 
-  def on_message(message : String)
-    incoming = Incoming.from_json(message)
-    case incoming.type
-    when "ping" then send({type: "pong"}.to_json)
-    when "say"  then broadcast "chat", {type: "say", body: incoming.body}.to_json
-    else             send({type: "error", code: "UNKNOWN_TYPE"}.to_json)
-    end
-  rescue JSON::ParseException | JSON::SerializableError
-    send({type: "error", code: "INVALID_JSON"}.to_json)
+  message "say", Say
+
+  def on_connect
+    subscribe "chat"
+  end
+
+  def on_say(message : Say)
+    broadcast "chat", Azu::Channel::Messages.frame("said", {body: message.body})
+    reply "ok"
   end
 
   def on_binary(binary : Bytes)
@@ -32909,13 +32850,15 @@ The browser side:
 ```javascript
 const ws = new WebSocket("ws://localhost:4000/chat");
 
-ws.onopen = () => ws.send(JSON.stringify({ type: "say", body: "hello" }));
+ws.onopen = () => ws.send(JSON.stringify({ type: "say", payload: { body: "hello" }, ref: 1 }));
 ws.onmessage = (event) => handle(JSON.parse(event.data));
 ```
 
+A frame that is not JSON, has an unknown `type` or fails its contract gets an error frame and the connection stays
+open; the codes are in the [Channel reference](/azu/reference/api/channel#handling-typed-messages).
+
 ::: warning
-An exception that escapes a callback ends that connection, so rescue what you can recover from and
-answer with an error message as above.
+An exception that escapes a callback ends that connection, so rescue what you can recover from.
 :::
 
 ## Authentication
@@ -32951,7 +32894,7 @@ class AccountChannel < Azu::Channel
 
   # Replace with your own verification (a signed token, a session lookup, ...).
   private def authenticate(token : String?) : String?
-    expected = ENV["CHANNEL_TOKEN"]?.presence
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
     return unless expected && token # refuse every connection while CHANNEL_TOKEN is unset
     "alice" if Crypto::Subtle.constant_time_compare(token, expected)
   end
@@ -32968,7 +32911,7 @@ servers, select the Redis backend once at boot, and every `broadcast` reaches th
 process:
 
 ```crystal
-Azu::PubSub.backend = Azu::PubSub::Redis.new(ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
+Azu::PubSub.backend = Azu::PubSub::Redis.new # PUBSUB_REDIS_URL, then REDIS_URL
 ```
 
 Channels and Spark components need no change. What stays per process is whatever you keep in your own

@@ -55,7 +55,7 @@ Session.configure do |config|
 end
 
 # Use sessions
-store = Session.config.store.not_nil!
+store = Session.session
 session = store.create
 session.user_id = 12345
 session.username = "alice"
@@ -545,7 +545,7 @@ puts config.timeout        # => 1.hour
 puts config.session_key    # => "_session"
 
 # Get configured store
-store = Session.config.store.not_nil!
+store = Session.session
 ```
 
 ## Related
@@ -2227,7 +2227,7 @@ sequenceDiagram
 ```crystal
 # Add a health check endpoint (the `get` macro is your web framework's)
 get "/health" do
-  store = Session.config.store.not_nil!.as(Session::ClusteredRedisStore(UserSession))
+  store = Session.session
 
   health = {
     redis: store.healthy?,
@@ -2269,11 +2269,7 @@ Signal::INT.trap do
   Log.info { "Shutting down..." }
 
   # Stop the cluster coordinator
-  if store = Session.config.store
-    if clustered = store.as?(Session::ClusteredRedisStore(UserSession))
-      clustered.shutdown
-    end
-  end
+  Session.session.shutdown
 
   exit 0
 end
@@ -2637,7 +2633,11 @@ store.regenerate_id
 
 Deletes the old session, generates a new session ID (via `reset_identity!`), and stores the session with the new ID. All user data is preserved. Triggers `on_regenerated` with both old and new IDs.
 
-Call this after authentication state changes (login, privilege escalation) to prevent session fixation attacks.
+To sign in, use `authenticate`: it yields the session, then regenerates the ID, so a planted ID is worthless (session fixation):
+
+```crystal
+store.authenticate { |session| session.user_id = 42 }
+```
 
 ## Deleting Sessions
 
@@ -3309,15 +3309,15 @@ end
 
 ## Mount the handler
 
-Put the handler before the endpoints, after the handlers that must see every request (request id, logging, error rescue):
+`defaults: true` puts Azu's default handlers (request id, logging, error rescue, security headers) first. Follow the session handler with an inner `Rescuer`, so an endpoint's error is rendered while its session is still loaded:
 
 <!-- skip -->
 ```crystal
-MyApp.start [
-  Azu::Handler::RequestId.new,
+MyApp.start([
   Session::SessionHandler(UserSession).new(Session.session),
+  Azu::Handler::Rescuer.new,
   # ... your other handlers
-] of HTTP::Handler
+] of HTTP::Handler, defaults: true)
 ```
 
 ## Use it in endpoints
@@ -3475,7 +3475,7 @@ class MyAppHandler
   include HTTP::Handler
 
   def call(context : HTTP::Server::Context)
-    store = Session.config.store.not_nil!
+    store = Session.session
 
     case context.request.path
     when "/login"
@@ -3562,14 +3562,14 @@ Session.configure do |config|
   config.store = Session::MemoryStore(UserSession).new
 end
 
-store = Session.config.store.not_nil!
+store = Session.session
 
 # Application handler
 class AppHandler
   include HTTP::Handler
 
   def call(context : HTTP::Server::Context)
-    store = Session.config.store.not_nil!
+    store = Session.session
 
     case {context.request.method, context.request.path}
     when {"GET", "/"}
@@ -3709,6 +3709,7 @@ Subclasses must implement:
 | `create` | `: T` | Create and store a new session. Triggers `:started` |
 | `delete` | (no args) | Delete current session, create fresh one. Triggers `:deleted` |
 | `regenerate_id` | `: T` | New ID, preserve data. Triggers `on_regenerated` |
+| `authenticate` | `(& : T -> _) : T` | Yield the session, then `regenerate_id`: the sign-in step |
 | `load_from` | `(HTTP::Cookies) : T?` | Load session from request cookies. Triggers `:loaded` |
 | `set_cookies` | `(HTTP::Cookies, String) : Nil` | Set session cookie on response. Triggers `:client` |
 

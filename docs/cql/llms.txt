@@ -1,4 +1,4 @@
-# CQL 1.2.2
+# CQL 1.2.4
 
 ## CQL
 
@@ -60,7 +60,7 @@
 - [Create a Migration](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration): Write a CQL::Migration(version) subclass with change, or with up and down; defining the class registers it with CQL::Migrator.
 - [Run Migrations](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/run-migrations): Build a migrator for your schema, apply the pending migrations, and check what has run.
 - [Rollback Migrations](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/rollback): Undo applied migrations: the newest one, several, or everything newer than a version.
-- [Add Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns): Add columns to an existing table with schema.alter, with defaults, indexes and data backfills.
+- [Add Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns): Add columns to an existing table with change_table, with defaults, indexes and data backfills.
 - [Create Indexes](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/indexes): Declare indexes with a new table, add them to existing tables in migrations, and check that queries use them.
 - [Dump and Validate Your Schema](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/schema-dump-and-validation): Generate a schema file from a live database, keep it in sync with migrations, and check that models still match it.
 - [Run Database Tasks](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/database-tasks): Create, set up, seed, reset, dump and load a database from CQL, with destructive tasks refused in production.

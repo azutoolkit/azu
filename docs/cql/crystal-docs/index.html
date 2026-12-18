@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.2">
+<meta name="crystal_docs.project_version" content="1.2.4">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>cql 1.2.2</title>
+  <title>cql 1.2.4</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.2
+        1.2.4
       </span>
     </div>
   </div>
@@ -2733,19 +2733,19 @@ SQLite · PostgreSQL · MySQL · CockroachDB</p>
 <a href="https://github.com/azutoolkit/cql/releases"><img src="https://img.shields.io/github/v/release/azutoolkit/cql?sort=semver" alt="Latest release" /></a>
 <a href="https://crystal-lang.org/install/"><img src="https://img.shields.io/badge/crystal-%E2%89%A5%201.19.1-000000?logo=crystal" alt="Crystal ≥ 1.19.1" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/github/license/azutoolkit/cql" alt="License: MIT" /></a>
-<a href="https://azutopia.gitbook.io/cql"><img src="https://img.shields.io/badge/docs-GitBook-3884FF?logo=gitbook&amp;logoColor=white" alt="Docs on GitBook" /></a>
+<a href="https://azutoolkit.github.io/azu/docs/cql/"><img src="https://img.shields.io/badge/docs-azutoolkit-3dd2cc" alt="Docs" /></a>
 <a href="https://azutoolkit.github.io/cql/"><img src="https://img.shields.io/badge/API-reference-2E1052" alt="API reference" /></a></p>
-<p><a href="https://azutopia.gitbook.io/cql">Documentation</a> ·
+<p><a href="https://azutoolkit.github.io/azu/docs/cql/">Documentation</a> ·
 <a href="docs/tutorials/README.md">Tutorials</a> ·
 <a href="docs/how-to/README.md">How-to guides</a> ·
 <a href="docs/reference/README.md">Reference</a> ·
-<a href="https://azutoolkit.github.io/cql/">API</a> ·
+<a href="https://azutoolkit.github.io/cql/api/">API</a> ·
 <a href="examples/README.md">Examples</a> ·
 <a href="CHANGELOG.md">Changelog</a></p>
 </div>
 <blockquote>
 <p>[!TIP]
-The full guide is at <strong><a href="https://azutopia.gitbook.io/cql">azutopia.gitbook.io/cql</a></strong>: tutorials, task guides, the
+The full guide is at <strong><a href="https://azutoolkit.github.io/azu/docs/cql/">azutoolkit.github.io/azu/docs/cql</a></strong>: tutorials, task guides, the
 reference and the design notes. Its source is in <a href="docs/README.md"><code>docs/</code></a>, but it reads best on the site.</p>
 </blockquote>
 <h2><a id="why-cql" class="anchor" href="#why-cql">
@@ -2753,14 +2753,6 @@ reference and the design notes. Its source is in <a href="docs/README.md"><code>
     <use href="#octicon-link"/>
   </svg>
 </a>Why CQL</h2>
-<p>The v1 release candidate continues <a href="https://github.com/azutoolkit/cql/pull/65">PR #65</a>.
-See <a href="V1_READINESS.md">the release audit and validation record</a> for the tested configurations and remaining
-release gates. The automated release workflow owns the version bump; this branch is not a published v1.0.0.</p>
-<p>For the native engine, <code>connect_failure_threshold=3&amp;connect_retry_delay=1</code> enables a connection circuit breaker:
-failed connects open it, one probe tests recovery after the delay, and healthy existing connections remain usable.
-It never retries statements. Use <code>sslmode=verify-full</code> to verify the PostgreSQL server, and size the pool and query
-timeouts for the application. <a href="docs/how-to/postgres-native/async-engine.md#pool-options">Pool configuration</a> explains
-the defaults and failure behavior.</p>
 <ul>
 <li><strong>Mistakes stop the build.</strong> Schemas, models and queries are Crystal code, so a misspelled column or a value of
 the wrong type is a compiler error instead of a runtime one.</li>
@@ -2770,6 +2762,7 @@ as index and alias names, are validated.</li>
 pipelining and <code>COPY</code>.</li>
 </ul>
 <p>Take a <code>users</code> table with a text <code>name</code> and an integer <code>age</code>. Neither of these lines compiles:</p>
+<!-- docs-check: compile-fail -->
 <pre><code class="language-crystal"><span class="t">User</span>.where { nmae <span class="o">==</span> <span class="s">&quot;Ada&quot;</span> }  <span class="c"># misspelled column</span>
 <span class="t">User</span>.where { age <span class="o">==</span> <span class="s">&quot;forty&quot;</span> } <span class="c"># a String compared with an Int32 column</span></code></pre>
 <pre><code class="language-text">Error: undefined local variable or method 'nmae' for User::Columns (with ... yield) and top-level (current scope)
@@ -2800,7 +2793,7 @@ Error: CQL: cannot compare a Int32 column with String using `==`; use a Int32 va
 <pre><code class="language-yaml">dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~&gt; 0.0.861
+    version: ~&gt; 1.2
   sqlite3: # for SQLite
     github: crystal-lang/crystal-sqlite3
   mysql: # for MySQL; used by the optional cql/mysql integration
@@ -2837,7 +2830,6 @@ Set <code>ssl-ca=/path/to/ca.pem</code> in the database URL for a private CA; se
 
 <span class="k">class</span> <span class="t">User</span>
   <span class="k">include</span> <span class="t">CQL</span><span class="t">::</span><span class="t">ActiveRecord</span><span class="t">::</span><span class="t">Model</span>(<span class="t">Int64</span>)
-  db_context <span class="t">AppDB</span>, <span class="n">:users</span>
   property name : <span class="t">String</span>
   has_many <span class="n">:posts</span>, <span class="t">Post</span>, foreign_key: <span class="n">:user_id</span>
   validate <span class="n">:name</span>, presence: <span class="n">true</span>
@@ -2848,10 +2840,9 @@ Set <code>ssl-ca=/path/to/ca.pem</code> in the database URL for a private CA; se
 
 <span class="k">class</span> <span class="t">Post</span>
   <span class="k">include</span> <span class="t">CQL</span><span class="t">::</span><span class="t">ActiveRecord</span><span class="t">::</span><span class="t">Model</span>(<span class="t">Int64</span>)
-  db_context <span class="t">AppDB</span>, <span class="n">:posts</span>
   property title : <span class="t">String</span>
   property user_id : <span class="t">Int64</span>?
-  belongs_to <span class="n">:user</span>, <span class="t">User</span>, foreign_key: <span class="n">:user_id</span>
+  belongs_to <span class="n">:user</span>, <span class="t">User</span>
 
   <span class="k">def</span> <span class="m">initialize</span>(@title : <span class="t">String</span>, @user_id : <span class="t">Int64</span>? <span class="o">=</span> <span class="n">nil</span>)
   <span class="k">end</span>
@@ -2915,7 +2906,7 @@ running alongside <code>pg</code> and opting in to <code>cockroachdb://</code> f
 <pre><code class="language-crystal"><span class="t">DATABASE_URL</span> <span class="o">=</span> <span class="s">&quot;postgres://app:secret@db.internal/app?sslmode=verify-full&amp;pool_size=10&quot;</span>
 engine <span class="o">=</span> <span class="t">CQL</span><span class="t">::</span><span class="t">Postgres</span><span class="t">::</span><span class="t">AsyncEngine</span>.connect(<span class="t">DATABASE_URL</span>)
 
-<span class="t">User</span>.query.where(name: <span class="s">&quot;Ada&quot;</span>).using(engine).to_a                                         <span class="c"># ... WHERE users.name = $1</span>
+<span class="t">User</span>.where(name: <span class="s">&quot;Ada&quot;</span>).using(engine).to_a                                               <span class="c"># ... WHERE users.name = $1</span>
 <span class="t">AppDB</span>.query.from(<span class="n">:users</span>).<span class="k">select</span>(<span class="n">:name</span>).where(<span class="s">&quot;id &gt; ?&quot;</span>, <span class="n">10</span>).using(engine).all(<span class="k">as</span>: <span class="t">String</span>) <span class="c"># ... WHERE id &gt; $1</span>
 
 engine.transaction(isolation: <span class="n">:serializable</span>) <span class="k">do</span> <span class="o">|</span>tx<span class="o">|</span>
@@ -2937,7 +2928,7 @@ results[<span class="n">0</span>].<span class="k">as</span>(<span class="t">CQL<
 <p>| Guide | Covers |
 | :--- | :--- |
 | <a href="docs/how-to/postgres-native/README.md">Native PostgreSQL Driver</a> | entry points, switching from the <code>pg</code> shard |
-| <a href="docs/how-to/postgres-native/async-engine.md">AsyncEngine and pool options</a> | <code>pool_size</code>, health checks, <code>setup:</code>/<code>reset:</code>, errors |
+| <a href="docs/how-to/postgres-native/async-engine.md">AsyncEngine and pool options</a> | <code>pool_size</code>, health checks, the opt-in connection circuit breaker, <code>setup:</code>/<code>reset:</code>, errors |
 | <a href="docs/how-to/postgres-native/schema-on-engine.md">A Schema on the engine's pool</a> | <code>EngineSource</code> |
 | <a href="docs/how-to/postgres-native/streaming-and-pipelining.md">Streaming and pipelining</a> | <code>stream</code>, <code>pipeline</code>, timeouts |
 | <a href="docs/how-to/postgres-native/copy-and-binary-params.md">COPY and binary parameters</a> | <code>copy_in</code>, <code>copy_out</code>, <code>binary_params=true</code> |
@@ -3021,7 +3012,7 @@ by default.</p>
     <use href="#octicon-link"/>
   </svg>
 </a>Documentation</h2>
-<p>The guide is published at <strong><a href="https://azutopia.gitbook.io/cql">azutopia.gitbook.io/cql</a></strong> and organized by what you
+<p>The guide is published at <strong><a href="https://azutoolkit.github.io/azu/docs/cql/">azutoolkit.github.io/azu/docs/cql</a></strong> and organized by what you
 need:</p>
 <p>| Section | For | Start here |
 | :--- | :--- | :--- |
@@ -3030,7 +3021,7 @@ need:</p>
 | Reference | every option, DSL method and error, and a one-page cheat sheet | <a href="docs/reference/README.md">docs/reference/</a> |
 | Explanation | why CQL works the way it does: Active Record, guardrails, performance | <a href="docs/explanation/README.md">docs/explanation/</a> |
 | Resources | FAQ and contributing | <a href="docs/resources/README.md">docs/resources/</a> |</p>
-<p>Every public type and method is in the <a href="https://azutoolkit.github.io/cql/">API reference</a>, generated from the doc
+<p>Every public type and method is in the <a href="https://azutoolkit.github.io/cql/api/">API reference</a>, generated from the doc
 comments in <code>src/</code> for each release. There are also <a href="docs/installation.md">installation notes</a>,
 <a href="examples/README.md">runnable examples</a> and a <a href="playground/README.md">playground</a>.</p>
 <h2><a id="project-status" class="anchor" href="#project-status">
@@ -3040,8 +3031,9 @@ comments in <code>src/</code> for each release. There are also <a href="docs/ins
 </a>Project Status</h2>
 <blockquote>
 <p>[!IMPORTANT]
-CQL is pre-1.0 (<code>0.0.x</code>). CI tags and releases every merge to <code>master</code>, and a release can change behavior. Read
-the <a href="CHANGELOG.md">changelog</a> before you upgrade.</p>
+CQL follows semantic versioning. Pin <code>~&gt; 1.2</code> and read the <a href="CHANGELOG.md">changelog</a> before you upgrade;
+<a href="docs/reference/deprecations.md">deprecated names</a> last until the next major version. What was tested before 1.0.0
+is in the <a href="V1_READINESS.md">v1 release review</a>.</p>
 </blockquote>
 <h2><a id="contributing" class="anchor" href="#contributing">
   <svg class="octicon-link" aria-hidden="true">

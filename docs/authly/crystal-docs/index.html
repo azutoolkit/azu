@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.2">
+<meta name="crystal_docs.project_version" content="2.0.3">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>authly 2.0.2</title>
+  <title>authly 2.0.3</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.2
+        2.0.3
       </span>
     </div>
   </div>
@@ -793,7 +793,7 @@ curl -i http://127.0.0.1:8080/api/invoices \
 <p>Practical recipes for configuring production features:</p>
 <ul>
 <li><strong><a href="docs/how-to/custom-stores-and-models.md">Implement Custom Clients, Owners &amp; Persistent Redis Stores</a></strong> — Wire <code>AuthorizableClient</code>, <code>AuthorizableOwner</code>, <code>TokenStore</code>, <code>ChallengeStore</code>, <code>StateStore</code>, and <code>AttemptLimiter</code> to SQL and Redis.</li>
-<li><strong><a href="docs/how-to/protect-resource-apis.md">Protect Resource APIs &amp; Mount in Azu</a></strong> — Configure <code><a href="Authly/Handler/Bearer.html">Authly::Handler::Bearer</a></code>, <code><a href="Authly/Handler/RequireScope.html">Authly::Handler::RequireScope</a></code>, audience validation, CORS preflights, and Azu middleware chains.</li>
+<li><strong><a href="docs/how-to/protect-resource-apis.md">Protect Resource APIs &amp; Mount in Azu</a></strong> — Configure <code><a href="Authly/Handler/Bearer.html">Authly::Handler::Bearer</a></code>, <code><a href="Authly/Handler/RequireScope.html">Authly::Handler::RequireScope</a></code>, audience validation, CORS preflights, and Azu's <code>config.auth.authly</code>.</li>
 <li><strong><a href="docs/how-to/fapi-and-advanced-security.md">Enable FAPI &amp; Advanced Security (PKCE, PAR, JARM, mTLS)</a></strong> — Enforce <code>S256</code> PKCE, Pushed Authorization Requests (<code>POST /oauth/par</code>), JARM signed/encrypted responses, and certificate-bound tokens.</li>
 <li><strong><a href="docs/how-to/key-rotation-and-jwks.md">Configure Asymmetric Keys, Key Rotation &amp; JWKS</a></strong> — Sign with <code>RS256</code> / <code>ES256</code>, rotate keys without downtime via <code>verification_keys</code>, and customize claims with <code>IssuanceOptions</code>.</li>
 <li><strong><a href="docs/how-to/dynamic-client-registration.md">Configure Dynamic Client Registration &amp; Device Authorization</a></strong> — Enable RFC 7591 registration (<code>POST /oauth/register</code>) and RFC 8628 smart-TV/CLI device flows (<code>POST /oauth/device/code</code> &amp; <code>/device</code>).</li>

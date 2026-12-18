@@ -75,7 +75,7 @@
 - [Built-in handlers](https://azutoolkit.github.io/azu/docs/azu/reference/handlers/built-in): Every middleware handler Azu ships in `Azu::Handler`: what it does, its options and where it goes in the chain.
 - [Handler pipeline](https://azutoolkit.github.io/azu/docs/azu/reference/api/handler-pipeline): Compose a chain of HTTP handlers with `Azu::HandlerPipeline`, and how it differs from the handler array an app starts with.
 - [Session adapter](https://azutoolkit.github.io/azu/docs/azu/reference/api/session-adapter): The seam through which templates, the CSRF session token store and the test client reach your session library.
-- [Templates and Renderable](https://azutoolkit.github.io/azu/docs/azu/reference/templates/renderable): How `Azu::Templates` finds, compiles, reloads and escapes templates, and how `Azu::Templates::Renderable#view` renders one with the request's variables.
+- [Templates and Renderable](https://azutoolkit.github.io/azu/docs/azu/reference/templates/renderable): How `Azu::Templates` finds, preloads, reloads and escapes templates, and how `Azu::Templates::Renderable#view` renders one with the request's variables.
 - [Template engine](https://azutoolkit.github.io/azu/docs/azu/reference/templates/engine): The syntax of Crinja, Azu's Jinja2-compatible template engine: variables, tags, inheritance, includes, macros, filters, tests and operators.
 - [Template helpers](https://azutoolkit.github.io/azu/docs/azu/reference/templates/helpers): Azu's built-in template helpers: forms, links, endpoint URLs, assets, dates, numbers, HTML and internationalization.
 - [Streaming and server-sent events](https://azutoolkit.github.io/azu/docs/azu/reference/api/streaming): Keep the connection open and write the body in pieces, as a chunked stream or as server-sent events.
@@ -122,7 +122,7 @@
 - [Documentation style](https://azutoolkit.github.io/azu/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what.
 - [Development roadmap](https://azutoolkit.github.io/azu/docs/azu/contributing/roadmap): Where Azu is heading and where contributions help most.
 
-## CQL 1.2.2
+## CQL 1.2.4
 
 - [CQL (Crystal Query Language)](https://azutoolkit.github.io/azu/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
 - [Installation](https://azutoolkit.github.io/azu/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
@@ -182,7 +182,7 @@
 - [Create a Migration](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration): Write a CQL::Migration(version) subclass with change, or with up and down; defining the class registers it with CQL::Migrator.
 - [Run Migrations](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/run-migrations): Build a migrator for your schema, apply the pending migrations, and check what has run.
 - [Rollback Migrations](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/rollback): Undo applied migrations: the newest one, several, or everything newer than a version.
-- [Add Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns): Add columns to an existing table with schema.alter, with defaults, indexes and data backfills.
+- [Add Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns): Add columns to an existing table with change_table, with defaults, indexes and data backfills.
 - [Create Indexes](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/indexes): Declare indexes with a new table, add them to existing tables in migrations, and check that queries use them.
 - [Dump and Validate Your Schema](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/schema-dump-and-validation): Generate a schema file from a live database, keep it in sync with migrations, and check that models still match it.
 - [Run Database Tasks](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/database-tasks): Create, set up, seed, reset, dump and load a database from CQL, with destructive tasks refused in production.
@@ -287,7 +287,7 @@
 - [Public API](https://azutoolkit.github.io/azu/docs/joobq/reference/public-api): The public Crystal API of JoobQ Core that is frozen for 1.0, what is deprecated, and what is not covered.
 - [Error codes](https://azutoolkit.github.io/azu/docs/joobq/reference/error-codes): The diagnostic codes JoobQ Core puts at the end of its own error messages, with what each means and what to do.
 - [Delivery guarantees](https://azutoolkit.github.io/azu/docs/joobq/reference/delivery-guarantees): What JoobQ Core promises after each failure, when a job body can run twice, and what it does not guarantee.
-- [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro 0.2.4 beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs, metrics and licensing.
+- [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro 0.8.0 beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs, metrics and licensing.
 - [Workflow DSL reference](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-dsl): The complete preview authoring surface, with explicit ordering and data references.
 - [Lifecycle controls](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls): Use existing lifecycle capabilities through declarative Crystal helpers.
 - [Azu CLI and terminal dashboard](https://azutoolkit.github.io/azu/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.62 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard.
@@ -309,7 +309,7 @@
 - [Documentation validation](https://azutoolkit.github.io/azu/docs/joobq/validation): Reproduce the documentation checks and understand what they do not establish.
 - [Automatic releases](https://azutoolkit.github.io/azu/docs/joobq/releasing)
 
-## Authly 2.0.2
+## Authly 2.0.3
 
 - [Welcome to Authly](https://azutoolkit.github.io/azu/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
 - [Tutorials](https://azutoolkit.github.io/azu/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
@@ -333,7 +333,7 @@
 - [Token Strategies & Refresh Token Lifecycle](https://azutoolkit.github.io/azu/docs/authly/explanation/token-strategies-and-lifecycle): Trade-offs between JWT and Opaque tokens, token-type isolation, and refresh token rotation with family replay detection.
 - [Security Model & Multi-Node Deployment](https://azutoolkit.github.io/azu/docs/authly/explanation/security-model): How Authly prevents TOCTOU replay attacks, timing side-channels, algorithm confusion, and resource exhaustion.
 
-## Session 1.1.1
+## Session 1.1.2
 
 - [Session](https://azutoolkit.github.io/azu/docs/session/)
 - [Installation](https://azutoolkit.github.io/azu/docs/session/getting-started/installation)

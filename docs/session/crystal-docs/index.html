@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.1.1">
+<meta name="crystal_docs.project_version" content="1.1.2">
 <meta name="crystal_docs.project_name" content="session">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="session">
-  <title>session 1.1.1</title>
+  <title>session 1.1.2</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.1.1
+        1.1.2
       </span>
     </div>
   </div>
@@ -430,7 +430,7 @@
 <span class="k">end</span>
 
 <span class="c"># Create and use sessions</span>
-store <span class="o">=</span> <span class="t">Session</span>.config.store.not_nil!
+store <span class="o">=</span> <span class="t">Session</span>.session
 session <span class="o">=</span> store.create
 session.username <span class="o">=</span> <span class="s">&quot;alice&quot;</span></code></pre>
 <p>That's it. You're ready to build.</p>
@@ -464,7 +464,7 @@ config.store <span class="o">=</span> <span class="t">Session</span><span class=
 
 <span class="c"># Clustered Redis (high-scale production)</span>
 config.cluster.enabled <span class="o">=</span> <span class="n">true</span>
-config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">ClusteredRedisStore</span>(<span class="t">UserSession</span>).new(client: <span class="t">Redis</span>.new)</code></pre>
+config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">ClusteredRedisStore</span>(<span class="t">UserSession</span>).new(client: <span class="t">Redis</span>.new, config: config.cluster)</code></pre>
 <h3><a id="security" class="anchor" href="#security">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -534,7 +534,8 @@ config.store <span class="o">=</span> <span class="t">Session</span><span class=
   config.cluster.local_cache_max_size <span class="o">=</span> <span class="n">10_000</span>
 
   config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">ClusteredRedisStore</span>(<span class="t">UserSession</span>).new(
-    client: <span class="t">Redis</span>.new(url: <span class="t">ENV</span>[<span class="s">&quot;REDIS_URL&quot;</span>])
+    client: <span class="t">Redis</span>.new(url: <span class="t">ENV</span>[<span class="s">&quot;REDIS_URL&quot;</span>]),
+    config: config.cluster
   )
 <span class="k">end</span></code></pre>
 <hr />
@@ -548,11 +549,12 @@ config.store <span class="o">=</span> <span class="t">Session</span><span class=
     <use href="#octicon-link"/>
   </svg>
 </a>Store Operations</h3>
-<pre><code class="language-crystal">store <span class="o">=</span> <span class="t">Session</span>.config.store.not_nil!
+<pre><code class="language-crystal">store <span class="o">=</span> <span class="t">Session</span>.session
 
 store.create              <span class="c"># New session</span>
 store.delete              <span class="c"># Destroy session</span>
-store.regenerate_id       <span class="c"># New ID, keep data (post-login security)</span>
+store.authenticate { <span class="o">|</span>s<span class="o">|</span> s.user_id <span class="o">=</span> <span class="n">42</span> }  <span class="c"># Sign in: set fields, then a new ID</span>
+store.regenerate_id       <span class="c"># New ID, keep data</span>
 store.valid?              <span class="c"># Check validity</span>
 store.current_session     <span class="c"># Access your typed session data</span>
 store.flash               <span class="c"># One-request flash messages</span></code></pre>

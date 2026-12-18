@@ -732,7 +732,7 @@ azu dev
 azu dev --ui plain
 ```
 
-Rich mode uses the terminal's alternate screen and restores it on exit. `--ui rich` and `--ui mission` select the same workspace. Plain mode is useful for pipes, logs, and restricted terminals.
+Rich mode uses the terminal's alternate screen and restores it on exit. Plain mode is useful for pipes, logs, and restricted terminals.
 
 | Key | Action |
 | --- | --- |
@@ -2421,8 +2421,7 @@ See the [generated counter screenshot](../assets/generated-ui/spark-counter.png)
 Visit `/counters/live` for the component demo and `/products` for live CRUD. Both pages register in the application navigation. Open `/products` in two tabs to see committed changes refresh the other tab.
 
 ```sh
-# Equivalent aliases:
-azu generate spark:component Counter count:int32 --page
+# The scaffold form:
 azu generate spark:scaffold Product name:string price_cents:int32 active:bool
 # Review files and wiring without changing the project:
 azu generate spark Counter count:int32 --page --dry-run
@@ -3684,7 +3683,7 @@ The class is `SendWelcomeJob`. The file is `send_welcome_job.cr`.
 REDIS_URL=redis://localhost:6379 azu jobs:worker
 ```
 
-The initializer reads `REDIS_URL` (default `redis://localhost:6379`). The generator has no `--redis` flag, so set the URL in the environment or in `.env`.
+The initializer reads `REDIS_URL`; when it is unset it uses the URL given to `--redis` (default `redis://localhost:6379`, no credentials).
 
 </Tab>
 
@@ -3729,7 +3728,6 @@ else
   JoobQ.configure do |config|
     config.default_queue = "default"
     config.retries = 5
-    config.timeout = 30.seconds
     config.time_location = "UTC"
     config.worker_batch_size = 50
     config.rest_api_enabled = false
@@ -3752,7 +3750,6 @@ joobq:
   settings:
     default_queue: "default"
     retries: 5
-    timeout: "30 seconds"
     timezone: "UTC"
     worker_batch_size: 50
 
@@ -3847,7 +3844,7 @@ Register each job class and give its queue a `queue_configs` entry in `src/initi
 :::
 
 ::: warning
-The `--redis`, `--project`, `--no-example`, `--queue`, `--retries` and `--expires` options in older docs do not exist: the command rejects them with `Invalid option`. Set the Redis URL with `REDIS_URL`.
+The `--project`, `--retries` and `--expires` options in older docs do not exist: the command rejects them with `Invalid option`.
 :::
 
 ::: warning
@@ -5790,7 +5787,7 @@ The Config panel shows the last run of `azu config`, which the Commands panel re
 
 <summary>Requests, SQL and errors come from the app</summary>
 
-`azu dev` listens on a Unix socket (mode 0600) and passes its path to the app in `AZU_TELEMETRY_SOCKET`. An app that requires `azu/dev` and runs in development writes a JSON snapshot per second. Requests are recorded only with `PERFORMANCE_MONITORING=true`, which `.env.development` sets in a generated project. The CLI is contract-tested against Azu master `505fff4` (v1.0.4), whose shared exporter includes recent SQL, latency histograms, errors and runtime metrics. Older producers retain slow-query display and show a waiting notice for errors. Load `azu/cql` and attach the application schema through `Azu::CQL` to capture native async-engine query telemetry and pool snapshots. Exception reports come from the existing server rescuer instrumentation. Problem details are normalized from the captured report, not a copy of arbitrary application problem extensions. SQL parameters are not transmitted. The socket reader bounds messages to 1 MiB and rejects incompatible object shapes. Auth, schema and migration history are optional application adapters; current Azu master does not export them. No web dashboard endpoint is scraped or exposed by this integration.
+`azu dev` listens on a Unix socket (mode 0600) and passes its path to the app in `AZU_TELEMETRY_SOCKET`. An app that requires `azu/dev` and runs in development writes a JSON snapshot per second. Requests are recorded only with `PERFORMANCE_MONITORING=true`, which `.env.development` sets in a generated project. Azu's exporter (azu `~> 1.6`, what a generated project requires) sends recent SQL, latency histograms, errors, runtime metrics, mail deliveries, feature flags and the handler pipeline. Older producers keep slow-query display and show a waiting notice for errors. Load `azu/cql` and attach the application schema through `Azu::CQL` to capture native async-engine query telemetry and pool snapshots. Exception reports come from the existing server rescuer instrumentation. Problem details are normalized from the captured report, not a copy of arbitrary application problem extensions. SQL parameters are not transmitted. The socket reader bounds messages to 1 MiB and rejects incompatible object shapes. Auth, schema and migration history are not exported by Azu. No web dashboard endpoint is scraped or exposed by this integration.
 
 </details>
 
@@ -5899,7 +5896,7 @@ azu connect --ssh azu-production --snapshot /run/azu/monitor.json
 This is a **read-only production monitor**. It does not deploy, generate code,
 run migrations, replay jobs, execute SQL, open a remote shell, or load a production
 Crystal interpreter. Local development commands remain available in
-`azu dev --ui mission`. The production header is always marked `READ ONLY`, and
+`azu dev`. The production header is always marked `READ ONLY`, and
 the command/console shortcuts and menu entries are disabled.
 
 ## Realistic output
@@ -7659,7 +7656,7 @@ The zsh script ends with `compdef`, which exists only after `compinit` has run. 
 :::
 
 ::: danger
-Don't expect every flag to complete. Bash completes values for `--shell`, `--format`, `--env`, `--db` and `--type`, and other flags complete only `--help`, `--verbose`, `--quiet` and `--force`. Fish completes the flags of `new`, `config:show`, `config:validate`, `config:env` and `completion`.
+Don't expect every flag to complete. Bash completes values for `--shell`, `--format`, `--env`, `--db` and `--type`, and other flags complete only `--help`, `--verbose`, `--quiet` and `--force`. Fish completes the flags of `new` and `completion`.
 :::
 
 ---

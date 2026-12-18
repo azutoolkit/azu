@@ -103,7 +103,7 @@ I: Fetching https://github.com/ysbaddaden/pool.git
 I: Installing pool (0.2.4)
 I: Installing redis (2.9.1)
 I: Installing cron_parser (0.4.0)
-I: Installing joobq (0.5.6)
+I: Installing joobq (0.8.3)
 I: Writing shard.lock
 ```
 
@@ -254,8 +254,8 @@ I: Fetching https://github.com/ysbaddaden/pool.git
 I: Installing pool (0.2.4)
 I: Installing redis (2.9.1)
 I: Installing cron_parser (0.4.0)
-I: Installing joobq (0.5.6)
-I: Installing joobq_pro (0.2.4)
+I: Installing joobq (0.8.3)
+I: Installing joobq_pro (0.8.0)
 I: Writing shard.lock
 ```
 
@@ -312,10 +312,10 @@ end
 ## Run it
 
 ```sh
-crystal run src/workflow.cr
+JOOBQ_PRO_LICENSE=<your key> crystal run src/workflow.cr
 ```
 
-Without a `JOOBQ_PRO_LICENSE`, Pro first prints a licence warning. Then you should see:
+Without a key the worker refuses to start (`MissingLicenseError`). With one you should see:
 
 ```
 Processed order 42
@@ -508,7 +508,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ## Prerequisites
 
-- Crystal 1.22 or newer and Shards (both `joobq` 0.5.6 and `joobq_pro` 0.2.4 declare `crystal: ">= 1.22.0"`).
+- Crystal 1.22 or newer and Shards (both `joobq` 0.8.3 and `joobq_pro` 0.8.0 declare `crystal: ">= 1.22.0"`).
 - A Redis server your workers can reach. JoobQ connects to `localhost:6379` unless `REDIS_URL` or `REDIS_HOST`/`REDIS_PORT` say otherwise.
 - For Pro: read access to the private `azutoolkit/joobq-pro` repository, with Git credentials configured on the machine that runs `shards install`.
 
@@ -546,7 +546,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ## Verify
 
-- `shards install` prints `I: Installing joobq (0.5.6)` (and `I: Installing joobq_pro (0.2.4)` for Pro), then `I: Writing shard.lock`.
+- `shards install` prints `I: Installing joobq (0.8.3)` (and `I: Installing joobq_pro (0.8.0)` for Pro), then `I: Writing shard.lock`.
 - `redis-cli -u "$REDIS_URL" ping` answers `PONG`.
 - Run [Your first background job](/joobq/tutorials/first-background-job): it prints `Processed order 42`.
 
@@ -1212,13 +1212,13 @@ COMMIT;
 
 ## Prerequisites
 
-- An application on JoobQ Core 0.5.6.
+- An application on JoobQ Core 0.8.
 - Read access to the private `azutoolkit/joobq-pro` repository; keep the Git credentials in your credential manager or CI secrets, not in the dependency URL.
-- A Pro licence key for production (`JOOBQ_PRO_LICENSE`). Without one, Pro logs a warning and still works.
+- A Pro licence key (`JOOBQ_PRO_LICENSE` or `JOOBQ_PRO_LICENSE_FILE`), also in development: without one, Pro features refuse to start.
 
 ## Steps
 
-1. Replace the `joobq` dependency with `joobq_pro`, which requires `joobq >= 0.5.6, < 0.6.0`:
+1. Replace the `joobq` dependency with `joobq_pro`, which requires `joobq >= 0.8.0, < 0.9.0`:
 
    ```yaml
    dependencies:
@@ -1241,7 +1241,7 @@ COMMIT;
 
 ## Verify
 
-- `shards install` lists `joobq (0.5.6)` and `joobq_pro (0.2.4)`.
+- `shards install` lists `joobq (0.8.3)` and `joobq_pro (0.8.0)`.
 - At boot, with no licence key, the log shows `JoobQ Pro is running without a valid license.`; with a valid key it does not.
 - Run [Your first Pro workflow](/joobq/tutorials/first-pro-workflow): it prints `Processed order 42`.
 
@@ -1729,7 +1729,7 @@ end
 cd examples/docs/pro
 shards install --frozen
 cd ../../..
-python3 scripts/test_docs_examples.py --edition pro
+JOOBQ_PRO_LICENSE=<your key> python3 scripts/test_docs_examples.py --edition pro
 ```
 
 ## Verify
@@ -1749,7 +1749,7 @@ The spec passes, and every scenario of step 3 ends with the expected status and 
 
 ## Prerequisites
 
-- Pro 0.2.4 (the DSL is in Pro since v0.2.2) and an existing `Definition.new` / `Step.*` / `register_activity` workflow; those APIs stay supported.
+- Pro 0.8 (the DSL is in Pro since v0.2.2) and an existing `Definition.new` / `Step.*` / `register_activity` workflow; those APIs stay supported.
 
 ## Steps
 
@@ -2471,7 +2471,7 @@ Every Core CI row runs the whole spec suite, TLS and the Redis restart and outag
 
 **Not tested, so not claimed:** glibc (CI runs on Alpine, musl), ARM, macOS, Crystal nightly, Redis 7.0 to 7.2, Redis Cluster and Sentinel. `latest` is whatever Crystal release the image holds on the day of the run, and a failing `latest` leg does not stop a release: it is a report to read, so a newer Crystal than the floor is claimed only as far as the last green `latest` run.
 
-The example fixtures in `examples/docs/` pin `joobq = 0.5.6` and `joobq_pro = 0.2.4` in their `shard.yml`, with the resolved graphs in `shard.lock`.
+The example fixtures in `examples/docs/` pin `joobq = 0.8.3` (Core) and `joobq_pro` (Pro) in their `shard.yml`, with the resolved graphs in `shard.lock`.
 
 ## What a version number means
 
@@ -2629,7 +2629,7 @@ Searched in order: `./joobq.yml`, `./config/joobq.yml`, `./config/joobq.yaml`, `
 
 | Key under `joobq:` | Contents |
 | --- | --- |
-| `settings` | `default_queue`, `retries`, `retry_jitter`, `expires`, `timeout`, `failed_ttl`, `dead_letter_ttl`, `worker_batch_size`, `owner_ttl`, `reaper_interval`, `timezone`, `fire_yaml_schedulers` |
+| `settings` | `default_queue`, `retries`, `retry_jitter`, `expires`, `timeout` (deprecated), `failed_ttl`, `dead_letter_ttl`, `worker_batch_size`, `owner_ttl`, `reaper_interval`, `timezone`, `fire_yaml_schedulers` |
 | `queues` | `<name>: {job_class, workers, throttle: {limit, period}}` |
 | `redis` | `host`, `port`, `password`, `pool_size`, `pool_timeout`, `url`, `tls_verify`, `ca_file` |
 | `middlewares` | list of `{type: throttle|retry|timeout}` |
@@ -3583,7 +3583,7 @@ flowchart LR
   SDK[Python, TypeScript, Go, ... workers] -->|HTTPS| UI
 ```
 
-Pro requires Core (`joobq >= 0.5.6, < 0.6.0` for Pro 0.2.4) and uses the same Redis. JoobQUI reads and writes the same Redis keys as your workers, and keeps accounts, tokens and the audit log in PostgreSQL.
+Pro requires Core (`joobq >= 0.8.0, < 0.9.0` for Pro 0.8.0) and uses the same Redis. JoobQUI reads and writes the same Redis keys as your workers, and keeps accounts, tokens and the audit log in PostgreSQL.
 
 ## Example
 
@@ -3634,7 +3634,7 @@ Processed order 42
 The full, row-by-row list is the [feature matrix](/joobq/reference/compatibility).
 
 ::: warning
-**Pro licensing is soft today.** Without a valid `JOOBQ_PRO_LICENSE`, Pro logs the warning above and every feature still works. The licence knows two paid tiers, Pro and Enterprise (plus Trial); workflows (`workflow_engine`) and `alerting` are Enterprise features, but no code path refuses them.
+**Pro features need a licence key.** Without a valid `JOOBQ_PRO_LICENSE` (or `JOOBQ_PRO_LICENSE_FILE`), a Pro feature refuses to start (`JoobQPro::MissingLicenseError`, JQ-601); a feature the key does not include raises `FeatureNotLicensedError`. A paid key keeps working, with a warning, for 7 days after it expires; a trial key stops at its expiry. The key is checked offline.
 :::
 
 ::: info
@@ -3667,7 +3667,7 @@ A job is a Crystal struct or class that includes `JoobQ::Job`: its properties ar
 ```mermaid
 stateDiagram-v2
   [*] --> Enqueued: enqueue
-  [*] --> Scheduled: delay / enqueue_at
+  [*] --> Scheduled: delay
   Scheduled --> Enqueued: due
   Enqueued --> Running: worker claims
   Running --> Completed: perform returns
@@ -3709,7 +3709,7 @@ JoobQ.configure do |config|
 end
 
 SendInvoiceEmailJob.enqueue(invoice_id: 1001_i64, email: "ada@example.com")
-stored = JSON.parse(JoobQ::RedisStore.instance.redis.lindex("invoices", 0).to_s)
+stored = JSON.parse(JoobQ["invoices"].jobs(1, 1).first)
 puts "Stored fields: #{stored.as_h.keys.sort.join(", ")}"
 puts "retries=#{stored["retries"]} status=#{stored["status"]}"
 JoobQ.forge
@@ -4036,6 +4036,7 @@ end
 
 JoobQ.configure do |config|
   config.rest_api_enabled = false
+  config.retry_jitter = false
   queue "crm", 1, SyncCrmContactJob
   queue "payments", 1, ChargeCardJob
 end
@@ -4063,7 +4064,7 @@ Dead letter (crm): CRM answered 503
 Dead letter (payments): card declined
 ```
 
-The gaps are 1.5, 3.0 and 5.1 seconds: the 1, 2 and 4 second backoffs plus the wait for the next check of the delayed set. Four attempts is the first run plus the default three retries. The example is checked against Core v0.5.6, whose delays are fixed; with jitter, the default from the next release (0.7.0), the second and third gaps vary between about 1 and 2 seconds and 1 and 4 seconds, and `config.retry_jitter = false` in the `configure` block gives the output above. The message of a `NonRetryableError` is shown as raised (0.7.0 alone appended its error code; 0.7.1 does not).
+The gaps are 1.5, 3.0 and 5.1 seconds: the 1, 2 and 4 second backoffs plus the wait for the next check of the delayed set. Four attempts is the first run plus the default three retries. `config.retry_jitter = false` keeps them fixed; with jitter, the default, the second and third gaps vary between about 1 and 2 seconds and 1 and 4 seconds. The message of a `NonRetryableError` is shown as raised.
 
 ## Options
 
@@ -4411,7 +4412,7 @@ What a process signal can and cannot do matters in deployment: a SIGKILL, a Redi
 
 Environment variables are read when the store is created; changing one later does not reconnect an existing pool.
 
-A job's queue, retry budget and expiry are fixed when it is constructed, and its default expiry is three days from construction, not from a delayed start. Renaming or retyping a property can break jobs already waiting in Redis. `config.timeout` is validated but does not interrupt handler code: put deadlines on your HTTP and database clients.
+A job's queue, retry budget and expiry are fixed when it is constructed, and its default expiry is three days from construction, not from a delayed start. Renaming or retyping a property can break jobs already waiting in Redis. `config.timeout` is deprecated: it is validated but does not interrupt handler code: put deadlines on your HTTP and database clients.
 
 When measuring, count completed jobs rather than admissions; larger batches lower command overhead but hold more work per worker, and more parallelism can exhaust database or HTTP pools.
 
@@ -4940,7 +4941,7 @@ For authorized Pro developers:
 cd examples/docs/pro
 shards install --frozen
 cd ../../..
-python3 scripts/test_docs_examples.py --edition pro
+JOOBQ_PRO_LICENSE=<your key> python3 scripts/test_docs_examples.py --edition pro
 ```
 
 Requirements: Crystal 1.22.1, Shards, Python 3.10+, Redis server, and the native libraries needed to build Crystal applications. Dependency installation requires network access and, for Pro, authorized repository access. The runner starts disposable loopback Redis with AOF, `appendfsync always`, and `noeviction`; it ignores inherited Redis and JoobQ environment settings. It never flushes your application Redis.
@@ -4964,7 +4965,7 @@ This creates a temporary project, generates the JoobQ setup and a typed job, run
 | `core/invoice_job.cr` | Stored job fields, then the job runs |
 | `core/queue_order.cr` | One worker with a batch of one runs jobs oldest first (FIFO) |
 | `core/concurrency.cr` | Peak in-flight jobs equal workers times `worker_batch_size` |
-| `core/retry_backoff.cr` | Four attempts with growing gaps (Core v0.5.6: fixed delays, before jitter), then a dead letter; `NonRetryableError` dead-letters at once |
+| `core/retry_backoff.cr` | Four attempts with growing gaps (jitter off), then a dead letter; `NonRetryableError` dead-letters at once |
 | `core/recurring.cr` | `schedule(every:)` calls `perform` directly: no queue, no retry, no dead letter |
 | `core/throttle.cr` | A queue throttle spaces starts `period / limit` apart |
 | `core/management_api.cr` | Management API: 401 without a token, reader may read, reader and operator refused where a higher role is needed |
@@ -4997,11 +4998,11 @@ These checks do not establish a production throughput guarantee, complete chaos 
 
 ## Workflow DSL release checks
 
-The fixtures are pinned to **Core v0.5.6** and **Pro v0.2.4** (release commit `7e9a0a565f22f35d9fab455becc9dad065a94fa3`, which requires Core `>= 0.5.6, < 0.6.0`); `--pro-source` checks that commit. The records below describe the earlier v0.2.2 baseline. The [DSL guide](/joobq/tutorials/parallel-workflow-dsl) and the workflow fixtures were first written against **Pro v0.2.2**, release commit `92879b94a3be2580e749f3a0acc829b9276040dc`. `examples/docs/pro/workflow_dsl.cr` is checked against the book and Pro's example (apart from the local source require). The private Pro documentation workflow pins this release, compiles all eight Pro fixture programs, and runs them against disposable Redis. The public Core job never needs private Pro access.
+The fixtures are pinned to **Core v0.8.3** and **Pro v0.8.0** (release commit `493e4aec5725ad46f61372be7e31c59ca440e047`, which requires Core `>= 0.8.0, < 0.9.0`); `--pro-source` checks that commit. The records below describe the earlier v0.2.2 baseline. The [DSL guide](/joobq/tutorials/parallel-workflow-dsl) and the workflow fixtures were first written against **Pro v0.2.2**, release commit `92879b94a3be2580e749f3a0acc829b9276040dc`. `examples/docs/pro/workflow_dsl.cr` is checked against the book and Pro's example (apart from the local source require). The private Pro documentation workflow pins this release, compiles all eight Pro fixture programs, and runs them against disposable Redis. The public Core job never needs private Pro access.
 
 Validated locally on **October 30, 2026** with Crystal **1.22.1** and Redis **8.0.2**: all **eleven** fixture programs present at that revision passed (three Core, eight Pro), including approval/query, compensation, a separate producer/worker probe, coordination, observability, retry/DLQ/replay, and SIGTERM shutdown. Dependencies were installed from the frozen Core v0.5.1 and Pro v0.2.2 fixture graphs. The GitBook checker and its five regression tests passed. All 17 Mermaid diagrams rendered in Chromium with Mermaid 11.17.2. The Kubernetes manifest parsed successfully, with matching selectors, volume references, and shutdown budget checks; it was not applied to a cluster. The systemd unit and managed-cloud topology remain deployment recipes to validate in your own environment.
 
-Use `python3 scripts/test_docs_examples.py --edition pro` after installing the frozen Pro fixture graph to repeat the Pro checks, including the producer probe before worker shutdown.
+Use `python3 scripts/test_docs_examples.py --edition pro`, with `JOOBQ_PRO_LICENSE` set, after installing the frozen Pro fixture graph to repeat the Pro checks, including the producer probe before worker shutdown.
 
 The supporting DSL implementation was validated on October 30, 2026 with Crystal 1.22.1 and Redis 8.0.2: the workflow example, 22 focused DSL specs with four workers and `-Dpreview_mt`, seven compile-failure contracts, and 15 offline builder/registration specs. The final full Pro regression suite passed 442 tests, with no failures, errors, or pending tests. Offline tests used an unreachable Redis port and did not open a connection. The new workflow Mermaid diagram rendered in Chromium with Mermaid 11.17.2. These checks cover graph/hash parity, nested groups, lifecycle operations, typed registration conflicts, recovery, and build pinning. They do not certify deployment durability or performance.
 
