@@ -34,7 +34,8 @@ prose of `src/pages/performance.html`.
 `{{shot name}}` in a page becomes a framed `<figure>` with the image, its size, alt text and caption from
 `lib/shots.mjs`; the files are in `src/assets/img/shots/`. Every one shows what the program printed: nothing is drawn
 by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 and azu 1.0 were used for `cli-new`, `cli-generate` and
-`cli-routes-doctor`; azu_cli 0.1.64 and azu 1.6.0 for the `cli-dev-*` and `dev-dashboard-*` ones):
+`cli-routes-doctor`; azu_cli 0.1.64 and azu 1.6.0 for the `cli-dev-*` and `dev-dashboard-*` ones, except
+`cli-dev-pipeline` and `dev-dashboard-pipeline`: azu_cli 0.1.70 and azu 1.6.2):
 
 1. Build the CLI (`shards build` in `azu_cli`) and put `bin/azu` on `PATH`. Use a clean `HOME` with a git identity,
    so the prompt reads `~` and `~/blog`.
@@ -47,7 +48,7 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    | `cli-new` | 98x46 | `azu new blog --db sqlite --no-joobq --yes` (in `~`) |
    | `cli-generate` | 110x37 | `azu generate scaffold Post title:string body:text`, Down eight times; saved before Enter |
    | `cli-routes-doctor` | 98x34 | `azu routes`, then `azu doctor` (after `azu db:setup`) |
-   | `cli-dev-overview`, `-commands`, `-build`, `-mailers`, `-features` | 140x44 | `azu dev`; once the app runs, some requests with curl (pages, three form posts with their CSRF token, one 404); then the keys `x`, `d`, `m` and `F` |
+   | `cli-dev-overview`, `-commands`, `-build`, `-mailers`, `-features` | 140x44 | `azu dev`; once the app runs, some requests with curl (pages, three form posts with their CSRF token, one 404); then the keys `x`, `d`, `m` and `F` (`p` for `cli-dev-pipeline`) |
 
    Before `azu dev`, the blog gets mail and flags, so those panels have something to show: `azu` in `shard.yml`
    set to `~> 1.6` and `shards update azu` (a new project pins `~> 1.0.4`, which has no `azu/mail`), then
@@ -62,7 +63,8 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    the inline ones. Save as lossless WebP (Pillow: `lossless=True, method=6`).
 4. `dev-dashboard-overview`, `-database`, `-mail` and `-features`: while that `azu dev` runs, Playwright at 1440x920,
    `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard`, `/dev-dashboard#database`, `#mail` and
-   `#features`; WebP quality 90.
+   `#features`; WebP quality 90. `dev-dashboard-pipeline` is `/dev-dashboard#routes` at 1440x1240, taken once the
+   chart's `svg` is in the page.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
    that are in the image.
 6. `joobqui-overview`, `-queues`, `-dead-letters` and `-workflow` (the JoobQ page) are the JoobQUI console from
@@ -72,7 +74,7 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    of the first run under `/workflows`; WebP quality 90. The data is synthetic: the console's banner says so, and
    the captions and alt text must keep saying so.
 
-The files are 41 to 207 KB, about 1.7 MB together. Keep a new one under about 250 KB.
+The files are 41 to 207 KB, about 1.9 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 
