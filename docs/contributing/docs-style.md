@@ -29,8 +29,8 @@ A page that does two of these jobs is split, and the parts link to each other.
 
 ## Openings and endings
 
-- The page's front matter `description` says what the reader gets from the page, in one sentence (GitBook shows
-  it under the title). The first paragraph does not repeat it. Do not open with "This guide shows you how to…"
+- The page's front matter `description` says what the reader gets from the page, in one sentence (the portal uses
+  it for search engines and llms.txt). The first paragraph does not repeat it. Do not open with "This guide shows you how to…"
   or "This document explains…".
 - A how-to page with prerequisites says so right after the opening: `Before you start: …`.
 - The last section is `## See also`, with 2 to 4 links, preferably to other sections (a how-to links its
@@ -90,12 +90,14 @@ example, the default handler stack lives on [App](../reference/api/app.md), erro
 
 ## GitBook blocks
 
-The docs are published with GitBook, so pages use its blocks where a block reads better than plain Markdown.
-GitHub shows the block tags as text; the published site is the target. Use each block for its one job:
+Pages use GitBook's blocks where a block reads better than plain Markdown. The
+[docs portal](https://azutoolkit.github.io/azu/docs/) (`website/portal`) converts them when it builds: hint to a
+callout, tabs to tabs, stepper to numbered steps, code title to a titled fence, page link to a link card. GitHub
+shows the block tags as text; the portal is the target. Use each block for its one job:
 
 | Block | Use it for | Not for |
 |---|---|---|
-| Front matter `description` | The one-sentence summary GitBook shows under the title and in search. It replaces the page's opening summary sentence. | Repeating the title |
+| Front matter `description` | The one-sentence summary the portal uses for search engines and llms.txt. It replaces the page's opening summary sentence. | Repeating the title |
 | Hint | An aside the reader must not miss: `info` for a useful note, `warning` for a pitfall, `danger` for security or data loss | Ordinary paragraphs; more than two per section |
 | Tabs | Alternatives of the same thing: JSON or form, SQLite or PostgreSQL, development or production | Sequential steps |
 | Stepper | A how-to's ordered steps, when each step is short | Long tutorial steps (tutorials keep numbered `##` headings, which the page outline lists) |
@@ -169,6 +171,12 @@ A `<!-- skip -->` or `<!-- prelude -->` marker goes above the block tags that wr
 `{% code %}` or `{% step %}`), and the checker still finds it. The link check reads card targets and page links
 too.
 
+## Navigation
+
+`docs/SUMMARY.md` is the portal's sidebar. Its `##` sections map to Start, Tutorials, Guides, Reference and
+Concepts; Azu's guides and reference pages are grouped by module from their path (`how-to/mail/` and
+`reference/api/mail.md` go under Mail; the rules are in `website/portal/projects.mjs`).
+
 ## Adding a page
 
 1. Write it in its section's folder, with a title that follows the rules above.
@@ -185,7 +193,7 @@ crystal run scripts/check_docs.cr -- $(grep -v '^#' docs/.checked)   # every lis
 npm ci --prefix scripts/mermaid && node scripts/mermaid/parse.mjs $(git ls-files 'docs/*.md' 'docs/**/*.md')   # every mermaid block parses
 ```
 
-The link check also fails when a page under `docs/` links outside it with a relative link, because GitBook
+The link check also fails when a page under `docs/` links outside it with a relative link, because the portal
 publishes `docs/` only. To link a file elsewhere in the repository, use its GitHub URL
 (`https://github.com/azutoolkit/azu/blob/master/<path>`); the check still verifies that the file exists.
 

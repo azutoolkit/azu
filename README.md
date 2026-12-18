@@ -66,7 +66,7 @@ crystal: ">= 1.22.1"
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 1.5.0
+    version: ~> 1.6
 ```
 
 ```bash

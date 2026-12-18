@@ -1,0 +1,45 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { convert } from "./convert.mjs"
+
+const run = (text, options) => convert(text, options).text
+
+test("hint becomes a container", () => {
+  assert.equal(run('{% hint style="warning" %}\nCareful.\n{% endhint %}'), "::: warning\nCareful.\n:::")
+})
+
+test("tabs become components with blank lines around content", () => {
+  assert.match(run('{% tabs %}\n{% tab title="A & B" %}\nx\n{% endtab %}\n{% endtabs %}'),
+    /^<Tabs>\n\n<Tab title="A &amp; B">\n\nx\n\n<\/Tab>\n\n\n<\/Tabs>/)
+})
+
+test("stepper becomes numbered steps", () => {
+  assert.match(run("{% stepper %}\n{% step %}\n### One\n{% endstep %}\n{% endstepper %}"), /<div class="steps">[\s\S]*<div class="step">[\s\S]*### One/)
+})
+
+test("code title moves onto the fence", () => {
+  assert.equal(run('{% code title="src/app.cr" lineNumbers="true" %}\n```crystal\nputs 1\n```\n{% endcode %}'),
+    "```crystal [src/app.cr] :line-numbers\nputs 1\n```")
+})
+
+test("Jinja inside a fence is left alone", () => {
+  const text = "```jinja\n{% if user %}{{ user.name }}{% endif %}\n{% include \"x.jinja\" %}\n```"
+  assert.equal(run(text), text)
+})
+
+test("mustaches and unknown tags in prose are escaped, inline code is not", () => {
+  assert.equal(run("Write {{ x }} in docs/<name>.md, or `{{ y }}` <br>"), "Write &#123;&#123; x }} in docs/&lt;name>.md, or `{{ y }}` <br>")
+})
+
+test("links are rewritten outside code", () => {
+  const rewriteLink = target => (target === "a.md" ? "/azu/a" : target)
+  assert.equal(run("[A](a.md) and `[A](a.md)`", { rewriteLink }), "[A](/azu/a) and `[A](a.md)`")
+})
+
+test("GitBook front matter keys are dropped", () => {
+  assert.equal(run("---\ndescription: D\nlayout:\n  title:\n    visible: false\n---\n# T"), "---\ndescription: D\n---\n# T")
+})
+
+test("unknown blocks are reported", () => {
+  assert.deepEqual(convert("{% swagger %}").warnings, ["line 1: unknown GitBook block {% swagger %}"])
+})

@@ -1,50 +1,28 @@
-// Where a documentation page lives on GitBook.
+// Where a documentation page lives on the docs portal (website/portal).
 //
-// GitBook does not use the repository path: a page's address is the slug of
-// its section in docs/SUMMARY.md followed by the file's name, so
-// docs/reference/api/auth.md, listed under "## Reference", is
-// <docs>/reference/auth. This reads SUMMARY.md and builds that map.
+// The portal publishes docs/<file>.md at <base>azu/<file without .md>, a README at its folder, and uses GitHub's
+// heading ids, so an anchor that works on GitHub works there. Only pages listed in docs/SUMMARY.md are linked.
 
 import { readFileSync } from "node:fs"
-import { join, basename } from "node:path"
+import { join } from "node:path"
 
-const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-
-// A heading's anchor on GitHub (what the docs link to) and on GitBook are built
-// differently: "Handler::CORS" is #handlercors on GitHub and #handler-cors on
-// GitBook, and GitBook puts "id-" before an anchor that starts with a digit.
 const plain = heading => heading.replace(/[`*_]/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim()
-const githubAnchor = heading => plain(heading).toLowerCase().replace(/[^a-z0-9 _-]/g, "").replace(/ /g, "-")
-const gitbookAnchor = heading => {
-  const anchor = plain(heading).toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "")
-  return /^[0-9]/.test(anchor) ? `id-${anchor}` : anchor
-}
+const githubAnchor = heading => plain(heading).toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/ /g, "-")
 
 export function docs(repo, base) {
-  const root = base.replace(/\/?$/, "/")
-  const pages = new Map()
-  let section = ""
-  for (const line of readFileSync(join(repo, "docs", "SUMMARY.md"), "utf8").split("\n")) {
-    const heading = line.match(/^## (.+)$/)
-    if (heading) section = slug(heading[1])
-    const entry = line.match(/^\s*\* \[[^\]]+\]\(([^)#]+\.md)\)/)
-    if (!entry) continue
-    const file = entry[1]
-    const name = basename(file, ".md")
-    const path = name === "README" && !section ? "" : `${section ? section + "/" : ""}${name === "README" ? "" : name}`
-    pages.set(`docs/${file}`, root + path.replace(/\/$/, ""))
-  }
+  const root = `${base.replace(/\/?$/, "/")}azu/`
+  const listed = new Set([...readFileSync(join(repo, "docs", "SUMMARY.md"), "utf8").matchAll(/\]\(([^)#]+\.md)\)/g)].map(m => `docs/${m[1]}`))
+  const page = file => root + file.replace(/^docs\//, "").replace(/(^|\/)README\.md$/, "$1").replace(/\.md$/, "")
   return {
-    pages,
+    pages: new Map([...listed].map(file => [file, page(file)])),
     // `file` is repository-relative (docs/...md), with an optional #anchor.
     url(target) {
       const [file, anchor] = target.split("#")
-      if (!pages.has(file)) throw new Error(`${file} is not in docs/SUMMARY.md, so it has no GitBook page`)
-      if (!anchor) return pages.get(file)
+      if (!listed.has(file)) throw new Error(`${file} is not in docs/SUMMARY.md, so the portal does not list it`)
+      if (!anchor) return page(file)
       const headings = [...readFileSync(join(repo, file), "utf8").matchAll(/^#{1,6}\s+(.+)$/gm)].map(match => match[1])
-      const heading = headings.find(text => githubAnchor(text) === anchor)
-      if (!heading) throw new Error(`${file} has no heading for #${anchor}`)
-      return `${pages.get(file)}#${gitbookAnchor(heading)}`
+      if (!headings.some(text => githubAnchor(text) === anchor)) throw new Error(`${file} has no heading for #${anchor}`)
+      return `${page(file)}#${anchor}`
     },
   }
 }

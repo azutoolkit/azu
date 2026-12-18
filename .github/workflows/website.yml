@@ -1,13 +1,16 @@
 name: Website
 
 # Builds the site in website/ and publishes it with GitHub Pages, which serves the gh-pages branch of this
-# repository at https://azutoolkit.github.io/azu/. The 2021 MkDocs site that branch held is kept under /legacy/
-# (website/deploy.sh moves it there on the first run and never touches it again).
+# repository at https://azutoolkit.github.io/azu/. Each deploy replaces the whole branch (website/deploy.sh).
 #
 # It runs when a push to master changes the site, and after every Crystal CI run on master: the site shows the
 # version in shard.yml, the feature list in docs/, the README's code and the benchmark snapshots, and the release
 # commit that bumps the version carries [skip ci], so only the end of that run can pick it up. A run that changes
 # nothing on gh-pages commits nothing.
+#
+# The docs portal (website/portal) is built in the same job from the docs/ of every toolkit repository, checked out
+# under sources/, and published at /azu/docs/ with each project's crystal docs under /azu/docs/<project>/crystal-docs/. The
+# other repositories cannot trigger this workflow: the nightly run picks up their changes.
 on:
   push:
     branches: [master]
@@ -18,6 +21,8 @@ on:
     workflows: ["Crystal CI"]
     types: [completed]
     branches: [master]
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,13 +39,22 @@ jobs:
   website:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check out the other toolkit repositories (the portal's sources)
+        run: |
+          mkdir -p "$RUNNER_TEMP/sources"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/sources/azu"
+          for repo in cql joobq authly session azu_cli; do
+            git clone -q --filter=blob:none "https://github.com/azutoolkit/$repo.git" "$RUNNER_TEMP/sources/$repo"
+          done
 
       - uses: actions/setup-node@v7
         with:
@@ -52,6 +66,30 @@ jobs:
       - name: Check links, anchors, snippets and that nothing loads from another host
         run: node website/check.mjs
 
+      - name: Build the docs portal
+        working-directory: website/portal
+        env:
+          DOCS_SOURCES: ${{ runner.temp }}/sources
+        run: npm ci && npm test && npm run build
+
+      - name: Check the portal's links, anchors and version pins
+        working-directory: website/portal
+        run: npm run check
+
+      - name: Lighthouse accessibility and SEO of 95 or more
+        working-directory: website/portal
+        run: node scripts/lighthouse.mjs
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.22.1
+
+      # A project whose release does not build its docs is reported and left out; the deploy goes on.
+      - name: crystal docs of each project's latest release
+        working-directory: website/portal
+        continue-on-error: true
+        run: scripts/api-docs.sh "$RUNNER_TEMP/sources"
+
       - name: Check out the published branch
         if: github.ref == 'refs/heads/master'
         uses: actions/checkout@v7
@@ -59,9 +97,9 @@ jobs:
           ref: gh-pages
           path: pages
 
-      - name: Put the site in place (the 2021 site moves to legacy/ the first time)
+      - name: Put the site and the portal in place
         if: github.ref == 'refs/heads/master'
-        run: website/deploy.sh website/_site pages
+        run: website/deploy.sh website/_site pages website/portal/dist
 
       - name: Commit and push when something changed
         if: github.ref == 'refs/heads/master'

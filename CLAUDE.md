@@ -108,6 +108,7 @@ spec/
 └── azu/dev/            # azu/dev specs (they require "../../../src/azu/dev/dev")
 
 website/                # The marketing site: src/ (pages, partials, snippets, assets), lib/toolkit.mjs (one page per toolkit project: CQL, JoobQ, Authly, Session, CLI), build.mjs (no dependencies; charts from benchmark/snapshots, features page from docs/explanation/features.md, version from shard.yml), check.mjs, deploy.sh
+website/portal/         # The docs portal (VitePress, dev-only node): one space per toolkit repo, built from each repo's docs/ + SUMMARY.md (scripts/sync.mjs, convert.mjs turns GitBook blocks into VitePress); check.mjs, llms.mjs, redirects.mjs (GitBook address map), lighthouse.mjs, api-docs.sh (crystal docs per release tag)
 js/                     # Spark client source (azu-spark.js), build.mjs, typings, node tests (dev-only node)
 playground/             # Example application
 docs/                   # Comprehensive documentation
@@ -302,8 +303,8 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
   A `changes` job in `crystal.yml` classifies the push by its git diff (a path is code unless known to be docs, so a new
   path runs the tests): docs-only pushes run only the docs jobs, `js/**` only the Spark client job, and the release needs
   a push that changed code. A new job that must run for some paths goes into that classifier's `case`, not into a path filter
-- **Website:** documentation links on the site go to GitBook (`{{doc docs/<file>.md}}`, addresses derived from `docs/SUMMARY.md` by `website/lib/docs.mjs`). `website.yml` builds `website/` and pushes it to the `gh-pages` branch (GitHub Pages, https://azutoolkit.github.io/azu/;
-  the 2021 MkDocs site stays under `/legacy/`), on a push that changes `website/**` and after each Crystal CI run on master.
+- **Website:** documentation links on the site go to the docs portal at `/azu/docs/` (`{{doc docs/<file>.md}}`, addresses derived from `docs/SUMMARY.md` by `website/lib/docs.mjs`). `website.yml` also builds `website/portal` from all six toolkit repos (nightly too, since the others cannot trigger it), gates Lighthouse accessibility/SEO at 95, and `deploy.sh` puts it in `docs/`. `scripts/check_versions.cr` (docs job) fails when README or docs pin another azu version than `shard.yml`, or claim another Crystal floor. `website.yml` builds `website/` and pushes it to the `gh-pages` branch (GitHub Pages, https://azutoolkit.github.io/azu/;
+  each deploy replaces the whole branch), on a push that changes `website/**` and after each Crystal CI run on master.
   The classifier ignores `website/*`: a site-only push tests and releases nothing. `website/check.mjs` fails when a snippet
   in `website/src/snippets/` is no longer README code, so change both together
 - **Linter:** Ameba (`ameba ~> 1.7.0`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity

@@ -28,7 +28,7 @@ const out = join(here, "_site")
 const SITE_URL = (process.env.SITE_URL || "https://azutoolkit.github.io/azu/").replace(/\/?$/, "/")
 const BASE_PATH = new URL(SITE_URL).pathname
 const REPO_URL = "https://github.com/azutoolkit/azu"
-const DOCS_URL = "https://azutopia.gitbook.io/azu/"
+const DOCS_URL = "https://azutoolkit.github.io/azu/docs/"
 
 const read = path => readFileSync(path, "utf8")
 const version = (read(join(repo, "shard.yml")).match(/^version:\s*(\S+)/m) || [])[1]
@@ -40,7 +40,7 @@ const partials = Object.fromEntries(
   readdirSync(join(src, "partials")).map(name => [name.replace(/\.[^.]+$/, ""), read(join(src, "partials", name)).trimEnd()]),
 )
 const bench = benchmarks(join(repo, "benchmark", "snapshots"))
-// Documentation links go to GitBook; lib/docs.mjs knows each page's address there.
+// Documentation links go to the docs portal (website/portal); lib/docs.mjs knows each page's address there.
 const docPages = docs(repo, DOCS_URL)
 const featureList = features(repo, `${REPO_URL}/blob/master`, docPages)
 

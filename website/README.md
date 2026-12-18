@@ -77,8 +77,7 @@ The files are 41 to 207 KB, about 1.7 MB together. Keep a new one under about 25
 ## Deployment
 
 `.github/workflows/website.yml` builds and checks the site, then `deploy.sh` copies it into the `gh-pages` branch,
-which GitHub Pages serves. The 2021 MkDocs site that branch held lives on under `/legacy/`: the first deploy moved it
-there and later deploys replace everything except that folder.
+which GitHub Pages serves. Each deploy replaces the whole branch: the site at the root, the docs portal in `docs/`.
 
 ## Themes
 
@@ -99,7 +98,10 @@ project's README changes, update its entry and its snippets by hand.
 ## Documentation links
 
 A link to a documentation page is written `{{doc docs/<file>.md}}` (an `#anchor` may follow, in GitHub's form) and
-goes to the page on GitBook. `lib/docs.mjs` works out the address from `docs/SUMMARY.md`: the slug of the page's
-section, then the file's name, so `docs/reference/api/auth.md` is `reference/auth`. The links in `features.md`
-go through the same map. `check.mjs` fails when a built page links to `docs/` on GitHub. The build cannot fetch
-GitBook, so after renaming a section in `SUMMARY.md` check a few links by hand once GitBook has synced.
+goes to the page on the docs portal (`lib/docs.mjs`). The links in `features.md` go through the same map.
+`check.mjs` fails when a built page links to `docs/` on GitHub.
+
+## Docs portal
+
+`portal/` builds <https://azutoolkit.github.io/azu/docs/> with VitePress from the `docs/` folder of each toolkit
+repository (Azu, CQL, JoobQ, Authly, Session, CLI). The pages stay in those repositories; see `portal/README.md`.
