@@ -233,7 +233,7 @@ Authly.clients << Authly::Client.new(
 )
 
 # 3. Define the Resource Server application handler
-app = HTTP::Handler::HandlerProc.new do |context|
+app = ->(context : HTTP::Server::Context) do
   case context.request.path
   when "/health"
     context.response.content_type = "application/json"
@@ -262,8 +262,7 @@ server = HTTP::Server.new([
     except: ["/oauth", "/.well-known"],
   ),
   Authly::Handler::RequireScope.all("orders:read", prefixes: ["/orders"]),
-  app,
-])
+] of HTTP::Handler, &app)
 
 address = server.bind_tcp("127.0.0.1", 8080)
 puts "Listening on http://#{address}"
@@ -982,9 +981,7 @@ class RedisTokenStore
   def fetch(token_id : String)
     raw = @redis.get("authly:token:#{token_id}")
     raise Authly::Error.invalid_token unless raw
-    JSON.parse(raw).as_h.transform_values do |v|
-      v.as_i64? || v.as_f? || v.as_bool? || v.as_s
-    end
+    JSON.parse(raw).as_h.transform_values(&.raw.as(String | Int64 | Bool | Float64))
   end
 
   def revoke(token_id : String, ttl : Time::Span = Authly.config.refresh_ttl)
@@ -1069,6 +1066,7 @@ end
 
 ## 3. Register Custom Stores in `Authly.configure`
 
+<!-- skip: uses the classes defined above -->
 ```crystal title="src/config/authly.cr"
 Authly.configure do |config|
   config.clients = DatabaseClients.new
@@ -1112,7 +1110,7 @@ server = HTTP::Server.new([
   Authly::Handler::RequireScope.all("billing:read", "billing:export", prefixes: ["/billing"]),
   Authly::Handler::RequireScope.any("admin", "super_admin", prefixes: ["/admin"]),
   my_app_handler,
-])
+] of HTTP::Handler)
 ```
 
 </Tab>
@@ -1120,6 +1118,7 @@ server = HTTP::Server.new([
 
 <Tab title="Azu Framework">
 
+<!-- skip: needs azu, which is not a dependency of authly -->
 ```crystal title="src/app.cr" lineNumbers="true"
 require "azu"
 require "authly"
@@ -1127,15 +1126,14 @@ require "authly"
 app = Azu::App.default
 app.router.get "/users", UsersEndpoint.new
 
-server = app.server([
-  *app.default_handlers,
+server = app.server(app.default_handlers([
   Authly::Handler.new,
   Authly::Handler::Bearer.new(
     except_exact: ["/health"],
     except: ["/oauth", "/.well-known"],
   ),
   Authly::Handler::RequireScope.all("read:users", prefixes: ["/users"]),
-] of HTTP::Handler)
+] of HTTP::Handler))
 ```
 
 </Tab>
@@ -1157,8 +1155,8 @@ Inside your application handler, access the verified claims via `context.authly_
 
 ```crystal title="src/endpoints/users_endpoint.cr"
 claims = context.authly_claims!
-claims.subject             # String        — The `sub` claim (resource owner or client ID)
-claims.client_id           # String        — The `cid` claim (client ID)
+claims.subject             # String?       — The `sub` claim (resource owner or client ID)
+claims.client_id           # String?       — The `cid` claim (client ID)
 claims.scopes              # Array(String) — Granted scopes
 claims.scope?("write")     # Bool          — Check if a specific scope is granted
 claims["jti"].as_s         # JSON::Any     — Access any additional claim
@@ -1414,7 +1412,7 @@ Authly.configure do |config|
   config.client_store = Authly::InMemoryClientStore.new
 
   # Require an Initial Access Token (Bearer) OR a custom authentication proc
-  config.registration_access_token = ENV["AUTHLY_REGISTRATION_TOKEN"]
+  config.registration_access_token = ENV["AUTHLY_REGISTRATION_TOKEN"]?
   config.authenticate_registration = ->(ctx : HTTP::Server::Context) {
     ctx.request.headers["X-Internal-Admin"]? == "true"
   }
@@ -1652,6 +1650,7 @@ end
 
 <Tab title="AuthorizableOwner#resolve_social_owner">
 
+<!-- skip: fragment, the other methods are elided -->
 ```crystal
 class DatabaseOwners
   include Authly::AuthorizableOwner
@@ -2027,6 +2026,7 @@ This document lists the primary Crystal modules, structs, classes, and interface
 
 ## Top-Level `Authly` Module (`src/authly.cr`)
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly.cr"
 module Authly
   def self.configure(& : Configuration -> _)
@@ -2062,11 +2062,15 @@ end
 
 <Tab title="Authly::AuthorizableClient">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/authorizable_client.cr"
 module Authly::AuthorizableClient
   abstract def valid_redirect?(client_id : String, redirect_uri : String) : Bool
   abstract def authorized?(client_id : String, client_secret : String)
   abstract def allowed_scopes?(client_id : String, scopes : String) : Bool
+
+  # Not declared, but every grant calls it: a custom client store must define it.
+  def allowed_grant_type?(client_id : String, grant_type : String) : Bool
 
   def valid_client?(client_id : String) : Bool
   def client_public_key(client_id : String) : String?
@@ -2090,10 +2094,14 @@ end
 
 <Tab title="Authly::AuthorizableOwner">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/authorizable_owner.cr"
 module Authly::AuthorizableOwner
   abstract def authorized?(username : String, password : String) : Bool
   abstract def id_token(user_id : String) : Hash(String, String | Int64)
+
+  # Social sign-in: the owner id for a provider profile, or nil to refuse it.
+  def resolve_social_owner(profile : SocialProfile) : String?
 
   def verify_challenge_response?(
     challenge : String,
@@ -2121,6 +2129,7 @@ end
 
 <Tab title="TokenStore">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/token_store.cr"
 module Authly::TokenStore
   abstract def store(token_id : String, payload)
@@ -2140,6 +2149,7 @@ end
 
 <Tab title="ChallengeStore &amp; Challenge">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/challenge_store.cr"
 struct Authly::Challenge
   include JSON::Serializable
@@ -2151,8 +2161,20 @@ struct Authly::Challenge
   property owner_id : String?
   property key_id : String?
   property expires_at : Time
-  property? consumed : Bool
-  property attempts : Int32
+  property? consumed : Bool = false
+  property attempts : Int32 = 0
+
+  def initialize(
+    @challenge_id : String,
+    @challenge : String,
+    @client_id : String,
+    @expires_at : Time,
+    @username : String? = nil,
+    @owner_id : String? = nil,
+    @key_id : String? = nil,
+    @consumed : Bool = false,
+    @attempts : Int32 = 0,
+  )
 
   def self.generate(
     client_id : String,
@@ -2174,6 +2196,7 @@ module Authly::ChallengeStore
   abstract def delete(challenge_id : String) : Bool
   abstract def cleanup_expired : Nil
 
+  def store(challenge_id : String, challenge : Challenge) : Challenge
   def valid?(challenge_id : String) : Bool
   def record_attempt!(challenge_id : String, max_attempts : Int32 = 1) : Challenge
 end
@@ -2184,6 +2207,7 @@ end
 
 <Tab title="StateStore, PARStore, DeviceCodeStore &amp; AttemptLimiter">
 
+<!-- skip: signatures, not a program -->
 ```crystal
 module Authly::StateStore
   abstract def store(state : String, ttl : Time::Span = 5.minutes)
@@ -2223,6 +2247,7 @@ end
 
 ## Cryptographic Challenge Verifier (`Authly::ChallengeVerifier`)
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/challenge_verifier.cr"
 module Authly::ChallengeVerifier
   def self.verify?(
@@ -2254,28 +2279,30 @@ end
 ## Resource Server Handlers & Claims
 
 ### `Authly::Handler::Bearer`
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/handlers/bearer_handler.cr"
 Authly::Handler::Bearer.new(
   verifier : TokenVerifier = StrategyTokenVerifier.new,
   realm : String = "authly",
-  prefixes : Enumerable(String)? = nil,
-  except : Enumerable(String) = [] of String,
-  except_exact : Enumerable(String) = [] of String,
   allow_query_token : Bool = false,
+  prefixes : Array(String)? = nil,
+  except : Array(String) = [] of String,
+  except_exact : Array(String) = [] of String,
   pass_preflight : Bool = false,
 )
 ```
 
 ### `Authly::Handler::RequireScope`
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/handlers/require_scope_handler.cr"
-Authly::Handler::RequireScope.all(*scopes : String, realm : String = "authly", prefixes = nil, except = [] of String, except_exact = [] of String, pass_preflight : Bool = false)
-Authly::Handler::RequireScope.any(*scopes : String, realm : String = "authly", prefixes = nil, except = [] of String, except_exact = [] of String, pass_preflight : Bool = false)
+Authly::Handler::RequireScope.all(*scopes : String, realm : String = "authly", prefixes : Array(String)? = nil, except : Array(String) = [] of String, except_exact : Array(String) = [] of String, pass_preflight : Bool = false)
+Authly::Handler::RequireScope.any(*scopes : String, realm : String = "authly", prefixes : Array(String)? = nil, except : Array(String) = [] of String, except_exact : Array(String) = [] of String, pass_preflight : Bool = false)
 ```
 
 ### `Authly::Claims`
 Retrieved via `context.authly_claims` (`Authly::Claims?`) or `context.authly_claims!` (`Authly::Claims`):
-- `claims.subject : String`
-- `claims.client_id : String`
+- `claims.subject : String?`
+- `claims.client_id : String?`
 - `claims.scopes : Array(String)`
 - `claims.scope?(name : String) : Bool`
 - `claims[claim : String] : JSON::Any`

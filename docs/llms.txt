@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.6.2
+## Azu 1.6.3
 
 - [Azu Web Framework Overview](https://azutoolkit.github.io/azu/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.github.io/azu/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
@@ -309,7 +309,7 @@
 - [Documentation validation](https://azutoolkit.github.io/azu/docs/joobq/validation): Reproduce the documentation checks and understand what they do not establish.
 - [Automatic releases](https://azutoolkit.github.io/azu/docs/joobq/releasing)
 
-## Authly 2.0.1
+## Authly 2.0.2
 
 - [Welcome to Authly](https://azutoolkit.github.io/azu/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
 - [Tutorials](https://azutoolkit.github.io/azu/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
@@ -367,7 +367,7 @@
 - [Session API](https://azutoolkit.github.io/azu/docs/session/api/session)
 - [Exceptions](https://azutoolkit.github.io/azu/docs/session/api/exceptions)
 
-## CLI 0.1.72
+## CLI 0.1.73
 
 - [Azu CLI](https://azutoolkit.github.io/azu/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.github.io/azu/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.

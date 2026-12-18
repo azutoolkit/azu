@@ -58442,7 +58442,7 @@ Authly.clients << Authly::Client.new(
 )
 
 # 3. Define the Resource Server application handler
-app = HTTP::Handler::HandlerProc.new do |context|
+app = ->(context : HTTP::Server::Context) do
   case context.request.path
   when "/health"
     context.response.content_type = "application/json"
@@ -58471,8 +58471,7 @@ server = HTTP::Server.new([
     except: ["/oauth", "/.well-known"],
   ),
   Authly::Handler::RequireScope.all("orders:read", prefixes: ["/orders"]),
-  app,
-])
+] of HTTP::Handler, &app)
 
 address = server.bind_tcp("127.0.0.1", 8080)
 puts "Listening on http://#{address}"
@@ -59191,9 +59190,7 @@ class RedisTokenStore
   def fetch(token_id : String)
     raw = @redis.get("authly:token:#{token_id}")
     raise Authly::Error.invalid_token unless raw
-    JSON.parse(raw).as_h.transform_values do |v|
-      v.as_i64? || v.as_f? || v.as_bool? || v.as_s
-    end
+    JSON.parse(raw).as_h.transform_values(&.raw.as(String | Int64 | Bool | Float64))
   end
 
   def revoke(token_id : String, ttl : Time::Span = Authly.config.refresh_ttl)
@@ -59278,6 +59275,7 @@ end
 
 ## 3. Register Custom Stores in `Authly.configure`
 
+<!-- skip: uses the classes defined above -->
 ```crystal title="src/config/authly.cr"
 Authly.configure do |config|
   config.clients = DatabaseClients.new
@@ -59321,7 +59319,7 @@ server = HTTP::Server.new([
   Authly::Handler::RequireScope.all("billing:read", "billing:export", prefixes: ["/billing"]),
   Authly::Handler::RequireScope.any("admin", "super_admin", prefixes: ["/admin"]),
   my_app_handler,
-])
+] of HTTP::Handler)
 ```
 
 </Tab>
@@ -59329,6 +59327,7 @@ server = HTTP::Server.new([
 
 <Tab title="Azu Framework">
 
+<!-- skip: needs azu, which is not a dependency of authly -->
 ```crystal title="src/app.cr" lineNumbers="true"
 require "azu"
 require "authly"
@@ -59336,15 +59335,14 @@ require "authly"
 app = Azu::App.default
 app.router.get "/users", UsersEndpoint.new
 
-server = app.server([
-  *app.default_handlers,
+server = app.server(app.default_handlers([
   Authly::Handler.new,
   Authly::Handler::Bearer.new(
     except_exact: ["/health"],
     except: ["/oauth", "/.well-known"],
   ),
   Authly::Handler::RequireScope.all("read:users", prefixes: ["/users"]),
-] of HTTP::Handler)
+] of HTTP::Handler))
 ```
 
 </Tab>
@@ -59366,8 +59364,8 @@ Inside your application handler, access the verified claims via `context.authly_
 
 ```crystal title="src/endpoints/users_endpoint.cr"
 claims = context.authly_claims!
-claims.subject             # String        — The `sub` claim (resource owner or client ID)
-claims.client_id           # String        — The `cid` claim (client ID)
+claims.subject             # String?       — The `sub` claim (resource owner or client ID)
+claims.client_id           # String?       — The `cid` claim (client ID)
 claims.scopes              # Array(String) — Granted scopes
 claims.scope?("write")     # Bool          — Check if a specific scope is granted
 claims["jti"].as_s         # JSON::Any     — Access any additional claim
@@ -59623,7 +59621,7 @@ Authly.configure do |config|
   config.client_store = Authly::InMemoryClientStore.new
 
   # Require an Initial Access Token (Bearer) OR a custom authentication proc
-  config.registration_access_token = ENV["AUTHLY_REGISTRATION_TOKEN"]
+  config.registration_access_token = ENV["AUTHLY_REGISTRATION_TOKEN"]?
   config.authenticate_registration = ->(ctx : HTTP::Server::Context) {
     ctx.request.headers["X-Internal-Admin"]? == "true"
   }
@@ -59861,6 +59859,7 @@ end
 
 <Tab title="AuthorizableOwner#resolve_social_owner">
 
+<!-- skip: fragment, the other methods are elided -->
 ```crystal
 class DatabaseOwners
   include Authly::AuthorizableOwner
@@ -60236,6 +60235,7 @@ This document lists the primary Crystal modules, structs, classes, and interface
 
 ## Top-Level `Authly` Module (`src/authly.cr`)
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly.cr"
 module Authly
   def self.configure(& : Configuration -> _)
@@ -60271,11 +60271,15 @@ end
 
 <Tab title="Authly::AuthorizableClient">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/authorizable_client.cr"
 module Authly::AuthorizableClient
   abstract def valid_redirect?(client_id : String, redirect_uri : String) : Bool
   abstract def authorized?(client_id : String, client_secret : String)
   abstract def allowed_scopes?(client_id : String, scopes : String) : Bool
+
+  # Not declared, but every grant calls it: a custom client store must define it.
+  def allowed_grant_type?(client_id : String, grant_type : String) : Bool
 
   def valid_client?(client_id : String) : Bool
   def client_public_key(client_id : String) : String?
@@ -60299,10 +60303,14 @@ end
 
 <Tab title="Authly::AuthorizableOwner">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/authorizable_owner.cr"
 module Authly::AuthorizableOwner
   abstract def authorized?(username : String, password : String) : Bool
   abstract def id_token(user_id : String) : Hash(String, String | Int64)
+
+  # Social sign-in: the owner id for a provider profile, or nil to refuse it.
+  def resolve_social_owner(profile : SocialProfile) : String?
 
   def verify_challenge_response?(
     challenge : String,
@@ -60330,6 +60338,7 @@ end
 
 <Tab title="TokenStore">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/token_store.cr"
 module Authly::TokenStore
   abstract def store(token_id : String, payload)
@@ -60349,6 +60358,7 @@ end
 
 <Tab title="ChallengeStore &amp; Challenge">
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/challenge_store.cr"
 struct Authly::Challenge
   include JSON::Serializable
@@ -60360,8 +60370,20 @@ struct Authly::Challenge
   property owner_id : String?
   property key_id : String?
   property expires_at : Time
-  property? consumed : Bool
-  property attempts : Int32
+  property? consumed : Bool = false
+  property attempts : Int32 = 0
+
+  def initialize(
+    @challenge_id : String,
+    @challenge : String,
+    @client_id : String,
+    @expires_at : Time,
+    @username : String? = nil,
+    @owner_id : String? = nil,
+    @key_id : String? = nil,
+    @consumed : Bool = false,
+    @attempts : Int32 = 0,
+  )
 
   def self.generate(
     client_id : String,
@@ -60383,6 +60405,7 @@ module Authly::ChallengeStore
   abstract def delete(challenge_id : String) : Bool
   abstract def cleanup_expired : Nil
 
+  def store(challenge_id : String, challenge : Challenge) : Challenge
   def valid?(challenge_id : String) : Bool
   def record_attempt!(challenge_id : String, max_attempts : Int32 = 1) : Challenge
 end
@@ -60393,6 +60416,7 @@ end
 
 <Tab title="StateStore, PARStore, DeviceCodeStore &amp; AttemptLimiter">
 
+<!-- skip: signatures, not a program -->
 ```crystal
 module Authly::StateStore
   abstract def store(state : String, ttl : Time::Span = 5.minutes)
@@ -60432,6 +60456,7 @@ end
 
 ## Cryptographic Challenge Verifier (`Authly::ChallengeVerifier`)
 
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/challenge_verifier.cr"
 module Authly::ChallengeVerifier
   def self.verify?(
@@ -60463,28 +60488,30 @@ end
 ## Resource Server Handlers & Claims
 
 ### `Authly::Handler::Bearer`
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/handlers/bearer_handler.cr"
 Authly::Handler::Bearer.new(
   verifier : TokenVerifier = StrategyTokenVerifier.new,
   realm : String = "authly",
-  prefixes : Enumerable(String)? = nil,
-  except : Enumerable(String) = [] of String,
-  except_exact : Enumerable(String) = [] of String,
   allow_query_token : Bool = false,
+  prefixes : Array(String)? = nil,
+  except : Array(String) = [] of String,
+  except_exact : Array(String) = [] of String,
   pass_preflight : Bool = false,
 )
 ```
 
 ### `Authly::Handler::RequireScope`
+<!-- skip: signatures, not a program -->
 ```crystal title="src/authly/handlers/require_scope_handler.cr"
-Authly::Handler::RequireScope.all(*scopes : String, realm : String = "authly", prefixes = nil, except = [] of String, except_exact = [] of String, pass_preflight : Bool = false)
-Authly::Handler::RequireScope.any(*scopes : String, realm : String = "authly", prefixes = nil, except = [] of String, except_exact = [] of String, pass_preflight : Bool = false)
+Authly::Handler::RequireScope.all(*scopes : String, realm : String = "authly", prefixes : Array(String)? = nil, except : Array(String) = [] of String, except_exact : Array(String) = [] of String, pass_preflight : Bool = false)
+Authly::Handler::RequireScope.any(*scopes : String, realm : String = "authly", prefixes : Array(String)? = nil, except : Array(String) = [] of String, except_exact : Array(String) = [] of String, pass_preflight : Bool = false)
 ```
 
 ### `Authly::Claims`
 Retrieved via `context.authly_claims` (`Authly::Claims?`) or `context.authly_claims!` (`Authly::Claims`):
-- `claims.subject : String`
-- `claims.client_id : String`
+- `claims.subject : String?`
+- `claims.client_id : String?`
 - `claims.scopes : Array(String)`
 - `claims.scope?(name : String) : Bool`
 - `claims[claim : String] : JSON::Any`
@@ -65757,8 +65784,9 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 | `int64` | `Int64` | `column :n, Int64`, number input |
 | `float32`, `float64`, `float` | `Float32`, `Float64` | number input |
 | `bool`, `boolean` | `Bool` | `boolean ..., default: false`, checkbox |
-| `time`, `datetime`, `date` | `Time`, `Date` | `column` |
-| `json`, `uuid` | `JSON::Any`, `UUID` | `column` |
+| `time`, `datetime`, `date` | `Time` | `column`; `date :name` for `date` |
+| `json` | `JSON::Any` | `column` |
+| `uuid` | `UUID` | `text` column, read with `CQL::UUIDConverter` |
 | `references`, `belongs_to` | `Int64` | foreign key, see below |
 
 | Modifier | Effect on the column |
@@ -65774,6 +65802,7 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 
 ```text [generated files for azu g scaffold post title:string body:text published:bool]
 public/templates/blog/posts/     _form, edit_page, index_page, new_page, show_page  (.jinja)
+public/templates/helpers/_sections.jinja  changed: a Posts link in the navigation
 src/db/migrations/<version>_create_posts.cr
 src/db/schema.cr                 changed: adds the posts table
 src/endpoints/posts/             create, destroy, edit, index, new, show, update  _endpoint.cr
@@ -65784,7 +65813,7 @@ src/requests/predicates.cr
 src/services/posts/              create, destroy, update  _service.cr
 ```
 
-*The web scaffold writes 29 new files and changes `src/db/schema.cr`. It writes no spec files.*
+*The web scaffold writes 29 new files and changes `src/db/schema.cr` and the navigation. It writes no spec files.*
 
 ```crystal [src/models/post.cr]
 require "cql"
@@ -65876,23 +65905,23 @@ end
 *The service saves the record. The endpoint only calls it and redirects.*
 
 ```jinja [public/templates/blog/posts/_form.jinja]
-<form action="{{ form_action }}" method="post" class="stack">
+<form action="{{ form_action }}" method="post" class="space-y-6">
   {{ csrf_tag | safe }}
   {% if form_method %}<input type="hidden" name="_method" value="{{ form_method }}">{% endif %}
-  <label class="field">Title
-    <input type="text" name="title" value="{{ post.title | e }}" required>
+  <label class="fieldset block space-y-2"><span class="fieldset-legend p-0">Title</span>
+    <input class="input w-full" type="text" name="title" value="{{ post.title | e }}" required>
   </label>
-  <label class="field">Body
-    <textarea name="body" rows="6" required>{{ post.body | e }}</textarea>
+  <label class="fieldset block space-y-2"><span class="fieldset-legend p-0">Body</span>
+    <textarea class="textarea w-full" name="body" rows="6" required>{{ post.body | e }}</textarea>
   </label>
-  <label class="field field--check">
+  <label class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 p-4">
     <input type="hidden" name="published" value="false">
-    <input type="checkbox" name="published" value="true"{% if post.published %} checked{% endif %}>
-    Published
+    <input class="checkbox checkbox-primary" type="checkbox" name="published" value="true"{% if post.published %} checked{% endif %}>
+    <span class="text-sm font-medium">Published</span>
   </label>
-  <div class="row">
-    <button class="btn" type="submit">Save</button>
-    <a class="btn btn--secondary" href="/posts">Cancel</a>
+  <div class="flex flex-wrap gap-3 border-t border-base-300 pt-6">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-ghost" href="/posts">Cancel</a>
   </div>
 </form>
 ```
@@ -66031,8 +66060,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 | `float64`, `float`   | `Float64`    | `column :name, Float64`                     |
 | `bool`, `boolean`    | `Bool`       | `boolean :name, default: false`             |
 | `time`, `datetime`   | `Time`       | `column :name, Time`                        |
-| `date`               | `Date`       | `column :name, Date`                        |
-| `uuid`               | `UUID`       | `column :name, UUID`                        |
+| `date`               | `Time`       | `date :name`                                |
+| `uuid`               | `UUID`       | `text :name`, read with `CQL::UUIDConverter` |
 | `json`               | `JSON::Any`  | `column :name, JSON::Any`                   |
 | `references`, `belongs_to` | `Int64` | `column :name_id, Int64`, plus a `belongs_to` and a foreign key |
 
@@ -66045,7 +66074,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 | `:index`              | `index: true` on the column                                             |
 | `:required`           | Accepted. Columns are `NOT NULL` already, so it changes nothing         |
 | `:ref:<table>`        | Foreign key to `<table>`'s `id`, with no `belongs_to` in the model      |
-| `comments:has_many`   | An association, no column: `has_many :comments, Comment, foreign_key: :post_id` |
+
+There is no `has_many` type: write the association in the model yourself.
 
 `post_id:references` and `post_id:int64:ref:posts` look alike, but only `references` gives the model a `belongs_to`.
 
@@ -66121,7 +66151,7 @@ class Comment
 end
 ```
 
-*The `belongs_to` line comes from the `references` type. The migration gets a `foreign_key [:post_id], references: :posts` line.*
+*The `belongs_to` line comes from the `references` type. The migration gets a `foreign_key [:post_id], references: :posts, references_columns: [:id]` line.*
 
 ## Do's and don'ts
 
@@ -66142,7 +66172,7 @@ Put validations in the request contracts (`azu g request`), not in the model. Th
 :::
 
 ::: warning
-`azu g model` doesn't check types. An unknown type such as `decimal` becomes `String` without a message. `azu g scaffold` rejects unknown types; the model generator does not.
+An unknown type such as `decimal` is refused with exit code 2, before anything is written.
 :::
 
 ::: danger
@@ -66994,12 +67024,10 @@ src/components/user_card.cr
 class UserCardComponent
   include Azu::Component
 
-
   property name : String
   property age : Int32 = 0
   property active : Bool = false
   property tags : Array(String) = [] of String
-
 
   def initialize(@name : String, @age : Int32, @active : Bool, @tags : Array(String))
   end
@@ -67012,8 +67040,6 @@ class UserCardComponent
       end
     end
   end
-
-
 end
 ```
 
@@ -67595,24 +67621,24 @@ class BackfillUserSlugs < CQL::Migration(20261027210011_i64)
     # Transform data here
     # Example: Update existing records
     puts "Running data migration: BackfillUserSlugs"
-    
+
     # TODO: Add your data transformation logic here
     # Example:
     # User.where(role: nil).update_all(role: "user")
     # puts "Updated #{User.where(role: "user").count} users with default role"
-    
+
     puts "✓ Data migration completed: BackfillUserSlugs"
   end
 
   def down
     # Rollback data changes here
     puts "Rolling back data migration: BackfillUserSlugs"
-    
+
     # TODO: Add your rollback logic here
     # Example:
     # User.where(role: "user").update_all(role: nil)
     # puts "Rolled back user roles"
-    
+
     puts "✓ Data migration rollback completed: BackfillUserSlugs"
   end
 end
@@ -67754,9 +67780,10 @@ src/middleware/authentication.cr
 src/models/user.cr
 src/pages/account/, registrations/, sessions/
 src/requests/account/, registrations/, sessions/, bytesize_predicate.cr
-src/services/auth_throttle.cr
+src/services/auth_telemetry.cr, auth_throttle.cr
 spec/services/auth_throttle_spec.cr
 public/templates/blog/account/, registrations/, sessions/   (.jinja)
+public/templates/helpers/_sections.jinja   changed: an Account link in the navigation
 ```
 
 *The layout of a generated login. The file names follow the same `Blog::<Plural>::<Action><Layer>` scheme as the scaffold.*
@@ -67829,11 +67856,17 @@ Session.configure do |config|
   config.timeout = 8.hours
   config.store = Session::CookieStore(UserSession).new
 end
+
+{% if @top_level.has_constant?("Azu") && Azu.has_constant?("Dev") && Azu::Dev.has_constant?("IntegrationEvents") %}
+  Azu::Dev::IntegrationEvents.sessions("cookie")
+{% end %}
 ```
 
 *The cookie store and its settings. The secret is read from the environment or `.env`, never written here.*
 
 ```crystal [src/endpoints/sessions/create_endpoint.cr]
+require "../../services/auth_telemetry"
+
 module Blog
   struct Sessions::CreateEndpoint
     include Azu::Endpoint(Sessions::CreateRequest, Azu::Response::Empty)
@@ -67845,13 +67878,18 @@ module Blog
       email = create_request.email.strip.downcase
       throttle_login!(email)
       unless user = authenticate(email, create_request.password)
+        AzuAuthTelemetry.record("sign-in", "rejected")
         Session.session.flash["error"] = "Invalid email or password"
         return redirect to: "/login", status: 303
       end
 
       Session.session.current_session.user_id = user.id
       Session.session.regenerate_id # a new session id, so a planted one is worthless (session fixation)
+      AzuAuthTelemetry.record("sign-in", "accepted")
       redirect to: "/account", status: 303
+    rescue ex : Azu::Response::RateLimitError
+      AzuAuthTelemetry.record("sign-in", "throttled")
+      raise ex
     end
   end
 end
@@ -68159,9 +68197,19 @@ src/initializers/mail.cr          once; later mailers leave it alone
 ```
 
 ```crystal [src/mailers/user_mailer.cr]
+# Emails about user. Each method builds a message from the templates in
+# public/templates/mailers/user/ (`<email>.html.jinja` and `<email>.text.jinja`).
+#
+#   UserMailer.new.welcome("ada@example.com").deliver
+#
+# The sender is MAIL_FROM unless a `default from:` line names one here.
 class UserMailer < Azu::Mailer
   def welcome(to : String) : Azu::Mail::Message
     mail to: to, subject: "Welcome", template: "mailers/user/welcome", data: {email: to}
+  end
+
+  def password_reset(to : String) : Azu::Mail::Message
+    mail to: to, subject: "Password reset", template: "mailers/user/password_reset", data: {email: to}
   end
 end
 ```
@@ -68228,6 +68276,17 @@ It refuses a flag the initializer already defines.
 ## Realistic output
 
 ```crystal [src/initializers/features.cr]
+# Feature flags. A flag is off until it is turned on:
+#
+#   Azu::Features.enable(:name)              # for everyone
+#   Azu::Features.enable(:name, for: 42)     # for one account
+#   Azu::Features.rollout(:name, 10)         # for 10% of the accounts asked about
+#   FEATURE_NAME=true                        # in the environment, whatever was switched
+#
+# Ask with `Azu::Features.active?(:name, for: id)`, `require_feature :name` on an endpoint, or
+# `{% if feature("name") %}` in a template. With several nodes, keep the switches in Redis:
+#
+#   Azu::CONFIG.features.store = Azu::Features::Store::Redis.new
 require "azu/features"
 
 Azu::Features.define :new_checkout
@@ -68340,12 +68399,11 @@ Every generated job uses the queue `default`, three retries and a one-day expiry
 ## Realistic output
 
 ```crystal [src/initializers/joobq.cr]
-# JoobQ's Redis store reads REDIS_HOST, REDIS_PORT and REDIS_PASS. REDIS_URL (`azu jobs:worker` sets it) supplies the
-# ones that are not set; this runs before JoobQ builds a store, so enqueue, delay and the workers share one Redis.
-redis = URI.parse(ENV["REDIS_URL"]? || "redis://localhost:6379")
-ENV["REDIS_HOST"] ||= redis.host || "localhost"
-redis.port.try { |port| ENV["REDIS_PORT"] ||= port.to_s }
-redis.password.try { |password| ENV["REDIS_PASS"] ||= password }
+# JoobQ reads REDIS_URL directly, preserving its database, credentials and TLS.
+# Environment configuration wins over the generated development default.
+unless ENV["REDIS_URL"]? || ENV["REDIS_HOST"]?
+  ENV["REDIS_URL"] = "redis://localhost:6379"
+end
 
 require "joobq"
 require "../jobs/**"
@@ -68354,7 +68412,7 @@ require "../jobs/**"
 JoobQ::QueueFactory.register_job_type(ExampleJob)
 # JoobQ::QueueFactory.register_job_type(EmailJob)
 
-environment = ENV["CRYSTAL_ENV"]? || "development"
+environment = ENV["JOOBQ_ENV"]? || ENV["CRYSTAL_ENV"]? || "development"
 config_file = "config/joobq.#{environment}.yml"
 
 if File.exists?(config_file)
@@ -68368,7 +68426,7 @@ else
     config.timeout = 30.seconds
     config.time_location = "UTC"
     config.worker_batch_size = 50
-    config.rest_api_enabled = true
+    config.rest_api_enabled = false
   end
   # JoobQ.forge starts the queues listed in queue_configs
   JoobQ.config.queue_configs["default"] = {job_class_name: "ExampleJob", workers: 3, throttle: nil}
@@ -68398,19 +68456,9 @@ joobq:
     default:
       job_class: "ExampleJob"
       workers: 3
-
-    # Example: Email queue
-    # email:
-    #   job_class: "EmailJob"
-    #   workers: 3
-
-    # Example: Mailer queue
-    mailers:
-      job_class: "MailerJob"
-      workers: 2
 ```
 
-*The development config. The `mailers` queue names a `MailerJob` the generator does not write: point it at a job you have, or delete it. The production and test files list more sample queues in the same way.*
+*The development config, up to its queues; `--no-example` leaves `queues: {}`. The rest of the file sets middleware, error monitoring, features, Redis and pipelining.*
 
 ```crystal [src/worker.cr]
 require "./initializers/joobq"
@@ -68422,12 +68470,7 @@ require "./jobs/**"
 
 Log.info { "Starting JoobQ workers for queues: #{JoobQ.queues.keys.join(", ")}" }
 
-{Signal::INT, Signal::TERM}.each do |signal|
-  signal.trap do
-    Log.info { "Stopping JoobQ workers" }
-    exit
-  end
-end
+# JoobQ.forge installs signal handlers and drains jobs before exiting.
 
 # Starts the queues and blocks
 JoobQ.forge
@@ -69888,7 +69931,7 @@ dependencies:
     version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
-    version: ~> 1.1
+    version: ">= 1.2.1, < 2.0"
   session:
     github: azutoolkit/session
     version: ~> 1.1
@@ -69979,7 +70022,7 @@ dependencies:
     version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
-    version: ~> 1.1
+    version: ">= 1.2.1, < 2.0"
   sqlite3:
     github: crystal-lang/crystal-sqlite3
     version: ~> 0.24.0

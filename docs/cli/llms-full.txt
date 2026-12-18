@@ -1090,8 +1090,9 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 | `int64` | `Int64` | `column :n, Int64`, number input |
 | `float32`, `float64`, `float` | `Float32`, `Float64` | number input |
 | `bool`, `boolean` | `Bool` | `boolean ..., default: false`, checkbox |
-| `time`, `datetime`, `date` | `Time`, `Date` | `column` |
-| `json`, `uuid` | `JSON::Any`, `UUID` | `column` |
+| `time`, `datetime`, `date` | `Time` | `column`; `date :name` for `date` |
+| `json` | `JSON::Any` | `column` |
+| `uuid` | `UUID` | `text` column, read with `CQL::UUIDConverter` |
 | `references`, `belongs_to` | `Int64` | foreign key, see below |
 
 | Modifier | Effect on the column |
@@ -1107,6 +1108,7 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 
 ```text [generated files for azu g scaffold post title:string body:text published:bool]
 public/templates/blog/posts/     _form, edit_page, index_page, new_page, show_page  (.jinja)
+public/templates/helpers/_sections.jinja  changed: a Posts link in the navigation
 src/db/migrations/<version>_create_posts.cr
 src/db/schema.cr                 changed: adds the posts table
 src/endpoints/posts/             create, destroy, edit, index, new, show, update  _endpoint.cr
@@ -1117,7 +1119,7 @@ src/requests/predicates.cr
 src/services/posts/              create, destroy, update  _service.cr
 ```
 
-*The web scaffold writes 29 new files and changes `src/db/schema.cr`. It writes no spec files.*
+*The web scaffold writes 29 new files and changes `src/db/schema.cr` and the navigation. It writes no spec files.*
 
 ```crystal [src/models/post.cr]
 require "cql"
@@ -1209,23 +1211,23 @@ end
 *The service saves the record. The endpoint only calls it and redirects.*
 
 ```jinja [public/templates/blog/posts/_form.jinja]
-<form action="{{ form_action }}" method="post" class="stack">
+<form action="{{ form_action }}" method="post" class="space-y-6">
   {{ csrf_tag | safe }}
   {% if form_method %}<input type="hidden" name="_method" value="{{ form_method }}">{% endif %}
-  <label class="field">Title
-    <input type="text" name="title" value="{{ post.title | e }}" required>
+  <label class="fieldset block space-y-2"><span class="fieldset-legend p-0">Title</span>
+    <input class="input w-full" type="text" name="title" value="{{ post.title | e }}" required>
   </label>
-  <label class="field">Body
-    <textarea name="body" rows="6" required>{{ post.body | e }}</textarea>
+  <label class="fieldset block space-y-2"><span class="fieldset-legend p-0">Body</span>
+    <textarea class="textarea w-full" name="body" rows="6" required>{{ post.body | e }}</textarea>
   </label>
-  <label class="field field--check">
+  <label class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 p-4">
     <input type="hidden" name="published" value="false">
-    <input type="checkbox" name="published" value="true"{% if post.published %} checked{% endif %}>
-    Published
+    <input class="checkbox checkbox-primary" type="checkbox" name="published" value="true"{% if post.published %} checked{% endif %}>
+    <span class="text-sm font-medium">Published</span>
   </label>
-  <div class="row">
-    <button class="btn" type="submit">Save</button>
-    <a class="btn btn--secondary" href="/posts">Cancel</a>
+  <div class="flex flex-wrap gap-3 border-t border-base-300 pt-6">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-ghost" href="/posts">Cancel</a>
   </div>
 </form>
 ```
@@ -1364,8 +1366,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 | `float64`, `float`   | `Float64`    | `column :name, Float64`                     |
 | `bool`, `boolean`    | `Bool`       | `boolean :name, default: false`             |
 | `time`, `datetime`   | `Time`       | `column :name, Time`                        |
-| `date`               | `Date`       | `column :name, Date`                        |
-| `uuid`               | `UUID`       | `column :name, UUID`                        |
+| `date`               | `Time`       | `date :name`                                |
+| `uuid`               | `UUID`       | `text :name`, read with `CQL::UUIDConverter` |
 | `json`               | `JSON::Any`  | `column :name, JSON::Any`                   |
 | `references`, `belongs_to` | `Int64` | `column :name_id, Int64`, plus a `belongs_to` and a foreign key |
 
@@ -1378,7 +1380,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 | `:index`              | `index: true` on the column                                             |
 | `:required`           | Accepted. Columns are `NOT NULL` already, so it changes nothing         |
 | `:ref:<table>`        | Foreign key to `<table>`'s `id`, with no `belongs_to` in the model      |
-| `comments:has_many`   | An association, no column: `has_many :comments, Comment, foreign_key: :post_id` |
+
+There is no `has_many` type: write the association in the model yourself.
 
 `post_id:references` and `post_id:int64:ref:posts` look alike, but only `references` gives the model a `belongs_to`.
 
@@ -1454,7 +1457,7 @@ class Comment
 end
 ```
 
-*The `belongs_to` line comes from the `references` type. The migration gets a `foreign_key [:post_id], references: :posts` line.*
+*The `belongs_to` line comes from the `references` type. The migration gets a `foreign_key [:post_id], references: :posts, references_columns: [:id]` line.*
 
 ## Do's and don'ts
 
@@ -1475,7 +1478,7 @@ Put validations in the request contracts (`azu g request`), not in the model. Th
 :::
 
 ::: warning
-`azu g model` doesn't check types. An unknown type such as `decimal` becomes `String` without a message. `azu g scaffold` rejects unknown types; the model generator does not.
+An unknown type such as `decimal` is refused with exit code 2, before anything is written.
 :::
 
 ::: danger
@@ -2327,12 +2330,10 @@ src/components/user_card.cr
 class UserCardComponent
   include Azu::Component
 
-
   property name : String
   property age : Int32 = 0
   property active : Bool = false
   property tags : Array(String) = [] of String
-
 
   def initialize(@name : String, @age : Int32, @active : Bool, @tags : Array(String))
   end
@@ -2345,8 +2346,6 @@ class UserCardComponent
       end
     end
   end
-
-
 end
 ```
 
@@ -2928,24 +2927,24 @@ class BackfillUserSlugs < CQL::Migration(20261027210011_i64)
     # Transform data here
     # Example: Update existing records
     puts "Running data migration: BackfillUserSlugs"
-    
+
     # TODO: Add your data transformation logic here
     # Example:
     # User.where(role: nil).update_all(role: "user")
     # puts "Updated #{User.where(role: "user").count} users with default role"
-    
+
     puts "✓ Data migration completed: BackfillUserSlugs"
   end
 
   def down
     # Rollback data changes here
     puts "Rolling back data migration: BackfillUserSlugs"
-    
+
     # TODO: Add your rollback logic here
     # Example:
     # User.where(role: "user").update_all(role: nil)
     # puts "Rolled back user roles"
-    
+
     puts "✓ Data migration rollback completed: BackfillUserSlugs"
   end
 end
@@ -3087,9 +3086,10 @@ src/middleware/authentication.cr
 src/models/user.cr
 src/pages/account/, registrations/, sessions/
 src/requests/account/, registrations/, sessions/, bytesize_predicate.cr
-src/services/auth_throttle.cr
+src/services/auth_telemetry.cr, auth_throttle.cr
 spec/services/auth_throttle_spec.cr
 public/templates/blog/account/, registrations/, sessions/   (.jinja)
+public/templates/helpers/_sections.jinja   changed: an Account link in the navigation
 ```
 
 *The layout of a generated login. The file names follow the same `Blog::<Plural>::<Action><Layer>` scheme as the scaffold.*
@@ -3162,11 +3162,17 @@ Session.configure do |config|
   config.timeout = 8.hours
   config.store = Session::CookieStore(UserSession).new
 end
+
+{% if @top_level.has_constant?("Azu") && Azu.has_constant?("Dev") && Azu::Dev.has_constant?("IntegrationEvents") %}
+  Azu::Dev::IntegrationEvents.sessions("cookie")
+{% end %}
 ```
 
 *The cookie store and its settings. The secret is read from the environment or `.env`, never written here.*
 
 ```crystal [src/endpoints/sessions/create_endpoint.cr]
+require "../../services/auth_telemetry"
+
 module Blog
   struct Sessions::CreateEndpoint
     include Azu::Endpoint(Sessions::CreateRequest, Azu::Response::Empty)
@@ -3178,13 +3184,18 @@ module Blog
       email = create_request.email.strip.downcase
       throttle_login!(email)
       unless user = authenticate(email, create_request.password)
+        AzuAuthTelemetry.record("sign-in", "rejected")
         Session.session.flash["error"] = "Invalid email or password"
         return redirect to: "/login", status: 303
       end
 
       Session.session.current_session.user_id = user.id
       Session.session.regenerate_id # a new session id, so a planted one is worthless (session fixation)
+      AzuAuthTelemetry.record("sign-in", "accepted")
       redirect to: "/account", status: 303
+    rescue ex : Azu::Response::RateLimitError
+      AzuAuthTelemetry.record("sign-in", "throttled")
+      raise ex
     end
   end
 end
@@ -3492,9 +3503,19 @@ src/initializers/mail.cr          once; later mailers leave it alone
 ```
 
 ```crystal [src/mailers/user_mailer.cr]
+# Emails about user. Each method builds a message from the templates in
+# public/templates/mailers/user/ (`<email>.html.jinja` and `<email>.text.jinja`).
+#
+#   UserMailer.new.welcome("ada@example.com").deliver
+#
+# The sender is MAIL_FROM unless a `default from:` line names one here.
 class UserMailer < Azu::Mailer
   def welcome(to : String) : Azu::Mail::Message
     mail to: to, subject: "Welcome", template: "mailers/user/welcome", data: {email: to}
+  end
+
+  def password_reset(to : String) : Azu::Mail::Message
+    mail to: to, subject: "Password reset", template: "mailers/user/password_reset", data: {email: to}
   end
 end
 ```
@@ -3561,6 +3582,17 @@ It refuses a flag the initializer already defines.
 ## Realistic output
 
 ```crystal [src/initializers/features.cr]
+# Feature flags. A flag is off until it is turned on:
+#
+#   Azu::Features.enable(:name)              # for everyone
+#   Azu::Features.enable(:name, for: 42)     # for one account
+#   Azu::Features.rollout(:name, 10)         # for 10% of the accounts asked about
+#   FEATURE_NAME=true                        # in the environment, whatever was switched
+#
+# Ask with `Azu::Features.active?(:name, for: id)`, `require_feature :name` on an endpoint, or
+# `{% if feature("name") %}` in a template. With several nodes, keep the switches in Redis:
+#
+#   Azu::CONFIG.features.store = Azu::Features::Store::Redis.new
 require "azu/features"
 
 Azu::Features.define :new_checkout
@@ -3673,12 +3705,11 @@ Every generated job uses the queue `default`, three retries and a one-day expiry
 ## Realistic output
 
 ```crystal [src/initializers/joobq.cr]
-# JoobQ's Redis store reads REDIS_HOST, REDIS_PORT and REDIS_PASS. REDIS_URL (`azu jobs:worker` sets it) supplies the
-# ones that are not set; this runs before JoobQ builds a store, so enqueue, delay and the workers share one Redis.
-redis = URI.parse(ENV["REDIS_URL"]? || "redis://localhost:6379")
-ENV["REDIS_HOST"] ||= redis.host || "localhost"
-redis.port.try { |port| ENV["REDIS_PORT"] ||= port.to_s }
-redis.password.try { |password| ENV["REDIS_PASS"] ||= password }
+# JoobQ reads REDIS_URL directly, preserving its database, credentials and TLS.
+# Environment configuration wins over the generated development default.
+unless ENV["REDIS_URL"]? || ENV["REDIS_HOST"]?
+  ENV["REDIS_URL"] = "redis://localhost:6379"
+end
 
 require "joobq"
 require "../jobs/**"
@@ -3687,7 +3718,7 @@ require "../jobs/**"
 JoobQ::QueueFactory.register_job_type(ExampleJob)
 # JoobQ::QueueFactory.register_job_type(EmailJob)
 
-environment = ENV["CRYSTAL_ENV"]? || "development"
+environment = ENV["JOOBQ_ENV"]? || ENV["CRYSTAL_ENV"]? || "development"
 config_file = "config/joobq.#{environment}.yml"
 
 if File.exists?(config_file)
@@ -3701,7 +3732,7 @@ else
     config.timeout = 30.seconds
     config.time_location = "UTC"
     config.worker_batch_size = 50
-    config.rest_api_enabled = true
+    config.rest_api_enabled = false
   end
   # JoobQ.forge starts the queues listed in queue_configs
   JoobQ.config.queue_configs["default"] = {job_class_name: "ExampleJob", workers: 3, throttle: nil}
@@ -3731,19 +3762,9 @@ joobq:
     default:
       job_class: "ExampleJob"
       workers: 3
-
-    # Example: Email queue
-    # email:
-    #   job_class: "EmailJob"
-    #   workers: 3
-
-    # Example: Mailer queue
-    mailers:
-      job_class: "MailerJob"
-      workers: 2
 ```
 
-*The development config. The `mailers` queue names a `MailerJob` the generator does not write: point it at a job you have, or delete it. The production and test files list more sample queues in the same way.*
+*The development config, up to its queues; `--no-example` leaves `queues: {}`. The rest of the file sets middleware, error monitoring, features, Redis and pipelining.*
 
 ```crystal [src/worker.cr]
 require "./initializers/joobq"
@@ -3755,12 +3776,7 @@ require "./jobs/**"
 
 Log.info { "Starting JoobQ workers for queues: #{JoobQ.queues.keys.join(", ")}" }
 
-{Signal::INT, Signal::TERM}.each do |signal|
-  signal.trap do
-    Log.info { "Stopping JoobQ workers" }
-    exit
-  end
-end
+# JoobQ.forge installs signal handlers and drains jobs before exiting.
 
 # Starts the queues and blocks
 JoobQ.forge
@@ -5221,7 +5237,7 @@ dependencies:
     version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
-    version: ~> 1.1
+    version: ">= 1.2.1, < 2.0"
   session:
     github: azutoolkit/session
     version: ~> 1.1
@@ -5312,7 +5328,7 @@ dependencies:
     version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
-    version: ~> 1.1
+    version: ">= 1.2.1, < 2.0"
   sqlite3:
     github: crystal-lang/crystal-sqlite3
     version: ~> 0.24.0

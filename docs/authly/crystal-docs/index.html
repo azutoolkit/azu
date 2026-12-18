@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.1">
+<meta name="crystal_docs.project_version" content="2.0.2">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>authly 2.0.1</title>
+  <title>authly 2.0.2</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.1
+        2.0.2
       </span>
     </div>
   </div>
@@ -724,10 +724,10 @@
   redirect_uri: <span class="s">&quot;http://localhost:8080/callback&quot;</span>,
   id: <span class="s">&quot;billing-service&quot;</span>,
   scopes: <span class="s">&quot;invoices:read invoices:write&quot;</span>,
-  allowed_grant_types: [<span class="s">&quot;client_credentials&quot;</span>]
+  grant_types: <span class="s">&quot;client_credentials&quot;</span>
 )
 
-app <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Handler</span><span class="t">::</span><span class="t">HandlerProc</span>.new <span class="k">do</span> <span class="o">|</span>context<span class="o">|</span>
+app <span class="o">=</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
   <span class="k">case</span> context.request.path
   <span class="k">when</span> <span class="s">&quot;/health&quot;</span>
     context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
@@ -753,8 +753,7 @@ server <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</s
     except: [<span class="s">&quot;/oauth&quot;</span>, <span class="s">&quot;/.well-known&quot;</span>]
   ),
   <span class="t">Authly</span><span class="t">::</span><span class="t">Handler</span><span class="t">::</span><span class="t">RequireScope</span>.all(<span class="s">&quot;invoices:read&quot;</span>, prefixes: [<span class="s">&quot;/api/invoices&quot;</span>]),
-  app,
-] <span class="k">of</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Handler</span>)
+] <span class="k">of</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Handler</span>, <span class="o">&amp;</span>app)
 
 address <span class="o">=</span> server.bind_tcp(<span class="s">&quot;127.0.0.1&quot;</span>, <span class="n">8080</span>)
 puts <span class="s">&quot;Listening on http://</span><span class="i">#{</span>address<span class="i">}</span><span class="s">&quot;</span>

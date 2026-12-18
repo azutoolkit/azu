@@ -1,4 +1,4 @@
-# Authly 2.0.1
+# Authly 2.0.2
 
 ## Authly
 
