@@ -22,7 +22,7 @@ require "./dev_dashboard/config_section"
 module Azu
   module Components
     # The development dashboard: one self-contained HTML document (inline CSS, JS
-    # and SVG icons; no CDN, webfont or other external request) showing live
+    # and SVG icons; no CDN, webfont or other external request: Mermaid, the one library, is embedded too) showing live
     # runtime diagnostics for the app it is mounted in.
     #
     # ## Component breakdown
@@ -34,7 +34,7 @@ module Azu
     # * KPI and metric cards: `Widgets#kpi` and `Widgets#card`; `.azd-kpi`, `.azd-card`, `.azd-spark`
     # * Log viewer and request inspector: `LogsSection`, one `<details>` drawer per entry; level toggles, `.azd-log`
     # * Route tree: `RoutesSection#render_route_tree`; `.azd-tree`, colour-coded `.azd-verb` chips
-    # * Middleware graph: `RoutesSection#render_pipeline`; the numbered `.azd-pipeline` flow
+    # * Middleware graph: `RoutesSection#render_pipeline`; a Mermaid flowchart (request down, response back up; `drawPipeline` in the script, Mermaid served at `<path>/mermaid.js`) over the `.azd-pipeline` list it replaces
     # * Tracing, Database, Cache, Components, Config: one `*Section` module each
     #
     # Files, all next to this one in `dev_dashboard/`:

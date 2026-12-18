@@ -50,6 +50,19 @@ describe Azu::Handler::DevDashboard do
       context.response.headers["Content-Type"].should contain("text/html")
     end
 
+    it "serves Mermaid from its own path, so the flowchart needs nothing outside the app" do
+      handler = Azu::Handler::DevDashboard.new(path: "/dash")
+
+      context, io = create_context("GET", "/dash/mermaid.js")
+      handler.call(context)
+
+      context.response.close
+      io.rewind
+      context.response.headers["Content-Type"].should contain("text/javascript")
+      context.response.headers["Cache-Control"].should eq("private, max-age=86400")
+      io.gets_to_end.should contain("mermaid")
+    end
+
     it "passes through non-dashboard requests" do
       handler = Azu::Handler::DevDashboard.new
       next_handler, verify = create_next_handler(1)
