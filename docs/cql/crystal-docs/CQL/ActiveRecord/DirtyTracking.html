@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.4">
+<meta name="crystal_docs.project_version" content="1.2.5">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ActiveRecord::DirtyTracking - cql 1.2.4</title>
+  <title>CQL::ActiveRecord::DirtyTracking - cql 1.2.5</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.4
+        1.2.5
       </span>
     </div>
   </div>
@@ -2755,10 +2755,10 @@ sends no UPDATE (and keeps its <code>updated_at</code>). Callbacks still run.</p
   <span class="k">include</span> <span class="t">CQL</span><span class="t">::</span><span class="t">ActiveRecord</span><span class="t">::</span><span class="t">DirtyTracking</span>
   db_context <span class="t">AcmeDB</span>, <span class="n">:users</span>
 
-  property name : <span class="t">String</span> <span class="o">=</span> <span class="s">&quot;&quot;</span>
+  property name : <span class="t">String</span>
   property updated_at : <span class="t">Time</span>?
 
-  <span class="k">def</span> <span class="m">initialize</span>
+  <span class="k">def</span> <span class="m">initialize</span>(@name : <span class="t">String</span>)
   <span class="k">end</span>
 <span class="k">end</span>
 

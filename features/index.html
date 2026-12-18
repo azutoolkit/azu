@@ -86,7 +86,7 @@
 <section class="page-hero">
   <div class="wrap">
     <p class="eyebrow">Everything in the box</p>
-    <h1 class="reveal">52 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <h1 class="reveal">63 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
     <p class="lead">What Azu ships today, grouped by what you are trying to do. A feature marked <strong>opt-in</strong> needs its own <code>require</code>; <code>require "azu"</code> alone does not load it.</p>
     <nav class="bench-chips" aria-label="Feature groups" style="margin-top:1.75rem"><a class="chip" href="#routing-and-endpoints">Routing and endpoints</a><a class="chip" href="#request-contracts-and-validation">Request contracts and validation</a><a class="chip" href="#responses-and-errors">Responses and errors</a><a class="chip" href="#real-time">Real-time</a><a class="chip" href="#templates-and-helpers">Templates and helpers</a><a class="chip" href="#background-jobs">Background jobs</a><a class="chip" href="#mail">Mail</a><a class="chip" href="#security">Security</a><a class="chip" href="#performance-and-operations">Performance and operations</a><a class="chip" href="#developer-experience">Developer experience</a></nav>
   </div>
@@ -257,12 +257,67 @@
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg></div>
           <h2>Background jobs</h2>
-          <p>1 feature</p>
+          <p>12 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>JoobQ bridge</h3>
           <p><code>require &quot;azu/joobq&quot;</code>: a job carries the id of the request that enqueued it and runs under it, <code>Azu::Jobs.enqueue_later</code> holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued.</p>
           <p class="links"><a href="https://azutoolkit.github.io/azu/docs/azu/reference/api/joobq-bridge">JoobQ bridge</a></p>
+        </li>
+<li>
+          <h3>Durable workflows <span class="tag">JoobQ Pro</span></h3>
+          <p>The <code>joobq_pro</code> shard runs several steps as one unit: activities in sequence or in <code>parallel</code>, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/explanation/durable-workflows">Workflows and sagas</a> <a href="https://azutoolkit.github.io/azu/docs/joobq/how-to/build-and-run-workflows">Build and run workflows</a></p>
+        </li>
+<li>
+          <h3>Sagas and lifecycle controls <span class="tag">JoobQ Pro</span></h3>
+          <p>A step can name a compensating activity; when the workflow fails, is cancelled or times out, the compensations run newest first. A run can be cancelled, terminated, or have one failed step retried, and cancellation scopes and continue-as-new keep long runs manageable.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/how-to/sagas-and-compensation">Compensate with a saga</a> <a href="https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls">Lifecycle controls</a></p>
+        </li>
+<li>
+          <h3>Workflow schedules and build ids <span class="tag">JoobQ Pro</span></h3>
+          <p>Start workflows on a schedule with an overlap policy, catch-up and a time zone, and pin runs to a worker build id so a deploy does not change the code under a run that already started.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api">Pro API</a> <a href="https://azutoolkit.github.io/azu/docs/joobq/how-to/operate-and-upgrade">Operate and upgrade</a></p>
+        </li>
+<li>
+          <h3>Rate limits across processes <span class="tag">JoobQ Pro</span></h3>
+          <p>JoobQ's own throttle counts inside one process; Pro's <code>RateLimiter</code> limits how often a job class starts across every worker process, which is what protects a shared API.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/how-to/rate-limit-a-job-class">Rate-limit a job class</a> <a href="https://azutoolkit.github.io/azu/docs/joobq/explanation/rate-limiting-and-throttling">Rate limiting and throttling</a></p>
+        </li>
+<li>
+          <h3>Batches and unique jobs <span class="tag">JoobQ Pro</span></h3>
+          <p>Durable batches group jobs and track them as one, and unique admission refuses a second job with the same identity. Both are a preview.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/explanation/distributed-coordination">Batches and unique jobs</a></p>
+        </li>
+<li>
+          <h3>Metrics and alert rules <span class="tag">JoobQ Pro</span></h3>
+          <p>Pro adds run-time percentiles and the <code>/joobq/metrics</code>, <code>/joobq/percentiles</code> and <code>/joobq/alerts</code> routes to JoobQ's management API, and alert rules that write to the log.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability">Live observability and metrics</a></p>
+        </li>
+<li>
+          <h3>Operator console <span class="tag">JoobQUI</span></h3>
+          <p>JoobQUI is a separate, commercial console that you host next to your Redis: queues, jobs, workers and dead letters in the browser, live. Pause, resume or clear a queue, set its concurrency, and list, redrive, purge or export dead letters as CSV or JSON.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/explanation/pro-features">Open Source vs Pro vs JoobQUI</a> <a href="https://www.joobq.io/console">JoobQUI</a></p>
+        </li>
+<li>
+          <h3>Workflow runs in the console <span class="tag">JoobQUI</span></h3>
+          <p>Each Pro workflow run with its history and graph; signal, query or update a run, cancel or terminate it, retry one step, and create, trigger or backfill workflow schedules.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix#workflows">Feature matrix</a></p>
+        </li>
+<li>
+          <h3>Roles, sign-in and audit <span class="tag">JoobQUI</span></h3>
+          <p>Viewer, operator and admin roles, API tokens, TOTP two-factor, OIDC single sign-on and an audit log; payload keys that look like secrets are masked wherever a payload is shown.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix#operations-and-security">Feature matrix</a></p>
+        </li>
+<li>
+          <h3>Prometheus and alert channels <span class="tag">JoobQUI</span></h3>
+          <p>A <code>/metrics</code> endpoint for Prometheus with job duration histograms, charts, and alert rules with acknowledgement that notify by email, Slack, PagerDuty or a signed webhook.</p>
+          <p class="links"><a href="https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability">Live observability and metrics</a></p>
+        </li>
+<li>
+          <h3>Workers in other languages <span class="tag">JoobQUI</span></h3>
+          <p>The SDK gateway lets workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP and .NET share queues with your Crystal workers.</p>
+          <p class="links"><a href="https://www.joobq.io/languages">JoobQ SDKs</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="mail">

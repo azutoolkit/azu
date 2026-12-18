@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.4">
+<meta name="crystal_docs.project_version" content="1.2.5">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>cql 1.2.4</title>
+  <title>cql 1.2.5</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.4
+        1.2.5
       </span>
     </div>
   </div>
@@ -2831,7 +2831,7 @@ Set <code>ssl-ca=/path/to/ca.pem</code> in the database URL for a private CA; se
 <span class="k">class</span> <span class="t">User</span>
   <span class="k">include</span> <span class="t">CQL</span><span class="t">::</span><span class="t">ActiveRecord</span><span class="t">::</span><span class="t">Model</span>(<span class="t">Int64</span>)
   property name : <span class="t">String</span>
-  has_many <span class="n">:posts</span>, <span class="t">Post</span>, foreign_key: <span class="n">:user_id</span>
+  has_many <span class="n">:posts</span>, <span class="t">Post</span>
   validate <span class="n">:name</span>, presence: <span class="n">true</span>
 
   <span class="k">def</span> <span class="m">initialize</span>(@name : <span class="t">String</span>)

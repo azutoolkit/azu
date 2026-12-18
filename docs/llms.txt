@@ -122,7 +122,7 @@
 - [Documentation style](https://azutoolkit.github.io/azu/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what.
 - [Development roadmap](https://azutoolkit.github.io/azu/docs/azu/contributing/roadmap): Where Azu is heading and where contributions help most.
 
-## CQL 1.2.4
+## CQL 1.2.5
 
 - [CQL (Crystal Query Language)](https://azutoolkit.github.io/azu/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
 - [Installation](https://azutoolkit.github.io/azu/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
@@ -367,7 +367,7 @@
 - [Session API](https://azutoolkit.github.io/azu/docs/session/api/session)
 - [Exceptions](https://azutoolkit.github.io/azu/docs/session/api/exceptions)
 
-## CLI 0.1.73
+## CLI 0.1.74
 
 - [Azu CLI](https://azutoolkit.github.io/azu/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.github.io/azu/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
