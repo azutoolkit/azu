@@ -55,10 +55,10 @@ Session::Web.use_store(Session::RedisStore(UserSession))
 pool = Session::ConnectionPool.new(Session::ConnectionPoolConfig.new(
   size: 20,
   timeout: 1.second,
-  redis_host: ENV.fetch("REDIS_HOST", "127.0.0.1"),
-  redis_port: ENV.fetch("REDIS_PORT", "6379").to_i,
-  redis_database: ENV.fetch("REDIS_DATABASE", "0").to_i,
-  redis_password: ENV["REDIS_PASSWORD"]?,
+  redis_host: Azu::Env.fetch("REDIS_HOST", "127.0.0.1"),
+  redis_port: Azu::Env.int("REDIS_PORT", 6379),
+  redis_database: Azu::Env.int("REDIS_DATABASE", 0),
+  redis_password: Azu::Env.fetch?("REDIS_PASSWORD"),
 ))
 Session.configure do |config|
   config.secret = Azu::Env.secret("SESSION_SECRET")

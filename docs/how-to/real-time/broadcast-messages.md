@@ -245,7 +245,7 @@ The default backend is in memory: a broadcast reaches the subscribers in the sam
 Redis backend once at boot and every process receives every broadcast:
 
 ```crystal
-Azu::PubSub.backend = Azu::PubSub::Redis.new(ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
+Azu::PubSub.backend = Azu::PubSub::Redis.new # PUBSUB_REDIS_URL, then REDIS_URL
 ```
 
 Nothing connects until the first subscribe or broadcast, and the listener reconnects with backoff when

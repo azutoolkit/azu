@@ -49,17 +49,18 @@ app.start # serves until SIGINT/SIGTERM or app.stop
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `start(handlers = default_handlers, *, signals = true, teardown = true)` | `Nil` | Serves until the app stops (see [start](#start)) |
+| `start(handlers = nil, *, defaults = false, signals = true, teardown = true)` | `Nil` | Serves until the app stops (see [start](#start)). No `handlers`: the default stack. With `defaults: true`, `handlers` go inside it (`default_handlers(handlers)`) |
 | `stop(timeout = config.shutdown_timeout)` | `Bool` | Refuses new requests, closes the server and waits for the requests in flight. `true` when none was dropped. `start` returns afterwards. Safe to call twice |
 | `running?` | `Bool` | True from `start` until it returns |
 | `address` | `Socket::IPAddress?` | Where the server listens, once bound; with `config.port = 0` the port the system picked. nil before `start` has bound and after the server has closed |
 | `begin_shutdown`, `draining?`, `drain(timeout)` | `Nil`, `Bool`, `Bool` | The pieces `stop` is made of |
 | `shutdown_signal` | `::Channel(Nil)` | Closed when shutdown begins; `Azu.shutdown_signal` returns it for the app serving the request |
-| `prepare` | `Nil` | What `start` does before it serves: compiles the templates and starts the parts that need a running app (step 2 of [start](#start)). `Azu.prepare` is `App.default.prepare` |
+| `prepare` | `Nil` | What `start` does before it serves: preloads the templates and starts the parts that need a running app (step 2 of [start](#start)). `Azu.prepare` is `App.default.prepare` |
 | `config` | `Configuration` | |
 | `router` | `Router` | `config.router` |
 | `routes(&)` | `Nil` | Declares the app's routes: the verbs, `endpoint`, `ws`, `scope` and `mount` (see [Router](router.md#routerbuilder)) |
 | `default_handlers` | `Array(HTTP::Handler)` | The default stack, new instances on every call |
+| `default_handlers(handlers)` | `Array(HTTP::Handler)` | The default stack with `handlers` after `SecurityHeaders` (and `Authentication`) and before `Static`. A handler that is an authentication stage replaces `Authentication` |
 | `server(handlers = [] of HTTP::Handler)` | `HTTP::Server` | The app's chain for `handlers` in an `HTTP::Server` you drive yourself: it is not bound or started. `stop` closes the server built last |
 | `dispatcher(handlers = [] of HTTP::Handler)` | `HTTP::Handler` | The first handler of that chain, ending in the router: calling it handles a request without a socket (what `Azu::Testing::Client` does). Applies the app's `i18n` settings to the process-wide `Helpers::I18n` |
 | `chain(handlers = [] of HTTP::Handler)` | `Array(HTTP::Handler)` | `App::Scope` followed by `handlers`. Raises `ArgumentError` ("Azu::Handler::RequestId is already part of a chain; use one handler instance per server") for a handler already linked into a chain |
@@ -116,7 +117,7 @@ MyApp.start # Azu::App.default.start
 | `env` | `Environment` | `Azu::CONFIG.env`, so `MyApp.env.production?` |
 | `log` | `Log` | `Azu::CONFIG.log`, the logger the framework writes to |
 | `start` | `Nil` | `Azu::App.default.start`: the default handlers, signals trapped, teardown on (see [start](#start)) |
-| `start(handlers : Array(HTTP::Handler))` | `Nil` | `Azu::App.default.start(handlers)`: the array exactly as given |
+| `start(handlers : Array(HTTP::Handler), *, defaults : Bool = false)` | `Nil` | `Azu::App.default.start(handlers, defaults: defaults)`: the array exactly as given, or inside the default stack with `defaults: true` |
 
 #### Module functions
 
@@ -158,18 +159,24 @@ app.start(signals: false, teardown: false) # embedded in a program (or a spec) t
 ```
 
 `default_handlers` is the default stack, in this order: `RequestId`, `Logger` (writing to `config.log`), `Rescuer`,
-`SecurityHeaders` (HSTS when `config.tls?`) and `Static` (files from `public/`, falling through to the router). It
-returns new instances on every call, since a handler belongs to one chain. An array you pass instead is used exactly
-as given and nothing is added to it; its handlers run in the order listed, and the chain ends in the router. Endpoints
-are not handlers: they are reached through the router.
+`SecurityHeaders` (HSTS when `config.tls?`), `Authentication` when `config.auth` is enabled, and `Static` (files from
+`public/`, falling through to the router). It returns new instances on every call, since a handler belongs to one chain.
+An array you pass instead is used exactly as given and nothing is added to it; its handlers run in the order listed,
+and the chain ends in the router. Endpoints are not handlers: they are reached through the router. With
+`defaults: true` the array goes inside the default stack, before `Static`:
+
+```crystal
+app.start [Azu::Handler::CSRF.new] of HTTP::Handler, defaults: true
+# RequestId, Logger, Rescuer, SecurityHeaders, CSRF, Static
+```
 
 `start` blocks until the app stops. It does, in order:
 
 1. Builds the server for the handlers (`App#server`) and binds `config.host`:`config.port`, over TLS when `config.tls?`. A bind
    error (the port is taken) is raised to the caller with nothing left behind: nothing was prepared, the handlers are
    unchained, so the same array can be passed to a second `start`.
-2. `prepare`: compiles the templates (unless `template_hot_reload` is on; a template that does not parse raises
-   `Azu::Templates::CompileError` and the server is closed), the async log pipeline, the cache settings check, the
+2. `prepare`: preloads the templates (unless `template_hot_reload` is on; a template that does not parse raises
+   `Azu::Templates::PreloadError` and the server is closed), the async log pipeline, the cache settings check, the
    upload temp directory and its cleanup, and the `azu/dev` hooks. Then the log lines about the environment and the
    address: one INFO when the environment is the default (`CRYSTAL_ENV` not set, see
    [Environments](../configuration/environments.md#the-default-environment)), and the WARNs about a loopback address inside
@@ -239,7 +246,7 @@ site.start
 ```
 
 An app can be mounted once, and `Endpoint.path` includes the prefix. The mounted app is not started: its handlers do
-not run, `site.start` does not prepare it (call `admin.prepare` to compile its templates at boot) or apply its i18n
+not run, `site.start` does not prepare it (call `admin.prepare` to preload its templates at boot) or apply its i18n
 settings, and `Azu.current_app` stays `site`. What a mount registers is on
 [Router](router.md#mounting-another-app); the steps are on [Mount an app under a prefix](../../how-to/apps/mount-an-app.md).
 

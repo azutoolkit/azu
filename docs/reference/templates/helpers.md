@@ -1172,11 +1172,7 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Locale.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Locale.new] of HTTP::Handler, defaults: true
 ```
 
 To choose the locale yourself, for example from a user setting, wrap the work in `with_locale`. The locale belongs to the current fiber, so concurrent requests never see each other's, and the previous locale is restored afterwards:

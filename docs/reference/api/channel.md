@@ -184,7 +184,7 @@ require "crypto/subtle"
 
 class SecureChannel < Azu::Channel
   def on_connect
-    expected = ENV["CHANNEL_TOKEN"]?.presence
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
     given = params["token"]?
     unless expected && given && Crypto::Subtle.constant_time_compare(given, expected)
       close(HTTP::WebSocket::CloseCode::PolicyViolation, "Unauthorized")

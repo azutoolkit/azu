@@ -74,8 +74,7 @@ without a receiver. Each returns `Nil`.
 | `mount_prefix` | `String` | What precedes every path of this router in a URL: the mount paths of every level, `""` when not mounted |
 | `route_info` | `Array(Hash(String, String))` | One hash per route, in declaration order: `"method"`, `"path"`, `"resource"` (the route key, method and path: `/get/users`), `"handler"` (the class name, or the channel's), `"description"` |
 | `route_table(include_mounts = true)` | `Array(Router::RouteEntry)` | Low-cardinality route table (including mounted apps) with `method`, `pattern`, `handler`, and `options` (`requires`, `public?`, `summary`, etc.) |
-| `registered_routes` | `Array(Router::Route)` | The routes in declaration order; a `Route` has `endpoint`, `method`, `path`, `resource`, and `options` |
-| `clear_path_cache` | `Nil` | Does nothing: the router keeps no cache (see [Lookup cost](#lookup-cost)) |
+| `registered_routes` | `Array(Router::Route)` | The routes in declaration order; a `Route` has `target` (a `Router::Target`: `endpoint_class_name`, `unwrap`), `method`, `path`, `resource`, and `options` |
 
 `Router::Mount#prefix` is the full path a mount is served under, including the mounts above it, and
 `Router::Mount#child` the mounted app's configuration.
@@ -315,8 +314,7 @@ in [Error types](../errors/error-types.md).
 
 The router keeps no cache. It finds a route by walking a tree of path segments, reading the request path in place: a
 static route allocates nothing, and a route with parameters allocates only their values and the params hash. A path
-with more segments than any route is refused before it is read whole. `clear_path_cache` is kept for the code that
-calls it and does nothing.
+with more segments than any route is refused before it is read whole. `clear_path_cache` is a no-op kept for compatibility.
 
 `route_info` lists the routes, for tooling:
 

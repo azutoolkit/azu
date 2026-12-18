@@ -50,8 +50,8 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/user_api_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
-  c.pool.size = ENV["DATABASE_POOL_SIZE"]?.try(&.to_i) || 10
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/user_api_#{Azu::Env.environment}.db")
+  c.pool.size = Azu::Env.int("DATABASE_POOL_SIZE", 10)
 end
 
 Azu::CQL.attach { UserApiDB }

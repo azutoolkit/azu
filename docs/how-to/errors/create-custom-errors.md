@@ -230,17 +230,15 @@ end
 
 ## Error handler integration
 
-Custom errors need no handler of their own: `Rescuer` rescues every `Azu::Response::Error`, including yours.
+Custom errors need no handler of their own: `Rescuer`, part of the default stack, rescues every
+`Azu::Response::Error`, including yours.
 
 ```crystal
 module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start
 ```
 
 ## Using custom errors in endpoints

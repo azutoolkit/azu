@@ -69,7 +69,7 @@ subscription.cancel
 ```crystal
 require "azu"
 
-Azu::PubSub.backend = Azu::PubSub::Redis.new(Azu::PubSub::Redis.default_url)
+Azu::PubSub.backend = Azu::PubSub::Redis.new
 ```
 
 ### Writing a backend

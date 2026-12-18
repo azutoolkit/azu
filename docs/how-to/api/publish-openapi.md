@@ -58,13 +58,13 @@ OPENAPI_INFO = Azu::OpenAPI::Info.new("Shop API", "1.0.0")
 
 ## Serve the document
 
-Add `Azu::OpenAPI::Handler` after the default handlers, in development only:
+Add `Azu::OpenAPI::Handler` to the default stack, in development only:
 
 ```crystal
-handlers = Azu::App.default.default_handlers
+handlers = [] of HTTP::Handler
 handlers << Azu::OpenAPI::Handler.new(Azu::App.default, info: OPENAPI_INFO) if MyApp.env.development?
 
-MyApp.start handlers
+MyApp.start handlers, defaults: true
 ```
 
 `GET /openapi.json` now answers `200` with the document as `application/json`, and `HEAD` with its
@@ -81,7 +81,7 @@ your authentication handler: the document lists every route, its parameters and 
 Pass `docs:` and the same handler serves a readable page of the document:
 
 ```crystal
-handlers = Azu::App.default.default_handlers
+handlers = [] of HTTP::Handler
 handlers << Azu::OpenAPI::Handler.new(Azu::App.default, info: OPENAPI_INFO, docs: "/docs") if MyApp.env.development?
 ```
 
@@ -198,10 +198,7 @@ class OpenAPIDocument
   end
 end
 
-handlers = Azu::App.default.default_handlers
-handlers << OpenAPIDocument.new(document.to_json)
-
-MyApp.start handlers
+MyApp.start [OpenAPIDocument.new(document.to_json)] of HTTP::Handler, defaults: true
 ```
 
 Build the document after every route is declared, as here at boot. The script above can make the same edits before it

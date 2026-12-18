@@ -24,7 +24,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr

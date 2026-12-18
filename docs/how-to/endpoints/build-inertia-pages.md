@@ -122,11 +122,9 @@ module MyApp
 end
 
 MyApp.start [
-  Azu::Handler::Rescuer.new,
   Azu::Inertia::Handler.new,
   Azu::Handler::CSRF.new,
-  Azu::Handler::Static.new,
-] of HTTP::Handler
+] of HTTP::Handler, defaults: true
 ```
 {% endstep %}
 {% endstepper %}
