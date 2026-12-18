@@ -39,7 +39,6 @@
   "https://azutopia.gitbook.io/azu/how-to-guides/broadcast-messages": "https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/broadcast-messages",
   "https://azutopia.gitbook.io/azu/how-to-guides/build-live-component": "https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/build-live-component",
   "https://azutopia.gitbook.io/azu/how-to-guides/stream-server-sent-events": "https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/stream-server-sent-events",
-  "https://azutopia.gitbook.io/azu/how-to-guides/define-schema": "https://azutoolkit.github.io/azu/docs/azu/how-to/database/define-schema",
   "https://azutopia.gitbook.io/azu/how-to-guides/create-models": "https://azutoolkit.github.io/azu/docs/azu/how-to/database/create-models",
   "https://azutopia.gitbook.io/azu/how-to-guides/run-migrations": "https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations",
   "https://azutopia.gitbook.io/azu/how-to-guides/query-data": "https://azutoolkit.github.io/azu/docs/azu/how-to/database/query-data",
@@ -292,5 +291,6 @@
   "https://azutoolkit.gitbook.io/session/integrations/http-server": "https://azutoolkit.github.io/azu/docs/session/integrations/http-server",
   "https://azutoolkit.gitbook.io/session/api-reference/store": "https://azutoolkit.github.io/azu/docs/session/api/store",
   "https://azutoolkit.gitbook.io/session/api-reference/session": "https://azutoolkit.github.io/azu/docs/session/api/session",
-  "https://azutoolkit.gitbook.io/session/api-reference/exceptions": "https://azutoolkit.github.io/azu/docs/session/api/exceptions"
+  "https://azutoolkit.gitbook.io/session/api-reference/exceptions": "https://azutoolkit.github.io/azu/docs/session/api/exceptions",
+  "https://azutopia.gitbook.io/azu/how-to/database/define-schema": "https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations"
 }

@@ -37,9 +37,8 @@
 - [Broadcast messages](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/broadcast-messages): Channels and Spark components exchange messages through topics of `Azu::PubSub`.
 - [Build a live component](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/build-live-component): A live component keeps its state on the server.
 - [Stream server-sent events](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/stream-server-sent-events): Push a live feed from an endpoint to the browser with server-sent events, fed by `Azu::PubSub` and resumed after a reconnect.
-- [Define a schema](https://azutoolkit.github.io/azu/docs/azu/how-to/database/define-schema): Describe your database with CQL's schema DSL.
 - [Create models](https://azutoolkit.github.io/azu/docs/azu/how-to/database/create-models): Create CQL models that map to your database tables.
-- [Run migrations](https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations): Create and run database migrations with CQL.
+- [Run migrations](https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations): Change the database with CQL migrations; azu db:migrate regenerates the schema file from it.
 - [Query data](https://azutoolkit.github.io/azu/docs/azu/how-to/database/query-data): Query data with CQL models.
 - [Handle transactions](https://azutoolkit.github.io/azu/docs/azu/how-to/database/handle-transactions): Use database transactions with CQL for atomic operations.
 - [Set up a memory cache](https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-memory-cache): The memory store is the default: with no configuration `Azu.cache` already stores up to 1000 entries for an hour each, evicting the least recently used.

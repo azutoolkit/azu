@@ -195,7 +195,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
 | Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) |
-| Database | [Define a schema](/azu/how-to/database/define-schema) · [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
+| Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Send email](/azu/how-to/mail/send-email) |
 | Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) |
 | Performance | [Optimize endpoints](/azu/how-to/performance/optimize-endpoints) · [Optimize database queries](/azu/how-to/performance/optimize-database-queries) · [Monitor performance in development](/azu/how-to/performance/monitor-performance) · [Use the dev dashboard](/azu/how-to/performance/use-dev-dashboard) |
@@ -812,19 +812,21 @@ Yes, basic Crystal knowledge is required. However, Crystal's syntax is similar t
 
 <summary>How do I handle database connections in Azu?</summary>
 
-Azu works with CQL (Crystal Query Language), which provides typed models and queries. Define the schema once,
-point models at it, and use them in endpoints:
+Azu works with CQL (Crystal Query Language), which provides typed models and queries. `azu generate model` writes a
+model and the migration that creates its table. `azu db:migrate` runs the migration and regenerates
+`src/db/schema.cr`, which the model points at. You then use the model in endpoints:
 
 ```crystal
 require "azu"
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AppDB = CQL::Schema.define(:app, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./app.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AppDB = Azu::CQL.schema :app_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
     timestamps
   end
 end
@@ -2105,8 +2107,8 @@ from `src/user_api.cr`.
 
 By the end of this tutorial, you'll have:
 
-- CQL configured, a `users` table and a `User` model, in the files `azu new` generates
-- A migration that creates the table
+- A `User` model and the migration that creates its `users` table, both generated
+- `src/db/schema.cr`, regenerated from the database by `azu db:migrate`
 - `POST /users` and `GET /users` endpoints backed by the database, answering `422` for an invalid user
 - One database transaction per request, so a request that fails leaves nothing behind
 - Contracts and responses mapped to the model by name
@@ -2128,17 +2130,48 @@ shards install
 The project's `shard.yml` lists `cql` and the `sqlite3` driver. With `--db postgresql` the initializer below connects
 to `postgresql://localhost/user_api_development` instead, and the rest of the tutorial is the same.
 
-## Step 1: Configure CQL, declare the table and write the model
-
-Generate the model:
+## Step 1: Generate the model and its migration
 
 ```bash
 azu generate model User name:string email:string:unique 'age:int32?'
 ```
 
-The generator writes `src/models/user.cr`, adds the `users` table to `src/db/schema.cr` and writes the migration of
-Step 2. `azu new` wrote the other two files. Together they look like this, with two validations and a default for
-`age` added to the model:
+The generator writes `src/models/user.cr`, and a migration that creates the `users` table:
+
+```crystal
+# src/db/migrations/20261026120000_create_users.cr
+require "cql"
+
+class CreateUsers < CQL::Migration(20261026120000_i64)
+  # `change` runs forward on `azu db:migrate` and is undone, last step first, on `azu db:rollback`.
+  def change
+    create_table :users do
+      primary :id, Int64, auto_increment: true
+      text :name
+      text :email, unique: true
+      column :age, Int32, null: true
+      timestamps
+    end
+  end
+end
+```
+
+The version is the number in `CQL::Migration(...)`, a timestamp the generator picks. The migrator applies migrations
+in version order and records each one in the `cql_schema_migrations` table.
+
+## Step 2: Run the migration
+
+Create the database and run the migration:
+
+```bash
+azu db:create
+azu db:migrate
+```
+
+`azu db:migrate` creates the table, then regenerates `src/db/schema.cr` from the database. The schema file is the
+migrations' output: do not edit it, change the table with a new migration (see
+[Run migrations](/azu/how-to/database/run-migrations)). With the initializer `azu new` wrote, and two validations
+added to the generated model, the three files look like this:
 
 <!-- prelude -->
 ```crystal
@@ -2147,19 +2180,28 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/user_api_#{Azu::Env.environment}.db")
-  c.pool.size = Azu::Env.int("DATABASE_POOL_SIZE", 10)
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/user_api_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
+  c.pool.size = ENV["DATABASE_POOL_SIZE"]?.try(&.to_i) || 10
 end
 
 Azu::CQL.attach { UserApiDB }
 
 # src/db/schema.cr
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
 UserApiDB = Azu::CQL.schema :user_api_db do
+  table :cql_schema_migrations do
+    primary :id, Int64
+    text :name
+    bigint :version, unique: true
+    text :created_at, null: true
+    text :updated_at, null: true
+  end
+
   table :users do
-    primary :id, Int64, auto_increment: true
+    primary :id, Int64
     text :name
     text :email, unique: true
-    column :age, Int32, null: true
+    integer :age, null: true
     timestamps
   end
 end
@@ -2185,50 +2227,13 @@ end
 
 - `Azu::CQL.configure` is CQL's own configuration. `DATABASE_URL` wins over the default; `azu new` also writes it to
   `.env.development` and `.env.test`, which the app loads at boot.
-- `Azu::CQL.schema` builds the schema from that URL: the `sqlite3://` scheme picks the SQLite adapter, and the first
-  query opens the connection. It also attaches the schema to the dev dashboard's Database tab.
-  `Azu::CQL.attach { UserApiDB }` does the same for a schema file written in plain CQL; its block runs the first time
-  the dashboard needs the schema, after `src/db/schema.cr` has loaded. The generated schema file also declares
-  `cql_schema_migrations`, where the migrator records what it has applied.
+- `Azu::CQL.schema` takes the URL from that configuration: the `sqlite3://` scheme picks the SQLite adapter, and the
+  first query opens the connection. `Azu::CQL.attach { UserApiDB }` shows the schema in the dev dashboard's Database
+  tab; its block runs after `src/db/schema.cr` has loaded.
 - The model has one property per column; `id` comes from `CQL::ActiveRecord::Model(Int64)`. The `validate` rules
   run before every save.
 
 The app file `src/user_api.cr` requires `./initializers/**`, then `./db/schema`, then `./models/**`, in that order.
-
-## Step 2: Create the table with a migration
-
-The migration the generator wrote declares the table and creates it; `down` undoes it:
-
-```crystal
-# src/db/migrations/20261026120000_create_users.cr
-class CreateUsers < CQL::Migration(20261026120000_i64)
-  def up
-    schema.table :users do
-      primary :id, Int64, auto_increment: true
-      text :name
-      text :email, unique: true
-      column :age, Int32, null: true
-      timestamps
-    end
-    schema.users.create!
-  end
-
-  def down
-    schema.users.drop!
-  end
-end
-```
-
-Create the database and run the migration:
-
-```bash
-azu db:create
-azu db:migrate
-```
-
-`azu db:migrate` applies every migration that is not yet recorded in `cql_schema_migrations`, in version order. The
-version is the number in `CQL::Migration(...)`, a timestamp the generator picks. See
-[Run migrations](/azu/how-to/database/run-migrations) for rollbacks and changes to existing tables.
 
 ## Step 3: Save users from an endpoint
 
@@ -9929,334 +9934,35 @@ serve the app on a port (`app.server(...).bind_unused_port`) and read the stream
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/define-schema -->
-# Define a schema
-
-The schema names the tables and columns CQL knows about and holds the connection pool. Models point at its tables
-with `db_context`, and migrations change the tables it declares.
-
-Before you start: a project made by `azu new`, or `cql` and a database driver shard (`sqlite3`, or `mysql`; PostgreSQL
-needs none) in your `shard.yml`.
-
-## The schema file
-
-`azu new` writes the connection settings to `src/initializers/cql_config.cr` and the schema to `src/db/schema.cr`:
-
-<!-- prelude -->
-```crystal
-# src/initializers/cql_config.cr
-require "sqlite3"
-require "azu/cql"
-
-Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
-end
-
-# src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
-  table :users do
-    primary :id, Int64
-    text :name
-    text :email, unique: true
-    timestamps
-  end
-end
-```
-
-`Azu::CQL.schema` takes the schema's name and a block that declares the tables. The URL comes from
-`Azu::CQL.configure`, the adapter from the URL's scheme (`sqlite3://`, `postgres://`, `mysql://`), and the schema is
-attached to the dev dashboard's Database tab. It connects on the first query, so the app boots without a database. The
-generated file also declares `cql_schema_migrations`, the table the migrator records applied migrations in, and
-`azu generate model` adds the table of each model it creates.
-
-Migrations create the tables (see [Run migrations](/azu/how-to/database/run-migrations)). `build` runs `CREATE TABLE IF NOT EXISTS` for
-every declared table, which suits tests and scripts:
-
-```crystal
-AcmeDB.build
-```
-
-## Column types
-
-`column name, Type` accepts the Crystal types below, and each has a typed helper. Every column is `NOT NULL` unless you
-pass `null: true`; there is no `String?` shorthand, nullability is a column option.
-
-| Crystal type | Typed helper | SQL (SQLite / PostgreSQL) |
-| --- | --- | --- |
-| `Int32` | `integer` | INTEGER |
-| `Int64` | `bigint` | INTEGER / BIGINT |
-| `Float32` | `float` | REAL |
-| `Float64` | `double`, `real` | DOUBLE / DOUBLE PRECISION |
-| `String` | `text`, `varchar` | TEXT / VARCHAR |
-| `Bool` | `boolean` | BOOLEAN |
-| `Time` | `timestamp`, `date` | DATE / TIMESTAMP |
-| `JSON::Any` | `json` | TEXT / JSONB |
-| `Slice(UInt8)` | `blob` | BLOB / BYTEA |
-| `Time::Span` | `interval` | INTERVAL |
-
-```crystal
-ProductsDB = Azu::CQL.schema :products do
-  table :products do
-    primary :id, Int64
-    column :name, String
-    column :description, String, null: true
-    column :price, Float64
-    column :quantity, Int32, default: 0
-    column :active, Bool, default: true
-    column :metadata, JSON::Any, null: true
-    text :sku, unique: true
-    varchar :category, size: 50
-    timestamps
-  end
-end
-```
-
-Column options: `null:`, `default:` (a literal value, not a block), `unique:`, `size:`, `as:` (a different name in
-the database) and `index: true` (an index on the column; see [Indexes](#indexes)).
-
-### Primary keys
-
-`primary` takes the column name and a key type (`Int32`, `Int64` or `UUID`). Integer keys auto increment:
-
-```crystal
-IdsDB = Azu::CQL.schema :ids do
-  table :accounts do
-    primary :id, Int64
-    column :name, String
-  end
-
-  table :sessions do
-    primary :id, UUID
-    column :account_id, Int64
-  end
-end
-```
-
-### Timestamps
-
-`timestamps` adds `created_at` and `updated_at`, both `NOT NULL` with the database's current time as default.
-
-## Foreign keys
-
-`foreign_key` takes the local column and the table it references (the referenced column defaults to the other
-table's primary key). `on_delete:` and `on_update:` accept `:no_action`, `:cascade`, `:restrict`, `:set_null` and
-`:set_default`. Declare parent tables before their children:
-
-```crystal
-BlogDB = Azu::CQL.schema :blog do
-  table :authors do
-    primary :id, Int64
-    column :name, String
-  end
-
-  table :posts do
-    primary :id, Int64
-    column :author_id, Int64
-    column :title, String
-    column :content, String
-    column :published, Bool, default: false
-    timestamps
-
-    foreign_key :author_id, references: :authors, on_delete: :cascade
-  end
-
-  table :comments do
-    primary :id, Int64
-    column :post_id, Int64
-    column :author_id, Int64
-    column :content, String
-    timestamps
-
-    foreign_key :post_id, references: :posts, on_delete: :cascade
-    foreign_key :author_id, references: :authors
-  end
-end
-```
-
-SQLite enforces foreign keys only with `PRAGMA foreign_keys = ON`; `Azu::CQL.schema` sets it on every SQLite
-connection (opt out with `c.sqlite.foreign_keys = false` in `Azu::CQL.configure`).
-
-### Join tables
-
-A composite foreign key pair needs one `foreign_key` per column:
-
-```crystal
-TagsDB = Azu::CQL.schema :tags do
-  table :posts do
-    primary :id, Int64
-    column :title, String
-  end
-
-  table :tags do
-    primary :id, Int64
-    column :name, String
-  end
-
-  table :post_tags do
-    primary :id, Int64
-    column :post_id, Int64
-    column :tag_id, Int64
-
-    foreign_key :post_id, references: :posts, on_delete: :cascade
-    foreign_key :tag_id, references: :tags, on_delete: :cascade
-    unique_constraint [:post_id, :tag_id]
-  end
-end
-```
-
-## Constraints
-
-`unique_constraint` and `check_constraint` become part of `CREATE TABLE`:
-
-```crystal
-ShopDB = Azu::CQL.schema :shop do
-  table :orders do
-    primary :id, Int64
-    column :number, String
-    column :organization_id, Int64
-    column :total, Float64
-
-    unique_constraint [:organization_id, :number], name: "uk_orders_number"
-    check_constraint "total >= 0", name: "chk_orders_total"
-  end
-end
-```
-
-## Indexes
-
-`index [...]` and the `index: true` column option declare an index that `build` (and `create!` in a migration)
-creates right after the table, with `CREATE INDEX IF NOT EXISTS`. The name is `idx_<table>_<columns>` unless you pass
-`name:` to `index`. A `unique: true` column option is a `UNIQUE` constraint, so it is indexed too. To add an index to a table
-that already exists, use `schema.alter`, which runs immediately, or a [migration](/azu/how-to/database/run-migrations).
-
-```crystal
-IndexedDB = Azu::CQL.schema :indexed do
-  table :members do
-    primary :id, Int64
-    column :email, String, unique: true
-    column :organization_id, Int64, index: true
-    column :username, String
-    index [:organization_id, :username], unique: true
-  end
-end
-
-# CREATE TABLE, then idx_members_organization_id and the unique idx_members_organization_id_username
-IndexedDB.build
-
-IndexedDB.alter(:members) do
-  create_index :index_members_on_username, [:username]
-end
-```
-
-## Database adapters
-
-The URL picks the adapter. Set it in `src/initializers/cql_config.cr`, or leave the code alone and set `DATABASE_URL`:
-
-<Tabs>
-
-<Tab title="SQLite">
-
-`require "sqlite3"` and add the `sqlite3` shard:
-
-```crystal
-Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme_development.db")
-end
-```
-
-</Tab>
-
-
-<Tab title="PostgreSQL">
-
-A `postgres://` or `postgresql://` URL runs on CQL's own PostgreSQL engine, so no driver shard is needed:
-
-```crystal
-Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "postgres://localhost/acme_development")
-  c.pool.size = 10
-end
-```
-
-`Azu::CQL.schema(:acme, driver: :db)` (or `AZU_CQL_DRIVER=db`) uses crystal-db's pool and the `pg` shard instead;
-see [Database dashboard](/azu/reference/database-dashboard) for the pool settings.
-
-</Tab>
-
-
-<Tab title="MySQL">
-
-Add the `mysql` shard and `require "mysql"` in place of `sqlite3`:
-
-```crystal
-Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "mysql://root@localhost/acme_development")
-end
-```
-
-</Tab>
-
-
-</Tabs>
-
-
-## Environment-based configuration
-
-`azu new` puts the environment in the default URL and writes `DATABASE_URL` for development and test to
-`.env.development` and `.env.test`, which the app loads at boot (see
-[Azu::Env](/azu/reference/configuration/env)). A `DATABASE_URL` set in the process environment wins over both:
-
-```crystal
-Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme_#{Azu::Env.environment}.db")
-end
-```
-
-## Without Azu
-
-Code that does not load `azu/cql` (a script, a shard) defines the schema with CQL itself. `CQL::Schema.define` takes
-the adapter and the URL explicitly, opens the pool right away (append `?initial_pool_size=0` to connect on first use)
-and applies none of the SQLite settings above:
-
-```crystal
-require "cql"
-require "sqlite3"
-
-ScriptDB = CQL::Schema.define(:script, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
-  table :users do
-    primary :id, Int64
-    column :name, String
-  end
-end
-```
-
-`Azu::CQL.attach(ScriptDB)` shows such a schema in the dev dashboard. The schema file the migrator writes with
-`auto_sync` on has this form too (see [Run migrations](/azu/how-to/database/run-migrations#schema-file-synchronisation)).
-
-## See also
-
-- [Create models](/azu/how-to/database/create-models)
-- [Run migrations](/azu/how-to/database/run-migrations)
-- [Database dashboard](/azu/reference/database-dashboard)
-- [CQL API](/azu/reference/database/cql-api)
-
----
-
 <!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/create-models -->
 # Create models
 
-A model is a class that includes `CQL::ActiveRecord::Model(PrimaryKeyType)` and points at a table of the
-[schema](/azu/how-to/database/define-schema) with `db_context`.
+A model is a class that includes `CQL::ActiveRecord::Model(PrimaryKeyType)` and binds to a table with `db_context`.
+You generate the model and the migration that creates its table. `azu db:migrate` then creates the table and writes it
+into `src/db/schema.cr`.
 
-Before you start: a project made by `azu new`, which configures CQL in `src/initializers/cql_config.cr` and declares
-the tables in `src/db/schema.cr`. `azu generate model User name:string email:string:unique 'age:int32?'` writes
-`src/models/user.cr`, adds the `users` table to the schema and writes the migration that creates it
-(see [Run migrations](/azu/how-to/database/run-migrations)).
+Before you start, you need a project made by `azu new`.
 
-## The model
+## Generate a model
 
-The examples on this page use this setup, laid out in the files `azu new` and `azu generate model` write. Each later
-example reopens a class to add to it:
+```bash
+azu generate model User name:string email:string:unique 'age:int32?' 'password_hash:string?'
+azu generate model Post title:string published:bool user_id:int64:ref:users
+azu db:migrate
+```
+
+Each `generate model` writes two files:
+
+- the model, such as `src/models/user.cr`;
+- the migration that creates its table, such as `src/db/migrations/20261218200442_create_users.cr`.
+
+The type after a name is the column's: `string`, `text`, `int32`, `int64`, `float64`, `bool`, `time` or `uuid`.
+`?` makes the column nullable, `:unique` makes it unique, and `:ref:<table>` adds a foreign key. `azu db:migrate`
+runs the pending migrations, then regenerates `src/db/schema.cr` from the database. To change a table afterwards,
+write a migration (see [Run migrations](/azu/how-to/database/run-migrations)). Never edit the schema file: the next migrate rewrites it.
+
+The examples on this page use the files those commands write, plus migrations for profiles, tags and the posts' tags.
+After `azu db:migrate`, `src/db/schema.cr` holds every table. Each later example reopens a class to add to it:
 
 <!-- prelude -->
 ```crystal
@@ -10265,28 +9971,28 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
 # src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
     text :email, unique: true
-    column :age, Int32, null: true
+    integer :age, null: true
     text :password_hash, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    bigint :user_id
     text :title
-    boolean :published, default: false
+    boolean :published, default: "0"
+    bigint :user_id
     timestamps
-
-    foreign_key :user_id, references: :users, on_delete: :cascade
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 
   table :profiles do
@@ -10328,16 +10034,18 @@ class Post
   include CQL::ActiveRecord::Model(Int64)
   db_context AcmeDB, :posts
 
-  property user_id : Int64
   property title : String
   property published : Bool = false
+  property user_id : Int64
   property created_at : Time?
   property updated_at : Time?
 
-  def initialize(@user_id : Int64, @title : String)
+  def initialize(@title : String, @user_id : Int64)
   end
 end
 ```
+
+## The model
 
 Declare one property per column. `DB::Serializable` fills the properties from the result set, so names and types must
 match the table; nullable columns are `T?`. The primary key (`id`) and `persisted?`/`new_record?` come from the
@@ -10457,9 +10165,9 @@ Post.find!(1_i64).user               # => User? (belongs_to is optional unless y
 
 Pass `foreign_key:` on `has_many` and `has_one`: without it CQL guesses `<model_name>_id` from the class name.
 `dependent:` (`:destroy`, `:delete_all`, `:nullify`, `:restrict_with_error` for `has_many`; `:destroy`, `:delete`,
-`:nullify` for `has_one`) is applied by `delete!`, in the same transaction as the parent's own delete. An
-`on_delete: :cascade` foreign key in the [schema](/azu/how-to/database/define-schema) also covers rows deleted with plain SQL; SQLite
-enforces it because `Azu::CQL.schema` opens SQLite connections with `foreign_keys` on. `preload` works for
+`:nullify` for `has_one`) is applied by `delete!`, in the same transaction as the parent's own delete. A
+foreign key created with `references :user, on_delete: :cascade` in a migration (see
+[Run migrations](/azu/how-to/database/run-migrations#create-a-table)) also covers rows deleted with plain SQL. `preload` works for
 `has_many`, `has_one` and `belongs_to`.
 
 ### Many to many
@@ -10607,9 +10315,44 @@ User.new("Alice", "alice@example.com").to_json
 response object built from the model instead; `Azu::CQL::FromModel` builds it from the model's fields (see
 [CQL bridge](/azu/reference/api/cql-bridge#model-to-response)).
 
+## Database connection
+
+`azu new` writes the connection to `src/initializers/cql_config.cr`. The URL's scheme picks the adapter, and the
+pool connects on the first query, so the app boots without a database. For development and test, `azu new` also
+writes `DATABASE_URL` to `.env.development` and `.env.test`, which the app loads at boot (see
+[Azu::Env](/azu/reference/configuration/env)). A `DATABASE_URL` set in the process environment wins over both:
+
+<Tabs>
+
+<Tab title="SQLite">
+
+`require "sqlite3"` and the `sqlite3` shard: `sqlite3://./db/acme_development.db`.
+
+</Tab>
+
+
+<Tab title="PostgreSQL">
+
+`postgres://localhost/acme_development` runs on CQL's own PostgreSQL engine, so it needs no driver shard.
+`Azu::CQL.schema(:acme_db, driver: :db)` or `AZU_CQL_DRIVER=db` uses crystal-db's pool and the `pg` shard instead; see
+[Database dashboard](/azu/reference/database-dashboard) for the pool settings.
+
+</Tab>
+
+
+<Tab title="MySQL">
+
+`require "mysql"` and the `mysql` shard: `mysql://root@localhost/acme_development`.
+
+</Tab>
+
+
+</Tabs>
+
+
 ## See also
 
-- [Define a schema](/azu/how-to/database/define-schema)
+- [Run migrations](/azu/how-to/database/run-migrations)
 - [Query data](/azu/how-to/database/query-data)
 - [Database validations](/azu/reference/database/validations)
 - [CQL bridge](/azu/reference/api/cql-bridge)
@@ -10619,14 +10362,13 @@ response object built from the model instead; `Azu::CQL::FromModel` builds it fr
 <!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations -->
 # Run migrations
 
-A migration is a class that subclasses `CQL::Migration(version)`, where the version is a unique integer, a timestamp
-(`YYYYMMDDHHMMSS`) in the files the generator writes. Defining the class registers it with `CQL::Migrator`, which
-applies migrations in version order and records each one in the `cql_schema_migrations` table. The migration receives
-the schema as `schema`.
+A migration is a class that subclasses `CQL::Migration(version)` and describes one change in `def change`.
+`azu db:migrate` applies the pending migrations in version order and records each one in `cql_schema_migrations`.
+`azu db:rollback` undoes them, last change first. Both commands then regenerate `src/db/schema.cr` from the database:
+you write migrations, and the schema file is their output.
 
-Before you start: a project made by `azu new`. Its schema file declares every table with its current columns, and
-the migrations in `src/db/migrations/` change the database to match. The examples on this page migrate this schema,
-starting from the migration that creates `users`:
+Before you start, you need a project made by `azu new`, with models from [Create models](/azu/how-to/database/create-models). The
+examples on this page start from the two migrations `azu generate model` wrote for users and posts:
 
 <!-- prelude -->
 ```crystal
@@ -10635,434 +10377,252 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
-# src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# src/db/migrations/20261218200442_create_users.cr
+class CreateUsers < CQL::Migration(20261218200442_i64)
+  def change
+    create_table :users do
+      primary :id, Int64, auto_increment: true
+      text :name
+      text :email, unique: true
+      timestamps
+    end
+  end
+end
+
+# src/db/migrations/20261218200443_create_posts.cr
+class CreatePosts < CQL::Migration(20261218200443_i64)
+  def change
+    create_table :posts do
+      primary :id, Int64, auto_increment: true
+      text :title
+      text :body
+      boolean :published, default: false
+      column :user_id, Int64
+      timestamps
+      foreign_key [:user_id], references: :users, references_columns: [:id]
+    end
+  end
+end
+
+# src/db/schema.cr, as azu db:migrate writes it
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
-    text :email
+    text :email, unique: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    bigint :user_id
     text :title
-    text :content
-    boolean :published, default: false
-    integer :views, default: 0
+    text :body
+    boolean :published, default: "0"
+    bigint :user_id
     timestamps
-
-    foreign_key :user_id, references: :users, on_delete: :cascade
-  end
-end
-
-# src/db/migrations/20260115103045_create_users.cr
-class CreateUsers < CQL::Migration(20260115103045_i64)
-  def up
-    schema.table :users do
-      primary :id, Int64
-      text :name
-      text :email
-      timestamps
-    end
-    schema.users.create!
-
-    schema.alter :users do
-      create_index :index_users_on_email, [:email], unique: true
-    end
-  end
-
-  def down
-    schema.users.drop!
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 ```
-
-`schema.alter` raises (`Table 'users' not found`) and `schema.users` fails unless the table is declared in the schema
-file: a migration's own `schema.table` declares it only in the process that runs that migration.
 
 ## Generate a migration
 
-`azu generate model Post ...` writes a model and the migration that creates its table, and adds the table to
-`src/db/schema.cr`. `azu generate migration` writes a migration on its own, named after what it does:
+`azu generate model` writes the migration that creates the model's table. `azu generate migration` writes a migration
+on its own, named after what it does:
 
 ```bash
-azu generate migration CreateUsers name:string email:string
-azu generate migration AddAgeToUsers age:int32
+azu generate migration CreateTags name:string
+azu generate migration AddBioToUsers bio:string
+azu generate migration RemoveBioFromUsers bio:string
 ```
 
-The file is `src/db/migrations/<timestamp>_<name>.cr`, and the name decides the body: `CreateUsers` creates the
-`users` table from the attributes (and declares it in `src/db/schema.cr`), `AddAgeToUsers` and `RemoveAgeFromUsers`
-add or drop the listed columns. Read the file before you run it.
+The file is `src/db/migrations/<timestamp>_<name>.cr`, and the timestamp is the migration's version. A
+`Create<Table>` migration gets a `create_table`. `Add<Columns>To<Table>` and `Remove<Columns>From<Table>` get one
+`add_column` or `remove_column` per attribute. Read the file before you run it.
 
-## Creating a table
+## Create a table
 
-`CreateUsers` above declares the table in the migration, then creates it. Declaring it first is what makes
-`schema.users` available. `schema.users.create!` runs `CREATE TABLE IF NOT EXISTS`, then creates the indexes declared
-inside the `table` block (`index [...]`, `index: true`; see [Define a schema](/azu/how-to/database/define-schema#indexes)); `drop!` runs
-`DROP TABLE`. `create_index` inside `schema.alter` adds an index to a table that already exists.
-
-A table with a foreign key is created the same way:
+`create_table` takes the table's columns in a block. Rolling back drops the table:
 
 ```crystal
-class CreatePosts < CQL::Migration(20260116090000_i64)
-  def up
-    schema.table :posts do
-      primary :id, Int64
-      bigint :user_id
-      text :title
-      text :content
-      boolean :published, default: false
-      integer :views, default: 0
+class CreateComments < CQL::Migration(20261218210000_i64)
+  def change
+    create_table :comments do
+      primary :id, Int64, auto_increment: true
+      references :post, on_delete: :cascade # post_id, its index and its foreign key
+      text :body
       timestamps
-
-      foreign_key :user_id, references: :users, on_delete: :cascade
     end
-    schema.posts.create!
-  end
-
-  def down
-    schema.posts.drop!
   end
 end
 ```
 
-## Changing a table
+Every column is `NOT NULL` unless you pass `null: true`. The other column options are `default:` (a literal value),
+`unique:`, `size:` and `index: true`. Each Crystal type has a helper:
 
-Changes to existing tables go through `schema.alter`. Each call inside the block is turned into SQL and run in one
-transaction when the block ends.
+| Crystal type | Helper | SQL (SQLite / PostgreSQL) |
+| --- | --- | --- |
+| `Int32` | `integer` | INTEGER |
+| `Int64` | `bigint` | INTEGER / BIGINT |
+| `Float64` | `double` | DOUBLE / DOUBLE PRECISION |
+| `String` | `text`, `varchar` | TEXT / VARCHAR |
+| `Bool` | `boolean` | BOOLEAN |
+| `Time` | `timestamp`, `date` | TIMESTAMP / DATE |
+| `JSON::Any` | `json` | TEXT / JSONB |
+| `Slice(UInt8)` | `blob` | BLOB / BYTEA |
 
-### Add column
+The other declarations in the block:
 
-`add_column` columns are nullable unless you pass `null: false` with a `default:`:
+- `column :name, Type` takes the Crystal type directly.
+- `primary` takes `Int32`, `Int64` or `UUID`.
+- `timestamps` adds `created_at` and `updated_at`.
+- `references :post` adds `post_id`, with an index and a foreign key to `posts`. `on_delete:` takes `:cascade`,
+  `:restrict`, `:set_null`, `:set_default` or `:no_action`.
+- `index [...]`, `unique_constraint [...]` and `check_constraint "..."` add indexes and constraints.
+
+SQLite enforces foreign keys because `Azu::CQL.schema` opens its connections with `foreign_keys` on.
+
+`create_join_table` creates the table behind a many-to-many association. For posts and tags, that is `posts_tags`,
+with a `post_id` and a `tag_id`, each a foreign key, indexed together as unique:
 
 ```crystal
-class AddBioAndAgeToUsers < CQL::Migration(20260117090000_i64)
-  def up
-    schema.alter :users do
+class CreateTags < CQL::Migration(20261218210100_i64)
+  def change
+    create_table :tags do
+      primary :id, Int64, auto_increment: true
+      text :name, unique: true
+    end
+    create_join_table :posts, :tags
+  end
+end
+```
+
+## Change a table
+
+`change_table` groups changes to one table. For a single change, call the verb with the table as its first argument:
+
+```crystal
+class AddProfileToUsers < CQL::Migration(20261218210200_i64)
+  def change
+    change_table :users do
       add_column :bio, String, null: true
       add_column :age, Int32, null: false, default: 0
-    end
-  end
-
-  def down
-    schema.alter :users do
-      drop_column :bio
-      drop_column :age
-    end
-  end
-end
-```
-
-### Remove column
-
-```crystal
-class RemoveLegacyFieldFromUsers < CQL::Migration(20260118090000_i64)
-  def up
-    schema.alter :users do
-      drop_column :legacy_field
-    end
-  end
-
-  def down
-    schema.alter :users do
-      add_column :legacy_field, String, null: true
-    end
-  end
-end
-```
-
-### Rename column
-
-```crystal
-class RenameUsersNameToFullName < CQL::Migration(20260119090000_i64)
-  def up
-    schema.alter :users do
       rename_column :name, :full_name
     end
-  end
-
-  def down
-    schema.alter :users do
-      rename_column :full_name, :name
-    end
+    add_index :posts, [:user_id, :created_at]
   end
 end
 ```
 
-### Change column type
+`add_column` makes a nullable column unless you pass `null: false`; pass a `default:` with it, which fills the rows
+already in the table. A rollback undoes each change, last first, so each change has to say enough to be undone:
 
-`change_column` takes the column name and its new type. SQLite cannot alter a column and raises
-`CQL::SQLiteUnsupportedFeatureError` (with the table-rebuild workaround in its message); PostgreSQL and MySQL support it:
+| Change | Undone by | On SQLite |
+| --- | --- | --- |
+| `add_column`, `add_index`, `add_reference` | removing it | `add_reference` needs `foreign_key: false` |
+| `rename_column`, `rename_table :posts, :articles` | the opposite rename | yes |
+| `remove_column :users, :bio, String, null: true` | adding the column back: give its type | yes |
+| `remove_index`, `remove_reference` | adding it back: give the same arguments | yes |
+| `drop_table :tags do ... end` | creating the table from the block | yes |
+| `add_foreign_key`, `remove_foreign_key` | the opposite change | raises |
+| `change_column :posts, :views, Int64` | nothing: write `up` and `down` | raises |
+
+On SQLite, declare foreign keys in `create_table`, since SQLite cannot add them to an existing table or change a
+column's type. A change that cannot be undone raises `CQL::IrreversibleMigration` on rollback, before anything runs.
+Examples are `remove_column :users, :bio` without a type, and `drop_table` without a block.
+
+## Change data
+
+`execute` runs SQL and has no inverse, so put it in `reversible`:
 
 ```crystal
-class WidenPostsViews < CQL::Migration(20260120090000_i64)
-  def up
-    schema.alter :posts do
-      change_column :views, Int64
+class AddSlugToPosts < CQL::Migration(20261218210300_i64)
+  def change
+    add_column :posts, :slug, String, null: true
+    reversible do |dir|
+      dir.up { execute "UPDATE posts SET slug = lower(replace(title, ' ', '-'))" }
     end
-  end
-
-  def down
-    schema.alter :posts do
-      change_column :views, Int32
-    end
+    add_index :posts, :slug, unique: true
   end
 end
 ```
 
-### Create index
+On rollback, a `dir.down { ... }` block runs at the same place among the changes. When the two directions are not
+mirror images, define `up` and `down` instead of `change`, with the same verbs in each. Related guides:
 
-`create_index` takes an index name, the columns and `unique:`; `drop_index` takes the name:
+- To update a large table in batches, see
+  [CQL: Migrate data in batches](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns#migrate-data-in-batches).
+- To keep data changes apart from schema changes, run `azu generate data:migration BackfillSlugs`. It writes the
+  migration to `src/db/data_migrations/`, and `azu db:data:migrate` runs those.
 
-```crystal
-class AddPostIndexes < CQL::Migration(20260121090000_i64)
-  def up
-    schema.alter :posts do
-      create_index :index_posts_on_user_id_and_created_at, [:user_id, :created_at]
-      create_index :index_posts_on_title, [:title], unique: true
-    end
-  end
-
-  def down
-    schema.alter :posts do
-      drop_index :index_posts_on_user_id_and_created_at
-      drop_index :index_posts_on_title
-    end
-  end
-end
-```
-
-### Add foreign key
-
-SQLite can only declare foreign keys in `CREATE TABLE`; adding or dropping one afterwards raises. Use this on
-PostgreSQL or MySQL:
-
-```crystal
-class AddAuthorToPosts < CQL::Migration(20260122090000_i64)
-  def up
-    schema.alter :posts do
-      foreign_key :user_id, references: :users, on_delete: :cascade, name: :fk_posts_user
-    end
-  end
-
-  def down
-    schema.alter :posts do
-      drop_foreign_key :fk_posts_user
-    end
-  end
-end
-```
-
-### Rename table
-
-```crystal
-class RenamePostsToArticles < CQL::Migration(20260123090000_i64)
-  def up
-    schema.alter :posts do
-      rename_table :articles
-    end
-  end
-
-  def down
-    schema.alter :articles do
-      rename_table :posts
-    end
-  end
-end
-```
-
-### Drop table
-
-```crystal
-class DropLegacyData < CQL::Migration(20260124090000_i64)
-  def up
-    schema.legacy_data.drop!
-  end
-
-  def down
-    schema.table :legacy_data do
-      primary :id, Int64
-      column :data, String
-    end
-    schema.legacy_data.create!
-  end
-end
-```
-
-After a migration changes a table, change its declaration in `src/db/schema.cr` and the model's properties to match.
-
-## Running migrations
-
-The CLI loads `src/initializers`, `src/db/schema.cr` and `src/db/migrations/*`, and runs `CQL::Migrator` with
-`auto_sync` off:
+## Run them
 
 ```bash
 azu db:migrate                            # apply every pending migration
-azu db:migrate --version 20260120090000   # apply the pending ones up to and including this version
-azu db:status                             # applied and pending migrations
+azu db:migrate --version 20261218210200   # apply the pending ones up to and including this version
+azu db:status                             # list applied and pending migrations
 azu db:rollback                           # undo the newest migration
 azu db:rollback --steps 3                 # undo the three newest
 ```
 
-`azu db:setup` creates the database and migrates it (`--seed` also seeds it); `azu db:reset` drops, recreates,
-migrates and seeds it (`--no-seed` skips the seeds).
+`azu db:setup` creates the database and migrates it (`--seed` also seeds it). `azu db:reset` drops and recreates the
+database, then migrates and seeds it (`--no-seed` skips the seeds).
 
 ::: warning
-`azu db:migrate --steps N` (CQL's `up(steps)`) applies the pending migrations among the first N in version order, not
-the next N pending ones. `azu db:rollback --version V` (CQL's `down_to`) rolls back as many of the newest migrations
-as there are versions up to and including V, not the ones newer than V. Migrate with `--version` and roll back with
-`--steps`.
+`azu db:migrate --steps N` applies the pending migrations among the first N in version order, not the next N pending
+ones. `azu db:rollback --version V` rolls back as many of the newest migrations as there are versions up to and
+including V. Migrate with `--version`, and roll back with `--steps`.
 :::
+
+## The schema file
+
+After `azu db:migrate` or `azu db:rollback`, `src/db/schema.cr` declares every table as the database now has it,
+including `cql_schema_migrations` and the indexes and foreign keys the migrations added. After `CreateComments`
+above, the file gains this table:
+
+<!-- skip -->
+```crystal
+  table :comments do
+    primary :id, Int64
+    bigint :post_id
+    text :body
+    timestamps
+    index [:post_id]
+    foreign_key [:post_id], references: :posts, references_columns: [:id], on_delete: :cascade
+  end
+```
+
+Models bind to the file's tables with `db_context`, and `change_table` reads a table's columns from it. Do not edit
+the file, because the next migrate or rollback rewrites it. Commit it with the migrations. It holds no URL: the
+connection comes from `src/initializers/cql_config.cr`.
+
+Some commands leave the file alone: `azu db:verify` and `azu db:migrate --test-rollback`. A migrate also leaves it
+alone when it was not declared with `Azu::CQL.schema`.
 
 ### From code
 
-The same calls are available on the migrator, for a task or a test. `schema.migrator(config)` is shorthand for
-`CQL::Migrator.new(schema, config)`; require the migration files first, because each class registers itself when it
-is defined:
+A task or a spec runs the same migrations through the migrator. Require the migration files first, because each class
+registers itself when it is defined. `auto_sync: false` leaves the schema file alone:
 
 ```crystal
 migrator = AcmeDB.migrator(CQL::MigratorConfig.new(auto_sync: false))
 
 migrator.up                           # apply every pending migration
-migrator.up_to(20260120090000_i64)    # apply the pending ones up to and including this version
-migrator.rollback                     # undo the newest migration
+migrator.up_to(20261218210200_i64)    # apply the pending ones up to and including this version
 migrator.rollback(steps: 3)           # undo the three newest
 migrator.redo                         # undo the newest migration, then apply every pending one
-migrator.down                         # roll back everything
-migrator.print_pending_migrations
-migrator.print_applied_migrations
-```
-
-`migrator.last` returns the most recent migration class, and `migrator.pending_migrations` /
-`migrator.applied_migrations` return the lists without printing them.
-
-## Schema file synchronisation
-
-By default (`auto_sync: true`) the migrator writes a schema file from the live database after running migrations, in
-plain CQL (see [Without Azu](/azu/how-to/database/define-schema#without-azu)) and with the database URI in it. The generated `src/db/schema.cr` is kept by hand (and by the
-generators), so the CLI turns `auto_sync` off. To dump the database to a file of its own, name the path and constants:
-
-```crystal
-config = CQL::MigratorConfig.new(
-  schema_file_path: "src/db/dumped_schema.cr",
-  schema_name: :DumpedSchema,
-  schema_symbol: :dumped_schema,
-  auto_sync: true
-)
-
-AcmeDB.migrator(config).up
-```
-
-The default path is `src/schemas/app_schema.cr`.
-
-::: danger
-The dumped file contains the database URI, so keep credentials out of it (read them from the environment) or leave
-`auto_sync` off.
-:::
-
-## Migration best practices
-
-### Version numbers
-
-The version is the `Migration(...)` argument; the file name is only for humans. Timestamps keep migrations from
-different branches apart, and the generator picks the next free one when two are generated in the same second:
-
-```text
-src/db/migrations/
-├── 20260115103045_create_users.cr
-├── 20260116090000_create_posts.cr
-├── 20260117090000_add_bio_and_age_to_users.cr
-└── 20260121090000_add_post_indexes.cr
-```
-
-### Reversible migrations
-
-Always implement both `up` and `down`:
-
-```crystal
-class AddRoleToUsers < CQL::Migration(20260125090000_i64)
-  def up
-    schema.alter :users do
-      add_column :role, String, null: false, default: "user"
-    end
-  end
-
-  def down
-    schema.alter :users do
-      drop_column :role
-    end
-  end
-end
-```
-
-### Data migrations
-
-A migration can change rows as well as tables. `schema.exec` runs one SQL string without parameters:
-
-```crystal
-class BackfillUserSlugs < CQL::Migration(20260126090000_i64)
-  def up
-    schema.alter :users do
-      add_column :slug, String, null: true
-    end
-
-    # Backfill existing records
-    schema.exec("UPDATE users SET slug = lower(replace(name, ' ', '-'))")
-  end
-
-  def down
-    schema.alter :users do
-      drop_column :slug
-    end
-  end
-end
-```
-
-To keep data changes apart from schema changes, `azu generate data:migration BackfillUserSlugs` writes a migration to
-`src/db/data_migrations/`, and `azu db:data:migrate` runs those.
-
-### Batch updates
-
-For large tables update in batches, binding the values through the connection with `exec_query`:
-
-```crystal
-class AddWordCountToPosts < CQL::Migration(20260127090000_i64)
-  def up
-    schema.alter :posts do
-      add_column :word_count, Int32, null: false, default: 0
-    end
-
-    batch_size = 1000
-    loop do
-      updated = schema.exec_query do |connection|
-        connection.exec(<<-SQL, batch_size).rows_affected
-          UPDATE posts
-          SET word_count = length(content) - length(replace(content, ' ', '')) + 1
-          WHERE word_count = 0 AND id IN (SELECT id FROM posts WHERE word_count = 0 LIMIT ?)
-        SQL
-      end
-
-      break if updated == 0
-    end
-  end
-
-  def down
-    schema.alter :posts do
-      drop_column :word_count
-    end
-  end
-end
+migrator.pending_migrations           # the classes not applied yet
 ```
 
 ## See also
 
-- [Define a schema](/azu/how-to/database/define-schema)
 - [Create models](/azu/how-to/database/create-models)
+- [Query data](/azu/how-to/database/query-data)
+- [CQL: Create a migration](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration)
 - [Working with databases](/azu/tutorials/working-with-databases)
 
 ---
@@ -11073,8 +10633,9 @@ end
 Model queries return a `QueryBuilder`. Every method that adds a condition returns a new builder, so queries chain, and
 nothing touches the database until you ask for records (`all`, `first`, `count`, ...).
 
-Before you start: a project made by `azu new` and models for your tables (see [Create models](/azu/how-to/database/create-models)). The
-examples on this page query these two models, laid out in the files `azu new` and `azu generate model` write:
+Before you start, you need a project made by `azu new` and models for your tables (see
+[Create models](/azu/how-to/database/create-models)). The examples on this page query these two models. `src/db/schema.cr` is as
+`azu db:migrate` writes it after the models' migrations:
 
 <!-- prelude -->
 ```crystal
@@ -11083,16 +10644,17 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
 # src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
     text :email
-    column :age, Int32, null: true
+    integer :age, null: true
     text :role, default: "user"
     boolean :active, default: true
     timestamp :deleted_at, null: true
@@ -11107,7 +10669,7 @@ AcmeDB = Azu::CQL.schema :acme do
     integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -11405,8 +10967,9 @@ User.where(active: false).delete_all
 <!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/handle-transactions -->
 # Handle transactions
 
-Before you start: a project made by `azu new` and models for your tables (see [Create models](/azu/how-to/database/create-models)). The
-examples on this page use these tables and models, laid out in the files `azu new` and `azu generate model` write:
+Before you start, you need a project made by `azu new` and models for your tables (see
+[Create models](/azu/how-to/database/create-models)). The examples on this page use these tables and models. `src/db/schema.cr` is as
+`azu db:migrate` writes it after the models' migrations:
 
 <!-- prelude -->
 ```crystal
@@ -11415,11 +10978,12 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
 # src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
@@ -11429,20 +10993,20 @@ AcmeDB = Azu::CQL.schema :acme do
   table :accounts do
     primary :id, Int64
     bigint :user_id
-    column :balance, Float64
+    double :balance
   end
 
   table :transfers do
     primary :id, Int64
     bigint :from_account_id
     bigint :to_account_id
-    column :amount, Float64
+    double :amount
     timestamp :completed_at
   end
 
   table :orders do
     primary :id, Int64
-    column :total, Float64
+    double :total
   end
 end
 
@@ -12302,50 +11866,28 @@ To see what your app actually runs, `require "azu/cql"`: the dev dashboard's Dat
 with its request, flags slow queries and detects N+1 patterns (see
 [Database dashboard](/azu/reference/database-dashboard)).
 
-Every example is self-contained: it defines the schema and models it needs.
+Every example is self-contained: it shows the part of `src/db/schema.cr` it needs, as the migrations generate
+it, and the models.
 
 ## Use indexes
 
-Add indexes for columns you filter, join and sort on. Indexes declared inside a `table` block (`index [...]`,
-`index: true`) are created with the table by `build` and `create!` (see
-[Define a schema](/azu/how-to/database/define-schema#indexes)). To add them to tables that already exist, use a
-[migration](/azu/how-to/database/run-migrations) (or `schema.alter`):
+Add indexes for columns you filter, join and sort on, with a migration (see
+[Run migrations](/azu/how-to/database/run-migrations#change-a-table)). `azu db:migrate` creates them and adds them to
+`src/db/schema.cr`, and `azu db:rollback` drops them:
 
 ```crystal
 require "cql"
 
-class AddQueryIndexes < CQL::Migration(20240201090000_i64)
-  def up
-    schema.alter :users do
-      create_index :index_users_on_email, [:email], unique: true
-    end
-
-    schema.alter :posts do
-      create_index :index_posts_on_user_id, [:user_id]
-      create_index :index_posts_on_user_id_and_created_at, [:user_id, :created_at]
-    end
-
-    schema.alter :orders do
-      create_index :index_orders_on_status, [:status]
-    end
-  end
-
-  def down
-    schema.alter :users do
-      drop_index :index_users_on_email
-    end
-
-    schema.alter :posts do
-      drop_index :index_posts_on_user_id
-      drop_index :index_posts_on_user_id_and_created_at
-    end
-
-    schema.alter :orders do
-      drop_index :index_orders_on_status
-    end
+class AddQueryIndexes < CQL::Migration(20260201090000_i64)
+  def change
+    add_index :posts, [:user_id, :created_at]
+    add_index :orders, :status
   end
 end
 ```
+
+`references :user` in a `create_table` already indexes `user_id`, and a `unique: true` column is indexed by its
+constraint.
 
 ## Analyze query plans
 
@@ -12380,19 +11922,20 @@ browser. To see the SQL a CQL query will run, call `to_sql_with_params` on it.
 Reading an association inside a loop runs one query per record:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
+    bigint :user_id
+    text :title
   end
 end
 
@@ -12433,19 +11976,20 @@ end
 are more ids than the database accepts as parameters). It works for `has_many`, `has_one` and `belongs_to`:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
+    bigint :user_id
+    text :title
   end
 end
 
@@ -12522,14 +12066,15 @@ It stores no rows and speeds nothing up, and requests served at the same time sh
 `select` with symbols loads only those columns, which matters for wide rows and large text or blob columns:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :posts do
     primary :id, Int64
-    column :title, String
-    column :body, String
+    text :title
+    text :body
     timestamps
   end
 end
@@ -12562,13 +12107,14 @@ titles = Post.pluck(:title, as: {String})
 Process large tables in batches instead of loading them whole:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :email, String
+    text :email
   end
 end
 
@@ -12601,15 +12147,16 @@ end
 ## Count and check existence in the database
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :orders do
     primary :id, Int64
-    column :user_id, Int64
-    column :status, String
-    column :total, Float64
+    bigint :user_id
+    text :status
+    double :total
   end
 end
 
@@ -12648,13 +12195,14 @@ largest = Order.maximum(:total)
 ## Limit result sets
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :posts do
     primary :id, Int64
-    column :title, String
+    text :title
     timestamps
   end
 end
@@ -12683,15 +12231,16 @@ Single statements beat loops of single-row statements. `update_by` updates all m
 `schema.insert` takes an array of rows for one multi-row `INSERT`. Neither runs validations or callbacks:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :active, Bool, default: true
+    text :name
+    text :email
+    boolean :active, default: true
   end
 end
 
@@ -12771,18 +12320,19 @@ Cache the result of expensive queries with Azu's cache, which stores strings (se
 
 ```crystal
 require "azu"
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :active, Bool, default: true
+    boolean :active, default: true
   end
 
   table :orders do
     primary :id, Int64
-    column :total, Float64
+    double :total
   end
 end
 
@@ -12880,13 +12430,14 @@ Large `OFFSET` values scan and discard every skipped row. Use keyset pagination:
 key, `paginate_by` on another column:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 end
 
@@ -14073,7 +13624,7 @@ Where the pool settings go depends on which pool serves the schema:
 
 When `Azu::CQL.schema` takes its URL from `Azu::CQL.configure { |c| c.db = ... }`, `c.pool.size` sets the size for
 either pool, and parameters on the URL win. See the [Database dashboard](/azu/reference/database-dashboard)
-reference and the [database guides](/azu/how-to/database/define-schema).
+reference and [Create models](/azu/how-to/database/create-models#database-connection).
 
 ## Rate limiting
 
@@ -26360,32 +25911,34 @@ CQL (Crystal Query Language) is the ORM used with Azu for database operations. I
 (see [Database dashboard](/azu/reference/database-dashboard)).
 
 This page describes the CQL release Azu installs: its `shard.yml` accepts `cql >= 0.0.609`, so `shards install` takes the newest one, and CI compiles the examples below against it. For task-oriented guides see
-[Define Schema](/azu/how-to/database/define-schema), [Create Models](/azu/how-to/database/create-models),
+[Create Models](/azu/how-to/database/create-models),
 [Query Data](/azu/how-to/database/query-data), [Handle Transactions](/azu/how-to/database/handle-transactions)
 and [Run Migrations](/azu/how-to/database/run-migrations).
 
-`CQL::Schema.define` creates a schema bound to a database. The block declares tables; the schema opens the connection pool right away
-(append `?initial_pool_size=0` to the URI to connect on first use):
+## Schema
+
+In an Azu app you do not write the schema: migrations create the tables (see
+[Run migrations](/azu/how-to/database/run-migrations)), and `azu db:migrate` regenerates `src/db/schema.cr` from
+the database. The generated file declares every table with `Azu::CQL.schema`, which takes the URL from
+`Azu::CQL.configure` and connects on the first query:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(
-  :my_db,
-  adapter: CQL::Adapter::SQLite,
-  uri: "sqlite3://./db/development.db"
-) do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
     timestamps
   end
 end
-
-MyDB.build   # CREATE TABLE IF NOT EXISTS for every table
 ```
+
+Code that does not load Azu (a script, a shard) defines a schema with `CQL::Schema.define` and an explicit adapter
+and URI. That schema opens its pool right away; append `?initial_pool_size=0` to the URI to connect on first use.
 
 ## API
 
@@ -26413,7 +25966,7 @@ The URI query string carries crystal-db pool options such as `initial_pool_size`
 
 ### Table definition
 
-Inside `table :name do ... end`:
+Inside `table :name do ... end` in the schema file, and inside `create_table :name do ... end` in a migration:
 
 | Method | Description |
 | --- | --- |
@@ -26436,15 +25989,16 @@ after the table, named `idx_<table>_<columns>` unless `name:` is given.
 Include the module with the primary key type and point the class at a table with `db_context`:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :active, Bool, default: true
+    text :name
+    text :email
+    boolean :active, default: true
     timestamps
   end
 end
@@ -26473,15 +26027,16 @@ User.table     # => :users
 ### CRUD operations
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :active, Bool, default: true
+    text :name
+    text :email
+    boolean :active, default: true
     timestamps
   end
 end
@@ -26544,15 +26099,16 @@ Model-level methods start a `QueryBuilder`; the complete list with examples is i
 [Query methods](/azu/reference/database/query-methods):
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :age, Int32, null: true
-    column :active, Bool, default: true
+    text :name
+    integer :age, null: true
+    boolean :active, default: true
   end
 end
 
@@ -26580,25 +26136,26 @@ User.where(name: "Alice").exists?
 ### Associations
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
+    bigint :user_id
+    text :title
   end
 
   table :profiles do
     primary :id, Int64
-    column :user_id, Int64
-    column :bio, String
+    bigint :user_id
+    text :bio
   end
 end
 
@@ -26663,13 +26220,14 @@ Post.find!(1_i64).user             # User?
 `after_update`, `before_destroy`, `after_destroy`. Each takes a method name; returning `false` halts the operation:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :email, String
+    text :email
   end
 end
 
@@ -26702,15 +26260,16 @@ User.new(" Alice@Example.com ").save!
 ### Scopes
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :role, String, default: "user"
-    column :active, Bool, default: true
+    text :name
+    text :role, default: "user"
+    boolean :active, default: true
     timestamps
   end
 end
@@ -26745,19 +26304,20 @@ User.with_role("admin").count
 ### Transactions
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :profiles do
     primary :id, Int64
-    column :user_id, Int64
-    column :bio, String
+    bigint :user_id
+    text :bio
   end
 end
 
@@ -26802,15 +26362,16 @@ isolation-level or read-only options and no `after_commit`; see
 ### Raw queries
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :age, Int32
-    column :active, Bool, default: true
+    text :name
+    integer :age
+    boolean :active, default: true
   end
 end
 
@@ -26833,19 +26394,20 @@ names = MyDB.query.from(:users).select(:name).where(active: true).all(as: {Strin
 ### Optional modules
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :documents do
     primary :id, Int64
-    column :title, String
-    column :deleted_at, Time, null: true
+    text :title
+    timestamp :deleted_at, null: true
   end
 
   table :counters do
     primary :id, Int64
-    column :name, String
+    text :name
     lock_version :lock_version
   end
 end
@@ -26973,30 +26535,31 @@ The DSL block yields the model's typed columns. Operators: `==`, `!=`, `>`, `>=`
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -27114,30 +26677,31 @@ The argument is a column name; `order("LOWER(name) ASC")` is rejected with `Colu
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -27247,30 +26811,31 @@ There is no `none?`; use `empty?`.
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -27395,30 +26960,31 @@ On PostgreSQL, CockroachDB and MySQL `with_query(&.lock)` appends `FOR UPDATE`; 
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -27492,30 +27058,31 @@ All builder methods chain.
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -27640,22 +27207,23 @@ There is no `length`, `format`, `numericality`, `inclusion`, `exclusion`, `uniqu
 [Custom Validators](#custom-validators) for how to express those.
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :accounts do
     primary :id, Int64
-    column :name, String
-    column :slug, String
-    column :email, String
-    column :code, String
-    column :age, Int32
-    column :score, Float64
-    column :role, String
-    column :username, String
-    column :terms, Bool, default: false
-    column :password, String, null: true
+    text :name
+    text :slug
+    text :email
+    text :code
+    integer :age
+    double :score
+    text :role
+    text :username
+    boolean :terms, default: false
+    text :password, null: true
   end
 end
 
@@ -27710,14 +27278,15 @@ account.valid?   # => false (terms not accepted, password missing)
 give each its own message:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :people do
     primary :id, Int64
-    column :email, String
-    column :age, Int32
+    text :email
+    integer :age
   end
 end
 
@@ -27747,15 +27316,16 @@ or more validators (`use UniqueEmail, AdultsOnly`) and can be called again; the 
 before those of the `validate` rules:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :orders do
     primary :id, Int64
-    column :number, String
-    column :total, Float64
-    column :discount, Float64, null: true
+    text :number
+    double :total
+    double :discount, null: true
   end
 end
 
@@ -27812,14 +27382,15 @@ when a `before_validation` callback matters.
 There is no `full_messages`, `on(:field)` or `errors.add`; build those from the array:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
   end
 end
 
@@ -27875,14 +27446,15 @@ for an invalid record. It can call `errors`, which validates on demand; use `bef
 record. A callback returning `false` stops the sequence and `save` returns `false`.
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
   end
 end
 
@@ -29699,11 +29271,11 @@ end
 
 Azu::CQL.attach { AppDB }            # the dashboard resolves AppDB the first time it needs it
 
-# src/db/schema.cr
-AppDB = Azu::CQL.schema :app do      # URL, adapter and pool come from CQL.config
+# src/db/schema.cr, written by azu db:migrate from the migrations
+AppDB = Azu::CQL.schema :app_db do   # URL, adapter and pool come from CQL.config
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 end
 
@@ -29999,9 +29571,9 @@ unless you mean to show the values.
 ### CQL on PostgreSQL: things to know
 
 * Use `Model(Int64)` with `primary :id, Int64`, and `class` for models.
-* Indexes declared in `schema.table` (`index [...]`, a column's `index: true`) are created with the table.
-* `CQL::Migrator` writes the database URI into `src/schemas/app_schema.cr` while `auto_sync` is on; pass
-  `MigratorConfig.new(auto_sync: false)`. Its tracking table is `cql_schema_migrations`.
+* Indexes come from migrations (`add_index`, `references`, a column's `index: true` in `create_table`), and
+  `azu db:migrate` writes them into `src/db/schema.cr` with the tables. The migrator's tracking table is
+  `cql_schema_migrations`.
 * Pass association foreign keys explicitly: `has_many :posts, Post, foreign_key: :user_id`.
   `delete!` applies `dependent:`, and `preload` works for `has_many`, `has_one` and `belongs_to`.
 * `CRYSTAL_ENV` must be set before CQL's configuration is first created: its environment defaults (pool sizes, SSL) are applied

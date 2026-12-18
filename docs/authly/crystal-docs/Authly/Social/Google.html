@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_name" content="authly">
+
+
+
+<link href="../../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../../js/doc.js"></script>
+
+  <meta name="repository-name" content="authly">
+  <title>Authly::Social::Google - authly 2.0.3</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../../index.html">
+          authly
+        </a>
+      </h1>
+
+      <span class="project-version">
+        2.0.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="authly/Authly" data-name="authly">
+      <a href="../../Authly.html">Authly</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/AccessToken" data-name="authly::accesstoken">
+      <a href="../../Authly/AccessToken.html">AccessToken</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AccessTokenHandler" data-name="authly::accesstokenhandler">
+      <a href="../../Authly/AccessTokenHandler.html">AccessTokenHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AdditionalClaim" data-name="authly::additionalclaim">
+      <a href="../../Authly/AdditionalClaim.html">AdditionalClaim</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AttemptLimiter" data-name="authly::attemptlimiter">
+      <a href="../../Authly/AttemptLimiter.html">AttemptLimiter</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AttemptSource" data-name="authly::attemptsource">
+      <a href="../../Authly/AttemptSource.html">AttemptSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AuthorizableClient" data-name="authly::authorizableclient">
+      <a href="../../Authly/AuthorizableClient.html">AuthorizableClient</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AuthorizableOwner" data-name="authly::authorizableowner">
+      <a href="../../Authly/AuthorizableOwner.html">AuthorizableOwner</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AuthorizationCode" data-name="authly::authorizationcode">
+      <a href="../../Authly/AuthorizationCode.html">AuthorizationCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AuthorizationHandler" data-name="authly::authorizationhandler">
+      <a href="../../Authly/AuthorizationHandler.html">AuthorizationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/AuthorizationRequest" data-name="authly::authorizationrequest">
+      <a href="../../Authly/AuthorizationRequest.html">AuthorizationRequest</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/CertificateValidator" data-name="authly::certificatevalidator">
+      <a href="../../Authly/CertificateValidator.html">CertificateValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Challenge" data-name="authly::challenge">
+      <a href="../../Authly/Challenge.html">Challenge</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ChallengeHandler" data-name="authly::challengehandler">
+      <a href="../../Authly/ChallengeHandler.html">ChallengeHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ChallengeResponse" data-name="authly::challengeresponse">
+      <a href="../../Authly/ChallengeResponse.html">ChallengeResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ChallengeStore" data-name="authly::challengestore">
+      <a href="../../Authly/ChallengeStore.html">ChallengeStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ChallengeVerifier" data-name="authly::challengeverifier">
+      <a href="../../Authly/ChallengeVerifier.html">ChallengeVerifier</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Claims" data-name="authly::claims">
+      <a href="../../Authly/Claims.html">Claims</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Client" data-name="authly::client">
+      <a href="../../Authly/Client.html">Client</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ClientAuthentication" data-name="authly::clientauthentication">
+      <a href="../../Authly/ClientAuthentication.html">ClientAuthentication</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ClientCredentials" data-name="authly::clientcredentials">
+      <a href="../../Authly/ClientCredentials.html">ClientCredentials</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ClientRegistrationHandler" data-name="authly::clientregistrationhandler">
+      <a href="../../Authly/ClientRegistrationHandler.html">ClientRegistrationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Clients" data-name="authly::clients">
+      <a href="../../Authly/Clients.html">Clients</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ClientStore" data-name="authly::clientstore">
+      <a href="../../Authly/ClientStore.html">ClientStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Code" data-name="authly::code">
+      <a href="../../Authly/Code.html">Code</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/CodeChallenge" data-name="authly::codechallenge">
+      <a href="../../Authly/CodeChallenge.html">CodeChallenge</a>
+      
+    </li>
+  
+  <li class="parent " data-id="authly/Authly/CodeChallengeBuilder" data-name="authly::codechallengebuilder">
+      <a href="../../Authly/CodeChallengeBuilder.html">CodeChallengeBuilder</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/CodeChallengeBuilder/Plain" data-name="authly::codechallengebuilder::plain">
+      <a href="../../Authly/CodeChallengeBuilder/Plain.html">Plain</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/CodeChallengeBuilder/S256" data-name="authly::codechallengebuilder::s256">
+      <a href="../../Authly/CodeChallengeBuilder/S256.html">S256</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Configuration" data-name="authly::configuration">
+      <a href="../../Authly/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DeviceAuthorizationHandler" data-name="authly::deviceauthorizationhandler">
+      <a href="../../Authly/DeviceAuthorizationHandler.html">DeviceAuthorizationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DeviceCode" data-name="authly::devicecode">
+      <a href="../../Authly/DeviceCode.html">DeviceCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DeviceCodeData" data-name="authly::devicecodedata">
+      <a href="../../Authly/DeviceCodeData.html">DeviceCodeData</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DeviceCodeStore" data-name="authly::devicecodestore">
+      <a href="../../Authly/DeviceCodeStore.html">DeviceCodeStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DeviceVerificationHandler" data-name="authly::deviceverificationhandler">
+      <a href="../../Authly/DeviceVerificationHandler.html">DeviceVerificationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DiscoveryHandler" data-name="authly::discoveryhandler">
+      <a href="../../Authly/DiscoveryHandler.html">DiscoveryHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/DynamicClient" data-name="authly::dynamicclient">
+      <a href="../../Authly/DynamicClient.html">DynamicClient</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Error" data-name="authly::error(code)">
+      <a href="../../Authly/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/FormToken" data-name="authly::formtoken">
+      <a href="../../Authly/FormToken.html">FormToken</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Grant" data-name="authly::grant">
+      <a href="../../Authly/Grant.html">Grant</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/GrantFactory" data-name="authly::grantfactory">
+      <a href="../../Authly/GrantFactory.html">GrantFactory</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/GrantStrategy" data-name="authly::grantstrategy">
+      <a href="../../Authly/GrantStrategy.html">GrantStrategy</a>
+      
+    </li>
+  
+  <li class="parent " data-id="authly/Authly/Handler" data-name="authly::handler">
+      <a href="../../Authly/Handler.html">Handler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/Handler/Bearer" data-name="authly::handler::bearer">
+      <a href="../../Authly/Handler/Bearer.html">Bearer</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Handler/Challenge" data-name="authly::handler::challenge">
+      <a href="../../Authly/Handler/Challenge.html">Challenge</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Handler/PathFilter" data-name="authly::handler::pathfilter">
+      <a href="../../Authly/Handler/PathFilter.html">PathFilter</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Handler/RequireScope" data-name="authly::handler::requirescope">
+      <a href="../../Authly/Handler/RequireScope.html">RequireScope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/InMemoryAttemptLimiter" data-name="authly::inmemoryattemptlimiter">
+      <a href="../../Authly/InMemoryAttemptLimiter.html">InMemoryAttemptLimiter</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/InMemoryChallengeStore" data-name="authly::inmemorychallengestore">
+      <a href="../../Authly/InMemoryChallengeStore.html">InMemoryChallengeStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/InMemoryClientStore" data-name="authly::inmemoryclientstore">
+      <a href="../../Authly/InMemoryClientStore.html">InMemoryClientStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/InMemoryDeviceCodeStore" data-name="authly::inmemorydevicecodestore">
+      <a href="../../Authly/InMemoryDeviceCodeStore.html">InMemoryDeviceCodeStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/InMemoryPARStore" data-name="authly::inmemoryparstore">
+      <a href="../../Authly/InMemoryPARStore.html">InMemoryPARStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/InMemoryStateStore" data-name="authly::inmemorystatestore">
+      <a href="../../Authly/InMemoryStateStore.html">InMemoryStateStore</a>
+      
+    </li>
+  
+  <li class="parent " data-id="authly/Authly/InMemoryStore" data-name="authly::inmemorystore">
+      <a href="../../Authly/InMemoryStore.html">InMemoryStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/InMemoryStore/TokenPayload" data-name="authly::inmemorystore::tokenpayload">
+      <a href="../../Authly/InMemoryStore/TokenPayload.html">TokenPayload</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/IntrospectHandler" data-name="authly::introspecthandler">
+      <a href="../../Authly/IntrospectHandler.html">IntrospectHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
+      <a href="../../Authly/IssuanceOptions.html">IssuanceOptions</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/JarmBuilder" data-name="authly::jarmbuilder">
+      <a href="../../Authly/JarmBuilder.html">JarmBuilder</a>
+      
+    </li>
+  
+  <li class="parent " data-id="authly/Authly/JWKS" data-name="authly::jwks">
+      <a href="../../Authly/JWKS.html">JWKS</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/JWKS/PublicKey" data-name="authly::jwks::publickey">
+      <a href="../../Authly/JWKS/PublicKey.html">PublicKey</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/JWKSHandler" data-name="authly::jwkshandler">
+      <a href="../../Authly/JWKSHandler.html">JWKSHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/JWTToken" data-name="authly::jwttoken">
+      <a href="../../Authly/JWTToken.html">JWTToken</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/JWTTokenGenerator" data-name="authly::jwttokengenerator">
+      <a href="../../Authly/JWTTokenGenerator.html">JWTTokenGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
+      <a href="../../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MissingClaims" data-name="authly::missingclaims">
+      <a href="../../Authly/MissingClaims.html">MissingClaims</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/OpaqueToken" data-name="authly::opaquetoken">
+      <a href="../../Authly/OpaqueToken.html">OpaqueToken</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/OpaqueTokenGenerator" data-name="authly::opaquetokengenerator">
+      <a href="../../Authly/OpaqueTokenGenerator.html">OpaqueTokenGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Owner" data-name="authly::owner">
+      <a href="../../Authly/Owner.html">Owner</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/OwnerAuthenticator" data-name="authly::ownerauthenticator">
+      <a href="../../Authly/OwnerAuthenticator.html">OwnerAuthenticator</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Owners" data-name="authly::owners">
+      <a href="../../Authly/Owners.html">Owners</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/PARData" data-name="authly::pardata">
+      <a href="../../Authly/PARData.html">PARData</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/PARHandler" data-name="authly::parhandler">
+      <a href="../../Authly/PARHandler.html">PARHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/PARStore" data-name="authly::parstore">
+      <a href="../../Authly/PARStore.html">PARStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Password" data-name="authly::password">
+      <a href="../../Authly/Password.html">Password</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/RefreshToken" data-name="authly::refreshtoken">
+      <a href="../../Authly/RefreshToken.html">RefreshToken</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/RefreshTokenHandler" data-name="authly::refreshtokenhandler">
+      <a href="../../Authly/RefreshTokenHandler.html">RefreshTokenHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/RegistrationAuthenticator" data-name="authly::registrationauthenticator">
+      <a href="../../Authly/RegistrationAuthenticator.html">RegistrationAuthenticator</a>
+      
+    </li>
+  
+  <li class="parent " data-id="authly/Authly/RegistrationPolicy" data-name="authly::registrationpolicy">
+      <a href="../../Authly/RegistrationPolicy.html">RegistrationPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/RegistrationPolicy/Violation" data-name="authly::registrationpolicy::violation">
+      <a href="../../Authly/RegistrationPolicy/Violation.html">Violation</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ResponseHelper" data-name="authly::responsehelper">
+      <a href="../../Authly/ResponseHelper.html">ResponseHelper</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/ResponseType" data-name="authly::responsetype">
+      <a href="../../Authly/ResponseType.html">ResponseType</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/RevokeHandler" data-name="authly::revokehandler">
+      <a href="../../Authly/RevokeHandler.html">RevokeHandler</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="authly/Authly/Social" data-name="authly::social">
+      <a href="../../Authly/Social.html">Social</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/Social/Apple" data-name="authly::social::apple">
+      <a href="../../Authly/Social/Apple.html">Apple</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/Discord" data-name="authly::social::discord">
+      <a href="../../Authly/Social/Discord.html">Discord</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/GenericOAuth2" data-name="authly::social::genericoauth2">
+      <a href="../../Authly/Social/GenericOAuth2.html">GenericOAuth2</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/GitHub" data-name="authly::social::github">
+      <a href="../../Authly/Social/GitHub.html">GitHub</a>
+      
+    </li>
+  
+  <li class=" current" data-id="authly/Authly/Social/Google" data-name="authly::social::google">
+      <a href="../../Authly/Social/Google.html">Google</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/HttpClient" data-name="authly::social::httpclient">
+      <a href="../../Authly/Social/HttpClient.html">HttpClient</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/HttpResponse" data-name="authly::social::httpresponse">
+      <a href="../../Authly/Social/HttpResponse.html">HttpResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/JwksCache" data-name="authly::social::jwkscache">
+      <a href="../../Authly/Social/JwksCache.html">JwksCache</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/Microsoft" data-name="authly::social::microsoft">
+      <a href="../../Authly/Social/Microsoft.html">Microsoft</a>
+      
+    </li>
+  
+  <li class="parent " data-id="authly/Authly/Social/Provider" data-name="authly::social::provider">
+      <a href="../../Authly/Social/Provider.html">Provider</a>
+      
+        <ul>
+  
+  <li class=" " data-id="authly/Authly/Social/Provider/Tokens" data-name="authly::social::provider::tokens">
+      <a href="../../Authly/Social/Provider/Tokens.html">Tokens</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/Social/StdlibHttpClient" data-name="authly::social::stdlibhttpclient">
+      <a href="../../Authly/Social/StdlibHttpClient.html">StdlibHttpClient</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/SocialAuthHandler" data-name="authly::socialauthhandler">
+      <a href="../../Authly/SocialAuthHandler.html">SocialAuthHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/SocialGrant" data-name="authly::socialgrant">
+      <a href="../../Authly/SocialGrant.html">SocialGrant</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/SocialProfile" data-name="authly::socialprofile">
+      <a href="../../Authly/SocialProfile.html">SocialProfile</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/StateStore" data-name="authly::statestore">
+      <a href="../../Authly/StateStore.html">StateStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/StoreUnavailable" data-name="authly::storeunavailable">
+      <a href="../../Authly/StoreUnavailable.html">StoreUnavailable</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/StrategyTokenVerifier" data-name="authly::strategytokenverifier">
+      <a href="../../Authly/StrategyTokenVerifier.html">StrategyTokenVerifier</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenBinder" data-name="authly::tokenbinder">
+      <a href="../../Authly/TokenBinder.html">TokenBinder</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenGenerator" data-name="authly::tokengenerator">
+      <a href="../../Authly/TokenGenerator.html">TokenGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenGeneratorFactory" data-name="authly::tokengeneratorfactory">
+      <a href="../../Authly/TokenGeneratorFactory.html">TokenGeneratorFactory</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenManager" data-name="authly::tokenmanager">
+      <a href="../../Authly/TokenManager.html">TokenManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenStore" data-name="authly::tokenstore">
+      <a href="../../Authly/TokenStore.html">TokenStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenStrategy" data-name="authly::tokenstrategy">
+      <a href="../../Authly/TokenStrategy.html">TokenStrategy</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenStrategyFactory" data-name="authly::tokenstrategyfactory">
+      <a href="../../Authly/TokenStrategyFactory.html">TokenStrategyFactory</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenVerifier" data-name="authly::tokenverifier">
+      <a href="../../Authly/TokenVerifier.html">TokenVerifier</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/UserInfoHandler" data-name="authly::userinfohandler">
+      <a href="../../Authly/UserInfoHandler.html">UserInfoHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/VerificationUnavailable" data-name="authly::verificationunavailable">
+      <a href="../../Authly/VerificationUnavailable.html">VerificationUnavailable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> Authly::<wbr>Social::<wbr>Google
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../Authly/Social/Google.html">Authly::Social::Google</a></li><li class="superclass"><a href="../../Authly/Social/Provider.html">Authly::Social::Provider</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      authly/social/providers/google.cr
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="AUTHORIZE_URL">
+        <strong>AUTHORIZE_URL</strong> = <code><span class="s">&quot;https://accounts.google.com/o/oauth2/v2/auth&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="ISSUERS">
+        <strong>ISSUERS</strong> = <code>[<span class="s">&quot;https://accounts.google.com&quot;</span>, <span class="s">&quot;accounts.google.com&quot;</span>]</code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="JWKS_URL">
+        <strong>JWKS_URL</strong> = <code><span class="s">&quot;https://www.googleapis.com/oauth2/v3/certs&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="TOKEN_URL">
+        <strong>TOKEN_URL</strong> = <code><span class="s">&quot;https://oauth2.googleapis.com/token&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="TOKENINFO_URL">
+        <strong>TOKENINFO_URL</strong> = <code><span class="s">&quot;https://oauth2.googleapis.com/tokeninfo&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="USERINFO_URL">
+        <strong>USERINFO_URL</strong> = <code><span class="s">&quot;https://openidconnect.googleapis.com/v1/userinfo&quot;</span></code>
+      </dt>
+      
+    
+  </dl>
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28client_id%3AString%2Cclient_secret%3AString%2Credirect_uri%3AString%2Cscopes%3AArray%28String%29%3D%5B%22openid%22%2C%22email%22%2C%22profile%22%5D%2Cname%3AString%3D%22google%22%29-class-method" class="signature"><strong>.new</strong>(client_id : String, client_secret : String, redirect_uri : String, scopes : Array(String) = [<span class="s">&quot;openid&quot;</span>, <span class="s">&quot;email&quot;</span>, <span class="s">&quot;profile&quot;</span>], name : String = <span class="s">&quot;google&quot;</span>)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#authorize_endpoint%3AString-instance-method" class="signature"><strong>#authorize_endpoint</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#jwks_uri%3AString%7CNil-instance-method" class="signature"><strong>#jwks_uri</strong> : String | Nil</a>
+        
+          <div class="summary"><p>The provider's signing keys (its <code><a href="../../Authly/Social/Google.html#jwks_uri%3AString%7CNil-instance-method">#jwks_uri</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#token_endpoint%3AString-instance-method" class="signature"><strong>#token_endpoint</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#userinfo_endpoint%3AString-instance-method" class="signature"><strong>#userinfo_endpoint</strong> : String</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from class <code><a href="../../Authly/Social/Provider.html">Authly::Social::Provider</a></code></h3>
+  
+  
+    <a href="../../Authly/Social/Provider.html#authorize_endpoint%3AString-instance-method" class="tooltip">
+      <span>authorize_endpoint : String</span>
+    authorize_endpoint</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#authorize_url%28state%3AString%2Ccode_challenge%3AString%7CNil%3Dnil%2Ccode_challenge_method%3AString%7CNil%3D%22S256%22%2Cnonce%3AString%7CNil%3Dnil%2Credirect_uri%3AString%7CNil%3Dnil%2Cscope%3AString%7CNil%3Dnil%2Cextra_params%3AHash%28String%2CString%29%3D%7B%7DofString%3D%3EString%29%3AString-instance-method" class="tooltip">
+      <span>authorize_url(state : String, code_challenge : String | Nil = <span class="n">nil</span>, code_challenge_method : String | Nil = <span class="s">&quot;S256&quot;</span>, nonce : String | Nil = <span class="n">nil</span>, redirect_uri : String | Nil = <span class="n">nil</span>, scope : String | Nil = <span class="n">nil</span>, extra_params : Hash(String, String) = {} <span class="k">of</span> <span class="t">String</span> <span class="o">=&gt;</span> <span class="t">String</span>) : String</span>
+    authorize_url</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#client_id%3AString-instance-method" class="tooltip">
+      <span>client_id : String</span>
+    client_id</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#client_secret%3AString-instance-method" class="tooltip">
+      <span>client_secret : String</span>
+    client_secret</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#exchange_code%28code%3AString%2Credirect_uri%3AString%7CNil%3Dnil%2Ccode_verifier%3AString%7CNil%3Dnil%2Cextra_params%3AHash%28String%2CString%29%3D%7B%7DofString%3D%3EString%2Cnonce%3AString%7CNil%3Dnil%29%3ASocialProfile-instance-method" class="tooltip">
+      <span>exchange_code(code : String, redirect_uri : String | Nil = <span class="n">nil</span>, code_verifier : String | Nil = <span class="n">nil</span>, extra_params : Hash(String, String) = {} <span class="k">of</span> <span class="t">String</span> <span class="o">=&gt;</span> <span class="t">String</span>, nonce : String | Nil = <span class="n">nil</span>) : SocialProfile</span>
+    exchange_code</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#form_post_callback%3F%3ABool-instance-method" class="tooltip">
+      <span>form_post_callback? : Bool</span>
+    form_post_callback?</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#jwks_uri%3AString%7CNil-instance-method" class="tooltip">
+      <span>jwks_uri : String | Nil</span>
+    jwks_uri</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#name%3AString-instance-method" class="tooltip">
+      <span>name : String</span>
+    name</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#redirect_uri%3AString-instance-method" class="tooltip">
+      <span>redirect_uri : String</span>
+    redirect_uri</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#scopes%3AArray%28String%29-instance-method" class="tooltip">
+      <span>scopes : Array(String)</span>
+    scopes</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#token_endpoint%3AString-instance-method" class="tooltip">
+      <span>token_endpoint : String</span>
+    token_endpoint</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#userinfo_endpoint%3AString-instance-method" class="tooltip">
+      <span>userinfo_endpoint : String</span>
+    userinfo_endpoint</a>, 
+    
+  
+    <a href="../../Authly/Social/Provider.html#verify_token%28access_token%3AString%7CNil%3Dnil%2Cid_token%3AString%7CNil%3Dnil%2Cextra_params%3AHash%28String%2CString%29%3D%7B%7DofString%3D%3EString%2Cnonce%3AString%7CNil%3Dnil%29%3ASocialProfile-instance-method" class="tooltip">
+      <span>verify_token(access_token : String | Nil = <span class="n">nil</span>, id_token : String | Nil = <span class="n">nil</span>, extra_params : Hash(String, String) = {} <span class="k">of</span> <span class="t">String</span> <span class="o">=&gt;</span> <span class="t">String</span>, nonce : String | Nil = <span class="n">nil</span>) : SocialProfile</span>
+    verify_token</a>
+    
+  
+
+
+      
+
+  <h3>Constructor methods inherited from class <code><a href="../../Authly/Social/Provider.html">Authly::Social::Provider</a></code></h3>
+  
+  
+    <a href="../../Authly/Social/Provider.html#new%28name%3AString%2Cclient_id%3AString%2Cclient_secret%3AString%2Credirect_uri%3AString%2Cscopes%3AArray%28String%29%29-class-method" class="tooltip">
+      <span>new(name : String, client_id : String, client_secret : String, redirect_uri : String, scopes : Array(String))</span>
+    new</a>
+    
+  
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(client_id:String,client_secret:String,redirect_uri:String,scopes:Array(String)=[&quot;openid&quot;,&quot;email&quot;,&quot;profile&quot;],name:String=&quot;google&quot;)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(client_id : String, client_secret : String, redirect_uri : String, scopes : Array(String) = [<span class="s">&quot;openid&quot;</span>, <span class="s">&quot;email&quot;</span>, <span class="s">&quot;profile&quot;</span>], name : String = <span class="s">&quot;google&quot;</span>)
+
+        <a class="method-permalink" href="#new%28client_id%3AString%2Cclient_secret%3AString%2Credirect_uri%3AString%2Cscopes%3AArray%28String%29%3D%5B%22openid%22%2C%22email%22%2C%22profile%22%5D%2Cname%3AString%3D%22google%22%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="authorize_endpoint:String-instance-method">
+      <div class="signature">
+        
+        def <strong>authorize_endpoint</strong> : String
+
+        <a class="method-permalink" href="#authorize_endpoint%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="jwks_uri:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>jwks_uri</strong> : String | Nil
+
+        <a class="method-permalink" href="#jwks_uri%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class <a href="../../Authly/Social/Provider.html">Authly::Social::Provider</a>
+            </div>
+          
+          <p>The provider's signing keys (its <code><a href="../../Authly/Social/Google.html#jwks_uri%3AString%7CNil-instance-method">#jwks_uri</a></code>). nil: the provider issues no ID token this library can
+verify, so an ID token from it is never believed.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="token_endpoint:String-instance-method">
+      <div class="signature">
+        
+        def <strong>token_endpoint</strong> : String
+
+        <a class="method-permalink" href="#token_endpoint%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="userinfo_endpoint:String-instance-method">
+      <div class="signature">
+        
+        def <strong>userinfo_endpoint</strong> : String
+
+        <a class="method-permalink" href="#userinfo_endpoint%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>
