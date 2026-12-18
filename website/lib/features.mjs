@@ -55,7 +55,10 @@ export function features(repo, blob, docPages) {
           let [, name, body] = match
           let tag = ""
           const optIn = name.match(/^(.*?)\s*\(opt-in: `([^`]+)`\)$/)
-          if (optIn) [name, tag] = [optIn[1], optIn[2]]
+          if (optIn) [name, tag] = [optIn[1], `opt-in: ${optIn[2]}`]
+          // A feature of a product that builds on the toolkit is tagged with the product's name.
+          const product = name.match(/^(.*?)\s*\((JoobQ Pro|JoobQUI)\)$/)
+          if (product) [name, tag] = [product[1], product[2]]
           // The trailing run of links is the "learn more" list.
           const tail = body.match(/((?:\[[^\]]+\]\([^)]+\)(?:,\s*)?)+)\.?\s*$/)
           let links = ""
@@ -75,7 +78,7 @@ export function features(repo, blob, docPages) {
       const items = group.items
         .map(
           item => `<li>
-          <h3>${inline(item.name)}${item.tag ? ` <span class="tag">opt-in: ${escapeHtml(item.tag)}</span>` : ""}</h3>
+          <h3>${inline(item.name)}${item.tag ? ` <span class="tag">${escapeHtml(item.tag)}</span>` : ""}</h3>
           <p>${inline(item.body)}</p>
           ${item.links ? `<p class="links">${inline(item.links)}</p>` : ""}
         </li>`,
