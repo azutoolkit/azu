@@ -60,10 +60,7 @@ module MyApp
   end
 end
 
-MyApp.start [
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start
 ```
 {% endcode %}
 
@@ -76,7 +73,7 @@ curl "http://127.0.0.1:3000/hello?name=Ada"  # Hello, Ada!
 {% endcode %}
 
 - `hello_request` is the `HelloRequest` Azu built for this request. Reading a field the contract does not declare, or returning anything but a `HelloResponse`, is a compile error.
-- The handler array is used exactly as given. `MyApp.start` with no argument uses the default stack: request id, logging, error pages, security headers and static files.
+- `MyApp.start` serves the default stack: request id, logging, error pages, security headers and static files. An array passed to it is used exactly as given (see [App](reference/api/app.md#start)).
 - The project setup (`shard.yml`, a test, templates) is in [Getting started](tutorials/getting-started.md). To have a project generated for you, see [Get started in 5 minutes](https://github.com/azutoolkit/azu#get-started-in-5-minutes).
 
 ## Design pillars

@@ -189,8 +189,7 @@ module MyApp
   configure do |config|
     config.template_hot_reload = false
     config.shutdown_timeout = 20.seconds
-    config.cache_config.store = "redis"
-    config.cache_config.redis_url = ENV["CACHE_REDIS_URL"]
+    config.cache_config.store = "redis" # on CACHE_REDIS_URL
   end
 end
 ```

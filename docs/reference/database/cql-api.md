@@ -542,9 +542,10 @@ also installs the dashboard instrumentation:
 
 ```crystal
 require "cql"
+require "azu/env"
 
 CQL.configure do |config|
-  config.db = ENV.fetch("DATABASE_URL", "sqlite3://./db/development.db")
+  config.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/development.db")
   config.sql_logging = true
   config.pool_size = 10
 end

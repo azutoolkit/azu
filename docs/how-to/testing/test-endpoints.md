@@ -558,7 +558,7 @@ describe "the rate limit" do
   it "blocks a client for a minute after three requests" do
     app = Azu::App.new
     app.routes { get "/ping", Ping }
-    throttle = Azu::Handler::Throttle.new(interval: 60, duration: 60, threshold: 3, blacklist: [] of String, whitelist: [] of String)
+    throttle = Azu::Handler::Throttle.new(interval: 60, duration: 60, threshold: 3)
     client = Azu::Testing::Client.new(app, [Azu::Handler::Rescuer.new, throttle] of HTTP::Handler, clock: Azu::Clock::Fake.new)
 
     3.times { client.get("/ping").status_code.should eq 200 }

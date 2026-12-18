@@ -110,7 +110,7 @@ This one shows which release is running, and warns when the error comes from an 
 
 ```crystal
 Azu::ExceptionPage.on_panels do |_report|
-  commit = ENV["GIT_SHA"]? || "unknown"
+  commit = Azu::Env.fetch("GIT_SHA", "unknown")
   hints = [] of Azu::ExceptionPage::Hint
   hints << Azu::ExceptionPage::Hint.new("This build is not from a commit", "Set `GIT_SHA` when you build.", :info) if commit == "unknown"
 

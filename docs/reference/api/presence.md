@@ -98,12 +98,11 @@ node the same `Store::Redis` and use the Redis PubSub backend, so diffs cross no
 ```crystal
 require "azu"
 
-url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
-Azu::PubSub.backend = Azu::PubSub::Redis.new(url)
-Azu::Presence.default = Azu::Presence::Tracker.new(Azu::Presence::Store::Redis.new(url), ttl: 30.seconds)
+Azu::PubSub.backend = Azu::PubSub::Redis.new
+Azu::Presence.default = Azu::Presence::Tracker.new(Azu::Presence::Store::Redis.new, ttl: 30.seconds)
 ```
 
-Both build their connections with [`Azu::Redis`](redis.md) and share one pool when they use the same URL; to choose
+Both build their connections with [`Azu::Redis`](redis.md) and share one pool when they read the same URL; to choose
 the pool yourself pass an `Azu::Redis::Client` instead of the URL (`Store::Redis.new(client)`). Without an argument
 `Store::Redis` reads `PRESENCE_REDIS_URL`, then `PUBSUB_REDIS_URL`, then `REDIS_URL`; the backend reads
 `PUBSUB_REDIS_URL`, then `REDIS_URL`.

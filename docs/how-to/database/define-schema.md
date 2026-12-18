@@ -21,7 +21,7 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
 end
 
 # src/db/schema.cr
@@ -230,7 +230,7 @@ The URL picks the adapter. Set it in `src/initializers/cql_config.cr`, or leave 
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_development.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme_development.db")
 end
 ```
 {% endtab %}
@@ -240,7 +240,7 @@ A `postgres://` or `postgresql://` URL runs on CQL's own PostgreSQL engine, so n
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "postgres://localhost/acme_development"
+  c.db = Azu::Env.fetch("DATABASE_URL", "postgres://localhost/acme_development")
   c.pool.size = 10
 end
 ```
@@ -254,7 +254,7 @@ Add the `mysql` shard and `require "mysql"` in place of `sqlite3`:
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "mysql://root@localhost/acme_development"
+  c.db = Azu::Env.fetch("DATABASE_URL", "mysql://root@localhost/acme_development")
 end
 ```
 {% endtab %}
@@ -268,7 +268,7 @@ end
 
 ```crystal
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
+  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme_#{Azu::Env.environment}.db")
 end
 ```
 

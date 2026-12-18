@@ -286,26 +286,29 @@ end
 
 ### Content negotiation
 
-Errors are negotiated for you from the `Accept` header, and so is a response that includes
-`Azu::Response::Negotiable` (see [Content negotiation](content-negotiation.md)). By hand, read the header in the
-endpoint and let the response choose the format:
+Errors are negotiated for you from the `Accept` header. A response that includes `Azu::Response::Negotiable` is too:
+define a `render_<format>` per format, and `prefer` picks the format for `Accept: */*` (see
+[Content negotiation](content-negotiation.md)):
 
 ```crystal
 struct NegotiatedResponse
-  include Azu::Response
+  include Azu::Response::Negotiable
 
-  def initialize(@data : Hash(String, String), @accept : String)
+  prefer :json, :html
+
+  def initialize(@data : Hash(String, String))
   end
 
-  def render
-    case @accept
-    when "text/html"
-      "<dl>#{@data.map { |key, value| "<dt>#{HTML.escape(key)}</dt><dd>#{HTML.escape(value)}</dd>" }.join}</dl>"
-    when "text/plain"
-      @data.map { |key, value| "#{key}: #{value}" }.join("\n")
-    else
-      @data.to_json
-    end
+  def render_json : String
+    @data.to_json
+  end
+
+  def render_html : String
+    "<dl>#{@data.map { |key, value| "<dt>#{HTML.escape(key)}</dt><dd>#{HTML.escape(value)}</dd>" }.join}</dl>"
+  end
+
+  def render_text : String
+    @data.map { |key, value| "#{key}: #{value}" }.join("\n")
   end
 end
 
@@ -315,9 +318,7 @@ struct NegotiatedEndpoint
   get "/negotiated"
 
   def call : NegotiatedResponse
-    accept = header["Accept"]?.try(&.split(",").first) || "application/json"
-    content_type accept
-    NegotiatedResponse.new({"name" => "Ada"}, accept)
+    NegotiatedResponse.new({"name" => "Ada"})
   end
 end
 ```

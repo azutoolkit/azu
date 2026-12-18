@@ -160,7 +160,7 @@ These are commonly written by hand and exist already:
 | You want | Use |
 |---|---|
 | Allow another origin to call the API | `Azu::Handler::CORS.new(origins: [...] of (String \| Regex))`, which also answers preflight requests |
-| Limit requests per client | `Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String)` |
+| Limit requests per client | `Azu::Handler::Throttle.new` |
 | A request id on every request and response | `Azu::Handler::RequestId.new` |
 | Gzip or deflate responses | `Azu::Handler::Compression.new`, after `Static` |
 | Security headers | `Azu::Handler::SecurityHeaders.new` |
@@ -216,7 +216,7 @@ class OnlyFor
   end
 end
 
-OnlyFor.new("/api", Azu::Handler::Throttle.new(interval: 5, duration: 60, threshold: 20, blacklist: [] of String, whitelist: [] of String))
+OnlyFor.new("/api", Azu::Handler::Throttle.new(duration: 60, threshold: 20))
 ```
 
 ## Handler ordering
@@ -235,7 +235,7 @@ MyApp.start [
   Azu::Handler::SecurityHeaders.new,
   Azu::Handler::CORS.new(origins: ["https://app.example.com"] of (String | Regex)), # before authentication
   Azu::Handler::Static.new(fallthrough: true),        # public files need no authentication
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
+  Azu::Handler::Throttle.new,
 ] of HTTP::Handler
 ```
 

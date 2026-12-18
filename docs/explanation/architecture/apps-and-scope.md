@@ -50,7 +50,7 @@ See [request-path performance](../request-path-performance.md) for concurrency b
 | Each app has its own | Shared by every app in the process |
 | --- | --- |
 | Router and routes | The routes of the endpoint verb macros and of a class-level `Channel.ws`, which go to `Azu::App.default` |
-| Templates: directories, hot reload, the compiled set | The template helper registry, including the generated `link_to_*` and `form_for_*` helpers |
+| Templates: directories, hot reload, the preloaded set | The template helper registry, including the generated `link_to_*` and `form_for_*` helpers |
 | `env`, `log`, `cache`, `error_format`, `format_parameter`, `session_adapter` | The i18n tables: building an app's server applies the `i18n` settings that differ from the defaults, and the last app built wins |
 | `upload`, `websocket` and `spark` settings | PubSub backend, Spark connections, the default Presence tracker, the Redis pools, `QueryStore` |
 | Handler chain, server, requests in flight, open WebSockets, shutdown signal | The SIGINT/SIGTERM trap, `Azu.on_shutdown` hooks and `Azu.shutdown`, the async log pipeline, the `Handler::CSRF.exempt` paths |
@@ -97,8 +97,8 @@ What follows from that:
   errors the admin app answers itself (its `404`, a contract's `400` and `422`) follow `admin.config`. An exception
   that escapes the admin endpoint is rendered by the parent's `Rescuer`, after the mount has put the parent's
   configuration and the full path back.
-- **No boot of its own.** `start` compiles the templates of the app it starts and applies its i18n settings. The
-  mounted app's templates (with hot reload off) are compiled on their first render unless you call `admin.prepare`,
+- **No boot of its own.** `start` preloads the templates of the app it starts and applies its i18n settings. The
+  mounted app's templates (with hot reload off) are preloaded on their first render unless you call `admin.prepare`,
   and its i18n settings are not applied.
 - **Links.** `Endpoint.path` adds the prefix the app is mounted at (`Router#mount_prefix`, which adds up through
   nested mounts), so a link built inside the admin app is right. What the admin app reads from the request has no

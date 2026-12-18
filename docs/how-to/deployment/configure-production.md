@@ -237,16 +237,11 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Throttle.new] of HTTP::Handler, defaults: true
 ```
 
-A client over `threshold` requests in `interval` seconds is blocked for `duration` seconds and receives `429`
-with a `Retry-After` header.
+A client over `threshold` requests (100) in `interval` seconds (5) is blocked for `duration` seconds (900) and
+receives `429` with a `Retry-After` header.
 
 ## Production checklist
 

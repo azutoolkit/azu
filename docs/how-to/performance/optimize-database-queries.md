@@ -59,9 +59,10 @@ Ask the database how it runs a statement. `EXPLAIN` is a SQL statement like any 
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :users do
     primary :id, Int64
     column :email, String
@@ -447,10 +448,11 @@ and parameters already in the URL win (see [Configure production](../deployment/
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-pool_size = ENV.fetch("DB_POOL_SIZE", "20").to_i
-base = ENV["DATABASE_URL"]
+pool_size = Azu::Env.int("DB_POOL_SIZE", 20)
+base = Azu::Env.fetch("DATABASE_URL")
 
 AcmeDB = CQL::Schema.define(
   :acme,
@@ -531,16 +533,17 @@ writes keep going through the primary models:
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :reports do
     primary :id, Int64
     column :title, String
   end
 end
 
-ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_REPLICA_URL"]) do
+ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_REPLICA_URL")) do
   table :reports do
     primary :id, Int64
     column :title, String

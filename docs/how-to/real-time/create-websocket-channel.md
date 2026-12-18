@@ -169,16 +169,16 @@ Because every connection has its own instance, per-connection state is a plain i
 ```crystal
 class CounterChannel < Azu::Channel
   @messages = 0
-  @joined_at = Time.utc
+  @joined_at = Azu::Clock.instant
 
   def on_connect
-    @joined_at = Time.utc
+    @joined_at = Azu::Clock.instant
     send "connected"
   end
 
   def on_message(message : String)
     @messages += 1
-    send({messages: @messages, seconds: (Time.utc - @joined_at).total_seconds.to_i}.to_json)
+    send({messages: @messages, seconds: (Azu::Clock.instant - @joined_at).total_seconds.to_i}.to_json)
   end
 
   def on_binary(binary : Bytes)
@@ -275,8 +275,8 @@ class PrivateChannel < Azu::Channel
 
   # Replace with a real check: a signed token, a session lookup, ...
   private def authenticate(token : String?) : String?
-    expected = ENV["CHANNEL_TOKEN"]?
-    return nil if token.nil? || expected.nil? || expected.empty?
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
+    return nil unless token && expected
     "alice" if Crypto::Subtle.constant_time_compare(token, expected)
   end
 end

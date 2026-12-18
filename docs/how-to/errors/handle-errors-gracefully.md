@@ -15,10 +15,7 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::Rescuer.new,
-  # ... other handlers
-] of HTTP::Handler
+MyApp.start # the default stack: RequestId, Logger, Rescuer, ...
 ```
 
 ## HTTP error responses
