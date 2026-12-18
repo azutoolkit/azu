@@ -24,7 +24,6 @@ docs/explanation/concepts/endpoints.md
 docs/explanation/concepts/contracts.md
 docs/explanation/architecture/type-safety.md
 docs/how-to/database/create-models.md
-docs/how-to/database/define-schema.md
 docs/how-to/database/handle-transactions.md
 docs/how-to/database/run-migrations.md
 docs/how-to/database/query-data.md

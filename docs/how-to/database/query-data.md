@@ -7,8 +7,9 @@ description: Query data with CQL models.
 Model queries return a `QueryBuilder`. Every method that adds a condition returns a new builder, so queries chain, and
 nothing touches the database until you ask for records (`all`, `first`, `count`, ...).
 
-Before you start: a project made by `azu new` and models for your tables (see [Create models](create-models.md)). The
-examples on this page query these two models, laid out in the files `azu new` and `azu generate model` write:
+Before you start, you need a project made by `azu new` and models for your tables (see
+[Create models](create-models.md)). The examples on this page query these two models. `src/db/schema.cr` is as
+`azu db:migrate` writes it after the models' migrations:
 
 <!-- prelude -->
 ```crystal
@@ -17,16 +18,17 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
 # src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
     text :email
-    column :age, Int32, null: true
+    integer :age, null: true
     text :role, default: "user"
     boolean :active, default: true
     timestamp :deleted_at, null: true
@@ -41,7 +43,7 @@ AcmeDB = Azu::CQL.schema :acme do
     integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 

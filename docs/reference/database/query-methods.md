@@ -45,30 +45,31 @@ The DSL block yields the model's typed columns. Operators: `==`, `!=`, `>`, `>=`
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -186,30 +187,31 @@ The argument is a column name; `order("LOWER(name) ASC")` is rejected with `Colu
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -319,30 +321,31 @@ There is no `none?`; use `empty?`.
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -467,30 +470,31 @@ On PostgreSQL, CockroachDB and MySQL `with_query(&.lock)` appends `FOR UPDATE`; 
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
@@ -564,30 +568,31 @@ All builder methods chain.
 ### Examples
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :age, Int32, null: true
-    column :role, String, default: "user"
-    column :active, Bool, default: true
-    column :deleted_at, Time, null: true
+    text :name
+    text :email
+    integer :age, null: true
+    text :role, default: "user"
+    boolean :active, default: true
+    timestamp :deleted_at, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
-    column :published, Bool, default: false
-    column :views, Int32, default: 0
+    bigint :user_id
+    text :title
+    boolean :published, default: false
+    integer :views, default: 0
     timestamps
 
-    foreign_key :user_id, references: :users
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 end
 
