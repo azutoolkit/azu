@@ -832,7 +832,7 @@ CRYSTAL_WORKERS=4 ./bin/worker
 2. For a failure that retrying cannot fix (a declined card, a deleted record), raise `JoobQ::NonRetryableError` or a subclass; in a workflow activity, `JoobQPro::Workflows::NonRetryableError`.
 3. In a workflow, set a retry policy on the step; `attempts:` counts the first attempt:
 
-<!-- illustrative: inside a workflow block with an application-defined ChargeCard activity -->
+<!-- illustrative: Pro: inside a workflow block with an application-defined ChargeCard activity -->
 ```crystal
 step :charge, ChargeCard,
   input: input,
@@ -1048,7 +1048,7 @@ Store the returned `jid` with your record; it is not a completion receipt, and a
 1. Create a `JoobQPro::Workflows::Client` after loading the same store configuration as the workers; it starts no workers.
 2. Start the run with a stable id, so a second start with that id is a no-op (`try_start` returns whether this call created it):
 
-<!-- illustrative: producer code after requiring joobq_pro and configuring the shared Redis store -->
+<!-- illustrative: Pro: producer code after requiring joobq_pro and configuring the shared Redis store -->
 ```crystal
 client = JoobQPro::Workflows::Client.new
 id, created = client.try_start("orders", 42_i64, id: "order-42-v1")
@@ -1230,7 +1230,7 @@ COMMIT;
 2. Run `shards install` and commit `shard.lock`.
 3. Require Pro where you required Core; your job classes and queues stay as they are:
 
-   <!-- illustrative: the application's boot file -->
+   <!-- illustrative: Pro: the application's boot file -->
    ```crystal
    require "joobq_pro"
    ```
@@ -1565,7 +1565,7 @@ The program prints `Approved order 42`, and `client.query(id, "approval")` retur
 
 1. Put the independent steps in a `parallel` block, and steps that must run in order inside it in a `sequence`:
 
-<!-- illustrative: inside a workflow after a reserve step, with application-defined activities -->
+<!-- illustrative: Pro: inside a workflow after a reserve step, with application-defined activities -->
 ```crystal
 parallel do
   step :receipt, SendReceipt, input: output(:reserve)
@@ -1708,7 +1708,7 @@ sequenceDiagram
 1. Test the business logic of each activity without Redis.
 2. Test the graph without workers: build the blueprint in a spec and check its steps and dependencies:
 
-<!-- illustrative: a spec for the checkout graph shown in the DSL reference -->
+<!-- illustrative: Pro: a spec for the checkout graph shown in the DSL reference -->
 ```crystal
 require "spec"
 require "../src/workflows/checkout"
@@ -1755,7 +1755,7 @@ The spec passes, and every scenario of step 3 ends with the expected status and 
 
 1. Write the DSL version, naming each activity with the name it was registered under (the DSL's default is the fully qualified class name), and pass `input: nil` where the old step had no input (an omitted DSL input is the workflow input):
 
-<!-- illustrative: conversion of an existing definition whose activity name is ChargeCard -->
+<!-- illustrative: Pro: conversion of an existing definition whose activity name is ChargeCard -->
 ```crystal
 Checkout = workflow "checkout", version: 1 do
   activity "ChargeCard", Payments::ChargeCard
@@ -2161,7 +2161,7 @@ Alert on these, from `/metrics`, your logs or your own counters:
 
 1. Start the new workers with their build id:
 
-<!-- illustrative: worker construction within the production entry point -->
+<!-- illustrative: Pro: worker construction within the production entry point -->
 ```crystal
 worker = JoobQPro::Workflows::Worker.new(
   activity_workers: 2, orchestrators: 1, scheduler: false,
@@ -2170,7 +2170,7 @@ worker = JoobQPro::Workflows::Worker.new(
 2. Start a canary run on that build with `client.start(..., build: "orders-2026-10-30")`, using a safe input, and check its result.
 3. Promote the build from an operator process configured for the same store:
 
-<!-- illustrative: reviewed promotion after the application's canary passes -->
+<!-- illustrative: Pro: reviewed promotion after the application's canary passes -->
 ```crystal
 client = JoobQPro::Workflows::Client.new
 client.promote_build("orders", "orders-2026-10-30")
@@ -3138,7 +3138,7 @@ There is no inline `task` body or new `task` alias. Keep business logic in testa
 
 In this fragment, the activity classes belong to your application:
 
-<!-- illustrative: application-defined activities with compatible input and output types -->
+<!-- illustrative: Pro: application-defined activities with compatible input and output types -->
 ```crystal
 Checkout = workflow "checkout", timeout: 15.minutes do
   step :reserve, ReserveInventory
@@ -3213,7 +3213,7 @@ These helpers build the existing `Definition` fields. They do not add a second e
 
 ## Scopes and conditions
 
-<!-- illustrative: declarations inside a workflow block with existing activity classes -->
+<!-- illustrative: Pro: declarations inside a workflow block with existing activity classes -->
 ```crystal
 parallel do
   scope :optional, timeout: 1.minute do
@@ -3233,7 +3233,7 @@ Native Crystal `if` and loops run while the definition is built. Use `only_if:` 
 
 ## Changes and version gates
 
-<!-- illustrative: declarations inside a workflow block -->
+<!-- illustrative: Pro: declarations inside a workflow block -->
 ```crystal
 change :pricing, min: 0, max: 1
 
@@ -3247,7 +3247,7 @@ The engine records version decisions in history. Preserve old paths until affect
 
 ## Queries and updates
 
-<!-- illustrative: declarations inside a workflow block -->
+<!-- illustrative: Pro: declarations inside a workflow block -->
 ```crystal
 query :payment, output(:charge)
 
@@ -3266,7 +3266,7 @@ Queries and updates can observe state before a referenced step finishes. Unlike 
 
 ## Continue as new
 
-<!-- illustrative: declaration inside a workflow block -->
+<!-- illustrative: Pro: declaration inside a workflow block -->
 ```crystal
 continue_as_new input: input,
   only_if: input(:repeat),

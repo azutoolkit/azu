@@ -12209,7 +12209,7 @@ JoobQ reads its Redis connection from the environment (`REDIS_HOST`, `REDIS_PORT
 
 A job is a struct that includes `JoobQ::Job`, with the data it needs and a `perform` method. `queue "default", 2, EmailJob` starts two workers for that queue.
 
-<!-- skip -->
+<!-- prelude -->
 ```crystal
 require "joobq"
 
@@ -12249,7 +12249,6 @@ Generated projects keep the same settings in `config/joobq.<environment>.yml` an
 
 `enqueue` puts the job on the queue now, `enqueue_at` delays it by a time span, and `schedule(every:)` repeats it.
 
-<!-- skip -->
 ```crystal
 struct WelcomeRequest
   include Azu::Request
@@ -30128,6 +30127,7 @@ The errors array contains up to ten reports from the existing development rescue
 document, and transports that deliver it. It is opt-in (`require "azu"` alone does not load it) and needs no
 extra shard. It sends mail; it does not receive it, and it has no provider HTTP APIs: delivery is SMTP.
 
+<!-- prelude -->
 ```crystal
 require "azu"
 require "azu/mail"
@@ -30233,7 +30233,6 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 `require "azu/mail/joobq"` (after `azu/joobq`) adds `Message#deliver_later` and `Azu::Mail::DeliveryJob`. Register
 the job on a queue named `config.mail.queue`:
 
-<!-- skip -->
 ```crystal
 require "azu/joobq"
 require "azu/mail/joobq"

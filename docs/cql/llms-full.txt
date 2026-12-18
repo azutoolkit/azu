@@ -2799,7 +2799,7 @@ changes when it is saved, so put a record in a `Set` or use it as a hash key aft
 copy = User.find!(user.id!)
 copy.name = "changed"
 copy == user               # => true
-User.new("a") == User.new("a") # => false for a class model
+User.new("a", "a@example.com") == User.new("a", "a@example.com") # => false for a class model
 ```
 
 ## See Also
@@ -3335,7 +3335,7 @@ User.restore!(1)                           # => Bool
 User.restore_all                           # => Int64, no callbacks
 ```
 
-The instance, `delete!(id)` and `delete_by!` run `before_destroy`/`around_destroy`/`after_destroy` callbacks and the `dependent:` strategies. `delete_all` does too when the model declares any, loading 500 records at a time (`delete_all(batch_size: 100)`); otherwise it sets `deleted_at` in bulk: one `SELECT` of the ids, then one `UPDATE` per chunk of the bind limit. `restore_all` works in bulk the same way.
+The instance, `delete!(id)` and `delete_by!` run `before_destroy`/`around_destroy`/`after_destroy` callbacks and the `dependent:` strategies. `delete_all` does too when the model declares any, loading 500 records at a time (`User.query.delete_all(batch_size: 100)` for another size); otherwise it sets `deleted_at` in bulk: one `SELECT` of the ids, then one `UPDATE` per chunk of the bind limit. `restore_all` works in bulk the same way.
 
 Rows already soft deleted keep their first `deleted_at` and are not counted, also through `with_deleted.delete_all` and `delete_ids`.
 
@@ -4780,6 +4780,9 @@ class User
 
   property name : String = ""
 
+  def initialize(@name : String = "")
+  end
+
   has_one :profile, Profile, dependent: :destroy
 end
 
@@ -4915,6 +4918,9 @@ class User
   include CQL::ActiveRecord::Model(Int64)
 
   property name : String = ""
+
+  def initialize(@name : String = "")
+  end
 
   has_many :posts, Post, foreign_key: :user_id, dependent: :destroy
 end
@@ -5131,6 +5137,9 @@ class Post
   include CQL::ActiveRecord::Model(Int64)
 
   property title : String = ""
+
+  def initialize(@title : String = "")
+  end
 
   many_to_many :tags, Tag, join_through: PostTag
 end
@@ -5643,7 +5652,9 @@ User.order_by(id: :asc).first(3)      # => Array(User); ... LIMIT ? (or the rela
 User.last                             # => User?; ... ORDER BY users.id DESC LIMIT ?
 User.last!                            # raises DB::NoResultsError when no row matches
 User.order_by(rank: :asc).last(3)     # => Array(User), in rank order; ... ORDER BY users.rank DESC, users.id DESC LIMIT ?
-User.take, User.take(3), User.take!   # first, first(3), first!: LIMIT, no order added
+User.take                             # like first, first(3) and first!: LIMIT, no order added
+User.take(3)
+User.take!
 User.where(email: "ada@example.com").sole   # the one row; DB::NoResultsError for none,
                                             # CQL::SoleRecordExceeded for more (reads at most two)
 User.find_sole_by(email: "ada@example.com") # where(...).sole
@@ -7659,8 +7670,8 @@ user = User.new("", "not-an-email")
 # save returns false for an invalid record and writes nothing
 unless user.save
   user.errors.each { |error| puts "#{error.field}: #{error.message}" }
-  # name: can't be blank
-  # email: is not an email
+  # name: name must be present
+  # email: email must match the pattern /@/
 end
 
 # save! raises instead
@@ -7688,7 +7699,7 @@ user.status  # => "pending", the schema's column default
 user.role    # => "user"
 user.created_at # the timestamps column default
 
-User.create!(name: "Linus", email: "l@example.com", nickname: "x") # keys that are not columns are ignored
+# User.create!(name: "Linus", nickname: "x") does not compile: nickname is not a column
 
 # Finds the row, or creates it
 User.find_or_create_by(email: "ada@example.com")
@@ -7817,7 +7828,8 @@ User.update!(1, name: "Direct Update")                     # => DB::ExecResult
 
 User.update!(1, age: "31")      # CQL::Error: Invalid type for column age: expected Int32, got String
 User.update!(1, age: 31_i64)    # CQL::Error: Invalid type ... expected Int32, got Int64
-User.update!(1, nickname: "x")  # CQL::UnknownColumnError: Table :users declares no column :nickname ...
+User.update!(1, {:nickname => "x"} of Symbol => DB::Any)  # CQL::UnknownColumnError: Table :users declares no column :nickname ...
+# User.update!(1, nickname: "x") does not compile: the keyword form checks its keys
 
 user.touch                      # => true; UPDATE users SET updated_at = ? WHERE users.id = ?
 User.touch_all([1_i64, 2_i64])  # => 2
@@ -12796,12 +12808,12 @@ Reading an association inside a loop sends one query per record. **`preload`** l
 
 ```crystal
 # ❌ N+1: 1 query for posts + 1 query per post
-posts = Post.all
-posts.each { |post| puts post.user.try(&.name) }
+all_posts = Post.all
+all_posts.each { |post| puts post.user.try(&.name) }
 
 # ✅ 2 queries: posts, then SELECT ... FROM users WHERE users.id IN (?, ?, ...)
-posts = Post.preload(:user).all
-posts.each { |post| puts post.user.try(&.name) }
+all_posts = Post.preload(:user).all
+all_posts.each { |post| puts post.user.try(&.name) }
 
 # ✅ One extra query per association (has_many, belongs_to, has_one)
 users = User.preload(:posts, :profile).all
@@ -13170,7 +13182,7 @@ Without `preload(:user)` the block runs 4 queries (the posts, then one per post)
 ```crystal
 users = User.eager_load(:posts, :profile).order_by(name: :asc).all
 # SELECT users.id, users.name, posts.user_id, posts.id, posts.title, ..., profiles.user_id, profiles.id, ...
-# FROM users LEFT JOIN posts ON (posts.user_id = users.id) LEFT JOIN profiles ON (profiles.user_id = users.id)
+# FROM users LEFT JOIN posts ON posts.user_id = users.id LEFT JOIN profiles ON profiles.user_id = users.id
 # ORDER BY users.name ASC
 
 users.each { |user| puts user.posts.size, user.profile.try(&.bio) }  # no query

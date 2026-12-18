@@ -3448,7 +3448,7 @@ flowchart LR
 ::: warning
 The mailer needs an azu release that has `azu/mail` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ~> 1.6` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.6.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -3541,7 +3541,7 @@ flowchart LR
 ::: warning
 The flag needs an azu release that has `azu/features` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ~> 1.6` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.6.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -5148,7 +5148,7 @@ A Vite project needs Node.js 22 or newer: run `npm install`, then `azu dev`, whi
 generated `Dockerfile` and CI workflow run it. Scaffold and authentication pages stay server-rendered Jinja
 pages and share the style sheet.
 
-Every new project requires azu `~> 1.6`, the release line with `azu/vite` and `azu/inertia` (and with
+Every new project requires azu `>= 1.6.1, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
 `azu/mail` and `azu/features`, which the mailer and feature generators build on).
 
 ## Do's and don'ts
@@ -5218,7 +5218,7 @@ targets:
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 1.6
+    version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ~> 1.1
@@ -5309,7 +5309,7 @@ Then add the dependencies the generated code uses. `azu init` does not do this f
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 1.6
+    version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ~> 1.1
@@ -7121,7 +7121,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `~> 1.6`, CQL `~> 1.1` and JoobQ `~> 0.8`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.6.1, < 2.0`, CQL `>= 1.2.1, < 2.0` and JoobQ `~> 0.8`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.

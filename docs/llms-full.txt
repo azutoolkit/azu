@@ -12209,7 +12209,7 @@ JoobQ reads its Redis connection from the environment (`REDIS_HOST`, `REDIS_PORT
 
 A job is a struct that includes `JoobQ::Job`, with the data it needs and a `perform` method. `queue "default", 2, EmailJob` starts two workers for that queue.
 
-<!-- skip -->
+<!-- prelude -->
 ```crystal
 require "joobq"
 
@@ -12249,7 +12249,6 @@ Generated projects keep the same settings in `config/joobq.<environment>.yml` an
 
 `enqueue` puts the job on the queue now, `enqueue_at` delays it by a time span, and `schedule(every:)` repeats it.
 
-<!-- skip -->
 ```crystal
 struct WelcomeRequest
   include Azu::Request
@@ -30128,6 +30127,7 @@ The errors array contains up to ten reports from the existing development rescue
 document, and transports that deliver it. It is opt-in (`require "azu"` alone does not load it) and needs no
 extra shard. It sends mail; it does not receive it, and it has no provider HTTP APIs: delivery is SMTP.
 
+<!-- prelude -->
 ```crystal
 require "azu"
 require "azu/mail"
@@ -30233,7 +30233,6 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 `require "azu/mail/joobq"` (after `azu/joobq`) adds `Message#deliver_later` and `Azu::Mail::DeliveryJob`. Register
 the job on a queue named `config.mail.queue`:
 
-<!-- skip -->
 ```crystal
 require "azu/joobq"
 require "azu/mail/joobq"
@@ -37617,7 +37616,7 @@ changes when it is saved, so put a record in a `Set` or use it as a hash key aft
 copy = User.find!(user.id!)
 copy.name = "changed"
 copy == user               # => true
-User.new("a") == User.new("a") # => false for a class model
+User.new("a", "a@example.com") == User.new("a", "a@example.com") # => false for a class model
 ```
 
 ## See Also
@@ -38153,7 +38152,7 @@ User.restore!(1)                           # => Bool
 User.restore_all                           # => Int64, no callbacks
 ```
 
-The instance, `delete!(id)` and `delete_by!` run `before_destroy`/`around_destroy`/`after_destroy` callbacks and the `dependent:` strategies. `delete_all` does too when the model declares any, loading 500 records at a time (`delete_all(batch_size: 100)`); otherwise it sets `deleted_at` in bulk: one `SELECT` of the ids, then one `UPDATE` per chunk of the bind limit. `restore_all` works in bulk the same way.
+The instance, `delete!(id)` and `delete_by!` run `before_destroy`/`around_destroy`/`after_destroy` callbacks and the `dependent:` strategies. `delete_all` does too when the model declares any, loading 500 records at a time (`User.query.delete_all(batch_size: 100)` for another size); otherwise it sets `deleted_at` in bulk: one `SELECT` of the ids, then one `UPDATE` per chunk of the bind limit. `restore_all` works in bulk the same way.
 
 Rows already soft deleted keep their first `deleted_at` and are not counted, also through `with_deleted.delete_all` and `delete_ids`.
 
@@ -39598,6 +39597,9 @@ class User
 
   property name : String = ""
 
+  def initialize(@name : String = "")
+  end
+
   has_one :profile, Profile, dependent: :destroy
 end
 
@@ -39733,6 +39735,9 @@ class User
   include CQL::ActiveRecord::Model(Int64)
 
   property name : String = ""
+
+  def initialize(@name : String = "")
+  end
 
   has_many :posts, Post, foreign_key: :user_id, dependent: :destroy
 end
@@ -39949,6 +39954,9 @@ class Post
   include CQL::ActiveRecord::Model(Int64)
 
   property title : String = ""
+
+  def initialize(@title : String = "")
+  end
 
   many_to_many :tags, Tag, join_through: PostTag
 end
@@ -40461,7 +40469,9 @@ User.order_by(id: :asc).first(3)      # => Array(User); ... LIMIT ? (or the rela
 User.last                             # => User?; ... ORDER BY users.id DESC LIMIT ?
 User.last!                            # raises DB::NoResultsError when no row matches
 User.order_by(rank: :asc).last(3)     # => Array(User), in rank order; ... ORDER BY users.rank DESC, users.id DESC LIMIT ?
-User.take, User.take(3), User.take!   # first, first(3), first!: LIMIT, no order added
+User.take                             # like first, first(3) and first!: LIMIT, no order added
+User.take(3)
+User.take!
 User.where(email: "ada@example.com").sole   # the one row; DB::NoResultsError for none,
                                             # CQL::SoleRecordExceeded for more (reads at most two)
 User.find_sole_by(email: "ada@example.com") # where(...).sole
@@ -42477,8 +42487,8 @@ user = User.new("", "not-an-email")
 # save returns false for an invalid record and writes nothing
 unless user.save
   user.errors.each { |error| puts "#{error.field}: #{error.message}" }
-  # name: can't be blank
-  # email: is not an email
+  # name: name must be present
+  # email: email must match the pattern /@/
 end
 
 # save! raises instead
@@ -42506,7 +42516,7 @@ user.status  # => "pending", the schema's column default
 user.role    # => "user"
 user.created_at # the timestamps column default
 
-User.create!(name: "Linus", email: "l@example.com", nickname: "x") # keys that are not columns are ignored
+# User.create!(name: "Linus", nickname: "x") does not compile: nickname is not a column
 
 # Finds the row, or creates it
 User.find_or_create_by(email: "ada@example.com")
@@ -42635,7 +42645,8 @@ User.update!(1, name: "Direct Update")                     # => DB::ExecResult
 
 User.update!(1, age: "31")      # CQL::Error: Invalid type for column age: expected Int32, got String
 User.update!(1, age: 31_i64)    # CQL::Error: Invalid type ... expected Int32, got Int64
-User.update!(1, nickname: "x")  # CQL::UnknownColumnError: Table :users declares no column :nickname ...
+User.update!(1, {:nickname => "x"} of Symbol => DB::Any)  # CQL::UnknownColumnError: Table :users declares no column :nickname ...
+# User.update!(1, nickname: "x") does not compile: the keyword form checks its keys
 
 user.touch                      # => true; UPDATE users SET updated_at = ? WHERE users.id = ?
 User.touch_all([1_i64, 2_i64])  # => 2
@@ -47614,12 +47625,12 @@ Reading an association inside a loop sends one query per record. **`preload`** l
 
 ```crystal
 # ❌ N+1: 1 query for posts + 1 query per post
-posts = Post.all
-posts.each { |post| puts post.user.try(&.name) }
+all_posts = Post.all
+all_posts.each { |post| puts post.user.try(&.name) }
 
 # ✅ 2 queries: posts, then SELECT ... FROM users WHERE users.id IN (?, ?, ...)
-posts = Post.preload(:user).all
-posts.each { |post| puts post.user.try(&.name) }
+all_posts = Post.preload(:user).all
+all_posts.each { |post| puts post.user.try(&.name) }
 
 # ✅ One extra query per association (has_many, belongs_to, has_one)
 users = User.preload(:posts, :profile).all
@@ -47988,7 +47999,7 @@ Without `preload(:user)` the block runs 4 queries (the posts, then one per post)
 ```crystal
 users = User.eager_load(:posts, :profile).order_by(name: :asc).all
 # SELECT users.id, users.name, posts.user_id, posts.id, posts.title, ..., profiles.user_id, profiles.id, ...
-# FROM users LEFT JOIN posts ON (posts.user_id = users.id) LEFT JOIN profiles ON (profiles.user_id = users.id)
+# FROM users LEFT JOIN posts ON posts.user_id = users.id LEFT JOIN profiles ON profiles.user_id = users.id
 # ORDER BY users.name ASC
 
 users.each { |user| puts user.posts.size, user.profile.try(&.bio) }  # no query
@@ -53876,7 +53887,7 @@ CRYSTAL_WORKERS=4 ./bin/worker
 2. For a failure that retrying cannot fix (a declined card, a deleted record), raise `JoobQ::NonRetryableError` or a subclass; in a workflow activity, `JoobQPro::Workflows::NonRetryableError`.
 3. In a workflow, set a retry policy on the step; `attempts:` counts the first attempt:
 
-<!-- illustrative: inside a workflow block with an application-defined ChargeCard activity -->
+<!-- illustrative: Pro: inside a workflow block with an application-defined ChargeCard activity -->
 ```crystal
 step :charge, ChargeCard,
   input: input,
@@ -54092,7 +54103,7 @@ Store the returned `jid` with your record; it is not a completion receipt, and a
 1. Create a `JoobQPro::Workflows::Client` after loading the same store configuration as the workers; it starts no workers.
 2. Start the run with a stable id, so a second start with that id is a no-op (`try_start` returns whether this call created it):
 
-<!-- illustrative: producer code after requiring joobq_pro and configuring the shared Redis store -->
+<!-- illustrative: Pro: producer code after requiring joobq_pro and configuring the shared Redis store -->
 ```crystal
 client = JoobQPro::Workflows::Client.new
 id, created = client.try_start("orders", 42_i64, id: "order-42-v1")
@@ -54274,7 +54285,7 @@ COMMIT;
 2. Run `shards install` and commit `shard.lock`.
 3. Require Pro where you required Core; your job classes and queues stay as they are:
 
-   <!-- illustrative: the application's boot file -->
+   <!-- illustrative: Pro: the application's boot file -->
    ```crystal
    require "joobq_pro"
    ```
@@ -54609,7 +54620,7 @@ The program prints `Approved order 42`, and `client.query(id, "approval")` retur
 
 1. Put the independent steps in a `parallel` block, and steps that must run in order inside it in a `sequence`:
 
-<!-- illustrative: inside a workflow after a reserve step, with application-defined activities -->
+<!-- illustrative: Pro: inside a workflow after a reserve step, with application-defined activities -->
 ```crystal
 parallel do
   step :receipt, SendReceipt, input: output(:reserve)
@@ -54752,7 +54763,7 @@ sequenceDiagram
 1. Test the business logic of each activity without Redis.
 2. Test the graph without workers: build the blueprint in a spec and check its steps and dependencies:
 
-<!-- illustrative: a spec for the checkout graph shown in the DSL reference -->
+<!-- illustrative: Pro: a spec for the checkout graph shown in the DSL reference -->
 ```crystal
 require "spec"
 require "../src/workflows/checkout"
@@ -54799,7 +54810,7 @@ The spec passes, and every scenario of step 3 ends with the expected status and 
 
 1. Write the DSL version, naming each activity with the name it was registered under (the DSL's default is the fully qualified class name), and pass `input: nil` where the old step had no input (an omitted DSL input is the workflow input):
 
-<!-- illustrative: conversion of an existing definition whose activity name is ChargeCard -->
+<!-- illustrative: Pro: conversion of an existing definition whose activity name is ChargeCard -->
 ```crystal
 Checkout = workflow "checkout", version: 1 do
   activity "ChargeCard", Payments::ChargeCard
@@ -55205,7 +55216,7 @@ Alert on these, from `/metrics`, your logs or your own counters:
 
 1. Start the new workers with their build id:
 
-<!-- illustrative: worker construction within the production entry point -->
+<!-- illustrative: Pro: worker construction within the production entry point -->
 ```crystal
 worker = JoobQPro::Workflows::Worker.new(
   activity_workers: 2, orchestrators: 1, scheduler: false,
@@ -55214,7 +55225,7 @@ worker = JoobQPro::Workflows::Worker.new(
 2. Start a canary run on that build with `client.start(..., build: "orders-2026-10-30")`, using a safe input, and check its result.
 3. Promote the build from an operator process configured for the same store:
 
-<!-- illustrative: reviewed promotion after the application's canary passes -->
+<!-- illustrative: Pro: reviewed promotion after the application's canary passes -->
 ```crystal
 client = JoobQPro::Workflows::Client.new
 client.promote_build("orders", "orders-2026-10-30")
@@ -56182,7 +56193,7 @@ There is no inline `task` body or new `task` alias. Keep business logic in testa
 
 In this fragment, the activity classes belong to your application:
 
-<!-- illustrative: application-defined activities with compatible input and output types -->
+<!-- illustrative: Pro: application-defined activities with compatible input and output types -->
 ```crystal
 Checkout = workflow "checkout", timeout: 15.minutes do
   step :reserve, ReserveInventory
@@ -56257,7 +56268,7 @@ These helpers build the existing `Definition` fields. They do not add a second e
 
 ## Scopes and conditions
 
-<!-- illustrative: declarations inside a workflow block with existing activity classes -->
+<!-- illustrative: Pro: declarations inside a workflow block with existing activity classes -->
 ```crystal
 parallel do
   scope :optional, timeout: 1.minute do
@@ -56277,7 +56288,7 @@ Native Crystal `if` and loops run while the definition is built. Use `only_if:` 
 
 ## Changes and version gates
 
-<!-- illustrative: declarations inside a workflow block -->
+<!-- illustrative: Pro: declarations inside a workflow block -->
 ```crystal
 change :pricing, min: 0, max: 1
 
@@ -56291,7 +56302,7 @@ The engine records version decisions in history. Preserve old paths until affect
 
 ## Queries and updates
 
-<!-- illustrative: declarations inside a workflow block -->
+<!-- illustrative: Pro: declarations inside a workflow block -->
 ```crystal
 query :payment, output(:charge)
 
@@ -56310,7 +56321,7 @@ Queries and updates can observe state before a referenced step finishes. Unlike 
 
 ## Continue as new
 
-<!-- illustrative: declaration inside a workflow block -->
+<!-- illustrative: Pro: declaration inside a workflow block -->
 ```crystal
 continue_as_new input: input,
   only_if: input(:repeat),
@@ -61261,8 +61272,12 @@ end
 
 ## Environment-Based Configuration
 
-<!-- skip -->
+`config.store` takes one type: when the store depends on the environment, declare the union.
+
 ```crystal
+alias AppStore = Session::RedisStore(UserSession) | Session::MemoryStore(UserSession)
+Session.use_store(AppStore)
+
 Session.configure do |config|
   # The secret is read from SESSION_SECRET (random per process in development without it)
 
@@ -61541,7 +61556,7 @@ config.store = Session::RedisStore(UserSession).new(client: Redis.new)
 Session.use_store(Session::ClusteredRedisStore(UserSession))
 # then inside Session.configure:
 config.cluster.enabled = true
-config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: config.cluster)
 ```
 
 **Use when:**
@@ -61825,7 +61840,8 @@ Session.configure do |config|
 
   # Use clustered store
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com")
+    client: Redis.new(host: "redis.example.com"),
+    config: config.cluster
   )
 end
 ```
@@ -61837,7 +61853,7 @@ end
 Sessions are cached locally to reduce Redis roundtrips:
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # First access - fetches from Redis, caches locally
 session = store[session_id]
@@ -61893,7 +61909,7 @@ def initialize(
 ### Store Operations
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+store = Session::ClusteredRedisStore(UserSession).new(client: redis, config: Session.config.cluster)
 
 # Get session (checks cache first)
 session = store[session_id]      # Raises if not found
@@ -61996,7 +62012,8 @@ Session.configure do |config|
       host: ENV["REDIS_HOST"],
       port: ENV["REDIS_PORT"].to_i,
       password: ENV["REDIS_PASSWORD"]?
-    )
+    ),
+    config: config.cluster
   )
 end
 ```
@@ -62014,7 +62031,8 @@ Session.configure do |config|
   config.cluster.local_cache_ttl = 10.seconds
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -62035,7 +62053,8 @@ Session.configure do |config|
   config.compression_threshold = 256
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis-cluster.internal")
+    client: Redis.new(host: "redis-cluster.internal"),
+    config: config.cluster
   )
 end
 ```
@@ -62221,7 +62240,8 @@ Session.configure do |config|
 
   # Use clustered store
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com")
+    client: Redis.new(host: "redis.example.com"),
+    config: config.cluster
   )
 end
 ```
@@ -62274,7 +62294,8 @@ Session.configure do |config|
   config.cluster.enabled = true
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -62296,7 +62317,8 @@ Session.configure do |config|
   config.cluster.subscribe_timeout = 10.seconds
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com", port: 6379)
+    client: Redis.new(host: "redis.example.com", port: 6379),
+    config: config.cluster
   )
 end
 ```
@@ -62406,13 +62428,14 @@ Memory estimation:
 
 ## Passing Config to ClusteredRedisStore
 
-You can pass configuration directly to the store:
+The store uses only the `config:` it is given. Without it, clustering stays off, whatever `config.cluster` says.
 
 ```crystal
-# Using global config
+# The settings above
 config.store = Session::ClusteredRedisStore(UserSession).new(
-  client: Redis.new
-)  # Uses Session.config.cluster
+  client: Redis.new,
+  config: config.cluster
+)
 
 # Using custom config
 custom_config = Session::ClusterConfig.new(
@@ -62450,7 +62473,8 @@ Session.configure do |config|
 
   redis_url = ENV["REDIS_URL"]? || "redis://localhost:6379"
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(url: redis_url)
+    client: Redis.new(url: redis_url),
+    config: config.cluster
   )
 end
 ```
@@ -62469,7 +62493,8 @@ Session.configure do |config|
   )
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -62482,7 +62507,8 @@ Session.configure do |config|
   config.encrypt_redis_data = true  # Encrypt data at rest in Redis
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -62496,7 +62522,8 @@ Session.configure do |config|
   config.compression_threshold = 512
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -62584,7 +62611,7 @@ config.cluster.local_cache_max_size = 100_000  # ~100-500 MB
 Access cache statistics programmatically:
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # Get cache statistics
 stats = store.cache_stats
@@ -62627,7 +62654,7 @@ The cache is automatically invalidated when:
 ### Manual Cache Operations
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # Evict a specific session from local cache only
 # (doesn't delete from Redis or broadcast)
@@ -62891,7 +62918,8 @@ Session.configure do |config|
   redis = Redis.new(url: redis_url)
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: redis
+    client: redis,
+    config: config.cluster
   )
 end
 ```
@@ -63075,11 +63103,11 @@ end
 4. **Verify Pub/Sub** is working:
 
 ```bash
-# In one terminal
-redis-cli SUBSCRIBE session:cluster:invalidate
+# In one terminal (the channel is config.cluster.channel: "$APP_NAME:session:invalidate" above)
+redis-cli SUBSCRIBE "$APP_NAME:session:invalidate"
 
 # In another terminal
-redis-cli PUBLISH session:cluster:invalidate '{"test": true}'
+redis-cli PUBLISH "$APP_NAME:session:invalidate" '{"test": true}'
 ```
 
 ### High Cache Miss Rate
@@ -63150,7 +63178,7 @@ redis = Redis.new
 
 # Application continues working even if clustering fails
 begin
-  store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+  store = Session::ClusteredRedisStore(UserSession).new(client: redis, config: Session.config.cluster)
 rescue ex
   Log.error { "Failed to initialize clustered store: #{ex.message}" }
   store = Session::RedisStore(UserSession).new(client: redis)
@@ -64052,7 +64080,7 @@ MyApp.start [
   Azu::Handler::RequestId.new,
   Session::SessionHandler(UserSession).new(Session.session),
   # ... your other handlers
-]
+] of HTTP::Handler
 ```
 
 ## Use it in endpoints
@@ -64095,11 +64123,13 @@ end
 
 `flash["notice"] = "..."` stores the message for the next request. That request reads it with `context.flash.now["notice"]?`; the request after it no longer sees it. `flash.keep("notice")` carries it over once more, `flash.to_h` returns what a view shows.
 
-Pass them to your page explicitly:
+Azu's template helpers `session` and `flash` read through `Azu.session_adapter` and are empty without one. Install it at boot:
 
 <!-- skip -->
 ```crystal
-HomePage.new(messages: context.flash.to_h)
+Azu.session_adapter = Azu::SessionAdapter.new(
+  flash: ->(context : HTTP::Server::Context) { context.flash.to_h },
+)
 ```
 
 ## Cookies
@@ -64122,7 +64152,7 @@ Choose the store by how you must revoke sessions. The cookie store keeps the ses
 - `context.session` and `context.flash` are valid inside the request's fiber only. Without a `Session::SessionHandler` before the endpoint, in a `spawn`ed fiber, or in a WebSocket channel after the handler returned, they raise `Session::Web::MissingSession`. A fiber that starts the response (streaming, SSE) is fine: the handler saves the request's session for it. Read what you need before you `spawn`.
 - `Session::Web.accessors` (and `use_store`, which calls it) defines the accessors for the whole program: call it once.
 - Static files that pass through the handler also rotate the flash. Mount the static handler before the session handler.
-- Azu's own `Azu::Helpers::Context#session` and `#flash` read unsigned `_session` and `_flash` cookies, not this shard's: pass the values to your templates as shown above.
+- Azu's template helpers `session` and `flash` read this shard's values only through `Azu.session_adapter` (see [Flash messages](#flash-messages)); without an adapter they are empty.
 
 ## Testing
 
@@ -68085,7 +68115,7 @@ flowchart LR
 ::: warning
 The mailer needs an azu release that has `azu/mail` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ~> 1.6` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.6.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -68178,7 +68208,7 @@ flowchart LR
 ::: warning
 The flag needs an azu release that has `azu/features` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ~> 1.6` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.6.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -69785,7 +69815,7 @@ A Vite project needs Node.js 22 or newer: run `npm install`, then `azu dev`, whi
 generated `Dockerfile` and CI workflow run it. Scaffold and authentication pages stay server-rendered Jinja
 pages and share the style sheet.
 
-Every new project requires azu `~> 1.6`, the release line with `azu/vite` and `azu/inertia` (and with
+Every new project requires azu `>= 1.6.1, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
 `azu/mail` and `azu/features`, which the mailer and feature generators build on).
 
 ## Do's and don'ts
@@ -69855,7 +69885,7 @@ targets:
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 1.6
+    version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ~> 1.1
@@ -69946,7 +69976,7 @@ Then add the dependencies the generated code uses. `azu init` does not do this f
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 1.6
+    version: ">= 1.6.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ~> 1.1
@@ -71758,7 +71788,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `~> 1.6`, CQL `~> 1.1` and JoobQ `~> 0.8`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.6.1, < 2.0`, CQL `>= 1.2.1, < 2.0` and JoobQ `~> 0.8`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.

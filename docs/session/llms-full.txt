@@ -509,8 +509,12 @@ end
 
 ## Environment-Based Configuration
 
-<!-- skip -->
+`config.store` takes one type: when the store depends on the environment, declare the union.
+
 ```crystal
+alias AppStore = Session::RedisStore(UserSession) | Session::MemoryStore(UserSession)
+Session.use_store(AppStore)
+
 Session.configure do |config|
   # The secret is read from SESSION_SECRET (random per process in development without it)
 
@@ -789,7 +793,7 @@ config.store = Session::RedisStore(UserSession).new(client: Redis.new)
 Session.use_store(Session::ClusteredRedisStore(UserSession))
 # then inside Session.configure:
 config.cluster.enabled = true
-config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: config.cluster)
 ```
 
 **Use when:**
@@ -1073,7 +1077,8 @@ Session.configure do |config|
 
   # Use clustered store
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com")
+    client: Redis.new(host: "redis.example.com"),
+    config: config.cluster
   )
 end
 ```
@@ -1085,7 +1090,7 @@ end
 Sessions are cached locally to reduce Redis roundtrips:
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # First access - fetches from Redis, caches locally
 session = store[session_id]
@@ -1141,7 +1146,7 @@ def initialize(
 ### Store Operations
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+store = Session::ClusteredRedisStore(UserSession).new(client: redis, config: Session.config.cluster)
 
 # Get session (checks cache first)
 session = store[session_id]      # Raises if not found
@@ -1244,7 +1249,8 @@ Session.configure do |config|
       host: ENV["REDIS_HOST"],
       port: ENV["REDIS_PORT"].to_i,
       password: ENV["REDIS_PASSWORD"]?
-    )
+    ),
+    config: config.cluster
   )
 end
 ```
@@ -1262,7 +1268,8 @@ Session.configure do |config|
   config.cluster.local_cache_ttl = 10.seconds
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -1283,7 +1290,8 @@ Session.configure do |config|
   config.compression_threshold = 256
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis-cluster.internal")
+    client: Redis.new(host: "redis-cluster.internal"),
+    config: config.cluster
   )
 end
 ```
@@ -1469,7 +1477,8 @@ Session.configure do |config|
 
   # Use clustered store
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com")
+    client: Redis.new(host: "redis.example.com"),
+    config: config.cluster
   )
 end
 ```
@@ -1522,7 +1531,8 @@ Session.configure do |config|
   config.cluster.enabled = true
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -1544,7 +1554,8 @@ Session.configure do |config|
   config.cluster.subscribe_timeout = 10.seconds
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com", port: 6379)
+    client: Redis.new(host: "redis.example.com", port: 6379),
+    config: config.cluster
   )
 end
 ```
@@ -1654,13 +1665,14 @@ Memory estimation:
 
 ## Passing Config to ClusteredRedisStore
 
-You can pass configuration directly to the store:
+The store uses only the `config:` it is given. Without it, clustering stays off, whatever `config.cluster` says.
 
 ```crystal
-# Using global config
+# The settings above
 config.store = Session::ClusteredRedisStore(UserSession).new(
-  client: Redis.new
-)  # Uses Session.config.cluster
+  client: Redis.new,
+  config: config.cluster
+)
 
 # Using custom config
 custom_config = Session::ClusterConfig.new(
@@ -1698,7 +1710,8 @@ Session.configure do |config|
 
   redis_url = ENV["REDIS_URL"]? || "redis://localhost:6379"
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(url: redis_url)
+    client: Redis.new(url: redis_url),
+    config: config.cluster
   )
 end
 ```
@@ -1717,7 +1730,8 @@ Session.configure do |config|
   )
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -1730,7 +1744,8 @@ Session.configure do |config|
   config.encrypt_redis_data = true  # Encrypt data at rest in Redis
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -1744,7 +1759,8 @@ Session.configure do |config|
   config.compression_threshold = 512
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -1832,7 +1848,7 @@ config.cluster.local_cache_max_size = 100_000  # ~100-500 MB
 Access cache statistics programmatically:
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # Get cache statistics
 stats = store.cache_stats
@@ -1875,7 +1891,7 @@ The cache is automatically invalidated when:
 ### Manual Cache Operations
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # Evict a specific session from local cache only
 # (doesn't delete from Redis or broadcast)
@@ -2139,7 +2155,8 @@ Session.configure do |config|
   redis = Redis.new(url: redis_url)
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: redis
+    client: redis,
+    config: config.cluster
   )
 end
 ```
@@ -2323,11 +2340,11 @@ end
 4. **Verify Pub/Sub** is working:
 
 ```bash
-# In one terminal
-redis-cli SUBSCRIBE session:cluster:invalidate
+# In one terminal (the channel is config.cluster.channel: "$APP_NAME:session:invalidate" above)
+redis-cli SUBSCRIBE "$APP_NAME:session:invalidate"
 
 # In another terminal
-redis-cli PUBLISH session:cluster:invalidate '{"test": true}'
+redis-cli PUBLISH "$APP_NAME:session:invalidate" '{"test": true}'
 ```
 
 ### High Cache Miss Rate
@@ -2398,7 +2415,7 @@ redis = Redis.new
 
 # Application continues working even if clustering fails
 begin
-  store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+  store = Session::ClusteredRedisStore(UserSession).new(client: redis, config: Session.config.cluster)
 rescue ex
   Log.error { "Failed to initialize clustered store: #{ex.message}" }
   store = Session::RedisStore(UserSession).new(client: redis)
@@ -3300,7 +3317,7 @@ MyApp.start [
   Azu::Handler::RequestId.new,
   Session::SessionHandler(UserSession).new(Session.session),
   # ... your other handlers
-]
+] of HTTP::Handler
 ```
 
 ## Use it in endpoints
@@ -3343,11 +3360,13 @@ end
 
 `flash["notice"] = "..."` stores the message for the next request. That request reads it with `context.flash.now["notice"]?`; the request after it no longer sees it. `flash.keep("notice")` carries it over once more, `flash.to_h` returns what a view shows.
 
-Pass them to your page explicitly:
+Azu's template helpers `session` and `flash` read through `Azu.session_adapter` and are empty without one. Install it at boot:
 
 <!-- skip -->
 ```crystal
-HomePage.new(messages: context.flash.to_h)
+Azu.session_adapter = Azu::SessionAdapter.new(
+  flash: ->(context : HTTP::Server::Context) { context.flash.to_h },
+)
 ```
 
 ## Cookies
@@ -3370,7 +3389,7 @@ Choose the store by how you must revoke sessions. The cookie store keeps the ses
 - `context.session` and `context.flash` are valid inside the request's fiber only. Without a `Session::SessionHandler` before the endpoint, in a `spawn`ed fiber, or in a WebSocket channel after the handler returned, they raise `Session::Web::MissingSession`. A fiber that starts the response (streaming, SSE) is fine: the handler saves the request's session for it. Read what you need before you `spawn`.
 - `Session::Web.accessors` (and `use_store`, which calls it) defines the accessors for the whole program: call it once.
 - Static files that pass through the handler also rotate the flash. Mount the static handler before the session handler.
-- Azu's own `Azu::Helpers::Context#session` and `#flash` read unsigned `_session` and `_flash` cookies, not this shard's: pass the values to your templates as shown above.
+- Azu's template helpers `session` and `flash` read this shard's values only through `Azu.session_adapter` (see [Flash messages](#flash-messages)); without an adapter they are empty.
 
 ## Testing
 

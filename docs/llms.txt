@@ -367,7 +367,7 @@
 - [Session API](https://azutoolkit.github.io/azu/docs/session/api/session)
 - [Exceptions](https://azutoolkit.github.io/azu/docs/session/api/exceptions)
 
-## CLI 0.1.71
+## CLI 0.1.72
 
 - [Azu CLI](https://azutoolkit.github.io/azu/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.github.io/azu/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
