@@ -200,6 +200,36 @@ module Azu
         Azu.current_config.handlers.map(&.class.name)
       end
 
+      # One handler of the pipeline: its class name and, for a handler Azu ships, what it does to a request.
+      record PipelineStep, name : String, note : String?
+
+      # What each of Azu's own handlers does, as the pipeline flowchart words it. A handler of the
+      # application's own has no entry, and is drawn without a note.
+      PIPELINE_NOTES = {
+        "Azu::Handler::RequestId"          => "Gives the request an id and returns it in X-Request-ID",
+        "Azu::Handler::Logger"             => "Logs the request with its status and duration",
+        "Azu::Handler::SimpleLogger"       => "Logs the request with its status and duration",
+        "Azu::Handler::Rescuer"            => "Turns an exception raised below into an error response",
+        "Azu::Handler::SecurityHeaders"    => "Adds the browser security headers to the response",
+        "Azu::Handler::Static"             => "Answers with a file from public/ when one matches",
+        "Azu::Handler::CORS"               => "Answers preflights and adds the CORS headers for allowed origins",
+        "Azu::Handler::CSRF"               => "Refuses a state-changing request without a valid CSRF token",
+        "Azu::Handler::Throttle"           => "Refuses a client that sends too many requests",
+        "Azu::Handler::Compression"        => "Compresses the response when the client accepts it",
+        "Azu::Handler::Authentication"     => "Identifies the caller; answers 401 unless the route is public",
+        "Azu::Handler::HealthCheck"        => "Answers the health check path without going further",
+        "Azu::Handler::Locale"             => "Picks the locale from Accept-Language for this request",
+        "Azu::Handler::IpSpoofing"         => "Refuses a request whose forwarded addresses disagree",
+        "Azu::Handler::DevDashboard"       => "Answers this dashboard's own paths",
+        "Azu::Handler::PerformanceMonitor" => "Times the request for this dashboard",
+        "Azu::Inertia::Handler"            => "Inertia protocol: 409 on stale assets, 302 to 303 after a write",
+      }
+
+      # The pipeline with the note of every handler that has one, in execution order.
+      def pipeline_steps : Array(PipelineStep)
+        pipeline.map { |name| PipelineStep.new(name, PIPELINE_NOTES[name]?) }
+      end
+
       # --- Cache and components --------------------------------------------
 
       def cache_stats : CacheStats

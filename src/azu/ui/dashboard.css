@@ -299,17 +299,26 @@
 .azd .azd-mini-list { display: flex; flex-direction: column; gap: 6px; }
 .azd .azd-mini-list li { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; }
 
-.azd .azd-pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 4px; counter-reset: step; }
+/* Middleware flowchart: boxes top to bottom; between two boxes a down arrow (the request) and an up arrow (the response). */
+.azd .azd-flow-legend { margin-bottom: 12px; color: var(--muted); font-size: 12.5px; }
+.azd .azd-pipeline { display: flex; flex-direction: column; gap: 22px; max-width: 620px; counter-reset: step; }
 .azd .azd-node {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: 999px;
-  background: var(--hover); font-family: var(--font-mono); font-size: 12.5px;
+  position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 8px 14px 8px 42px;
+  border: 1px solid var(--border-strong); border-radius: 8px; background: var(--hover); font-size: 12.5px;
 }
-.azd .azd-node:not(:last-child)::after { content: "\2192"; margin-left: 8px; margin-right: -2px; color: var(--faint); }
-.azd .azd-node:not(.is-edge)::before {
-  counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--track); color: var(--muted); font: 600 11px var(--font-sans);
+.azd .azd-node-name, .azd .azd-node > strong { font-family: var(--font-mono); }
+.azd .azd-node-note { color: var(--muted); }
+.azd .azd-node:not(:first-child)::before, .azd .azd-node:not(:first-child)::after {
+  position: absolute; top: -21px; color: var(--faint); font: 14px/20px var(--font-sans);
 }
-.azd .azd-node.is-edge { border-style: dashed; color: var(--muted); }
+.azd .azd-node:not(:first-child)::before { content: "\2193"; left: 25%; }
+.azd .azd-node:not(:first-child)::after { content: "\2191"; right: 25%; }
+.azd .azd-node:not(.is-edge) { counter-increment: step; }
+.azd .azd-node:not(.is-edge) > .azd-node-name::before {
+  content: counter(step); position: absolute; left: 12px; top: 8px; display: inline-grid; place-items: center; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--track); color: var(--muted); font: 600 11px var(--font-sans);
+}
+.azd .azd-node.is-edge { padding-left: 14px; border-style: dashed; color: var(--muted); }
 .azd .azd-node.is-self { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .azd .azd-ns { color: var(--faint); }
 

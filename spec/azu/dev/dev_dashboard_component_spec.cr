@@ -12,6 +12,14 @@ private def provider_for(metrics : Azu::PerformanceMetrics, start_time : Time = 
   DashboardProvider.new(metrics, start_time, Log.for("spec"))
 end
 
+private class DashboardSpecHandler
+  include HTTP::Handler
+
+  def call(context : HTTP::Server::Context)
+    call_next(context)
+  end
+end
+
 describe Azu::Components::DevDashboardComponent do
   it "renders a complete document without the Component wrapper" do
     html = Azu::Components::DevDashboardComponent.new(Azu::PerformanceMetrics.new).render
@@ -36,6 +44,22 @@ describe Azu::Components::DevDashboardComponent do
 
       positions.should eq(positions.sort)
       html.should contain("azd-node is-self")
+    end
+  end
+
+  it "draws the pipeline as a flowchart that ends at the router and the endpoint, with a note on Azu's handlers" do
+    config = Azu::Configuration.new
+    config.handlers = [Azu::Handler::Rescuer.new, DashboardSpecHandler.new] of HTTP::Handler
+
+    Azu.with_config(config) do
+      html = Azu::Components::DevDashboardComponent.new(Azu::PerformanceMetrics.new).render
+      flow = html[html.index!("<ol class='azd-pipeline'")...html.index!("</ol>", html.index!("<ol class='azd-pipeline'"))]
+      order = ["<strong>Request</strong>", "<strong>Rescuer</strong>", "<strong>DashboardSpecHandler</strong>",
+               "<strong>Router</strong>", "<strong>Endpoint</strong>"].map { |box| flow.index!(box) }
+
+      order.should eq(order.sort)
+      flow.should contain("Turns an exception raised below into an error response")
+      flow.scan("azd-node-note").size.should eq(4) # three edges and the Rescuer; the app's own handler has none
     end
   end
 

@@ -34,7 +34,7 @@ module Azu
     # * KPI and metric cards: `Widgets#kpi` and `Widgets#card`; `.azd-kpi`, `.azd-card`, `.azd-spark`
     # * Log viewer and request inspector: `LogsSection`, one `<details>` drawer per entry; level toggles, `.azd-log`
     # * Route tree: `RoutesSection#render_route_tree`; `.azd-tree`, colour-coded `.azd-verb` chips
-    # * Middleware graph: `RoutesSection#render_pipeline`; the numbered `.azd-pipeline` flow
+    # * Middleware graph: `RoutesSection#render_pipeline`; the `.azd-pipeline` flowchart (request down, response back up)
     # * Tracing, Database, Cache, Components, Config: one `*Section` module each
     #
     # Files, all next to this one in `dev_dashboard/`:
