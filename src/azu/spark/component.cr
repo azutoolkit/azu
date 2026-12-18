@@ -3,6 +3,7 @@ require "../markup"
 require "../pub_sub"
 require "./bindings"
 require "./catalog"
+require "./change"
 require "./coercion"
 require "./params"
 require "./socket"
@@ -151,7 +152,8 @@ module Azu
       end
 
       # Declares server owned state. Assigning a new value (`self.count += 1`) schedules a
-      # render. With `persist: true` the value survives reconnects and server restarts inside a
+      # render. Plain values and collections of them are compared by value; any other object counts as
+      # new unless it is the same object (see `Azu::Spark::Change`), so reassigning reloaded records renders. With `persist: true` the value survives reconnects and server restarts inside a
       # signed snapshot kept by the browser, so it must be JSON serializable and not secret.
       macro state(declaration, persist = false)
         {% name = declaration.var %}
@@ -166,7 +168,7 @@ module Azu
         end
 
         def {{ name }}=(value : {{ declaration.type }}) : {{ declaration.type }}
-          unless @{{ name }} == value
+          unless Azu::Spark::Change.unchanged?(@{{ name }}, value)
             @{{ name }} = value
             @socket.try(&.mark_changed({{ name.stringify }}))
           end
@@ -250,7 +252,7 @@ module Azu
           def __spark_assign_props({% unless props.empty? %}*, {% end %}{% for prop in props %}{{ prop[:name] }} : {{ prop[:type] }} = @{{ prop[:name] }}, {% end %}) : Bool
             changed = false
             {% for prop in props %}
-              unless {{ prop[:name] }} == @{{ prop[:name] }}
+              unless Azu::Spark::Change.unchanged?(@{{ prop[:name] }}, {{ prop[:name] }})
                 @{{ prop[:name] }} = {{ prop[:name] }}
                 changed = true
               end
