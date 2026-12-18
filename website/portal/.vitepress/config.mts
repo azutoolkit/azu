@@ -69,7 +69,7 @@ export default defineConfig({
     nav: [
       switcher,
       { text: "Website", link: `${SITE}/`, target: "_self" },
-      { text: "Ecosystem", link: `${SITE}/ecosystem.html`, target: "_self" },
+      { text: "Ecosystem", link: `${SITE}/ecosystem/`, target: "_self" },
     ],
     sidebar: Object.fromEntries(generated.projects.map(p => [`/${p.slug}/`, [
       { text: `${p.name} v${p.version}`, link: `/${p.slug}/` },

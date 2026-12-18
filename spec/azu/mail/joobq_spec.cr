@@ -38,6 +38,11 @@ describe "azu/mail/joobq" do
     memory.messages.map(&.html).should eq(["<p>Hi</p>"])
   end
 
+  it "can be put on a queue whatever was required first" do
+    JoobQ::Queue(Azu::Mail::DeliveryJob).new(MAIL_QUEUE, 1).name.should eq(MAIL_QUEUE)
+    Azu::Mail::DeliveryJob.json_schema.to_json.should contain(%("message"))
+  end
+
   it "raises a refusal worth a retry and drops one that is not" do
     job = Azu::Mail::DeliveryJob.new(message, MAIL_QUEUE)
     with_transport(RefusingTransport.new(retry: true)) do
