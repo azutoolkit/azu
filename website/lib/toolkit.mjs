@@ -299,6 +299,16 @@ export const projects = [
   </div>
 </section>
 <section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Pipeline panel</p>
+      <h2>The middleware chain, drawn</h2>
+      <p class="lead">The Pipeline panel is a flowchart of the handlers the app registered, in order, each with a line on what it does: the request goes down, the response comes back up. <kbd>M</kbd> shows the chain as Mermaid text to paste into a document. It needs an app on azu 1.6.2 or newer.</p>
+    </div>
+    {{shot cli-dev-pipeline}}
+  </div>
+</section>
+<section class="section-tight">
   <div class="wrap reveal">
     <div class="section-head">
       <p class="eyebrow amber">Mailers and Features</p>

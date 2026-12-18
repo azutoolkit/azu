@@ -70,6 +70,14 @@ export const shots = {
     alt: "The Features panel of azu dev: two flags, one on. new_checkout is off on a 25% rollout, beta_search is on by a switch, and the details pane says what decides the selected flag.",
     caption: "The Features panel: every flag the app defines, whether it is on, and what decides it. The panel only reads; flags change in code or the environment.",
   },
+  "cli-dev-pipeline": {
+    ...term,
+    width: 2520,
+    height: 1760,
+    title: "azu dev · Pipeline",
+    alt: "The Pipeline panel of azu dev: a flowchart of the app's middleware, a Request box and then numbered boxes for CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer and SecurityHeaders, each with a one-line note, joined by a request arrow going down and a response arrow coming up; the card says 8 handlers and shows rows 1 to 37 of 54.",
+    caption: "The Pipeline panel draws the handler chain in the order the app registered it: the request goes down, the response comes back up. <kbd>M</kbd> shows the same chain as Mermaid text.",
+  },
   "dev-dashboard-overview": {
     ...web,
     width: 2880,
@@ -101,6 +109,14 @@ export const shots = {
     title: "/dev-dashboard · Features",
     alt: "The Features page of the Azu development dashboard: two flags, one on. beta_search is on by a switch; new_checkout is off on a 25% rollout.",
     caption: "The Features page lists the flags from <code>azu/features</code> and what decides each one right now.",
+  },
+  "dev-dashboard-pipeline": {
+    ...web,
+    width: 2880,
+    height: 2480,
+    title: "/dev-dashboard · Routes",
+    alt: "The Routes page of the Azu development dashboard: a flowchart from Client through eight numbered handlers, CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer, SecurityHeaders and Static, to the Router and the Endpoint, with solid request arrows going down and dotted response arrows coming back up.",
+    caption: "The Routes page of the generated app: its eight handlers in order, each with what it does, and the round trip of a request.",
   },
   "joobqui-overview": {
     ...web,

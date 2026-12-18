@@ -53,6 +53,71 @@
     if (focus) tab.focus();
     if (hash) { try { history.replaceState(null, '', `#${id}`); } catch { /* sandboxed frame */ } }
     announceFilter();
+    if (id === 'routes') drawPipeline();
+  }
+
+  // ---------- middleware flowchart (Mermaid) ----------
+  // The server writes the chart's structure; the colours come from the theme's tokens, resolved here because
+  // Mermaid needs plain colours. Mermaid is fetched from the dashboard's own path the first time Routes opens.
+  // Until it has drawn, and if it cannot, the plain list under it stays.
+  let mermaidLoad = null;
+  let pipelineTheme = null;
+
+  // A theme token as #rrggbb: painted on a canvas pixel, since a token may be any CSS colour and Mermaid's
+  // style lines take neither commas nor functions.
+  function token(name) {
+    const probe = document.createElement('i');
+    probe.style.cssText = `position:absolute;visibility:hidden;color:var(${name})`;
+    root.append(probe);
+    const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+    context.fillStyle = getComputedStyle(probe).color;
+    probe.remove();
+    context.fillRect(0, 0, 1, 1);
+    return `#${[...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((part) => part.toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  function pipelineSource(box) {
+    const count = Number(box.dataset.steps) + 2; // edges each way: client, the handlers, router, endpoint
+    const down = Array.from({ length: count }, (_, i) => i).join(',');
+    const up = Array.from({ length: count }, (_, i) => i + count).join(',');
+    const [text, muted, accent, good, strong, panel] = ['--text', '--muted', '--accent', '--good', '--border-strong', '--glass-solid'].map(token);
+    return `${$('pre', box).textContent}
+  classDef step fill:${panel},stroke:${strong},color:${text},stroke-width:1px,rx:10,ry:10
+  classDef self fill:${panel},stroke:${accent},color:${text},stroke-width:2px,rx:10,ry:10
+  classDef edge fill:${panel},stroke:${strong},color:${muted},stroke-dasharray:4 3
+  classDef target fill:${panel},stroke:${good},color:${text},stroke-width:2px
+  linkStyle ${down} stroke:${accent},stroke-width:2px
+  linkStyle ${up} stroke:${good},stroke-width:1.5px
+`;
+  }
+
+  function drawPipeline() {
+    const box = $('.azd-mermaid');
+    if (!box || pipelineTheme === root.dataset.theme) return;
+    const theme = pipelineTheme = root.dataset.theme;
+    mermaidLoad ??= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = box.dataset.mermaid;
+      script.onload = () => resolve(window.mermaid);
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    mermaidLoad.then((mermaid) => {
+      mermaid.initialize({
+        startOnLoad: false, securityLevel: 'strict', theme: 'base',
+        flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 36, rankSpacing: 30, wrappingWidth: 520, padding: 14, useMaxWidth: false },
+        themeVariables: {
+          fontFamily: getComputedStyle($('.azd-mermaid pre')).fontFamily, fontSize: '13px', primaryTextColor: token('--text'),
+          lineColor: token('--accent'), edgeLabelBackground: token('--glass-solid'),
+        },
+      });
+      return mermaid.render(`azd-flow-${theme}`, pipelineSource(box));
+    }).then(({ svg }) => {
+      if (theme !== root.dataset.theme) return;
+      $('.azd-mermaid-out', box).innerHTML = svg;
+      box.hidden = false;
+      box.nextElementSibling.hidden = true;
+    }).catch((error) => { pipelineTheme = null; console.warn('azu dashboard: pipeline flowchart not drawn', error); });
   }
 
   // Arrow keys move between tabs (roving tabindex, automatic activation).
@@ -116,6 +181,7 @@
     root.dataset.theme = theme;
     if (remember) store.set('theme', theme);
     $('[data-action="theme"]').setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    if (state.tab === 'routes') drawPipeline();
   }
   const toggleTheme = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
 

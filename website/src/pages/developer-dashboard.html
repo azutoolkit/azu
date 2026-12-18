@@ -46,6 +46,18 @@ page: ecosystem
   </div>
 </section>
 
+<section class="section-tight" id="pipeline">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Middleware pipeline</p>
+      <h2>The handlers a request passes, in order</h2>
+      <p class="lead">The Routes page draws the handler chain as a flowchart: the client, each handler the app registered with a line on what it does, the router and the endpoint. Solid arrows carry the request down, dotted ones the response back up. The chart is drawn by a copy of Mermaid that ships with <code>azu/dev</code>, so the page still loads nothing from elsewhere.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/how-to/performance/use-dev-dashboard.md}}">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-pipeline}}
+  </div>
+</section>
+
 <section class="section-tight">
   <div class="wrap kit-split reveal">
     <div>
@@ -90,6 +102,8 @@ page: ecosystem
       <p class="lead"><code>azu dev</code> builds and runs the app, and the app sends it a snapshot every second. The terminal dashboard draws it: health, requests, queries, errors, jobs, mail and flags, next to the build and the log.</p>
     </div>
     {{shot cli-dev-overview}}
+    <p class="lead" style="margin-top:2rem">The Pipeline panel is the same handler chain in the terminal, for an app on azu 1.6.2 or newer.</p>
+    {{shot cli-dev-pipeline}}
     <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/cli/#dev">azu dev on the CLI page <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
