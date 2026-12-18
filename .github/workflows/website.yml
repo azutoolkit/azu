@@ -1,8 +1,7 @@
 name: Website
 
 # Builds the site in website/ and publishes it with GitHub Pages, which serves the gh-pages branch of this
-# repository at https://azutoolkit.github.io/azu/. The 2021 MkDocs site that branch held is kept under /legacy/
-# (website/deploy.sh moves it there on the first run and never touches it again).
+# repository at https://azutoolkit.github.io/azu/. Each deploy replaces the whole branch (website/deploy.sh).
 #
 # It runs when a push to master changes the site, and after every Crystal CI run on master: the site shows the
 # version in shard.yml, the feature list in docs/, the README's code and the benchmark snapshots, and the release
@@ -98,7 +97,7 @@ jobs:
           ref: gh-pages
           path: pages
 
-      - name: Put the site and the portal in place (the 2021 site moves to legacy/ the first time)
+      - name: Put the site and the portal in place
         if: github.ref == 'refs/heads/master'
         run: website/deploy.sh website/_site pages website/portal/dist
 

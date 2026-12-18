@@ -3,10 +3,8 @@
 #
 #   website/deploy.sh <built site> <checkout of gh-pages> [<built portal>]
 #
-# The portal (website/portal/dist) goes to docs/; its _legacy/ redirect pages replace the HTML pages of legacy/.
-# The first time, the checkout holds the 2021 MkDocs site: all of it moves to
-# legacy/. After that the root is this site (marked by .azu-site): everything
-# but legacy/ is replaced by the new build. It only changes files; the caller
+# Everything in the checkout is replaced: the site at the root, the portal (website/portal/dist) in docs/. The
+# checkout must already hold this site (marked by .azu-site), or be empty. It only changes files; the caller
 # commits and pushes.
 set -euo pipefail
 
@@ -16,31 +14,22 @@ portal=${3:-}
 site=$(cd "$site" && pwd)
 if [ -n "$portal" ]; then
   portal=$(cd "$portal" && pwd)
-  [ -f "$portal/index.html" ] && [ -d "$portal/_legacy" ] || { echo "deploy: $portal is not a built portal (npm run build in website/portal)" >&2; exit 1; }
+  [ -f "$portal/index.html" ] || { echo "deploy: $portal is not a built portal (npm run build in website/portal)" >&2; exit 1; }
 fi
 [ ! -e "$site/docs" ] || { echo "deploy: the site must not contain docs/; the portal goes there" >&2; exit 1; }
-
 [ -f "$site/index.html" ] && [ -f "$site/.azu-site" ] || { echo "deploy: $site is not a built site (run node website/build.mjs)" >&2; exit 1; }
 [ -d "$pages/.git" ] || [ -f "$pages/.git" ] || { echo "deploy: $pages is not a git checkout" >&2; exit 1; }
-[ ! -e "$site/legacy" ] || { echo "deploy: the build must not contain legacy/" >&2; exit 1; }
 
 cd "$pages"
-if [ -f .azu-site ]; then
-  find . -mindepth 1 -maxdepth 1 ! -name .git ! -name legacy -exec rm -rf {} +
-elif [ -e legacy ]; then
-  echo "deploy: legacy/ exists but the root is not this site; not touching the branch" >&2
+if [ ! -f .azu-site ] && [ -n "$(find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .nojekyll -print -quit)" ]; then
+  echo "deploy: $pages holds something other than this site; not touching the branch" >&2
   exit 1
-else
-  mkdir legacy
-  find . -mindepth 1 -maxdepth 1 ! -name .git ! -name legacy ! -name .nojekyll -exec mv {} legacy/ \;
-  echo "deploy: moved the previous site to legacy/"
 fi
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -a "$site"/. .
 if [ -n "$portal" ]; then
-  mkdir -p docs legacy
+  mkdir docs
   cp -a "$portal"/. docs/
-  cp -a docs/_legacy/. legacy/
-  rm -rf docs/_legacy
-  echo "deploy: the docs portal is in docs/, legacy/ redirects to it"
+  echo "deploy: the docs portal is in docs/"
 fi
 echo "deploy: $(cat .azu-site) is in place"

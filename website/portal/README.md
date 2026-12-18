@@ -5,7 +5,7 @@ site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this f
 
 ```bash
 cd website/portal && npm ci
-npm run build     # sync + vitepress build + llms.txt + redirects -> dist/
+npm run build     # sync + vitepress build + llms.txt + GitBook map -> dist/
 npm run check     # links, anchors, cross-project version pins
 npm test          # the GitBook converter
 npm run audit     # browser: themes, search, no overflow at 390/768/1280 (needs a build)
@@ -22,7 +22,7 @@ The repositories are read from `DOCS_SOURCES` (default: the folder holding this 
 | `scripts/convert.mjs` | GitBook blocks (`hint`, `tabs`, `stepper`, `code`, `content-ref`) to VitePress |
 | `scripts/tokens.mjs` | colours and code theme from `website/src/assets/css/site.css` |
 | `scripts/llms.mjs` | `llms.txt` and `llms-full.txt`, per project and for the portal |
-| `scripts/redirects.mjs` | the 2021 site's pages (`redirects/legacy.json`) and the GitBook map (`redirects.json`) |
+| `scripts/redirects.mjs` | the GitBook map (`redirects.json`): every old GitBook address and its page here |
 
 A new page appears once it is in its project's `SUMMARY.md`. A new project goes in `projects.mjs`,
 `scripts/api-docs.sh` and `.github/workflows/website.yml`.

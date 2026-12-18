@@ -77,8 +77,7 @@ The files are 41 to 207 KB, about 1.7 MB together. Keep a new one under about 25
 ## Deployment
 
 `.github/workflows/website.yml` builds and checks the site, then `deploy.sh` copies it into the `gh-pages` branch,
-which GitHub Pages serves. The 2021 MkDocs site that branch held lives on under `/legacy/`: the first deploy moved it
-there and later deploys replace everything except that folder.
+which GitHub Pages serves. Each deploy replaces the whole branch: the site at the root, the docs portal in `docs/`.
 
 ## Themes
 

@@ -17,8 +17,6 @@ const BLOB = "https://github.com/azutoolkit/azu/blob/master/"
 // Snippets that are not README code: commands of this repository's own scripts,
 // and the shard.yml whose version constraint the build fills in.
 const OWN = new Set(["bench.sh", "shard.yml"])
-// Published next to the site by the deploy workflow, not part of the build.
-const DEPLOYED = ["legacy/"]
 
 const problems = []
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]))
@@ -50,7 +48,6 @@ for (const file of pages) {
       if (!path.startsWith("/azu/")) problems.push(`${name}: ${url} must be absolute (the 404 page is served for any path)`)
       path = path.replace(/^\/azu\//, "")
     }
-    if (DEPLOYED.some(prefix => path.replace(/^(\.\.?\/)+/, "").startsWith(prefix))) continue
     let target = path === "" ? file : join(absolute ? site : dirname(file), path)
     if (existsSync(target) && statSync(target).isDirectory()) target = join(target, "index.html")
     if (!existsSync(target)) {
