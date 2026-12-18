@@ -235,6 +235,22 @@
   </div>
 </section>
 <section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Pipeline panel</p>
+      <h2>The middleware chain, drawn</h2>
+      <p class="lead">The Pipeline panel is a flowchart of the handlers the app registered, in order, each with a line on what it does: the request goes down, the response comes back up. <kbd>M</kbd> shows the chain as Mermaid text to paste into a document. It needs an app on azu 1.6.2 or newer.</p>
+    </div>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Pipeline</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-pipeline.webp"><img src="../../assets/img/shots/cli-dev-pipeline.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The Pipeline panel of azu dev: a flowchart of the app's middleware, a Request box and then numbered boxes for CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer and SecurityHeaders, each with a one-line note, joined by a request arrow going down and a response arrow coming up; the card says 8 handlers and shows rows 1 to 37 of 54."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The Pipeline panel draws the handler chain in the order the app registered it: the request goes down, the response comes back up. <kbd>M</kbd> shows the same chain as Mermaid text.</figcaption>
+</figure>
+  </div>
+</section>
+<section class="section-tight">
   <div class="wrap reveal">
     <div class="section-head">
       <p class="eyebrow amber">Mailers and Features</p>

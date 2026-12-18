@@ -131,6 +131,24 @@
   </div>
 </section>
 
+<section class="section-tight" id="pipeline">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Middleware pipeline</p>
+      <h2>The handlers a request passes, in order</h2>
+      <p class="lead">The Routes page draws the handler chain as a flowchart: the client, each handler the app registered with a line on what it does, the router and the endpoint. Solid arrows carry the request down, dotted ones the response back up. The chart is drawn by a copy of Mermaid that ships with <code>azu/dev</code>, so the page still loads nothing from elsewhere.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.github.io/azu/docs/azu/how-to/performance/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Routes</span></div>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-pipeline.webp"><img src="../../assets/img/shots/dev-dashboard-pipeline.webp" width="2880" height="2480" loading="lazy" decoding="async" alt="The Routes page of the Azu development dashboard: a flowchart from Client through eight numbered handlers, CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer, SecurityHeaders and Static, to the Router and the Endpoint, with solid request arrows going down and dotted response arrows coming back up."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The Routes page of the generated app: its eight handlers in order, each with what it does, and the round trip of a request.</figcaption>
+</figure>
+  </div>
+</section>
+
 <section class="section-tight">
   <div class="wrap kit-split reveal">
     <div>
@@ -198,6 +216,14 @@
     <a class="capture-link" href="../../assets/img/shots/cli-dev-overview.webp"><img src="../../assets/img/shots/cli-dev-overview.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The azu dev terminal dashboard on its Overview panel: a navigation column ending in Mailers and Features, a system health card at 70, cards for uptime, memory, latency, routes, traffic, errors, cache, database, components and runtime, and the latest log lines and queries of the running app."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption><code>azu dev</code> after a few requests to the scaffolded blog. The app reports its own numbers to the terminal: 16 requests, a 404, 8 queries.</figcaption>
+</figure>
+    <p class="lead" style="margin-top:2rem">The Pipeline panel is the same handler chain in the terminal, for an app on azu 1.6.2 or newer.</p>
+    <figure class="capture capture-term">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev · Pipeline</span></div>
+    <a class="capture-link" href="../../assets/img/shots/cli-dev-pipeline.webp"><img src="../../assets/img/shots/cli-dev-pipeline.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The Pipeline panel of azu dev: a flowchart of the app's middleware, a Request box and then numbered boxes for CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer and SecurityHeaders, each with a one-line note, joined by a request arrow going down and a response arrow coming up; the card says 8 handlers and shows rows 1 to 37 of 54."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The Pipeline panel draws the handler chain in the order the app registered it: the request goes down, the response comes back up. <kbd>M</kbd> shows the same chain as Mermaid text.</figcaption>
 </figure>
     <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="../../ecosystem/cli/#dev">azu dev on the CLI page <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
