@@ -300,6 +300,15 @@
 .azd .azd-mini-list li { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; }
 
 /* Middleware flowchart: boxes top to bottom; between two boxes a down arrow (the request) and an up arrow (the response). */
+/* Mermaid sizes each box from its label before these rules apply: they may recolour and shrink text, never widen it. */
+.azd .azd-mermaid pre { display: none; font-family: var(--font-mono); }
+.azd .azd-mermaid-out { overflow-x: auto; }
+.azd .azd-mermaid-out svg { display: block; margin: 0 auto; }
+.azd .azd-mermaid-out .nodeLabel { display: block; line-height: 1.5; text-align: center; }
+.azd .azd-mermaid-out .nodeLabel b { font-weight: 600; }
+.azd .azd-mermaid-out .nodeLabel small { color: var(--faint); font-size: 11px; }
+.azd .azd-mermaid-out .nodeLabel i { color: var(--muted); font: 12px var(--font-sans); }
+.azd .azd-mermaid-out .edgeLabel { color: var(--muted); font-size: 11.5px; }
 .azd .azd-flow-legend { margin-bottom: 12px; color: var(--muted); font-size: 12.5px; }
 .azd .azd-pipeline { display: flex; flex-direction: column; gap: 22px; max-width: 620px; counter-reset: step; }
 .azd .azd-node {

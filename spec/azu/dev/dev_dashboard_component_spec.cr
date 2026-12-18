@@ -63,6 +63,33 @@ describe Azu::Components::DevDashboardComponent do
     end
   end
 
+  it "carries the pipeline as Mermaid source, with the plain list kept as the fallback" do
+    config = Azu::Configuration.new
+    config.handlers = [Azu::Handler::Rescuer.new, DashboardSpecHandler.new, Azu::Handler::DevDashboard.new] of HTTP::Handler
+
+    Azu.with_config(config) do
+      provider = provider_for(Azu::PerformanceMetrics.new)
+      source = provider.pipeline_mermaid
+
+      source.lines.first.should eq("flowchart TD")
+      source.should contain(%(h1["<b>1 · Rescuer</b> <small>Azu::Handler</small><br/><i>Turns an exception raised below into an error response</i>"]:::step))
+      source.should contain(%(h2["<b>2 · DashboardSpecHandler</b>"]:::step))
+      source.should contain(%(h3["<b>3 · DevDashboard</b>))
+      source.should contain(":::self")
+      source.should contain("client ==>|request| h1 ==> h2 ==> h3 ==> router ==> endpoint")
+      source.should contain("endpoint -.-> router -.-> h3 -.-> h2 -.-> h1 -.->|response| client")
+
+      html = Azu::Components::DevDashboardComponent.new(Azu::PerformanceMetrics.new, Azu.current_config.log, Time.utc, "/dash").render
+      html.should contain("data-mermaid='/dash/mermaid.js'")
+      html.should contain("data-steps='3'")
+      html.should contain("<ol class='azd-pipeline'")
+    end
+  end
+
+  it "keeps a handler name from breaking out of its Mermaid label" do
+    Azu::Dev::DashboardSnapshot.mermaid_text(%(A"B<c>`d&)).should eq("A#quot;B#lt;c#gt;#96;d#amp;")
+  end
+
   it "says so when no pipeline was registered" do
     config = Azu::Configuration.new
 

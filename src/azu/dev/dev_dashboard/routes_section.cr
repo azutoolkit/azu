@@ -23,6 +23,12 @@ module Azu
               empty_state "Pipeline not registered", "Start the app with MyApp.start [handlers] (App#start) so their order can be shown here.", "pipeline"
             else
               div "Request goes down, response comes back up through the same handlers.", class: "azd-flow-legend"
+              # Mermaid draws this source when the script loads; the list below is what shows until then,
+              # and what stays without JavaScript.
+              div class: "azd-mermaid", data_mermaid: "#{@path}/mermaid.js", data_steps: steps.size.to_s, hidden: nil do
+                pre provider.pipeline_mermaid
+                div class: "azd-mermaid-out", role: "img", aria_label: "Flowchart of the middleware pipeline"
+              end
               ol class: "azd-pipeline" do
                 render_pipeline_edge "Request", "from the client"
                 steps.each { |step| render_pipeline_node(step) }
