@@ -70,7 +70,7 @@
         <li><a href="../../features/">Features</a></li>
         <li><a href="../../performance/">Performance</a></li>
         <li><a href="../../ecosystem/" aria-current="page">Toolkit</a></li>
-        <li><a href="https://azutopia.gitbook.io/azu/">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+        <li><a href="https://azutoolkit.github.io/azu/docs/">Docs</a></li>
       </ul>
       <div class="nav-actions">
         <a class="nav-github" href="https://github.com/azutoolkit/azu"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
@@ -93,8 +93,8 @@
     <p class="kit-tagline">See what the app is doing while you write it.</p>
     <p class="lead">One <code>require</code> gives the running app a dashboard: its requests, SQL, errors, jobs, mail and feature flags. Open it in the browser at <code>/dev-dashboard</code>, or read the same numbers in the terminal with <code>azu dev</code>.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="https://azutopia.gitbook.io/azu/how-to-guides/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-ghost" href="https://azutopia.gitbook.io/azu/reference/azu-dev">Reference <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
+      <a class="btn btn-primary" href="https://azutoolkit.github.io/azu/docs/azu/how-to/performance/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="https://azutoolkit.github.io/azu/docs/azu/reference/dev/azu-dev">Reference <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
     </div>
     <ul class="hero-meta"><li class="pill"><code>require "azu/dev"</code></li><li class="pill">Serves in development only</li><li class="pill">Part of Azu, no extra shard</li></ul>
   </div>
@@ -137,7 +137,7 @@
       <p class="eyebrow amber">Database</p>
       <h2>Every query, and the request that ran it</h2>
       <p class="lead">With the CQL bridge each statement is listed with its time, the request it belongs to and the line it came from. Slow statements and N+1 patterns are called out, and a SQL playground runs a query against the development database.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://azutopia.gitbook.io/azu/reference/database-dashboard">Database dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.github.io/azu/docs/azu/reference/database-dashboard">Database dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -155,7 +155,7 @@
       <p class="eyebrow amber">Mail</p>
       <h2>What was sent, without the message</h2>
       <p class="lead">An app that loads <code>azu/mail</code> gets a Mail tab: the last 100 deliveries with mailer, transport, recipient count, outcome and duration. It never shows an address, a subject or a body, and the count beside the tab is the failed deliveries.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://azutopia.gitbook.io/azu/reference/mail">Mail <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.github.io/azu/docs/azu/reference/api/mail">Mail <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -173,7 +173,7 @@
       <p class="eyebrow amber">Feature flags</p>
       <h2>Which flags are on, and why</h2>
       <p class="lead">An app that loads <code>azu/features</code> gets a Features tab: every flag, whether it is on, and what decides it: the environment, a switch, a rollout or the default. The tab only reads.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://azutopia.gitbook.io/azu/reference/features">Feature flags <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.github.io/azu/docs/azu/reference/api/features">Feature flags <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -226,7 +226,7 @@
       <h2>Turn it on</h2>
       <p class="lead">Require <code>azu/dev</code> after <code>azu</code> and put the dashboard and the performance monitor in the handler chain. <code>require "azu"</code> alone loads none of it, and the dashboard passes every request on outside development.</p>
       <p>A project from <code>azu new</code> already mounts both.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://azutopia.gitbook.io/azu/how-to-guides/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.github.io/azu/docs/azu/how-to/performance/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div class="window" data-copy>
       <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/my_app.cr</span></div>
@@ -275,10 +275,10 @@ dashboard.metrics.same?(monitor.metrics)             <span class="tok-c"># =&gt;
     <nav aria-label="Learn">
       <h2>Learn</h2>
       <ul>
-        <li><a href="https://azutopia.gitbook.io/azu/">Documentation</a></li>
-        <li><a href="https://azutopia.gitbook.io/azu/start-here/getting-started">Tutorial</a></li>
-        <li><a href="https://azutopia.gitbook.io/azu/start-here/examples">Examples</a></li>
-        <li><a href="https://azutopia.gitbook.io/azu/reference/breaking-changes">Breaking changes</a></li>
+        <li><a href="https://azutoolkit.github.io/azu/docs/">Documentation</a></li>
+        <li><a href="https://azutoolkit.github.io/azu/docs/azu/tutorials/getting-started">Tutorial</a></li>
+        <li><a href="https://azutoolkit.github.io/azu/docs/azu/examples">Examples</a></li>
+        <li><a href="https://azutoolkit.github.io/azu/docs/azu/reference/breaking-changes">Breaking changes</a></li>
       </ul>
     </nav>
     <nav aria-label="Toolkit">
@@ -298,14 +298,13 @@ dashboard.metrics.same?(monitor.metrics)             <span class="tok-c"># =&gt;
       <ul>
         <li><a href="https://github.com/azutoolkit/azu">GitHub</a></li>
         <li><a href="https://github.com/azutoolkit/azu/issues">Issues</a></li>
-        <li><a href="https://azutopia.gitbook.io/azu/contributing/setup">Contributing</a></li>
+        <li><a href="https://azutoolkit.github.io/azu/docs/azu/contributing/setup">Contributing</a></li>
         <li><a href="https://github.com/azutoolkit/azu/blob/master/SECURITY.md">Security</a></li>
       </ul>
     </nav>
   </div>
   <div class="wrap footer-base">
     <p>Azu 1.6.2 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
-    <p><a href="../../legacy/">2021 documentation archive</a></p>
   </div>
 </footer>
 <script src="../../assets/js/site.js" defer onerror="document.documentElement.className = 'no-js'"></script>

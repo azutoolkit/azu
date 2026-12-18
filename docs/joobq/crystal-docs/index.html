@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.8.3">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>joobq 0.8.3</title>
+  <script type="text/javascript">
+  CrystalDocs.base_path = "";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.8.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ" data-name="joobq">
+      <a href="JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1><a id="joob-q" class="anchor" href="#joob-q">  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>JoobQ</h1>
+<div align="center">
+<p><img src="./joobq-logo.png" alt="JoobQ Logo" /></p>
+<p><strong>Background jobs for Crystal on your own Redis: typed jobs, retries, dead letters and cron. MIT licensed.</strong></p>
+<p><a href="https://github.com/azutoolkit/joobq/actions/workflows/ci.yml"><img src="https://github.com/azutoolkit/joobq/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI" /></a>
+<a href="https://github.com/azutoolkit/joobq/tags"><img src="https://img.shields.io/github/v/tag/azutoolkit/joobq?label=version&amp;sort=semver" alt="Version" /></a>
+<a href="docs/reference/compatibility.md"><img src="https://img.shields.io/badge/crystal-%3E=%201.22.0-black" alt="Crystal" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a></p>
+<p><a href="#quickstart">Quickstart</a> • <a href="docs/README.md">Documentation</a> • <a href="#beyond-crystal-sdks-workflows-and-a-console">Other languages, workflows, console</a> • <a href="https://www.joobq.io">joobq.io</a></p>
+</div>
+<hr />
+<p>JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. This shard runs jobs in any Crystal program, straight on
+your Redis, with no server and no licence key. Worker SDKs for nine more languages, durable workflows and an operator
+console build on it: see <a href="#beyond-crystal-sdks-workflows-and-a-console">Beyond Crystal</a>.</p>
+<h2><a id="quickstart" class="anchor" href="#quickstart">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Quickstart</h2>
+<p>You need Crystal 1.22 or newer and a Redis 6.2 or newer server on <code>localhost:6379</code>.</p>
+<p><strong>1. Add the shard</strong> to your <code>shard.yml</code>, then run <code>shards install</code>:</p>
+<pre><code class="language-yaml">dependencies:
+  joobq:
+    github: azutoolkit/joobq</code></pre>
+<p><strong>2. Write a job and a worker</strong> in <code>src/worker.cr</code>:</p>
+<!-- The same program as examples/docs/core/first_job.cr, which CI compiles. Change both together. -->
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;joobq&quot;</span>
+
+<span class="k">struct</span> <span class="t">ProcessOrderJob</span>
+  <span class="k">include</span> <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>
+
+  @queue <span class="o">=</span> <span class="s">&quot;orders&quot;</span>
+  getter order_id : <span class="t">Int64</span>
+
+  <span class="k">def</span> <span class="m">initialize</span>(@order_id : <span class="t">Int64</span>)
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="m">perform</span>
+    puts <span class="s">&quot;Processed order </span><span class="i">#{</span>order_id<span class="i">}</span><span class="s">&quot;</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="t">JoobQ</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  config.rest_api_enabled <span class="o">=</span> <span class="n">false</span>
+  queue <span class="s">&quot;orders&quot;</span>, <span class="n">2</span>, <span class="t">ProcessOrderJob</span>
+<span class="k">end</span>
+
+<span class="t">ProcessOrderJob</span>.enqueue(order_id: <span class="n">42_i64</span>)
+<span class="t">JoobQ</span>.forge</code></pre>
+<p><strong>3. Run it:</strong></p>
+<pre><code class="language-sh">crystal run src/worker.cr</code></pre>
+<p>Among JoobQ's log lines you should see <code>Processed order 42</code>. Press Ctrl-C to stop: the worker finishes its job first.</p>
+<p>Next: the <a href="docs/tutorials/first-background-job.md">first background job tutorial</a> explains each line, and
+<a href="docs/how-to/write-and-enqueue-jobs.md">Write and enqueue jobs</a>, <a href="docs/how-to/handle-failures.md">Handle failures</a> and
+<a href="docs/how-to/run-cron-and-recurring-jobs.md">Run cron and recurring jobs</a> cover what most applications need next.</p>
+<h2><a id="beyond-crystal-sd-ks-workflows-and-a-console" class="anchor" href="#beyond-crystal-sd-ks-workflows-and-a-console">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Beyond Crystal: SDKs, workflows and a console</h2>
+<p>| You need | Use | Licence |
+| --- | --- | --- |
+| Jobs, retries, dead letters and cron in a Crystal application | This shard | MIT, free |
+| Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares | The <a href="https://www.joobq.io/languages">JoobQ SDKs</a> | SDKs are MIT; they connect to a JoobQUI server |
+| Durable workflows, sagas with compensation, batches, unique jobs, rate limits | <a href="https://www.joobq.io/workflows">JoobQ Pro</a> | Commercial, included with every JoobQUI licence |
+| A console for operators: live queues, dead-letter triage, roles, audit log | <a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers | Commercial, 14-day trial without a card |</p>
+<p><a href="https://www.joobq.io/console"><img src="./joobqui-console.webp" alt="The JoobQUI console: live throughput, latency percentiles, queues and dead letters" /></a></p>
+<p><em>The JoobQUI console, shown with synthetic data.</em></p>
+<p>SDK workers long-poll the gateway of a JoobQUI server that you host; they never hold Redis credentials. Six SDKs
+install from their registries:</p>
+<pre><code class="language-sh">pip install joobq                             # Python
+npm install joobq                             # TypeScript
+gem install joobq                             # Ruby
+go get github.com/azutoolkit/joobq-sdk-go     # Go
+cargo add joobq                               # Rust
+composer require azutoolkit/joobq             # PHP</code></pre>
+<p>Java, .NET and Elixir are in the <a href="https://www.joobq.io/docs/develop/">SDK install guide</a>.</p>
+<ul>
+<li><a href="https://www.joobq.io/docs/quickstart.html">Start a server and run your first worker</a></li>
+<li><a href="https://www.joobq.io/comparison">What is open source and what a licence adds</a></li>
+<li><a href="https://www.joobq.io/pricing">Pricing</a>: one flat price per deployment; workers, accounts and jobs are not counted</li>
+</ul>
+<h2><a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Overview</h2>
+<p>Start with the <strong><a href="docs/README.md">unified JoobQ and JoobQ Pro documentation</a></strong>: released-version quick starts, Core concepts, Pro workflows, configuration, and recovery guides. <a href="docs/how-to/add-pro.md">Adding Pro</a> explains repository access, the compatible dependency pair, and feature setup.</p>
+<p>For workflows, follow the <a href="docs/tutorials/first-pro-workflow.md">typed DSL quick start</a>, available since <strong>JoobQ Pro v0.2.2</strong>, then explore <a href="docs/tutorials/parallel-workflow-dsl.md">sequential and parallel flows</a>. The authoring API remains a preview; existing constructors remain supported.</p>
+<p>Explore task-based <a href="docs/how-to/README.md">Guides</a>, reusable <a href="docs/explanation/application-architecture.md">Design Patterns</a>, <a href="docs/explanation/application-architecture.md">Production Deployment</a>, and <a href="docs/how-to/prepare-a-cloud-deployment.md">preparing a cloud deployment</a> on your own infrastructure.</p>
+<blockquote>
+<p>Enterprise v1 remains under review. The opt-in <a href="design/durable-runtime-guide.md">leased runtime and migration guide</a> describes the new delivery API, management authentication and compatibility changes. See <a href="design/implementation-validation.md">validation and open release gates</a> before deployment.</p>
+</blockquote>
+<p><strong>JoobQ</strong> is an asynchronous job queue system built for the Crystal programming language. Designed for both simplicity and scalability, JoobQ provides a robust framework for managing background job processing in applications of any size—from startup MVPs to large-scale distributed systems.</p>
+<h3><a id="why-choose-joob-q" class="anchor" href="#why-choose-joob-q">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Why Choose JoobQ?</h3>
+<p>JoobQ combines the performance advantages of Crystal with the reliability of Redis to deliver a job queue system that doesn't compromise on speed, reliability, or developer experience.</p>
+<p><strong>Performance</strong></p>
+<ul>
+<li>Batched Redis operations; measure sustained completion throughput for your workload</li>
+<li>Built on Crystal's efficient concurrency model</li>
+<li>Optimized Redis operations for minimal latency</li>
+</ul>
+<p><strong>Reliability</strong></p>
+<ul>
+<li>Automatic retry mechanisms with exponential backoff</li>
+<li>Dead letter queue for failed job analysis</li>
+<li>Job expiration: a job past its <code>expires</code> deadline is dead-lettered instead of started (there is no execution timeout: a running job is not stopped)</li>
+<li>At-least-once delivery: a job can run more than once, and enqueues are not deduplicated</li>
+<li>Graceful draining and best-effort requeue; jobs must tolerate redelivery</li>
+</ul>
+<p><strong>Developer Experience</strong></p>
+<ul>
+<li>Clean, intuitive API following Crystal idioms</li>
+<li>Optional REST management API: off by default, guarded by bearer tokens</li>
+<li>Type-safe job definitions</li>
+<li>Minimal configuration required</li>
+</ul>
+<p><strong>Flexibility</strong></p>
+<ul>
+<li>Priority-based queue processing</li>
+<li>Cron-like recurring job scheduling</li>
+<li>Dynamic throttling and rate limiting</li>
+<li>Middleware support for cross-cutting concerns</li>
+</ul>
+<h3><a id="key-features" class="anchor" href="#key-features">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Key Features</h3>
+<ul>
+<li><strong>🚀 Measured Performance</strong>: Benchmark completed work with your payloads, TLS and durability settings; see <a href="design/implementation-validation.md">current evidence and open release gates</a></li>
+<li><strong>⚡ Priority Queues</strong>: Configure worker allocation based on queue priority</li>
+<li><strong>🔄 Retry Logic</strong>: Built-in exponential backoff and customizable retry strategies</li>
+<li><strong>⏰ Scheduling</strong>: Cron-style recurring jobs and delayed execution</li>
+<li><strong>🎯 Throttling</strong>: Fine-grained rate limiting to prevent system overload</li>
+<li><strong>📊 Monitoring</strong>: Comprehensive REST API for metrics and job management</li>
+<li><strong>🔌 REST Management API</strong>: Routes under <code>/joobq/*</code>, off by default, with bearer tokens for reader, operator and admin roles</li>
+<li><strong>🛡️ Error Tracking</strong>: Detailed error monitoring and reporting</li>
+<li><strong>♻️ Dead Letter Queue</strong>: Automatic handling of failed jobs</li>
+<li><strong>🔒 Type Safety</strong>: Compile-time guarantees for job definitions</li>
+</ul>
+<h3><a id="table-of-contents" class="anchor" href="#table-of-contents">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Table of Contents</h3>
+<ul>
+<li><a href="#joobq">JoobQ</a>
+<ul>
+<li><a href="#quickstart">Quickstart</a></li>
+<li><a href="#beyond-crystal-sdks-workflows-and-a-console">Beyond Crystal: SDKs, workflows and a console</a></li>
+<li><a href="#overview">Overview</a>
+<ul>
+<li><a href="#why-choose-joobq">Why Choose JoobQ?</a></li>
+<li><a href="#key-features">Key Features</a></li>
+<li><a href="#table-of-contents">Table of Contents</a></li>
+</ul>
+</li>
+<li><a href="#getting-started">Getting Started</a>
+<ul>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#quick-installation">Quick Installation</a></li>
+</ul>
+</li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#usage">Usage</a>
+<ul>
+<li><a href="#environment-variables">Environment Variables</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#configuration-properties">Configuration Properties</a></li>
+<li><a href="#example-configuration-with-all-properties">Example Configuration with All Properties</a></li>
+<li><a href="#defining-queues">Defining Queues</a></li>
+<li><a href="#queue-throttling">Queue Throttling</a>
+<ul>
+<li><a href="#queue-throttle-limit-property">Queue Throttle Limit Property</a></li>
+<li><a href="#how-they-work-together">How They Work Together</a></li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+</li>
+<li><a href="#defining-jobs">Defining Jobs</a>
+<ul>
+<li><a href="#best-practices-for-defining-jobs">Best Practices for Defining Jobs</a></li>
+</ul>
+</li>
+<li><a href="#encrypting-job-arguments">Encrypting Job Arguments</a>
+<ul>
+<li><a href="#idempotency">Idempotency</a></li>
+<li><a href="#simple-primitive-types-for-arguments">Simple Primitive Types for Arguments</a></li>
+<li><a href="#number-of-arguments">Number of Arguments</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#joobq-http-server">JoobQ HTTP Server</a>
+<ul>
+<li><a href="#rest-api">Rest API</a></li>
+<li><a href="#get-joobqjobsregistry">GET /joobq/jobs/registry</a></li>
+<li><a href="#post-joobqjobs">POST /joobq/jobs</a></li>
+</ul>
+</li>
+<li><a href="#rest-api-1">REST API</a>
+<ul>
+<li><a href="#api-endpoints">API Endpoints</a></li>
+<li><a href="#quick-start-with-the-api">Quick Start with the API</a></li>
+</ul>
+</li>
+<li><a href="#performance">Performance</a></li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#security">Security</a></li>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#deployment">Deployment</a></li>
+<li><a href="#license">License</a></li>
+<li><a href="#acknowledgments">Acknowledgments</a></li>
+</ul>
+</li>
+</ul>
+<h2><a id="getting-started" class="anchor" href="#getting-started">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Getting Started</h2>
+<h3><a id="prerequisites" class="anchor" href="#prerequisites">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Prerequisites</h3>
+<p>Before you begin, ensure you have the following installed:</p>
+<ul>
+<li><strong>Crystal</strong> 1.22.0 or newer (CI tests 1.22.0, 1.22.1 and, reported but not gating, the latest release)</li>
+<li><strong>Redis</strong> 6.2 or newer (workers claim jobs with <code>BLMOVE</code>/<code>LMOVE</code>; CI tests 6.2, 7.4 and 8.0, on Linux x86-64 with musl, see <a href="docs/reference/compatibility.md">Compatibility</a>)</li>
+</ul>
+<h3><a id="quick-installation" class="anchor" href="#quick-installation">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Quick Installation</h3>
+<ol>
+<li>
+<p><strong>Clone the repository</strong> (for development):</p>
+<pre><code class="language-bash">git clone https://github.com/azutoolkit/joobq.git
+cd joobq</code></pre>
+</li>
+<li>
+<p><strong>Install dependencies</strong>:</p>
+<pre><code class="language-bash">shards install</code></pre>
+</li>
+<li>
+<p><strong>Start Redis</strong> (if not already running):</p>
+<pre><code class="language-bash">redis-server</code></pre>
+</li>
+</ol>
+<h2><a id="installation" class="anchor" href="#installation">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Installation</h2>
+<p>Add the following to your <code>shard.yml</code>:</p>
+<pre><code class="language-yaml">dependencies:
+  joobq:
+    github: azutoolkit/joobq</code></pre>
+<p>Then run:</p>
+<pre><code class="language-crystal">shards install</code></pre>
+<h2><a id="usage" class="anchor" href="#usage">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Usage</h2>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;joobq&quot;</span></code></pre>
+<h3><a id="environment-variables" class="anchor" href="#environment-variables">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Environment Variables</h3>
+<pre><code class="language-crystal"><span class="t">REDIS_HOST</span><span class="o">=</span>localhost
+<span class="t">REDIS_PORT</span><span class="o">=</span><span class="n">6379</span>
+<span class="t">REDIS_POOL_SIZE</span><span class="o">=</span><span class="n">500</span>
+<span class="t">REDIS_POOL_TIMEOUT</span><span class="o">=</span><span class="n">5.0</span>
+<span class="t">REDIS_PASS</span><span class="o">=</span>somepass
+<span class="t">REDIS_URL</span><span class="o">=</span>rediss<span class="n">://</span>user<span class="n">:password</span>@redis.example.com:<span class="n">6380</span><span class="o">/</span><span class="n">0</span> <span class="c"># see &quot;Connecting with a URL&quot;</span>
+<span class="t">REDIS_TIMEOUT</span><span class="o">=</span><span class="n">0.2</span>
+<span class="t">JOOBQ_EVENTS_MAX_BYTES</span><span class="o">=</span><span class="n">67108864</span>
+<span class="t">JOOBQ_PAYLOAD_KEYS</span><span class="o">=</span><span class="n">2026</span>a<span class="n">:&lt;</span><span class="n">64</span> hex digits<span class="o">&gt;</span>,<span class="n">2025</span><span class="n">:&lt;</span><span class="n">64</span> hex digits<span class="o">&gt;</span> <span class="c"># see &quot;Encrypting Job Arguments&quot;</span></code></pre>
+<p><code>JOOBQ_EVENTS_MAX_BYTES</code> is the most memory the <code>joobq:v1:events</code> stream may use (0 turns the limit off). The stream is also capped at about 50 000 entries. The byte limit is enforced from the worker heartbeat (every 10 s, at most one process checks per 10 s), so it is approximate: the stream can overshoot between beats, and it is trimmed to 90 % of the limit, never below 100 entries.</p>
+<h3><a id="connecting-with-a-url" class="anchor" href="#connecting-with-a-url">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Connecting with a URL</h3>
+<p><code>REDIS_URL</code> (or <code>redis.url</code> in the YAML file) names the server in one value: <code>redis://[user:password@]host[:port][/database]</code>, <code>rediss://</code> for TLS, or <code>unix:///path/to/redis.sock[?db=N]</code>. A user name selects a Redis 6+ ACL user (<code>AUTH user password</code>; the <code>redis</code> shard alone only authenticates the default user), a password alone is the default user's, and the path is the database. Percent-encode <code>@ / : ? # %</code> inside the user name or password; a literal <code>+</code> stays a <code>+</code>. A query or fragment is refused (a credential put there would otherwise be ignored), except <code>db</code> on a unix URL.</p>
+<p><code>REDIS_URL</code> is used as it is, by the YAML loader and by the default store alike: <code>REDIS_HOST</code>, <code>REDIS_PORT</code> and <code>REDIS_PASS</code> do not change it, and it wins over <code>redis.url</code>. A URL that cannot be used stops start-up with a message that does not repeat it; JoobQ never falls back to a plain connection to <code>REDIS_HOST</code> because of a bad URL.</p>
+<p>For <code>rediss://</code> the server certificate must be signed by a certificate authority JoobQ trusts (the system's, plus the PEM file in <code>REDIS_CA_FILE</code> / <code>redis.ca_file</code> if given: the file adds to the system's authorities, it does not replace them) and must be issued for the host in the URL. A certificate any trusted authority issued for another host is refused. <code>REDIS_TLS_VERIFY=false</code> (<code>redis.tls_verify: false</code>) turns both checks off; any value other than true/false/1/0/yes/no/on/off is an error. SSLv3 and TLS 1.0/1.1 are refused. The <code>redis</code> shard sends no server name (SNI), so a server that chooses its certificate by name needs a default one. For a store made from a URL the password never appears in logs, error messages or <code>inspect</code>/<code>pp</code>, and a connection that fails to authenticate is closed, never used as the default user. The host/port constructor uses the same credential-safe client and timeout policy. When several YAML files are merged, the <code>redis</code> section of the last one that has one wins. A host written with a trailing dot or an IPv6 literal in brackets is accepted.</p>
+<p>In code: <code>JoobQ::RedisStore.new(url: &quot;rediss://...&quot;, ca_file: &quot;ca.pem&quot;)</code>; <code>store.close</code> ends current connections for either constructor; later requests reconnect.</p>
+<h3><a id="configuration" class="anchor" href="#configuration">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Configuration</h3>
+<p>JoobQ can be configured using the <code>JoobQ.configure</code> method. Here is an example configuration:</p>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.configure <span class="k">do</span>
+  queue <span class="s">&quot;default&quot;</span>, <span class="n">10</span>, <span class="t">EmailJob</span>
+
+  scheduler <span class="k">do</span>
+    cron(<span class="s">&quot;*/1 * * * *&quot;</span>) { <span class="c"># Do Something }</span>
+    every <span class="n">1</span>.hour, <span class="t">EmailJob</span>, email_address: <span class="s">&quot;john.doe@example.com&quot;</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p>The YAML <code>schedulers:</code> section is fired by <code>JoobQ.forge</code>: each due <code>cron_jobs</code> or <code>recurring_jobs</code> entry enqueues a new
+job of its class onto the queue that serves it (an unregistered job, bad <code>args</code> or a job without a queue stop <code>forge</code> with
+a <code>ConfigValidationError</code>). Several processes may run <code>forge</code>: each tick is claimed in Redis and one of them enqueues it. Set
+<code>fire_yaml_schedulers: false</code> under <code>settings:</code> (or <code>JOOBQ_FIRE_YAML_SCHEDULERS=false</code>) for a host that fires the entries
+itself. In your own code schedule with the scheduler DSL, <code>config.scheduler { cron &quot;*/5 * * * *&quot; { ... } }</code>.</p>
+<h3><a id="configuration-properties" class="anchor" href="#configuration-properties">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Configuration Properties</h3>
+<p>The <code><a href="JoobQ/Configure.html">JoobQ::Configure</a></code> struct provides several properties that can be customized to configure the JoobQ system:</p>
+<ul>
+<li><code>default_queue</code>: The name of the default queue. Defaults to <code>&quot;default&quot;</code>.</li>
+<li><code>retries</code>: The number of retries for a job. Defaults to <code>3</code>.</li>
+<li><code>expires</code>: The expiration time for a job. Defaults to <code>3.days</code>.</li>
+<li><code>timeout</code>: Deprecated. Not enforced: JoobQ Core does not stop a job that runs longer, and setting it (YAML <code>timeout</code>, <code>JOOBQ_TIMEOUT</code> or <code>config.timeout =</code>) logs one warning per process saying so. Its only reader is JoobQ Pro, whose <code>Job#with_timeout</code> uses it as the default limit. Defaults to <code>2.seconds</code>.</li>
+<li><code>failed_ttl</code>: The time-to-live for failed jobs. Defaults to <code>3.milliseconds</code>.</li>
+<li><code>dead_letter_ttl</code>: The time-to-live for jobs in the dead letter queue. Defaults to <code>7.days</code>.</li>
+<li><code>job_registry</code>: An instance of <code>JobSchemaRegistry</code> for managing job schemas.</li>
+<li><code>store</code>: The store instance used for job storage and retrieval. Defaults to <code>RedisStore</code>.</li>
+</ul>
+<h3><a id="example-configuration-with-all-properties" class="anchor" href="#example-configuration-with-all-properties">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Example Configuration with All Properties</h3>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  config.default_queue <span class="o">=</span> <span class="s">&quot;default&quot;</span>
+  config.retries <span class="o">=</span> <span class="n">5</span>
+  config.expires <span class="o">=</span> <span class="n">2</span>.days
+  config.failed_ttl <span class="o">=</span> <span class="n">1</span>.minute
+  config.dead_letter_ttl <span class="o">=</span> <span class="n">14</span>.days
+
+  queue <span class="s">&quot;default&quot;</span>, <span class="n">10</span>, <span class="t">EmailJob</span>
+  queue <span class="s">&quot;priority&quot;</span>, <span class="n">5</span>, <span class="t">PriorityJob</span>, throttle: { limit: <span class="n">100</span>, period: <span class="n">1</span>.minute }
+
+  scheduler <span class="k">do</span>
+    cron(<span class="s">&quot;*/1 * * * *&quot;</span>) { <span class="c"># Do Something }</span>
+    every <span class="n">1</span>.hour, <span class="t">EmailJob</span>, email_address: <span class="s">&quot;john.doe@example.com&quot;</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<h3><a id="shutting-down" class="anchor" href="#shutting-down">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Shutting Down</h3>
+<p><strong>Changed:</strong> <code>JoobQ.forge</code> now traps <code>SIGTERM</code>, <code>SIGINT</code> and <code>SIGHUP</code> by default, replacing any handler your
+application installed for them earlier (use <code>trap_signals: false</code> to keep yours).</p>
+<p><code>JoobQ.forge</code> traps <code>SIGTERM</code>, <code>SIGINT</code> and <code>SIGHUP</code> (<code>Process.on_terminate</code> covers all three): it calls
+<code>JoobQ.shutdown</code> and then exits the process. <strong>With the trap installed <code>forge</code> never returns</strong>, and code after the
+call does not run.</p>
+<p>| Exit status | Meaning |
+|---|---|
+| 0 | clean shutdown: every job finished |
+| 3 | the deadline passed with jobs still running; they were returned to their queues |
+| 1 | a second signal, more than a second after the first, ended the shutdown early |</p>
+<p>Pass <code>trap_signals: false</code> (or set <code>JOOBQ_TRAP_SIGNALS=0</code>) when your application installs its own handlers and
+calls <code>JoobQ.shutdown</code> itself; <code>forge</code> then returns once the shutdown has finished.</p>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.forge(trap_signals: <span class="n">false</span>, shutdown_timeout: <span class="n">20</span>.seconds)
+<span class="c"># elsewhere, in your own handler:</span>
+<span class="t">JoobQ</span>.shutdown(<span class="n">20</span>.seconds)</code></pre>
+<p><code>JoobQ.shutdown(timeout = JoobQ::SHUTDOWN_TIMEOUT)</code> (15 seconds) stops, in order and within <code>timeout</code> in total: the
+REST API started by <code>forge</code>, the schedulers (cron, recurring, delayed, the reaper) and the workers of every queue. It
+then waits for the jobs that are running, and at the deadline (one second before <code>timeout</code>, which is kept for what
+follows) it puts every job that is still running, and every job that was claimed but had not started, back at the head
+of its queue, so they run next, in the order this process took them, and flushes the latency counters. <code>JoobQ.abandoned_jobs</code> says how many it had
+to put back. It is safe to call more than once and from any fiber: the first call does the work and returns <code>true</code>,
+later calls (also while the first runs) wait for it and return <code>false</code>. After a shutdown the queues of the process
+cannot be started again.</p>
+<p>A job that is put back keeps executing in the old process until it ends (a fiber cannot be killed), and may finish
+its own side effects inside <code>perform</code>. What JoobQ does for that execution is switched off: it is not retried,
+dead-lettered, counted, announced or removed from the processing list, so the requeued copy is the only one JoobQ
+schedules. Workers claim nothing once the shutdown has begun.</p>
+<p>Jobs put back run again from the start, possibly in another process while this one winds down, so they must be safe to
+run twice, as they must be after a crash. A process that is killed (<code>SIGKILL</code>) cannot do this; its jobs stay in its
+own processing list (<code>joobq:v1:processing:&lt;queue&gt;:&lt;owner&gt;</code>). Each process claims into its own list and publishes a
+heartbeat (the <code>joobq:v1:processing:owners</code> sorted set). Start-up recovery (<code>Queue#start</code>), the expired-job reaper and
+<code>POST /joobq/queues/:name/reprocess</code> return <strong>every</strong> job a crashed or stopped process left in processing back to the
+head of its queue, in the order it was claimed, so it runs before newer work. Recovery reclaims a process's list only
+once that process's heartbeat has lapsed (<code>owner_ttl</code>, 30 seconds; the reaper looks every <code>reaper_interval</code>, 30 seconds, so recovery after a crash takes at most 60 seconds; both are configurable), so a process that starts beside live workers never
+moves their in-flight jobs and never makes them run twice. Prefer a graceful stop (<code>SIGTERM</code>) in rolling deploys so
+jobs come back at once rather than after the heartbeat times out. (Workers from 0.5 share one
+<code>joobq:v1:processing:&lt;queue&gt;</code> list and publish no heartbeat; stop them before relying on 0.6 recovery — see the
+CHANGELOG.)</p>
+<h3><a id="defining-queues" class="anchor" href="#defining-queues">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Defining Queues</h3>
+<p>Queues are of type Hash(String, Queue(T)) where the name of the key matches the name of the Queue.</p>
+<p><strong>Example:</strong></p>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.configure <span class="k">do</span>
+  queue name: <span class="s">&quot;single&quot;</span>, workers: <span class="n">10</span>, job: <span class="t">Job1</span>, throttle: { limit: <span class="n">20</span>, period: <span class="n">1</span>.minute }
+  queue <span class="s">&quot;example&quot;</span>, <span class="n">10</span>, <span class="t">ExampleJob</span> <span class="o">|</span> <span class="t">FailJob</span>
+
+  <span class="c"># Scheduling Recurring Jobs</span>
+  scheduler <span class="k">do</span>
+    cron(<span class="s">&quot;*/1 * * * *&quot;</span>) { <span class="c"># Do Something }</span>
+    cron(<span class="s">&quot;*/5 20-23 * * *&quot;</span>) { <span class="c"># Do Something }</span>
+    every <span class="n">1</span>.hour, <span class="t">ExampleJob</span>, x: <span class="n">1</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<h4><a id="job-order" class="anchor" href="#job-order">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Job order</h4>
+<p>A queue is first in, first out: <code>enqueue</code> appends a job to the tail of the queue's Redis list and a worker claims from
+the head (<code>BLMOVE</code>/<code>LMOVE ... LEFT LEFT</code>), so with one worker claiming one job at a time jobs run in the order they were
+enqueued. With several workers, or a <code>worker_batch_size</code> above one, jobs claimed together run at the same time, so they
+can finish in any order. Jobs put back after a crash or at shutdown go to the head and run next; a delayed or retried
+job joins the tail when it is due. Before 0.6 queues were last in, first out.</p>
+<h3><a id="queue-throttling" class="anchor" href="#queue-throttling">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Queue Throttling</h3>
+<p>The worker throttle mechanism in JoobQ works in conjunction with the Queue Throttle Limit property to manage the rate at
+which jobs are processed. Here's how it works:</p>
+<h4><a id="queue-throttle-limit-property" class="anchor" href="#queue-throttle-limit-property">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Queue Throttle Limit Property</h4>
+<p>The Queue Throttle limit property sets a maximum number of jobs that can be processed within a specific time frame. This
+helps to control the load on the system and ensures that the job processing rate does not exceed a certain threshold.</p>
+<h4><a id="how-they-work-together" class="anchor" href="#how-they-work-together">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>How They Work Together</h4>
+<ul>
+<li>
+<p><strong>Job Availability and Throttle Limit:</strong> The worker checks the queue for available jobs. If the number of jobs processed
+within the specified time frame reaches the throttle limit, the worker will wait until it is allowed to process more
+jobs. This prevents the system from being overwhelmed by too many jobs at once.</p>
+</li>
+<li>
+<p><strong>Job Expiration:</strong> Before processing a job, the worker checks if the job has expired. If the job has expired, it is
+marked as expired and not processed. This ensures that only valid jobs are processed, reducing unnecessary work.</p>
+</li>
+<li>
+<p><strong>Controlled Shutdown:</strong> The worker can be stopped gracefully by sending a termination signal. This allows for a
+controlled shutdown, ensuring that no jobs are abruptly terminated.</p>
+</li>
+</ul>
+<p><strong>Example:</strong></p>
+<p>Here is an example of how you might configure the Queue Throttle limit property:</p>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.configure <span class="k">do</span>
+  queue <span class="s">&quot;default&quot;</span>, <span class="n">10</span>, <span class="t">EmailJob</span>, throttle: { limit: <span class="n">100</span>, period: <span class="n">60</span>.seconds }
+<span class="k">end</span></code></pre>
+<p>In this example, the throttle limit is set to 100 jobs per 60 seconds. This means that the worker will process up to 100
+jobs every 60 seconds. If the limit is reached, the worker will wait until the next period to continue processing jobs.</p>
+<h4><a id="summary" class="anchor" href="#summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Summary</h4>
+<p>The worker throttle mechanism, combined with the Queue Throttle limit property, ensures that job processing is controlled
+and efficient. By managing job availability, expiration, and processing rate, JoobQ provides a robust system for
+handling job queues without overwhelming the system.</p>
+<h3><a id="defining-jobs" class="anchor" href="#defining-jobs">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Defining Jobs</h3>
+<p>To define Jobs, include the JoobQ::Job module, and implement the perform method.</p>
+<pre><code class="language-crystal"><span class="k">struct</span> <span class="t">EmailJob</span>
+  <span class="k">include</span> <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>
+
+  <span class="c"># Name of the queue to be processed by</span>
+  @queue   <span class="o">=</span> <span class="s">&quot;default&quot;</span>
+  <span class="c"># Number Of Retries for this job</span>
+  @retries <span class="o">=</span> <span class="n">0</span>
+  <span class="c"># Job Expiration</span>
+  @expires <span class="o">=</span> <span class="n">1</span>.days.total_seconds.to_i
+
+  <span class="c"># Initialize as normal with or without named tuple arguments</span>
+  <span class="k">def</span> <span class="m">initialize</span>(@email_address : <span class="t">String</span>)
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="m">perform</span>
+    <span class="c"># Logic to handle job execution</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p><strong>Executing Job:</strong></p>
+<pre><code class="language-crystal"><span class="c"># Enqueue the job (Async)</span>
+<span class="t">EmailJob</span>.enqueue(email_address: <span class="s">&quot;john.doe@example.com&quot;</span>)
+
+<span class="c"># Batch enqueue jobs</span>
+<span class="t">EmailJob</span>.batch_enqueue([job1, job2, job3])
+
+<span class="c"># Perform Immediately</span>
+<span class="t">EmailJob</span>.new(email_address: <span class="s">&quot;john.doe@example.com&quot;</span>).perform
+
+<span class="c"># Delayed</span>
+<span class="t">EmailJob</span>.delay(<span class="k">for</span>: <span class="n">1</span>.hour, email_address: <span class="s">&quot;john.doe@example.com&quot;</span>)
+
+<span class="c"># Recurring at given interval</span>
+<span class="t">EmailJob</span>.schedule(every: <span class="n">1</span>.second, email_address: <span class="s">&quot;john.doe@example.com&quot;</span>)</code></pre>
+<h4><a id="best-practices-for-defining-jobs" class="anchor" href="#best-practices-for-defining-jobs">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Best Practices for Defining Jobs</h4>
+<p>When defining jobs in JoobQ, it's important to follow certain best practices to ensure reliability and maintainability. Here are some key recommendations:</p>
+<h5><a id="idempotency" class="anchor" href="#idempotency">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Idempotency</h5>
+<p>JoobQ delivers at least once, so a job can run more than once: <a href="docs/reference/delivery-guarantees.md">Delivery guarantees</a> lists when. Jobs must be idempotent. This means that running the same job multiple times should produce the same result. Idempotency is crucial for ensuring that jobs can be retried safely without causing unintended side effects. To achieve idempotency:</p>
+<ul>
+<li>Avoid modifying external state directly within the job.</li>
+<li>Use unique identifiers (an idempotency key of your own) so that a second run of the same job is detected and does nothing: JoobQ itself does not deduplicate jobs.</li>
+<li>Ensure that any side effects (e.g., database updates, API calls) are safe to repeat.</li>
+</ul>
+<h5><a id="simple-primitive-types-for-arguments" class="anchor" href="#simple-primitive-types-for-arguments">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Simple Primitive Types for Arguments</h5>
+<p>Job arguments must be simple primitive types such as integers, strings, and booleans. This ensures that the job data can be easily serialized and deserialized, and reduces the risk of errors during job execution. Complex objects or data structures should be avoided as job arguments.</p>
+<h5><a id="number-of-arguments" class="anchor" href="#number-of-arguments">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Number of Arguments</h5>
+<p>Keep the number of arguments for jobs to a minimum. Having too many arguments can make the job definition complex and harder to maintain. As a best practice:</p>
+<ul>
+<li>Limit the number of arguments to 3-5.</li>
+<li>Group related arguments into a single object if necessary.</li>
+<li>Use default values for optional arguments to simplify job invocation.</li>
+</ul>
+<p>By following these best practices, you can ensure that your jobs are reliable, maintainable, and easy to work with in the JoobQ framework.</p>
+<h3><a id="encrypting-job-arguments" class="anchor" href="#encrypting-job-arguments">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Encrypting Job Arguments</h3>
+<p>A job is stored as JSON in Redis (queue, processing list, retry and scheduled sets, dead letters), readable by anyone with access to Redis or a backup. Declare the sensitive properties with <code>encrypted_property</code> and they are written as AES-256-GCM sealed strings and opened again when the worker loads the job, before <code>perform</code> runs. Jobs that do not use it pay nothing.</p>
+<pre><code class="language-crystal"><span class="k">class</span> <span class="t">ChargeJob</span>
+  <span class="k">include</span> <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>
+
+  property order_id : <span class="t">Int64</span> <span class="o">=</span> <span class="n">0</span> <span class="c"># stays readable</span>
+  encrypted_property card_token : <span class="t">String</span> <span class="o">=</span> <span class="s">&quot;&quot;</span>
+  encrypted_property billing : <span class="t">Hash</span>(<span class="t">String</span>, <span class="t">String</span>)? <span class="o">=</span> <span class="n">nil</span>
+
+  <span class="k">def</span> <span class="m">perform</span>
+    charge(card_token) <span class="c"># plain text here</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p>Keys: one is <em>current</em> and seals; older ones only open. A key is <code>id:key</code> (32 bytes as 64 hex digits or base64; the id is 1 to 16 of <code>a-z 0-9 _ -</code>, <code>default</code> when omitted).</p>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.configure <span class="k">do</span>
+  payload_encryption current: <span class="s">&quot;2026a:</span><span class="i">#{</span><span class="t">ENV</span>[<span class="s">&quot;NEW_KEY&quot;</span>]<span class="i">}</span><span class="s">&quot;</span>, previous: [<span class="s">&quot;2025:</span><span class="i">#{</span><span class="t">ENV</span>[<span class="s">&quot;OLD_KEY&quot;</span>]<span class="i">}</span><span class="s">&quot;</span>]
+<span class="k">end</span></code></pre>
+<p>Without that call the keys come from <code>JOOBQ_PAYLOAD_KEYS</code> (comma separated <code>id:key</code>, first is current) or <code>JOOBQ_PAYLOAD_KEY</code> (one key). To rotate, put the new key first and keep the old one until no job sealed with it can still be in Redis; a retried job is rewritten with the current key.</p>
+<ul>
+<li>Each value carries its key id, a random 96 bit nonce and the tag. The job class and the property name are authenticated data, so a value copied to another field or class is refused. Renaming the class or the property makes stored values unreadable; pass <code>job_name:</code> to <code>encrypted_property</code> to pin the name.</li>
+<li>A job whose values cannot be opened because of the <em>job</em> (unknown key id, wrong class or field, altered, damaged) is never run: it goes to the dead-letter set as the job itself with error type <code>decryption_error</code> and a message that names the class and property but holds no value. Once the key is back, redrive it (dead-letter API or <code>DeadLetterQueue#redrive</code>) and it runs.</li>
+<li>A problem with the <em>process's keys</em> (none configured, <code>JOOBQ_PAYLOAD_KEYS</code> malformed) is a configuration error: the queue of a job class with encrypted properties refuses to start, enqueuing raises <code><a href="JoobQ/Encryption/Error.html">JoobQ::Encryption::Error</a></code>, and a worker that meets such a job puts it back on its queue (atomically, not counted as processed) and stops claiming for a few seconds (<code>Encryption.key_backoff</code>, monotonic clock) instead of dead-lettering it.</li>
+<li>Values written before the property was encrypted are read as they are and sealed on the next write. Workers refuse them by default (<code>JoobQ.config.allow_plaintext_payloads</code> is <code>false</code>: the job is dead-lettered without its payload, which holds the plain values, so that legacy job is gone). When you start encrypting a property of a class that has jobs in Redis, set <code>allow_plaintext_payloads = true</code> until those jobs are drained, then remove it. The same withholding applies to any other parse error in a job class with encrypted properties (<code>Queue#add</code> and the HTTP API still accept plain values, which are then sealed). While it is true, anyone who can write to Redis can substitute an unsealed value and it will run. The management API never shows a sealed value opened, and hides plain arguments whose name looks secret (<code>config.redacted_payload_keys</code>).</li>
+<li>The library scrubs the plain values (and their <code>to_s</code>, <code>inspect</code>, JSON forms and the leaves of hashes and arrays; strings under 4 characters and numbers under 6 digits excepted, booleans never) from the error messages, causes and backtraces it records (error context, <code>job.failed</code> event, stored job error). It cannot scrub what your own <code>perform</code> logs. Scrubbing never raises: if it cannot be done the text is replaced by <code>[REDACTED: not scrubbable]</code>, so the job still retries or dead-letters.</li>
+<li>The sealed value is bound to the class and property, not to the job id: someone who can write to Redis can copy a sealed value between jobs of the same class and property. Nonces are random 96 bit values: rotate keys before about 2^32 seals per key.</li>
+<li>Sealing is not deterministic (random nonce per value): two serialisations of one job differ, so nothing may re-serialise a job to find it again by value.</li>
+<li>Properties are sealed only in the stored payload: in memory, and in your own logs, they are plain. <code>String</code> values are sealed as they are, other types as their JSON text. The size of a value is not hidden.</li>
+</ul>
+<h2><a id="joob-q-http-server" class="anchor" href="#joob-q-http-server">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>JoobQ HTTP Server</h2>
+<p>The <code>APIServer</code> class provides a REST API to interact with the JoobQ job queue system. It listens for HTTP requests and handles job enqueuing, job registry retrieval, and queue metrics.</p>
+<p>To start the API server.</p>
+<pre><code class="language-crystal"><span class="t">APIServer</span>.start</code></pre>
+<h3><a id="rest-api" class="anchor" href="#rest-api">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Rest API</h3>
+<p>JoobQ provides a REST API to interact with the job queue. Below are the available endpoints:</p>
+<h3><a id="get-joobqjobsregistry" class="anchor" href="#get-joobqjobsregistry">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>GET /joobq/jobs/registry</h3>
+<p>This endpoint returns all available registered jobs and their JSON schemas that can be enqueued via the REST API.</p>
+<p><strong>Request:</strong></p>
+<pre><code class="language-http">GET /joobq/jobs/registry HTTP/1.1
+Host: localhost:8080
+Authorization: Bearer &lt;reader token&gt;</code></pre>
+<p><strong>Response:</strong></p>
+<pre><code class="language-json">{
+  &quot;EmailJob&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;email_address&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    },
+    &quot;required&quot;: [&quot;email_address&quot;]
+  }
+}</code></pre>
+<h3><a id="post-joobqjobs" class="anchor" href="#post-joobqjobs">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>POST /joobq/jobs</h3>
+<p>Deprecated (it answers with a <code>Deprecation: true</code> header): prefer <code>JoobQ.enqueue</code> in your own authenticated code.
+The route enqueues a job and answers <code>201</code> with its id only when the job was stored.</p>
+<p><strong>Request:</strong></p>
+<pre><code class="language-http">POST /joobq/jobs HTTP/1.1
+Host: localhost:8080
+Authorization: Bearer &lt;operator token&gt;
+Content-Type: application/json
+
+{
+  &quot;queue&quot;: &quot;example&quot;,
+  &quot;job_type&quot;: &quot;ExampleJob&quot;,
+  &quot;data&quot;: {&quot;x&quot;: 10},
+  &quot;retries&quot;: 3,
+  &quot;delay&quot;: 60
+}</code></pre>
+<p><code>queue</code> and <code>job_type</code> must name a queue and the job class it runs. <code>data</code> is the job's own JSON (its arguments,
+passed on unchanged). <code>retries</code> (0 to 10) and <code>delay</code> in seconds (0 to 86400) are optional. <code>priority</code> is validated and
+has no effect. <code>data</code> that does not fit the job class answers <code>422</code> and nothing is enqueued; so does a <code>data</code> that sets
+<code>jid</code>, <code>queue</code>, <code>retries</code>, <code>max_retries</code>, <code>expires</code>, <code>status</code>, <code>v</code> or <code>error</code> (use the request's own <code>retries</code> and <code>delay</code>).</p>
+<p><strong>Response:</strong></p>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;Job enqueued&quot;,
+  &quot;queue&quot;: &quot;example&quot;,
+  &quot;job_id&quot;: &quot;a13324f4-bdd8-4cf5-b566-c0c9c312f68b&quot;
+}</code></pre>
+<h2><a id="rest-api-1" class="anchor" href="#rest-api-1">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>REST API</h2>
+<p>JoobQ has a REST management API under <code>/joobq/*</code> for job management, monitoring, and debugging. It is off by default: set <code>config.rest_api_enabled = true</code> and <code>JoobQ.forge</code> serves it on <code>127.0.0.1:8080</code>.</p>
+<p>Every route except the <code>/healthz</code> and <code>/readyz</code> probes needs an <code>Authorization: Bearer &lt;token&gt;</code> header. The tokens are read from <code>JOOBQ_API_READER_TOKEN</code>, <code>JOOBQ_API_OPERATOR_TOKEN</code> and <code>JOOBQ_API_ADMIN_TOKEN</code> (at least 32 bytes each). <code>GET</code> and <code>HEAD</code> requests need a reader. Of the others, <code>DELETE</code> and any path containing <code>/reset</code> or <code>/config</code> need an admin, and the rest need an operator. A higher role may do what a lower one may.</p>
+<p>This shard ships no OpenAPI document, and its server does not serve one. The <a href="docs/reference/core-api.md#http-management-api">Core API reference</a> lists every route with the role it needs, and <a href="docs/how-to/secure-management-access.md">Secure management access</a> shows how to turn the API on.</p>
+<p>OpenAPI is a feature of <a href="https://www.joobq.io/console">JoobQUI</a>, the self-hosted console, not of this shard: the console describes its own <code>/api/v1</code> API in OpenAPI 3.1 at <code>/api/v1/openapi.json</code>. That document covers the console's <code>/api/v1</code> routes, not the <code>/joobq/*</code> routes of this shard.</p>
+<h3><a id="api-endpoints" class="anchor" href="#api-endpoints">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>API Endpoints</h3>
+<ul>
+<li><strong>Job Management</strong>: Enqueue jobs, retrieve job registry</li>
+<li><strong>Queue Operations</strong>: Reprocess busy jobs, monitor queue health</li>
+<li><strong>Error Monitoring</strong>: Track errors, get statistics, filter by type/queue</li>
+<li><strong>Health Checks</strong>: System status and monitoring</li>
+</ul>
+<h3><a id="quick-start-with-the-api" class="anchor" href="#quick-start-with-the-api">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Quick Start with the API</h3>
+<pre><code class="language-bash"># Health check (reader token)
+curl -H &quot;Authorization: Bearer $JOOBQ_API_READER_TOKEN&quot; http://localhost:8080/joobq/health/check
+
+# Liveness and readiness probes (no token needed; /readyz is 503 when Redis does not answer or JoobQ shuts down)
+curl http://localhost:8080/healthz
+curl http://localhost:8080/readyz
+
+# Enqueue a job (operator token)
+curl -X POST http://localhost:8080/joobq/jobs \
+  -H &quot;Authorization: Bearer $JOOBQ_API_OPERATOR_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;queue&quot;: &quot;email&quot;,
+    &quot;job_type&quot;: &quot;EmailJob&quot;,
+    &quot;data&quot;: {
+      &quot;email&quot;: &quot;user@example.com&quot;,
+      &quot;subject&quot;: &quot;Welcome&quot;
+    }
+  }'
+
+# Get error statistics (reader token)
+curl -H &quot;Authorization: Bearer $JOOBQ_API_READER_TOKEN&quot; http://localhost:8080/joobq/errors/stats
+
+# Reprocess busy jobs (operator token)
+curl -X POST -H &quot;Authorization: Bearer $JOOBQ_API_OPERATOR_TOKEN&quot; http://localhost:8080/joobq/queues/default/reprocess</code></pre>
+<h2><a id="performance" class="anchor" href="#performance">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Performance</h2>
+<p>The historical 35,000 jobs/second claim is not a v1 acceptance result. This audit did not reproduce a durable, end-to-end benchmark or the earlier cross-language comparison. Measure successful completions, queue growth, p95/p99 latency and memory with your payloads, Redis persistence and telemetry enabled.</p>
+<p>The opt-in leased runtime now supports bounded delivery batches. On the current
+test host, three independent Redis primaries with verified TLS and AOF <code>always</code>
+completed one million 1 KiB no-op jobs in 50.91 and 52.25 seconds, including
+fixture startup/cleanup and per-job receipt verification. See the
+<a href="design/million-per-minute.md">reproduction commands, raw evidence and limits</a>.
+These finite no-op runs do not establish sustained application throughput.</p>
+<p>Further <a href="design/delivery-allocation-optimization.md">delivery allocation optimizations</a>
+reduced measured GC allocations by 26.7% for single jobs and 32.4% for batches.
+The optimized three-partition, 1 KiB run confirmed one million completions in
+43.98 seconds on the same host, with TLS and AOF <code>always</code> retained.</p>
+<p>The <a href="design/legacy-hotpath-optimization.md">Queue, Worker and Scheduler allocation pass</a>
+reduced managed allocations by 32.6%, 32.9% and 35.4%, respectively, in separate
+1 KiB admission, execution/settlement and delayed-promotion benchmarks.
+These optimize the existing list-based API; they do not enable Delivery leases.</p>
+<p>The subsequent <a href="design/performance-review.md">core/Pro performance review</a> adds
+journal allocation improvements and fixes failed Redis transaction connection
+reuse, with Pro reconciliation and metrics optimizations in the paired branch.</p>
+<p>See the <a href="design/production-v1-audit.md">production v1 audit and prioritized roadmap</a>
+and <a href="design/implementation-status.md">current implementation status</a>. Safe receipt
+retention, sustained soak and operational acceptance remain release gates.</p>
+<h3><a id="runtime-limits-and-structured-logs" class="anchor" href="#runtime-limits-and-structured-logs">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Runtime limits and structured logs</h3>
+<p><code>worker_batch_size</code> caps claimed/executing jobs per worker. A queue's normal capacity is approximately <code>workers * worker_batch_size</code>; this is not yet a global cap across replacement workers or detached application fibers.</p>
+<p><code>REDIS_CONNECT_TIMEOUT</code> and <code>REDIS_COMMAND_TIMEOUT</code> configure DNS/connect and socket command limits in seconds (default <code>5.0</code>, positive). They are distinct from <code>REDIS_POOL_TIMEOUT</code>, and do not constitute an end-to-end request deadline. A command whose reply is lost raises <code><a href="JoobQ/RedisOutcomeUnknown.html">JoobQ::RedisOutcomeUnknown</a></code> instead of being replayed automatically. A later, explicit request reconnects. Resolve mutating requests by their application identity before retrying them.</p>
+<pre><code class="language-crystal">store <span class="o">=</span> <span class="t">JoobQ</span><span class="t">::</span><span class="t">RedisStore</span>.new(connect_timeout: <span class="n">2</span>.seconds, command_timeout: <span class="n">3</span>.seconds)
+<span class="t">Log</span>.setup(<span class="n">:info</span>, <span class="t">Log</span><span class="t">::</span><span class="t">IOBackend</span>.new(<span class="t">STDOUT</span>, formatter: <span class="t">JoobQ</span><span class="t">::</span><span class="t">JSONLogFormatter</span>))</code></pre>
+<p>The JSON formatter preserves structured identifiers in <code>data</code> and application correlation fields in <code>context</code>. Redact sensitive values before logging. Durability depends on Redis persistence, replication and recovery configuration; external side effects need idempotency keys.</p>
+<h2><a id="contributing" class="anchor" href="#contributing">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Contributing</h2>
+<ol>
+<li>Fork it (<a href="https://github.com/azutoolkit/joobq/fork">https://github.com/azutoolkit/joobq/fork</a>)</li>
+<li>Create your feature branch (git checkout -b my-new-feature)</li>
+<li>Commit your changes (git commit -am 'Add some feature')</li>
+<li>Push to the branch (git push origin my-new-feature)</li>
+<li>Create a new Pull Request</li>
+</ol>
+<h2><a id="versioning-and-support" class="anchor" href="#versioning-and-support">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Versioning and support</h2>
+<p>JoobQ follows semantic versioning. The <a href="docs/reference/public-api.md">public API</a> is frozen for 1.0, deprecations last at
+least two minor releases, and only the latest release receives fixes: see the
+<a href="docs/reference/compatibility.md">compatibility and support policy</a>.</p>
+<h2><a id="security" class="anchor" href="#security">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Security</h2>
+<p>Report vulnerabilities privately, not in a public issue: see <a href="SECURITY.md">SECURITY.md</a> for the address, what to
+include and what response to expect. Fixes ship in new releases and are announced with them
+(<a href="docs/reference/compatibility.md#security-fixes">policy</a>).</p>
+<h2><a id="testing" class="anchor" href="#testing">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Testing</h2>
+<p>To run the tests, use the following command:</p>
+<pre><code class="language-bash">crystal spec</code></pre>
+<h2><a id="deployment" class="anchor" href="#deployment">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Deployment</h2>
+<p>To deploy JoobQ, ensure that you have a running Redis instance. You can use the provided docker-compose.yml to set
+up Redis.</p>
+<pre><code class="language-bash">docker-compose up -d</code></pre>
+<h2><a id="license" class="anchor" href="#license">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>License</h2>
+<p>The MIT License (MIT). Please see License File for more information.</p>
+<h2><a id="acknowledgments" class="anchor" href="#acknowledgments">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Acknowledgments</h2>
+<p><a href="https://github.com/eliasjpr/">Elias J. Perez</a> - creator and maintainer
+<a href="https://crystal-lang.org/">Crystal Language</a>
+<a href="https://redis.io/">Redis</a></p>
+<h3><a id="enterprise-hardening-branch" class="anchor" href="#enterprise-hardening-branch">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Enterprise hardening branch</h3>
+<p>The delivery/storage migration is tracked in <a href="design/implementation-status.md">the implementation status</a>.
+The experimental <a href="design/delivery-prototype.md">delivery ledger</a> provides explicit admission outcomes,
+claim tokens and index repair in a separate versioned namespace. Existing queues still use the legacy
+protocol; this is not a production cutover or an enterprise-v1 release declaration.</p>
+<p>Run integration specs with <code>python3 scripts/run_integration.py</code> (or add <code>--url</code>). It starts isolated
+plain, second-store and verified TLS Redis fixtures and rejects skipped specs and runtime crashes.
+<code>python3 scripts/redis_restart_smoke.py</code> exercises an owned Redis SIGKILL/AOF restart. Both require
+Crystal, Redis with TLS support, OpenSSL and Python 3. They never use an inherited Redis endpoint.</p>
+<p><code>RedisPipeline#execute_batch</code> takes <code>Proc(Redis::PipelineApi, Nil)</code> operations and returns the actual
+pipeline results. A batch uses one pooled connection; errors propagate and a failed pipeline's
+connection is discarded so unread replies cannot reach another borrower. Pipelines are not atomic:
+an error can follow partially applied commands. Resolve identities before retrying mutations.
+Legacy zero-argument batch closures are deprecated and execute independently.</p>
+<h3><a id="reviewed-operator-actions" class="anchor" href="#reviewed-operator-actions">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Reviewed operator actions</h3>
+<p>For a UI or MCP client that separates review from execution, use the conditional APIs:</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;digest/sha256&quot;</span>
+store <span class="o">=</span> <span class="t">JoobQ</span>.store.<span class="k">as</span>(<span class="t">JoobQ</span><span class="t">::</span><span class="t">RedisStore</span>)
+dlq <span class="o">=</span> <span class="t">JoobQ</span><span class="t">::</span><span class="t">DeadLetterQueue</span>.new(store.redis)
+entry <span class="o">=</span> dlq.find(job_id) <span class="o">||</span> raise <span class="s">&quot;Job no longer in the DLQ&quot;</span>
+reviewed_digest <span class="o">=</span> <span class="t">Digest</span><span class="t">::</span><span class="t">SHA256</span>.hexdigest(entry.member)
+<span class="c"># Persist this digest with the operator&#39;s review, then execute later:</span>
+outcome <span class="o">=</span> dlq.redrive_reviewed(job_id, reviewed_digest)
+
+<span class="c"># Pause only if the queue is still unpaused at the Redis atomic update:</span>
+changed <span class="o">=</span> store.set_paused_reviewed(<span class="s">&quot;default&quot;</span>, expected: <span class="n">false</span>, paused: <span class="n">true</span>)</code></pre>
+<p>A changed DLQ member returns <code>conflicted</code>; a removed member returns <code>missing</code>. Successful replay atomically
+moves the exact reviewed member back to its queue. Replaying can repeat external effects, so handlers still need
+idempotency. Queue pause/resume returns <code>false</code> when the current pause flag differs from the reviewed flag;
+it does not stop jobs already running. These APIs enforce state preconditions, not operator authorization.</p>
+<h2><a id="automatic-releases" class="anchor" href="#automatic-releases">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Automatic releases</h2>
+<p>Prepare a new <code>shard.yml</code> version in a reviewed pull request. After merge and the
+complete CI matrix, automation tags the exact tested commit and publishes a GitHub
+release. Unchanged versions do not create releases; CI never pushes a version
+commit to protected <code>master</code>. The tagged manifest and runtime <code>VERSION</code> stay in
+sync. See <a href="docs/releasing.md">release automation</a> for version policy, permissions,
+retry recovery and validation.</p>
+</div>
+</body>
+</html>

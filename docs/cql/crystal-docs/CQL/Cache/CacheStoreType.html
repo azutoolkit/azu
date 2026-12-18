@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.2.2">
+<meta name="crystal_docs.project_name" content="cql">
+
+
+
+<link href="../../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../../js/doc.js"></script>
+
+  <meta name="repository-name" content="cql">
+  <title>CQL::Cache::CacheStoreType - cql 1.2.2</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../../index.html">
+          cql
+        </a>
+      </h1>
+
+      <span class="project-version">
+        1.2.2
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="cql/CQL" data-name="cql">
+      <a href="../../CQL.html">CQL</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord" data-name="cql::activerecord">
+      <a href="../../CQL/ActiveRecord.html">ActiveRecord</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/AssociationRegistry" data-name="cql::activerecord::associationregistry">
+      <a href="../../CQL/ActiveRecord/AssociationRegistry.html">AssociationRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Attributes" data-name="cql::activerecord::attributes">
+      <a href="../../CQL/ActiveRecord/Attributes.html">Attributes</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Bindable" data-name="cql::activerecord::bindable">
+      <a href="../../CQL/ActiveRecord/Bindable.html">Bindable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/BoundModel" data-name="cql::activerecord::boundmodel(t)">
+      <a href="../../CQL/ActiveRecord/BoundModel.html">BoundModel</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/BulkInsert" data-name="cql::activerecord::bulkinsert">
+      <a href="../../CQL/ActiveRecord/BulkInsert.html">BulkInsert</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/BulkInsert/Conflict" data-name="cql::activerecord::bulkinsert::conflict">
+      <a href="../../CQL/ActiveRecord/BulkInsert/Conflict.html">Conflict</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/BulkInsert/Row" data-name="cql::activerecord::bulkinsert::row">
+      <a href="../../CQL/ActiveRecord/BulkInsert/Row.html">Row</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Callbacks" data-name="cql::activerecord::callbacks">
+      <a href="../../CQL/ActiveRecord/Callbacks.html">Callbacks</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/ColumnCheck" data-name="cql::activerecord::columncheck">
+      <a href="../../CQL/ActiveRecord/ColumnCheck.html">ColumnCheck</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/ColumnCheck/Assignable" data-name="cql::activerecord::columncheck::assignable">
+      <a href="../../CQL/ActiveRecord/ColumnCheck/Assignable.html">Assignable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/ColumnCheck/Inserted" data-name="cql::activerecord::columncheck::inserted">
+      <a href="../../CQL/ActiveRecord/ColumnCheck/Inserted.html">Inserted</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/ColumnCheck/Stored" data-name="cql::activerecord::columncheck::stored">
+      <a href="../../CQL/ActiveRecord/ColumnCheck/Stored.html">Stored</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/ColumnCheck/Unjoined" data-name="cql::activerecord::columncheck::unjoined">
+      <a href="../../CQL/ActiveRecord/ColumnCheck/Unjoined.html">Unjoined</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/DefaultScope" data-name="cql::activerecord::defaultscope">
+      <a href="../../CQL/ActiveRecord/DefaultScope.html">DefaultScope</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Definition" data-name="cql::activerecord::definition">
+      <a href="../../CQL/ActiveRecord/Definition.html">Definition</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Deleteable" data-name="cql::activerecord::deleteable">
+      <a href="../../CQL/ActiveRecord/Deleteable.html">Deleteable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Dependents" data-name="cql::activerecord::dependents">
+      <a href="../../CQL/ActiveRecord/Dependents.html">Dependents</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/DirtyTracking" data-name="cql::activerecord::dirtytracking">
+      <a href="../../CQL/ActiveRecord/DirtyTracking.html">DirtyTracking</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/EagerLoading" data-name="cql::activerecord::eagerloading">
+      <a href="../../CQL/ActiveRecord/EagerLoading.html">EagerLoading</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/IdChunks" data-name="cql::activerecord::idchunks">
+      <a href="../../CQL/ActiveRecord/IdChunks.html">IdChunks</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Identifyable" data-name="cql::activerecord::identifyable">
+      <a href="../../CQL/ActiveRecord/Identifyable.html">Identifyable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/InPlaceUpdates" data-name="cql::activerecord::inplaceupdates">
+      <a href="../../CQL/ActiveRecord/InPlaceUpdates.html">InPlaceUpdates</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Insertable" data-name="cql::activerecord::insertable">
+      <a href="../../CQL/ActiveRecord/Insertable.html">Insertable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Model" data-name="cql::activerecord::model(pk)">
+      <a href="../../CQL/ActiveRecord/Model.html">Model</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Normalization" data-name="cql::activerecord::normalization">
+      <a href="../../CQL/ActiveRecord/Normalization.html">Normalization</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/OptimisticLocking" data-name="cql::activerecord::optimisticlocking">
+      <a href="../../CQL/ActiveRecord/OptimisticLocking.html">OptimisticLocking</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Pagination" data-name="cql::activerecord::pagination">
+      <a href="../../CQL/ActiveRecord/Pagination.html">Pagination</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Persistence" data-name="cql::activerecord::persistence">
+      <a href="../../CQL/ActiveRecord/Persistence.html">Persistence</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Preloading" data-name="cql::activerecord::preloading">
+      <a href="../../CQL/ActiveRecord/Preloading.html">Preloading</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/Queryable" data-name="cql::activerecord::queryable">
+      <a href="../../CQL/ActiveRecord/Queryable.html">Queryable</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Queryable/PartialBuilder" data-name="cql::activerecord::queryable::partialbuilder(t, r)">
+      <a href="../../CQL/ActiveRecord/Queryable/PartialBuilder.html">PartialBuilder</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/Queryable/QueryBuilder" data-name="cql::activerecord::queryable::querybuilder(t)">
+      <a href="../../CQL/ActiveRecord/Queryable/QueryBuilder.html">QueryBuilder</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Queryable/QueryBuilder/WhereChain" data-name="cql::activerecord::queryable::querybuilder::wherechain(t, b)">
+      <a href="../../CQL/ActiveRecord/Queryable/QueryBuilder/WhereChain.html">WhereChain</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Queryable/SqlMethods" data-name="cql::activerecord::queryable::sqlmethods(t)">
+      <a href="../../CQL/ActiveRecord/Queryable/SqlMethods.html">SqlMethods</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/Relations" data-name="cql::activerecord::relations">
+      <a href="../../CQL/ActiveRecord/Relations.html">Relations</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/Autosave" data-name="cql::activerecord::relations::autosave">
+      <a href="../../CQL/ActiveRecord/Relations/Autosave.html">Autosave</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/Relations/BaseRelation" data-name="cql::activerecord::relations::baserelation">
+      <a href="../../CQL/ActiveRecord/Relations/BaseRelation.html">BaseRelation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/BaseRelation/AssociationNotFound" data-name="cql::activerecord::relations::baserelation::associationnotfound">
+      <a href="../../CQL/ActiveRecord/Relations/BaseRelation/AssociationNotFound.html">AssociationNotFound</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/BaseRelation/InvalidAssociation" data-name="cql::activerecord::relations::baserelation::invalidassociation">
+      <a href="../../CQL/ActiveRecord/Relations/BaseRelation/InvalidAssociation.html">InvalidAssociation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/BaseRelation/RelationError" data-name="cql::activerecord::relations::baserelation::relationerror">
+      <a href="../../CQL/ActiveRecord/Relations/BaseRelation/RelationError.html">RelationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/BaseRelation/UnsavedRecord" data-name="cql::activerecord::relations::baserelation::unsavedrecord">
+      <a href="../../CQL/ActiveRecord/Relations/BaseRelation/UnsavedRecord.html">UnsavedRecord</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/BelongsTo" data-name="cql::activerecord::relations::belongsto">
+      <a href="../../CQL/ActiveRecord/Relations/BelongsTo.html">BelongsTo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/Collection" data-name="cql::activerecord::relations::collection(target, pk)">
+      <a href="../../CQL/ActiveRecord/Relations/Collection.html">Collection</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/HasMany" data-name="cql::activerecord::relations::hasmany">
+      <a href="../../CQL/ActiveRecord/Relations/HasMany.html">HasMany</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/HasOne" data-name="cql::activerecord::relations::hasone">
+      <a href="../../CQL/ActiveRecord/Relations/HasOne.html">HasOne</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/Inverse" data-name="cql::activerecord::relations::inverse">
+      <a href="../../CQL/ActiveRecord/Relations/Inverse.html">Inverse</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/ManyCollection" data-name="cql::activerecord::relations::manycollection(target, through, pk)">
+      <a href="../../CQL/ActiveRecord/Relations/ManyCollection.html">ManyCollection</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/ManyToMany" data-name="cql::activerecord::relations::manytomany">
+      <a href="../../CQL/ActiveRecord/Relations/ManyToMany.html">ManyToMany</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/NestedAttributes" data-name="cql::activerecord::relations::nestedattributes">
+      <a href="../../CQL/ActiveRecord/Relations/NestedAttributes.html">NestedAttributes</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/ParentWrites" data-name="cql::activerecord::relations::parentwrites">
+      <a href="../../CQL/ActiveRecord/Relations/ParentWrites.html">ParentWrites</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/Polymorphic" data-name="cql::activerecord::relations::polymorphic">
+      <a href="../../CQL/ActiveRecord/Relations/Polymorphic.html">Polymorphic</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Relations/Through" data-name="cql::activerecord::relations::through">
+      <a href="../../CQL/ActiveRecord/Relations/Through.html">Through</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SchemaMappingError" data-name="cql::activerecord::schemamappingerror">
+      <a href="../../CQL/ActiveRecord/SchemaMappingError.html">SchemaMappingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SchemaValidator" data-name="cql::activerecord::schemavalidator">
+      <a href="../../CQL/ActiveRecord/SchemaValidator.html">SchemaValidator</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/Scopes" data-name="cql::activerecord::scopes">
+      <a href="../../CQL/ActiveRecord/Scopes.html">Scopes</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Scopes/ScopeError" data-name="cql::activerecord::scopes::scopeerror">
+      <a href="../../CQL/ActiveRecord/Scopes/ScopeError.html">ScopeError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Scopes/ScopeUtilities" data-name="cql::activerecord::scopes::scopeutilities">
+      <a href="../../CQL/ActiveRecord/Scopes/ScopeUtilities.html">ScopeUtilities</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/SecurePassword" data-name="cql::activerecord::securepassword">
+      <a href="../../CQL/ActiveRecord/SecurePassword.html">SecurePassword</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SecurePassword/Plaintext" data-name="cql::activerecord::securepassword::plaintext">
+      <a href="../../CQL/ActiveRecord/SecurePassword/Plaintext.html">Plaintext</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SecureToken" data-name="cql::activerecord::securetoken">
+      <a href="../../CQL/ActiveRecord/SecureToken.html">SecureToken</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Sharding" data-name="cql::activerecord::sharding">
+      <a href="../../CQL/ActiveRecord/Sharding.html">Sharding</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SignedId" data-name="cql::activerecord::signedid">
+      <a href="../../CQL/ActiveRecord/SignedId.html">SignedId</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SingleTableInheritance" data-name="cql::activerecord::singletableinheritance">
+      <a href="../../CQL/ActiveRecord/SingleTableInheritance.html">SingleTableInheritance</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/SoftDeletable" data-name="cql::activerecord::softdeletable">
+      <a href="../../CQL/ActiveRecord/SoftDeletable.html">SoftDeletable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/StaticQuery" data-name="cql::activerecord::staticquery">
+      <a href="../../CQL/ActiveRecord/StaticQuery.html">StaticQuery</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Store" data-name="cql::activerecord::store">
+      <a href="../../CQL/ActiveRecord/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/StrictLoading" data-name="cql::activerecord::strictloading">
+      <a href="../../CQL/ActiveRecord/StrictLoading.html">StrictLoading</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/TimestampManager" data-name="cql::activerecord::timestampmanager">
+      <a href="../../CQL/ActiveRecord/TimestampManager.html">TimestampManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Transactional" data-name="cql::activerecord::transactional">
+      <a href="../../CQL/ActiveRecord/Transactional.html">Transactional</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/TypedColumns" data-name="cql::activerecord::typedcolumns">
+      <a href="../../CQL/ActiveRecord/TypedColumns.html">TypedColumns</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Updateable" data-name="cql::activerecord::updateable">
+      <a href="../../CQL/ActiveRecord/Updateable.html">Updateable</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ActiveRecord/Validations" data-name="cql::activerecord::validations">
+      <a href="../../CQL/ActiveRecord/Validations.html">Validations</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Acceptance" data-name="cql::activerecord::validations::acceptance">
+      <a href="../../CQL/ActiveRecord/Validations/Acceptance.html">Acceptance</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/AllNumbers" data-name="cql::activerecord::validations::allnumbers">
+      <a href="../../CQL/ActiveRecord/Validations/AllNumbers.html">AllNumbers</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Confirmation" data-name="cql::activerecord::validations::confirmation">
+      <a href="../../CQL/ActiveRecord/Validations/Confirmation.html">Confirmation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Constraint" data-name="cql::activerecord::validations::constraint">
+      <a href="../../CQL/ActiveRecord/Validations/Constraint.html">Constraint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/CustomValidator" data-name="cql::activerecord::validations::customvalidator">
+      <a href="../../CQL/ActiveRecord/Validations/CustomValidator.html">CustomValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Equal" data-name="cql::activerecord::validations::equal">
+      <a href="../../CQL/ActiveRecord/Validations/Equal.html">Equal</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Error" data-name="cql::activerecord::validations::error">
+      <a href="../../CQL/ActiveRecord/Validations/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Errors" data-name="cql::activerecord::validations::errors">
+      <a href="../../CQL/ActiveRecord/Validations/Errors.html">Errors</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Exclusion" data-name="cql::activerecord::validations::exclusion">
+      <a href="../../CQL/ActiveRecord/Validations/Exclusion.html">Exclusion</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/GreaterThan" data-name="cql::activerecord::validations::greaterthan">
+      <a href="../../CQL/ActiveRecord/Validations/GreaterThan.html">GreaterThan</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/GreaterThanOrEqual" data-name="cql::activerecord::validations::greaterthanorequal">
+      <a href="../../CQL/ActiveRecord/Validations/GreaterThanOrEqual.html">GreaterThanOrEqual</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Inclusion" data-name="cql::activerecord::validations::inclusion">
+      <a href="../../CQL/ActiveRecord/Validations/Inclusion.html">Inclusion</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/LessThan" data-name="cql::activerecord::validations::lessthan">
+      <a href="../../CQL/ActiveRecord/Validations/LessThan.html">LessThan</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/LessThanOrEqual" data-name="cql::activerecord::validations::lessthanorequal">
+      <a href="../../CQL/ActiveRecord/Validations/LessThanOrEqual.html">LessThanOrEqual</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Predicates" data-name="cql::activerecord::validations::predicates">
+      <a href="../../CQL/ActiveRecord/Validations/Predicates.html">Predicates</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Presence" data-name="cql::activerecord::validations::presence">
+      <a href="../../CQL/ActiveRecord/Validations/Presence.html">Presence</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/RegularExpression" data-name="cql::activerecord::validations::regularexpression">
+      <a href="../../CQL/ActiveRecord/Validations/RegularExpression.html">RegularExpression</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Required" data-name="cql::activerecord::validations::required">
+      <a href="../../CQL/ActiveRecord/Validations/Required.html">Required</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/Size" data-name="cql::activerecord::validations::size">
+      <a href="../../CQL/ActiveRecord/Validations/Size.html">Size</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ActiveRecord/Validations/ValidationError" data-name="cql::activerecord::validations::validationerror">
+      <a href="../../CQL/ActiveRecord/Validations/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Adapter" data-name="cql::adapter">
+      <a href="../../CQL/Adapter.html">Adapter</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/AlterTable" data-name="cql::altertable">
+      <a href="../../CQL/AlterTable.html">AlterTable</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/AlterTable/Declaration" data-name="cql::altertable::declaration">
+      <a href="../../CQL/AlterTable/Declaration.html">Declaration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/AttributeError" data-name="cql::attributeerror">
+      <a href="../../CQL/AttributeError.html">AttributeError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/BaseMigration" data-name="cql::basemigration">
+      <a href="../../CQL/BaseMigration.html">BaseMigration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/BaseMigration/Direction" data-name="cql::basemigration::direction">
+      <a href="../../CQL/BaseMigration/Direction.html">Direction</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Binding" data-name="cql::binding">
+      <a href="../../CQL/Binding.html">Binding</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/BorrowedConnectionSource" data-name="cql::borrowedconnectionsource">
+      <a href="../../CQL/BorrowedConnectionSource.html">BorrowedConnectionSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/BorrowedDatabaseSource" data-name="cql::borroweddatabasesource">
+      <a href="../../CQL/BorrowedDatabaseSource.html">BorrowedDatabaseSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/BorrowedTransactionSource" data-name="cql::borrowedtransactionsource">
+      <a href="../../CQL/BorrowedTransactionSource.html">BorrowedTransactionSource</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="cql/CQL/Cache" data-name="cql::cache">
+      <a href="../../CQL/Cache.html">Cache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Cache/Cache" data-name="cql::cache::cache">
+      <a href="../../CQL/Cache/Cache.html">Cache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheConfig" data-name="cql::cache::cacheconfig">
+      <a href="../../CQL/Cache/CacheConfig.html">CacheConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheEntry" data-name="cql::cache::cacheentry">
+      <a href="../../CQL/Cache/CacheEntry.html">CacheEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheInterface" data-name="cql::cache::cacheinterface">
+      <a href="../../CQL/Cache/CacheInterface.html">CacheInterface</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheKeyBuilder" data-name="cql::cache::cachekeybuilder">
+      <a href="../../CQL/Cache/CacheKeyBuilder.html">CacheKeyBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheStats" data-name="cql::cache::cachestats">
+      <a href="../../CQL/Cache/CacheStats.html">CacheStats</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheStore" data-name="cql::cache::cachestore">
+      <a href="../../CQL/Cache/CacheStore.html">CacheStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/CacheStoreConfig" data-name="cql::cache::cachestoreconfig">
+      <a href="../../CQL/Cache/CacheStoreConfig.html">CacheStoreConfig</a>
+      
+    </li>
+  
+  <li class=" current" data-id="cql/CQL/Cache/CacheStoreType" data-name="cql::cache::cachestoretype">
+      <a href="../../CQL/Cache/CacheStoreType.html">CacheStoreType</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/FragmentCache" data-name="cql::cache::fragmentcache">
+      <a href="../../CQL/Cache/FragmentCache.html">FragmentCache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/GlobalCache" data-name="cql::cache::globalcache">
+      <a href="../../CQL/Cache/GlobalCache.html">GlobalCache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/InvalidationStrategy" data-name="cql::cache::invalidationstrategy">
+      <a href="../../CQL/Cache/InvalidationStrategy.html">InvalidationStrategy</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/KeySignature" data-name="cql::cache::keysignature">
+      <a href="../../CQL/Cache/KeySignature.html">KeySignature</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/MemoryCache" data-name="cql::cache::memorycache">
+      <a href="../../CQL/Cache/MemoryCache.html">MemoryCache</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Cache/Middleware" data-name="cql::cache::middleware">
+      <a href="../../CQL/Cache/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/Amber" data-name="cql::cache::middleware::amber">
+      <a href="../../CQL/Cache/Middleware/Amber.html">Amber</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Cache/Middleware/Azu" data-name="cql::cache::middleware::azu">
+      <a href="../../CQL/Cache/Middleware/Azu.html">Azu</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/Azu/Controller" data-name="cql::cache::middleware::azu::controller">
+      <a href="../../CQL/Cache/Middleware/Azu/Controller.html">Controller</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/Azu/Handler" data-name="cql::cache::middleware::azu::handler">
+      <a href="../../CQL/Cache/Middleware/Azu/Handler.html">Handler</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/BaseMiddleware" data-name="cql::cache::middleware::basemiddleware">
+      <a href="../../CQL/Cache/Middleware/BaseMiddleware.html">BaseMiddleware</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/HTTP" data-name="cql::cache::middleware::http">
+      <a href="../../CQL/Cache/Middleware/HTTP.html">HTTP</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/Kemal" data-name="cql::cache::middleware::kemal">
+      <a href="../../CQL/Cache/Middleware/Kemal.html">Kemal</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/Lucky" data-name="cql::cache::middleware::lucky">
+      <a href="../../CQL/Cache/Middleware/Lucky.html">Lucky</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/Manual" data-name="cql::cache::middleware::manual">
+      <a href="../../CQL/Cache/Middleware/Manual.html">Manual</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/Middleware/SpiderGazelle" data-name="cql::cache::middleware::spidergazelle">
+      <a href="../../CQL/Cache/Middleware/SpiderGazelle.html">SpiderGazelle</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Cache/RedisCache" data-name="cql::cache::rediscache">
+      <a href="../../CQL/Cache/RedisCache.html">RedisCache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Cache/RedisCache/Config" data-name="cql::cache::rediscache::config">
+      <a href="../../CQL/Cache/RedisCache/Config.html">Config</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Cache/RequestQueryCache" data-name="cql::cache::requestquerycache">
+      <a href="../../CQL/Cache/RequestQueryCache.html">RequestQueryCache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Cache/RequestQueryCache/Key" data-name="cql::cache::requestquerycache::key">
+      <a href="../../CQL/Cache/RequestQueryCache/Key.html">Key</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/RequestQueryCache/Result" data-name="cql::cache::requestquerycache::result">
+      <a href="../../CQL/Cache/RequestQueryCache/Result.html">Result</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/RequestQueryCacheHelper" data-name="cql::cache::requestquerycachehelper">
+      <a href="../../CQL/Cache/RequestQueryCacheHelper.html">RequestQueryCacheHelper</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/TimestampInvalidation" data-name="cql::cache::timestampinvalidation">
+      <a href="../../CQL/Cache/TimestampInvalidation.html">TimestampInvalidation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/TransactionAwareInvalidation" data-name="cql::cache::transactionawareinvalidation">
+      <a href="../../CQL/Cache/TransactionAwareInvalidation.html">TransactionAwareInvalidation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Cache/VersionInvalidation" data-name="cql::cache::versioninvalidation">
+      <a href="../../CQL/Cache/VersionInvalidation.html">VersionInvalidation</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/CallbackError" data-name="cql::callbackerror">
+      <a href="../../CQL/CallbackError.html">CallbackError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/CheckConstraint" data-name="cql::checkconstraint">
+      <a href="../../CQL/CheckConstraint.html">CheckConstraint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/CheckoutBudget" data-name="cql::checkoutbudget">
+      <a href="../../CQL/CheckoutBudget.html">CheckoutBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/CheckViolation" data-name="cql::checkviolation">
+      <a href="../../CQL/CheckViolation.html">CheckViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Column" data-name="cql::column(type)">
+      <a href="../../CQL/Column.html">Column</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Compat" data-name="cql::compat">
+      <a href="../../CQL/Compat.html">Compat</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Compat/Mutex" data-name="cql::compat::mutex">
+      <a href="../../CQL/Compat/Mutex.html">Mutex</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/CompoundQuery" data-name="cql::compoundquery">
+      <a href="../../CQL/CompoundQuery.html">CompoundQuery</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Configure" data-name="cql::configure">
+      <a href="../../CQL/Configure.html">Configure</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Configure/BasicConfigValidator" data-name="cql::configure::basicconfigvalidator">
+      <a href="../../CQL/Configure/BasicConfigValidator.html">BasicConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/CacheConfig" data-name="cql::configure::cacheconfig">
+      <a href="../../CQL/Configure/CacheConfig.html">CacheConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/Config" data-name="cql::configure::config">
+      <a href="../../CQL/Configure/Config.html">Config</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/ConfigValidator" data-name="cql::configure::configvalidator">
+      <a href="../../CQL/Configure/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/ConnectionPoolConfig" data-name="cql::configure::connectionpoolconfig">
+      <a href="../../CQL/Configure/ConnectionPoolConfig.html">ConnectionPoolConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/DatabaseConfig" data-name="cql::configure::databaseconfig">
+      <a href="../../CQL/Configure/DatabaseConfig.html">DatabaseConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/DatabaseConfigFactory" data-name="cql::configure::databaseconfigfactory">
+      <a href="../../CQL/Configure/DatabaseConfigFactory.html">DatabaseConfigFactory</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/DatabaseURLBuilder" data-name="cql::configure::databaseurlbuilder">
+      <a href="../../CQL/Configure/DatabaseURLBuilder.html">DatabaseURLBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/DevelopmentStrategy" data-name="cql::configure::developmentstrategy">
+      <a href="../../CQL/Configure/DevelopmentStrategy.html">DevelopmentStrategy</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/EnvironmentStrategy" data-name="cql::configure::environmentstrategy">
+      <a href="../../CQL/Configure/EnvironmentStrategy.html">EnvironmentStrategy</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/EnvironmentStrategyFactory" data-name="cql::configure::environmentstrategyfactory">
+      <a href="../../CQL/Configure/EnvironmentStrategyFactory.html">EnvironmentStrategyFactory</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/MySQLConfig" data-name="cql::configure::mysqlconfig">
+      <a href="../../CQL/Configure/MySQLConfig.html">MySQLConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/PostgreSQLConfig" data-name="cql::configure::postgresqlconfig">
+      <a href="../../CQL/Configure/PostgreSQLConfig.html">PostgreSQLConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/ProductionStrategy" data-name="cql::configure::productionstrategy">
+      <a href="../../CQL/Configure/ProductionStrategy.html">ProductionStrategy</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/SQLiteConfig" data-name="cql::configure::sqliteconfig">
+      <a href="../../CQL/Configure/SQLiteConfig.html">SQLiteConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/SSLConfig" data-name="cql::configure::sslconfig">
+      <a href="../../CQL/Configure/SSLConfig.html">SSLConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/StrictLoadingViolation" data-name="cql::configure::strictloadingviolation">
+      <a href="../../CQL/Configure/StrictLoadingViolation.html">StrictLoadingViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Configure/TestStrategy" data-name="cql::configure::teststrategy">
+      <a href="../../CQL/Configure/TestStrategy.html">TestStrategy</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConfiguredLog" data-name="cql::configuredlog">
+      <a href="../../CQL/ConfiguredLog.html">ConfiguredLog</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConnectionError" data-name="cql::connectionerror">
+      <a href="../../CQL/ConnectionError.html">ConnectionError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConnectionExecutor" data-name="cql::connectionexecutor">
+      <a href="../../CQL/ConnectionExecutor.html">ConnectionExecutor</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConnectionSource" data-name="cql::connectionsource">
+      <a href="../../CQL/ConnectionSource.html">ConnectionSource</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/ConstraintError" data-name="cql::constrainterror">
+      <a href="../../CQL/ConstraintError.html">ConstraintError</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/ConstraintError/Check" data-name="cql::constrainterror::check">
+      <a href="../../CQL/ConstraintError/Check.html">Check</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConstraintError/ForeignKey" data-name="cql::constrainterror::foreignkey">
+      <a href="../../CQL/ConstraintError/ForeignKey.html">ForeignKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConstraintError/Kind" data-name="cql::constrainterror::kind">
+      <a href="../../CQL/ConstraintError/Kind.html">Kind</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConstraintError/NotNull" data-name="cql::constrainterror::notnull">
+      <a href="../../CQL/ConstraintError/NotNull.html">NotNull</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConstraintError/Unique" data-name="cql::constrainterror::unique">
+      <a href="../../CQL/ConstraintError/Unique.html">Unique</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ConstraintKind" data-name="cql::constraintkind">
+      <a href="../../CQL/ConstraintKind.html">ConstraintKind</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Context" data-name="cql::context">
+      <a href="../../CQL/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/CrossShardError" data-name="cql::crosssharderror">
+      <a href="../../CQL/CrossShardError.html">CrossShardError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Database" data-name="cql::database">
+      <a href="../../CQL/Database.html">Database</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Database/Check" data-name="cql::database::check">
+      <a href="../../CQL/Database/Check.html">Check</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/Column" data-name="cql::database::column">
+      <a href="../../CQL/Database/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/EnumType" data-name="cql::database::enumtype">
+      <a href="../../CQL/Database/EnumType.html">EnumType</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/ForeignKey" data-name="cql::database::foreignkey">
+      <a href="../../CQL/Database/ForeignKey.html">ForeignKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/Index" data-name="cql::database::index">
+      <a href="../../CQL/Database/Index.html">Index</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/Table" data-name="cql::database::table">
+      <a href="../../CQL/Database/Table.html">Table</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/TableNotFound" data-name="cql::database::tablenotfound">
+      <a href="../../CQL/Database/TableNotFound.html">TableNotFound</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/UniqueConstraint" data-name="cql::database::uniqueconstraint">
+      <a href="../../CQL/Database/UniqueConstraint.html">UniqueConstraint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/View" data-name="cql::database::view">
+      <a href="../../CQL/Database/View.html">View</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Database/ViewNotFound" data-name="cql::database::viewnotfound">
+      <a href="../../CQL/Database/ViewNotFound.html">ViewNotFound</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DatabaseObjects" data-name="cql::databaseobjects">
+      <a href="../../CQL/DatabaseObjects.html">DatabaseObjects</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DatabaseSource" data-name="cql::databasesource">
+      <a href="../../CQL/DatabaseSource.html">DatabaseSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DateColumn" data-name="cql::datecolumn(type)">
+      <a href="../../CQL/DateColumn.html">DateColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Decimal" data-name="cql::decimal">
+      <a href="../../CQL/Decimal.html">Decimal</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DecimalColumn" data-name="cql::decimalcolumn(type)">
+      <a href="../../CQL/DecimalColumn.html">DecimalColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Delete" data-name="cql::delete">
+      <a href="../../CQL/Delete.html">Delete</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DerivedTable" data-name="cql::derivedtable">
+      <a href="../../CQL/DerivedTable.html">DerivedTable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DestroyedRecord" data-name="cql::destroyedrecord">
+      <a href="../../CQL/DestroyedRecord.html">DestroyedRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DialectError" data-name="cql::dialecterror">
+      <a href="../../CQL/DialectError.html">DialectError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Dialects" data-name="cql::dialects">
+      <a href="../../CQL/Dialects.html">Dialects</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/DSL" data-name="cql::dsl">
+      <a href="../../CQL/DSL.html">DSL</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/DSL/Col" data-name="cql::dsl::col(t)">
+      <a href="../../CQL/DSL/Col.html">Col</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DSL/JsonCol" data-name="cql::dsl::jsoncol">
+      <a href="../../CQL/DSL/JsonCol.html">JsonCol</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DSL/Nullable" data-name="cql::dsl::nullable">
+      <a href="../../CQL/DSL/Nullable.html">Nullable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DSL/NullableCol" data-name="cql::dsl::nullablecol(t)">
+      <a href="../../CQL/DSL/NullableCol.html">NullableCol</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DSL/NullableJsonCol" data-name="cql::dsl::nullablejsoncol">
+      <a href="../../CQL/DSL/NullableJsonCol.html">NullableJsonCol</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DSL/NullableTextCol" data-name="cql::dsl::nullabletextcol">
+      <a href="../../CQL/DSL/NullableTextCol.html">NullableTextCol</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/DSL/TextCol" data-name="cql::dsl::textcol">
+      <a href="../../CQL/DSL/TextCol.html">TextCol</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/EnumColumn" data-name="cql::enumcolumn(type)">
+      <a href="../../CQL/EnumColumn.html">EnumColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/EnumStorage" data-name="cql::enumstorage">
+      <a href="../../CQL/EnumStorage.html">EnumStorage</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Error" data-name="cql::error">
+      <a href="../../CQL/Error.html">Error</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Errors" data-name="cql::errors">
+      <a href="../../CQL/Errors.html">Errors</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Errors/Error" data-name="cql::errors::error">
+      <a href="../../CQL/Errors/Error.html">Error</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ExclusionConstraint" data-name="cql::exclusionconstraint">
+      <a href="../../CQL/ExclusionConstraint.html">ExclusionConstraint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Executable" data-name="cql::executable">
+      <a href="../../CQL/Executable.html">Executable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Execution" data-name="cql::execution">
+      <a href="../../CQL/Execution.html">Execution</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Executor" data-name="cql::executor">
+      <a href="../../CQL/Executor.html">Executor</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ForeignKey" data-name="cql::foreignkey">
+      <a href="../../CQL/ForeignKey.html">ForeignKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Identifier" data-name="cql::identifier">
+      <a href="../../CQL/Identifier.html">Identifier</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Index" data-name="cql::index">
+      <a href="../../CQL/Index.html">Index</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Insert" data-name="cql::insert">
+      <a href="../../CQL/Insert.html">Insert</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/InvalidForeignKey" data-name="cql::invalidforeignkey">
+      <a href="../../CQL/InvalidForeignKey.html">InvalidForeignKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/InvalidSignature" data-name="cql::invalidsignature">
+      <a href="../../CQL/InvalidSignature.html">InvalidSignature</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/IrreversibleMigration" data-name="cql::irreversiblemigration">
+      <a href="../../CQL/IrreversibleMigration.html">IrreversibleMigration</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/IsolationLevel" data-name="cql::isolationlevel">
+      <a href="../../CQL/IsolationLevel.html">IsolationLevel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/JSONBConverter" data-name="cql::jsonbconverter">
+      <a href="../../CQL/JSONBConverter.html">JSONBConverter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/MergeQuery" data-name="cql::mergequery">
+      <a href="../../CQL/MergeQuery.html">MergeQuery</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Migration" data-name="cql::migration(v)">
+      <a href="../../CQL/Migration.html">Migration</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/MigrationError" data-name="cql::migrationerror">
+      <a href="../../CQL/MigrationError.html">MigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/MigrationRecord" data-name="cql::migrationrecord">
+      <a href="../../CQL/MigrationRecord.html">MigrationRecord</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Migrator" data-name="cql::migrator">
+      <a href="../../CQL/Migrator.html">Migrator</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Migrator/Error" data-name="cql::migrator::error">
+      <a href="../../CQL/Migrator/Error.html">Error</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Migrator/Status" data-name="cql::migrator::status">
+      <a href="../../CQL/Migrator/Status.html">Status</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Migrator/Status/State" data-name="cql::migrator::status::state">
+      <a href="../../CQL/Migrator/Status/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/MigratorConfig" data-name="cql::migratorconfig">
+      <a href="../../CQL/MigratorConfig.html">MigratorConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Model" data-name="cql::model">
+      <a href="../../CQL/Model.html">Model</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/MySqlUnsupportedFeatureError" data-name="cql::mysqlunsupportedfeatureerror">
+      <a href="../../CQL/MySqlUnsupportedFeatureError.html">MySqlUnsupportedFeatureError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/NotNullViolation" data-name="cql::notnullviolation">
+      <a href="../../CQL/NotNullViolation.html">NotNullViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/OperationKind" data-name="cql::operationkind">
+      <a href="../../CQL/OperationKind.html">OperationKind</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/OptimisticLockError" data-name="cql::optimisticlockerror">
+      <a href="../../CQL/OptimisticLockError.html">OptimisticLockError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Paging" data-name="cql::paging">
+      <a href="../../CQL/Paging.html">Paging</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PendingMigrationError" data-name="cql::pendingmigrationerror">
+      <a href="../../CQL/PendingMigrationError.html">PendingMigrationError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Performance" data-name="cql::performance">
+      <a href="../../CQL/Performance.html">Performance</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Performance/BasePerformanceComponent" data-name="cql::performance::baseperformancecomponent">
+      <a href="../../CQL/Performance/BasePerformanceComponent.html">BasePerformanceComponent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Cache" data-name="cql::performance::cache(k, v)">
+      <a href="../../CQL/Performance/Cache.html">Cache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/ColorUtils" data-name="cql::performance::colorutils">
+      <a href="../../CQL/Performance/ColorUtils.html">ColorUtils</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Performance/Config" data-name="cql::performance::config">
+      <a href="../../CQL/Performance/Config.html">Config</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Performance/Config/Cache" data-name="cql::performance::config::cache">
+      <a href="../../CQL/Performance/Config/Cache.html">Cache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Config/Detection" data-name="cql::performance::config::detection">
+      <a href="../../CQL/Performance/Config/Detection.html">Detection</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Config/Logging" data-name="cql::performance::config::logging">
+      <a href="../../CQL/Performance/Config/Logging.html">Logging</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Config/Monitoring" data-name="cql::performance::config::monitoring">
+      <a href="../../CQL/Performance/Config/Monitoring.html">Monitoring</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Config/Profiling" data-name="cql::performance::config::profiling">
+      <a href="../../CQL/Performance/Config/Profiling.html">Profiling</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Config/Reporting" data-name="cql::performance::config::reporting">
+      <a href="../../CQL/Performance/Config/Reporting.html">Reporting</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/ConfigPresets" data-name="cql::performance::configpresets">
+      <a href="../../CQL/Performance/ConfigPresets.html">ConfigPresets</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/ConsoleReportFormatter" data-name="cql::performance::consolereportformatter">
+      <a href="../../CQL/Performance/ConsoleReportFormatter.html">ConsoleReportFormatter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/HTMLReportFormatter" data-name="cql::performance::htmlreportformatter">
+      <a href="../../CQL/Performance/HTMLReportFormatter.html">HTMLReportFormatter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Issue" data-name="cql::performance::issue">
+      <a href="../../CQL/Performance/Issue.html">Issue</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/JSONReportFormatter" data-name="cql::performance::jsonreportformatter">
+      <a href="../../CQL/Performance/JSONReportFormatter.html">JSONReportFormatter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/LatencyHistogram" data-name="cql::performance::latencyhistogram">
+      <a href="../../CQL/Performance/LatencyHistogram.html">LatencyHistogram</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/LatencyPercentiles" data-name="cql::performance::latencypercentiles">
+      <a href="../../CQL/Performance/LatencyPercentiles.html">LatencyPercentiles</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/Monitor" data-name="cql::performance::monitor">
+      <a href="../../CQL/Performance/Monitor.html">Monitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/MonitorCounters" data-name="cql::performance::monitorcounters">
+      <a href="../../CQL/Performance/MonitorCounters.html">MonitorCounters</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/NPlusOneDetector" data-name="cql::performance::nplusonedetector">
+      <a href="../../CQL/Performance/NPlusOneDetector.html">NPlusOneDetector</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/NPlusOneDetectorInterface" data-name="cql::performance::nplusonedetectorinterface">
+      <a href="../../CQL/Performance/NPlusOneDetectorInterface.html">NPlusOneDetectorInterface</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/NPlusOnePattern" data-name="cql::performance::nplusonepattern">
+      <a href="../../CQL/Performance/NPlusOnePattern.html">NPlusOnePattern</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Performance/PerformanceMetrics" data-name="cql::performance::performancemetrics">
+      <a href="../../CQL/Performance/PerformanceMetrics.html">PerformanceMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/CacheMetrics" data-name="cql::performance::performancemetrics::cachemetrics">
+      <a href="../../CQL/Performance/PerformanceMetrics/CacheMetrics.html">CacheMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/HealthMetrics" data-name="cql::performance::performancemetrics::healthmetrics">
+      <a href="../../CQL/Performance/PerformanceMetrics/HealthMetrics.html">HealthMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/NPlusOneMetrics" data-name="cql::performance::performancemetrics::nplusonemetrics">
+      <a href="../../CQL/Performance/PerformanceMetrics/NPlusOneMetrics.html">NPlusOneMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/PerformancePatterns" data-name="cql::performance::performancemetrics::performancepatterns">
+      <a href="../../CQL/Performance/PerformanceMetrics/PerformancePatterns.html">PerformancePatterns</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/QueryMetrics" data-name="cql::performance::performancemetrics::querymetrics">
+      <a href="../../CQL/Performance/PerformanceMetrics/QueryMetrics.html">QueryMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/SystemMetrics" data-name="cql::performance::performancemetrics::systemmetrics">
+      <a href="../../CQL/Performance/PerformanceMetrics/SystemMetrics.html">SystemMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceMetrics/TopQueries" data-name="cql::performance::performancemetrics::topqueries">
+      <a href="../../CQL/Performance/PerformanceMetrics/TopQueries.html">TopQueries</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/PerformanceReport" data-name="cql::performance::performancereport">
+      <a href="../../CQL/Performance/PerformanceReport.html">PerformanceReport</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/QueryData" data-name="cql::performance::querydata">
+      <a href="../../CQL/Performance/QueryData.html">QueryData</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/QueryProfiler" data-name="cql::performance::queryprofiler">
+      <a href="../../CQL/Performance/QueryProfiler.html">QueryProfiler</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/QueryProfilerInterface" data-name="cql::performance::queryprofilerinterface">
+      <a href="../../CQL/Performance/QueryProfilerInterface.html">QueryProfilerInterface</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/ReportFormatter" data-name="cql::performance::reportformatter">
+      <a href="../../CQL/Performance/ReportFormatter.html">ReportFormatter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/SQLFormatter" data-name="cql::performance::sqlformatter">
+      <a href="../../CQL/Performance/SQLFormatter.html">SQLFormatter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/SQLUtils" data-name="cql::performance::sqlutils">
+      <a href="../../CQL/Performance/SQLUtils.html">SQLUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/StatsTracker" data-name="cql::performance::statstracker">
+      <a href="../../CQL/Performance/StatsTracker.html">StatsTracker</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/TextReportFormatter" data-name="cql::performance::textreportformatter">
+      <a href="../../CQL/Performance/TextReportFormatter.html">TextReportFormatter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/TimingUtils" data-name="cql::performance::timingutils">
+      <a href="../../CQL/Performance/TimingUtils.html">TimingUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Performance/UnifiedReportGenerator" data-name="cql::performance::unifiedreportgenerator">
+      <a href="../../CQL/Performance/UnifiedReportGenerator.html">UnifiedReportGenerator</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PersistenceError" data-name="cql::persistenceerror">
+      <a href="../../CQL/PersistenceError.html">PersistenceError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Pinnable" data-name="cql::pinnable">
+      <a href="../../CQL/Pinnable.html">Pinnable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PoolStats" data-name="cql::poolstats">
+      <a href="../../CQL/PoolStats.html">PoolStats</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres" data-name="cql::postgres">
+      <a href="../../CQL/Postgres.html">Postgres</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/AsyncEngine" data-name="cql::postgres::asyncengine">
+      <a href="../../CQL/Postgres/AsyncEngine.html">AsyncEngine</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Auth" data-name="cql::postgres::auth">
+      <a href="../../CQL/Postgres/Auth.html">Auth</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Auth/MD5Password" data-name="cql::postgres::auth::md5password">
+      <a href="../../CQL/Postgres/Auth/MD5Password.html">MD5Password</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Auth/Method" data-name="cql::postgres::auth::method">
+      <a href="../../CQL/Postgres/Auth/Method.html">Method</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Auth/Methods" data-name="cql::postgres::auth::methods">
+      <a href="../../CQL/Postgres/Auth/Methods.html">Methods</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Auth/ScramSha256" data-name="cql::postgres::auth::scramsha256">
+      <a href="../../CQL/Postgres/Auth/ScramSha256.html">ScramSha256</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/AuthenticationError" data-name="cql::postgres::authenticationerror">
+      <a href="../../CQL/Postgres/AuthenticationError.html">AuthenticationError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/BinaryCopy" data-name="cql::postgres::binarycopy">
+      <a href="../../CQL/Postgres/BinaryCopy.html">BinaryCopy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/BinaryCopy/Reader" data-name="cql::postgres::binarycopy::reader">
+      <a href="../../CQL/Postgres/BinaryCopy/Reader.html">Reader</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/BinaryCopy/Writer" data-name="cql::postgres::binarycopy::writer">
+      <a href="../../CQL/Postgres/BinaryCopy/Writer.html">Writer</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/CheckViolation" data-name="cql::postgres::checkviolation">
+      <a href="../../CQL/Postgres/CheckViolation.html">CheckViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/CircuitBreaker" data-name="cql::postgres::circuitbreaker">
+      <a href="../../CQL/Postgres/CircuitBreaker.html">CircuitBreaker</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/CircuitOpen" data-name="cql::postgres::circuitopen">
+      <a href="../../CQL/Postgres/CircuitOpen.html">CircuitOpen</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Column" data-name="cql::postgres::column">
+      <a href="../../CQL/Postgres/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Config" data-name="cql::postgres::config">
+      <a href="../../CQL/Postgres/Config.html">Config</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Connection" data-name="cql::postgres::connection">
+      <a href="../../CQL/Postgres/Connection.html">Connection</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ConnectionClosed" data-name="cql::postgres::connectionclosed">
+      <a href="../../CQL/Postgres/ConnectionClosed.html">ConnectionClosed</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ConnectionLost" data-name="cql::postgres::connectionlost">
+      <a href="../../CQL/Postgres/ConnectionLost.html">ConnectionLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ConnectionReset" data-name="cql::postgres::connectionreset">
+      <a href="../../CQL/Postgres/ConnectionReset.html">ConnectionReset</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/CopyIn" data-name="cql::postgres::copyin">
+      <a href="../../CQL/Postgres/CopyIn.html">CopyIn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/DeadlockDetected" data-name="cql::postgres::deadlockdetected">
+      <a href="../../CQL/Postgres/DeadlockDetected.html">DeadlockDetected</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Driver" data-name="cql::postgres::driver">
+      <a href="../../CQL/Postgres/Driver.html">Driver</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Driver/Builder" data-name="cql::postgres::driver::builder">
+      <a href="../../CQL/Postgres/Driver/Builder.html">Builder</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/EngineSource" data-name="cql::postgres::enginesource">
+      <a href="../../CQL/Postgres/EngineSource.html">EngineSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Error" data-name="cql::postgres::error">
+      <a href="../../CQL/Postgres/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ForeignKeyViolation" data-name="cql::postgres::foreignkeyviolation">
+      <a href="../../CQL/Postgres/ForeignKeyViolation.html">ForeignKeyViolation</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Handshake" data-name="cql::postgres::handshake">
+      <a href="../../CQL/Postgres/Handshake.html">Handshake</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Handshake/Outcome" data-name="cql::postgres::handshake::outcome">
+      <a href="../../CQL/Postgres/Handshake/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/IntegrityViolation" data-name="cql::postgres::integrityviolation">
+      <a href="../../CQL/Postgres/IntegrityViolation.html">IntegrityViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/InvalidAuthorization" data-name="cql::postgres::invalidauthorization">
+      <a href="../../CQL/Postgres/InvalidAuthorization.html">InvalidAuthorization</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/IsolationLevel" data-name="cql::postgres::isolationlevel">
+      <a href="../../CQL/Postgres/IsolationLevel.html">IsolationLevel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/LocalCancel" data-name="cql::postgres::localcancel">
+      <a href="../../CQL/Postgres/LocalCancel.html">LocalCancel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Notification" data-name="cql::postgres::notification">
+      <a href="../../CQL/Postgres/Notification.html">Notification</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/NotNullViolation" data-name="cql::postgres::notnullviolation">
+      <a href="../../CQL/Postgres/NotNullViolation.html">NotNullViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/PipelineResult" data-name="cql::postgres::pipelineresult">
+      <a href="../../CQL/Postgres/PipelineResult.html">PipelineResult</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Pool" data-name="cql::postgres::pool">
+      <a href="../../CQL/Postgres/Pool.html">Pool</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Pool/Options" data-name="cql::postgres::pool::options">
+      <a href="../../CQL/Postgres/Pool/Options.html">Options</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Pool/Stats" data-name="cql::postgres::pool::stats">
+      <a href="../../CQL/Postgres/Pool/Stats.html">Stats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/PoolClosed" data-name="cql::postgres::poolclosed">
+      <a href="../../CQL/Postgres/PoolClosed.html">PoolClosed</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/PoolTimeout" data-name="cql::postgres::pooltimeout">
+      <a href="../../CQL/Postgres/PoolTimeout.html">PoolTimeout</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/PreparedStatement" data-name="cql::postgres::preparedstatement">
+      <a href="../../CQL/Postgres/PreparedStatement.html">PreparedStatement</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ProtocolError" data-name="cql::postgres::protocolerror">
+      <a href="../../CQL/Postgres/ProtocolError.html">ProtocolError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ProtocolVersion" data-name="cql::postgres::protocolversion">
+      <a href="../../CQL/Postgres/ProtocolVersion.html">ProtocolVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/QueryCanceled" data-name="cql::postgres::querycanceled">
+      <a href="../../CQL/Postgres/QueryCanceled.html">QueryCanceled</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/QueryStreaming" data-name="cql::postgres::querystreaming">
+      <a href="../../CQL/Postgres/QueryStreaming.html">QueryStreaming</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/QueryTimeout" data-name="cql::postgres::querytimeout">
+      <a href="../../CQL/Postgres/QueryTimeout.html">QueryTimeout</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Refusal" data-name="cql::postgres::refusal">
+      <a href="../../CQL/Postgres/Refusal.html">Refusal</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Result" data-name="cql::postgres::result">
+      <a href="../../CQL/Postgres/Result.html">Result</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ResultSet" data-name="cql::postgres::resultset">
+      <a href="../../CQL/Postgres/ResultSet.html">ResultSet</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/RowStream" data-name="cql::postgres::rowstream">
+      <a href="../../CQL/Postgres/RowStream.html">RowStream</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/SerializationFailure" data-name="cql::postgres::serializationfailure">
+      <a href="../../CQL/Postgres/SerializationFailure.html">SerializationFailure</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/ServerError" data-name="cql::postgres::servererror">
+      <a href="../../CQL/Postgres/ServerError.html">ServerError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Session" data-name="cql::postgres::session">
+      <a href="../../CQL/Postgres/Session.html">Session</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Session/PipelineStatement" data-name="cql::postgres::session::pipelinestatement">
+      <a href="../../CQL/Postgres/Session/PipelineStatement.html">PipelineStatement</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/SSLMode" data-name="cql::postgres::sslmode">
+      <a href="../../CQL/Postgres/SSLMode.html">SSLMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Statement" data-name="cql::postgres::statement">
+      <a href="../../CQL/Postgres/Statement.html">Statement</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/StatementCache" data-name="cql::postgres::statementcache">
+      <a href="../../CQL/Postgres/StatementCache.html">StatementCache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/StreamClosed" data-name="cql::postgres::streamclosed">
+      <a href="../../CQL/Postgres/StreamClosed.html">StreamClosed</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/SyntaxOrAccessError" data-name="cql::postgres::syntaxoraccesserror">
+      <a href="../../CQL/Postgres/SyntaxOrAccessError.html">SyntaxOrAccessError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/TLSRefused" data-name="cql::postgres::tlsrefused">
+      <a href="../../CQL/Postgres/TLSRefused.html">TLSRefused</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/TransactionAborted" data-name="cql::postgres::transactionaborted">
+      <a href="../../CQL/Postgres/TransactionAborted.html">TransactionAborted</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/TransactionClosed" data-name="cql::postgres::transactionclosed">
+      <a href="../../CQL/Postgres/TransactionClosed.html">TransactionClosed</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/TransactionRollback" data-name="cql::postgres::transactionrollback">
+      <a href="../../CQL/Postgres/TransactionRollback.html">TransactionRollback</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/TransactionScope" data-name="cql::postgres::transactionscope">
+      <a href="../../CQL/Postgres/TransactionScope.html">TransactionScope</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Transport" data-name="cql::postgres::transport">
+      <a href="../../CQL/Postgres/Transport.html">Transport</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Transport/Stream" data-name="cql::postgres::transport::stream">
+      <a href="../../CQL/Postgres/Transport/Stream.html">Stream</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Types" data-name="cql::postgres::types">
+      <a href="../../CQL/Postgres/Types.html">Types</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/Binary" data-name="cql::postgres::types::binary">
+      <a href="../../CQL/Postgres/Types/Binary.html">Binary</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/Codec" data-name="cql::postgres::types::codec">
+      <a href="../../CQL/Postgres/Types/Codec.html">Codec</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/Custom" data-name="cql::postgres::types::custom">
+      <a href="../../CQL/Postgres/Types/Custom.html">Custom</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/DecimalText" data-name="cql::postgres::types::decimaltext">
+      <a href="../../CQL/Postgres/Types/DecimalText.html">DecimalText</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/Deferred" data-name="cql::postgres::types::deferred">
+      <a href="../../CQL/Postgres/Types/Deferred.html">Deferred</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/DeferredValue" data-name="cql::postgres::types::deferredvalue(t)">
+      <a href="../../CQL/Postgres/Types/DeferredValue.html">DeferredValue</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/OID" data-name="cql::postgres::types::oid">
+      <a href="../../CQL/Postgres/Types/OID.html">OID</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/Param" data-name="cql::postgres::types::param">
+      <a href="../../CQL/Postgres/Types/Param.html">Param</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/ParamEncoder" data-name="cql::postgres::types::paramencoder">
+      <a href="../../CQL/Postgres/Types/ParamEncoder.html">ParamEncoder</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Types/Value" data-name="cql::postgres::types::value">
+      <a href="../../CQL/Postgres/Types/Value.html">Value</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/UndefinedColumn" data-name="cql::postgres::undefinedcolumn">
+      <a href="../../CQL/Postgres/UndefinedColumn.html">UndefinedColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/UndefinedTable" data-name="cql::postgres::undefinedtable">
+      <a href="../../CQL/Postgres/UndefinedTable.html">UndefinedTable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/UniqueViolation" data-name="cql::postgres::uniqueviolation">
+      <a href="../../CQL/Postgres/UniqueViolation.html">UniqueViolation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/UnrecognizedStartupReply" data-name="cql::postgres::unrecognizedstartupreply">
+      <a href="../../CQL/Postgres/UnrecognizedStartupReply.html">UnrecognizedStartupReply</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/UnsupportedProtocol" data-name="cql::postgres::unsupportedprotocol">
+      <a href="../../CQL/Postgres/UnsupportedProtocol.html">UnsupportedProtocol</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/UnsupportedValue" data-name="cql::postgres::unsupportedvalue">
+      <a href="../../CQL/Postgres/UnsupportedValue.html">UnsupportedValue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Wire" data-name="cql::postgres::wire">
+      <a href="../../CQL/Postgres/Wire.html">Wire</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="cql/CQL/Postgres/Wire/Backend" data-name="cql::postgres::wire::backend">
+      <a href="../../CQL/Postgres/Wire/Backend.html">Backend</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/AuthenticationCleartext" data-name="cql::postgres::wire::backend::authenticationcleartext">
+      <a href="../../CQL/Postgres/Wire/Backend/AuthenticationCleartext.html">AuthenticationCleartext</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/AuthenticationMD5" data-name="cql::postgres::wire::backend::authenticationmd5">
+      <a href="../../CQL/Postgres/Wire/Backend/AuthenticationMD5.html">AuthenticationMD5</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/AuthenticationOk" data-name="cql::postgres::wire::backend::authenticationok">
+      <a href="../../CQL/Postgres/Wire/Backend/AuthenticationOk.html">AuthenticationOk</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/AuthenticationSASL" data-name="cql::postgres::wire::backend::authenticationsasl">
+      <a href="../../CQL/Postgres/Wire/Backend/AuthenticationSASL.html">AuthenticationSASL</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/AuthenticationSASLContinue" data-name="cql::postgres::wire::backend::authenticationsaslcontinue">
+      <a href="../../CQL/Postgres/Wire/Backend/AuthenticationSASLContinue.html">AuthenticationSASLContinue</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/AuthenticationSASLFinal" data-name="cql::postgres::wire::backend::authenticationsaslfinal">
+      <a href="../../CQL/Postgres/Wire/Backend/AuthenticationSASLFinal.html">AuthenticationSASLFinal</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/BackendKeyData" data-name="cql::postgres::wire::backend::backendkeydata">
+      <a href="../../CQL/Postgres/Wire/Backend/BackendKeyData.html">BackendKeyData</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/BindComplete" data-name="cql::postgres::wire::backend::bindcomplete">
+      <a href="../../CQL/Postgres/Wire/Backend/BindComplete.html">BindComplete</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/CloseComplete" data-name="cql::postgres::wire::backend::closecomplete">
+      <a href="../../CQL/Postgres/Wire/Backend/CloseComplete.html">CloseComplete</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/CommandComplete" data-name="cql::postgres::wire::backend::commandcomplete">
+      <a href="../../CQL/Postgres/Wire/Backend/CommandComplete.html">CommandComplete</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/CopyData" data-name="cql::postgres::wire::backend::copydata">
+      <a href="../../CQL/Postgres/Wire/Backend/CopyData.html">CopyData</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/CopyDone" data-name="cql::postgres::wire::backend::copydone">
+      <a href="../../CQL/Postgres/Wire/Backend/CopyDone.html">CopyDone</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/CopyResponse" data-name="cql::postgres::wire::backend::copyresponse">
+      <a href="../../CQL/Postgres/Wire/Backend/CopyResponse.html">CopyResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/DataRow" data-name="cql::postgres::wire::backend::datarow">
+      <a href="../../CQL/Postgres/Wire/Backend/DataRow.html">DataRow</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/EmptyQueryResponse" data-name="cql::postgres::wire::backend::emptyqueryresponse">
+      <a href="../../CQL/Postgres/Wire/Backend/EmptyQueryResponse.html">EmptyQueryResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/ErrorResponse" data-name="cql::postgres::wire::backend::errorresponse">
+      <a href="../../CQL/Postgres/Wire/Backend/ErrorResponse.html">ErrorResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/Field" data-name="cql::postgres::wire::backend::field">
+      <a href="../../CQL/Postgres/Wire/Backend/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/Message" data-name="cql::postgres::wire::backend::message">
+      <a href="../../CQL/Postgres/Wire/Backend/Message.html">Message</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/NegotiateProtocolVersion" data-name="cql::postgres::wire::backend::negotiateprotocolversion">
+      <a href="../../CQL/Postgres/Wire/Backend/NegotiateProtocolVersion.html">NegotiateProtocolVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/NoData" data-name="cql::postgres::wire::backend::nodata">
+      <a href="../../CQL/Postgres/Wire/Backend/NoData.html">NoData</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/NoticeResponse" data-name="cql::postgres::wire::backend::noticeresponse">
+      <a href="../../CQL/Postgres/Wire/Backend/NoticeResponse.html">NoticeResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/NotificationResponse" data-name="cql::postgres::wire::backend::notificationresponse">
+      <a href="../../CQL/Postgres/Wire/Backend/NotificationResponse.html">NotificationResponse</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/ParameterDescription" data-name="cql::postgres::wire::backend::parameterdescription">
+      <a href="../../CQL/Postgres/Wire/Backend/ParameterDescription.html">ParameterDescription</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/ParameterStatus" data-name="cql::postgres::wire::backend::parameterstatus">
+      <a href="../../CQL/Postgres/Wire/Backend/ParameterStatus.html">ParameterStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/ParseComplete" data-name="cql::postgres::wire::backend::parsecomplete">
+      <a href="../../CQL/Postgres/Wire/Backend/ParseComplete.html">ParseComplete</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/PortalSuspended" data-name="cql::postgres::wire::backend::portalsuspended">
+      <a href="../../CQL/Postgres/Wire/Backend/PortalSuspended.html">PortalSuspended</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/ReadyForQuery" data-name="cql::postgres::wire::backend::readyforquery">
+      <a href="../../CQL/Postgres/Wire/Backend/ReadyForQuery.html">ReadyForQuery</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Backend/RowDescription" data-name="cql::postgres::wire::backend::rowdescription">
+      <a href="../../CQL/Postgres/Wire/Backend/RowDescription.html">RowDescription</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Frontend" data-name="cql::postgres::wire::frontend">
+      <a href="../../CQL/Postgres/Wire/Frontend.html">Frontend</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/Wire/Reader" data-name="cql::postgres::wire::reader">
+      <a href="../../CQL/Postgres/Wire/Reader.html">Reader</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Postgres/WrongFiber" data-name="cql::postgres::wrongfiber">
+      <a href="../../CQL/Postgres/WrongFiber.html">WrongFiber</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PreparedSelect" data-name="cql::preparedselect">
+      <a href="../../CQL/PreparedSelect.html">PreparedSelect</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PrimaryKey" data-name="cql::primarykey(t)">
+      <a href="../../CQL/PrimaryKey.html">PrimaryKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PrimaryKeyType" data-name="cql::primarykeytype">
+      <a href="../../CQL/PrimaryKeyType.html">PrimaryKeyType</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Promise" data-name="cql::promise(t)">
+      <a href="../../CQL/Promise.html">Promise</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/PromiseTimeout" data-name="cql::promisetimeout">
+      <a href="../../CQL/PromiseTimeout.html">PromiseTimeout</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ProtectedEnvironmentError" data-name="cql::protectedenvironmenterror">
+      <a href="../../CQL/ProtectedEnvironmentError.html">ProtectedEnvironmentError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Query" data-name="cql::query">
+      <a href="../../CQL/Query.html">Query</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Query/QueryTableInfo" data-name="cql::query::querytableinfo">
+      <a href="../../CQL/Query/QueryTableInfo.html">QueryTableInfo</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/QueryError" data-name="cql::queryerror">
+      <a href="../../CQL/QueryError.html">QueryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/QuotedName" data-name="cql::quotedname">
+      <a href="../../CQL/QuotedName.html">QuotedName</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/QuotedNameCache" data-name="cql::quotednamecache">
+      <a href="../../CQL/QuotedNameCache.html">QuotedNameCache</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ReadOnlyError" data-name="cql::readonlyerror">
+      <a href="../../CQL/ReadOnlyError.html">ReadOnlyError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ReadOnlyExecutorSource" data-name="cql::readonlyexecutorsource">
+      <a href="../../CQL/ReadOnlyExecutorSource.html">ReadOnlyExecutorSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ReadOnlyRecord" data-name="cql::readonlyrecord">
+      <a href="../../CQL/ReadOnlyRecord.html">ReadOnlyRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/RecordInvalid" data-name="cql::recordinvalid">
+      <a href="../../CQL/RecordInvalid.html">RecordInvalid</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/RecordNotFound" data-name="cql::recordnotfound">
+      <a href="../../CQL/RecordNotFound.html">RecordNotFound</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/RecordNotFoundError" data-name="cql::recordnotfounderror">
+      <a href="../../CQL/RecordNotFoundError.html">RecordNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/RecordNotSaved" data-name="cql::recordnotsaved">
+      <a href="../../CQL/RecordNotSaved.html">RecordNotSaved</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/RecordNotUnique" data-name="cql::recordnotunique">
+      <a href="../../CQL/RecordNotUnique.html">RecordNotUnique</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Renderable" data-name="cql::renderable">
+      <a href="../../CQL/Renderable.html">Renderable</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Repository" data-name="cql::repository(t, pk)">
+      <a href="../../CQL/Repository.html">Repository</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/RoutedSource" data-name="cql::routedsource">
+      <a href="../../CQL/RoutedSource.html">RoutedSource</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Schema" data-name="cql::schema">
+      <a href="../../CQL/Schema.html">Schema</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Schema/ConnectionError" data-name="cql::schema::connectionerror">
+      <a href="../../CQL/Schema/ConnectionError.html">ConnectionError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Schema/Error" data-name="cql::schema::error">
+      <a href="../../CQL/Schema/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Schema/InvalidURIError" data-name="cql::schema::invalidurierror">
+      <a href="../../CQL/Schema/InvalidURIError.html">InvalidURIError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Schema/TransactionState" data-name="cql::schema::transactionstate">
+      <a href="../../CQL/Schema/TransactionState.html">TransactionState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Schema/VersionConflictError" data-name="cql::schema::versionconflicterror">
+      <a href="../../CQL/Schema/VersionConflictError.html">VersionConflictError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/SchemaDump" data-name="cql::schemadump">
+      <a href="../../CQL/SchemaDump.html">SchemaDump</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/CheckInfo" data-name="cql::schemadump::checkinfo">
+      <a href="../../CQL/SchemaDump/CheckInfo.html">CheckInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/ColumnInfo" data-name="cql::schemadump::columninfo">
+      <a href="../../CQL/SchemaDump/ColumnInfo.html">ColumnInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/EnumInfo" data-name="cql::schemadump::enuminfo">
+      <a href="../../CQL/SchemaDump/EnumInfo.html">EnumInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/Error" data-name="cql::schemadump::error">
+      <a href="../../CQL/SchemaDump/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/ForeignKeyInfo" data-name="cql::schemadump::foreignkeyinfo">
+      <a href="../../CQL/SchemaDump/ForeignKeyInfo.html">ForeignKeyInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/IndexInfo" data-name="cql::schemadump::indexinfo">
+      <a href="../../CQL/SchemaDump/IndexInfo.html">IndexInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/TableInfo" data-name="cql::schemadump::tableinfo">
+      <a href="../../CQL/SchemaDump/TableInfo.html">TableInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/UniqueInfo" data-name="cql::schemadump::uniqueinfo">
+      <a href="../../CQL/SchemaDump/UniqueInfo.html">UniqueInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SchemaDump/ViewInfo" data-name="cql::schemadump::viewinfo">
+      <a href="../../CQL/SchemaDump/ViewInfo.html">ViewInfo</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SetOperations" data-name="cql::setoperations">
+      <a href="../../CQL/SetOperations.html">SetOperations</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ShardedSource" data-name="cql::shardedsource">
+      <a href="../../CQL/ShardedSource.html">ShardedSource</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Sharding" data-name="cql::sharding">
+      <a href="../../CQL/Sharding.html">Sharding</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Sharding/Hash" data-name="cql::sharding::hash">
+      <a href="../../CQL/Sharding/Hash.html">Hash</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Sharding/Key" data-name="cql::sharding::key">
+      <a href="../../CQL/Sharding/Key.html">Key</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Sharding/Lookup" data-name="cql::sharding::lookup">
+      <a href="../../CQL/Sharding/Lookup.html">Lookup</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Sharding/Range" data-name="cql::sharding::range">
+      <a href="../../CQL/Sharding/Range.html">Range</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Sharding/Strategy" data-name="cql::sharding::strategy">
+      <a href="../../CQL/Sharding/Strategy.html">Strategy</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ShardKeyMissingError" data-name="cql::shardkeymissingerror">
+      <a href="../../CQL/ShardKeyMissingError.html">ShardKeyMissingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ShardMigrationError" data-name="cql::shardmigrationerror">
+      <a href="../../CQL/ShardMigrationError.html">ShardMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ShardNotSelectedError" data-name="cql::shardnotselectederror">
+      <a href="../../CQL/ShardNotSelectedError.html">ShardNotSelectedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SoleRecordExceeded" data-name="cql::solerecordexceeded">
+      <a href="../../CQL/SoleRecordExceeded.html">SoleRecordExceeded</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SQLiteUnsupportedFeatureError" data-name="cql::sqliteunsupportedfeatureerror">
+      <a href="../../CQL/SQLiteUnsupportedFeatureError.html">SQLiteUnsupportedFeatureError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/StatementConditions" data-name="cql::statementconditions">
+      <a href="../../CQL/StatementConditions.html">StatementConditions</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/StatementInvalid" data-name="cql::statementinvalid">
+      <a href="../../CQL/StatementInvalid.html">StatementInvalid</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/StatementTemplate" data-name="cql::statementtemplate">
+      <a href="../../CQL/StatementTemplate.html">StatementTemplate</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/StrictLoadingViolationError" data-name="cql::strictloadingviolationerror">
+      <a href="../../CQL/StrictLoadingViolationError.html">StrictLoadingViolationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/SubclassNotFound" data-name="cql::subclassnotfound">
+      <a href="../../CQL/SubclassNotFound.html">SubclassNotFound</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Table" data-name="cql::table">
+      <a href="../../CQL/Table.html">Table</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Tasks" data-name="cql::tasks">
+      <a href="../../CQL/Tasks.html">Tasks</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Tasks/Arguments" data-name="cql::tasks::arguments">
+      <a href="../../CQL/Tasks/Arguments.html">Arguments</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Tasks/UsageError" data-name="cql::tasks::usageerror">
+      <a href="../../CQL/Tasks/UsageError.html">UsageError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="cql/CQL/Telemetry" data-name="cql::telemetry">
+      <a href="../../CQL/Telemetry.html">Telemetry</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/EventQueue" data-name="cql::telemetry::eventqueue(t)">
+      <a href="../../CQL/Telemetry/EventQueue.html">EventQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/QueryEvent" data-name="cql::telemetry::queryevent">
+      <a href="../../CQL/Telemetry/QueryEvent.html">QueryEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/Subscriber" data-name="cql::telemetry::subscriber">
+      <a href="../../CQL/Telemetry/Subscriber.html">Subscriber</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/Tracer" data-name="cql::telemetry::tracer">
+      <a href="../../CQL/Telemetry/Tracer.html">Tracer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/TransactionEvent" data-name="cql::telemetry::transactionevent">
+      <a href="../../CQL/Telemetry/TransactionEvent.html">TransactionEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/TransactionObserver" data-name="cql::telemetry::transactionobserver">
+      <a href="../../CQL/Telemetry/TransactionObserver.html">TransactionObserver</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/TransactionState" data-name="cql::telemetry::transactionstate">
+      <a href="../../CQL/Telemetry/TransactionState.html">TransactionState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Telemetry/TransactionSubscriber" data-name="cql::telemetry::transactionsubscriber">
+      <a href="../../CQL/Telemetry/TransactionSubscriber.html">TransactionSubscriber</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/TimeOfDay" data-name="cql::timeofday">
+      <a href="../../CQL/TimeOfDay.html">TimeOfDay</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/TimeOfDayColumn" data-name="cql::timeofdaycolumn(type)">
+      <a href="../../CQL/TimeOfDayColumn.html">TimeOfDayColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/TransactionError" data-name="cql::transactionerror">
+      <a href="../../CQL/TransactionError.html">TransactionError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ULIDCompat" data-name="cql::ulidcompat">
+      <a href="../../CQL/ULIDCompat.html">ULIDCompat</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/UnboundSource" data-name="cql::unboundsource">
+      <a href="../../CQL/UnboundSource.html">UnboundSource</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/UniqueConstraint" data-name="cql::uniqueconstraint">
+      <a href="../../CQL/UniqueConstraint.html">UniqueConstraint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/UnknownColumnError" data-name="cql::unknowncolumnerror">
+      <a href="../../CQL/UnknownColumnError.html">UnknownColumnError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/UnknownTableError" data-name="cql::unknowntableerror">
+      <a href="../../CQL/UnknownTableError.html">UnknownTableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/Update" data-name="cql::update">
+      <a href="../../CQL/Update.html">Update</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/UUIDConverter" data-name="cql::uuidconverter">
+      <a href="../../CQL/UUIDConverter.html">UUIDConverter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/UUIDStorageConverter" data-name="cql::uuidstorageconverter">
+      <a href="../../CQL/UUIDStorageConverter.html">UUIDStorageConverter</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/ValidationError" data-name="cql::validationerror">
+      <a href="../../CQL/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="cql/CQL/WindowBuilder" data-name="cql::windowbuilder">
+      <a href="../../CQL/WindowBuilder.html">WindowBuilder</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    enum
+  </span> CQL::<wbr>Cache::<wbr>CacheStoreType
+
+</h1>
+
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Cache store types</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      cache/cache_store.cr
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="enum-members" class="anchor" href="#enum-members">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Enum Members
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="Memory">
+        <strong>Memory</strong> = <code><span class="n">0</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="Redis">
+        <strong>Redis</strong> = <code><span class="n">1</span></code>
+      </dt>
+      
+    
+  </dl>
+
+
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#memory%3F-instance-method" class="signature"><strong>#memory?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../../CQL/Cache/CacheStoreType.html#Memory">Memory</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redis%3F-instance-method" class="signature"><strong>#redis?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../../CQL/Cache/CacheStoreType.html#Redis">Redis</a></code></p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="memory?-instance-method">
+      <div class="signature">
+        
+        def <strong>memory?</strong>
+
+        <a class="method-permalink" href="#memory%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../../CQL/Cache/CacheStoreType.html#Memory">Memory</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redis?-instance-method">
+      <div class="signature">
+        
+        def <strong>redis?</strong>
+
+        <a class="method-permalink" href="#redis%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../../CQL/Cache/CacheStoreType.html#Redis">Redis</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

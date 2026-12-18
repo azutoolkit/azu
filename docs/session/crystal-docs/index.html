@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.1.1">
+<meta name="crystal_docs.project_name" content="session">
+
+
+
+<link href="css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="js/doc.js"></script>
+
+  <meta name="repository-name" content="session">
+  <title>session 1.1.1</title>
+  <script type="text/javascript">
+  CrystalDocs.base_path = "";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="index.html">
+          session
+        </a>
+      </h1>
+
+      <span class="project-version">
+        1.1.1
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent " data-id="session/Message" data-name="message">
+      <a href="Message.html">Message</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Encryptor" data-name="message::encryptor">
+      <a href="Message/Encryptor.html">Encryptor</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Message/Verifier" data-name="message::verifier">
+      <a href="Message/Verifier.html">Verifier</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Verifier/InvalidSignatureError" data-name="message::verifier::invalidsignatureerror">
+      <a href="Message/Verifier/InvalidSignatureError.html">InvalidSignatureError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session" data-name="session">
+      <a href="Session.html">Session</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/AuthenticationHandler" data-name="session::authenticationhandler(t)">
+      <a href="Session/AuthenticationHandler.html">AuthenticationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Base" data-name="session::base">
+      <a href="Session/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreaker" data-name="session::circuitbreaker">
+      <a href="Session/CircuitBreaker.html">CircuitBreaker</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreakerConfig" data-name="session::circuitbreakerconfig">
+      <a href="Session/CircuitBreakerConfig.html">CircuitBreakerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitOpenException" data-name="session::circuitopenexception">
+      <a href="Session/CircuitOpenException.html">CircuitOpenException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitState" data-name="session::circuitstate">
+      <a href="Session/CircuitState.html">CircuitState</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClientFingerprint" data-name="session::clientfingerprint">
+      <a href="Session/ClientFingerprint.html">ClientFingerprint</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConfig" data-name="session::clusterconfig">
+      <a href="Session/ClusterConfig.html">ClusterConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConnectionException" data-name="session::clusterconnectionexception">
+      <a href="Session/ClusterConnectionException.html">ClusterConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterCoordinator" data-name="session::clustercoordinator(t)">
+      <a href="Session/ClusterCoordinator.html">ClusterCoordinator</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusteredRedisStore" data-name="session::clusteredredisstore(t)">
+      <a href="Session/ClusteredRedisStore.html">ClusteredRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterException" data-name="session::clusterexception">
+      <a href="Session/ClusterException.html">ClusterException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessage" data-name="session::clustermessage">
+      <a href="Session/ClusterMessage.html">ClusterMessage</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessageType" data-name="session::clustermessagetype">
+      <a href="Session/ClusterMessageType.html">ClusterMessageType</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterSubscriptionException" data-name="session::clustersubscriptionexception">
+      <a href="Session/ClusterSubscriptionException.html">ClusterSubscriptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CommitOnWrite" data-name="session::commitonwrite">
+      <a href="Session/CommitOnWrite.html">CommitOnWrite</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Compression" data-name="session::compression">
+      <a href="Session/Compression.html">Compression</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Configuration" data-name="session::configuration">
+      <a href="Session/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPool" data-name="session::connectionpool">
+      <a href="Session/ConnectionPool.html">ConnectionPool</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolConfig" data-name="session::connectionpoolconfig">
+      <a href="Session/ConnectionPoolConfig.html">ConnectionPoolConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolTimeoutException" data-name="session::connectionpooltimeoutexception">
+      <a href="Session/ConnectionPoolTimeoutException.html">ConnectionPoolTimeoutException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieSizeExceededException" data-name="session::cookiesizeexceededexception">
+      <a href="Session/CookieSizeExceededException.html">CookieSizeExceededException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieStore" data-name="session::cookiestore(t)">
+      <a href="Session/CookieStore.html">CookieStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Flash" data-name="session::flash">
+      <a href="Session/Flash.html">Flash</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InsecureSecretException" data-name="session::insecuresecretexception">
+      <a href="Session/InsecureSecretException.html">InsecureSecretException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InvalidCookieOptions" data-name="session::invalidcookieoptions">
+      <a href="Session/InvalidCookieOptions.html">InvalidCookieOptions</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/LocalCache" data-name="session::localcache(t)">
+      <a href="Session/LocalCache.html">LocalCache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheEntry" data-name="session::localcache::cacheentry(t)">
+      <a href="Session/LocalCache/CacheEntry.html">CacheEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheStats" data-name="session::localcache::cachestats">
+      <a href="Session/LocalCache/CacheStats.html">CacheStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/MemoryStore" data-name="session::memorystore(t)">
+      <a href="Session/MemoryStore.html">MemoryStore</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/Metrics" data-name="session::metrics">
+      <a href="Session/Metrics.html">Metrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/Metrics/Backend" data-name="session::metrics::backend">
+      <a href="Session/Metrics/Backend.html">Backend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Helper" data-name="session::metrics::helper">
+      <a href="Session/Metrics/Helper.html">Helper</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/LogBackend" data-name="session::metrics::logbackend">
+      <a href="Session/Metrics/LogBackend.html">LogBackend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Names" data-name="session::metrics::names">
+      <a href="Session/Metrics/Names.html">Names</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/NullBackend" data-name="session::metrics::nullbackend">
+      <a href="Session/Metrics/NullBackend.html">NullBackend</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/PooledRedisStore" data-name="session::pooledredisstore(t)">
+      <a href="Session/PooledRedisStore.html">PooledRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Presets" data-name="session::presets">
+      <a href="Session/Presets.html">Presets</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/QueryableStore" data-name="session::queryablestore(t)">
+      <a href="Session/QueryableStore.html">QueryableStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisStore" data-name="session::redisstore(t)">
+      <a href="Session/RedisStore.html">RedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisUtils" data-name="session::redisutils">
+      <a href="Session/RedisUtils.html">RedisUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Retry" data-name="session::retry">
+      <a href="Session/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RetryConfig" data-name="session::retryconfig">
+      <a href="Session/RetryConfig.html">RetryConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionBindingException" data-name="session::sessionbindingexception">
+      <a href="Session/SessionBindingException.html">SessionBindingException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionCorruptionException" data-name="session::sessioncorruptionexception">
+      <a href="Session/SessionCorruptionException.html">SessionCorruptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionEncryptionException" data-name="session::sessionencryptionexception">
+      <a href="Session/SessionEncryptionException.html">SessionEncryptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionExpiredException" data-name="session::sessionexpiredexception">
+      <a href="Session/SessionExpiredException.html">SessionExpiredException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionHandler" data-name="session::sessionhandler(t)">
+      <a href="Session/SessionHandler.html">SessionHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionNotFoundException" data-name="session::sessionnotfoundexception">
+      <a href="Session/SessionNotFoundException.html">SessionNotFoundException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionSerializationException" data-name="session::sessionserializationexception">
+      <a href="Session/SessionSerializationException.html">SessionSerializationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionValidationException" data-name="session::sessionvalidationexception">
+      <a href="Session/SessionValidationException.html">SessionValidationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/StorageConnectionException" data-name="session::storageconnectionexception">
+      <a href="Session/StorageConnectionException.html">StorageConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Store" data-name="session::store(t)">
+      <a href="Session/Store.html">Store</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1><a id="session" class="anchor" href="#session">  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Session</h1>
+<p><strong>Type-safe, production-ready session management for Crystal.</strong></p>
+<p><a href="https://github.com/azutoolkit/session/actions"><img src="https://github.com/azutoolkit/session/workflows/Crystal%20CI/badge.svg?branch=master" alt="Crystal CI" /></a>
+<a href="https://app.codacy.com/gh/azutoolkit/session"><img src="https://api.codacy.com/project/badge/Grade/9a663614a1844a188270ba015cd14651" alt="Codacy Badge" /></a>
+<a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a></p>
+<hr />
+<h2><a id="why-session" class="anchor" href="#why-session">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Why Session?</h2>
+<p>| | |
+|---|---|
+| <strong>Type-Safe</strong> | Define sessions as Crystal classes with compile-time guarantees |
+| <strong>Multiple Backends</strong> | Cookie, Memory, Redis, or Clustered Redis—pick what fits |
+| <strong>Battle-Tested Security</strong> | AES-256 encryption, HMAC-SHA256, PBKDF2, client binding |
+| <strong>Production Resilience</strong> | Circuit breakers, retry logic, graceful degradation |
+| <strong>Azu Ready</strong> | <code>require &quot;session/azu&quot;</code> adds typed <code>context.session</code> and <code>context.flash</code> |</p>
+<p><strong>Requires Crystal 1.22.1 or newer</strong> (<code>crystal: &quot;&gt;= 1.22.1&quot;</code> in <code>shard.yml</code>; it was a <code>1.4.1</code> minimum that no job ever built, see <a href="UPGRADE.md">UPGRADE.md</a>; older compilers are unsupported).</p>
+<hr />
+<h2><a id="quick-start" class="anchor" href="#quick-start">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Quick Start</h2>
+<p><strong>Install</strong> (add to <code>shard.yml</code>):</p>
+<pre><code class="language-yaml">dependencies:
+  session:
+    github: azutoolkit/session</code></pre>
+<p><strong>Use</strong> (&lt; 30 seconds to your first session):</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;session&quot;</span>
+
+<span class="c"># Define your session data</span>
+<span class="k">class</span> <span class="t">UserSession</span> <span class="o">&lt;</span> <span class="t">Session</span><span class="t">::</span><span class="t">Base</span>
+  property? authenticated : <span class="t">Bool</span> <span class="o">=</span> <span class="n">false</span>
+  property username : <span class="t">String</span>? <span class="o">=</span> <span class="n">nil</span>
+<span class="k">end</span>
+
+<span class="c"># Declare the session type and its store once (this is what types `config.store`)</span>
+<span class="t">Session</span>.use_store(<span class="t">Session</span><span class="t">::</span><span class="t">MemoryStore</span>(<span class="t">UserSession</span>))
+
+<span class="c"># Configure once</span>
+<span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  <span class="c"># The secret is read from SESSION_SECRET (random per process in development without it)</span>
+  config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">MemoryStore</span>(<span class="t">UserSession</span>).new
+<span class="k">end</span>
+
+<span class="c"># Create and use sessions</span>
+store <span class="o">=</span> <span class="t">Session</span>.config.store.not_nil!
+session <span class="o">=</span> store.create
+session.username <span class="o">=</span> <span class="s">&quot;alice&quot;</span></code></pre>
+<p>That's it. You're ready to build.</p>
+<hr />
+<h2><a id="key-features" class="anchor" href="#key-features">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Key Features</h2>
+<h3><a id="storage-backends" class="anchor" href="#storage-backends">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Storage Backends</h3>
+<p>| Backend | Best For | Persistence | Multi-Node |
+|---------|----------|-------------|------------|
+| <strong>CookieStore</strong> | Stateless apps, serverless | Client-side | Yes |
+| <strong>MemoryStore</strong> | Development, single-server | None | No |
+| <strong>RedisStore</strong> | Production deployments | Redis | Yes |
+| <strong>ClusteredRedisStore</strong> | High-scale, multi-node | Redis + local cache | Yes |</p>
+<!-- skip -->
+<pre><code class="language-crystal"><span class="c"># One store at a time: `Session.use_store(StoreType)` declares which</span>
+<span class="c"># Cookie (stateless, client-side)</span>
+config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">CookieStore</span>(<span class="t">UserSession</span>).new
+
+<span class="c"># Memory (development)</span>
+config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">MemoryStore</span>(<span class="t">UserSession</span>).new
+
+<span class="c"># Redis (production)</span>
+config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">RedisStore</span>(<span class="t">UserSession</span>).new(client: <span class="t">Redis</span>.new)
+
+<span class="c"># Clustered Redis (high-scale production)</span>
+config.cluster.enabled <span class="o">=</span> <span class="n">true</span>
+config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">ClusteredRedisStore</span>(<span class="t">UserSession</span>).new(client: <span class="t">Redis</span>.new)</code></pre>
+<h3><a id="security" class="anchor" href="#security">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Security</h3>
+<ul>
+<li><strong>Encryption</strong> — AES-256-CBC with random IV per operation</li>
+<li><strong>Signing</strong> — HMAC-SHA256 to detect tampering</li>
+<li><strong>Key Derivation</strong> — Optional PBKDF2 with configurable iterations</li>
+<li><strong>Client Binding</strong> — Lock sessions to IP and/or User-Agent</li>
+<li><strong>Size Protection</strong> — Automatic cookie size validation (4KB limit)</li>
+</ul>
+<pre><code class="language-crystal"><span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  <span class="c"># The secret is read from SESSION_SECRET (random per process in development without it)</span>
+  config.use_kdf <span class="o">=</span> <span class="n">true</span>                       <span class="c"># Enable PBKDF2</span>
+  config.kdf_iterations <span class="o">=</span> <span class="n">100_000</span>             <span class="c"># OWASP recommended</span>
+  config.bind_to_ip <span class="o">=</span> <span class="n">true</span>                    <span class="c"># Prevent session hijacking</span>
+  config.bind_to_user_agent <span class="o">=</span> <span class="n">true</span>
+<span class="k">end</span></code></pre>
+<h3><a id="resilience" class="anchor" href="#resilience">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Resilience</h3>
+<ul>
+<li><strong>Circuit Breaker</strong> — Fail fast when backends are down</li>
+<li><strong>Retry Logic</strong> — Exponential backoff with jitter</li>
+<li><strong>Compression</strong> — Gzip for large session payloads</li>
+</ul>
+<pre><code class="language-crystal"><span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  config.circuit_breaker_enabled <span class="o">=</span> <span class="n">true</span>
+  config.circuit_breaker_config <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">CircuitBreakerConfig</span>.new(
+    failure_threshold: <span class="n">5</span>,
+    reset_timeout: <span class="n">30</span>.seconds
+  )
+
+  config.enable_retry <span class="o">=</span> <span class="n">true</span>
+  config.retry_config <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">RetryConfig</span>.new(
+    max_attempts: <span class="n">3</span>,
+    base_delay: <span class="n">100</span>.milliseconds,
+    backoff_multiplier: <span class="n">2.0</span>
+  )
+<span class="k">end</span></code></pre>
+<h3><a id="clustering" class="anchor" href="#clustering">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Clustering</h3>
+<p>Multi-node session management with Redis Pub/Sub invalidation and local caching.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Node_A[&quot;Node A&quot;]
+        A_Cache[&quot;Local Cache&quot;]
+    end
+    subgraph Node_B[&quot;Node B&quot;]
+        B_Cache[&quot;Local Cache&quot;]
+    end
+    Redis[(&quot;Redis&quot;)]
+    PubSub{{&quot;Pub/Sub&quot;}}
+
+    A_Cache &lt;--&gt; Redis
+    B_Cache &lt;--&gt; Redis
+    A_Cache -.-&gt;|invalidate| PubSub -.-&gt;|evict| B_Cache</code></pre>
+<pre><code class="language-crystal"><span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  config.cluster.enabled <span class="o">=</span> <span class="n">true</span>
+  config.cluster.node_id <span class="o">=</span> <span class="t">ENV</span>[<span class="s">&quot;POD_NAME&quot;</span>]? <span class="o">||</span> <span class="t">UUID</span>.random.to_s
+  config.cluster.local_cache_ttl <span class="o">=</span> <span class="n">30</span>.seconds
+  config.cluster.local_cache_max_size <span class="o">=</span> <span class="n">10_000</span>
+
+  config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">ClusteredRedisStore</span>(<span class="t">UserSession</span>).new(
+    client: <span class="t">Redis</span>.new(url: <span class="t">ENV</span>[<span class="s">&quot;REDIS_URL&quot;</span>])
+  )
+<span class="k">end</span></code></pre>
+<hr />
+<h2><a id="api-essentials" class="anchor" href="#api-essentials">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>API Essentials</h2>
+<h3><a id="store-operations" class="anchor" href="#store-operations">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Store Operations</h3>
+<pre><code class="language-crystal">store <span class="o">=</span> <span class="t">Session</span>.config.store.not_nil!
+
+store.create              <span class="c"># New session</span>
+store.delete              <span class="c"># Destroy session</span>
+store.regenerate_id       <span class="c"># New ID, keep data (post-login security)</span>
+store.valid?              <span class="c"># Check validity</span>
+store.current_session     <span class="c"># Access your typed session data</span>
+store.flash               <span class="c"># One-request flash messages</span></code></pre>
+<h3><a id="session-object" class="anchor" href="#session-object">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Session Object</h3>
+<pre><code class="language-crystal">session <span class="o">=</span> store.current_session
+
+session.session_id           <span class="c"># Unique ID</span>
+session.username             <span class="c"># Your session properties directly</span>
+session.valid?               <span class="c"># Not expired?</span>
+session.expired?             <span class="c"># Past expiration?</span>
+session.time_until_expiry    <span class="c"># Remaining lifetime</span>
+session.touch                <span class="c"># Extend expiration</span></code></pre>
+<h3><a id="flash-messages" class="anchor" href="#flash-messages">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Flash Messages</h3>
+<pre><code class="language-crystal"><span class="c"># Set (available next request)</span>
+store.flash[<span class="s">&quot;notice&quot;</span>] <span class="o">=</span> <span class="s">&quot;Saved successfully&quot;</span>
+store.flash[<span class="s">&quot;error&quot;</span>] <span class="o">=</span> <span class="s">&quot;Something went wrong&quot;</span>
+
+<span class="c"># Read (on the next request only; the request after that no longer sees it)</span>
+store.flash.now[<span class="s">&quot;notice&quot;</span>]  <span class="c"># =&gt; &quot;Saved successfully&quot;</span></code></pre>
+<h3><a id="query-bulk-operations" class="anchor" href="#query-bulk-operations">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Query &amp; Bulk Operations</h3>
+<pre><code class="language-crystal">store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">MemoryStore</span>(<span class="t">UserSession</span>).new
+compromised_id <span class="o">=</span> <span class="n">42_i64</span>
+
+<span class="c"># Iterate sessions</span>
+store.each_session { <span class="o">|</span>s<span class="o">|</span> puts s.username }
+
+<span class="c"># Find by criteria</span>
+admins <span class="o">=</span> store.find_by { <span class="o">|</span>s<span class="o">|</span> s.roles.includes?(<span class="s">&quot;admin&quot;</span>) }
+
+<span class="c"># Bulk delete (e.g., revoke compromised user)</span>
+store.bulk_delete { <span class="o">|</span>s<span class="o">|</span> s.user_id <span class="o">==</span> compromised_id }</code></pre>
+<hr />
+<h2><a id="http-integration" class="anchor" href="#http-integration">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>HTTP Integration</h2>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;http/server&quot;</span>
+
+<span class="k">class</span> <span class="t">HelloHandler</span>
+  <span class="k">include</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Handler</span>
+
+  <span class="k">def</span> <span class="m">call</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>)
+    context.response.print <span class="s">&quot;Hello, </span><span class="i">#{</span><span class="t">Session</span>.session.current_session.username <span class="o">||</span> <span class="s">&quot;guest&quot;</span><span class="i">}</span><span class="s">&quot;</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  <span class="c"># The secret is read from SESSION_SECRET (random per process in development without it)</span>
+  config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">MemoryStore</span>(<span class="t">UserSession</span>).new
+<span class="k">end</span>
+
+server <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span>.new([
+  <span class="t">Session</span><span class="t">::</span><span class="t">SessionHandler</span>.new(<span class="t">Session</span>.session),
+  <span class="t">HelloHandler</span>.new,
+] <span class="k">of</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Handler</span>)
+
+server.listen(<span class="n">8080</span>)</code></pre>
+<p><code><a href="Session/SessionHandler.html">Session::SessionHandler</a></code> loads the session from the request cookies, validates client binding, recovers from corrupt or expired sessions with a fresh one, and sends the cookies with the response, even for large or streamed bodies. <code>Session.session</code> is the store you configured, typed (<code>Session.use_store</code>).</p>
+<h2><a id="azu-integration" class="anchor" href="#azu-integration">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Azu Integration</h2>
+<p><code>require &quot;session/azu&quot;</code> is opt-in. It adds the typed <code>context.session</code> and <code>context.flash</code> to <code>HTTP::Server::Context</code>, which is what an Azu endpoint has at hand.</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;session/azu&quot;</span>
+
+<span class="k">class</span> <span class="t">UserSession</span> <span class="o">&lt;</span> <span class="t">Session</span><span class="t">::</span><span class="t">Base</span>
+  property user_id : <span class="t">Int64</span>? <span class="o">=</span> <span class="n">nil</span>
+
+  <span class="k">def</span> <span class="m">authenticated?</span> : <span class="t">Bool</span>
+    <span class="o">!</span>user_id.<span class="k">nil?</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="t">Session</span><span class="t">::</span><span class="t">Web</span>.use_store(<span class="t">Session</span><span class="t">::</span><span class="t">CookieStore</span>(<span class="t">UserSession</span>))
+
+<span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  <span class="c"># The secret is read from SESSION_SECRET (random per process in development without it)</span>
+  config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">CookieStore</span>(<span class="t">UserSession</span>).new
+<span class="k">end</span>
+
+<span class="k">def</span> <span class="m">sign_in</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>, user_id : <span class="t">Int64</span>) : <span class="t">Nil</span>
+  <span class="t">Session</span>.session.authenticate { <span class="o">|</span>session<span class="o">|</span> session.user_id <span class="o">=</span> user_id }
+  context.flash[<span class="s">&quot;notice&quot;</span>] <span class="o">=</span> <span class="s">&quot;Welcome back&quot;</span>
+<span class="k">end</span>
+
+<span class="k">def</span> <span class="m">welcome</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) : <span class="t">String</span>?
+  context.flash.now[<span class="s">&quot;notice&quot;</span>]?
+<span class="k">end</span></code></pre>
+<p>Cookies are always <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Strict</code>; <code>config.cookie_secure</code> and <code>config.cookie_same_site</code> change that. See the <a href="docs/integrations/azu-framework.md">Azu guide</a>.</p>
+<hr />
+<h2><a id="configuration-reference" class="anchor" href="#configuration-reference">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Configuration Reference</h2>
+<pre><code class="language-crystal"><span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  <span class="c"># Core</span>
+  <span class="c"># The secret is read from SESSION_SECRET (random per process in development without it)</span>
+  config.timeout <span class="o">=</span> <span class="n">1</span>.hour                 <span class="c"># Session lifetime</span>
+  config.session_key <span class="o">=</span> <span class="s">&quot;_session&quot;</span>         <span class="c"># Cookie name</span>
+  config.sliding_expiration <span class="o">=</span> <span class="n">true</span>        <span class="c"># Extend on access</span>
+
+  <span class="c"># Security</span>
+  config.use_kdf <span class="o">=</span> <span class="n">true</span>                   <span class="c"># PBKDF2 key derivation</span>
+  config.kdf_iterations <span class="o">=</span> <span class="n">100_000</span>
+  config.bind_to_ip <span class="o">=</span> <span class="n">true</span>
+  config.bind_to_user_agent <span class="o">=</span> <span class="n">true</span>
+  config.encrypt_redis_data <span class="o">=</span> <span class="n">true</span>
+
+  <span class="c"># Performance</span>
+  config.compress_data <span class="o">=</span> <span class="n">true</span>
+  config.compression_threshold <span class="o">=</span> <span class="n">256</span>
+
+  <span class="c"># Resilience</span>
+  config.enable_retry <span class="o">=</span> <span class="n">true</span>
+  config.circuit_breaker_enabled <span class="o">=</span> <span class="n">true</span>
+
+  <span class="c"># Clustering</span>
+  config.cluster.enabled <span class="o">=</span> <span class="n">true</span>
+  config.cluster.local_cache_ttl <span class="o">=</span> <span class="n">30</span>.seconds
+  config.cluster.local_cache_max_size <span class="o">=</span> <span class="n">10_000</span>
+
+  <span class="c"># Callbacks</span>
+  config.on_started <span class="o">=</span> <span class="o">-&gt;</span>(id : <span class="t">String</span>, session : <span class="t">Session</span><span class="t">::</span><span class="t">Base</span>) { <span class="t">Log</span>.info { <span class="s">&quot;Session </span><span class="i">#{</span>id<span class="i">}</span><span class="s"> created&quot;</span> } }
+  config.on_deleted <span class="o">=</span> <span class="o">-&gt;</span>(id : <span class="t">String</span>, session : <span class="t">Session</span><span class="t">::</span><span class="t">Base</span>) { <span class="t">Log</span>.info { <span class="s">&quot;Session </span><span class="i">#{</span>id<span class="i">}</span><span class="s"> destroyed&quot;</span> } }
+
+  <span class="c"># Metrics</span>
+  config.metrics_backend <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">Metrics</span><span class="t">::</span><span class="t">LogBackend</span>.new
+<span class="k">end</span></code></pre>
+<hr />
+<h2><a id="documentation" class="anchor" href="#documentation">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Documentation</h2>
+<p>Full documentation: <a href="https://azutoolkit.github.io/azu/docs/session/">azutoolkit.github.io/azu/docs/session</a> (or see the <code>docs/</code> directory).</p>
+<ul>
+<li><a href="docs/getting-started/quick-start.md">Getting Started</a></li>
+<li><a href="docs/configuration/basic.md">Configuration Guide</a></li>
+<li><a href="docs/storage-backends/overview.md">Storage Backends</a></li>
+<li><a href="docs/clustering/overview.md">Clustering Guide</a></li>
+<li><a href="docs/configuration/security.md">Security Best Practices</a></li>
+<li><a href="docs/integrations/azu-framework.md">AZU Framework Integration</a></li>
+<li><a href="docs/integrations/http-server.md">HTTP::Server Integration</a></li>
+<li><a href="UPGRADE.md">Upgrade Guide</a></li>
+</ul>
+<hr />
+<h2><a id="contributing" class="anchor" href="#contributing">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Contributing</h2>
+<ol>
+<li>Fork it</li>
+<li>Create your branch (<code>git checkout -b feature/awesome</code>)</li>
+<li>Write tests</li>
+<li>Make sure <code>crystal spec</code> passes</li>
+<li>Commit and push</li>
+<li>Open a PR</li>
+</ol>
+<hr />
+<h2><a id="license" class="anchor" href="#license">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>License</h2>
+<p>MIT — see <a href="LICENSE">LICENSE</a></p>
+<hr />
+<p>Built with Crystal. Maintained by <a href="https://github.com/eliasjpr">@eliasjpr</a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Authly 2.0.1
+
+## Authly
+
+- [Welcome to Authly](https://azutoolkit.github.io/azu/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
+- [Tutorials](https://azutoolkit.github.io/azu/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
+- [Getting Started: First OAuth2 Server & API](https://azutoolkit.github.io/azu/docs/authly/tutorials/getting-started): Build your first Crystal OAuth2 Authorization Server and Bearer-protected Resource API in 10 minutes.
+- [Interactive Sign-In with PKCE & OIDC](https://azutoolkit.github.io/azu/docs/authly/tutorials/authorization-code-pkce): Authenticate human resource owners with Authorization Code, PKCE (S256), and OpenID Connect ID Tokens.
+- [Cryptographic Challenge-Response Auth](https://azutoolkit.github.io/azu/docs/authly/tutorials/challenge-response-auth): Authenticate clients and resource owners using cryptographic challenge-response signatures (HMAC-SHA256, Ed25519, RSA, ECDSA).
+- [How-To Guides](https://azutoolkit.github.io/azu/docs/authly/how-to/): Practical recipes for configuring Authly in production environments.
+- [Implement Custom Clients, Owners & Redis Stores](https://azutoolkit.github.io/azu/docs/authly/how-to/custom-stores-and-models): Connect Authly to PostgreSQL and Redis by implementing AuthorizableClient, AuthorizableOwner, TokenStore, and ChallengeStore.
+- [Protect Resource APIs & Mount in Azu](https://azutoolkit.github.io/azu/docs/authly/how-to/protect-resource-apis): Protect HTTP::Server and Azu endpoints with Authly::Handler::Bearer, RequireScope, and audience verification.
+- [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)](https://azutoolkit.github.io/azu/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, and mTLS Certificate-Bound Tokens.
+- [Configure Asymmetric Keys, Key Rotation & JWKS](https://azutoolkit.github.io/azu/docs/authly/how-to/key-rotation-and-jwks): Sign tokens with RS256/ES256, rotate signing keys with zero downtime, and publish /.well-known/jwks.json.
+- [Configure Dynamic Client Registration & Device Flow](https://azutoolkit.github.io/azu/docs/authly/how-to/dynamic-client-registration): Enable RFC 7591 Dynamic Client Registration and RFC 8628 Device Authorization with rate-limiting protection.
+- [Configure Social Sign-In](https://azutoolkit.github.io/azu/docs/authly/how-to/social-sign-in): Configure Google, GitHub, Apple, Microsoft, Discord, and custom OAuth2/OIDC social sign-in flows.
+- [Reference](https://azutoolkit.github.io/azu/docs/authly/reference/): Exhaustive technical specifications for Authly's configuration, HTTP endpoints, Crystal APIs, and error codes.
+- [`Authly::Configuration`](https://azutoolkit.github.io/azu/docs/authly/reference/configuration): Complete reference of every setting, store, callback, and TTL on Authly::Configuration.
+- [HTTP Endpoints & Wire Protocol](https://azutoolkit.github.io/azu/docs/authly/reference/http-endpoints): Complete HTTP wire protocol specification for every endpoint mounted by Authly::Handler.
+- [Crystal API, Grants & Store Interfaces](https://azutoolkit.github.io/azu/docs/authly/reference/grants-and-interfaces): Signatures and contracts for Authly's Crystal modules, structs, classes, and store interfaces.
+- [Errors & RFC 6750 Challenge Responses](https://azutoolkit.github.io/azu/docs/authly/reference/errors): Complete catalog of Authly::Error codes, HTTP status mappings, and RFC 6750 WWW-Authenticate headers.
+- [Explanation](https://azutoolkit.github.io/azu/docs/authly/explanation/): Architectural deep-dives into Authly's design principles, token lifecycle, and security model.
+- [Architecture & Design Principles](https://azutoolkit.github.io/azu/docs/authly/explanation/architecture): How Authly separates the Authorization Server, Resource Server, host user authentication, and storage interfaces.
+- [Token Strategies & Refresh Token Lifecycle](https://azutoolkit.github.io/azu/docs/authly/explanation/token-strategies-and-lifecycle): Trade-offs between JWT and Opaque tokens, token-type isolation, and refresh token rotation with family replay detection.
+- [Security Model & Multi-Node Deployment](https://azutoolkit.github.io/azu/docs/authly/explanation/security-model): How Authly prevents TOCTOU replay attacks, timing side-channels, algorithm confusion, and resource exhaustion.

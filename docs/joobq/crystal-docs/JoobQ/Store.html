@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.8.3">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>JoobQ::Store - joobq 0.8.3</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.8.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="../Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ" data-name="joobq">
+      <a href="../JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="../JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="../JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="../JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="../JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="../JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="../JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="../JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="../JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="../JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="../JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="../JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="../JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="../JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="../JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="../JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="../JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="../JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="../JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="../JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="../JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="../JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="../JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="../JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="../JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="../JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="../JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="../JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="../JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="../JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="../JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="../JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="../JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="../JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="../JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="../JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="../JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="../JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="../JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="../JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="../JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="../JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="../JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="../JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="../JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="../JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="../JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="../JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="../JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="../JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="../JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="../JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="../JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="../JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="../JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="../JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="../JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="../JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="../JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="../JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="../JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="../JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="../JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="../JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="../JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="../JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="../JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="../JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="../JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="../JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="../JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="../JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="../JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="../JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="../JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="../JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="../JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="../JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="../JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="../JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="../JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="../JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="../JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="../JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="../JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="../JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="../JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="../JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="../JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="../JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="../JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="../JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="../JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="../JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="../JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="../JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="../JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="../JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="../JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="../JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="../JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="../JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="../JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="../JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="../JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="../JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="../JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="../JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="../JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="../JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="../JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="../JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="../JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="../JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="../JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="../JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" current" data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="../JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="../JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="../JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="../JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="../JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="../JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="../JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="../JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="../JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="../JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="../Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    abstract class
+  </span> JoobQ::<wbr>Store
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../JoobQ/Store.html">JoobQ::Store</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>The <code><a href="../JoobQ/Store.html">Store</a></code> class in the <a href="JoobQ"><code>JoobQ</code></a> module defines a generic interface for job storage and retrieval. It
+provides methods for managing job queues, including enqueuing, dequeuing, scheduling, and marking jobs as failed or
+dead. This abstract class must be implemented by concrete storage backends.</p>
+<h3><a id="methods" class="anchor" href="#methods">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Methods</h3>
+<h4><a id="clear-queue" class="anchor" href="#clear-queue">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#clear_queue%28queue_name%3AString%29%3ANil-instance-method">#clear_queue</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">clear_queue</span>(queue_name : <span class="t">String</span>) : <span class="t">Nil</span></code></pre>
+<p>Clears all jobs from the specified queue.</p>
+<h4><a id="delete-job" class="anchor" href="#delete-job">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#delete_job%28job%3AString%29%3ANil-instance-method">#delete_job</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">delete_job</span>(job : <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>) : <span class="t">Nil</span></code></pre>
+<p>Deletes the specified job from the store.</p>
+<h4><a id="enqueue" class="anchor" href="#enqueue">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#enqueue%28job%3AJoobQ%3A%3AJob%29%3AString-instance-method">#enqueue</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">enqueue</span>(job : <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>) : <span class="t">String</span></code></pre>
+<p>Enqueues the specified job and returns a unique job ID.</p>
+<h4><a id="dequeue" class="anchor" href="#dequeue">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#dequeue</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">dequeue</span>(queue_name : <span class="t">String</span>, klass : <span class="t">Class</span>) : <span class="t">Job</span>?</code></pre>
+<p>Dequeues the next job from the specified queue and returns it.</p>
+<h4><a id="move-job-back-to-queue" class="anchor" href="#move-job-back-to-queue">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method">#move_job_back_to_queue</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">move_job_back_to_queue</span>(queue_name : <span class="t">String</span>, include_self : <span class="t">Bool</span> <span class="o">=</span> <span class="n">false</span>) : <span class="t">Bool</span></code></pre>
+<p>Returns jobs a crashed or stopped process left in processing to the head of their queue, in claim order. A live
+process's in-flight jobs are never moved (heartbeat-gated). <code>include_self</code> also reclaims this process's own
+leftover list, for a restart.</p>
+<h4><a id="mark-as-failed" class="anchor" href="#mark-as-failed">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code>mark_as_failed</code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">mark_as_failed</span>(job : <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>, error_details : <span class="t">Hash</span>) : <span class="t">Nil</span></code></pre>
+<p>Marks the specified job as failed with the provided error details.</p>
+<h4><a id="mark-as-dead" class="anchor" href="#mark-as-dead">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#mark_as_dead%28job%3AJoobQ%3A%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method">#mark_as_dead</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">mark_as_dead</span>(job : <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>, expiration_time : <span class="t">String</span>) : <span class="t">Nil</span></code></pre>
+<p>Marks the specified job as dead with the provided expiration time.</p>
+<h4><a id="schedule" class="anchor" href="#schedule">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#schedule%28job%3AJoobQ%3A%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%29%3ANil-instance-method">#schedule</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">schedule</span>(job : <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>, delay_in_ms : <span class="t">Int64</span>) : <span class="t">Nil</span></code></pre>
+<p>Schedules the specified job to be executed after the given delay in milliseconds.</p>
+<h4><a id="fetch-due-jobs" class="anchor" href="#fetch-due-jobs">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#fetch_due_jobs%28current_time%3ATime%2Cdelay_set%3AString%2Climit%3AInt32%2Cremove%3ABool%29%3AArray%28String%29-instance-method">#fetch_due_jobs</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">fetch_due_jobs</span>(current_time : <span class="t">Time</span>) : <span class="t">Array</span>(<span class="t">String</span>)</code></pre>
+<p>Fetches jobs that are due to be executed at the specified current time.</p>
+<h4><a id="queue-size" class="anchor" href="#queue-size">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#queue_size%28queue_name%3AString%29%3AInt64-instance-method">#queue_size</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">queue_size</span>(queue_name : <span class="t">String</span>) : <span class="t">Int64</span></code></pre>
+<p>Returns the size of the specified queue.</p>
+<h4><a id="list-jobs" class="anchor" href="#list-jobs">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a><code><a href="../JoobQ/Store.html#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method">#list_jobs</a></code></h4>
+<pre><code class="language-crystal"><span class="k">abstract</span> <span class="k">def</span> <span class="m">list_jobs</span>(queue_name : <span class="t">String</span>, page_number : <span class="t">Int32</span> <span class="o">=</span> <span class="n">1</span>, page_size : <span class="t">Int32</span> <span class="o">=</span> <span class="n">200</span>) : <span class="t">Array</span>(<span class="t">String</span>)</code></pre>
+<p>Lists jobs in the specified queue with pagination support.</p>
+<h3><a id="usage" class="anchor" href="#usage">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Usage</h3>
+<p>To use the <code><a href="../JoobQ/Store.html">Store</a></code> class, you need to implement it in a concrete storage backend.</p>
+<h3><a id="workflow" class="anchor" href="#workflow">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Workflow</h3>
+<ol>
+<li>
+<p><strong>Initialization</strong>:</p>
+<ul>
+<li>Implement the <code><a href="../JoobQ/Store.html">Store</a></code> class in a concrete storage backend.</li>
+<li>Initialize the store instance.</li>
+</ul>
+</li>
+<li>
+<p><strong>Managing Jobs</strong>:</p>
+<ul>
+<li>Use <code><a href="../JoobQ/Store.html#enqueue%28job%3AJoobQ%3A%3AJob%29%3AString-instance-method">#enqueue</a></code> to add jobs to the queue.</li>
+<li>Use <code><a href="../JoobQ/Store.html#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#dequeue</a></code> to fetch and remove the next job from the queue.</li>
+<li>Use <code><a href="../JoobQ/Store.html#schedule%28job%3AJoobQ%3A%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%29%3ANil-instance-method">#schedule</a></code> to delay job execution.</li>
+<li>Use <code>mark_as_failed</code> and <code><a href="../JoobQ/Store.html#mark_as_dead%28job%3AJoobQ%3A%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method">#mark_as_dead</a></code> to handle job failures and expirations.</li>
+<li>Use <code><a href="../JoobQ/Store.html#clear_queue%28queue_name%3AString%29%3ANil-instance-method">#clear_queue</a></code> and <code><a href="../JoobQ/Store.html#delete_job%28job%3AString%29%3ANil-instance-method">#delete_job</a></code> to manage job cleanup.</li>
+</ul>
+</li>
+<li>
+<p><strong>Fetching Jobs</strong>:</p>
+<ul>
+<li>Use <code><a href="../JoobQ/Store.html#fetch_due_jobs%28current_time%3ATime%2Cdelay_set%3AString%2Climit%3AInt32%2Cremove%3ABool%29%3AArray%28String%29-instance-method">#fetch_due_jobs</a></code> to retrieve jobs that are due for execution.</li>
+<li>Use <code><a href="../JoobQ/Store.html#queue_size%28queue_name%3AString%29%3AInt64-instance-method">#queue_size</a></code> and <code><a href="../JoobQ/Store.html#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method">#list_jobs</a></code> to monitor and list jobs in the queue.</li>
+</ul>
+</li>
+</ol>
+<h3><a id="example" class="anchor" href="#example">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Example</h3>
+<p>Here is a complete example demonstrating how to implement and use the <code><a href="../JoobQ/Store.html">Store</a></code> class:</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;joobq&quot;</span>
+
+<span class="c"># Define a job</span>
+<span class="k">struct</span> <span class="t">ExampleJob</span>
+  <span class="k">include</span> <span class="t">JoobQ</span><span class="t">::</span><span class="t">Job</span>
+  property x : <span class="t">Int32</span>
+
+  <span class="k">def</span> <span class="m">initialize</span>(@x : <span class="t">Int32</span>)
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="m">perform</span>
+    puts <span class="s">&quot;Performing job with x = </span><span class="i">#{</span>x<span class="i">}</span><span class="s">&quot;</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+
+<span class="t">This</span> example demonstrates how to implement an <span class="k">in</span><span class="o">-</span>memory store, enqueue a job, and dequeue and perform the job.
+</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="direct-known-subclasses" class="anchor" href="#direct-known-subclasses">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Direct Known Subclasses
+  </h2>
+  <ul class="other-types-list">
+    
+      <li class="other-type"><a href="../JoobQ/RedisStore.html">JoobQ::RedisStore</a></li>
+    
+  </ul>
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      joobq/store.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#claim_job%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method" class="signature"><strong>#claim_job</strong>(queue_name : String, worker_id : String, klass : Class) : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#claim_jobs_batch%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%29%3AArray%28String%29-instance-method" class="signature"><strong>#claim_jobs_batch</strong>(queue_name : String, worker_id : String, klass : Class, batch_size : Int32) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cleanup_job%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#cleanup_job</strong>(job_json : String, queue_name : String) : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cleanup_jobs_batch%28job_jsons%3AArray%28String%29%2Cqueue_name%3AString%29%3ANil-instance-method" class="signature"><strong>#cleanup_jobs_batch</strong>(job_jsons : Array(String), queue_name : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#clear_queue%28queue_name%3AString%29%3ANil-instance-method" class="signature"><strong>#clear_queue</strong>(queue_name : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#delete_job%28job%3AString%29%3ANil-instance-method" class="signature"><strong>#delete_job</strong>(job : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method" class="signature"><strong>#dequeue</strong>(queue_name : String, klass : Class) : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#desired_concurrency%28queue_name%3AString%29%3ANamedTuple%28count%3AInt32%2Cset_at%3AInt64%29%7CNil-instance-method" class="signature"><strong>#desired_concurrency</strong>(queue_name : String) : NamedTuple(count: Int32, set_at: Int64) | Nil</a>
+        
+          <div class="summary"><p>Desired worker count shared between processes, with when it was set.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#enqueue%28job%3AJoobQ%3A%3AJob%29%3AString-instance-method" class="signature"><strong>#enqueue</strong>(job : JoobQ::Job) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#enqueue_batch%28jobs%3AArray%28JoobQ%3A%3AJob%29%2Cbatch_size%3AInt32%29%3ANil-instance-method" class="signature"><strong>#enqueue_batch</strong>(jobs : Array(JoobQ::Job), batch_size : Int32) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fetch_due_jobs%28current_time%3ATime%2Cdelay_set%3AString%2Climit%3AInt32%2Cremove%3ABool%29%3AArray%28String%29-instance-method" class="signature"><strong>#fetch_due_jobs</strong>(current_time : Time, delay_set : String, limit : Int32, remove : Bool) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method" class="signature"><strong>#list_jobs</strong>(queue_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#mark_as_dead%28job%3AJoobQ%3A%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method" class="signature"><strong>#mark_as_dead</strong>(job : JoobQ::Job, expiration_time : Int64) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#mark_job_completed%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#mark_job_completed</strong>(job_json : String, queue_name : String) : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method" class="signature"><strong>#move_job_back_to_queue</strong>(queue_name : String, include_self : Bool = <span class="n">false</span>) : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#paused%3F%28queue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#paused?</strong>(queue_name : String) : Bool</a>
+        
+          <div class="summary"><p>Optional capabilities.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#processing_queue_size%28queue_name%3AString%29%3AInt64-instance-method" class="signature"><strong>#processing_queue_size</strong>(queue_name : String) : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#queue_size%28queue_name%3AString%29%3AInt64-instance-method" class="signature"><strong>#queue_size</strong>(queue_name : String) : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method" class="signature"><strong>#release_job_claim</strong>(queue_name : String, worker_id : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#release_job_claims_batch%28queue_name%3AString%2Cworker_id%3AString%2Cjob_count%3AInt32%29%3ANil-instance-method" class="signature"><strong>#release_job_claims_batch</strong>(queue_name : String, worker_id : String, job_count : Int32) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedule%28job%3AJoobQ%3A%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%29%3ANil-instance-method" class="signature"><strong>#schedule</strong>(job : JoobQ::Job, delay_in_ms : Int64, delay_set : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedule_job%28job%3AString%2Cschedule_time%3AInt64%29%3ANil-instance-method" class="signature"><strong>#schedule_job</strong>(job : String, schedule_time : Int64) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_concurrency%28queue_name%3AString%2Ccount%3AInt32%29%3ANil-instance-method" class="signature"><strong>#set_concurrency</strong>(queue_name : String, count : Int32) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_paused%28queue_name%3AString%2Cpaused%3ABool%29%3ANil-instance-method" class="signature"><strong>#set_paused</strong>(queue_name : String, paused : Bool) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#verify_job_removed_from_processing%3F%28job_id%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#verify_job_removed_from_processing?</strong>(job_id : String, queue_name : String) : Bool</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="claim_job(queue_name:String,worker_id:String,klass:Class):String|Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>claim_job</strong>(queue_name : String, worker_id : String, klass : Class) : String | Nil
+
+        <a class="method-permalink" href="#claim_job%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="claim_jobs_batch(queue_name:String,worker_id:String,klass:Class,batch_size:Int32):Array(String)-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>claim_jobs_batch</strong>(queue_name : String, worker_id : String, klass : Class, batch_size : Int32) : Array(String)
+
+        <a class="method-permalink" href="#claim_jobs_batch%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cleanup_job(job_json:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>cleanup_job</strong>(job_json : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#cleanup_job%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cleanup_jobs_batch(job_jsons:Array(String),queue_name:String):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>cleanup_jobs_batch</strong>(job_jsons : Array(String), queue_name : String) : Nil
+
+        <a class="method-permalink" href="#cleanup_jobs_batch%28job_jsons%3AArray%28String%29%2Cqueue_name%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="clear_queue(queue_name:String):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>clear_queue</strong>(queue_name : String) : Nil
+
+        <a class="method-permalink" href="#clear_queue%28queue_name%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="delete_job(job:String):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>delete_job</strong>(job : String) : Nil
+
+        <a class="method-permalink" href="#delete_job%28job%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dequeue(queue_name:String,klass:Class):String|Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>dequeue</strong>(queue_name : String, klass : Class) : String | Nil
+
+        <a class="method-permalink" href="#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="desired_concurrency(queue_name:String):NamedTuple(count:Int32,set_at:Int64)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>desired_concurrency</strong>(queue_name : String) : NamedTuple(count: Int32, set_at: Int64) | Nil
+
+        <a class="method-permalink" href="#desired_concurrency%28queue_name%3AString%29%3ANamedTuple%28count%3AInt32%2Cset_at%3AInt64%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Desired worker count shared between processes, with when it was set.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="enqueue(job:JoobQ::Job):String-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>enqueue</strong>(job : <a href="../JoobQ/Job.html">JoobQ::Job</a>) : String
+
+        <a class="method-permalink" href="#enqueue%28job%3AJoobQ%3A%3AJob%29%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="enqueue_batch(jobs:Array(JoobQ::Job),batch_size:Int32):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>enqueue_batch</strong>(jobs : Array(<a href="../JoobQ/Job.html">JoobQ::Job</a>), batch_size : Int32) : Nil
+
+        <a class="method-permalink" href="#enqueue_batch%28jobs%3AArray%28JoobQ%3A%3AJob%29%2Cbatch_size%3AInt32%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fetch_due_jobs(current_time:Time,delay_set:String,limit:Int32,remove:Bool):Array(String)-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>fetch_due_jobs</strong>(current_time : Time, delay_set : String, limit : Int32, remove : Bool) : Array(String)
+
+        <a class="method-permalink" href="#fetch_due_jobs%28current_time%3ATime%2Cdelay_set%3AString%2Climit%3AInt32%2Cremove%3ABool%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="list_jobs(queue_name:String,page_number:Int32=1,page_size:Int32=200):Array(String)-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>list_jobs</strong>(queue_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)
+
+        <a class="method-permalink" href="#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="mark_as_dead(job:JoobQ::Job,expiration_time:Int64):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>mark_as_dead</strong>(job : <a href="../JoobQ/Job.html">JoobQ::Job</a>, expiration_time : Int64) : Nil
+
+        <a class="method-permalink" href="#mark_as_dead%28job%3AJoobQ%3A%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="mark_job_completed(job_json:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>mark_job_completed</strong>(job_json : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#mark_job_completed%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="move_job_back_to_queue(queue_name:String,include_self:Bool=false):Bool-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>move_job_back_to_queue</strong>(queue_name : String, include_self : Bool = <span class="n">false</span>) : Bool
+
+        <a class="method-permalink" href="#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="paused?(queue_name:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>paused?</strong>(queue_name : String) : Bool
+
+        <a class="method-permalink" href="#paused%3F%28queue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optional capabilities. Reads are safe defaults; writes raise, so a store
+that cannot pause or resize queues says so instead of silently ignoring it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="processing_queue_size(queue_name:String):Int64-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>processing_queue_size</strong>(queue_name : String) : Int64
+
+        <a class="method-permalink" href="#processing_queue_size%28queue_name%3AString%29%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="queue_size(queue_name:String):Int64-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>queue_size</strong>(queue_name : String) : Int64
+
+        <a class="method-permalink" href="#queue_size%28queue_name%3AString%29%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="release_job_claim(queue_name:String,worker_id:String):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>release_job_claim</strong>(queue_name : String, worker_id : String) : Nil
+
+        <a class="method-permalink" href="#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="release_job_claims_batch(queue_name:String,worker_id:String,job_count:Int32):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>release_job_claims_batch</strong>(queue_name : String, worker_id : String, job_count : Int32) : Nil
+
+        <a class="method-permalink" href="#release_job_claims_batch%28queue_name%3AString%2Cworker_id%3AString%2Cjob_count%3AInt32%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedule(job:JoobQ::Job,delay_in_ms:Int64,delay_set:String):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>schedule</strong>(job : <a href="../JoobQ/Job.html">JoobQ::Job</a>, delay_in_ms : Int64, delay_set : String) : Nil
+
+        <a class="method-permalink" href="#schedule%28job%3AJoobQ%3A%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedule_job(job:String,schedule_time:Int64):Nil-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>schedule_job</strong>(job : String, schedule_time : Int64) : Nil
+
+        <a class="method-permalink" href="#schedule_job%28job%3AString%2Cschedule_time%3AInt64%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_concurrency(queue_name:String,count:Int32):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>set_concurrency</strong>(queue_name : String, count : Int32) : Nil
+
+        <a class="method-permalink" href="#set_concurrency%28queue_name%3AString%2Ccount%3AInt32%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_paused(queue_name:String,paused:Bool):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>set_paused</strong>(queue_name : String, paused : Bool) : Nil
+
+        <a class="method-permalink" href="#set_paused%28queue_name%3AString%2Cpaused%3ABool%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="verify_job_removed_from_processing?(job_id:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>verify_job_removed_from_processing?</strong>(job_id : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#verify_job_removed_from_processing%3F%28job_id%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

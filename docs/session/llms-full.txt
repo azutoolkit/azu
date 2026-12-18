@@ -1,0 +1,3882 @@
+<!-- https://azutoolkit.github.io/azu/docs/session/ -->
+# Session
+
+**A production-ready, type-safe session management library for Crystal applications.**
+
+Session provides enterprise-grade session handling with multiple storage backends, built-in security features, and resilience patterns. Whether you're building a simple web application or a distributed microservices architecture, Session offers the flexibility and reliability your application demands.
+
+## Why Session?
+
+* **Type Safety** - Define your session data as Crystal classes with compile-time guarantees
+* **Multiple Backends** - Choose from Cookie, Memory, Redis, or Clustered Redis storage
+* **Security First** - AES-256 encryption, HMAC-SHA256 signatures, and configurable key derivation
+* **Production Ready** - Circuit breakers, retry logic, and graceful degradation built-in
+* **Clustering Support** - Multi-node session synchronization with Redis Pub/Sub
+* **Developer Experience** - Clean API, comprehensive documentation, and extensive test coverage
+
+## Features at a Glance
+
+| Feature | Description |
+|---------|-------------|
+| Type-Safe Sessions | Define session data as Crystal classes |
+| Multiple Storage Backends | Cookie, Memory, Redis, Clustered Redis |
+| Session Clustering | Multi-node synchronization via Redis Pub/Sub |
+| Local Caching | Configurable TTL-based cache with LRU eviction |
+| Encryption | AES-256-CBC encryption with HMAC-SHA256 signing |
+| Key Derivation | PBKDF2-SHA256 for enhanced security |
+| Client Binding | Bind sessions to IP and/or User-Agent |
+| Flash Messages | One-request-only message storage |
+| Circuit Breaker | Prevent cascading failures |
+| Retry Logic | Exponential backoff with jitter |
+| Compression | Gzip compression for large payloads |
+| Connection Pooling | Efficient Redis connection management |
+| Metrics | Pluggable metrics backend |
+
+## Quick Example
+
+```crystal
+require "session"
+
+# Define your session data
+class UserSession < Session::Base
+  property? authenticated : Bool = false
+  property user_id : Int64? = nil
+  property username : String? = nil
+  property role : String = "guest"
+end
+
+# Declare the store type, then configure session management
+Session.use_store(Session::RedisStore(UserSession))
+
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 24.hours
+  config.store = Session::RedisStore(UserSession).new(client: Redis.new)
+end
+
+# Use sessions
+store = Session.config.store.not_nil!
+session = store.create
+session.user_id = 12345
+session.username = "alice"
+```
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    subgraph Application
+        Store["Store API"]
+        Security["Security Layer<br/>(Encryption/HMAC)"]
+    end
+
+    subgraph Backends
+        Cookie["Cookie Store"]
+        Memory["Memory Store"]
+        Redis["Redis Store"]
+        Cluster["Clustered Redis"]
+    end
+
+    Store --> Security
+    Security --> Cookie
+    Security --> Memory
+    Security --> Redis
+    Security --> Cluster
+```
+
+## Framework Integrations
+
+Session integrates with popular Crystal web frameworks:
+
+- **[AZU Framework](/session/integrations/azu-framework)** - Type-safe endpoint integration with helper modules
+- **[HTTP::Server](/session/integrations/http-server)** - Crystal's built-in HTTP server
+
+## Getting Started
+
+Continue to the [Installation](/session/getting-started/installation) guide to add Session to your project.
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/getting-started/installation -->
+# Installation
+
+## Requirements
+
+- Crystal 1.22.1 or newer
+- Redis 5.0+ (for Redis and Clustered Redis stores)
+
+## Add Dependency
+
+Add the session shard to your `shard.yml`:
+
+```yaml
+dependencies:
+  session:
+    github: azutoolkit/session
+    version: ~> 1.1
+```
+
+## Install
+
+Run shards to install the dependency:
+
+```bash
+shards install
+```
+
+## Verify Installation
+
+Create a test file to verify the installation:
+
+```crystal
+# test_session.cr
+require "session"
+
+class TestSession < Session::Base
+  property test : String = "Hello"
+end
+
+Session.use_store(Session::MemoryStore(TestSession))
+
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::MemoryStore(TestSession).new
+end
+
+store = Session.session
+session = store.create
+puts "Session ID: #{session.session_id}"
+puts "Installation successful!"
+```
+
+Run the test:
+
+```bash
+crystal run test_session.cr
+```
+
+## Optional Dependencies
+
+### Redis Support
+
+For Redis-based stores, ensure you have Redis installed and running:
+
+```bash
+# macOS
+brew install redis
+brew services start redis
+
+# Ubuntu/Debian
+sudo apt-get install redis-server
+sudo systemctl start redis
+
+# Docker
+docker run -d -p 6379:6379 redis:7-alpine
+```
+
+Verify Redis connection:
+
+```bash
+redis-cli ping
+# Should return: PONG
+```
+
+## Next Steps
+
+- [Quick Start](/session/getting-started/quick-start) - Create your first session
+- [Configuration](/session/configuration/basic) - Configure session options
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/getting-started/quick-start -->
+# Quick Start
+
+This guide walks you through creating your first session-enabled application.
+
+## Step 1: Define Session Data
+
+Create a class that extends `Session::Base`:
+
+```crystal
+require "session"
+
+class UserSession < Session::Base
+  property user_id : Int64?
+  property username : String?
+  property email : String?
+  property role : String = "guest"
+  property login_time : Time?
+
+  def authenticated? : Bool
+    !user_id.nil?
+  end
+
+  def admin? : Bool
+    role == "admin"
+  end
+end
+```
+
+## Step 2: Configure Session
+
+Declare the store type with `Session.use_store`, then configure:
+
+```crystal
+# Tell the library which concrete store type you'll use.
+# This must be called before Session.configure.
+Session.use_store(Session::MemoryStore(UserSession))
+
+Session.configure do |config|
+  # The key comes from SESSION_SECRET (32 bytes or more). Without it, development gets a random
+  # key per process; in production and staging, a store that encrypts with it (a Redis store with
+  # encrypt_redis_data, or CookieStore) makes Session.configure raise
+  # Session::InsecureSecretException at boot. This MemoryStore never needs it.
+
+  # Session timeout
+  config.timeout = 24.hours
+
+  # Cookie name
+  config.session_key = "myapp_session"
+
+  # Assign a store instance matching the type declared above
+  config.store = Session::MemoryStore(UserSession).new
+end
+```
+
+> **Why `use_store`?** Crystal's generic type system is invariant: a
+> `MemoryStore(UserSession)` cannot be assigned to `Store(Base)?`. `use_store`
+> injects a typed `store` property into `Configuration` so the compiler knows
+> the exact type.
+
+## Step 3: Use Sessions
+
+### Create a Session
+
+```crystal
+store = Session.session
+
+# Create a new session
+session = store.create
+
+# Access session data
+session.user_id = 12345
+session.username = "alice"
+session.email = "alice@example.com"
+session.role = "admin"
+session.login_time = Time.utc
+
+puts "Session ID: #{session.session_id}"
+puts "Username: #{session.username}"
+puts "Is Admin: #{session.admin?}"
+```
+
+### Retrieve a Session
+
+```crystal
+# Get session by ID (raises if not found)
+session = store[session_id]
+
+# Get session by ID (returns nil if not found)
+session = store[session_id]?
+```
+
+### Update a Session
+
+```crystal
+session = store[session_id]
+session.role = "moderator"
+store[session_id] = session  # Save changes
+```
+
+### Delete a Session
+
+```crystal
+store.delete(session_id)
+```
+
+## Step 4: HTTP Integration
+
+Integrate with an HTTP server:
+
+```crystal
+require "http/server"
+require "session"
+
+# Declare store type, then configure
+Session.use_store(Session::MemoryStore(UserSession))
+
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::MemoryStore(UserSession).new
+end
+
+store = Session.session
+
+# Create server with session handler
+server = HTTP::Server.new([
+  Session::SessionHandler.new(store),
+]) do |context|
+  case context.request.path
+  when "/login"
+    # Change the session's privileges and give it a new id (against session fixation)
+    store.authenticate do |session|
+      session.user_id = 1
+      session.username = "alice"
+    end
+    context.response.print "Logged in as alice"
+
+  when "/profile"
+    # Access session data
+    if store.valid? && store.current_session.authenticated?
+      context.response.print "Hello, #{store.current_session.username}!"
+    else
+      context.response.status = HTTP::Status::UNAUTHORIZED
+      context.response.print "Please log in"
+    end
+
+  when "/logout"
+    # Destroy session
+    store.delete
+    context.response.print "Logged out"
+
+  else
+    context.response.print "Welcome!"
+  end
+end
+
+puts "Server running on http://localhost:8080"
+server.listen(8080)
+```
+
+## Step 5: Add Flash Messages
+
+Use flash messages for one-time notifications:
+
+```crystal
+# Set flash message (available on next request)
+store.flash["notice"] = "Your changes have been saved!"
+store.flash["error"] = "Something went wrong."
+
+# In next request, access flash messages
+if notice = store.flash.now["notice"]?
+  puts "Notice: #{notice}"
+end
+```
+
+## Complete Example
+
+```crystal
+require "session"
+require "http/server"
+
+# Define session data
+class UserSession < Session::Base
+  property user_id : Int64?
+  property username : String?
+
+  def authenticated? : Bool
+    !user_id.nil?
+  end
+end
+
+# Declare store type, then configure
+Session.use_store(Session::MemoryStore(UserSession))
+
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 1.hour
+  config.sliding_expiration = true
+  config.store = Session::MemoryStore(UserSession).new
+end
+
+store = Session.session
+
+# Server
+server = HTTP::Server.new([
+  Session::SessionHandler.new(store),
+]) do |context|
+  # Your application logic here
+  context.response.content_type = "text/html"
+  context.response.print <<-HTML
+    <h1>Session Demo</h1>
+    <p>Session ID: #{store.session_id}</p>
+    <p>Authenticated: #{store.current_session.authenticated?}</p>
+    <p>Username: #{store.current_session.username || "Guest"}</p>
+  HTML
+end
+
+server.listen(8080)
+```
+
+## Next Steps
+
+- [Configuration](/session/configuration/basic) - Explore all configuration options
+- [Storage Backends](/session/storage-backends/overview) - Choose the right backend
+- [Clustering](/session/clustering/overview) - Scale to multiple nodes
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/configuration/basic -->
+# Basic Configuration
+
+Configure Session to match your application's requirements.
+
+## Minimal Configuration
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::MemoryStore(UserSession).new
+end
+```
+
+## Configuration Presets (Recommended)
+
+Session provides presets for common scenarios, reducing configuration from 14+ lines to just 3-4 lines:
+
+### Development Preset
+
+```crystal
+Session.configure do |config|
+  config.apply_preset(:development)
+  config.store = Session::MemoryStore(UserSession).new
+end
+```
+
+### Production Preset
+
+```crystal
+Session.configure do |config|
+  config.apply_preset(:production)
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::RedisStore(UserSession).new(client: Redis.new)
+end
+```
+
+### Available Presets
+
+| Preset | Use Case | Key Features |
+|--------|----------|--------------|
+| `:development` | Local development | 30min timeout, no encryption, minimal security |
+| `:production` | Production deployments | 1hr timeout, encryption, circuit breaker, retry |
+| `:high_security` | Sensitive applications | 15min timeout, KDF, client binding, max security |
+| `:testing` | Test suites | 5min timeout, fast, no logging |
+| `:clustered` | Multi-node deployments | Production settings + clustering + local cache |
+
+### Customizing Presets
+
+Start with a preset and override specific settings:
+
+```crystal
+Session.configure do |config|
+  config.apply_preset(:production)
+
+  # Override specific settings
+  config.timeout = 8.hours
+  config.bind_to_user_agent = true
+
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::RedisStore(UserSession).new
+end
+```
+
+## Full Configuration
+
+```crystal
+Session.configure do |config|
+  # Core settings
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 1.hour                     # Session lifetime
+  config.session_key = "_session"             # Cookie name
+
+  # Storage store
+  config.store = Session::RedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+## Configuration Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `secret` | `String` | `SESSION_SECRET` | Encryption and signing secret (32+ bytes, also with `use_kdf`) |
+| `timeout` | `Time::Span` | `1.hour` | Session lifetime |
+| `session_key` | `String` | `"_session"` | Cookie name |
+| `store` | `Store` | `nil` | Storage backend (typed by `Session.use_store`) |
+| `cookie_secure` | `Bool` | `true` | `Secure` attribute of the session cookies |
+| `cookie_same_site` | `HTTP::Cookie::SameSite` | `Strict` | `SameSite` attribute of the session cookies |
+
+## Environment-Based Configuration
+
+<!-- skip -->
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+
+  case ENV["APP_ENV"]?
+  when "production"
+    config.timeout = 24.hours
+    config.require_secure_secret = true
+    config.store = Session::RedisStore(UserSession).new(
+      client: Redis.new(url: ENV["REDIS_URL"])
+    )
+  when "test"
+    config.timeout = 5.minutes
+    config.store = Session::MemoryStore(UserSession).new
+  else # development
+    config.timeout = 1.hour
+    config.store = Session::MemoryStore(UserSession).new
+  end
+end
+```
+
+## Accessing Configuration
+
+```crystal
+# Get current configuration
+config = Session.config
+
+puts config.timeout        # => 1.hour
+puts config.session_key    # => "_session"
+
+# Get configured store
+store = Session.config.store.not_nil!
+```
+
+## Related
+
+- [Security Settings](/session/configuration/security)
+- [Performance Settings](/session/configuration/performance)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/configuration/security -->
+# Security Settings
+
+Configure security features to protect session data.
+
+## Encryption Settings
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+
+  # Raise on a missing or published secret (default: in production and staging)
+  config.require_secure_secret = true
+
+  # Digest algorithm for HMAC
+  config.digest_algorithm = :sha256
+
+  # Allow fallback to SHA1 for migration
+  config.digest_fallback = true
+end
+```
+
+## Key Derivation (PBKDF2)
+
+Enable PBKDF2 for enhanced security:
+
+```crystal
+Session.configure do |config|
+  config.use_kdf = true
+  config.kdf_iterations = 100_000  # OWASP recommended
+  config.kdf_salt = "your-unique-salt"
+end
+```
+
+## Redis Encryption
+
+Encrypt session data at rest in Redis:
+
+```crystal
+Session.configure do |config|
+  config.encrypt_redis_data = true
+end
+```
+
+## Client Binding
+
+Bind sessions to client characteristics:
+
+```crystal
+Session.configure do |config|
+  config.bind_to_ip = true
+  config.bind_to_user_agent = true
+end
+```
+
+## Security Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `secret` | `String` | `SESSION_SECRET` | Encryption key; random per process when unset, outside production and staging |
+| `require_secure_secret` | `Bool` | production, staging | Raise on a missing or published secret |
+| `digest_algorithm` | `Symbol` | `:sha256` | HMAC algorithm |
+| `digest_fallback` | `Bool` | `true` | Allow SHA1 fallback |
+| `use_kdf` | `Bool` | `false` | Enable PBKDF2 |
+| `kdf_iterations` | `Int32` | `100_000` | PBKDF2 iterations |
+| `encrypt_redis_data` | `Bool` | `false` | Encrypt Redis data |
+| `bind_to_ip` | `Bool` | `false` | Bind to client IP |
+| `bind_to_user_agent` | `Bool` | `false` | Bind to User-Agent |
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/configuration/performance -->
+# Performance Settings
+
+Optimize session performance for your workload.
+
+## Compression
+
+Enable compression for large session data:
+
+```crystal
+Session.configure do |config|
+  config.compress_data = true
+  config.compression_threshold = 256  # Bytes
+end
+```
+
+## Sliding Expiration
+
+Extend session lifetime on each request:
+
+```crystal
+Session.configure do |config|
+  config.sliding_expiration = true
+  config.timeout = 30.minutes
+end
+```
+
+## Retry Configuration
+
+Configure retry behavior for transient failures:
+
+```crystal
+Session.configure do |config|
+  config.enable_retry = true
+  config.retry_config = Session::RetryConfig.new(
+    max_attempts: 3,
+    base_delay: 100.milliseconds,
+    max_delay: 5.seconds,
+    backoff_multiplier: 2.0,
+    jitter: 0.1
+  )
+end
+```
+
+## Circuit Breaker
+
+Prevent cascading failures:
+
+```crystal
+Session.configure do |config|
+  config.circuit_breaker_enabled = true
+  config.circuit_breaker_config = Session::CircuitBreakerConfig.new(
+    failure_threshold: 5,
+    reset_timeout: 30.seconds,
+    half_open_max_calls: 1
+  )
+end
+```
+
+## Clustering Performance
+
+Optimize for multi-node deployments:
+
+```crystal
+Session.configure do |config|
+  config.cluster.enabled = true
+  config.cluster.local_cache_enabled = true
+  config.cluster.local_cache_ttl = 1.minute
+  config.cluster.local_cache_max_size = 100_000
+end
+```
+
+## Performance Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `compress_data` | `Bool` | `false` | Enable compression |
+| `compression_threshold` | `Int32` | `256` | Min bytes to compress |
+| `sliding_expiration` | `Bool` | `false` | Extend on access |
+| `enable_retry` | `Bool` | `true` | Enable retry logic |
+| `circuit_breaker_enabled` | `Bool` | `false` | Enable circuit breaker |
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/overview -->
+# Storage Backends Overview
+
+Session supports multiple storage backends, each optimized for different use cases.
+
+## Comparison
+
+```mermaid
+graph TD
+    subgraph "Choose Your Backend"
+        Q1{"Single server?"}
+        Q2{"Need persistence?"}
+        Q3{"Multi-node?"}
+        Q4{"Need caching?"}
+
+        Q1 -->|"Yes"| Q2
+        Q1 -->|"No"| Q3
+        Q2 -->|"No"| Memory["Memory Store"]
+        Q2 -->|"Yes"| Cookie["Cookie Store"]
+        Q3 -->|"Yes"| Q4
+        Q4 -->|"Yes"| Clustered["Clustered Redis"]
+        Q4 -->|"No"| Redis["Redis Store"]
+    end
+```
+
+## Backend Comparison Table
+
+| Feature | Cookie | Memory | Redis | Clustered Redis |
+|---------|--------|--------|-------|-----------------|
+| **Persistence** | Client-side | None | Redis | Redis |
+| **Multi-node** | Yes | No | Yes | Yes |
+| **Local Cache** | N/A | N/A | No | Yes |
+| **Pub/Sub Sync** | N/A | N/A | No | Yes |
+| **Max Size** | 4KB | Memory | Unlimited | Unlimited |
+| **Best For** | Simple apps | Development | Production | High-scale |
+
+## Quick Selection Guide
+
+### Cookie Store
+
+```crystal
+Session.use_store(Session::CookieStore(UserSession))
+# then inside Session.configure:
+config.store = Session::CookieStore(UserSession).new
+```
+
+**Use when:**
+- Stateless deployment (serverless, edge)
+- Session data is small (< 4KB)
+- No server-side storage needed
+
+### Memory Store
+
+```crystal
+Session.use_store(Session::MemoryStore(UserSession))
+# then inside Session.configure:
+config.store = Session::MemoryStore(UserSession).new
+```
+
+**Use when:**
+- Development and testing
+- Single-server deployment
+- Sessions can be lost on restart
+
+### Redis Store
+
+```crystal
+Session.use_store(Session::RedisStore(UserSession))
+# then inside Session.configure:
+config.store = Session::RedisStore(UserSession).new(client: Redis.new)
+```
+
+**Use when:**
+- Production deployment
+- Multiple servers sharing sessions
+- Session persistence required
+
+### Clustered Redis Store
+
+```crystal
+Session.use_store(Session::ClusteredRedisStore(UserSession))
+# then inside Session.configure:
+config.cluster.enabled = true
+config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+```
+
+**Use when:**
+- High-traffic production deployment
+- Multiple servers with local caching
+- Reduced Redis load important
+- Real-time session invalidation needed
+
+## Performance Characteristics
+
+```mermaid
+xychart-beta
+    title "Read Latency by Backend"
+    x-axis ["Cookie", "Memory", "Redis", "Clustered (hit)", "Clustered (miss)"]
+    y-axis "Latency (ms)" 0 --> 10
+    bar [0.1, 0.01, 2, 0.01, 3]
+```
+
+| Operation | Cookie | Memory | Redis | Clustered (hit) | Clustered (miss) |
+|-----------|--------|--------|-------|-----------------|------------------|
+| Read | ~0.1ms | ~0.01ms | ~1-5ms | ~0.01ms | ~1-5ms |
+| Write | ~0.1ms | ~0.01ms | ~1-5ms | ~1-5ms | ~1-5ms |
+| Delete | N/A | ~0.01ms | ~1-5ms | ~1-5ms + pub | ~1-5ms + pub |
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/cookie-store -->
+# Cookie Store
+
+The Cookie Store encrypts and signs session data, storing it entirely in the client's browser.
+
+## Overview
+
+```mermaid
+flowchart LR
+    App["Application"] --> Encrypt["Encrypt & Sign"]
+    Encrypt --> Cookie["Browser Cookie"]
+    Cookie --> Verify["Verify & Decrypt"]
+    Verify --> App
+```
+
+## Usage
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::CookieStore(UserSession).new
+end
+```
+
+## Characteristics
+
+| Feature | Value |
+|---------|-------|
+| Storage | Client-side (browser) |
+| Max Size | 4KB |
+| Persistence | Cookie lifetime |
+| Multi-node | Yes (stateless) |
+| Encryption | AES-256-CBC |
+| Signing | HMAC-SHA256 |
+
+## Best For
+
+- Serverless/edge deployments
+- Simple applications
+- Small session data (< 4KB)
+- Stateless architectures
+
+## Limitations
+
+- 4KB size limit
+- Data sent with every request
+- Cannot revoke sessions server-side
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/memory-store -->
+# Memory Store
+
+The Memory Store keeps sessions in server memory for fast access.
+
+## Overview
+
+```mermaid
+flowchart LR
+    App["Application"] --> Memory["In-Memory Hash"]
+    Memory --> App
+```
+
+## Usage
+
+```crystal
+Session.configure do |config|
+  config.store = Session::MemoryStore(UserSession).new
+end
+```
+
+## Characteristics
+
+| Feature | Value |
+|---------|-------|
+| Storage | Server memory |
+| Max Size | Available RAM |
+| Persistence | None (lost on restart) |
+| Multi-node | No |
+| Speed | Fastest |
+
+## Best For
+
+- Development and testing
+- Single-server deployments
+- Prototype applications
+
+## Memory Management
+
+```crystal
+store = Session::MemoryStore(UserSession).new
+
+# Cleanup expired sessions
+expired = store.cleanup_expired
+puts "Cleaned up #{expired} expired sessions"
+
+# Get memory statistics
+stats = store.memory_stats
+puts "Total: #{stats[:total_sessions]}"
+puts "Valid: #{stats[:valid_sessions]}"
+puts "Expired: #{stats[:expired_sessions]}"
+```
+
+## Limitations
+
+- Sessions lost on restart
+- Not shared across servers
+- Memory grows with sessions
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/redis-store -->
+# Redis Store
+
+The Redis Store provides persistent, distributed session storage.
+
+## Overview
+
+```mermaid
+flowchart LR
+    App["Application"] --> Redis[("Redis Server")]
+    Redis --> App
+```
+
+## Usage
+
+### Direct Client
+
+```crystal
+Session.configure do |config|
+  config.store = Session::RedisStore(UserSession).new(
+    client: Redis.new(host: "localhost", port: 6379)
+  )
+end
+```
+
+### Connection Pool (Recommended for Production)
+
+RedisStore now supports connection pooling for better resource management:
+
+```crystal
+Session.configure do |config|
+  # Using factory method
+  pool_config = Session::ConnectionPoolConfig.new(
+    size: 20,
+    timeout: 2.seconds
+  )
+  config.store = Session::RedisStore(UserSession).with_pool(pool_config)
+end
+```
+
+Or with an existing pool:
+
+```crystal
+pool = Session::ConnectionPool.new(Session::ConnectionPoolConfig.new(size: 10))
+config.store = Session::RedisStore(UserSession).new(pool: pool)
+```
+
+**Note:** `PooledRedisStore` is deprecated. Use `RedisStore.with_pool()` instead.
+
+## Characteristics
+
+| Feature | Value |
+|---------|-------|
+| Storage | Redis server |
+| Max Size | Redis memory |
+| Persistence | Redis persistence |
+| Multi-node | Yes |
+| TTL | Automatic |
+
+## Best For
+
+- Production deployments
+- Multi-server architectures
+- Session persistence required
+
+## With Encryption
+
+```crystal
+Session.configure do |config|
+  config.encrypt_redis_data = true
+  config.store = Session::RedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+## With Circuit Breaker
+
+```crystal
+Session.configure do |config|
+  config.circuit_breaker_enabled = true
+  config.store = Session::RedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+## Health Check
+
+```crystal
+store = Session::RedisStore(UserSession).new(client: Redis.new)
+puts store.healthy?  # => true/false
+```
+
+## For High Traffic
+
+Consider the [Clustered Redis Store](/session/storage-backends/clustered-redis-store) for local caching and reduced Redis load.
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/clustered-redis-store -->
+# Clustered Redis Store
+
+The Clustered Redis Store extends the standard Redis Store with local caching and cluster-wide session invalidation via Redis Pub/Sub.
+
+## Overview
+
+```mermaid
+flowchart LR
+    subgraph ClusteredRedisStore
+        Cache["Local Cache"]
+        Coordinator["Cluster Coordinator"]
+        Redis["Redis Store"]
+    end
+
+    App["Application"] --> Cache
+    Cache -->|"miss"| Redis
+    Redis -->|"populate"| Cache
+
+    Coordinator -->|"subscribe"| PubSub["Redis Pub/Sub"]
+    Coordinator -->|"publish"| PubSub
+    PubSub -->|"invalidate"| Cache
+```
+
+## Basic Usage
+
+```crystal
+require "session"
+
+# Define session data
+class UserSession < Session::Base
+  property user_id : Int64?
+  property username : String?
+end
+
+# Configure with clustering
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 1.hour
+
+  # Enable clustering
+  config.cluster.enabled = true
+  config.cluster.node_id = ENV["NODE_ID"]? || UUID.random.to_s
+
+  # Use clustered store
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new(host: "redis.example.com")
+  )
+end
+```
+
+## Features
+
+### Local Caching
+
+Sessions are cached locally to reduce Redis roundtrips:
+
+```crystal
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+
+# First access - fetches from Redis, caches locally
+session = store[session_id]
+
+# Second access - returns from local cache (no Redis call)
+session = store[session_id]
+
+# Check cache statistics
+stats = store.cache_stats
+puts "Hit rate: #{(stats.hit_rate * 100).round(1)}%"
+```
+
+### Cluster Invalidation
+
+When a session is deleted, all cluster nodes are notified:
+
+```mermaid
+sequenceDiagram
+    participant App as Application
+    participant Store as ClusteredRedisStore
+    participant Redis as Redis
+    participant PubSub as Pub/Sub
+    participant Other as Other Nodes
+
+    App->>Store: delete(session_id)
+    Store->>Redis: DEL session:id
+    Store->>Store: local_cache.delete(id)
+    Store->>PubSub: PUBLISH invalidation
+    PubSub-->>Other: Invalidation message
+    Other->>Other: local_cache.delete(id)
+```
+
+### Message Types
+
+| Message Type | Trigger | Action on Other Nodes |
+|--------------|---------|----------------------|
+| `SessionDeleted` | `store.delete(id)` | Evict from local cache |
+| `SessionInvalidated` | `store[id] = session` | Evict from local cache |
+| `CacheClear` | `store.clear` | Clear entire local cache |
+
+## API Reference
+
+### Constructor
+
+<!-- skip -->
+```crystal
+def initialize(
+  client : Redis = Redis.new,
+  config : ClusterConfig = ClusterConfig.new
+)
+```
+
+### Store Operations
+
+```crystal
+store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+
+# Get session (checks cache first)
+session = store[session_id]      # Raises if not found
+found = store[session_id]?       # Returns nil if not found
+
+# Set session (updates cache, broadcasts if configured)
+store[session_id] = session
+
+# Delete session (removes from Redis, cache, broadcasts)
+store.delete(session_id)
+
+# Clear all sessions (clears Redis, cache, broadcasts)
+store.clear
+
+# Get session count (from Redis)
+count = store.size
+```
+
+### Cache Operations
+
+```crystal
+# Get cache statistics
+stats = store.cache_stats
+puts "Hits: #{stats.hits}"
+puts "Misses: #{stats.misses}"
+puts "Evictions: #{stats.evictions}"
+puts "Size: #{stats.size}"
+puts "Hit Rate: #{stats.hit_rate}"
+
+# Manually evict from cache (doesn't delete from Redis)
+store.evict_from_cache(session_id)
+
+# Access coordinator and cache directly
+store.coordinator.local_cache.clear
+store.coordinator.local_cache.size
+```
+
+### Cluster Operations
+
+```crystal
+# Check if coordinator is running
+store.coordinator.running?
+
+# Get node ID
+store.coordinator.node_id
+
+# Manually publish invalidation
+store.coordinator.publish_invalidation(session_id)
+store.coordinator.publish_cache_clear
+```
+
+### Health & Lifecycle
+
+```crystal
+# Check Redis health
+store.healthy?  # => true/false
+
+# Graceful shutdown
+store.shutdown  # Stops coordinator, closes Redis
+```
+
+### QueryableStore Methods
+
+```crystal
+# Iterate all sessions
+store.each_session do |session|
+  puts session.username
+end
+
+# Get all session IDs
+ids = store.all_session_ids
+
+# Bulk delete with predicate
+deleted = store.bulk_delete { |s| s.user_id == compromised_id }
+```
+
+## Configuration Examples
+
+### Production Setup
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 24.hours
+
+  # Cluster settings
+  config.cluster.enabled = true
+  config.cluster.node_id = ENV["NODE_ID"]
+  config.cluster.channel = "prod:session:invalidate"
+  config.cluster.local_cache_ttl = 1.minute
+  config.cluster.local_cache_max_size = 100_000
+
+  # Additional resilience
+  config.circuit_breaker_enabled = true
+  config.enable_retry = true
+  config.encrypt_redis_data = true
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new(
+      host: ENV["REDIS_HOST"],
+      port: ENV["REDIS_PORT"].to_i,
+      password: ENV["REDIS_PASSWORD"]?
+    )
+  )
+end
+```
+
+### Development Setup
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 1.hour
+
+  # Disable clustering in development
+  config.cluster.enabled = false
+  config.cluster.local_cache_enabled = true
+  config.cluster.local_cache_ttl = 10.seconds
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+### High-Traffic Setup
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+
+  # Aggressive caching for high traffic
+  config.cluster.enabled = true
+  config.cluster.local_cache_ttl = 2.minutes
+  config.cluster.local_cache_max_size = 500_000
+
+  # Compression for large sessions
+  config.compress_data = true
+  config.compression_threshold = 256
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new(host: "redis-cluster.internal")
+  )
+end
+```
+
+## Comparison with Redis Store
+
+| Aspect | RedisStore | ClusteredRedisStore |
+|--------|------------|---------------------|
+| Local caching | No | Yes |
+| Pub/Sub sync | No | Yes |
+| Read latency (cached) | Redis RTT | ~0 (memory) |
+| Read latency (miss) | Redis RTT | Redis RTT |
+| Write latency | Redis RTT | Redis RTT + cache |
+| Delete latency | Redis RTT | Redis RTT + broadcast |
+| Memory usage | Low | Higher (cache) |
+| Consistency | Strong | Eventual |
+
+## Best Practices
+
+### 1. Use Unique Node IDs
+
+```crystal
+# Good: Consistent across restarts
+config.cluster.node_id = ENV["NODE_ID"]
+
+# Bad: Changes on each restart
+config.cluster.node_id = UUID.random.to_s
+```
+
+### 2. Size Cache Appropriately
+
+```crystal
+# Estimate: 2-3x peak concurrent users
+peak_users = 10_000
+config.cluster.local_cache_max_size = peak_users * 2
+```
+
+### 3. Set TTL Based on Access Patterns
+
+```crystal
+# Frequently updated sessions: shorter TTL
+config.cluster.local_cache_ttl = 15.seconds
+
+# Stable sessions: longer TTL
+config.cluster.local_cache_ttl = 2.minutes
+```
+
+### 4. Monitor Cache Performance
+
+```crystal
+# Log stats periodically
+spawn do
+  loop do
+    stats = store.cache_stats
+    Log.info { "Session cache: #{stats.size} entries, #{(stats.hit_rate * 100).round(1)}% hit rate" }
+    sleep 1.minute
+  end
+end
+```
+
+### 5. Handle Graceful Shutdown
+
+```crystal
+at_exit do
+  store.shutdown
+end
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/clustering/overview -->
+# Session Clustering Overview
+
+Session clustering enables multi-node deployments where multiple application instances share session state through Redis with local caching for performance.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Node_A["Node A"]
+        A_Cache["Local Cache"]
+        A_Store["RedisStore"]
+        A_Cache --> A_Store
+    end
+
+    subgraph Node_B["Node B"]
+        B_Cache["Local Cache"]
+        B_Store["RedisStore"]
+        B_Cache --> B_Store
+    end
+
+    subgraph Redis["Shared Redis"]
+        R_Data[("Session Data")]
+        R_PubSub["Pub/Sub Channel"]
+    end
+
+    A_Store <--> R_Data
+    B_Store <--> R_Data
+    A_Store -.->|"publish invalidation"| R_PubSub
+    B_Store -.->|"publish invalidation"| R_PubSub
+    R_PubSub -.->|"subscribe"| A_Cache
+    R_PubSub -.->|"subscribe"| B_Cache
+```
+
+## How It Works
+
+### Request Flow
+
+1. **Request arrives** at Node A
+2. **Check local cache** - if hit, return cached session immediately
+3. **Cache miss** - fetch from Redis, populate local cache
+4. **On session delete** - remove from local cache + publish invalidation
+5. **Other nodes receive invalidation** - evict from their local caches
+
+### Consistency Model
+
+The clustering implementation uses **eventual consistency** with the following characteristics:
+
+| Aspect | Behavior |
+|--------|----------|
+| Reads | Local cache first, Redis fallback |
+| Writes | Redis immediately, local cache updated |
+| Deletes | Redis + local cache + broadcast invalidation |
+| Propagation | Async via Redis Pub/Sub |
+| Delivery | Best-effort (fire-and-forget) |
+
+## Key Components
+
+### ClusteredRedisStore
+
+The main store class that wraps `RedisStore` with clustering capabilities:
+
+```crystal
+store = Session::ClusteredRedisStore(UserSession).new(
+  client: Redis.new,
+  config: Session::ClusterConfig.new(enabled: true)
+)
+```
+
+### ClusterCoordinator
+
+Manages the background Pub/Sub subscription and local cache:
+
+- Subscribes to invalidation channel in a background fiber
+- Broadcasts invalidation messages when sessions are deleted
+- Maintains the local cache with TTL and LRU eviction
+
+### LocalCache
+
+A thread-safe, in-memory cache with:
+
+- Configurable TTL (time-to-live)
+- LRU (least recently used) eviction when at max size
+- Cache statistics (hits, misses, evictions)
+
+## When to Use Clustering
+
+### Use Clustering When
+
+- Running multiple application instances behind a load balancer
+- Session reads significantly outnumber writes
+- You want to reduce Redis load with local caching
+- You need session invalidation to propagate across nodes
+
+### Don't Use Clustering When
+
+- Running a single application instance
+- Sessions are very short-lived
+- You need strong consistency guarantees
+- Your application doesn't use Redis
+
+## Quick Start
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+
+  # Enable clustering
+  config.cluster.enabled = true
+  config.cluster.node_id = ENV["NODE_ID"]? || UUID.random.to_s
+  config.cluster.local_cache_ttl = 30.seconds
+  config.cluster.local_cache_max_size = 10_000
+
+  # Use clustered store
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new(host: "redis.example.com")
+  )
+end
+```
+
+## Performance Benefits
+
+| Scenario | Without Clustering | With Clustering |
+|----------|-------------------|-----------------|
+| Session read (cached) | Redis RTT (~1-5ms) | Memory access (~0.01ms) |
+| Session read (miss) | Redis RTT (~1-5ms) | Redis RTT + cache population |
+| Session write | Redis RTT (~1-5ms) | Redis RTT + cache update |
+| Session delete | Redis RTT (~1-5ms) | Redis RTT + Pub/Sub broadcast |
+
+With a typical cache hit rate of 80-90%, you can reduce Redis load by 80-90% for read operations.
+
+## Next Steps
+
+- [Configuration](/session/clustering/configuration) - Detailed configuration options
+- [Local Cache](/session/clustering/local-cache) - Understanding the caching layer
+- [Multi-Node Setup](/session/clustering/multi-node-setup) - Production deployment guide
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/clustering/configuration -->
+# Cluster Configuration
+
+This page covers all configuration options for session clustering.
+
+## ClusterConfig Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `enabled` | `Bool` | `false` | Enable/disable clustering |
+| `node_id` | `String` | Random UUID | Unique identifier for this node |
+| `channel` | `String` | `"session:cluster:invalidate"` | Redis Pub/Sub channel name |
+| `local_cache_enabled` | `Bool` | `true` | Enable local caching |
+| `local_cache_ttl` | `Time::Span` | `30.seconds` | Cache entry time-to-live |
+| `local_cache_max_size` | `Int32` | `10_000` | Maximum cache entries |
+| `subscribe_timeout` | `Time::Span` | `5.seconds` | Pub/Sub subscription timeout |
+
+## Basic Configuration
+
+### Minimal Setup
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+
+  # Enable clustering with defaults
+  config.cluster.enabled = true
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+### Full Configuration
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 1.hour
+
+  # Cluster configuration
+  config.cluster.enabled = true
+  config.cluster.node_id = ENV["NODE_ID"]? || "#{System.hostname}-#{Process.pid}"
+  config.cluster.channel = "myapp:sessions:invalidate"
+  config.cluster.local_cache_enabled = true
+  config.cluster.local_cache_ttl = 1.minute
+  config.cluster.local_cache_max_size = 50_000
+  config.cluster.subscribe_timeout = 10.seconds
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new(host: "redis.example.com", port: 6379)
+  )
+end
+```
+
+## Configuration Options Explained
+
+### enabled
+
+Controls whether clustering features are active.
+
+```crystal
+config.cluster.enabled = true  # Enable Pub/Sub and coordinator
+config.cluster.enabled = false # Local cache only, no Pub/Sub
+```
+
+When disabled:
+- Local caching still works (if `local_cache_enabled` is true)
+- No Pub/Sub subscription is created
+- No invalidation messages are broadcast
+
+### node_id
+
+A unique identifier for this application instance. Used to:
+- Identify the source of invalidation messages
+- Filter out self-generated messages (nodes ignore their own broadcasts)
+
+```crystal
+# Option 1: Environment variable
+config.cluster.node_id = ENV["NODE_ID"]
+
+# Option 2: Hostname + process ID
+config.cluster.node_id = "#{System.hostname}-#{Process.pid}"
+
+# Option 3: Random UUID (default)
+config.cluster.node_id = UUID.random.to_s
+
+# Option 4: Kubernetes pod name
+config.cluster.node_id = ENV["POD_NAME"]? || UUID.random.to_s
+```
+
+### channel
+
+The Redis Pub/Sub channel for invalidation messages.
+
+```crystal
+# Default channel
+config.cluster.channel = "session:cluster:invalidate"
+
+# Environment-specific channels
+config.cluster.channel = "#{ENV["APP_ENV"]}:session:invalidate"
+
+# Application-specific channels
+config.cluster.channel = "myapp:session:invalidate"
+```
+
+Use different channels for:
+- Different environments (staging vs production)
+- Different applications sharing the same Redis instance
+- Different session types within the same application
+
+### local_cache_enabled
+
+Controls whether sessions are cached locally in memory.
+
+```crystal
+config.cluster.local_cache_enabled = true  # Enable caching
+config.cluster.local_cache_enabled = false # Always fetch from Redis
+```
+
+Disable local caching when:
+- Memory is constrained
+- Sessions change frequently
+- You need real-time consistency
+
+### local_cache_ttl
+
+How long cached sessions remain valid before being evicted.
+
+```crystal
+config.cluster.local_cache_ttl = 30.seconds  # Default
+config.cluster.local_cache_ttl = 1.minute    # Longer cache
+config.cluster.local_cache_ttl = 5.seconds   # Near real-time
+```
+
+Considerations:
+- Shorter TTL = more Redis reads, fresher data
+- Longer TTL = fewer Redis reads, potentially stale data
+- TTL should be shorter than your session timeout
+
+### local_cache_max_size
+
+Maximum number of sessions to keep in local cache.
+
+```crystal
+config.cluster.local_cache_max_size = 10_000  # Default
+config.cluster.local_cache_max_size = 100_000 # High traffic apps
+config.cluster.local_cache_max_size = 1_000   # Memory constrained
+```
+
+When the cache reaches max size:
+1. Expired entries are removed first
+2. If still full, LRU (least recently used) entries are evicted
+
+Memory estimation:
+- Each cached session uses approximately 1-5 KB depending on data size
+- 10,000 sessions ~ 10-50 MB memory usage
+
+## Passing Config to ClusteredRedisStore
+
+You can pass configuration directly to the store:
+
+```crystal
+# Using global config
+config.store = Session::ClusteredRedisStore(UserSession).new(
+  client: Redis.new
+)  # Uses Session.config.cluster
+
+# Using custom config
+custom_config = Session::ClusterConfig.new(
+  enabled: true,
+  node_id: "custom-node",
+  local_cache_ttl: 1.minute
+)
+
+config.store = Session::ClusteredRedisStore(UserSession).new(
+  client: Redis.new,
+  config: custom_config
+)
+```
+
+## Environment-Based Configuration
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+
+  case ENV["APP_ENV"]?
+  when "production"
+    config.cluster.enabled = true
+    config.cluster.local_cache_ttl = 1.minute
+    config.cluster.local_cache_max_size = 100_000
+  when "staging"
+    config.cluster.enabled = true
+    config.cluster.local_cache_ttl = 30.seconds
+    config.cluster.local_cache_max_size = 10_000
+  else # development
+    config.cluster.enabled = false
+    config.cluster.local_cache_enabled = true
+    config.cluster.local_cache_ttl = 10.seconds
+  end
+
+  redis_url = ENV["REDIS_URL"]? || "redis://localhost:6379"
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new(url: redis_url)
+  )
+end
+```
+
+## Combining with Other Features
+
+### With Circuit Breaker
+
+```crystal
+Session.configure do |config|
+  config.cluster.enabled = true
+  config.circuit_breaker_enabled = true
+  config.circuit_breaker_config = Session::CircuitBreakerConfig.new(
+    failure_threshold: 5,
+    reset_timeout: 30.seconds
+  )
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+### With Encryption
+
+```crystal
+Session.configure do |config|
+  config.cluster.enabled = true
+  config.encrypt_redis_data = true  # Encrypt data at rest in Redis
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+### With Compression
+
+```crystal
+Session.configure do |config|
+  config.cluster.enabled = true
+  config.compress_data = true
+  config.compression_threshold = 512
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: Redis.new
+  )
+end
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/clustering/local-cache -->
+# Local Cache
+
+The local cache is an in-memory caching layer that reduces Redis load by storing frequently accessed sessions locally on each application node.
+
+## How It Works
+
+```mermaid
+flowchart TD
+    Request["Session Request"]
+    Cache{"Local Cache<br/>Lookup"}
+    Hit["Cache Hit<br/>Return Session"]
+    Miss["Cache Miss"]
+    Redis[("Redis")]
+    Populate["Populate Cache"]
+    Return["Return Session"]
+
+    Request --> Cache
+    Cache -->|"Found & Valid"| Hit
+    Cache -->|"Not Found or Expired"| Miss
+    Miss --> Redis
+    Redis --> Populate
+    Populate --> Return
+```
+
+## Cache Entry Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created: set()
+    Created --> Valid: TTL not expired
+    Valid --> Accessed: get()
+    Accessed --> Valid: Update last_accessed
+    Valid --> Expired: TTL expired
+    Expired --> [*]: Cleanup
+    Valid --> Evicted: LRU eviction
+    Evicted --> [*]
+    Valid --> Deleted: delete()
+    Deleted --> [*]
+```
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.cluster.local_cache_enabled = true
+  config.cluster.local_cache_ttl = 30.seconds
+  config.cluster.local_cache_max_size = 10_000
+end
+```
+
+### TTL (Time-To-Live)
+
+Each cache entry has a TTL after which it's considered expired:
+
+| TTL Value | Use Case |
+|-----------|----------|
+| `5.seconds` | Near real-time consistency needed |
+| `30.seconds` | Default, good balance |
+| `1.minute` | High traffic, stable sessions |
+| `5.minutes` | Very high traffic, infrequent changes |
+
+### Max Size and LRU Eviction
+
+When the cache reaches `max_size`:
+
+1. **Expired entries** are removed first
+2. **LRU eviction** removes least recently accessed entries
+
+```crystal
+# Memory estimation
+# Each entry ≈ 1-5 KB depending on session data size
+config.cluster.local_cache_max_size = 10_000   # ~10-50 MB
+config.cluster.local_cache_max_size = 100_000  # ~100-500 MB
+```
+
+## Cache Statistics
+
+Access cache statistics programmatically:
+
+```crystal
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+
+# Get cache statistics
+stats = store.cache_stats
+
+puts "Hits: #{stats.hits}"
+puts "Misses: #{stats.misses}"
+puts "Evictions: #{stats.evictions}"
+puts "Size: #{stats.size}"
+puts "Hit Rate: #{(stats.hit_rate * 100).round(2)}%"
+```
+
+### Understanding Hit Rate
+
+```mermaid
+pie title Cache Performance Example
+    "Cache Hits (85%)" : 85
+    "Cache Misses (15%)" : 15
+```
+
+A healthy cache should have:
+- **Hit rate > 80%** for typical web applications
+- **Hit rate > 90%** for read-heavy applications
+
+Low hit rate indicates:
+- TTL is too short
+- Cache size is too small
+- Sessions are being invalidated frequently
+
+## Cache Invalidation
+
+### Automatic Invalidation
+
+The cache is automatically invalidated when:
+
+1. **Entry expires** (TTL exceeded)
+2. **Session deleted** (via `store.delete`)
+3. **Cluster message received** (from another node)
+4. **Cache cleared** (via `store.clear`)
+
+### Manual Cache Operations
+
+```crystal
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+
+# Evict a specific session from local cache only
+# (doesn't delete from Redis or broadcast)
+store.evict_from_cache(session_id)
+
+# Access the local cache directly
+cache = store.coordinator.local_cache
+
+# Get current size
+puts cache.size
+
+# Clear entire cache
+cache.clear
+
+# Reset statistics
+cache.reset_stats
+```
+
+## Thread Safety
+
+The `LocalCache` class is thread-safe:
+
+- All operations are protected by a `Mutex`
+- Safe to use from multiple fibers
+- No external synchronization required
+
+```crystal
+# Safe to use concurrently
+spawn { store[session_id] }
+spawn { store[session_id] = session }
+spawn { store.delete(session_id) }
+```
+
+## Memory Management
+
+### Estimating Memory Usage
+
+```crystal
+# Approximate formula:
+# Memory = entries × average_session_size
+
+# Example:
+# 10,000 entries × 2 KB average = 20 MB
+# 100,000 entries × 2 KB average = 200 MB
+```
+
+### Monitoring Memory
+
+```crystal
+# Periodic monitoring
+spawn do
+  loop do
+    stats = store.cache_stats
+    Log.info { "Cache size: #{stats.size}, hit rate: #{stats.hit_rate}" }
+    sleep 1.minute
+  end
+end
+```
+
+## Best Practices
+
+### 1. Size Your Cache Appropriately
+
+```crystal
+# Calculate based on:
+# - Expected concurrent users
+# - Session access patterns
+# - Available memory
+
+# Rule of thumb: cache 2-3x your peak concurrent users
+active_users = 5000
+config.cluster.local_cache_max_size = active_users * 3
+```
+
+### 2. Set TTL Based on Session Update Frequency
+
+```crystal
+# Sessions updated every request → shorter TTL
+config.cluster.local_cache_ttl = 10.seconds
+
+# Sessions rarely updated → longer TTL
+config.cluster.local_cache_ttl = 2.minutes
+```
+
+### 3. Monitor Cache Performance
+
+```crystal
+# Track hit rate over time
+# Alert if hit rate drops below threshold
+stats = store.cache_stats
+
+if stats.hit_rate < 0.7
+  Log.warn { "Cache hit rate below 70%: #{stats.hit_rate}" }
+end
+```
+
+### 4. Consider Disabling for Specific Use Cases
+
+```crystal
+# Disable caching when consistency is critical
+config.cluster.local_cache_enabled = false
+
+# Or use very short TTL
+config.cluster.local_cache_ttl = 1.second
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/clustering/multi-node-setup -->
+# Multi-Node Setup
+
+This guide covers deploying session clustering in a production multi-node environment.
+
+## Deployment Architecture
+
+```mermaid
+flowchart TB
+    LB["Load Balancer"]
+
+    subgraph Nodes["Application Nodes"]
+        N1["Node 1<br/>node-id: app-1"]
+        N2["Node 2<br/>node-id: app-2"]
+        N3["Node 3<br/>node-id: app-3"]
+    end
+
+    subgraph RedisCluster["Redis"]
+        Primary[("Primary")]
+        Replica1[("Replica")]
+        Replica2[("Replica")]
+    end
+
+    LB --> N1
+    LB --> N2
+    LB --> N3
+
+    N1 <--> Primary
+    N2 <--> Primary
+    N3 <--> Primary
+
+    Primary --> Replica1
+    Primary --> Replica2
+```
+
+## Prerequisites
+
+- Redis 5.0+ (for reliable Pub/Sub)
+- All application nodes can reach Redis
+- Unique node identifiers for each instance
+
+## Configuration by Environment
+
+### Docker Compose
+
+```yaml
+# docker-compose.yml
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  app1:
+    build: .
+    environment:
+      - NODE_ID=app-node-1
+      - REDIS_URL=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET}
+    depends_on:
+      - redis
+
+  app2:
+    build: .
+    environment:
+      - NODE_ID=app-node-2
+      - REDIS_URL=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET}
+    depends_on:
+      - redis
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - app1
+      - app2
+
+volumes:
+  redis_data:
+```
+
+### Kubernetes
+
+```yaml
+# deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+      - name: app
+        image: myapp:latest
+        env:
+        - name: NODE_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name  # Uses pod name
+        - name: REDIS_URL
+          value: "redis://redis-master:6379"
+        - name: SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: session-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp
+spec:
+  selector:
+    app: myapp
+  ports:
+  - port: 80
+    targetPort: 8080
+```
+
+### Application Configuration
+
+```crystal
+# config/session.cr
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 24.hours
+
+  # Clustering configuration
+  config.cluster.enabled = true
+  config.cluster.node_id = ENV["NODE_ID"]? || ENV["HOSTNAME"]? || UUID.random.to_s
+  config.cluster.channel = "#{ENV["APP_NAME"]?}:session:invalidate"
+  config.cluster.local_cache_ttl = 30.seconds
+  config.cluster.local_cache_max_size = 50_000
+
+  # Redis connection
+  redis_url = ENV["REDIS_URL"]? || "redis://localhost:6379"
+  redis = Redis.new(url: redis_url)
+
+  config.store = Session::ClusteredRedisStore(UserSession).new(
+    client: redis
+  )
+end
+```
+
+## Node ID Strategies
+
+### Using Environment Variables
+
+```crystal
+# Explicit environment variable
+config.cluster.node_id = ENV["NODE_ID"]
+```
+
+### Using Hostname
+
+```crystal
+# System hostname
+config.cluster.node_id = System.hostname
+```
+
+### Using Kubernetes Pod Name
+
+```crystal
+# Pod name from downward API
+config.cluster.node_id = ENV["POD_NAME"]? || System.hostname
+```
+
+### Generating Unique ID
+
+```crystal
+# Combine multiple identifiers
+config.cluster.node_id = "#{System.hostname}-#{Process.pid}-#{Time.utc.to_unix}"
+```
+
+## Message Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Node1 as Node 1
+    participant Redis
+    participant Node2 as Node 2
+    participant Node3 as Node 3
+
+    User->>Node1: Login Request
+    Node1->>Redis: Store Session
+    Node1->>Redis: Publish: session_created
+
+    User->>Node2: Subsequent Request
+    Node2->>Node2: Check Local Cache (miss)
+    Node2->>Redis: Fetch Session
+    Node2->>Node2: Cache Session
+
+    User->>Node1: Logout Request
+    Node1->>Redis: Delete Session
+    Node1->>Redis: Publish: session_deleted
+    Redis-->>Node2: Invalidation Message
+    Redis-->>Node3: Invalidation Message
+    Node2->>Node2: Evict from Cache
+    Node3->>Node3: Evict from Cache
+```
+
+## Health Checks
+
+### Application Health Check
+
+<!-- skip -->
+```crystal
+# Add a health check endpoint (the `get` macro is your web framework's)
+get "/health" do
+  store = Session.config.store.not_nil!.as(Session::ClusteredRedisStore(UserSession))
+
+  health = {
+    redis: store.healthy?,
+    coordinator_running: store.coordinator.running?,
+    cache_size: store.coordinator.local_cache.size,
+  }
+
+  if health[:redis] && health[:coordinator_running]
+    json health, status: 200
+  else
+    json health, status: 503
+  end
+end
+```
+
+### Kubernetes Probes
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 30
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+```
+
+## Graceful Shutdown
+
+```crystal
+# Handle shutdown signals
+Signal::INT.trap do
+  Log.info { "Shutting down..." }
+
+  # Stop the cluster coordinator
+  if store = Session.config.store
+    if clustered = store.as?(Session::ClusteredRedisStore(UserSession))
+      clustered.shutdown
+    end
+  end
+
+  exit 0
+end
+
+Signal::TERM.trap do
+  # Same as above
+end
+```
+
+## Monitoring
+
+### Metrics to Track
+
+```mermaid
+graph LR
+    subgraph Application Metrics
+        A1["cache_hit_rate"]
+        A2["cache_size"]
+        A3["cache_evictions"]
+    end
+
+    subgraph Redis Metrics
+        R1["connected_clients"]
+        R2["pubsub_channels"]
+        R3["pubsub_patterns"]
+    end
+
+    subgraph Cluster Metrics
+        C1["messages_published"]
+        C2["messages_received"]
+        C3["invalidations_processed"]
+    end
+```
+
+### Prometheus Metrics Example
+
+```crystal
+# Custom metrics backend
+class PrometheusSessionMetrics < Session::Metrics::Backend
+  def increment(name : String, tags : Hash(String, String) = {} of String => String) : Nil
+    labels = tags.map { |k, v| "#{k}=\"#{v}\"" }.join(",")
+    # Push to Prometheus
+  end
+
+  def timing(name : String, duration : Time::Span, tags : Hash(String, String) = {} of String => String) : Nil
+  end
+
+  def gauge(name : String, value : Float64, tags : Hash(String, String) = {} of String => String) : Nil
+  end
+end
+
+Session.configure do |config|
+  config.metrics_backend = PrometheusSessionMetrics.new
+end
+```
+
+## Troubleshooting
+
+### Sessions Not Syncing
+
+1. **Check Redis connectivity** from all nodes
+2. **Verify channel name** is identical across nodes
+3. **Check node_id** is unique per node
+4. **Verify Pub/Sub** is working:
+
+```bash
+# In one terminal
+redis-cli SUBSCRIBE session:cluster:invalidate
+
+# In another terminal
+redis-cli PUBLISH session:cluster:invalidate '{"test": true}'
+```
+
+### High Cache Miss Rate
+
+1. **Increase cache size** if evictions are high
+2. **Increase TTL** if sessions aren't changing frequently
+3. **Check invalidation frequency** - too many invalidations?
+
+### Memory Issues
+
+1. **Reduce cache size**: `local_cache_max_size`
+2. **Reduce TTL**: Forces more frequent eviction
+3. **Monitor with**: `store.cache_stats`
+
+### Redis Connection Issues
+
+1. **Enable circuit breaker** to prevent cascading failures
+2. **Configure retry logic** for transient errors
+3. **Use connection pooling** for high-traffic apps
+
+```crystal
+Session.configure do |config|
+  config.circuit_breaker_enabled = true
+  config.enable_retry = true
+end
+```
+
+## Best Practices
+
+### 1. Use Consistent Node IDs
+
+Ensure node IDs persist across restarts to avoid duplicate subscriptions:
+
+```crystal
+# Good: Environment variable or hostname
+config.cluster.node_id = ENV["NODE_ID"]
+
+# Avoid: Random UUID on each start
+config.cluster.node_id = UUID.random.to_s  # New ID each restart
+```
+
+### 2. Size Cache for Peak Load
+
+```crystal
+# Calculate based on peak concurrent sessions
+peak_sessions = 10_000
+cache_multiplier = 1.5  # Some headroom
+config.cluster.local_cache_max_size = (peak_sessions * cache_multiplier).to_i
+```
+
+### 3. Use Separate Redis for Sessions
+
+```crystal
+# Dedicated Redis instance for sessions
+session_redis = Redis.new(host: "session-redis.internal")
+```
+
+### 4. Enable Encryption for Sensitive Data
+
+```crystal
+config.encrypt_redis_data = true
+```
+
+### 5. Implement Graceful Degradation
+
+```crystal
+redis = Redis.new
+
+# Application continues working even if clustering fails
+begin
+  store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+rescue ex
+  Log.error { "Failed to initialize clustered store: #{ex.message}" }
+  store = Session::RedisStore(UserSession).new(client: redis)
+end
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/features/type-safe-sessions -->
+# Type-Safe Sessions
+
+Define your session data as a Crystal class with compile-time type safety. All session types inherit from `Session::Base` and are parameterized through the generic store system.
+
+## Defining a Session
+
+```crystal
+class UserSession < Session::Base
+  property? authenticated : Bool = false
+  property user_id : Int64? = nil
+  property username : String? = nil
+  property role : String = "guest"
+end
+```
+
+`Session::Base` provides a default `authenticated?` that returns `false`. Override it with your own logic:
+
+```crystal
+class UserSession < Session::Base
+  property user_id : Int64? = nil
+
+  def authenticated? : Bool
+    !user_id.nil?
+  end
+end
+```
+
+## Built-in Properties
+
+Every session inherits these properties from `Session::Base`:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `session_id` | `String` | `UUID.random.to_s` | Unique identifier (getter only) |
+| `created_at` | `Time` | `Time.local` | Creation timestamp (getter only) |
+| `expires_at` | `Time` | `timeout.from_now` | Expiration time (getter/setter) |
+
+## Built-in Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `expired?` | `Bool` | True if past expiration time |
+| `valid?` | `Bool` | True if not expired |
+| `touch` | `Nil` | Reset expiration to `timeout.from_now` |
+| `time_until_expiry` | `Time::Span` | Remaining lifetime (zero if expired) |
+
+## JSON Serialization
+
+`Session::Base` includes `JSON::Serializable`. All properties you add must be JSON-serializable:
+
+```crystal
+class UserSession < Session::Base
+  property? authenticated : Bool = false
+  property roles : Array(String) = [] of String   # OK - Array(String) is serializable
+  property last_login : Time? = nil                # OK - Time is serializable
+end
+```
+
+## Generic Type System
+
+Stores are parameterized with your session type, providing compile-time safety:
+
+```crystal
+# The type parameter ensures only UserSession instances are stored
+store = Session::MemoryStore(UserSession).new
+
+session = store.create          # Returns UserSession, not Session::Base
+session.username = "alice"      # Compile-time checked
+session.role                    # => "guest"
+```
+
+This means you cannot accidentally store the wrong session type or access properties that don't exist.
+
+## See Also
+
+- [Session Lifecycle](/session/features/session-lifecycle) -- Create, load, and manage sessions
+- [Quick Start](/session/getting-started/quick-start)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/features/flash-messages -->
+# Flash Messages
+
+Flash provides temporary message storage that persists for exactly one request, then auto-clears. Useful for notifications like "Saved successfully" or "Invalid credentials".
+
+## How It Works
+
+Flash uses two internal hashes:
+
+- **`next`** -- Messages set during the current request, available in the next request
+- **`now`** -- Messages from the previous request, available for reading in the current request
+
+At the start of each request, `rotate!` moves `next` into `now` and clears `next`. This happens automatically when `Store#load_from` is called.
+
+## Basic Usage
+
+```crystal
+# Set a message (available next request)
+store.flash["notice"] = "Saved successfully"
+
+# In the next request, read it
+store.flash["notice"]  # => "Saved successfully"
+```
+
+## Same-Request Messages
+
+To display a message in the current request (e.g., validation errors on form re-render):
+
+```crystal
+store.flash.now["error"] = "Validation failed"
+```
+
+## Convenience Accessors
+
+| Accessor | Getter | Setter |
+|----------|--------|--------|
+| `notice` | `flash.notice` | `flash.notice = "msg"` |
+| `alert` | `flash.alert` | `flash.alert = "msg"` |
+| `error` | `flash.error` | `flash.error = "msg"` |
+| `success` | `flash.success` | `flash.success = "msg"` |
+| `warning` | `flash.warning` | `flash.warning = "msg"` |
+| `info` | `flash.info` | `flash.info = "msg"` |
+
+## Lifecycle Control
+
+| Method | Description |
+|--------|-------------|
+| `keep(key)` | Preserve a message for one more request |
+| `keep_all` | Preserve all messages for one more request |
+| `discard(key)` | Remove a message from the next request |
+| `discard_all` | Clear all messages from the next request |
+
+```crystal
+# Keep a notice around for an extra request (e.g., after redirect)
+store.flash.keep("notice")
+```
+
+## Utility Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `[key]` | `String?` | Get message (checks `now` first, then `next`) |
+| `[key]?` | `String?` | Same as `[]` |
+| `has_key?(key)` | `Bool` | Check if message exists |
+| `empty?` | `Bool` | True if no messages in either hash |
+| `keys` | `Array(String)` | All unique keys across both hashes |
+| `to_h` | `Hash(String, String)` | The messages a view shows (`now` plus those set during this request) |
+
+## See Also
+
+- [Session Lifecycle](/session/features/session-lifecycle)
+- [Azu integration](/session/integrations/azu-framework) -- `context.flash`
+- [Quick Start](/session/getting-started/quick-start)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/features/session-lifecycle -->
+# Session Lifecycle
+
+Sessions follow a predictable lifecycle from creation through expiration or deletion. The store manages this lifecycle and triggers callbacks at each stage.
+
+```mermaid
+flowchart LR
+    Create --> Load --> Use --> Save
+    Save --> Load
+    Use --> RegenerateID
+    Use --> Delete
+    Load -->|expired| Delete
+```
+
+## Creating Sessions
+
+```crystal
+session = store.create
+```
+
+Creates a new `T.new`, stores it, and triggers the `:started` callback. The session is assigned a random UUID and an expiration time based on `config.timeout`.
+
+## Loading Sessions
+
+```crystal
+store.load_from(request.cookies)
+```
+
+Reads the session ID from the request cookie, deserializes the session from the store, and sets it as the current session. If `sliding_expiration` is enabled, the session's expiration is automatically extended. Triggers the `:loaded` callback. Flash messages are rotated at the start of each load.
+
+## Accessing Session Data
+
+```crystal
+store.current_session              # Current session object (your typed class)
+store[session_id]                  # Fetch by ID (raises SessionNotFoundException)
+store[session_id]?                 # Fetch by ID (returns nil)
+store.session_id                   # Current session's ID
+store.valid?                       # Current session not expired?
+```
+
+## Saving Sessions
+
+```crystal
+store.set_cookies(response.cookies, request.hostname.to_s)
+```
+
+Sets the session cookie on the response and persists the current session to the store. Triggers the `:client` callback.
+
+## Regenerating Session ID
+
+```crystal
+store.regenerate_id
+```
+
+Deletes the old session, generates a new session ID (via `reset_identity!`), and stores the session with the new ID. All user data is preserved. Triggers `on_regenerated` with both old and new IDs.
+
+Call this after authentication state changes (login, privilege escalation) to prevent session fixation attacks.
+
+## Deleting Sessions
+
+```crystal
+store.delete                       # Delete current session + create fresh one
+store.delete(session_id)           # Delete a specific session by ID
+```
+
+The no-argument form deletes the current session, triggers the `:deleted` callback, and creates a fresh empty session.
+
+## Expiration
+
+```crystal
+session.expired?                   # Past expiration time?
+session.valid?                     # Not expired?
+session.time_until_expiry          # Remaining Time::Span (zero if expired)
+session.touch                      # Reset expiration to timeout.from_now
+```
+
+When `config.sliding_expiration = true`, `touch` is called automatically on each `load_from`, extending the session on every request.
+
+## Callbacks
+
+Configure callbacks to observe session lifecycle events:
+
+| Callback | Signature | Triggered When |
+|----------|-----------|----------------|
+| `on_started` | `(String, Session::Base) -> Nil` | Session created |
+| `on_loaded` | `(String, Session::Base) -> Nil` | Session loaded from request |
+| `on_client` | `(String, Session::Base) -> Nil` | Session saved to response |
+| `on_deleted` | `(String, Session::Base) -> Nil` | Session deleted |
+| `on_regenerated` | `(String, String, Session::Base) -> Nil` | Session ID regenerated (old_id, new_id) |
+
+```crystal
+Session.configure do |config|
+  config.on_started = ->(id : String, session : Session::Base) {
+    Log.info { "Session #{id} created" }
+  }
+end
+```
+
+## See Also
+
+- [Store API](/session/api/store) -- Full store method reference
+- [Type-Safe Sessions](/session/features/type-safe-sessions) -- Defining session classes
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/security/encryption -->
+# Encryption & Signing
+
+Session protects data integrity and confidentiality using AES-256-CBC encryption with HMAC signing.
+
+## How It Works
+
+1. **Encrypt**: Data is encrypted with AES-256-CBC using a random IV per operation
+2. **Sign**: The ciphertext is signed with HMAC-SHA256 to detect tampering
+3. **Encode**: The signed ciphertext is Base64-encoded for safe transport
+
+Decryption reverses the process: decode, verify HMAC signature, then decrypt. This encrypt-then-sign approach prevents padding oracle attacks.
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process without it, outside production and staging)
+  config.digest_algorithm = :sha256           # HMAC algorithm
+  config.digest_fallback = true               # Allow SHA1 fallback for migration
+  config.require_secure_secret = true         # Raise on a missing, published or short secret
+end
+```
+
+## Cookie Store
+
+CookieStore always encrypts session data. Every cookie write encrypts and signs; every read verifies and decrypts. No additional configuration needed.
+
+## Redis Store
+
+Redis data is stored as plain JSON by default. Enable encryption at rest:
+
+```crystal
+Session.configure do |config|
+  config.encrypt_redis_data = true
+end
+```
+
+When enabled, session data is encrypted before writing to Redis and decrypted on read.
+
+## HMAC Digest Migration
+
+The default digest is `:sha256`. If you're migrating from an older version that used SHA1:
+
+1. Keep `digest_fallback = true` (default) -- sessions signed with SHA1 are accepted and re-signed with SHA256 on next save
+2. A deprecation warning is logged once when a SHA1 fallback occurs
+3. After all sessions have been re-signed, disable fallback: `config.digest_fallback = false`
+
+## Secret Key Requirements
+
+- At least 32 bytes, with or without `use_kdf` (the HMAC signature uses the secret itself): a shorter one raises
+  `InsecureSecretException`, from `Session.configure` when the store encrypts with it
+- Unset, `secret` is `SESSION_SECRET`. Without that, `InsecureSecretException` where `require_secure_secret` holds
+  (production and staging by default, read from `CRYSTAL_ENV` each time the secret is read), and a random per-process
+  key with one warning elsewhere. With a `CookieStore`, or a Redis store with `encrypt_redis_data`,
+  `Session::SessionHandler` then fails every request with `Session::InsecureSecretException` (a 500, logged by the
+  server) instead of answering without a working session; a store that does not encrypt never reads the secret, so
+  nothing is raised. A `MemoryStore` never encrypts, also under the presets that turn `encrypt_redis_data` on.
+- The secret older releases used by default (`Configuration::DEFAULT_SECRET`) is public: set explicitly, it is refused
+  where `require_secure_secret` holds and warned about elsewhere
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `secret` | `String` | `SESSION_SECRET` | Encryption key (32+ bytes) |
+| `require_secure_secret` | `Bool` | production, staging | Raise on a missing or published secret |
+| `digest_algorithm` | `Symbol` | `:sha256` | HMAC algorithm |
+| `digest_fallback` | `Bool` | `true` | Allow SHA1 fallback |
+| `encrypt_redis_data` | `Bool` | `false` | Encrypt data in Redis |
+
+## See Also
+
+- [Key Derivation](/session/security/key-derivation) -- PBKDF2 for enhanced key security
+- [Security Settings](/session/configuration/security)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/security/key-derivation -->
+# Key Derivation
+
+PBKDF2-SHA256 derives the 32-byte AES key from your secret. It does not make a weak or short secret safe: the HMAC
+signature on every cookie uses the secret itself, so a guessable secret can be found offline from one cookie whatever
+the KDF does. The secret must still be at least 32 random bytes (`openssl rand -hex 32`); a shorter one raises
+`Session::InsecureSecretException`.
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.use_kdf = true
+  config.kdf_iterations = 100_000   # OWASP recommended minimum
+  config.kdf_salt = "your-unique-salt"
+end
+```
+
+## How It Works
+
+When `use_kdf` is enabled, `Message::Encryptor` runs `OpenSSL::PKCS5.pbkdf2_hmac` when it is built to derive a 32-byte key from your secret. This derived key is then used for all AES-256-CBC encryption operations instead of the raw secret.
+
+`Session.config.encryptor` reuses its encryptor while the secret, digest and KDF settings stay the same, so PBKDF2 runs once per setting, not per request. Changing any of them (or `SESSION_SECRET`, when no secret is configured) derives the key again on the next use. An `Encryptor` you build yourself derives its key once, in `new`.
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `use_kdf` | `Bool` | `false` | Enable PBKDF2 key derivation |
+| `kdf_iterations` | `Int32` | `100_000` | PBKDF2 iteration count |
+| `kdf_salt` | `String` | `"session_kdf_salt"` | Salt for key derivation |
+
+## Preset Defaults
+
+| Preset | KDF Enabled | Iterations |
+|--------|-------------|------------|
+| `:development` | No | -- |
+| `:testing` | No | -- |
+| `:production` | Yes | 100,000 |
+| `:high_security` | Yes | 100,000 |
+| `:clustered` | Yes | 100,000 |
+
+## See Also
+
+- [Encryption & Signing](/session/security/encryption)
+- [Security Settings](/session/configuration/security)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/security/client-binding -->
+# Client Binding
+
+Bind sessions to client fingerprints (IP address and/or User-Agent) to prevent session hijacking. A stolen session cookie won't work from a different client.
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.bind_to_ip = true
+  config.bind_to_user_agent = true
+end
+```
+
+## How It Works
+
+When binding is enabled, `ClientFingerprint.from_request` extracts the client's IP and/or User-Agent, SHA-256 hashes them, and stores the hashes with the session. On each subsequent request, `validate!` compares the current client's fingerprint against the stored one. A mismatch raises `SessionBindingException`.
+
+## IP Extraction
+
+The client IP is extracted in order of priority:
+
+1. `X-Forwarded-For` header (first IP, for proxied requests)
+2. `X-Real-IP` header
+3. Direct connection address (if available)
+
+This ensures correct behavior behind reverse proxies and load balancers.
+
+## SessionHandler Integration
+
+The `SessionHandler` automatically validates client binding on session load. If validation fails, the corrupted/mismatched session is cleared and a new session is created. No manual validation is required.
+
+## Trade-offs
+
+| Binding | Protection | Considerations |
+|---------|------------|----------------|
+| IP | Prevents use from different networks | May break for mobile users switching between WiFi/cellular, or VPN users |
+| User-Agent | Prevents use from different browsers | Less disruptive; User-Agent rarely changes mid-session |
+| Both | Maximum protection | Use with `:high_security` preset |
+
+For most applications, User-Agent binding alone provides good protection with minimal friction. Add IP binding only when the risk of session hijacking outweighs the risk of legitimate users being logged out.
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `bind_to_ip` | `Bool` | `false` | Bind sessions to client IP |
+| `bind_to_user_agent` | `Bool` | `false` | Bind sessions to User-Agent |
+
+## See Also
+
+- [Encryption & Signing](/session/security/encryption)
+- [Security Settings](/session/configuration/security)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/resilience/circuit-breaker -->
+# Circuit Breaker
+
+The circuit breaker prevents cascading failures by detecting backend outages and failing fast instead of waiting for timeouts.
+
+## States
+
+```mermaid
+stateDiagram-v2
+    Closed --> Open: failures >= threshold
+    Open --> HalfOpen: after reset_timeout
+    HalfOpen --> Closed: success
+    HalfOpen --> Open: failure
+```
+
+| State | Behavior |
+|-------|----------|
+| **Closed** | Normal operation. Requests pass through. Failures are counted. |
+| **Open** | Fail fast. Raises `CircuitOpenException` immediately. |
+| **HalfOpen** | Probe. Allows `half_open_max_calls` requests through to test recovery. |
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.circuit_breaker_enabled = true
+  config.circuit_breaker_config = Session::CircuitBreakerConfig.new(
+    failure_threshold: 5,           # Failures before opening
+    reset_timeout: 30.seconds,      # Time before probing recovery
+    half_open_max_calls: 1          # Probe requests in half-open state
+  )
+end
+```
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `circuit_breaker_enabled` | `Bool` | `false` | Enable circuit breaker |
+| `failure_threshold` | `Int32` | `5` | Consecutive failures before opening |
+| `reset_timeout` | `Time::Span` | `30.seconds` | Wait time before half-open probe |
+| `half_open_max_calls` | `Int32` | `1` | Max probe requests in half-open |
+
+## How It Works
+
+When enabled, the `RedisStore` wraps operations with the circuit breaker. On failure:
+
+1. Failure count increments
+2. When `failure_count >= failure_threshold`, circuit opens
+3. In open state, all requests immediately raise `CircuitOpenException` (caught as `StorageConnectionException`)
+4. After `reset_timeout`, circuit transitions to half-open and allows a probe request
+5. If the probe succeeds, circuit closes. If it fails, circuit reopens.
+
+## Monitoring
+
+```crystal
+breaker = store.circuit_breaker.not_nil! # nil unless circuit_breaker_enabled
+
+breaker.state              # => CircuitState::Closed
+breaker.failure_count      # => 0
+breaker.allow_request?     # => true
+breaker.time_until_retry   # => nil (or Time::Span when open)
+```
+
+## Manual Reset
+
+```crystal
+store.circuit_breaker.try(&.reset!)
+```
+
+## See Also
+
+- [Retry Logic](/session/resilience/retry-logic)
+- [Error Handling](/session/resilience/error-handling)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/resilience/retry-logic -->
+# Retry Logic
+
+Automatic retry with exponential backoff and jitter for transient failures like network timeouts and connection drops.
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.enable_retry = true
+  config.retry_config = Session::RetryConfig.new(
+    max_attempts: 3,
+    base_delay: 100.milliseconds,
+    max_delay: 5.seconds,
+    backoff_multiplier: 2.0,
+    jitter: 0.1
+  )
+end
+```
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `max_attempts` | `Int32` | `3` | Total attempts (including first) |
+| `base_delay` | `Time::Span` | `100.milliseconds` | Initial delay between retries |
+| `max_delay` | `Time::Span` | `5.seconds` | Maximum delay cap |
+| `backoff_multiplier` | `Float64` | `2.0` | Delay multiplier per attempt |
+| `jitter` | `Float64` | `0.1` | Random variation (0.1 = +/-10%) |
+
+## How Backoff Works
+
+Delay formula: `base_delay * (backoff_multiplier ^ attempt) * jitter_factor`, capped at `max_delay`.
+
+With defaults, approximate delays:
+- Attempt 1 fails: ~100ms wait
+- Attempt 2 fails: ~200ms wait
+- Attempt 3: final attempt, no retry
+
+Jitter adds random variation to prevent multiple clients from retrying in lockstep (thundering herd).
+
+## Store Integration
+
+When `enable_retry` is true, `RedisStore` automatically wraps all operations with retry logic using the `retryable_connection_error?` predicate. No manual retry code is needed.
+
+## Direct Usage
+
+For custom retry logic outside the store:
+
+```crystal
+def some_operation
+end
+
+# Retry any exception
+Session::Retry.with_retry(Session.config.retry_config) do
+  some_operation
+end
+
+# Retry only specific exceptions
+Session::Retry.with_retry_if(
+  ->(ex : Exception) { Session::Retry.retryable_connection_error?(ex) },
+  Session.config.retry_config
+) do
+  some_operation
+end
+```
+
+## Retry Predicates
+
+| Predicate | Retries On |
+|-----------|------------|
+| `retryable_connection_error?` | `IO::Error`, `Redis::ConnectionError`, `Redis::CommandTimeoutError` |
+| `retryable_timeout_error?` | `IO::TimeoutError`, `Redis::CommandTimeoutError` |
+| `retryable_network_error?` | `IO::Error`, `Redis::ConnectionError`, `Redis::CommandTimeoutError` |
+
+## See Also
+
+- [Circuit Breaker](/session/resilience/circuit-breaker)
+- [Error Handling](/session/resilience/error-handling)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/resilience/error-handling -->
+# Error Handling
+
+Session uses specific exception types for precise error handling and graceful degradation.
+
+## Exception Hierarchy
+
+| Exception | Properties | Raised When |
+|-----------|------------|-------------|
+| `SessionExpiredException` | -- | Accessing an expired session |
+| `SessionNotFoundException` | -- | Session ID not found in store |
+| `SessionCorruptionException` | -- | Invalid or corrupted session data |
+| `StorageConnectionException` | -- | Redis/storage connection failure |
+| `SessionValidationException` | -- | General validation failure |
+| `SessionSerializationException` | -- | JSON serialization/deserialization error |
+| `SessionEncryptionException` | -- | Encryption or decryption failure |
+| `CookieSizeExceededException` | `actual_size`, `max_size` | Cookie exceeds 4KB limit |
+| `SessionBindingException` | `binding_type` | Client fingerprint mismatch |
+| `InsecureSecretException` | -- | Missing or published secret with `require_secure_secret`, or a secret under 32 bytes; `SessionHandler` raises it (a 500) for a store that encrypts |
+| `CircuitOpenException` | `time_until_retry` | Circuit breaker is open |
+| `ConnectionPoolTimeoutException` | -- | Pool checkout timeout |
+| `ClusterException` | -- | General cluster failure |
+| `ClusterConnectionException` | -- | Cluster connection failure |
+| `ClusterSubscriptionException` | -- | Pub/Sub subscription failure |
+
+All exceptions accept an optional `cause : Exception?` parameter for chaining underlying errors.
+
+## Catching Exceptions
+
+```crystal
+begin
+  session = store[session_id]
+rescue ex : Session::SessionExpiredException
+  # Session timed out -- redirect to login
+rescue ex : Session::SessionNotFoundException
+  # Session ID not in store -- create new session
+rescue ex : Session::SessionCorruptionException
+  # Data corrupted -- clear and recreate
+rescue ex : Session::StorageConnectionException
+  # Redis down -- degrade gracefully
+rescue ex : Exception
+  # Unexpected error
+end
+```
+
+## Graceful Degradation
+
+The store provides safe alternatives that don't raise:
+
+- `store[key]?` returns `nil` instead of raising on missing/expired/corrupted sessions
+- `store.delete` logs errors but does not re-raise
+- `store.size` returns `0` on connection failure
+
+## SessionHandler Behavior
+
+The HTTP `SessionHandler` catches all exceptions during session loading and saving:
+
+- **Expired/missing sessions** -- A new session is created transparently
+- **Corrupted sessions** -- The session is cleared and recreated
+- **Connection errors** -- Logged; the request continues without session functionality
+- **Cookie save errors** -- Logged; the response is not interrupted
+
+This ensures session errors never crash your application.
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.enable_retry = true            # Retry transient failures
+  config.log_errors = true              # Log all errors
+  config.fail_fast_on_corruption = true # Raise immediately on corruption
+end
+```
+
+## See Also
+
+- [Exceptions API](/session/api/exceptions) -- Complete exception reference
+- [Circuit Breaker](/session/resilience/circuit-breaker)
+- [Retry Logic](/session/resilience/retry-logic)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/observability/metrics -->
+# Metrics
+
+Session provides a pluggable metrics backend for observability. Track session creation rates, load times, error counts, and more.
+
+## Configuration
+
+```crystal
+Session.configure do |config|
+  config.metrics_backend = Session::Metrics::LogBackend.new
+end
+```
+
+## Built-in Backends
+
+| Backend | Behavior |
+|---------|----------|
+| `NullBackend` | Discards all metrics (default) |
+| `LogBackend` | Logs metrics via `Session::Log` at info level |
+
+## Backend Interface
+
+Implement `Metrics::Backend` to integrate with your metrics system (StatsD, Prometheus, Datadog, etc.):
+
+```crystal
+class StatsDBackend < Session::Metrics::Backend
+  def increment(name : String, tags : Hash(String, String) = {} of String => String) : Nil
+    # Send counter to StatsD
+  end
+
+  def timing(name : String, duration : Time::Span, tags : Hash(String, String) = {} of String => String) : Nil
+    # Send timing to StatsD
+  end
+
+  def gauge(name : String, value : Float64, tags : Hash(String, String) = {} of String => String) : Nil
+    # Send gauge to StatsD
+  end
+end
+```
+
+## Available Metrics
+
+| Constant | Type | Description |
+|----------|------|-------------|
+| `session.created` | Counter | Session created |
+| `session.loaded` | Counter | Session loaded from request |
+| `session.deleted` | Counter | Session deleted |
+| `session.regenerated` | Counter | Session ID regenerated |
+| `session.expired` | Counter | Session expired |
+| `session.error` | Counter | Session error (tagged with `error` type) |
+| `session.load_time` | Timing | Time to load a session |
+| `session.store_time` | Timing | Time to store a session |
+| `session.active_count` | Gauge | Number of active sessions |
+| `session.circuit_breaker.open` | Counter | Circuit breaker opened |
+| `session.circuit_breaker.half_open` | Counter | Circuit breaker entered half-open |
+| `session.retry.attempt` | Counter | Retry attempt made |
+
+All metrics are tagged with `store` (the store type name). Error metrics also include an `error` tag with the exception class name.
+
+## Helper Methods
+
+The `Metrics::Helper` module provides convenience methods:
+
+```crystal
+duration = 5.milliseconds
+
+Session::Metrics::Helper.record_created("redis")
+Session::Metrics::Helper.record_load_time("redis", duration)
+Session::Metrics::Helper.record_error("redis", "ConnectionError")
+Session::Metrics::Helper.record_active_count("redis", store.size)
+
+# Time an operation and record metrics automatically
+Session::Metrics::Helper.time_operation("redis", "load") do
+  store[session_id]
+end
+```
+
+## See Also
+
+- [Query Interface](/session/observability/query-interface)
+- [Circuit Breaker](/session/resilience/circuit-breaker)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/observability/query-interface -->
+# Query Interface
+
+`QueryableStore(T)` provides methods to search, filter, and bulk-operate on sessions. This is useful for admin dashboards, session management, and security operations like revoking compromised sessions.
+
+## Supported Stores
+
+| Store | QueryableStore |
+|-------|---------------|
+| MemoryStore | Yes |
+| RedisStore | Yes |
+| CookieStore | No (stateless) |
+| ClusteredRedisStore | Yes (delegates to RedisStore) |
+
+## Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `each_session(&block : T -> Nil)` | `Nil` | Iterate all valid sessions |
+| `find_by(&predicate : T -> Bool)` | `Array(T)` | Find sessions matching a condition |
+| `find_first(&predicate : T -> Bool)` | `T?` | Find first matching session |
+| `count_by(&predicate : T -> Bool)` | `Int64` | Count matching sessions |
+| `bulk_delete(&predicate : T -> Bool)` | `Int64` | Delete matching sessions, returns count |
+| `all_session_ids` | `Array(String)` | List all valid session IDs |
+
+## Examples
+
+```crystal
+store = Session::MemoryStore(UserSession).new
+
+# Find all admin sessions
+admins = store.find_by { |s| s.role == "admin" }
+
+# Count authenticated sessions
+count = store.count_by { |s| s.authenticated? }
+
+# Revoke all sessions for a compromised user
+deleted = store.bulk_delete { |s| s.user_id == compromised_id }
+
+# Find first matching session
+session = store.find_first { |s| s.username == "alice" }
+
+# Get all session IDs
+ids = store.all_session_ids
+
+# Iterate all sessions
+store.each_session { |s| puts "#{s.session_id}: #{s.username}" }
+```
+
+## Performance Notes
+
+- **MemoryStore** iterates over an in-memory `Hash` -- fast for small to medium session counts
+- **RedisStore** uses `SCAN` (not `KEYS`) for safe iteration that doesn't block the Redis server. Bulk deletes are batched in groups of 100
+- **ClusteredRedisStore** delegates query operations to the underlying RedisStore, bypassing the local cache
+
+## See Also
+
+- [Store API](/session/api/store) -- Full store method reference
+- [Metrics](/session/observability/metrics)
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/integrations/azu-framework -->
+# Azu Integration
+
+`require "session/azu"` is the opt-in integration with the [Azu web framework](https://github.com/azutoolkit/azu), or any `HTTP::Server` application. It needs no dependency on Azu: it adds a typed `session` and `flash` to `HTTP::Server::Context`, which every Azu endpoint has at hand.
+
+```mermaid
+flowchart LR
+    Request["HTTP Request"] --> Handler["Session::SessionHandler"]
+    Handler --> Endpoint["Azu endpoint"]
+    Endpoint --> Handler
+    Handler --> Response["HTTP Response + Set-Cookie"]
+```
+
+## What you get
+
+| | |
+|---|---|
+| `Session::SessionHandler` | Loads the session per request, saves it just before the response starts, forgets it afterwards. Concurrent requests never share a session. |
+| `Session::Web.use_store(StoreType)` | `Session.use_store` plus the typed accessors below. |
+| `context.session` | The request's session, typed as your `Session::Base` subclass. |
+| `context.flash` | The request's `Session::Flash`: `flash["notice"] = "Saved"` is shown on the next request, once. |
+| `Session.session.authenticate { }` | Change privileges (log in) and get a new session id in one step. |
+| Cookie defaults | `HttpOnly`, `Secure`, `SameSite=Strict`; the cookie store signs and encrypts. |
+
+There is no database-backed store. The stores are `CookieStore`, `MemoryStore`, `RedisStore` and `ClusteredRedisStore`.
+
+## Setup
+
+```crystal
+require "session/azu"
+
+class UserSession < Session::Base
+  property user_id : Int64? = nil
+
+  def authenticated? : Bool
+    !user_id.nil?
+  end
+end
+
+Session::Web.use_store(Session::CookieStore(UserSession))
+
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 8.hours
+  config.session_key = "myapp_session"
+  config.store = Session::CookieStore(UserSession).new
+end
+```
+
+`SESSION_SECRET` (32 bytes or more) is required in production and staging (`CRYSTAL_ENV`): without it the cookie store cannot sign: `Session.configure` raises `Session::InsecureSecretException` at boot, and a `Session::SessionHandler` built without `Session.configure` fails every request with it (a 500). Elsewhere a missing secret means a random key for this process (with one warning), so sessions end at a restart. Generate one with `Random::Secure.hex(32)` and keep it in your process environment. This is close to `Azu::Env.secret("SESSION_SECRET")` but not the same: azu refuses the random fallback in its `strict_environments` (`production` unless `AZU_STRICT_ENVS` or `Azu::Env.strict_environments=` widens it), while session refuses it in production and staging (`CRYSTAL_ENV`), whatever `AZU_STRICT_ENVS` says.
+
+## Mount the handler
+
+Put the handler before the endpoints, after the handlers that must see every request (request id, logging, error rescue):
+
+<!-- skip -->
+```crystal
+MyApp.start [
+  Azu::Handler::RequestId.new,
+  Session::SessionHandler(UserSession).new(Session.session),
+  # ... your other handlers
+]
+```
+
+## Use it in endpoints
+
+<!-- skip -->
+```crystal
+struct Sessions::CreateEndpoint
+  include Azu::Endpoint(Sessions::CreateRequest, Azu::Response::Empty)
+
+  post "/login"
+
+  def call : Azu::Response::Empty
+    unless user = User.authenticate(create_request.email, create_request.password)
+      context.flash["error"] = "Invalid email or password"
+      return redirect to: "/login", status: 303
+    end
+
+    # A new session id on every privilege change: a planted id is worthless (session fixation)
+    Session.session.authenticate { |session| session.user_id = user.id }
+    context.flash["notice"] = "Welcome back"
+    redirect to: "/account", status: 303
+  end
+end
+
+struct Sessions::DestroyEndpoint
+  include Azu::Endpoint(Sessions::DestroyRequest, Azu::Response::Empty)
+
+  delete "/logout"
+
+  def call : Azu::Response::Empty
+    Session.session.delete
+    redirect to: "/login", status: 303
+  end
+end
+```
+
+`context.session.user_id` reads the session inside any endpoint. Without `session/azu`, `Session.session.current_session` and `Session.session.flash` are the same objects.
+
+## Flash messages
+
+`flash["notice"] = "..."` stores the message for the next request. That request reads it with `context.flash.now["notice"]?`; the request after it no longer sees it. `flash.keep("notice")` carries it over once more, `flash.to_h` returns what a view shows.
+
+Pass them to your page explicitly:
+
+<!-- skip -->
+```crystal
+HomePage.new(messages: context.flash.to_h)
+```
+
+## Cookies
+
+```crystal
+Session.configure do |config|
+  config.cookie_secure = true                              # default; false only for plain http that is not localhost
+  config.cookie_same_site = HTTP::Cookie::SameSite::Strict # default; Lax if you sign in from links in other sites
+end
+```
+
+Browsers keep a `Secure` cookie over plain http on `localhost`, so development needs no change. `Session.configure` raises `Session::InvalidCookieOptions` for `SameSite=None` without `Secure` (browsers drop it), and for `cookie_secure = false` where a secure secret is required (production, staging) unless you set `config.allow_insecure_cookies = true`.
+
+Choose the store by how you must revoke sessions. The cookie store keeps the session in the browser: signing out clears the cookie, but a copy of it stays valid until it expires, and `authenticate` cannot invalidate the old copy. Use `RedisStore` (or the memory store on a single server) when a session must be revocable.
+
+## Things to know
+
+- The current session is kept per fiber. A fiber you `spawn` during a request starts with a blank one: read what you need before spawning.
+- The `Set-Cookie` headers are written just before the first byte of the response. What an endpoint changes after that (after `print` or `flush`) still reaches a server-side store (memory, Redis), which is saved again when the handler returns, but it cannot reach the cookies: the `CookieStore` data cookie holds the state as of the first write, and a session id regenerated after the first write leaves the browser with the old id. Set the session before you write. The WebSocket upgrade response (101) carries no `Set-Cookie` either, so establish the session on a normal request first.
+- `context.session` and `context.flash` are valid inside the request's fiber only. Without a `Session::SessionHandler` before the endpoint, in a `spawn`ed fiber, or in a WebSocket channel after the handler returned, they raise `Session::Web::MissingSession`. A fiber that starts the response (streaming, SSE) is fine: the handler saves the request's session for it. Read what you need before you `spawn`.
+- `Session::Web.accessors` (and `use_store`, which calls it) defines the accessors for the whole program: call it once.
+- Static files that pass through the handler also rotate the flash. Mount the static handler before the session handler.
+- Azu's own `Azu::Helpers::Context#session` and `#flash` read unsigned `_session` and `_flash` cookies, not this shard's: pass the values to your templates as shown above.
+
+## Testing
+
+The shard's own specs run a real `HTTP::Server` on an unused port and drive it with `HTTP::Client` and a cookie jar (`spec/web_spec.cr`): login, flash shown once, id regeneration, tampered cookies and concurrent visitors. The same approach works for your application.
+
+<!-- skip -->
+```crystal
+server = HTTP::Server.new([Session::SessionHandler.new(Session.session), app_handler] of HTTP::Handler)
+address = server.bind_unused_port
+spawn { server.listen }
+
+cookies = HTTP::Cookies.new
+headers = HTTP::Headers.new
+cookies.add_request_headers(headers)
+response = HTTP::Client.get("http://#{address}/login", headers)
+cookies.fill_from_server_headers(response.headers)
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/integrations/http-server -->
+# Crystal HTTP::Server Integration
+
+Integrate Session with Crystal's built-in HTTP::Server for lightweight applications.
+
+## Overview
+
+```mermaid
+flowchart LR
+    Request["HTTP Request"] --> Handler["SessionHandler"]
+    Handler --> App["Your Handler"]
+    App --> Handler
+    Handler --> Response["HTTP Response + Cookie"]
+```
+
+## Basic Setup
+
+### 1. Define Session Data
+
+```crystal
+require "session"
+
+class UserSession < Session::Base
+  property user_id : Int64?
+  property username : String?
+  property role : String = "guest"
+end
+```
+
+### 2. Configure Session
+
+```crystal
+Session.use_store(Session::MemoryStore(UserSession))
+
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 24.hours
+  config.session_key = "_myapp_session"
+  config.store = Session::MemoryStore(UserSession).new
+end
+```
+
+### 3. Use the Built-in Handler
+
+Session provides a ready-to-use `SessionHandler`:
+
+```crystal
+require "http/server"
+
+server = HTTP::Server.new([
+  Session::SessionHandler.new(Session.session),
+  HTTP::StaticFileHandler.new("public"),
+] of HTTP::Handler)
+
+server.listen(8080)
+puts "Server listening on http://localhost:8080"
+```
+
+### 4. Access Sessions in Your Handler
+
+```crystal
+class MyAppHandler
+  include HTTP::Handler
+
+  def call(context : HTTP::Server::Context)
+    store = Session.config.store.not_nil!
+
+    case context.request.path
+    when "/login"
+      handle_login(context, store)
+    when "/profile"
+      handle_profile(context, store)
+    when "/logout"
+      handle_logout(context, store)
+    else
+      context.response.print "Hello! <a href='/login'>Login</a>"
+    end
+  end
+
+  private def handle_login(context, store)
+    # Change the session's privileges and give it a new id (against session fixation)
+    store.authenticate do |session|
+      session.user_id = 1
+      session.username = "alice"
+      session.role = "admin"
+    end
+
+    store.flash["notice"] = "Welcome back!"
+
+    context.response.status = HTTP::Status::FOUND
+    context.response.headers["Location"] = "/profile"
+  end
+
+  private def handle_profile(context, store)
+    if store.current_session.user_id
+      notice = store.flash.now["notice"]?
+      html = <<-HTML
+        #{notice ? "<p style='color:green'>#{notice}</p>" : ""}
+        <h1>Profile</h1>
+        <p>User: #{store.current_session.username}</p>
+        <p>Role: #{store.current_session.role}</p>
+        <a href="/logout">Logout</a>
+      HTML
+      context.response.print html
+    else
+      context.response.status = HTTP::Status::FOUND
+      context.response.headers["Location"] = "/login"
+    end
+  end
+
+  private def handle_logout(context, store)
+    store.delete
+    store.flash["notice"] = "You have been logged out"
+
+    context.response.status = HTTP::Status::FOUND
+    context.response.headers["Location"] = "/"
+  end
+end
+```
+
+## How the Handler Works
+
+`Session::SessionHandler` does everything a request needs, so there is rarely a reason to write your own:
+
+1. It loads the session from the request cookies (`store.load_from`), validates the client binding, and starts a fresh session when the cookie is missing, expired, tampered with or bound to another client.
+2. It runs the rest of the handler chain.
+3. It saves the session (`store.set_cookies`) **just before the first byte of the response is written**, so the `Set-Cookie` headers go out even with a large, flushed or streamed body.
+4. It forgets the request's session (`store.release`), so concurrent requests never share one.
+
+The current session is kept per fiber. A fiber you `spawn` during a request starts with a blank session: read what you need from `store.current_session` before spawning.
+
+## Complete Example
+
+```crystal
+require "http/server"
+require "session"
+
+# Define session structure
+class UserSession < Session::Base
+  property user_id : Int64?
+  property username : String?
+  property cart_items : Array(Int64) = [] of Int64
+end
+
+# Configure
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 1.hour
+  config.sliding_expiration = true
+  config.store = Session::MemoryStore(UserSession).new
+end
+
+store = Session.config.store.not_nil!
+
+# Application handler
+class AppHandler
+  include HTTP::Handler
+
+  def call(context : HTTP::Server::Context)
+    store = Session.config.store.not_nil!
+
+    case {context.request.method, context.request.path}
+    when {"GET", "/"}
+      render_home(context, store)
+    when {"POST", "/cart/add"}
+      add_to_cart(context, store)
+    when {"GET", "/cart"}
+      show_cart(context, store)
+    else
+      context.response.status = HTTP::Status::NOT_FOUND
+      context.response.print "Not Found"
+    end
+  end
+
+  private def render_home(context, store)
+    cart_count = store.current_session.cart_items.size
+    context.response.content_type = "text/html"
+    context.response.print <<-HTML
+      <h1>Shop</h1>
+      <p>Cart: #{cart_count} items</p>
+      <form method="POST" action="/cart/add">
+        <input type="hidden" name="item_id" value="#{rand(1000)}">
+        <button>Add Random Item</button>
+      </form>
+      <a href="/cart">View Cart</a>
+    HTML
+  end
+
+  private def add_to_cart(context, store)
+    if item_id = context.request.form_params["item_id"]?
+      store.current_session.cart_items << item_id.to_i64
+      store.flash["notice"] = "Item added to cart!"
+    end
+    context.response.status = HTTP::Status::FOUND
+    context.response.headers["Location"] = "/"
+  end
+
+  private def show_cart(context, store)
+    items = store.current_session.cart_items
+    context.response.content_type = "text/html"
+    context.response.print <<-HTML
+      <h1>Your Cart</h1>
+      <ul>
+        #{items.map { |id| "<li>Item ##{id}</li>" }.join}
+      </ul>
+      <a href="/">Continue Shopping</a>
+    HTML
+  end
+end
+
+# Start server
+server = HTTP::Server.new([
+  Session::SessionHandler.new(store),
+  AppHandler.new,
+] of HTTP::Handler)
+
+address = server.bind_tcp(8080)
+puts "Listening on http://#{address}"
+server.listen
+```
+
+## Production Configuration
+
+```crystal
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.timeout = 24.hours
+  config.session_key = "_app_session"
+
+  # Security
+  config.use_kdf = true
+  config.bind_to_ip = true
+  config.bind_to_user_agent = true
+
+  # Performance
+  config.sliding_expiration = true
+  config.compress_data = true
+
+  # Use Redis for production
+  config.store = Session::RedisStore(UserSession).new(
+    client: Redis.new(url: ENV["REDIS_URL"])
+  )
+
+  # Enable resilience
+  config.enable_retry = true
+  config.circuit_breaker_enabled = true
+end
+```
+
+## Handler Order
+
+Place the session handler early in the chain, after request tracking but before your application logic:
+
+```crystal
+Session.use_store(Session::MemoryStore(UserSession))
+Session.configure { |config| config.store = Session::MemoryStore(UserSession).new }
+
+store = Session.session
+
+server = HTTP::Server.new([
+  HTTP::LogHandler.new,                       # 1. Logging
+  HTTP::ErrorHandler.new,                     # 2. Error handling
+  Session::SessionHandler.new(store),         # 3. Session management
+  Session::AuthenticationHandler(UserSession).new(store, "/login", /^\/(login|assets)/), # 4. Authentication
+  HTTP::StaticFileHandler.new("public"),      # 5. Application
+] of HTTP::Handler)
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/api/store -->
+# Store API
+
+`Store(T)` is the abstract base class for all storage backends. `T` must inherit from `Session::Base` and provide a parameterless constructor.
+
+## Abstract Methods
+
+Subclasses must implement:
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `storage` | `: String` | Backend name (e.g., `"memory"`, `"redis"`) |
+| `current_session` | `: T` | Get the current request's session (kept per fiber) |
+| `current_session=` | `(T)` | Set the current request's session |
+| `release` | `: Nil` | Forget the current fiber's session; `SessionHandler` calls it when a request ends |
+| `[]` | `(key : String) : T` | Fetch session by ID (raises `SessionNotFoundException`) |
+| `[]?` | `(key : String) : T?` | Fetch session by ID (returns `nil`) |
+| `[]=` | `(key : String, session : T) : T` | Store a session |
+| `delete` | `(key : String)` | Delete session by ID |
+| `size` | `: Int64` | Count stored sessions |
+| `clear` | | Remove all sessions |
+
+## Lifecycle Methods
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `create` | `: T` | Create and store a new session. Triggers `:started` |
+| `delete` | (no args) | Delete current session, create fresh one. Triggers `:deleted` |
+| `regenerate_id` | `: T` | New ID, preserve data. Triggers `on_regenerated` |
+| `load_from` | `(HTTP::Cookies) : T?` | Load session from request cookies. Triggers `:loaded` |
+| `set_cookies` | `(HTTP::Cookies, String) : Nil` | Set session cookie on response. Triggers `:client` |
+
+## Utility Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `session_id` | `String` | Current session's ID |
+| `valid?` | `Bool` | Current session not expired? |
+| `flash` | `Flash` | Flash message store |
+| `timeout` | `Time::Span` | Configured session timeout |
+| `session_key` | `String` | Cookie name (default `"_session"`) |
+| `create_session_cookie` | `HTTP::Cookie` | Build a session cookie for a host |
+
+## Secret
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `encrypts_with_secret?` | `Bool` | Whether the store encrypts with `Session.config.secret`. `Session.configure` and `SessionHandler` require a usable secret only when it does. Default: `encrypt_redis_data`. `MemoryStore` returns `false`, `CookieStore` `true`. A custom store that encrypts with `Session.config.encryptor` regardless of `encrypt_redis_data` overrides it to return `true` |
+
+## Callbacks
+
+`on(event, session_id, session)` dispatches to configured callbacks:
+
+| Event | Callback Property | Signature |
+|-------|-------------------|-----------|
+| `:started` | `on_started` | `(String, Session::Base) -> Nil` |
+| `:loaded` | `on_loaded` | `(String, Session::Base) -> Nil` |
+| `:client` | `on_client` | `(String, Session::Base) -> Nil` |
+| `:deleted` | `on_deleted` | `(String, Session::Base) -> Nil` |
+
+`regenerate_id` triggers `on_regenerated` directly with signature `(String, String, Session::Base) -> Nil` (old_id, new_id, session).
+
+## Concrete Implementations
+
+- [MemoryStore](/session/storage-backends/memory-store) -- In-memory, includes `QueryableStore`
+- [RedisStore](/session/storage-backends/redis-store) -- Redis backend, includes `QueryableStore`
+- [CookieStore](/session/storage-backends/cookie-store) -- Client-side encrypted cookies
+- [ClusteredRedisStore](/session/storage-backends/clustered-redis-store) -- Redis + local cache + Pub/Sub
+
+## See Also
+
+- [Session API](/session/api/session) -- `Session::Base` class reference
+- [Query Interface](/session/observability/query-interface) -- `QueryableStore(T)` methods
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/api/session -->
+# Session API
+
+`Session::Base` is the abstract class all session data types inherit from. It includes `JSON::Serializable` for automatic serialization.
+
+## Defining a Session
+
+```crystal
+class UserSession < Session::Base
+  property? authenticated : Bool = false
+  property user_id : Int64? = nil
+  property username : String? = nil
+end
+```
+
+The `authenticated?` method is abstract and must be implemented by your subclass, either via `property?` or a custom method.
+
+## Properties
+
+| Property | Type | Default | Access | Description |
+|----------|------|---------|--------|-------------|
+| `session_id` | `String` | `UUID.random.to_s` | getter | Unique session identifier |
+| `created_at` | `Time` | `Time.local` | getter | Creation timestamp |
+| `expires_at` | `Time` | `timeout.from_now` | property | Expiration time |
+
+## Abstract Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `authenticated?` | `Bool` | Must be implemented by subclass |
+
+## Instance Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `expired?` | `Bool` | `true` if `Time.local > expires_at` |
+| `valid?` | `Bool` | `true` if not expired |
+| `touch` | `Nil` | Reset `expires_at` to `timeout.from_now` |
+| `time_until_expiry` | `Time::Span` | Remaining time, or `Time::Span.zero` if expired |
+| `==(other)` | `Bool` | Compare by `session_id` |
+
+## Protected Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `reset_identity!` | `Nil` | Regenerate `session_id`, `created_at`, and `expires_at`. Used internally by `Store#regenerate_id` |
+
+## Module-Level API
+
+```crystal
+# Configure the session library
+Session.configure do |config|
+  # The secret is read from SESSION_SECRET (random per process in development without it)
+  config.store = Session::MemoryStore(UserSession).new
+end
+
+# Access configuration
+Session.config                 # => Configuration instance
+Session.config.store           # => Your configured store
+Session.config.session         # => Store (raises if not configured)
+Session.session                # => Shorthand for config.session
+```
+
+## See Also
+
+- [Type-Safe Sessions](/session/features/type-safe-sessions) -- Defining session classes
+- [Store API](/session/api/store) -- Store method reference
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/session/api/exceptions -->
+# Exceptions
+
+Complete exception reference for the Session library. All exceptions accept an optional `cause : Exception?` for wrapping underlying errors.
+
+## Exception Reference
+
+| Exception | Parent | Properties | Default Message |
+|-----------|--------|------------|-----------------|
+| `SessionExpiredException` | `Exception` | -- | "Session has expired" |
+| `SessionNotFoundException` | `Exception` | -- | "Session not found" |
+| `SessionCorruptionException` | `Exception` | -- | "Session data is corrupted" |
+| `StorageConnectionException` | `Exception` | -- | "Storage connection failed" |
+| `SessionValidationException` | `Exception` | -- | "Session validation failed" |
+| `SessionSerializationException` | `Exception` | -- | "Session serialization failed" |
+| `SessionEncryptionException` | `Exception` | -- | "Session encryption/decryption failed" |
+| `CookieSizeExceededException` | `Exception` | `actual_size : Int32`, `max_size : Int32` | "Cookie size {n} bytes exceeds maximum..." |
+| `SessionBindingException` | `Exception` | `binding_type : String` | "Session binding validation failed for {type}" |
+| `InsecureSecretException` | `Exception` | -- | "Insecure session secret configuration" |
+| `CircuitOpenException` | `Exception` | `time_until_retry : Time::Span` | "Circuit breaker is open. Retry in {n} seconds" |
+| `ConnectionPoolTimeoutException` | `Exception` | -- | "Failed to acquire connection from pool..." |
+| `ClusterException` | `Exception` | -- | "Cluster operation failed" |
+| `ClusterConnectionException` | `ClusterException` | -- | "Cluster connection failed" |
+| `ClusterSubscriptionException` | `ClusterException` | -- | "Cluster subscription failed" |
+
+## Usage Pattern
+
+```crystal
+session_id = "an-id"
+
+begin
+  session = store[session_id]
+rescue ex : Session::SessionExpiredException
+  # Redirect to login
+rescue ex : Session::SessionNotFoundException
+  # Create new session
+rescue ex : Session::StorageConnectionException
+  # Degrade gracefully
+end
+```
+
+## Exceptions with Extra Properties
+
+```crystal
+begin
+  store.create
+rescue ex : Session::CookieSizeExceededException
+  ex.actual_size # => 5120
+  ex.max_size    # => 4096
+rescue ex : Session::SessionBindingException
+  ex.binding_type # => "ip" or "user_agent"
+rescue ex : Session::CircuitOpenException
+  ex.time_until_retry # => 25.seconds
+end
+```
+
+## Cause Chaining
+
+All exceptions preserve the underlying cause:
+
+```crystal
+begin
+  store.create
+rescue ex : Session::SessionCorruptionException
+  ex.message # => "Session data is corrupted"
+  ex.cause   # => JSON::ParseException (the original error)
+end
+```
+
+## See Also
+
+- [Error Handling](/session/resilience/error-handling) -- Graceful degradation patterns
+- [Store API](/session/api/store) -- Which operations raise which exceptions

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.1.1">
+<meta name="crystal_docs.project_name" content="session">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="session">
+  <title>Session::ClusteredRedisStore(T) - session 1.1.1</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          session
+        </a>
+      </h1>
+
+      <span class="project-version">
+        1.1.1
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent " data-id="session/Message" data-name="message">
+      <a href="../Message.html">Message</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Encryptor" data-name="message::encryptor">
+      <a href="../Message/Encryptor.html">Encryptor</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Message/Verifier" data-name="message::verifier">
+      <a href="../Message/Verifier.html">Verifier</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Verifier/InvalidSignatureError" data-name="message::verifier::invalidsignatureerror">
+      <a href="../Message/Verifier/InvalidSignatureError.html">InvalidSignatureError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent open current" data-id="session/Session" data-name="session">
+      <a href="../Session.html">Session</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/AuthenticationHandler" data-name="session::authenticationhandler(t)">
+      <a href="../Session/AuthenticationHandler.html">AuthenticationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Base" data-name="session::base">
+      <a href="../Session/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreaker" data-name="session::circuitbreaker">
+      <a href="../Session/CircuitBreaker.html">CircuitBreaker</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreakerConfig" data-name="session::circuitbreakerconfig">
+      <a href="../Session/CircuitBreakerConfig.html">CircuitBreakerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitOpenException" data-name="session::circuitopenexception">
+      <a href="../Session/CircuitOpenException.html">CircuitOpenException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitState" data-name="session::circuitstate">
+      <a href="../Session/CircuitState.html">CircuitState</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClientFingerprint" data-name="session::clientfingerprint">
+      <a href="../Session/ClientFingerprint.html">ClientFingerprint</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConfig" data-name="session::clusterconfig">
+      <a href="../Session/ClusterConfig.html">ClusterConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConnectionException" data-name="session::clusterconnectionexception">
+      <a href="../Session/ClusterConnectionException.html">ClusterConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterCoordinator" data-name="session::clustercoordinator(t)">
+      <a href="../Session/ClusterCoordinator.html">ClusterCoordinator</a>
+      
+    </li>
+  
+  <li class=" current" data-id="session/Session/ClusteredRedisStore" data-name="session::clusteredredisstore(t)">
+      <a href="../Session/ClusteredRedisStore.html">ClusteredRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterException" data-name="session::clusterexception">
+      <a href="../Session/ClusterException.html">ClusterException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessage" data-name="session::clustermessage">
+      <a href="../Session/ClusterMessage.html">ClusterMessage</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessageType" data-name="session::clustermessagetype">
+      <a href="../Session/ClusterMessageType.html">ClusterMessageType</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterSubscriptionException" data-name="session::clustersubscriptionexception">
+      <a href="../Session/ClusterSubscriptionException.html">ClusterSubscriptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CommitOnWrite" data-name="session::commitonwrite">
+      <a href="../Session/CommitOnWrite.html">CommitOnWrite</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Compression" data-name="session::compression">
+      <a href="../Session/Compression.html">Compression</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Configuration" data-name="session::configuration">
+      <a href="../Session/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPool" data-name="session::connectionpool">
+      <a href="../Session/ConnectionPool.html">ConnectionPool</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolConfig" data-name="session::connectionpoolconfig">
+      <a href="../Session/ConnectionPoolConfig.html">ConnectionPoolConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolTimeoutException" data-name="session::connectionpooltimeoutexception">
+      <a href="../Session/ConnectionPoolTimeoutException.html">ConnectionPoolTimeoutException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieSizeExceededException" data-name="session::cookiesizeexceededexception">
+      <a href="../Session/CookieSizeExceededException.html">CookieSizeExceededException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieStore" data-name="session::cookiestore(t)">
+      <a href="../Session/CookieStore.html">CookieStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Flash" data-name="session::flash">
+      <a href="../Session/Flash.html">Flash</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InsecureSecretException" data-name="session::insecuresecretexception">
+      <a href="../Session/InsecureSecretException.html">InsecureSecretException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InvalidCookieOptions" data-name="session::invalidcookieoptions">
+      <a href="../Session/InvalidCookieOptions.html">InvalidCookieOptions</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/LocalCache" data-name="session::localcache(t)">
+      <a href="../Session/LocalCache.html">LocalCache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheEntry" data-name="session::localcache::cacheentry(t)">
+      <a href="../Session/LocalCache/CacheEntry.html">CacheEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheStats" data-name="session::localcache::cachestats">
+      <a href="../Session/LocalCache/CacheStats.html">CacheStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/MemoryStore" data-name="session::memorystore(t)">
+      <a href="../Session/MemoryStore.html">MemoryStore</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/Metrics" data-name="session::metrics">
+      <a href="../Session/Metrics.html">Metrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/Metrics/Backend" data-name="session::metrics::backend">
+      <a href="../Session/Metrics/Backend.html">Backend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Helper" data-name="session::metrics::helper">
+      <a href="../Session/Metrics/Helper.html">Helper</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/LogBackend" data-name="session::metrics::logbackend">
+      <a href="../Session/Metrics/LogBackend.html">LogBackend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Names" data-name="session::metrics::names">
+      <a href="../Session/Metrics/Names.html">Names</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/NullBackend" data-name="session::metrics::nullbackend">
+      <a href="../Session/Metrics/NullBackend.html">NullBackend</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/PooledRedisStore" data-name="session::pooledredisstore(t)">
+      <a href="../Session/PooledRedisStore.html">PooledRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Presets" data-name="session::presets">
+      <a href="../Session/Presets.html">Presets</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/QueryableStore" data-name="session::queryablestore(t)">
+      <a href="../Session/QueryableStore.html">QueryableStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisStore" data-name="session::redisstore(t)">
+      <a href="../Session/RedisStore.html">RedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisUtils" data-name="session::redisutils">
+      <a href="../Session/RedisUtils.html">RedisUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Retry" data-name="session::retry">
+      <a href="../Session/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RetryConfig" data-name="session::retryconfig">
+      <a href="../Session/RetryConfig.html">RetryConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionBindingException" data-name="session::sessionbindingexception">
+      <a href="../Session/SessionBindingException.html">SessionBindingException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionCorruptionException" data-name="session::sessioncorruptionexception">
+      <a href="../Session/SessionCorruptionException.html">SessionCorruptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionEncryptionException" data-name="session::sessionencryptionexception">
+      <a href="../Session/SessionEncryptionException.html">SessionEncryptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionExpiredException" data-name="session::sessionexpiredexception">
+      <a href="../Session/SessionExpiredException.html">SessionExpiredException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionHandler" data-name="session::sessionhandler(t)">
+      <a href="../Session/SessionHandler.html">SessionHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionNotFoundException" data-name="session::sessionnotfoundexception">
+      <a href="../Session/SessionNotFoundException.html">SessionNotFoundException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionSerializationException" data-name="session::sessionserializationexception">
+      <a href="../Session/SessionSerializationException.html">SessionSerializationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionValidationException" data-name="session::sessionvalidationexception">
+      <a href="../Session/SessionValidationException.html">SessionValidationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/StorageConnectionException" data-name="session::storageconnectionexception">
+      <a href="../Session/StorageConnectionException.html">StorageConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Store" data-name="session::store(t)">
+      <a href="../Session/Store.html">Store</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> Session::<wbr>ClusteredRedisStore(T)
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../Session/ClusteredRedisStore.html">Session::ClusteredRedisStore(T)</a></li><li class="superclass"><a href="../Session/Store.html">Session::Store(T)</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>A Redis store with local caching and cluster-wide invalidation via pub/sub</p>
+<p>This store wraps RedisStore to provide:</p>
+<ul>
+<li>Local caching layer for reduced Redis load</li>
+<li>Pub/sub invalidation for multi-node deployments</li>
+<li>Automatic cache warming on miss</li>
+<li>Cluster-aware operations</li>
+</ul>
+<p>Example:</p>
+<pre><code class="language-crystal"><span class="t">Session</span>.configure <span class="k">do</span> <span class="o">|</span>config<span class="o">|</span>
+  config.cluster.enabled <span class="o">=</span> <span class="n">true</span>
+  config.cluster.node_id <span class="o">=</span> <span class="t">ENV</span>[<span class="s">&quot;NODE_ID&quot;</span>]? <span class="o">||</span> <span class="t">UUID</span>.random.to_s
+
+  config.store <span class="o">=</span> <span class="t">Session</span><span class="t">::</span><span class="t">ClusteredRedisStore</span>(<span class="t">UserSession</span>).new(
+    client: <span class="t">Redis</span>.new(host: <span class="s">&quot;redis.example.com&quot;</span>)
+  )
+<span class="k">end</span></code></pre>
+
+
+
+
+
+
+
+  <h2>
+    <a id="included-modules" class="anchor" href="#included-modules">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Included Modules
+  </h2>
+  <ul class="other-types-list">
+    
+      <li class="other-type"><a href="../Session/QueryableStore.html">Session::QueryableStore(T)</a></li>
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      stores/clustered_redis_store.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28client%3ARedis%3DRedis.new%2Cconfig%3AClusterConfig%3DClusterConfig.new%29-class-method" class="signature"><strong>.new</strong>(client : Redis = <span class="t">Redis</span>.new, config : ClusterConfig = <span class="t">ClusterConfig</span>.new)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#%5B%5D%28key%3AString%29%3AT-instance-method" class="signature"><strong>#[]</strong>(key : String) : T</a>
+        
+          <div class="summary"><p>Core store operations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#%5B%5D%3D%28key%3AString%2Csession%3AT%29%3AT-instance-method" class="signature"><strong>#[]=</strong>(key : String, session : T) : T</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#%5B%5D%3F%28key%3AString%29%3AT%7CNil-instance-method" class="signature"><strong>#[]?</strong>(key : String) : T | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#all_session_ids%3AArray%28String%29-instance-method" class="signature"><strong>#all_session_ids</strong> : Array(String)</a>
+        
+          <div class="summary"><p>Get all session IDs</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#bulk_delete%28%26predicate%3AT-%3EBool%29%3AInt64-instance-method" class="signature"><strong>#bulk_delete</strong>(&predicate : T -> Bool) : Int64</a>
+        
+          <div class="summary"><p>Delete all sessions matching a predicate</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cache_stats%3ALocalCache%3A%3ACacheStats-instance-method" class="signature"><strong>#cache_stats</strong> : LocalCache::CacheStats</a>
+        
+          <div class="summary"><p>Get local cache statistics</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#circuit_breaker%3ACircuitBreaker%7CNil-instance-method" class="signature"><strong>#circuit_breaker</strong> : CircuitBreaker | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#clear-instance-method" class="signature"><strong>#clear</strong></a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#coordinator%3AClusterCoordinator%28T%29-instance-method" class="signature"><strong>#coordinator</strong> : ClusterCoordinator(T)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#delete%28key%3AString%29-instance-method" class="signature"><strong>#delete</strong>(key : String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#each_session%28%26block%3AT-%3ENil%29%3ANil-instance-method" class="signature"><strong>#each_session</strong>(&block : T -> Nil) : Nil</a>
+        
+          <div class="summary"><p>Iterate over all sessions matching a predicate</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#evict_from_cache%28key%3AString%29%3ABool-instance-method" class="signature"><strong>#evict_from_cache</strong>(key : String) : Bool</a>
+        
+          <div class="summary"><p>Manually evict a session from the local cache (useful for testing)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#healthy%3F%3ABool-instance-method" class="signature"><strong>#healthy?</strong> : Bool</a>
+        
+          <div class="summary"><p>Health check for the underlying Redis store</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redis_store%3ARedisStore%28T%29-instance-method" class="signature"><strong>#redis_store</strong> : RedisStore(T)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#shutdown-instance-method" class="signature"><strong>#shutdown</strong></a>
+        
+          <div class="summary"><p>Graceful shutdown - stops coordinator and closes Redis connection</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#size%3AInt64-instance-method" class="signature"><strong>#size</strong> : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#storage%3AString-instance-method" class="signature"><strong>#storage</strong> : String</a>
+        
+          <div class="summary"><p>Storage abstraction - must be implemented by subclasses</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from module <code><a href="../Session/QueryableStore.html">Session::QueryableStore(T)</a></code></h3>
+  
+  
+    <a href="../Session/QueryableStore.html#all_session_ids%3AArray%28String%29-instance-method" class="tooltip">
+      <span>all_session_ids : Array(String)</span>
+    all_session_ids</a>, 
+    
+  
+    <a href="../Session/QueryableStore.html#bulk_delete%28%26predicate%3AT-%3EBool%29%3AInt64-instance-method" class="tooltip">
+      <span>bulk_delete(&predicate : T -> Bool) : Int64</span>
+    bulk_delete</a>, 
+    
+  
+    <a href="../Session/QueryableStore.html#count_by%28%26predicate%3AT-%3EBool%29%3AInt64-instance-method" class="tooltip">
+      <span>count_by(&predicate : T -> Bool) : Int64</span>
+    count_by</a>, 
+    
+  
+    <a href="../Session/QueryableStore.html#each_session%28%26block%3AT-%3ENil%29%3ANil-instance-method" class="tooltip">
+      <span>each_session(&block : T -> Nil) : Nil</span>
+    each_session</a>, 
+    
+  
+    <a href="../Session/QueryableStore.html#find_by%28%26predicate%3AT-%3EBool%29%3AArray%28T%29-instance-method" class="tooltip">
+      <span>find_by(&predicate : T -> Bool) : Array(T)</span>
+    find_by</a>, 
+    
+  
+    <a href="../Session/QueryableStore.html#find_first%28%26predicate%3AT-%3EBool%29%3AT%7CNil-instance-method" class="tooltip">
+      <span>find_first(&predicate : T -> Bool) : T | Nil</span>
+    find_first</a>
+    
+  
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+  <h3>Instance methods inherited from class <code><a href="../Session/Store.html">Session::Store(T)</a></code></h3>
+  
+  
+    <a href="../Session/Store.html#%5B%5D%28key%3AString%29%3AT-instance-method" class="tooltip">
+      <span>[](key : String) : T</span>
+    []</a>, 
+    
+  
+    <a href="../Session/Store.html#%5B%5D%3D%28key%3AString%2Csession%3AT%29%3AT-instance-method" class="tooltip">
+      <span>[]=(key : String, session : T) : T</span>
+    []=</a>, 
+    
+  
+    <a href="../Session/Store.html#%5B%5D%3F%28key%3AString%29%3AT%7CNil-instance-method" class="tooltip">
+      <span>[]?(key : String) : T | Nil</span>
+    []?</a>, 
+    
+  
+    <a href="../Session/Store.html#authenticate%28%26%3AT-%3E_%29%3AT-instance-method" class="tooltip">
+      <span>authenticate(& : T -> _) : T</span>
+    authenticate</a>, 
+    
+  
+    <a href="../Session/Store.html#build_cookie%28name%3AString%2Cvalue%3AString%2Chost%3AString%3D%22%22%29%3AHTTP%3A%3ACookie-instance-method" class="tooltip">
+      <span>build_cookie(name : String, value : String, host : String = <span class="s">&quot;&quot;</span>) : HTTP::Cookie</span>
+    build_cookie</a>, 
+    
+  
+    <a href="../Session/Store.html#clear-instance-method" class="tooltip">
+      <span>clear</span>
+    clear</a>, 
+    
+  
+    <a href="../Session/Store.html#create%3AT-instance-method" class="tooltip">
+      <span>create : T</span>
+    create</a>, 
+    
+  
+    <a href="../Session/Store.html#create_session_cookie%28host%3AString%29%3AHTTP%3A%3ACookie-instance-method" class="tooltip">
+      <span>create_session_cookie(host : String) : HTTP::Cookie</span>
+    create_session_cookie</a>, 
+    
+  
+    <a href="../Session/Store.html#current_session%3AT-instance-method" class="tooltip">
+      <span>current_session : T</span>
+    current_session</a>, 
+    
+  
+    <a href="../Session/Store.html#current_session%3D%28current_session%3AT%29-instance-method" class="tooltip">
+      <span>current_session=(current_session : T)</span>
+    current_session=</a>, 
+    
+  
+    <a href="../Session/Store.html#current_session%3F%3AT%7CNil-instance-method" class="tooltip">
+      <span>current_session? : T | Nil</span>
+    current_session?</a>, 
+    
+  
+    <a href="../Session/Store.html#delete%28key%3AString%29-instance-method" class="tooltip">
+      <span>delete(key : String)<br/>delete</span>
+    delete</a>, 
+    
+  
+    <a href="../Session/Store.html#encrypts_with_secret%3F%3ABool-instance-method" class="tooltip">
+      <span>encrypts_with_secret? : Bool</span>
+    encrypts_with_secret?</a>, 
+    
+  
+    <a href="../Session/Store.html#flash%3AFlash-instance-method" class="tooltip">
+      <span>flash : Flash</span>
+    flash</a>, 
+    
+  
+    <a href="../Session/Store.html#load_from%28request_cookies%3AHTTP%3A%3ACookies%29%3AT%7CNil-instance-method" class="tooltip">
+      <span>load_from(request_cookies : HTTP::Cookies) : T | Nil</span>
+    load_from</a>, 
+    
+  
+    <a href="../Session/Store.html#on%28event%3ASymbol%2Csession_id%3AString%2Csession%3AT%29-instance-method" class="tooltip">
+      <span>on(event : Symbol, session_id : String, session : T)</span>
+    on</a>, 
+    
+  
+    <a href="../Session/Store.html#regenerate_id%3AT-instance-method" class="tooltip">
+      <span>regenerate_id : T</span>
+    regenerate_id</a>, 
+    
+  
+    <a href="../Session/Store.html#release%3ANil-instance-method" class="tooltip">
+      <span>release : Nil</span>
+    release</a>, 
+    
+  
+    <a href="../Session/Store.html#session_id%3AString-instance-method" class="tooltip">
+      <span>session_id : String</span>
+    session_id</a>, 
+    
+  
+    <a href="../Session/Store.html#session_key-instance-method" class="tooltip">
+      <span>session_key</span>
+    session_key</a>, 
+    
+  
+    <a href="../Session/Store.html#set_cookies%28response_cookies%3AHTTP%3A%3ACookies%2Chost%3AString%3D%22%22%29%3ANil-instance-method" class="tooltip">
+      <span>set_cookies(response_cookies : HTTP::Cookies, host : String = <span class="s">&quot;&quot;</span>) : Nil</span>
+    set_cookies</a>, 
+    
+  
+    <a href="../Session/Store.html#size%3AInt64-instance-method" class="tooltip">
+      <span>size : Int64</span>
+    size</a>, 
+    
+  
+    <a href="../Session/Store.html#storage%3AString-instance-method" class="tooltip">
+      <span>storage : String</span>
+    storage</a>, 
+    
+  
+    <a href="../Session/Store.html#timeout-instance-method" class="tooltip">
+      <span>timeout</span>
+    timeout</a>, 
+    
+  
+    <a href="../Session/Store.html#valid%3F%3ABool-instance-method" class="tooltip">
+      <span>valid? : Bool</span>
+    valid?</a>
+    
+  
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(client:Redis=Redis.new,config:ClusterConfig=ClusterConfig.new)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(client : Redis = <span class="t">Redis</span>.new, config : <a href="../Session/ClusterConfig.html">ClusterConfig</a> = <span class="t">ClusterConfig</span>.new)
+
+        <a class="method-permalink" href="#new%28client%3ARedis%3DRedis.new%2Cconfig%3AClusterConfig%3DClusterConfig.new%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="[](key:String):T-instance-method">
+      <div class="signature">
+        
+        def <strong>[]</strong>(key : String) : T
+
+        <a class="method-permalink" href="#%5B%5D%28key%3AString%29%3AT-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class <a href="../Session/Store.html">Session::Store(T)</a>
+            </div>
+          
+          <p>Core store operations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="[]=(key:String,session:T):T-instance-method">
+      <div class="signature">
+        
+        def <strong>[]=</strong>(key : String, session : T) : T
+
+        <a class="method-permalink" href="#%5B%5D%3D%28key%3AString%2Csession%3AT%29%3AT-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="[]?(key:String):T|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>[]?</strong>(key : String) : T | Nil
+
+        <a class="method-permalink" href="#%5B%5D%3F%28key%3AString%29%3AT%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="all_session_ids:Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>all_session_ids</strong> : Array(String)
+
+        <a class="method-permalink" href="#all_session_ids%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Session/QueryableStore.html">Session::QueryableStore(T)</a>
+            </div>
+          
+          <p>Get all session IDs</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="bulk_delete(&amp;predicate:T-&gt;Bool):Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>bulk_delete</strong>(&predicate : T -> Bool) : Int64
+
+        <a class="method-permalink" href="#bulk_delete%28%26predicate%3AT-%3EBool%29%3AInt64-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Session/QueryableStore.html">Session::QueryableStore(T)</a>
+            </div>
+          
+          <p>Delete all sessions matching a predicate</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cache_stats:LocalCache::CacheStats-instance-method">
+      <div class="signature">
+        
+        def <strong>cache_stats</strong> : <a href="../Session/LocalCache/CacheStats.html">LocalCache::CacheStats</a>
+
+        <a class="method-permalink" href="#cache_stats%3ALocalCache%3A%3ACacheStats-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Get local cache statistics</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="circuit_breaker:CircuitBreaker|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>circuit_breaker</strong> : <a href="../Session/CircuitBreaker.html">CircuitBreaker</a> | Nil
+
+        <a class="method-permalink" href="#circuit_breaker%3ACircuitBreaker%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="clear-instance-method">
+      <div class="signature">
+        
+        def <strong>clear</strong>
+
+        <a class="method-permalink" href="#clear-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="coordinator:ClusterCoordinator(T)-instance-method">
+      <div class="signature">
+        
+        def <strong>coordinator</strong> : <a href="../Session/ClusterCoordinator.html">ClusterCoordinator</a>(T)
+
+        <a class="method-permalink" href="#coordinator%3AClusterCoordinator%28T%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="delete(key:String)-instance-method">
+      <div class="signature">
+        
+        def <strong>delete</strong>(key : String)
+
+        <a class="method-permalink" href="#delete%28key%3AString%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="each_session(&amp;block:T-&gt;Nil):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>each_session</strong>(&block : T -> Nil) : Nil
+
+        <a class="method-permalink" href="#each_session%28%26block%3AT-%3ENil%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Session/QueryableStore.html">Session::QueryableStore(T)</a>
+            </div>
+          
+          <p>Iterate over all sessions matching a predicate</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="evict_from_cache(key:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>evict_from_cache</strong>(key : String) : Bool
+
+        <a class="method-permalink" href="#evict_from_cache%28key%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Manually evict a session from the local cache (useful for testing)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="healthy?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>healthy?</strong> : Bool
+
+        <a class="method-permalink" href="#healthy%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Health check for the underlying Redis store</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redis_store:RedisStore(T)-instance-method">
+      <div class="signature">
+        
+        def <strong>redis_store</strong> : <a href="../Session/RedisStore.html">RedisStore</a>(T)
+
+        <a class="method-permalink" href="#redis_store%3ARedisStore%28T%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="shutdown-instance-method">
+      <div class="signature">
+        
+        def <strong>shutdown</strong>
+
+        <a class="method-permalink" href="#shutdown-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Graceful shutdown - stops coordinator and closes Redis connection</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="size:Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>size</strong> : Int64
+
+        <a class="method-permalink" href="#size%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="storage:String-instance-method">
+      <div class="signature">
+        
+        def <strong>storage</strong> : String
+
+        <a class="method-permalink" href="#storage%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class <a href="../Session/Store.html">Session::Store(T)</a>
+            </div>
+          
+          <p>Storage abstraction - must be implemented by subclasses</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

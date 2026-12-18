@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.1.1">
+<meta name="crystal_docs.project_name" content="session">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="session">
+  <title>Session::Configuration - session 1.1.1</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          session
+        </a>
+      </h1>
+
+      <span class="project-version">
+        1.1.1
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent " data-id="session/Message" data-name="message">
+      <a href="../Message.html">Message</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Encryptor" data-name="message::encryptor">
+      <a href="../Message/Encryptor.html">Encryptor</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Message/Verifier" data-name="message::verifier">
+      <a href="../Message/Verifier.html">Verifier</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Verifier/InvalidSignatureError" data-name="message::verifier::invalidsignatureerror">
+      <a href="../Message/Verifier/InvalidSignatureError.html">InvalidSignatureError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent open current" data-id="session/Session" data-name="session">
+      <a href="../Session.html">Session</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/AuthenticationHandler" data-name="session::authenticationhandler(t)">
+      <a href="../Session/AuthenticationHandler.html">AuthenticationHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Base" data-name="session::base">
+      <a href="../Session/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreaker" data-name="session::circuitbreaker">
+      <a href="../Session/CircuitBreaker.html">CircuitBreaker</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreakerConfig" data-name="session::circuitbreakerconfig">
+      <a href="../Session/CircuitBreakerConfig.html">CircuitBreakerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitOpenException" data-name="session::circuitopenexception">
+      <a href="../Session/CircuitOpenException.html">CircuitOpenException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitState" data-name="session::circuitstate">
+      <a href="../Session/CircuitState.html">CircuitState</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClientFingerprint" data-name="session::clientfingerprint">
+      <a href="../Session/ClientFingerprint.html">ClientFingerprint</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConfig" data-name="session::clusterconfig">
+      <a href="../Session/ClusterConfig.html">ClusterConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConnectionException" data-name="session::clusterconnectionexception">
+      <a href="../Session/ClusterConnectionException.html">ClusterConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterCoordinator" data-name="session::clustercoordinator(t)">
+      <a href="../Session/ClusterCoordinator.html">ClusterCoordinator</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusteredRedisStore" data-name="session::clusteredredisstore(t)">
+      <a href="../Session/ClusteredRedisStore.html">ClusteredRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterException" data-name="session::clusterexception">
+      <a href="../Session/ClusterException.html">ClusterException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessage" data-name="session::clustermessage">
+      <a href="../Session/ClusterMessage.html">ClusterMessage</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessageType" data-name="session::clustermessagetype">
+      <a href="../Session/ClusterMessageType.html">ClusterMessageType</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterSubscriptionException" data-name="session::clustersubscriptionexception">
+      <a href="../Session/ClusterSubscriptionException.html">ClusterSubscriptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CommitOnWrite" data-name="session::commitonwrite">
+      <a href="../Session/CommitOnWrite.html">CommitOnWrite</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Compression" data-name="session::compression">
+      <a href="../Session/Compression.html">Compression</a>
+      
+    </li>
+  
+  <li class=" current" data-id="session/Session/Configuration" data-name="session::configuration">
+      <a href="../Session/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPool" data-name="session::connectionpool">
+      <a href="../Session/ConnectionPool.html">ConnectionPool</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolConfig" data-name="session::connectionpoolconfig">
+      <a href="../Session/ConnectionPoolConfig.html">ConnectionPoolConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolTimeoutException" data-name="session::connectionpooltimeoutexception">
+      <a href="../Session/ConnectionPoolTimeoutException.html">ConnectionPoolTimeoutException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieSizeExceededException" data-name="session::cookiesizeexceededexception">
+      <a href="../Session/CookieSizeExceededException.html">CookieSizeExceededException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieStore" data-name="session::cookiestore(t)">
+      <a href="../Session/CookieStore.html">CookieStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Flash" data-name="session::flash">
+      <a href="../Session/Flash.html">Flash</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InsecureSecretException" data-name="session::insecuresecretexception">
+      <a href="../Session/InsecureSecretException.html">InsecureSecretException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InvalidCookieOptions" data-name="session::invalidcookieoptions">
+      <a href="../Session/InvalidCookieOptions.html">InvalidCookieOptions</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/LocalCache" data-name="session::localcache(t)">
+      <a href="../Session/LocalCache.html">LocalCache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheEntry" data-name="session::localcache::cacheentry(t)">
+      <a href="../Session/LocalCache/CacheEntry.html">CacheEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheStats" data-name="session::localcache::cachestats">
+      <a href="../Session/LocalCache/CacheStats.html">CacheStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/MemoryStore" data-name="session::memorystore(t)">
+      <a href="../Session/MemoryStore.html">MemoryStore</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/Metrics" data-name="session::metrics">
+      <a href="../Session/Metrics.html">Metrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/Metrics/Backend" data-name="session::metrics::backend">
+      <a href="../Session/Metrics/Backend.html">Backend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Helper" data-name="session::metrics::helper">
+      <a href="../Session/Metrics/Helper.html">Helper</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/LogBackend" data-name="session::metrics::logbackend">
+      <a href="../Session/Metrics/LogBackend.html">LogBackend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Names" data-name="session::metrics::names">
+      <a href="../Session/Metrics/Names.html">Names</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/NullBackend" data-name="session::metrics::nullbackend">
+      <a href="../Session/Metrics/NullBackend.html">NullBackend</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/PooledRedisStore" data-name="session::pooledredisstore(t)">
+      <a href="../Session/PooledRedisStore.html">PooledRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Presets" data-name="session::presets">
+      <a href="../Session/Presets.html">Presets</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/QueryableStore" data-name="session::queryablestore(t)">
+      <a href="../Session/QueryableStore.html">QueryableStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisStore" data-name="session::redisstore(t)">
+      <a href="../Session/RedisStore.html">RedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisUtils" data-name="session::redisutils">
+      <a href="../Session/RedisUtils.html">RedisUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Retry" data-name="session::retry">
+      <a href="../Session/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RetryConfig" data-name="session::retryconfig">
+      <a href="../Session/RetryConfig.html">RetryConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionBindingException" data-name="session::sessionbindingexception">
+      <a href="../Session/SessionBindingException.html">SessionBindingException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionCorruptionException" data-name="session::sessioncorruptionexception">
+      <a href="../Session/SessionCorruptionException.html">SessionCorruptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionEncryptionException" data-name="session::sessionencryptionexception">
+      <a href="../Session/SessionEncryptionException.html">SessionEncryptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionExpiredException" data-name="session::sessionexpiredexception">
+      <a href="../Session/SessionExpiredException.html">SessionExpiredException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionHandler" data-name="session::sessionhandler(t)">
+      <a href="../Session/SessionHandler.html">SessionHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionNotFoundException" data-name="session::sessionnotfoundexception">
+      <a href="../Session/SessionNotFoundException.html">SessionNotFoundException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionSerializationException" data-name="session::sessionserializationexception">
+      <a href="../Session/SessionSerializationException.html">SessionSerializationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionValidationException" data-name="session::sessionvalidationexception">
+      <a href="../Session/SessionValidationException.html">SessionValidationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/StorageConnectionException" data-name="session::storageconnectionexception">
+      <a href="../Session/StorageConnectionException.html">StorageConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Store" data-name="session::store(t)">
+      <a href="../Session/Store.html">Store</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> Session::<wbr>Configuration
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../Session/Configuration.html">Session::Configuration</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      configuration.cr
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="DEFAULT_SECRET">
+        <strong>DEFAULT_SECRET</strong> = <code><span class="s">&quot;1sxc1aNxGHTTZKlK5cpCgufJAqGM4G13&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The secret older releases signed with when none was configured. It is public, so it is never
+used by default any more and is refused where <code><a href="../Session/Configuration.html#require_secure_secret%3ABool-instance-method">#require_secure_secret</a></code> holds.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="MIN_SECRET_BYTES">
+        <strong>MIN_SECRET_BYTES</strong> = <code><span class="n">32</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>AES-256 takes a 32-byte key, and the secret is that key unless <code><a href="../Session/Configuration.html#use_kdf%3ABool-instance-method">#use_kdf</a></code> derives one. The HMAC
+signature always uses the secret itself, so the minimum holds with <code><a href="../Session/Configuration.html#use_kdf%3ABool-instance-method">#use_kdf</a></code> too.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="PRODUCTION_ENVIRONMENTS">
+        <strong>PRODUCTION_ENVIRONMENTS</strong> = <code>[<span class="s">&quot;production&quot;</span>, <span class="s">&quot;staging&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Environments that must not run on the published default secret.</p>
+      </dd>
+      
+    
+  </dl>
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#from_preset%28preset%3ASymbol%29%3AConfiguration-class-method" class="signature"><strong>.from_preset</strong>(preset : Symbol) : Configuration</a>
+        
+          <div class="summary"><p>Load configuration from a preset (returns a new Configuration instance) Available presets: :development, :production, :high_security, :testing, :clustered</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#process_secret%3AString-class-method" class="signature"><strong>.process_secret</strong> : String</a>
+        
+          <div class="summary"><p>The random fallback, one per process so every configuration agrees on it; warns once.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#production_environment%3F%3ABool-class-method" class="signature"><strong>.production_environment?</strong> : Bool</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#allow_insecure_cookies%3ABool-instance-method" class="signature"><strong>#allow_insecure_cookies</strong> : Bool</a>
+        
+          <div class="summary"><p>Where a secure secret is required (production, staging), insecure cookies are refused too, unless this opts out explicitly.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#allow_insecure_cookies%3D%28allow_insecure_cookies%3ABool%29-instance-method" class="signature"><strong>#allow_insecure_cookies=</strong>(allow_insecure_cookies : Bool)</a>
+        
+          <div class="summary"><p>Where a secure secret is required (production, staging), insecure cookies are refused too, unless this opts out explicitly.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#apply_preset%28preset%3ASymbol%29%3Aself-instance-method" class="signature"><strong>#apply_preset</strong>(preset : Symbol) : <span class="k">self</span></a>
+        
+          <div class="summary"><p>Apply a preset's settings to this configuration instance Available presets: :development, :production, :high_security, :testing, :clustered</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#bind_to_ip%3ABool-instance-method" class="signature"><strong>#bind_to_ip</strong> : Bool</a>
+        
+          <div class="summary"><p>Session binding: bind sessions to client fingerprint for security</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#bind_to_ip%3D%28bind_to_ip%3ABool%29-instance-method" class="signature"><strong>#bind_to_ip=</strong>(bind_to_ip : Bool)</a>
+        
+          <div class="summary"><p>Session binding: bind sessions to client fingerprint for security</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#bind_to_user_agent%3ABool-instance-method" class="signature"><strong>#bind_to_user_agent</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#bind_to_user_agent%3D%28bind_to_user_agent%3ABool%29-instance-method" class="signature"><strong>#bind_to_user_agent=</strong>(bind_to_user_agent : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#circuit_breaker_config%3ACircuitBreakerConfig-instance-method" class="signature"><strong>#circuit_breaker_config</strong> : CircuitBreakerConfig</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#circuit_breaker_config%3D%28circuit_breaker_config%3ACircuitBreakerConfig%29-instance-method" class="signature"><strong>#circuit_breaker_config=</strong>(circuit_breaker_config : CircuitBreakerConfig)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#circuit_breaker_enabled%3ABool-instance-method" class="signature"><strong>#circuit_breaker_enabled</strong> : Bool</a>
+        
+          <div class="summary"><p>Circuit breaker configuration for Redis connections</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#circuit_breaker_enabled%3D%28circuit_breaker_enabled%3ABool%29-instance-method" class="signature"><strong>#circuit_breaker_enabled=</strong>(circuit_breaker_enabled : Bool)</a>
+        
+          <div class="summary"><p>Circuit breaker configuration for Redis connections</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cluster%3AClusterConfig-instance-method" class="signature"><strong>#cluster</strong> : ClusterConfig</a>
+        
+          <div class="summary"><p>Cluster configuration for multi-node deployments with Redis Pub/Sub</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cluster%3D%28cluster%3AClusterConfig%29-instance-method" class="signature"><strong>#cluster=</strong>(cluster : ClusterConfig)</a>
+        
+          <div class="summary"><p>Cluster configuration for multi-node deployments with Redis Pub/Sub</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#compress_data%3ABool-instance-method" class="signature"><strong>#compress_data</strong> : Bool</a>
+        
+          <div class="summary"><p>Data compression: when enabled, session data is compressed before storage</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#compress_data%3D%28compress_data%3ABool%29-instance-method" class="signature"><strong>#compress_data=</strong>(compress_data : Bool)</a>
+        
+          <div class="summary"><p>Data compression: when enabled, session data is compressed before storage</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#compression_threshold%3AInt32-instance-method" class="signature"><strong>#compression_threshold</strong> : Int32</a>
+        
+          <div class="summary"><p>Minimum size in bytes before compression is applied (smaller data may grow with compression)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#compression_threshold%3D%28compression_threshold%3AInt32%29-instance-method" class="signature"><strong>#compression_threshold=</strong>(compression_threshold : Int32)</a>
+        
+          <div class="summary"><p>Minimum size in bytes before compression is applied (smaller data may grow with compression)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cookie_same_site%3AHTTP%3A%3ACookie%3A%3ASameSite-instance-method" class="signature"><strong>#cookie_same_site</strong> : HTTP::Cookie::SameSite</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cookie_same_site%3D%28cookie_same_site%3AHTTP%3A%3ACookie%3A%3ASameSite%29-instance-method" class="signature"><strong>#cookie_same_site=</strong>(cookie_same_site : HTTP::Cookie::SameSite)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cookie_secure%3ABool-instance-method" class="signature"><strong>#cookie_secure</strong> : Bool</a>
+        
+          <div class="summary"><p>Cookie attributes.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cookie_secure%3D%28cookie_secure%3ABool%29-instance-method" class="signature"><strong>#cookie_secure=</strong>(cookie_secure : Bool)</a>
+        
+          <div class="summary"><p>Cookie attributes.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#digest_algorithm%3ASymbol-instance-method" class="signature"><strong>#digest_algorithm</strong> : Symbol</a>
+        
+          <div class="summary"><p>Digest algorithm for HMAC signatures (:sha256 recommended, :sha1 for legacy)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#digest_algorithm%3D%28digest_algorithm%3ASymbol%29-instance-method" class="signature"><strong>#digest_algorithm=</strong>(digest_algorithm : Symbol)</a>
+        
+          <div class="summary"><p>Digest algorithm for HMAC signatures (:sha256 recommended, :sha1 for legacy)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#digest_fallback%3ABool-instance-method" class="signature"><strong>#digest_fallback</strong> : Bool</a>
+        
+          <div class="summary"><p>Enable auto-fallback to SHA1 for migrating old sessions (logs deprecation warning)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#digest_fallback%3D%28digest_fallback%3ABool%29-instance-method" class="signature"><strong>#digest_fallback=</strong>(digest_fallback : Bool)</a>
+        
+          <div class="summary"><p>Enable auto-fallback to SHA1 for migrating old sessions (logs deprecation warning)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#enable_retry%3ABool-instance-method" class="signature"><strong>#enable_retry</strong> : Bool</a>
+        
+          <div class="summary"><p>Error handling configuration</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#enable_retry%3D%28enable_retry%3ABool%29-instance-method" class="signature"><strong>#enable_retry=</strong>(enable_retry : Bool)</a>
+        
+          <div class="summary"><p>Error handling configuration</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#encrypt_redis_data%3ABool-instance-method" class="signature"><strong>#encrypt_redis_data</strong> : Bool</a>
+        
+          <div class="summary"><p>Redis encryption: when enabled, session data stored in Redis is encrypted</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#encrypt_redis_data%3D%28encrypt_redis_data%3ABool%29-instance-method" class="signature"><strong>#encrypt_redis_data=</strong>(encrypt_redis_data : Bool)</a>
+        
+          <div class="summary"><p>Redis encryption: when enabled, session data stored in Redis is encrypted</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#encryptor%3AMessage%3A%3AEncryptor-instance-method" class="signature"><strong>#encryptor</strong> : Message::Encryptor</a>
+        
+          <div class="summary"><p>The encryptor for the current settings.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fail_fast_on_corruption%3ABool-instance-method" class="signature"><strong>#fail_fast_on_corruption</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fail_fast_on_corruption%3D%28fail_fast_on_corruption%3ABool%29-instance-method" class="signature"><strong>#fail_fast_on_corruption=</strong>(fail_fast_on_corruption : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#kdf_iterations%3AInt32-instance-method" class="signature"><strong>#kdf_iterations</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#kdf_iterations%3D%28kdf_iterations%3AInt32%29-instance-method" class="signature"><strong>#kdf_iterations=</strong>(kdf_iterations : Int32)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#kdf_salt%3AString-instance-method" class="signature"><strong>#kdf_salt</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#kdf_salt%3D%28kdf_salt%3AString%29-instance-method" class="signature"><strong>#kdf_salt=</strong>(kdf_salt : String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#log_errors%3ABool-instance-method" class="signature"><strong>#log_errors</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#log_errors%3D%28log_errors%3ABool%29-instance-method" class="signature"><strong>#log_errors=</strong>(log_errors : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#metrics_backend%3AMetrics%3A%3ABackend-instance-method" class="signature"><strong>#metrics_backend</strong> : Metrics::Backend</a>
+        
+          <div class="summary"><p>Metrics backend for observability (default: NullBackend discards all metrics)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#metrics_backend%3D%28metrics_backend%3AMetrics%3A%3ABackend%29-instance-method" class="signature"><strong>#metrics_backend=</strong>(metrics_backend : Metrics::Backend)</a>
+        
+          <div class="summary"><p>Metrics backend for observability (default: NullBackend discards all metrics)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_client%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method" class="signature"><strong>#on_client</strong> : Proc(String, Session::Base, Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_client%3D%28on_client%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method" class="signature"><strong>#on_client=</strong>(on_client : Proc(String, Session::Base, Nil))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_deleted%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method" class="signature"><strong>#on_deleted</strong> : Proc(String, Session::Base, Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_deleted%3D%28on_deleted%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method" class="signature"><strong>#on_deleted=</strong>(on_deleted : Proc(String, Session::Base, Nil))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_loaded%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method" class="signature"><strong>#on_loaded</strong> : Proc(String, Session::Base, Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_loaded%3D%28on_loaded%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method" class="signature"><strong>#on_loaded=</strong>(on_loaded : Proc(String, Session::Base, Nil))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_regenerated%3AProc%28String%2CString%2CSession%3A%3ABase%2CNil%29-instance-method" class="signature"><strong>#on_regenerated</strong> : Proc(String, String, Session::Base, Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_regenerated%3D%28on_regenerated%3AProc%28String%2CString%2CSession%3A%3ABase%2CNil%29%29-instance-method" class="signature"><strong>#on_regenerated=</strong>(on_regenerated : Proc(String, String, Session::Base, Nil))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_started%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method" class="signature"><strong>#on_started</strong> : Proc(String, Session::Base, Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#on_started%3D%28on_started%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method" class="signature"><strong>#on_started=</strong>(on_started : Proc(String, Session::Base, Nil))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#require_secure_secret%3ABool-instance-method" class="signature"><strong>#require_secure_secret</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#require_secure_secret%3D%28require_secure_secret%3ABool%7CNil%29-instance-method" class="signature"><strong>#require_secure_secret=</strong>(require_secure_secret : Bool | Nil)</a>
+        
+          <div class="summary"><p>Whether a missing or published secret is an error rather than a warning.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retry_config%3ARetryConfig-instance-method" class="signature"><strong>#retry_config</strong> : RetryConfig</a>
+        
+          <div class="summary"><p>Retry configuration for resilient operations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retry_config%3D%28retry_config%3ARetryConfig%29-instance-method" class="signature"><strong>#retry_config=</strong>(retry_config : RetryConfig)</a>
+        
+          <div class="summary"><p>Retry configuration for resilient operations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#secret%3AString-instance-method" class="signature"><strong>#secret</strong> : String</a>
+        
+          <div class="summary"><p>The key sessions are encrypted and signed with: the one configured, else <code>SESSION_SECRET</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#secret%3D%28secret%3AString%7CNil%29-instance-method" class="signature"><strong>#secret=</strong>(secret : String | Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#session-instance-method" class="signature"><strong>#session</strong></a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#session_key%3AString-instance-method" class="signature"><strong>#session_key</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#session_key%3D%28session_key%3AString%29-instance-method" class="signature"><strong>#session_key=</strong>(session_key : String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#sliding_expiration%3ABool-instance-method" class="signature"><strong>#sliding_expiration</strong> : Bool</a>
+        
+          <div class="summary"><p>Sliding expiration: when enabled, session timeout resets on each access</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#sliding_expiration%3D%28sliding_expiration%3ABool%29-instance-method" class="signature"><strong>#sliding_expiration=</strong>(sliding_expiration : Bool)</a>
+        
+          <div class="summary"><p>Sliding expiration: when enabled, session timeout resets on each access</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#timeout%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#timeout</strong> : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#timeout%3D%28timeout%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#timeout=</strong>(timeout : Time::Span)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#trust_proxy_headers%3ABool-instance-method" class="signature"><strong>#trust_proxy_headers</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether <code>X-Forwarded-For</code> and <code>X-Real-IP</code> name the client for IP binding.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#trust_proxy_headers%3D%28trust_proxy_headers%3ABool%29-instance-method" class="signature"><strong>#trust_proxy_headers=</strong>(trust_proxy_headers : Bool)</a>
+        
+          <div class="summary"><p>Whether <code>X-Forwarded-For</code> and <code>X-Real-IP</code> name the client for IP binding.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#use_kdf%3ABool-instance-method" class="signature"><strong>#use_kdf</strong> : Bool</a>
+        
+          <div class="summary"><p>Key Derivation Function (KDF) settings When enabled, derives cipher key from secret using PBKDF2-SHA256</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#use_kdf%3D%28use_kdf%3ABool%29-instance-method" class="signature"><strong>#use_kdf=</strong>(use_kdf : Bool)</a>
+        
+          <div class="summary"><p>Key Derivation Function (KDF) settings When enabled, derives cipher key from secret using PBKDF2-SHA256</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#using_default_secret%3F%3ABool-instance-method" class="signature"><strong>#using_default_secret?</strong> : Bool</a>
+        
+          <div class="summary"><p>Check if the current secret is the insecure default</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#validate_cookie_options%21%3ANil-instance-method" class="signature"><strong>#validate_cookie_options!</strong> : Nil</a>
+        
+          <div class="summary"><p>Raises <code><a href="../Session/InvalidCookieOptions.html">InvalidCookieOptions</a></code> for cookie options browsers reject or that defeat the secret requirement.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#validate_secret%21%3ANil-instance-method" class="signature"><strong>#validate_secret!</strong> : Nil</a>
+        
+          <div class="summary"><p>Validate secret security - warns or raises based on configuration</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#validate_secret_for%21%28store%3AStore%29%3ANil-instance-method" class="signature"><strong>#validate_secret_for!</strong>(store : Store) : Nil</a>
+        
+          <div class="summary"><p>Raises <code><a href="../Session/InsecureSecretException.html">InsecureSecretException</a></code> when <code>store</code> encrypts with the secret (<code><a href="../Session/Store.html#encrypts_with_secret%3F%3ABool-instance-method">Store#encrypts_with_secret?</a></code>: a <code><a href="../Session/CookieStore.html">CookieStore</a></code>, or a Redis store with <code><a href="../Session/Configuration.html#encrypt_redis_data%3ABool-instance-method">#encrypt_redis_data</a></code>) and the secret is missing, published or too short.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="from_preset(preset:Symbol):Configuration-class-method">
+      <div class="signature">
+        
+        def self.<strong>from_preset</strong>(preset : Symbol) : <a href="../Session/Configuration.html">Configuration</a>
+
+        <a class="method-permalink" href="#from_preset%28preset%3ASymbol%29%3AConfiguration-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Load configuration from a preset (returns a new Configuration instance)
+Available presets: :development, :production, :high_security, :testing, :clustered</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="process_secret:String-class-method">
+      <div class="signature">
+        
+        def self.<strong>process_secret</strong> : String
+
+        <a class="method-permalink" href="#process_secret%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The random fallback, one per process so every configuration agrees on it; warns once.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="production_environment?:Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>production_environment?</strong> : Bool
+
+        <a class="method-permalink" href="#production_environment%3F%3ABool-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="allow_insecure_cookies:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>allow_insecure_cookies</strong> : Bool
+
+        <a class="method-permalink" href="#allow_insecure_cookies%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Where a secure secret is required (production, staging), insecure cookies are refused too,
+unless this opts out explicitly.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="allow_insecure_cookies=(allow_insecure_cookies:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>allow_insecure_cookies=</strong>(allow_insecure_cookies : Bool)
+
+        <a class="method-permalink" href="#allow_insecure_cookies%3D%28allow_insecure_cookies%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Where a secure secret is required (production, staging), insecure cookies are refused too,
+unless this opts out explicitly.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="apply_preset(preset:Symbol):self-instance-method">
+      <div class="signature">
+        
+        def <strong>apply_preset</strong>(preset : Symbol) : <span class="k">self</span>
+
+        <a class="method-permalink" href="#apply_preset%28preset%3ASymbol%29%3Aself-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Apply a preset's settings to this configuration instance
+Available presets: :development, :production, :high_security, :testing, :clustered</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="bind_to_ip:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>bind_to_ip</strong> : Bool
+
+        <a class="method-permalink" href="#bind_to_ip%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Session binding: bind sessions to client fingerprint for security</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="bind_to_ip=(bind_to_ip:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>bind_to_ip=</strong>(bind_to_ip : Bool)
+
+        <a class="method-permalink" href="#bind_to_ip%3D%28bind_to_ip%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Session binding: bind sessions to client fingerprint for security</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="bind_to_user_agent:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>bind_to_user_agent</strong> : Bool
+
+        <a class="method-permalink" href="#bind_to_user_agent%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="bind_to_user_agent=(bind_to_user_agent:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>bind_to_user_agent=</strong>(bind_to_user_agent : Bool)
+
+        <a class="method-permalink" href="#bind_to_user_agent%3D%28bind_to_user_agent%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="circuit_breaker_config:CircuitBreakerConfig-instance-method">
+      <div class="signature">
+        
+        def <strong>circuit_breaker_config</strong> : <a href="../Session/CircuitBreakerConfig.html">CircuitBreakerConfig</a>
+
+        <a class="method-permalink" href="#circuit_breaker_config%3ACircuitBreakerConfig-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="circuit_breaker_config=(circuit_breaker_config:CircuitBreakerConfig)-instance-method">
+      <div class="signature">
+        
+        def <strong>circuit_breaker_config=</strong>(circuit_breaker_config : <a href="../Session/CircuitBreakerConfig.html">CircuitBreakerConfig</a>)
+
+        <a class="method-permalink" href="#circuit_breaker_config%3D%28circuit_breaker_config%3ACircuitBreakerConfig%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="circuit_breaker_enabled:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>circuit_breaker_enabled</strong> : Bool
+
+        <a class="method-permalink" href="#circuit_breaker_enabled%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Circuit breaker configuration for Redis connections</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="circuit_breaker_enabled=(circuit_breaker_enabled:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>circuit_breaker_enabled=</strong>(circuit_breaker_enabled : Bool)
+
+        <a class="method-permalink" href="#circuit_breaker_enabled%3D%28circuit_breaker_enabled%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Circuit breaker configuration for Redis connections</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cluster:ClusterConfig-instance-method">
+      <div class="signature">
+        
+        def <strong>cluster</strong> : <a href="../Session/ClusterConfig.html">ClusterConfig</a>
+
+        <a class="method-permalink" href="#cluster%3AClusterConfig-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Cluster configuration for multi-node deployments with Redis Pub/Sub</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cluster=(cluster:ClusterConfig)-instance-method">
+      <div class="signature">
+        
+        def <strong>cluster=</strong>(cluster : <a href="../Session/ClusterConfig.html">ClusterConfig</a>)
+
+        <a class="method-permalink" href="#cluster%3D%28cluster%3AClusterConfig%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Cluster configuration for multi-node deployments with Redis Pub/Sub</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="compress_data:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>compress_data</strong> : Bool
+
+        <a class="method-permalink" href="#compress_data%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Data compression: when enabled, session data is compressed before storage</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="compress_data=(compress_data:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>compress_data=</strong>(compress_data : Bool)
+
+        <a class="method-permalink" href="#compress_data%3D%28compress_data%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Data compression: when enabled, session data is compressed before storage</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="compression_threshold:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>compression_threshold</strong> : Int32
+
+        <a class="method-permalink" href="#compression_threshold%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Minimum size in bytes before compression is applied (smaller data may grow with compression)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="compression_threshold=(compression_threshold:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>compression_threshold=</strong>(compression_threshold : Int32)
+
+        <a class="method-permalink" href="#compression_threshold%3D%28compression_threshold%3AInt32%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Minimum size in bytes before compression is applied (smaller data may grow with compression)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cookie_same_site:HTTP::Cookie::SameSite-instance-method">
+      <div class="signature">
+        
+        def <strong>cookie_same_site</strong> : HTTP::Cookie::SameSite
+
+        <a class="method-permalink" href="#cookie_same_site%3AHTTP%3A%3ACookie%3A%3ASameSite-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cookie_same_site=(cookie_same_site:HTTP::Cookie::SameSite)-instance-method">
+      <div class="signature">
+        
+        def <strong>cookie_same_site=</strong>(cookie_same_site : HTTP::Cookie::SameSite)
+
+        <a class="method-permalink" href="#cookie_same_site%3D%28cookie_same_site%3AHTTP%3A%3ACookie%3A%3ASameSite%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cookie_secure:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>cookie_secure</strong> : Bool
+
+        <a class="method-permalink" href="#cookie_secure%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Cookie attributes. Cookies are always HttpOnly. Secure keeps them off plain http (browsers
+still accept a Secure cookie over http on localhost); turn it off only for an http-only setup.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cookie_secure=(cookie_secure:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>cookie_secure=</strong>(cookie_secure : Bool)
+
+        <a class="method-permalink" href="#cookie_secure%3D%28cookie_secure%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Cookie attributes. Cookies are always HttpOnly. Secure keeps them off plain http (browsers
+still accept a Secure cookie over http on localhost); turn it off only for an http-only setup.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="digest_algorithm:Symbol-instance-method">
+      <div class="signature">
+        
+        def <strong>digest_algorithm</strong> : Symbol
+
+        <a class="method-permalink" href="#digest_algorithm%3ASymbol-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Digest algorithm for HMAC signatures (:sha256 recommended, :sha1 for legacy)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="digest_algorithm=(digest_algorithm:Symbol)-instance-method">
+      <div class="signature">
+        
+        def <strong>digest_algorithm=</strong>(digest_algorithm : Symbol)
+
+        <a class="method-permalink" href="#digest_algorithm%3D%28digest_algorithm%3ASymbol%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Digest algorithm for HMAC signatures (:sha256 recommended, :sha1 for legacy)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="digest_fallback:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>digest_fallback</strong> : Bool
+
+        <a class="method-permalink" href="#digest_fallback%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Enable auto-fallback to SHA1 for migrating old sessions (logs deprecation warning)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="digest_fallback=(digest_fallback:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>digest_fallback=</strong>(digest_fallback : Bool)
+
+        <a class="method-permalink" href="#digest_fallback%3D%28digest_fallback%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Enable auto-fallback to SHA1 for migrating old sessions (logs deprecation warning)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="enable_retry:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>enable_retry</strong> : Bool
+
+        <a class="method-permalink" href="#enable_retry%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Error handling configuration</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="enable_retry=(enable_retry:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>enable_retry=</strong>(enable_retry : Bool)
+
+        <a class="method-permalink" href="#enable_retry%3D%28enable_retry%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Error handling configuration</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="encrypt_redis_data:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>encrypt_redis_data</strong> : Bool
+
+        <a class="method-permalink" href="#encrypt_redis_data%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Redis encryption: when enabled, session data stored in Redis is encrypted</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="encrypt_redis_data=(encrypt_redis_data:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>encrypt_redis_data=</strong>(encrypt_redis_data : Bool)
+
+        <a class="method-permalink" href="#encrypt_redis_data%3D%28encrypt_redis_data%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Redis encryption: when enabled, session data stored in Redis is encrypted</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="encryptor:Message::Encryptor-instance-method">
+      <div class="signature">
+        
+        def <strong>encryptor</strong> : <a href="../Message/Encryptor.html">Message::Encryptor</a>
+
+        <a class="method-permalink" href="#encryptor%3AMessage%3A%3AEncryptor-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The encryptor for the current settings. It is reused while they stay the same, so PBKDF2
+(<code><a href="../Session/Configuration.html#use_kdf%3ABool-instance-method">#use_kdf</a></code>) runs once per secret, salt and iteration count, not on every encrypt and decrypt.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fail_fast_on_corruption:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>fail_fast_on_corruption</strong> : Bool
+
+        <a class="method-permalink" href="#fail_fast_on_corruption%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fail_fast_on_corruption=(fail_fast_on_corruption:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>fail_fast_on_corruption=</strong>(fail_fast_on_corruption : Bool)
+
+        <a class="method-permalink" href="#fail_fast_on_corruption%3D%28fail_fast_on_corruption%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="kdf_iterations:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>kdf_iterations</strong> : Int32
+
+        <a class="method-permalink" href="#kdf_iterations%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="kdf_iterations=(kdf_iterations:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>kdf_iterations=</strong>(kdf_iterations : Int32)
+
+        <a class="method-permalink" href="#kdf_iterations%3D%28kdf_iterations%3AInt32%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="kdf_salt:String-instance-method">
+      <div class="signature">
+        
+        def <strong>kdf_salt</strong> : String
+
+        <a class="method-permalink" href="#kdf_salt%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="kdf_salt=(kdf_salt:String)-instance-method">
+      <div class="signature">
+        
+        def <strong>kdf_salt=</strong>(kdf_salt : String)
+
+        <a class="method-permalink" href="#kdf_salt%3D%28kdf_salt%3AString%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="log_errors:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>log_errors</strong> : Bool
+
+        <a class="method-permalink" href="#log_errors%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="log_errors=(log_errors:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>log_errors=</strong>(log_errors : Bool)
+
+        <a class="method-permalink" href="#log_errors%3D%28log_errors%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="metrics_backend:Metrics::Backend-instance-method">
+      <div class="signature">
+        
+        def <strong>metrics_backend</strong> : <a href="../Session/Metrics/Backend.html">Metrics::Backend</a>
+
+        <a class="method-permalink" href="#metrics_backend%3AMetrics%3A%3ABackend-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Metrics backend for observability (default: NullBackend discards all metrics)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="metrics_backend=(metrics_backend:Metrics::Backend)-instance-method">
+      <div class="signature">
+        
+        def <strong>metrics_backend=</strong>(metrics_backend : <a href="../Session/Metrics/Backend.html">Metrics::Backend</a>)
+
+        <a class="method-permalink" href="#metrics_backend%3D%28metrics_backend%3AMetrics%3A%3ABackend%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Metrics backend for observability (default: NullBackend discards all metrics)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_client:Proc(String,Session::Base,Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>on_client</strong> : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil)
+
+        <a class="method-permalink" href="#on_client%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_client=(on_client:Proc(String,Session::Base,Nil))-instance-method">
+      <div class="signature">
+        
+        def <strong>on_client=</strong>(on_client : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil))
+
+        <a class="method-permalink" href="#on_client%3D%28on_client%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_deleted:Proc(String,Session::Base,Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>on_deleted</strong> : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil)
+
+        <a class="method-permalink" href="#on_deleted%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_deleted=(on_deleted:Proc(String,Session::Base,Nil))-instance-method">
+      <div class="signature">
+        
+        def <strong>on_deleted=</strong>(on_deleted : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil))
+
+        <a class="method-permalink" href="#on_deleted%3D%28on_deleted%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_loaded:Proc(String,Session::Base,Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>on_loaded</strong> : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil)
+
+        <a class="method-permalink" href="#on_loaded%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_loaded=(on_loaded:Proc(String,Session::Base,Nil))-instance-method">
+      <div class="signature">
+        
+        def <strong>on_loaded=</strong>(on_loaded : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil))
+
+        <a class="method-permalink" href="#on_loaded%3D%28on_loaded%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_regenerated:Proc(String,String,Session::Base,Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>on_regenerated</strong> : Proc(String, String, <a href="../Session/Base.html">Session::Base</a>, Nil)
+
+        <a class="method-permalink" href="#on_regenerated%3AProc%28String%2CString%2CSession%3A%3ABase%2CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_regenerated=(on_regenerated:Proc(String,String,Session::Base,Nil))-instance-method">
+      <div class="signature">
+        
+        def <strong>on_regenerated=</strong>(on_regenerated : Proc(String, String, <a href="../Session/Base.html">Session::Base</a>, Nil))
+
+        <a class="method-permalink" href="#on_regenerated%3D%28on_regenerated%3AProc%28String%2CString%2CSession%3A%3ABase%2CNil%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_started:Proc(String,Session::Base,Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>on_started</strong> : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil)
+
+        <a class="method-permalink" href="#on_started%3AProc%28String%2CSession%3A%3ABase%2CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="on_started=(on_started:Proc(String,Session::Base,Nil))-instance-method">
+      <div class="signature">
+        
+        def <strong>on_started=</strong>(on_started : Proc(String, <a href="../Session/Base.html">Session::Base</a>, Nil))
+
+        <a class="method-permalink" href="#on_started%3D%28on_started%3AProc%28String%2CSession%3A%3ABase%2CNil%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="require_secure_secret:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>require_secure_secret</strong> : Bool
+
+        <a class="method-permalink" href="#require_secure_secret%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="require_secure_secret=(require_secure_secret:Bool|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>require_secure_secret=</strong>(require_secure_secret : Bool | Nil)
+
+        <a class="method-permalink" href="#require_secure_secret%3D%28require_secure_secret%3ABool%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether a missing or published secret is an error rather than a warning. Unless set, it holds
+in production and staging, read from <code>CRYSTAL_ENV</code> (case-insensitive) each time it is checked.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retry_config:RetryConfig-instance-method">
+      <div class="signature">
+        
+        def <strong>retry_config</strong> : <a href="../Session/RetryConfig.html">RetryConfig</a>
+
+        <a class="method-permalink" href="#retry_config%3ARetryConfig-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Retry configuration for resilient operations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retry_config=(retry_config:RetryConfig)-instance-method">
+      <div class="signature">
+        
+        def <strong>retry_config=</strong>(retry_config : <a href="../Session/RetryConfig.html">RetryConfig</a>)
+
+        <a class="method-permalink" href="#retry_config%3D%28retry_config%3ARetryConfig%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Retry configuration for resilient operations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="secret:String-instance-method">
+      <div class="signature">
+        
+        def <strong>secret</strong> : String
+
+        <a class="method-permalink" href="#secret%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The key sessions are encrypted and signed with: the one configured, else <code>SESSION_SECRET</code>.
+Without either, <code><a href="../Session/InsecureSecretException.html">InsecureSecretException</a></code> where <code><a href="../Session/Configuration.html#require_secure_secret%3ABool-instance-method">#require_secure_secret</a></code> holds, and otherwise a
+random key for this process only (sessions do not survive a restart or reach another instance).
+Not memoised: the random fallback is refused again as soon as <code><a href="../Session/Configuration.html#require_secure_secret%3ABool-instance-method">#require_secure_secret</a></code> holds.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="secret=(secret:String|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>secret=</strong>(secret : String | Nil)
+
+        <a class="method-permalink" href="#secret%3D%28secret%3AString%7CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="session-instance-method">
+      <div class="signature">
+        
+        def <strong>session</strong>
+
+        <a class="method-permalink" href="#session-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="session_key:String-instance-method">
+      <div class="signature">
+        
+        def <strong>session_key</strong> : String
+
+        <a class="method-permalink" href="#session_key%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="session_key=(session_key:String)-instance-method">
+      <div class="signature">
+        
+        def <strong>session_key=</strong>(session_key : String)
+
+        <a class="method-permalink" href="#session_key%3D%28session_key%3AString%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="sliding_expiration:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>sliding_expiration</strong> : Bool
+
+        <a class="method-permalink" href="#sliding_expiration%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Sliding expiration: when enabled, session timeout resets on each access</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="sliding_expiration=(sliding_expiration:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>sliding_expiration=</strong>(sliding_expiration : Bool)
+
+        <a class="method-permalink" href="#sliding_expiration%3D%28sliding_expiration%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Sliding expiration: when enabled, session timeout resets on each access</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="timeout:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>timeout</strong> : Time::Span
+
+        <a class="method-permalink" href="#timeout%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="timeout=(timeout:Time::Span)-instance-method">
+      <div class="signature">
+        
+        def <strong>timeout=</strong>(timeout : Time::Span)
+
+        <a class="method-permalink" href="#timeout%3D%28timeout%3ATime%3A%3ASpan%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="trust_proxy_headers:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>trust_proxy_headers</strong> : Bool
+
+        <a class="method-permalink" href="#trust_proxy_headers%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <code>X-Forwarded-For</code> and <code>X-Real-IP</code> name the client for IP binding. Any client can
+send them, so they are believed only when a trusted proxy in front of the app sets them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="trust_proxy_headers=(trust_proxy_headers:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>trust_proxy_headers=</strong>(trust_proxy_headers : Bool)
+
+        <a class="method-permalink" href="#trust_proxy_headers%3D%28trust_proxy_headers%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <code>X-Forwarded-For</code> and <code>X-Real-IP</code> name the client for IP binding. Any client can
+send them, so they are believed only when a trusted proxy in front of the app sets them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="use_kdf:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>use_kdf</strong> : Bool
+
+        <a class="method-permalink" href="#use_kdf%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Key Derivation Function (KDF) settings
+When enabled, derives cipher key from secret using PBKDF2-SHA256</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="use_kdf=(use_kdf:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>use_kdf=</strong>(use_kdf : Bool)
+
+        <a class="method-permalink" href="#use_kdf%3D%28use_kdf%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Key Derivation Function (KDF) settings
+When enabled, derives cipher key from secret using PBKDF2-SHA256</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="using_default_secret?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>using_default_secret?</strong> : Bool
+
+        <a class="method-permalink" href="#using_default_secret%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Check if the current secret is the insecure default</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="validate_cookie_options!:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>validate_cookie_options!</strong> : Nil
+
+        <a class="method-permalink" href="#validate_cookie_options%21%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Raises <code><a href="../Session/InvalidCookieOptions.html">InvalidCookieOptions</a></code> for cookie options browsers reject or that defeat the secret requirement.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="validate_secret!:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>validate_secret!</strong> : Nil
+
+        <a class="method-permalink" href="#validate_secret%21%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Validate secret security - warns or raises based on configuration</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="validate_secret_for!(store:Store):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>validate_secret_for!</strong>(store : <a href="../Session/Store.html">Store</a>) : Nil
+
+        <a class="method-permalink" href="#validate_secret_for%21%28store%3AStore%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Raises <code><a href="../Session/InsecureSecretException.html">InsecureSecretException</a></code> when <code>store</code> encrypts with the secret (<code><a href="../Session/Store.html#encrypts_with_secret%3F%3ABool-instance-method">Store#encrypts_with_secret?</a></code>:
+a <code><a href="../Session/CookieStore.html">CookieStore</a></code>, or a Redis store with <code><a href="../Session/Configuration.html#encrypt_redis_data%3ABool-instance-method">#encrypt_redis_data</a></code>) and the secret is missing, published
+or too short.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

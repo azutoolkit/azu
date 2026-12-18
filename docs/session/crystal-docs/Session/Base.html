@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.1.1">
+<meta name="crystal_docs.project_name" content="session">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="session">
+  <title>Session::Base - session 1.1.1</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          session
+        </a>
+      </h1>
+
+      <span class="project-version">
+        1.1.1
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent " data-id="session/Message" data-name="message">
+      <a href="../Message.html">Message</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Encryptor" data-name="message::encryptor">
+      <a href="../Message/Encryptor.html">Encryptor</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Message/Verifier" data-name="message::verifier">
+      <a href="../Message/Verifier.html">Verifier</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Message/Verifier/InvalidSignatureError" data-name="message::verifier::invalidsignatureerror">
+      <a href="../Message/Verifier/InvalidSignatureError.html">InvalidSignatureError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent open current" data-id="session/Session" data-name="session">
+      <a href="../Session.html">Session</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/AuthenticationHandler" data-name="session::authenticationhandler(t)">
+      <a href="../Session/AuthenticationHandler.html">AuthenticationHandler</a>
+      
+    </li>
+  
+  <li class=" current" data-id="session/Session/Base" data-name="session::base">
+      <a href="../Session/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreaker" data-name="session::circuitbreaker">
+      <a href="../Session/CircuitBreaker.html">CircuitBreaker</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitBreakerConfig" data-name="session::circuitbreakerconfig">
+      <a href="../Session/CircuitBreakerConfig.html">CircuitBreakerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitOpenException" data-name="session::circuitopenexception">
+      <a href="../Session/CircuitOpenException.html">CircuitOpenException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CircuitState" data-name="session::circuitstate">
+      <a href="../Session/CircuitState.html">CircuitState</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClientFingerprint" data-name="session::clientfingerprint">
+      <a href="../Session/ClientFingerprint.html">ClientFingerprint</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConfig" data-name="session::clusterconfig">
+      <a href="../Session/ClusterConfig.html">ClusterConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterConnectionException" data-name="session::clusterconnectionexception">
+      <a href="../Session/ClusterConnectionException.html">ClusterConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterCoordinator" data-name="session::clustercoordinator(t)">
+      <a href="../Session/ClusterCoordinator.html">ClusterCoordinator</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusteredRedisStore" data-name="session::clusteredredisstore(t)">
+      <a href="../Session/ClusteredRedisStore.html">ClusteredRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterException" data-name="session::clusterexception">
+      <a href="../Session/ClusterException.html">ClusterException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessage" data-name="session::clustermessage">
+      <a href="../Session/ClusterMessage.html">ClusterMessage</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterMessageType" data-name="session::clustermessagetype">
+      <a href="../Session/ClusterMessageType.html">ClusterMessageType</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ClusterSubscriptionException" data-name="session::clustersubscriptionexception">
+      <a href="../Session/ClusterSubscriptionException.html">ClusterSubscriptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CommitOnWrite" data-name="session::commitonwrite">
+      <a href="../Session/CommitOnWrite.html">CommitOnWrite</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Compression" data-name="session::compression">
+      <a href="../Session/Compression.html">Compression</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Configuration" data-name="session::configuration">
+      <a href="../Session/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPool" data-name="session::connectionpool">
+      <a href="../Session/ConnectionPool.html">ConnectionPool</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolConfig" data-name="session::connectionpoolconfig">
+      <a href="../Session/ConnectionPoolConfig.html">ConnectionPoolConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/ConnectionPoolTimeoutException" data-name="session::connectionpooltimeoutexception">
+      <a href="../Session/ConnectionPoolTimeoutException.html">ConnectionPoolTimeoutException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieSizeExceededException" data-name="session::cookiesizeexceededexception">
+      <a href="../Session/CookieSizeExceededException.html">CookieSizeExceededException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/CookieStore" data-name="session::cookiestore(t)">
+      <a href="../Session/CookieStore.html">CookieStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Flash" data-name="session::flash">
+      <a href="../Session/Flash.html">Flash</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InsecureSecretException" data-name="session::insecuresecretexception">
+      <a href="../Session/InsecureSecretException.html">InsecureSecretException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/InvalidCookieOptions" data-name="session::invalidcookieoptions">
+      <a href="../Session/InvalidCookieOptions.html">InvalidCookieOptions</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/LocalCache" data-name="session::localcache(t)">
+      <a href="../Session/LocalCache.html">LocalCache</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheEntry" data-name="session::localcache::cacheentry(t)">
+      <a href="../Session/LocalCache/CacheEntry.html">CacheEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/LocalCache/CacheStats" data-name="session::localcache::cachestats">
+      <a href="../Session/LocalCache/CacheStats.html">CacheStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/MemoryStore" data-name="session::memorystore(t)">
+      <a href="../Session/MemoryStore.html">MemoryStore</a>
+      
+    </li>
+  
+  <li class="parent " data-id="session/Session/Metrics" data-name="session::metrics">
+      <a href="../Session/Metrics.html">Metrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="session/Session/Metrics/Backend" data-name="session::metrics::backend">
+      <a href="../Session/Metrics/Backend.html">Backend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Helper" data-name="session::metrics::helper">
+      <a href="../Session/Metrics/Helper.html">Helper</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/LogBackend" data-name="session::metrics::logbackend">
+      <a href="../Session/Metrics/LogBackend.html">LogBackend</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/Names" data-name="session::metrics::names">
+      <a href="../Session/Metrics/Names.html">Names</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Metrics/NullBackend" data-name="session::metrics::nullbackend">
+      <a href="../Session/Metrics/NullBackend.html">NullBackend</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/PooledRedisStore" data-name="session::pooledredisstore(t)">
+      <a href="../Session/PooledRedisStore.html">PooledRedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Presets" data-name="session::presets">
+      <a href="../Session/Presets.html">Presets</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/QueryableStore" data-name="session::queryablestore(t)">
+      <a href="../Session/QueryableStore.html">QueryableStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisStore" data-name="session::redisstore(t)">
+      <a href="../Session/RedisStore.html">RedisStore</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RedisUtils" data-name="session::redisutils">
+      <a href="../Session/RedisUtils.html">RedisUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Retry" data-name="session::retry">
+      <a href="../Session/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/RetryConfig" data-name="session::retryconfig">
+      <a href="../Session/RetryConfig.html">RetryConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionBindingException" data-name="session::sessionbindingexception">
+      <a href="../Session/SessionBindingException.html">SessionBindingException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionCorruptionException" data-name="session::sessioncorruptionexception">
+      <a href="../Session/SessionCorruptionException.html">SessionCorruptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionEncryptionException" data-name="session::sessionencryptionexception">
+      <a href="../Session/SessionEncryptionException.html">SessionEncryptionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionExpiredException" data-name="session::sessionexpiredexception">
+      <a href="../Session/SessionExpiredException.html">SessionExpiredException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionHandler" data-name="session::sessionhandler(t)">
+      <a href="../Session/SessionHandler.html">SessionHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionNotFoundException" data-name="session::sessionnotfoundexception">
+      <a href="../Session/SessionNotFoundException.html">SessionNotFoundException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionSerializationException" data-name="session::sessionserializationexception">
+      <a href="../Session/SessionSerializationException.html">SessionSerializationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/SessionValidationException" data-name="session::sessionvalidationexception">
+      <a href="../Session/SessionValidationException.html">SessionValidationException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/StorageConnectionException" data-name="session::storageconnectionexception">
+      <a href="../Session/StorageConnectionException.html">StorageConnectionException</a>
+      
+    </li>
+  
+  <li class=" " data-id="session/Session/Store" data-name="session::store(t)">
+      <a href="../Session/Store.html">Store</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> Session::<wbr>Base
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../Session/Base.html">Session::Base</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Base class for session data</p>
+<p>Subclass this to define your session's data structure.
+Override <code><a href="../Session/Base.html#authenticated%3F%3ABool-instance-method">#authenticated?</a></code> to reflect your authentication logic.</p>
+<p>Example:</p>
+<pre><code class="language-crystal"><span class="k">class</span> <span class="t">UserSession</span> <span class="o">&lt;</span> <span class="t">Session</span><span class="t">::</span><span class="t">Base</span>
+property? authenticated : <span class="t">Bool</span> <span class="o">=</span> <span class="n">false</span>
+property username : <span class="t">String</span>? <span class="o">=</span> <span class="n">nil</span>
+
+<span class="k">def</span> <span class="m">authenticated?</span> : <span class="t">Bool</span>
+  @authenticated
+<span class="k">end</span>
+<span class="k">end</span></code></pre>
+
+
+
+
+
+
+
+  <h2>
+    <a id="included-modules" class="anchor" href="#included-modules">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Included Modules
+  </h2>
+  <ul class="other-types-list">
+    
+      <li class="other-type">JSON::Serializable</li>
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      base.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28pull%3AJSON%3A%3APullParser%29-class-method" class="signature"><strong>.new</strong>(pull : JSON::PullParser)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new-class-method" class="signature"><strong>.new</strong></a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28%2A%2C__pull_for_json_serializablepull%3AJSON%3A%3APullParser%29-class-method" class="signature"><strong>.new</strong>(*, __pull_for_json_serializable pull : JSON::PullParser)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#%3D%3D%28other%3ABase%29-instance-method" class="signature"><strong>#==</strong>(other : Base)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#authenticated%3F%3ABool-instance-method" class="signature"><strong>#authenticated?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#client_fingerprint%3AClientFingerprint%7CNil-instance-method" class="signature"><strong>#client_fingerprint</strong> : ClientFingerprint | Nil</a>
+        
+          <div class="summary"><p>The client the session was first used from, when session binding is enabled.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#client_fingerprint%3D%28client_fingerprint%3AClientFingerprint%7CNil%29-instance-method" class="signature"><strong>#client_fingerprint=</strong>(client_fingerprint : ClientFingerprint | Nil)</a>
+        
+          <div class="summary"><p>The client the session was first used from, when session binding is enabled.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#created_at%3ATime-instance-method" class="signature"><strong>#created_at</strong> : Time</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#expired%3F-instance-method" class="signature"><strong>#expired?</strong></a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#expires_at%3ATime-instance-method" class="signature"><strong>#expires_at</strong> : Time</a>
+        
+          <div class="summary"><p>Required in a stored or signed payload (see <code>after_initialize</code>): the default is for <code><a href="../Session/Base.html#new-class-method">.new</a></code> only.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#expires_at%3D%28expires_at%3ATime%29-instance-method" class="signature"><strong>#expires_at=</strong>(expires_at : Time)</a>
+        
+          <div class="summary"><p>Required in a stored or signed payload (see <code>after_initialize</code>): the default is for <code><a href="../Session/Base.html#new-class-method">.new</a></code> only.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#flash%3AFlash-instance-method" class="signature"><strong>#flash</strong> : Flash</a>
+        
+          <div class="summary"><p>Messages for the next request.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#session_id%3AString-instance-method" class="signature"><strong>#session_id</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#time_until_expiry%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#time_until_expiry</strong> : Time::Span</a>
+        
+          <div class="summary"><p>Get time remaining until session expires</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#touch%3ANil-instance-method" class="signature"><strong>#touch</strong> : Nil</a>
+        
+          <div class="summary"><p>Extend the session expiration time (for sliding expiration)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#valid%3F-instance-method" class="signature"><strong>#valid?</strong></a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(pull:JSON::PullParser)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(pull : JSON::PullParser)
+
+        <a class="method-permalink" href="#new%28pull%3AJSON%3A%3APullParser%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>
+
+        <a class="method-permalink" href="#new-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(*,__pull_for_json_serializablepull:JSON::PullParser)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(*, __pull_for_json_serializable pull : JSON::PullParser)
+
+        <a class="method-permalink" href="#new%28%2A%2C__pull_for_json_serializablepull%3AJSON%3A%3APullParser%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="==(other:Base)-instance-method">
+      <div class="signature">
+        
+        def <strong>==</strong>(other : <a href="../Session/Base.html">Base</a>)
+
+        <a class="method-permalink" href="#%3D%3D%28other%3ABase%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="authenticated?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>authenticated?</strong> : Bool
+
+        <a class="method-permalink" href="#authenticated%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="client_fingerprint:ClientFingerprint|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>client_fingerprint</strong> : <a href="../Session/ClientFingerprint.html">ClientFingerprint</a> | Nil
+
+        <a class="method-permalink" href="#client_fingerprint%3AClientFingerprint%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The client the session was first used from, when session binding is enabled.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="client_fingerprint=(client_fingerprint:ClientFingerprint|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>client_fingerprint=</strong>(client_fingerprint : <a href="../Session/ClientFingerprint.html">ClientFingerprint</a> | Nil)
+
+        <a class="method-permalink" href="#client_fingerprint%3D%28client_fingerprint%3AClientFingerprint%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The client the session was first used from, when session binding is enabled.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="created_at:Time-instance-method">
+      <div class="signature">
+        
+        def <strong>created_at</strong> : Time
+
+        <a class="method-permalink" href="#created_at%3ATime-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="expired?-instance-method">
+      <div class="signature">
+        
+        def <strong>expired?</strong>
+
+        <a class="method-permalink" href="#expired%3F-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="expires_at:Time-instance-method">
+      <div class="signature">
+        
+        def <strong>expires_at</strong> : Time
+
+        <a class="method-permalink" href="#expires_at%3ATime-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Required in a stored or signed payload (see <code>after_initialize</code>): the default is for <code><a href="../Session/Base.html#new-class-method">.new</a></code> only.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="expires_at=(expires_at:Time)-instance-method">
+      <div class="signature">
+        
+        def <strong>expires_at=</strong>(expires_at : Time)
+
+        <a class="method-permalink" href="#expires_at%3D%28expires_at%3ATime%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Required in a stored or signed payload (see <code>after_initialize</code>): the default is for <code><a href="../Session/Base.html#new-class-method">.new</a></code> only.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="flash:Flash-instance-method">
+      <div class="signature">
+        
+        def <strong>flash</strong> : <a href="../Session/Flash.html">Flash</a>
+
+        <a class="method-permalink" href="#flash%3AFlash-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Messages for the next request. They belong to the session, so they are saved with it
+and reach only the visitor they were meant for.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="session_id:String-instance-method">
+      <div class="signature">
+        
+        def <strong>session_id</strong> : String
+
+        <a class="method-permalink" href="#session_id%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="time_until_expiry:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>time_until_expiry</strong> : Time::Span
+
+        <a class="method-permalink" href="#time_until_expiry%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Get time remaining until session expires</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="touch:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>touch</strong> : Nil
+
+        <a class="method-permalink" href="#touch%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Extend the session expiration time (for sliding expiration)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="valid?-instance-method">
+      <div class="signature">
+        
+        def <strong>valid?</strong>
+
+        <a class="method-permalink" href="#valid%3F-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

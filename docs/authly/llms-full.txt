@@ -1,0 +1,2551 @@
+<!-- https://azutoolkit.github.io/azu/docs/authly/ -->
+# Welcome to Authly
+
+**Authly** is a strongly-typed, zero-framework Crystal shard for building **OAuth 2.0**, **OpenID Connect (OIDC)**, and **Financial-grade API (FAPI)** Authorization Servers and Resource Servers on top of Crystal's standard `HTTP::Handler`.
+
+---
+
+## Documentation Sections
+
+<table data-view="cards">
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th data-hidden data-card-target data-type="content-ref"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>🎓 Tutorials</strong></td>
+<td>Step-by-step guided lessons that take you from a blank Crystal project to a working OAuth2 server and protected API.</td>
+<td><a href="/authly/tutorials/">tutorials/README.md</a></td>
+</tr>
+<tr>
+<td><strong>🛠️ How-To Guides</strong></td>
+<td>Goal-oriented recipes for Redis stores, scope enforcement, PAR, JARM, mTLS, key rotation, and Dynamic Client Registration.</td>
+<td><a href="/authly/how-to/">how-to/README.md</a></td>
+</tr>
+<tr>
+<td><strong>📖 Reference</strong></td>
+<td>Complete technical specifications for <code>Authly::Configuration</code>, HTTP endpoints, Crystal interfaces, and error codes.</td>
+<td><a href="/authly/reference/">reference/README.md</a></td>
+</tr>
+<tr>
+<td><strong>💡 Explanation</strong></td>
+<td>Deep dives into Authly's architecture, refresh token rotation families, atomic single-use credentials, and threat model.</td>
+<td><a href="/authly/explanation/">explanation/README.md</a></td>
+</tr>
+</tbody>
+</table>
+
+---
+
+## Quick Installation
+
+<Tabs>
+
+<Tab title="shard.yml">
+
+```yaml title="shard.yml"
+dependencies:
+  authly:
+    github: azutoolkit/authly
+```
+
+</Tab>
+
+
+<Tab title="Terminal">
+
+```bash
+shards install
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## Capabilities at a Glance
+
+| Category | Supported Specifications & Features |
+| :--- | :--- |
+| **OAuth 2.0 Grants** | Authorization Code (`authorization_code`), PKCE (`S256` / `plain`), Client Credentials (`client_credentials`), Refresh Token (`refresh_token`), Device Authorization (`urn:ietf:params:oauth:grant-type:device_code`), Cryptographic Challenge-Response (`challenge_response` / `urn:ietf:params:oauth:grant-type:challenge`), Password (`password`), Implicit (`implicit`) |
+| **OpenID Connect** | ID Tokens, UserInfo Endpoint (`/oauth/userinfo`), OIDC Discovery (`/.well-known/openid-configuration`), RFC 8414 Metadata (`/.well-known/oauth-authorization-server`), JWKS (`/.well-known/jwks.json`) |
+| **FAPI & Hardening** | Pushed Authorization Requests (PAR / RFC 9126), JWT Secured Authorization Response Mode (JARM / RFC 9101), Certificate-Bound mTLS Tokens (`cnf.x5t#S256` / RFC 8705), Dynamic Client Registration (RFC 7591) |
+| **Resource Protection** | `Authly::Handler::Bearer` (RFC 6750), `Authly::Handler::RequireScope` (`all` / `any`), Audience (`aud`) verification, JWT & Opaque token strategies |
+
+---
+
+## Start Building
+
+<div class="content-ref">
+
+[getting-started.md](/authly/tutorials/getting-started)
+
+</div>
+
+
+<div class="content-ref">
+
+[challenge-response-auth.md](/authly/tutorials/challenge-response-auth)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/ -->
+# Tutorials
+
+These step-by-step tutorials guide you through building working authentication flows in Crystal. Each tutorial is self-contained and produces a runnable application.
+
+<div class="content-ref">
+
+[getting-started.md](/authly/tutorials/getting-started)
+
+</div>
+
+
+<div class="content-ref">
+
+[authorization-code-pkce.md](/authly/tutorials/authorization-code-pkce)
+
+</div>
+
+
+<div class="content-ref">
+
+[challenge-response-auth.md](/authly/tutorials/challenge-response-auth)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/getting-started -->
+# Getting Started: First OAuth2 Server & API
+
+In this tutorial, you will build a single Crystal HTTP server that acts as both an **OAuth2 Authorization Server** and a **Protected Resource API**. By the end, you will issue a JWT access token using the `client_credentials` grant and use it to call a scope-protected `/orders` endpoint.
+
+::: info
+**Prerequisites**
+- Crystal `>= 1.22.0` (`crystal --version`)
+- `curl` (for testing HTTP endpoints)
+:::
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Authly as Authly::Handler (/oauth/token)
+    participant Bearer as Authly::Handler::Bearer
+    participant API as /orders Endpoint
+
+    Client->>Authly: POST /oauth/token (client_credentials, scope=orders:read)
+    Authly-->>Client: 200 OK {access_token, refresh_token, expires_in}
+    Client->>Bearer: GET /orders (Authorization: Bearer <access_token>)
+    Bearer->>API: Forward verified context.authly_claims!
+    API-->>Client: 200 OK {orders: [...]}
+```
+
+---
+
+<div class="steps">
+
+<div class="step">
+
+### Create the Crystal Project & Install Authly
+
+Initialize a new Crystal project and add `authly` to `shard.yml`:
+
+<Tabs>
+
+<Tab title="Terminal">
+
+```bash
+mkdir authly_demo && cd authly_demo
+crystal init app authly_demo
+```
+
+</Tab>
+
+
+<Tab title="shard.yml">
+
+```yaml title="shard.yml"
+name: authly_demo
+version: 0.1.0
+
+dependencies:
+  authly:
+    github: azutoolkit/authly
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+Install dependencies:
+
+```bash
+shards install
+```
+
+</div>
+
+
+<div class="step">
+
+### Configure Authly & Register a Client
+
+Replace `src/authly_demo.cr` with the following server implementation. We mount three handlers in `HTTP::Server`:
+1. `Authly::Handler` — Serves `/oauth/*` and `/.well-known/*` endpoints.
+2. `Authly::Handler::Bearer` — Verifies Bearer tokens on all routes except `/health`, `/oauth/*`, and `/.well-known/*`.
+3. `Authly::Handler::RequireScope` — Requires the `orders:read` scope on `/orders`.
+
+```crystal title="src/authly_demo.cr" lineNumbers="true"
+require "http/server"
+require "json"
+require "authly"
+
+# 1. Configure the Authorization Server
+Authly.configure do |config|
+  config.issuer = "http://localhost:8080"
+  config.base_url = "http://localhost:8080"
+  config.secret_key = "super-secret-signing-key-for-tutorial-only"
+  config.token_strategy = :jwt
+  config.algorithm = JWT::Algorithm::HS256
+  config.access_ttl = 15.minutes
+end
+
+# 2. Register an OAuth2 Client
+Authly.clients << Authly::Client.new(
+  name: "Orders Service",
+  secret: "orders-client-secret",
+  redirect_uri: "http://localhost:8080/callback",
+  id: "orders-service",
+  scopes: "orders:read orders:write",
+  grant_types: "client_credentials refresh_token",
+)
+
+# 3. Define the Resource Server application handler
+app = HTTP::Handler::HandlerProc.new do |context|
+  case context.request.path
+  when "/health"
+    context.response.content_type = "application/json"
+    context.response.print({status: "ok"}.to_json)
+  when "/orders"
+    claims = context.authly_claims!
+    context.response.content_type = "application/json"
+    context.response.print({
+      client_id: claims.client_id,
+      subject:   claims.subject,
+      scopes:    claims.scopes,
+      orders:    [{id: 101, total: "49.99"}],
+    }.to_json)
+  else
+    context.response.status_code = 404
+    context.response.print("Not Found")
+  end
+end
+
+# 4. Assemble the HTTP::Server handler chain
+server = HTTP::Server.new([
+  Authly::Handler.new,
+  Authly::Handler::Bearer.new(
+    realm: "orders-api",
+    except_exact: ["/health"],
+    except: ["/oauth", "/.well-known"],
+  ),
+  Authly::Handler::RequireScope.all("orders:read", prefixes: ["/orders"]),
+  app,
+])
+
+address = server.bind_tcp("127.0.0.1", 8080)
+puts "Listening on http://#{address}"
+server.listen
+```
+
+Start the server:
+
+```bash
+crystal run src/authly_demo.cr
+```
+
+</div>
+
+
+<div class="step">
+
+### Verify Unprotected and Protected Routes
+
+Test `/health` (exempted via `except_exact`) and `/orders` (protected by `Bearer`):
+
+<Tabs>
+
+<Tab title="GET /health (200 OK)">
+
+```bash
+curl -i http://127.0.0.1:8080/health
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status":"ok"}
+```
+
+</Tab>
+
+
+<Tab title="GET /orders without token (401)">
+
+```bash
+curl -i http://127.0.0.1:8080/orders
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer realm="orders-api"
+Cache-Control: no-store
+Content-Type: application/json
+
+{}
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+</div>
+
+
+<div class="step">
+
+### Issue an Access Token & Call `/orders`
+
+Request an access token from `POST /oauth/token` and pass it in the `Authorization: Bearer` header:
+
+<Tabs>
+
+<Tab title="1. Issue Token (cURL)">
+
+```bash
+curl -s -X POST http://127.0.0.1:8080/oauth/token \
+  -u "orders-service:orders-client-secret" \
+  -d "grant_type=client_credentials&scope=orders:read"
+```
+
+```json
+{
+  "sub": "orders-service",
+  "jti": "9a8b7c6d...",
+  "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+  "token_type": "Bearer",
+  "scope": "orders:read",
+  "expires_in": 900,
+  "refresh_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+}
+```
+
+</Tab>
+
+
+<Tab title="2. Call Protected Endpoint (cURL)">
+
+```bash
+TOKEN="<paste-access-token>"
+curl -s http://127.0.0.1:8080/orders \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "client_id": "orders-service",
+  "subject": "orders-service",
+  "scopes": ["orders:read"],
+  "orders": [{"id": 101, "total": "49.99"}]
+}
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+</div>
+
+
+</div>
+
+
+---
+
+## Next Steps
+
+<div class="content-ref">
+
+[authorization-code-pkce.md](/authly/tutorials/authorization-code-pkce)
+
+</div>
+
+
+<div class="content-ref">
+
+[challenge-response-auth.md](/authly/tutorials/challenge-response-auth)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/authorization-code-pkce -->
+# Interactive Sign-In with PKCE & OIDC
+
+In this tutorial, you will configure an interactive **Authorization Code with PKCE (`S256`)** flow and **OpenID Connect (`openid`)** ID token issuance in Authly.
+
+::: warning
+**Host-Owned Login Boundary**
+Authly never reads `user_id` or `consent` from request parameters. Your host application supplies the signed-in user's ID exclusively via `config.authenticate_user`. While `authenticate_user` is unset, `/oauth/authorize` and `/device` refuse every request.
+:::
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Client as Web App Client
+    participant Authly as Authly (/oauth/authorize & /oauth/token)
+
+    Client->>Client: Generate code_verifier & S256 code_challenge
+    Client->>Browser: Redirect to GET /oauth/authorize?code_challenge=...
+    Browser->>Authly: GET /oauth/authorize (with host session)
+    Authly-->>Browser: Render CSP-protected Consent Page (with single-use consent_token)
+    Browser->>Authly: POST /oauth/authorize (decision=approve, consent_token)
+    Authly-->>Browser: 302 Redirect to redirect_uri?code=...&state=...
+    Browser->>Client: Deliver authorization code
+    Client->>Authly: POST /oauth/token (code + code_verifier)
+    Authly-->>Client: 200 OK {access_token, id_token, refresh_token}
+```
+
+---
+
+<div class="steps">
+
+<div class="step">
+
+### Configure PKCE Enforcement & Session Authentication
+
+Configure Authly to enforce PKCE (`S256`) and resolve the signed-in user from your application's session:
+
+```crystal title="pkce_tutorial.cr" lineNumbers="true"
+require "http/server"
+require "digest/sha256"
+require "base64"
+require "authly"
+
+Authly.configure do |config|
+  config.issuer = "http://localhost:8080"
+  config.base_url = "http://localhost:8080"
+  config.secret_key = "tutorial-secret-key-at-least-32-bytes"
+
+  # Enforce PKCE with S256 on all authorization_code requests
+  config.enforce_pkce = true
+  config.enforce_pkce_s256 = true
+
+  # Resolve the signed-in user from the host application's session
+  config.authenticate_user = ->(ctx : HTTP::Server::Context) {
+    ctx.request.headers["X-Session-User"]?.presence
+  }
+end
+
+# Register a client and a resource owner
+Authly.clients << Authly::Client.new(
+  name: "Web App",
+  secret: "webapp-secret",
+  redirect_uri: "http://localhost:3000/callback",
+  id: "webapp",
+  scopes: "openid profile read",
+  grant_types: "authorization_code refresh_token",
+)
+
+Authly.owners << Authly::Owner.new("alice", "password123")
+```
+
+</div>
+
+
+<div class="step">
+
+### Generate a PKCE Verifier & `S256` Challenge
+
+Before redirecting the user to `/oauth/authorize`, the client generates a high-entropy `code_verifier` and computes its URL-safe Base64 SHA-256 hash (`code_challenge`):
+
+```crystal title="pkce_tutorial.cr"
+code_verifier = Random::Secure.hex(32)
+code_challenge = Base64.urlsafe_encode(
+  Digest::SHA256.digest(code_verifier),
+  padding: false
+)
+```
+
+</div>
+
+
+<div class="step">
+
+### Issue and Exchange the Authorization Code
+
+Once the user approves the consent screen at `/oauth/authorize`, Authly issues a signed, single-use authorization code bound to `client_id`, `redirect_uri`, `code_challenge`, `user_id`, and `nonce`. Exchange it at `POST /oauth/token`:
+
+<Tabs>
+
+<Tab title="Crystal API">
+
+```crystal title="pkce_tutorial.cr"
+code = Authly::Code.new(
+  client_id: "webapp",
+  scope: "openid read",
+  redirect_uri: "http://localhost:3000/callback",
+  challenge: code_challenge,
+  method: "S256",
+  user_id: "alice",
+  nonce: "n-0S6_WzA2Mj",
+).to_s
+
+token = Authly.access_token(
+  "authorization_code",
+  client_id: "webapp",
+  client_secret: "webapp-secret",
+  redirect_uri: "http://localhost:3000/callback",
+  code: code,
+  verifier: code_verifier,
+)
+
+puts "Access Token: #{token.access_token}"
+puts "ID Token:     #{token.id_token}"
+puts "Subject:      #{token.sub}"
+```
+
+</Tab>
+
+
+<Tab title="HTTP Wire Request">
+
+```http
+POST /oauth/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&
+client_id=webapp&
+client_secret=webapp-secret&
+redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&
+code=<AUTHORIZATION_CODE>&
+code_verifier=<CODE_VERIFIER>
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+</div>
+
+
+</div>
+
+
+---
+
+## Next Steps
+
+<div class="content-ref">
+
+[fapi-and-advanced-security.md](/authly/how-to/fapi-and-advanced-security)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/challenge-response-auth -->
+# Cryptographic Challenge-Response Auth
+
+In this tutorial, you will authenticate a client and a resource owner using Authly's **Challenge-Response** flow (`POST /oauth/challenge` and `POST /oauth/token` with `grant_type=challenge_response` or `urn:ietf:params:oauth:grant-type:challenge`).
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Challenge as POST /oauth/challenge
+    participant Token as POST /oauth/token
+
+    Client->>Challenge: {client_id, username / owner_id / key_id}
+    Challenge-->>Client: 200 OK {challenge_id, challenge, expires_in: 60}
+    Note over Client: Sign challenge locally with Ed25519 / RSA / ECDSA / HMAC-SHA256
+    Client->>Token: grant_type=challenge_response, client_id, challenge_id, response
+    Token-->>Client: 200 OK {access_token, token_type, expires_in, refresh_token}
+```
+
+---
+
+<div class="steps">
+
+<div class="step">
+
+### Configure Authly & Register Cryptographic Keys
+
+Configure `challenge_ttl` (`60.seconds` by default) and `challenge_max_attempts` (`1` by default) and register an owner or client with an asymmetric public key or HMAC secret:
+
+```crystal title="challenge_demo.cr" lineNumbers="true"
+require "authly"
+require "ed25519"
+require "openssl/hmac"
+
+Authly.configure do |config|
+  config.issuer = "https://auth.example.com"
+  config.secret_key = "demo-jwt-signing-secret-key"
+  config.challenge_ttl = 60.seconds
+  config.challenge_max_attempts = 1
+end
+
+# 1. Register a client authorized for challenge_response
+Authly.clients << Authly::Client.new(
+  name: "CLI Client",
+  secret: "cli-shared-hmac-secret",
+  redirect_uri: "https://cli.example.com/callback",
+  id: "cli-client",
+  scopes: "read write",
+  grant_types: "challenge_response urn:ietf:params:oauth:grant-type:challenge refresh_token",
+)
+
+# 2. Register an owner with an Ed25519 public key
+signing_key = Ed25519::SigningKey.new
+public_key_hex = signing_key.verify_key.key_bytes.hexstring
+
+Authly.owners << Authly::Owner.new(
+  username: "alice",
+  password: "",
+  public_key: public_key_hex,
+  key_id: "alice-ed25519-key",
+  id: "user-alice-01",
+)
+```
+
+</div>
+
+
+<div class="step">
+
+### Request a Single-Use Challenge (`POST /oauth/challenge`)
+
+Request a challenge nonce bound to `client_id` and optional `username`, `owner_id`, or `key_id`:
+
+<Tabs>
+
+<Tab title="HTTP JSON Request">
+
+```http
+POST /oauth/challenge HTTP/1.1
+Content-Type: application/json
+
+{
+  "client_id": "cli-client",
+  "username": "alice",
+  "key_id": "alice-ed25519-key"
+}
+```
+
+Response (`200 OK`):
+
+```json
+{
+  "challenge_id": "4f8c1d7e2a9b0c3d5e6f7a8b9c0d1e2f",
+  "challenge": "a3f19b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a",
+  "expires_in": 60
+}
+```
+
+</Tab>
+
+
+<Tab title="Crystal API">
+
+```crystal
+challenge_data = Authly::ChallengeResponse.create_challenge(
+  client_id: "cli-client",
+  username: "alice",
+  key_id: "alice-ed25519-key",
+)
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+</div>
+
+
+<div class="step">
+
+### Sign the Challenge & Exchange for an Access Token (`POST /oauth/token`)
+
+Sign `challenge_data.challenge` using your chosen algorithm and exchange it at `/oauth/token`:
+
+<Tabs>
+
+<Tab title="Ed25519">
+
+```crystal
+sig_bytes = signing_key.sign(challenge_data.challenge.to_slice)
+response_hex = sig_bytes.hexstring
+
+token = Authly.access_token(
+  "challenge_response",
+  client_id: "cli-client",
+  challenge_id: challenge_data.challenge_id,
+  response: response_hex,
+  scope: "read write",
+)
+```
+
+</Tab>
+
+
+<Tab title="RSA (OpenSSL::PKey::RSA)">
+
+```crystal
+rsa_key = OpenSSL::PKey::RSA.new(2048)
+sig_bytes = rsa_key.sign(OpenSSL::Digest.new("sha256"), challenge_data.challenge)
+response_b64 = Base64.strict_encode(sig_bytes)
+```
+
+</Tab>
+
+
+<Tab title="ECDSA (OpenSSL::PKey::EC)">
+
+```crystal
+ec_key = OpenSSL::PKey::EC.generate("P-256")
+digest = OpenSSL::Digest.new("sha256").update(challenge_data.challenge).final
+sig_bytes = ec_key.ec_sign(digest)
+response_b64 = Base64.strict_encode(sig_bytes)
+```
+
+</Tab>
+
+
+<Tab title="HMAC-SHA256">
+
+```crystal
+response_hex = OpenSSL::HMAC.hexdigest(
+  :sha256,
+  "cli-shared-hmac-secret",
+  challenge_data.challenge
+)
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+</div>
+
+
+</div>
+
+
+::: tip
+**Replay & Brute-Force Protection Built In**
+With `config.challenge_max_attempts = 1` (the default), every challenge is atomically consumed on the first verification attempt—whether the signature succeeds or fails. Replaying a consumed challenge returns `400 invalid_grant`, and presenting an expired challenge returns `400 expired_challenge`.
+:::
+
+---
+
+## Next Steps
+
+<div class="content-ref">
+
+[custom-stores-and-models.md](/authly/how-to/custom-stores-and-models)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/ -->
+# How-To Guides
+
+These guides show you how to solve specific problems in production—such as connecting Authly to PostgreSQL and Redis, enforcing FAPI security profiles, rotating signing keys, and protecting API routes.
+
+<div class="content-ref">
+
+[custom-stores-and-models.md](/authly/how-to/custom-stores-and-models)
+
+</div>
+
+
+<div class="content-ref">
+
+[protect-resource-apis.md](/authly/how-to/protect-resource-apis)
+
+</div>
+
+
+<div class="content-ref">
+
+[fapi-and-advanced-security.md](/authly/how-to/fapi-and-advanced-security)
+
+</div>
+
+
+<div class="content-ref">
+
+[key-rotation-and-jwks.md](/authly/how-to/key-rotation-and-jwks)
+
+</div>
+
+
+<div class="content-ref">
+
+[dynamic-client-registration.md](/authly/how-to/dynamic-client-registration)
+
+</div>
+
+
+<div class="content-ref">
+
+[social-sign-in.md](/authly/how-to/social-sign-in)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/custom-stores-and-models -->
+# Implement Custom Clients, Owners & Redis Stores
+
+Authly's built-in stores (`InMemoryStore`, `InMemoryStateStore`, `InMemoryChallengeStore`, `InMemoryPARStore`, `InMemoryDeviceCodeStore`, `InMemoryAttemptLimiter`) are designed for single-process development and testing. For production or multi-node deployments, implement Authly's store and model interfaces against your database and Redis.
+
+::: danger
+**Atomicity Requirement for Shared Stores**
+Single-use credentials (`TokenStore#consume`, `StateStore#consume`, `PARStore#consume`, `ChallengeStore#consume!`, and `AttemptLimiter#increment`) **must** be implemented as single atomic operations in Redis or SQL—never as a `valid?`/`fetch` check followed by a delete.
+:::
+
+---
+
+## 1. Implement `Authly::AuthorizableClient` & `Authly::AuthorizableOwner`
+
+<Tabs>
+
+<Tab title="AuthorizableClient">
+
+```crystal title="src/auth/database_clients.cr" lineNumbers="true"
+class DatabaseClients
+  include Authly::AuthorizableClient
+
+  def valid_client?(client_id : String) : Bool
+    !ClientRepo.find(client_id).nil?
+  end
+
+  def valid_redirect?(client_id : String, redirect_uri : String) : Bool
+    client = ClientRepo.find(client_id)
+    return false unless client
+    client.redirect_uris.includes?(redirect_uri)
+  end
+
+  def authorized?(client_id : String, client_secret : String) : Bool
+    client = ClientRepo.find(client_id)
+    return false unless client && client.active?
+    Crypto::Subtle.constant_time_compare(client.secret, client_secret)
+  end
+
+  def allowed_scopes?(client_id : String, scopes : String) : Bool
+    client = ClientRepo.find(client_id)
+    return false unless client
+
+    requested = scopes.split(' ', remove_empty: true)
+    !requested.empty? && requested.all? { |s| client.scopes.includes?(s) }
+  end
+
+  def allowed_grant_type?(client_id : String, grant_type : String) : Bool
+    client = ClientRepo.find(client_id)
+    return false unless client
+    client.grant_types.includes?(grant_type)
+  end
+
+  def verify_challenge_response?(
+    challenge : String,
+    response : String,
+    client_id : String = "",
+    key_id : String? = nil,
+    algorithm : String? = nil,
+  ) : Bool
+    client = ClientRepo.find(client_id)
+    return false unless client
+
+    Authly::ChallengeVerifier.verify?(
+      challenge: challenge,
+      response: response,
+      public_key: client.public_key_pem,
+      secret: client.secret,
+      algorithm: algorithm,
+    )
+  end
+end
+```
+
+</Tab>
+
+
+<Tab title="AuthorizableOwner">
+
+```crystal title="src/auth/database_owners.cr" lineNumbers="true"
+class DatabaseOwners
+  include Authly::AuthorizableOwner
+
+  def authorized?(username : String, password : String) : Bool
+    user = UserRepo.find_by_username(username)
+    return false unless user && user.active?
+    Crypto::Bcrypt::Password.new(user.password_digest).verify(password)
+  end
+
+  def id_token(user_id : String) : Hash(String, String | Int64)
+    user = UserRepo.find_by_username_or_id!(user_id)
+    {
+      "user_id" => user.username,
+      "sub"     => user.id,
+      "iat"     => Time.utc.to_unix,
+      "exp"     => Authly.config.access_ttl.from_now.to_unix,
+      "iss"     => Authly.config.issuer,
+    }
+  end
+
+  def verify_challenge_response?(
+    challenge : String,
+    response : String,
+    identifier : String? = nil,
+    username : String? = nil,
+    owner_id : String? = nil,
+    key_id : String? = nil,
+    algorithm : String? = nil,
+  ) : Bool
+    target = identifier.presence || owner_id.presence || username.presence || key_id.presence
+    return false unless target
+
+    user = UserRepo.find_by_identifier(target)
+    return false unless user
+
+    Authly::ChallengeVerifier.verify?(
+      challenge: challenge,
+      response: response,
+      public_key: user.public_key_pem,
+      secret: user.shared_secret,
+      algorithm: algorithm,
+    )
+  end
+end
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## 2. Implement Redis-Backed `TokenStore` & `ChallengeStore`
+
+<Tabs>
+
+<Tab title="RedisTokenStore">
+
+```crystal title="src/auth/redis_token_store.cr" lineNumbers="true"
+class RedisTokenStore
+  include Authly::TokenStore
+
+  def initialize(@redis : Redis::PooledClient)
+  end
+
+  def store(token_id : String, payload)
+    ttl = (payload["exp"].to_s.to_i64 - Time.utc.to_unix).clamp(1_i64..)
+    @redis.set("authly:token:#{token_id}", payload.to_json, ex: ttl)
+  end
+
+  def fetch(token_id : String)
+    raw = @redis.get("authly:token:#{token_id}")
+    raise Authly::Error.invalid_token unless raw
+    JSON.parse(raw).as_h.transform_values do |v|
+      v.as_i64? || v.as_f? || v.as_bool? || v.as_s
+    end
+  end
+
+  def revoke(token_id : String, ttl : Time::Span = Authly.config.refresh_ttl)
+    @redis.set("authly:revoked:#{token_id}", "1", ex: ttl.total_seconds.to_i)
+  end
+
+  def revoke(token_id : String)
+    revoke(token_id, Authly.config.refresh_ttl)
+  end
+
+  def revoked?(token_id : String) : Bool
+    @redis.exists("authly:revoked:#{token_id}") == 1
+  end
+
+  def valid?(token_id : String) : Bool
+    !revoked?(token_id)
+  end
+
+  # Atomic single-use redemption via SET NX EX
+  def consume(token_id : String, ttl : Time::Span = Authly.config.refresh_ttl) : Bool
+    @redis.set("authly:revoked:#{token_id}", "1", nx: true, ex: ttl.total_seconds.to_i) == "OK"
+  end
+
+  def consume(token_id : String) : Bool
+    consume(token_id, Authly.config.refresh_ttl)
+  end
+end
+```
+
+</Tab>
+
+
+<Tab title="RedisChallengeStore">
+
+```crystal title="src/auth/redis_challenge_store.cr" lineNumbers="true"
+class RedisChallengeStore
+  include Authly::ChallengeStore
+
+  def initialize(@redis : Redis::PooledClient)
+  end
+
+  def store(challenge : Authly::Challenge) : Authly::Challenge
+    ttl = challenge.expires_in.clamp(1..)
+    @redis.set("authly:challenge:#{challenge.challenge_id}", challenge.to_json, ex: ttl)
+    challenge
+  end
+
+  def fetch(challenge_id : String) : Authly::Challenge?
+    raw = @redis.get("authly:challenge:#{challenge_id}")
+    return unless raw
+    data = Authly::Challenge.from_json(raw)
+    data unless data.expired? || data.consumed?
+  end
+
+  # Atomic GETDEL ensures single-use consumption across nodes
+  def consume!(challenge_id : String) : Authly::Challenge?
+    raw = @redis.command(["GETDEL", "authly:challenge:#{challenge_id}"]).as?(String)
+    return unless raw
+    data = Authly::Challenge.from_json(raw)
+    return if data.expired? || data.consumed?
+    data.consumed = true
+    data
+  end
+
+  def delete(challenge_id : String) : Bool
+    @redis.del("authly:challenge:#{challenge_id}") > 0
+  end
+
+  def cleanup_expired : Nil
+    # Redis expires keys automatically via EX
+  end
+end
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## 3. Register Custom Stores in `Authly.configure`
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.clients = DatabaseClients.new
+  config.owners = DatabaseOwners.new
+  config.token_store = RedisTokenStore.new(redis)
+  config.challenge_store = RedisChallengeStore.new(redis)
+end
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/protect-resource-apis -->
+# Protect Resource APIs & Mount in Azu
+
+Authly provides two standalone `HTTP::Handler` middlewares for protecting Resource Server routes:
+- `Authly::Handler::Bearer` — Validates `Authorization: Bearer <token>` and populates `context.authly_claims`.
+- `Authly::Handler::RequireScope` — Enforces required OAuth2 scopes on verified claims.
+
+---
+
+## 1. Mount `Bearer` & `RequireScope`
+
+<Tabs>
+
+<Tab title="Standard HTTP::Server">
+
+```crystal title="src/server.cr" lineNumbers="true"
+require "http/server"
+require "authly"
+
+verifier = Authly::StrategyTokenVerifier.new(audience: "https://api.example.com")
+
+server = HTTP::Server.new([
+  Authly::Handler.new,
+  Authly::Handler::Bearer.new(
+    verifier,
+    realm: "api",
+    except_exact: ["/health", "/ready"],
+    except: ["/oauth", "/.well-known"],
+  ),
+  Authly::Handler::RequireScope.all("billing:read", "billing:export", prefixes: ["/billing"]),
+  Authly::Handler::RequireScope.any("admin", "super_admin", prefixes: ["/admin"]),
+  my_app_handler,
+])
+```
+
+</Tab>
+
+
+<Tab title="Azu Framework">
+
+```crystal title="src/app.cr" lineNumbers="true"
+require "azu"
+require "authly"
+
+app = Azu::App.default
+app.router.get "/users", UsersEndpoint.new
+
+server = app.server([
+  *app.default_handlers,
+  Authly::Handler.new,
+  Authly::Handler::Bearer.new(
+    except_exact: ["/health"],
+    except: ["/oauth", "/.well-known"],
+  ),
+  Authly::Handler::RequireScope.all("read:users", prefixes: ["/users"]),
+] of HTTP::Handler)
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+::: warning
+**Prefer `except` and `except_exact` over `prefixes` on `Bearer`**
+When `Bearer` is configured without `prefixes`, it protects **every** route except those in `except` and `except_exact`, ensuring any new top-level route added later is protected by default.
+:::
+
+---
+
+## 2. Read Verified Claims in Endpoints
+
+Inside your application handler, access the verified claims via `context.authly_claims!`:
+
+```crystal title="src/endpoints/users_endpoint.cr"
+claims = context.authly_claims!
+claims.subject             # String        — The `sub` claim (resource owner or client ID)
+claims.client_id           # String        — The `cid` claim (client ID)
+claims.scopes              # Array(String) — Granted scopes
+claims.scope?("write")     # Bool          — Check if a specific scope is granted
+claims["jti"].as_s         # JSON::Any     — Access any additional claim
+```
+
+---
+
+## 3. Customize Token Audience & Claims (`IssuanceOptions`)
+
+Use `config.issuance_options` to attach per-client audiences, custom lifetimes, or custom scalar claims at issuance time:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.issuance_options = ->(client_id : String, grant_type : String) {
+    Authly::IssuanceOptions.new(
+      audience: "https://orders.example.com",
+      expires_at: 15.minutes.from_now,
+      additional_claims: {"tenant_id" => "acme"} of String => Authly::AdditionalClaim,
+      issue_refresh: grant_type != "client_credentials",
+    )
+  }
+end
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/fapi-and-advanced-security -->
+# Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)
+
+This guide shows how to configure Authly's **Financial-grade API (FAPI)** and **OAuth 2.0 Security Best Current Practice** features.
+
+---
+
+## 1. Enforce PKCE with `S256`
+
+Require Proof Key for Code Exchange (RFC 7636) on all `authorization_code` grants and reject the `plain` challenge method:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.enforce_pkce = true
+  config.enforce_pkce_s256 = true
+end
+```
+
+---
+
+## 2. Require Pushed Authorization Requests (PAR / RFC 9126)
+
+Move authorization request parameters from front-channel browser URLs to an authenticated back-channel `POST /oauth/par` call:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.par_ttl = 90.seconds
+  config.require_par = true
+end
+```
+
+<Tabs>
+
+<Tab title="Step 1: Back-Channel Push (POST /oauth/par)">
+
+```http
+POST /oauth/par HTTP/1.1
+Authorization: Basic base64(client_id:client_secret)
+Content-Type: application/x-www-form-urlencoded
+
+response_type=code&redirect_uri=https://app.example.com/cb&scope=openid+read&state=xyz&code_challenge=CHALLENGE&code_challenge_method=S256
+```
+
+Response (`201 Created`):
+
+```json
+{
+  "request_uri": "urn:ietf:params:oauth:request_uri:4a8b9c...",
+  "expires_in": 90
+}
+```
+
+</Tab>
+
+
+<Tab title="Step 2: Front-Channel Redirect (GET /oauth/authorize)">
+
+```http
+GET /oauth/authorize?client_id=CLIENT_ID&request_uri=urn:ietf:params:oauth:request_uri:4a8b9c...
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## 3. Enable JWT Secured Authorization Response Mode (JARM / RFC 9101)
+
+Sign and optionally encrypt authorization responses (`query.jwt`, `fragment.jwt`, `form_post.jwt`, `jwt`) so authorization codes and states cannot be tampered with or leaked in redirect parameters:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.jarm_signing_key = File.read("jarm_private.pem")
+  config.jarm_signing_alg = JWT::Algorithm::RS256
+
+  # Optional JWE encryption
+  config.jarm_encryption_key = File.read("client_encryption_public.pem")
+  config.jarm_encryption_alg = "RSA-OAEP-256"
+  config.jarm_encryption_enc = "A256GCM"
+
+  config.default_jarm_response_mode = "query.jwt"
+  config.jarm_lifetime = 10.minutes
+end
+```
+
+---
+
+## 4. Bind Access Tokens to Client TLS Certificates (mTLS / RFC 8705)
+
+Bind access tokens to the SHA-256 thumbprint (`cnf.x5t#S256`) of the client's mutual TLS certificate:
+
+<Tabs>
+
+<Tab title="Authly Configuration">
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.require_certificate_bound_tokens = true
+  config.trusted_ca_certificates = [
+    File.read("/etc/ssl/certs/client-ca.pem"),
+  ]
+end
+```
+
+</Tab>
+
+
+<Tab title="Nginx Reverse Proxy">
+
+```nginx title="/etc/nginx/conf.d/authly.conf"
+server {
+    listen 443 ssl;
+    ssl_client_certificate /etc/ssl/certs/client-ca.pem;
+    ssl_verify_client on;
+
+    location / {
+        proxy_pass http://authly_upstream;
+        proxy_set_header X-Client-Certificate $ssl_client_raw_cert;
+    }
+}
+```
+
+</Tab>
+
+
+</Tabs>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/key-rotation-and-jwks -->
+# Configure Asymmetric Keys, Key Rotation & JWKS
+
+By default, Authly signs JWTs with `HS256` using a symmetric `secret_key`. When Resource Servers are separate services or third parties verify ID tokens, configure **asymmetric signing** (`RS256`, `ES256`, etc.) and publish public keys at `/.well-known/jwks.json`.
+
+---
+
+## 1. Configure a Single Asymmetric Key Pair (`RS256` or `ES256`)
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.algorithm = JWT::Algorithm::RS256
+  config.secret_key = File.read("keys/rsa_private.pem")
+  config.public_key = File.read("keys/rsa_public.pem")
+end
+```
+
+::: info
+**Private Keys Are Never Published**
+`Authly::JWKS` strictly parses DER SubjectPublicKeyInfo structures and verifies that the public key matches `config.algorithm`. If `public_key` accidentally contains a private key or mismatched key type, `/.well-known/jwks.json` refuses to publish it (`500`).
+:::
+
+---
+
+## 2. Zero-Downtime Signing Key Rotation
+
+To rotate asymmetric keys without invalidating unexpired tokens signed by the retiring key:
+
+<div class="steps">
+
+<div class="step">
+
+### Add New & Retiring Public Keys to `verification_keys`
+
+Map each key ID (`kid`) to its public PEM in `config.verification_keys`.
+
+</div>
+
+
+<div class="step">
+
+### Switch `signing_key_id` & `secret_key` to the Active Key
+
+Set `config.signing_key_id` to the active `kid` and `config.secret_key` to the active private key PEM:
+
+```crystal title="src/config/authly.cr" lineNumbers="true"
+Authly.configure do |config|
+  config.algorithm = JWT::Algorithm::RS256
+
+  # Active signing key
+  config.signing_key_id = "2026-11-key"
+  config.secret_key = File.read("keys/2026-11-private.pem")
+
+  # Active + retiring verification public keys
+  config.verification_keys = {
+    "2026-11-key" => File.read("keys/2026-11-public.pem"),
+    "2026-10-key" => File.read("keys/2026-10-public.pem"),
+  }
+end
+```
+
+</div>
+
+
+<div class="step">
+
+### Remove the Retiring Key After Token Expiry
+
+Once `max(access_ttl, refresh_ttl)` has elapsed since the rotation, remove `"2026-10-key"` from `config.verification_keys`.
+
+</div>
+
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/dynamic-client-registration -->
+# Configure Dynamic Client Registration & Device Flow
+
+This guide explains how to enable **OAuth 2.0 Dynamic Client Registration (RFC 7591)** and **Device Authorization Grant (RFC 8628)** with rate-limiting protection.
+
+---
+
+## 1. Enable Dynamic Client Registration (`POST /oauth/register`)
+
+::: warning
+**Registration Is Never Anonymous**
+Even when `allow_dynamic_registration = true`, you must configure `registration_access_token`, `authenticate_registration`, or both. Without at least one, `POST /oauth/register` responds `500` and registers nothing.
+:::
+
+```crystal title="src/config/authly.cr" lineNumbers="true"
+Authly.configure do |config|
+  config.allow_dynamic_registration = true
+  config.client_store = Authly::InMemoryClientStore.new
+
+  # Require an Initial Access Token (Bearer) OR a custom authentication proc
+  config.registration_access_token = ENV["AUTHLY_REGISTRATION_TOKEN"]
+  config.authenticate_registration = ->(ctx : HTTP::Server::Context) {
+    ctx.request.headers["X-Internal-Admin"]? == "true"
+  }
+
+  # Allowlists for client metadata
+  config.registration_grant_types = ["authorization_code", "refresh_token", "challenge_response"]
+  config.registration_response_types = ["code"]
+  config.registration_scopes = ["openid", "profile", "read", "write"]
+
+  # Abuse protection
+  config.registration_max_body = 16 * 1024
+  config.registration_rate_limit = 10
+  config.registration_rate_window = 1.hour
+end
+```
+
+<details>
+<summary>Example <code>POST /oauth/register</code> Request & Response</summary>
+
+```http
+POST /oauth/register HTTP/1.1
+Authorization: Bearer <AUTHLY_REGISTRATION_TOKEN>
+Content-Type: application/json
+
+{
+  "client_name": "Mobile App",
+  "redirect_uris": ["com.example.mobile:/callback"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "scope": "openid profile read",
+  "token_endpoint_auth_method": "none"
+}
+```
+
+Response (`201 Created`):
+
+```json
+{
+  "client_id": "client_abcdef123456",
+  "client_id_issued_at": 1700000000,
+  "client_secret_expires_at": 0,
+  "redirect_uris": ["com.example.mobile:/callback"],
+  "client_name": "Mobile App",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}
+```
+</details>
+
+---
+
+## 2. Enable Device Authorization Flow (`/oauth/device/code` & `/device`)
+
+```crystal title="src/config/authly.cr" lineNumbers="true"
+Authly.configure do |config|
+  # Required so the user can approve the user_code at GET/POST /device
+  config.authenticate_user = ->(ctx : HTTP::Server::Context) { MySession.user_id(ctx) }
+  config.login_url = ->(ctx : HTTP::Server::Context) { "/login?return_to=#{URI.encode_www_form(ctx.request.resource)}" }
+
+  # Rate limit user_code lookups at /device
+  config.device_attempt_limit = 10
+  config.device_attempt_window = 15.minutes
+
+  # Behind a trusted reverse proxy that overwrites X-Real-IP:
+  config.attempt_source = ->(ctx : HTTP::Server::Context) {
+    ctx.request.headers["X-Real-IP"]?
+  }
+end
+```
+
+<Tabs>
+
+<Tab title="1. Request Device Code">
+
+```bash
+curl -X POST http://localhost:8080/oauth/device/code \
+  -d "client_id=1&scope=read"
+```
+
+</Tab>
+
+
+<Tab title="2. Poll Token Endpoint">
+
+```bash
+curl -X POST http://localhost:8080/oauth/token \
+  -u "1:secret" \
+  -d "grant_type=urn:ietf:params:oauth:grant-type:device_code&device_code=<DEVICE_CODE>"
+```
+
+</Tab>
+
+
+</Tabs>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/social-sign-in -->
+# Configure Social Sign-In
+
+Authly provides built-in Social Sign-In support for **Google**, **GitHub**, **Apple**, **Microsoft / Entra ID**, **Discord**, and any custom OAuth 2.0 / OIDC identity provider (`Authly::Social::GenericOAuth2`).
+
+It supports two complementary flows:
+1. **Browser Redirect & Callback Flow** (`GET /oauth/social/:provider` and `GET|POST /oauth/social/:provider/callback`) with automatic `S256` PKCE and single-use signed CSRF `state` tokens.
+2. **Token Endpoint Grant Exchange** (`POST /oauth/token` with `grant_type=social` or `urn:ietf:params:oauth:grant-type:social`) for native mobile apps, SPAs, and backend services.
+
+---
+
+## 1. Register Social Providers
+
+<Tabs>
+
+<Tab title="Google, GitHub &amp; Apple">
+
+```crystal
+Authly.configure do |config|
+  config.register_social_provider(
+    Authly::Social::Google.new(
+      client_id: ENV["GOOGLE_CLIENT_ID"],
+      client_secret: ENV["GOOGLE_CLIENT_SECRET"],
+      redirect_uri: "https://auth.example.com/oauth/social/google/callback"
+    )
+  )
+
+  config.register_social_provider(
+    Authly::Social::GitHub.new(
+      client_id: ENV["GITHUB_CLIENT_ID"],
+      client_secret: ENV["GITHUB_CLIENT_SECRET"],
+      redirect_uri: "https://auth.example.com/oauth/social/github/callback"
+    )
+  )
+
+  config.register_social_provider(
+    Authly::Social::Apple.new(
+      client_id: ENV["APPLE_SERVICE_ID"],
+      client_secret: ENV["APPLE_CLIENT_SECRET"],
+      redirect_uri: "https://auth.example.com/oauth/social/apple/callback"
+    )
+  )
+end
+```
+
+</Tab>
+
+
+<Tab title="Microsoft, Discord &amp; Custom Provider">
+
+```crystal
+Authly.configure do |config|
+  config.register_social_provider(
+    Authly::Social::Microsoft.new(
+      client_id: ENV["MS_CLIENT_ID"],
+      client_secret: ENV["MS_CLIENT_SECRET"],
+      redirect_uri: "https://auth.example.com/oauth/social/microsoft/callback",
+      tenant: "common"
+    )
+  )
+
+  config.register_social_provider(
+    Authly::Social::Discord.new(
+      client_id: ENV["DISCORD_CLIENT_ID"],
+      client_secret: ENV["DISCORD_CLIENT_SECRET"],
+      redirect_uri: "https://auth.example.com/oauth/social/discord/callback"
+    )
+  )
+
+  config.register_social_provider(
+    Authly::Social::GenericOAuth2.new(
+      name: "gitlab",
+      client_id: ENV["GITLAB_CLIENT_ID"],
+      client_secret: ENV["GITLAB_CLIENT_SECRET"],
+      redirect_uri: "https://auth.example.com/oauth/social/gitlab/callback",
+      authorize_endpoint: "https://gitlab.com/oauth/authorize",
+      token_endpoint: "https://gitlab.com/oauth/token",
+      userinfo_endpoint: "https://gitlab.com/oauth/userinfo"
+    )
+  )
+end
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+An OpenID Connect provider is better registered from its discovery document, which also gives Authly the keys to
+verify its ID tokens with:
+
+```crystal
+config.register_social_provider(
+  Authly::Social::GenericOAuth2.discover(
+    name: "corp",
+    issuer: "https://idp.example.com",
+    client_id: ENV["CORP_CLIENT_ID"],
+    client_secret: ENV["CORP_CLIENT_SECRET"],
+    redirect_uri: "https://auth.example.com/oauth/social/corp/callback"
+  )
+)
+```
+
+A `GenericOAuth2` provider built by hand believes an ID token only when it was given `jwks_uri:` and `issuer:`.
+
+---
+
+## 2. Map Social Profiles to Local Resource Owners
+
+When a user completes social sign-in, Authly normalizes their upstream identity into an `Authly::SocialProfile` (`provider`, `uid`, `email`, `email_verified?`, `name`, `first_name`, `last_name`, `nickname`, `avatar_url`, `raw_attributes`).
+
+You can map `SocialProfile` to a local subject ID either on your `AuthorizableOwner` store or via `config.social_owner_resolver`:
+
+<Tabs>
+
+<Tab title="config.social_owner_resolver">
+
+```crystal
+Authly.configure do |config|
+  config.social_owner_resolver = ->(profile : Authly::SocialProfile) : String? {
+    # Find or provision a user in your database
+    user = UserRepo.find_by_social(profile.provider, profile.uid)
+    if user.nil? && profile.email_verified?
+      if email = profile.email
+        user = UserRepo.find_or_create_by_email(email, name: profile.name, avatar: profile.avatar_url)
+        UserRepo.link_social(user.id, profile.provider, profile.uid)
+      end
+    end
+    user.try(&.id)
+  }
+end
+```
+
+</Tab>
+
+
+<Tab title="AuthorizableOwner#resolve_social_owner">
+
+```crystal
+class DatabaseOwners
+  include Authly::AuthorizableOwner
+
+  def resolve_social_owner(profile : Authly::SocialProfile) : String?
+    UserRepo.resolve_or_create_from_social(profile)
+  end
+
+  # ... authorized? and id_token ...
+end
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+::: warning
+**Fail-Closed Account Linking**: Only auto-link a social account to an existing email address when `profile.email_verified?` is `true`. If `resolve_social_owner` returns `nil`, Authly refuses the login with `403 access_denied`. The built-in `Authly::Owners` matches a stored identity (`provider` + `uid`) only; it matches by verified email when `config.social_link_by_verified_email = true`, which hands the account to whoever controls that address at any provider you register. Microsoft / Entra ID reports an email as verified only when its token carries `email_verified`: a tenant administrator can put any address in `email`.
+:::
+
+---
+
+## 3. Flow A: Browser Redirect & Callback (`/oauth/social/:provider`)
+
+1. **Direct Sign-In**: Redirect the browser to `GET /oauth/social/google?scope=read+openid`. Upon callback at `/oauth/social/google/callback`, Authly verifies the signed `state` token, consumes its single-use nonce in `state_store`, checks that the callback arrived in the browser that started the flow (an `HttpOnly` cookie set at the start; `config.social_bind_browser = false` turns it off for callers without a cookie jar), exchanges the `code` with the PKCE `code_verifier`, verifies an ID token in the answer (signature against the provider's published keys, issuer, audience, expiry and the flow's `nonce`), and returns `200 OK` JSON with an `AccessToken` (or invokes `config.on_social_authenticated` to set your app's session cookie).
+2. **OAuth2 Client Code Flow**: Pass `client_id`, `redirect_uri`, `scope`, and `state` to `GET /oauth/social/google?client_id=my-app&redirect_uri=https://app.example.com/cb&scope=read+openid&state=xyz`. Upon callback, Authly redirects to `https://app.example.com/cb?code=<authly_code>&state=xyz`.
+
+---
+
+## 4. Flow B: Token Endpoint Grant Exchange (`POST /oauth/token`)
+
+Mobile apps and SPAs that obtain an authorization `code` or `subject_token` / `id_token` directly from a social SDK can exchange it at `POST /oauth/token`.
+
+An `id_token` is verified like one from the redirect flow, and its `aud` must be the `client_id` the provider was
+registered with. A `subject_token` (the provider's access token) names no audience, so it is accepted only from the
+providers Authly can ask which application it was issued to: Google and Discord. From GitHub, Microsoft, Apple and
+`GenericOAuth2` send a `code` or an `id_token` instead.
+
+```bash
+curl -X POST https://auth.example.com/oauth/token \
+  -u "my-client:my-secret" \
+  -d "grant_type=social" \
+  -d "provider=google" \
+  -d "code=4/0AfJohXl..." \
+  -d "scope=read openid"
+```
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/reference/ -->
+# Reference
+
+Use these pages to look up exact configuration properties, wire protocol parameters, Crystal type signatures, and HTTP error responses.
+
+<div class="content-ref">
+
+[configuration.md](/authly/reference/configuration)
+
+</div>
+
+
+<div class="content-ref">
+
+[http-endpoints.md](/authly/reference/http-endpoints)
+
+</div>
+
+
+<div class="content-ref">
+
+[grants-and-interfaces.md](/authly/reference/grants-and-interfaces)
+
+</div>
+
+
+<div class="content-ref">
+
+[errors.md](/authly/reference/errors)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/reference/configuration -->
+# `Authly::Configuration`
+
+`Authly.configure { |config| ... }` yields the global `Authly::Configuration` singleton (`Authly.config`).
+
+::: info
+All settings can be inspected at runtime via `Authly.config.<property>` and reset to defaults in tests via `Authly.config.reset!`.
+:::
+
+---
+
+## Core Issuer & Cryptographic Keys
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `issuer` | `String` | `"The Authority Server Provider"` | The `iss` claim emitted in JWT access tokens, refresh tokens, ID tokens, and discovery metadata. |
+| `base_url` | `String` | `"http://localhost:8080"` | Base URL used to construct endpoint URLs in discovery metadata and fallback `token_audience`. |
+| `access_token_audience` | `String?` | `nil` | Explicit `aud` claim emitted on access tokens (`config.token_audience` returns `access_token_audience.presence \|\| base_url.presence`). |
+| `secret_key` | `String` | `Random::Secure.hex(16)` | Secret key (for HMAC) or private key PEM (for RSA/ECDSA) used to sign JWTs and anti-CSRF form tokens. |
+| `public_key` | `String` | Follows `secret_key` | Verification key (or public key PEM for asymmetric algorithms). |
+| `signing_key_id` | `String?` | `nil` | Optional `kid` header attached when signing JWTs. |
+| `verification_keys` | `Hash(String, String)` | `{}` | Map of `kid => public_key_pem` for key rotation and JWKS publication. |
+| `algorithm` | `JWT::Algorithm` | `JWT::Algorithm::HS256` | JWT signing and verification algorithm. |
+| `token_strategy` | `Symbol` | `:jwt` | Token representation strategy: `:jwt` or `:opaque`. |
+| `issue_refresh_tokens` (`issue_refresh_tokens?`) | `Bool` | `true` | Whether `AccessToken` issues a `refresh_token` by default. |
+| `grant_types` | `Array(String)` | `%w[authorization_code client_credentials password refresh_token implicit urn:ietf:params:oauth:grant-type:device_code challenge_response urn:ietf:params:oauth:grant-type:challenge]` | Enabled OAuth2 grant types. |
+
+---
+
+## Lifetimes (TTLs)
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `access_ttl` | `Time::Span` | `1.hour` | Access token lifetime (`expires_in`). |
+| `refresh_ttl` | `Time::Span` | `1.day` | Individual refresh token lifetime. |
+| `refresh_absolute_ttl` | `Time::Span` | `30.days` | Maximum lifetime of an entire refresh token rotation family (`fexp`). |
+| `code_ttl` | `Time::Span` | `5.minutes` | Authorization code lifetime. |
+| `consent_ttl` | `Time::Span` | `10.minutes` | Consent and device verification anti-CSRF form token lifetime. |
+| `par_ttl` | `Time::Span` | `90.seconds` | Pushed Authorization Request (`request_uri`) lifetime. |
+| `challenge_ttl` | `Time::Span` | `60.seconds` | Challenge-Response nonce (`challenge_id`) lifetime. |
+| `jarm_lifetime` | `Time::Span` | `10.minutes` | JARM response JWT lifetime. |
+
+---
+
+## Stores & Providers
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `owners` | `Authly::AuthorizableOwner` | `Authly::Owners.new` | Resource owner authenticator and claim provider. |
+| `clients` | `Authly::AuthorizableClient` | `Authly::Clients.new` | OAuth2 client authenticator and policy provider. |
+| `token_store` | `Authly::TokenStore` | `Authly::InMemoryStore.new` | Token metadata and revocation/consumption store. |
+| `state_store` | `Authly::StateStore` | `Authly::InMemoryStateStore.new` | Single-use nonce store for consent and device forms. |
+| `device_code_store` | `Authly::DeviceCodeStore` | `Authly::InMemoryDeviceCodeStore.new` | Device authorization state store. |
+| `par_store` | `Authly::PARStore` | `Authly::InMemoryPARStore.new` | Pushed Authorization Request store. |
+| `challenge_store` | `Authly::ChallengeStore` | `Authly::InMemoryChallengeStore.new` | Challenge-Response store. |
+| `client_store` | `Authly::ClientStore` | `Authly::InMemoryClientStore.new` | Dynamically registered client store. |
+| `attempt_limiter` | `Authly::AttemptLimiter` | `Authly::InMemoryAttemptLimiter.new` | Rate limiter for device verification lookups. |
+| `registration_limiter` | `Authly::AttemptLimiter` | `Authly::InMemoryAttemptLimiter.new` | Rate limiter for failed dynamic client registration attempts. |
+
+---
+
+## Host Callbacks
+
+| Property | Signature | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `authenticate_user` | `Proc(HTTP::Server::Context, String?)?` | `nil` | Resolves the currently signed-in resource owner's subject ID from the host session. Required for `/oauth/authorize` and `/device`. |
+| `login_url` | `Proc(HTTP::Server::Context, String)?` | `nil` | Redirect URL when `authenticate_user` returns `nil` (otherwise responds `401 login_required`). |
+| `render_consent` | `Proc(HTTP::Server::Context, AuthorizationRequest, String, String, Nil)?` | `nil` | Optional custom renderer for the `/oauth/authorize` consent page. |
+| `userinfo` | `Proc(String, Hash(String, JSON::Any))?` | `nil` | Resolves additional OIDC UserInfo claims for a verified `sub`. |
+| `issuance_options` | `Proc(String, String, IssuanceOptions)?` | `nil` | Returns `IssuanceOptions` given `(client_id, grant_type)` at `/oauth/token`. |
+| `attempt_source` | `Proc(HTTP::Server::Context, String?)` | Remote socket IP | Identifies the caller source for rate limiting (`attempt_limiter` and `registration_limiter`). |
+| `authenticate_registration` | `Proc(HTTP::Server::Context, Bool)?` | `nil` | Custom authenticator for `POST /oauth/register`. |
+
+---
+
+## Security & Protocol Flags
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `enforce_pkce` (`enforce_pkce?`) | `Bool` | `false` | Require PKCE on all authorization code exchanges. |
+| `enforce_pkce_s256` (`enforce_pkce_s256?`) | `Bool` | `false` | Require `S256` PKCE method (disallow `plain`). |
+| `require_par` (`require_par?`) | `Bool` | `false` | Require Pushed Authorization Requests (`request_uri`) at `/oauth/authorize`. |
+| `challenge_max_attempts` | `Int32` | `1` | Maximum verification attempts before a challenge is deleted (`1` = immediate single-attempt invalidation). |
+| `device_attempt_limit` | `Int32` | `10` | Max user code lookups at `/device` per owner/source per window. |
+| `device_attempt_window` | `Time::Span` | `15.minutes` | Rate-limit window for `/device` lookups. |
+| `require_certificate_bound_tokens` (`require_certificate_bound_tokens?`) | `Bool` | `false` | Bind access tokens to client mTLS certificate thumbprints (`cnf.x5t#S256`). |
+| `trusted_ca_certificates` | `Array(String)` | `[] of String` | Trusted CA PEMs for mTLS client certificate verification. |
+| `allow_dynamic_registration` (`allow_dynamic_registration?`) | `Bool` | `false` | Enable `POST /oauth/register`. |
+| `registration_access_token` | `String?` | `nil` | Bearer token required at `POST /oauth/register` (unless `authenticate_registration` is set). |
+| `registration_grant_types` | `Array(String)` | `["authorization_code", "refresh_token"]` | Allowed `grant_types` in dynamic client registration. |
+| `registration_response_types` | `Array(String)` | `["code"]` | Allowed `response_types` in dynamic client registration. |
+| `registration_scopes` | `Array(String)` | `[] of String` | Allowed `scope` values in dynamic client registration. |
+| `registration_max_body` | `Int32` | `16384` | Maximum request body size (bytes) for `POST /oauth/register`. |
+| `registration_rate_limit` | `Int32` | `10` | Max failed registration auth attempts per source per window. |
+| `registration_rate_window` | `Time::Span` | `1.hour` | Rate-limit window for failed registration attempts. |
+| `jarm_signing_key` | `String?` | `nil` | Signing key for JARM responses. |
+| `jarm_signing_alg` | `JWT::Algorithm` | `JWT::Algorithm::RS256` | Signing algorithm for JARM responses. |
+| `jarm_encryption_key` | `String?` | `nil` | Encryption key for JARM JWE responses. |
+| `jarm_encryption_alg` | `String?` | `nil` | Key encryption algorithm for JARM JWE responses (e.g., `"RSA-OAEP-256"`). |
+| `jarm_encryption_enc` | `String?` | `nil` | Content encryption encoding for JARM JWE responses (e.g., `"A256GCM"`). |
+| `default_jarm_response_mode` | `String?` | `nil` | Default JARM `response_mode` (`"query.jwt"`, `"fragment.jwt"`, `"form_post.jwt"`, `"jwt"`). |
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/reference/http-endpoints -->
+# HTTP Endpoints & Wire Protocol
+
+`Authly::Handler` routes the following OAuth2 and OpenID Connect endpoints. All other paths fall through to the next handler in the `HTTP::Server` chain.
+
+---
+
+## Endpoint Summary
+
+| Method(s) | Path | Handler | Specification |
+| :--- | :--- | :--- | :--- |
+| `GET`, `POST` | `/oauth/authorize` | `Authly::AuthorizationHandler` | RFC 6749, OIDC Core, RFC 7636 (PKCE), RFC 9101 (JARM) |
+| `POST` | `/oauth/token` | `Authly::AccessTokenHandler` / `Authly::RefreshTokenHandler` | RFC 6749, RFC 8628, Challenge-Response |
+| `POST` | `/oauth/par` | `Authly::PARHandler` | RFC 9126 (Pushed Authorization Requests) |
+| `POST` | `/oauth/challenge` | `Authly::ChallengeHandler` | Challenge-Response Nonce Issuance |
+| `POST` | `/oauth/device/code` | `Authly::DeviceAuthorizationHandler` | RFC 8628 Section 3.1 |
+| `GET`, `POST` | `/device` | `Authly::DeviceVerificationHandler` | RFC 8628 Section 3.3 |
+| `POST` | `/oauth/introspect`, `/introspect` | `Authly::IntrospectHandler` | RFC 7662 (Token Introspection) |
+| `POST` | `/oauth/revoke`, `/revoke` | `Authly::RevokeHandler` | RFC 7009 (Token Revocation) |
+| `GET` | `/oauth/userinfo` | `Authly::UserInfoHandler` | OIDC Core Section 5.3 |
+| `POST` | `/oauth/register` | `Authly::ClientRegistrationHandler` | RFC 7591 (Dynamic Client Registration) |
+| `GET`, `HEAD` | `/.well-known/openid-configuration` | `Authly::DiscoveryHandler` | OIDC Discovery 1.0 |
+| `GET`, `HEAD` | `/.well-known/oauth-authorization-server` | `Authly::DiscoveryHandler` | RFC 8414 |
+| `GET`, `HEAD` | `/.well-known/jwks.json` | `Authly::JWKSHandler` | RFC 7517 (JSON Web Key Set) |
+
+---
+
+## 1. `GET` & `POST /oauth/authorize`
+
+<Tabs>
+
+<Tab title="GET /oauth/authorize">
+
+### Query Parameters
+- `response_type` (required unless `request_uri` is used): `"code"` or `"token"`.
+- `client_id` (required): Registered client identifier.
+- `redirect_uri` (required unless `request_uri` is used): Exact registered callback URI.
+- `scope` (required unless `request_uri` is used): Space-delimited scopes.
+- `state` (recommended): Opaque CSRF value echoed back on redirect.
+- `nonce` (optional): OpenID Connect replay protection value echoed in `id_token`.
+- `code_challenge` (optional, or required when `enforce_pkce = true`): PKCE challenge.
+- `code_challenge_method` (optional): `"S256"` or `"plain"`.
+- `request_uri` (optional, or required when `require_par = true`): PAR URI from `POST /oauth/par`.
+- `response_mode` (optional): `"query"`, `"fragment"`, `"form_post"`, `"query.jwt"`, `"fragment.jwt"`, `"form_post.jwt"`, or `"jwt"`.
+
+</Tab>
+
+
+<Tab title="POST /oauth/authorize">
+
+### Form Parameters
+- `consent_token` (required): Single-use signed token rendered on the consent form.
+- `decision` (required): `"approve"` or `"deny"`.
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## 2. `POST /oauth/challenge`
+
+Issues a cryptographically random, single-use challenge bound to `client_id`. Accepts `application/x-www-form-urlencoded`, `application/json`, and optional HTTP Basic client authentication.
+
+### Request Parameters
+- `client_id` (required): Registered client identifier.
+- `client_secret` (optional): Client secret (verified if provided).
+- `username` (optional): Resource owner username.
+- `owner_id` (optional): Resource owner ID.
+- `key_id` (optional): Cryptographic key identifier.
+
+### Success Response (`200 OK`, `Cache-Control: no-store`)
+```json
+{
+  "challenge_id": "4f8c1d7e2a9b0c3d5e6f7a8b9c0d1e2f",
+  "challenge": "a3f19b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a",
+  "expires_in": 60
+}
+```
+
+---
+
+## 3. `POST /oauth/token`
+
+Exchanges an authorization grant for an `AccessToken`.
+
+### Client Authentication
+- `client_secret_basic` (`Authorization: Basic base64(client_id:client_secret)`)
+- `client_secret_post` (`client_id` and `client_secret` in form body)
+- For `challenge_response` / `urn:ietf:params:oauth:grant-type:challenge`: `client_id` alone is accepted when authenticating via asymmetric or HMAC challenge response.
+
+### Parameters by `grant_type`
+
+| `grant_type` | Required Parameters | Optional Parameters |
+| :--- | :--- | :--- |
+| `authorization_code` | `code`, `redirect_uri`, `client_id`, `client_secret` | `code_verifier` |
+| `client_credentials` | `client_id`, `client_secret` | `scope` |
+| `password` | `username`, `password`, `client_id`, `client_secret` | `scope` |
+| `refresh_token` | `refresh_token`, `client_id`, `client_secret` | `scope` (may only narrow original scope) |
+| `urn:ietf:params:oauth:grant-type:device_code` | `device_code`, `client_id`, `client_secret` | — |
+| `challenge_response` / `urn:ietf:params:oauth:grant-type:challenge` | `client_id`, `challenge_id`, `response` | `client_secret`, `scope`, `key_id`, `algorithm` |
+
+### Success Response (`200 OK`, `Cache-Control: no-store`)
+```json
+{
+  "sub": "user-123",
+  "jti": "9d8e7f6a...",
+  "access_token": "eyJ0eXAiOiJKV1Qi...",
+  "token_type": "Bearer",
+  "scope": "read write",
+  "expires_in": 3600,
+  "refresh_token": "eyJ0eXAiOiJKV1Qi...",
+  "id_token": "eyJ0eXAiOiJKV1Qi..."
+}
+```
+
+::: info
+`refresh_token` and `id_token` are omitted from the JSON payload when `nil`.
+:::
+
+---
+
+## 4. `POST /oauth/par`
+
+Requires client authentication (`client_secret_basic` or `client_secret_post`). Accepts authorization request parameters (`response_type`, `redirect_uri`, `scope`, `state`, `code_challenge`, `code_challenge_method`, `nonce`) and returns `201 Created`:
+
+```json
+{
+  "request_uri": "urn:ietf:params:oauth:request_uri:...",
+  "expires_in": 90
+}
+```
+
+---
+
+## 5. `POST /oauth/introspect` & `POST /oauth/revoke`
+
+Both endpoints require client authentication (`client_secret_basic` or `client_secret_post`).
+
+<Tabs>
+
+<Tab title="POST /oauth/introspect">
+
+- Form param: `token` (required).
+- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`.
+
+</Tab>
+
+
+<Tab title="POST /oauth/revoke">
+
+- Form param: `token` (required).
+- Revokes the token (and its refresh family if it is a refresh token) only if the token was issued to the authenticating client; always returns `200 OK` per RFC 7009.
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## 6. `GET /oauth/userinfo`
+
+Requires `Authorization: Bearer <access_token>`. Returns claims filtered by the access token's granted scopes (`openid`, `profile`, `email`, `address`, `phone`).
+
+---
+
+## 7. `GET /.well-known/openid-configuration` & `GET /.well-known/jwks.json`
+
+- `/.well-known/openid-configuration` and `/.well-known/oauth-authorization-server`: Return server metadata including `authorization_endpoint`, `token_endpoint`, `userinfo_endpoint`, `jwks_uri`, `registration_endpoint`, `revocation_endpoint`, `introspection_endpoint`, `device_authorization_endpoint`, `pushed_authorization_request_endpoint`, and `challenge_endpoint`.
+- `/.well-known/jwks.json`: Returns `{"keys": [...]}` for asymmetric algorithms (`RS*`, `ES*`), or `{"keys": []}` for symmetric HMAC algorithms.
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/reference/grants-and-interfaces -->
+# Crystal API, Grants & Store Interfaces
+
+This document lists the primary Crystal modules, structs, classes, and interfaces in `Authly`.
+
+---
+
+## Top-Level `Authly` Module (`src/authly.cr`)
+
+```crystal title="src/authly.cr"
+module Authly
+  def self.configure(& : Configuration -> _)
+  def self.config : Configuration
+  def self.clients : AuthorizableClient
+  def self.owners : AuthorizableOwner
+
+  # Generate an authorization code or implicit token for `response_type` ("code" or "token")
+  def self.code(response_type, *args)
+
+  # Execute a grant strategy and issue an AccessToken
+  def self.access_token(grant_type : String, **args) : AccessToken
+
+  # Encode and decode JWTs using Authly.config
+  def self.jwt_encode(payload, configuration : Configuration = config) : String
+  def self.jwt_decode(token : String) : Tuple
+  def self.jwt_decode(token : String, secret_key : String) : Tuple
+  def self.decode_with(token : String, configuration : Configuration) : Tuple
+
+  # Token lifecycle management via TokenManager
+  def self.revoke(token : String)
+  def self.revoked?(token : String) : Bool
+  def self.valid?(token : String) : Bool
+  def self.introspect(token : String)
+end
+```
+
+---
+
+## Client & Owner Interfaces
+
+<Tabs>
+
+<Tab title="Authly::AuthorizableClient">
+
+```crystal title="src/authly/authorizable_client.cr"
+module Authly::AuthorizableClient
+  abstract def valid_redirect?(client_id : String, redirect_uri : String) : Bool
+  abstract def authorized?(client_id : String, client_secret : String)
+  abstract def allowed_scopes?(client_id : String, scopes : String) : Bool
+
+  def valid_client?(client_id : String) : Bool
+  def client_public_key(client_id : String) : String?
+  def jarm_required?(client_id : String) : Bool
+  def jarm_signing_algorithm(client_id : String) : String?
+  def jarm_encryption_algorithm(client_id : String) : String?
+  def jarm_encryption_encoding(client_id : String) : String?
+
+  def verify_challenge_response?(
+    challenge : String,
+    response : String,
+    client_id : String = "",
+    key_id : String? = nil,
+    algorithm : String? = nil,
+  ) : Bool
+end
+```
+
+</Tab>
+
+
+<Tab title="Authly::AuthorizableOwner">
+
+```crystal title="src/authly/authorizable_owner.cr"
+module Authly::AuthorizableOwner
+  abstract def authorized?(username : String, password : String) : Bool
+  abstract def id_token(user_id : String) : Hash(String, String | Int64)
+
+  def verify_challenge_response?(
+    challenge : String,
+    response : String,
+    identifier : String? = nil,
+    username : String? = nil,
+    owner_id : String? = nil,
+    key_id : String? = nil,
+    algorithm : String? = nil,
+  ) : Bool
+end
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## Store Interfaces
+
+<Tabs>
+
+<Tab title="TokenStore">
+
+```crystal title="src/authly/token_store.cr"
+module Authly::TokenStore
+  abstract def store(token_id : String, payload)
+  abstract def fetch(token_id : String)
+  abstract def revoke(token_id : String)
+  abstract def revoked?(token_id : String) : Bool
+  abstract def valid?(token_id : String) : Bool
+
+  def revoke(token_id : String, ttl : Time::Span)
+  def consume(token_id : String) : Bool
+  def consume(token_id : String, ttl : Time::Span) : Bool
+end
+```
+
+</Tab>
+
+
+<Tab title="ChallengeStore &amp; Challenge">
+
+```crystal title="src/authly/challenge_store.cr"
+struct Authly::Challenge
+  include JSON::Serializable
+
+  property challenge_id : String
+  property challenge : String
+  property client_id : String
+  property username : String?
+  property owner_id : String?
+  property key_id : String?
+  property expires_at : Time
+  property? consumed : Bool
+  property attempts : Int32
+
+  def self.generate(
+    client_id : String,
+    ttl : Time::Span = Authly.config.challenge_ttl,
+    username : String? = nil,
+    owner_id : String? = nil,
+    key_id : String? = nil,
+  ) : Challenge
+
+  def expired? : Bool
+  def expires_in : Int32
+  def identifier : String?
+end
+
+module Authly::ChallengeStore
+  abstract def store(challenge : Challenge) : Challenge
+  abstract def fetch(challenge_id : String) : Challenge?
+  abstract def consume!(challenge_id : String) : Challenge?
+  abstract def delete(challenge_id : String) : Bool
+  abstract def cleanup_expired : Nil
+
+  def valid?(challenge_id : String) : Bool
+  def record_attempt!(challenge_id : String, max_attempts : Int32 = 1) : Challenge
+end
+```
+
+</Tab>
+
+
+<Tab title="StateStore, PARStore, DeviceCodeStore &amp; AttemptLimiter">
+
+```crystal
+module Authly::StateStore
+  abstract def store(state : String, ttl : Time::Span = 5.minutes)
+  abstract def valid?(state : String) : Bool
+  abstract def consume(state : String) : Bool
+end
+
+module Authly::PARStore
+  abstract def store(request_uri : String, params : Hash(String, String), client_id : String, ttl : Time::Span = 90.seconds)
+  abstract def fetch(request_uri : String) : PARData?
+  abstract def consume(request_uri : String) : Bool
+  abstract def valid?(request_uri : String) : Bool
+end
+
+module Authly::DeviceCodeStore
+  abstract def store(device_code : String, data : DeviceCodeData)
+  abstract def fetch(device_code : String) : DeviceCodeData?
+  abstract def fetch_by_user_code(user_code : String) : DeviceCodeData?
+  abstract def update(device_code : String, data : DeviceCodeData)
+  abstract def delete(device_code : String)
+end
+
+module Authly::AttemptLimiter
+  abstract def exceeded?(key : String, limit : Int32) : Bool
+  abstract def increment(key : String, window : Time::Span) : Int32
+  def record(key : String, window : Time::Span)
+end
+```
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## Cryptographic Challenge Verifier (`Authly::ChallengeVerifier`)
+
+```crystal title="src/authly/challenge_verifier.cr"
+module Authly::ChallengeVerifier
+  def self.verify?(
+    challenge : String,
+    response : String,
+    public_key : String? = nil,
+    secret : String? = nil,
+    algorithm : String? = nil,
+  ) : Bool
+
+  def self.verify_hmac?(
+    challenge : String,
+    response : String,
+    secret : String,
+    digest_algorithm : OpenSSL::Algorithm = OpenSSL::Algorithm::SHA256,
+  ) : Bool
+
+  def self.verify_asymmetric?(
+    challenge : String,
+    response : String,
+    public_key : String,
+    algorithm : String? = nil,
+  ) : Bool
+end
+```
+
+---
+
+## Resource Server Handlers & Claims
+
+### `Authly::Handler::Bearer`
+```crystal title="src/authly/handlers/bearer_handler.cr"
+Authly::Handler::Bearer.new(
+  verifier : TokenVerifier = StrategyTokenVerifier.new,
+  realm : String = "authly",
+  prefixes : Enumerable(String)? = nil,
+  except : Enumerable(String) = [] of String,
+  except_exact : Enumerable(String) = [] of String,
+  allow_query_token : Bool = false,
+  pass_preflight : Bool = false,
+)
+```
+
+### `Authly::Handler::RequireScope`
+```crystal title="src/authly/handlers/require_scope_handler.cr"
+Authly::Handler::RequireScope.all(*scopes : String, realm : String = "authly", prefixes = nil, except = [] of String, except_exact = [] of String, pass_preflight : Bool = false)
+Authly::Handler::RequireScope.any(*scopes : String, realm : String = "authly", prefixes = nil, except = [] of String, except_exact = [] of String, pass_preflight : Bool = false)
+```
+
+### `Authly::Claims`
+Retrieved via `context.authly_claims` (`Authly::Claims?`) or `context.authly_claims!` (`Authly::Claims`):
+- `claims.subject : String`
+- `claims.client_id : String`
+- `claims.scopes : Array(String)`
+- `claims.scope?(name : String) : Bool`
+- `claims[claim : String] : JSON::Any`
+- `claims[claim : String]? : JSON::Any?`
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/reference/errors -->
+# Errors & RFC 6750 Challenge Responses
+
+## 1. `Authly::Error(Code)` (`src/authly/error.cr`)
+
+All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carrying `#code : Int32` (HTTP status code), `#type : Symbol` (OAuth2 error code), and `#message : String` (`error_description`).
+
+| Factory Method | Error Symbol (`#type`) | HTTP Status (`#code`) | Default `error_description` (`#message`) |
+| :--- | :--- | :--- | :--- |
+| `Error.invalid_request` | `:invalid_request` | `400` | `"The request is missing a parameter so the server can't proceed with the request"` |
+| `Error.invalid_client` | `:invalid_client` | `401` | `"Client authentication failed, such as if the request contains an invalid client ID or secret."` |
+| `Error.unauthorized_client` | `:unauthorized_client` | `401` | `"This client is not authorized to use the requested grant type"` |
+| `Error.invalid_grant` | `:invalid_grant` | `400` | `"The authorization code is invalid or expired."` |
+| `Error.unsupported_grant_type` | `:unsupported_grant_type` | `400` | `"Invalid or unknown grant type"` |
+| `Error.invalid_scope` | `:invalid_scope` | `400` | `"Invalid scope value in the request"` |
+| `Error.invalid_redirect_uri` | `:invalid_redirect_uri` | `400` | `"Invalid redirect uri"` |
+| `Error.invalid_state` | `:invalid_state` | `400` | `"Invalid state"` |
+| `Error.invalid_response_type` | `:invalid_response_type` | `400` | `"The response type is invalid."` |
+| `Error.owner_credentials` | `:owner_credentials` | `400` | `"Invalid owner credentials"` |
+| `Error.access_denied` | `:access_denied` | `400` | `"The user or authorization server denied the request"` |
+| `Error.unsupported_token_type` | `:unsupported_token_type` | `400` | `"The authorization server does not support the presented token type"` |
+| `Error.invalid_token` | `:invalid_token` | `400` | `"The token is invalid or expired"` |
+| `Error.authorization_pending` | `:authorization_pending` | `400` | `"The authorization request is still pending; the client should retry the request"` |
+| `Error.slow_down` | `:slow_down` | `400` | `"The client is polling too frequently and should slow down"` |
+| `Error.expired_token` | `:expired_token` | `400` | `"The device code has expired; the client should request a new device authorization"` |
+| `Error.expired_challenge` | `:expired_challenge` | `400` | `"The challenge has expired; the client should request a new challenge"` |
+| `Error.invalid_request_uri` | `:invalid_request_uri` | `400` | `"The request_uri is invalid, expired, or does not exist"` |
+| `Error.invalid_request_object` | `:invalid_request_object` | `400` | `"The request object is invalid or malformed"` |
+
+---
+
+## 2. Resource Server Bearer Error Responses (RFC 6750)
+
+`Authly::Handler::Bearer` and `Authly::Handler::RequireScope` return RFC 6750 `WWW-Authenticate` challenges with `Cache-Control: no-store`:
+
+| Condition | HTTP Status | `WWW-Authenticate` Header | JSON Body |
+| :--- | :--- | :--- | :--- |
+| Missing `Authorization` header or non-Bearer scheme | `401` | `Bearer realm="<realm>"` | `{}` |
+| Malformed header, multiple token sources, or empty token | `400` | `Bearer realm="<realm>", error="invalid_request"` | `{"error":"invalid_request","error_description":"The request is malformed"}` |
+| Invalid signature, expired, revoked, wrong `aud`/`iss`, or refresh token | `401` | `Bearer realm="<realm>", error="invalid_token"` | `{"error":"invalid_token","error_description":"The access token is invalid, expired or revoked"}` |
+| Token lacks required scope | `403` | `Bearer realm="<realm>", error="insufficient_scope", scope="<scopes>"` | `{"error":"insufficient_scope","error_description":"The access token does not grant the required scope"}` |
+| `TokenStore` raises `Authly::StoreUnavailable` or `IO::Error` | `503` | *(none; `Retry-After: 1`)* | `{"error":"temporarily_unavailable","error_description":"The token store is unavailable"}` |
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/ -->
+# Explanation
+
+These pages cover how Authly is designed, how token rotation families work under the hood, and what security invariants you must maintain when deploying across multiple nodes.
+
+<div class="content-ref">
+
+[architecture.md](/authly/explanation/architecture)
+
+</div>
+
+
+<div class="content-ref">
+
+[token-strategies-and-lifecycle.md](/authly/explanation/token-strategies-and-lifecycle)
+
+</div>
+
+
+<div class="content-ref">
+
+[security-model.md](/authly/explanation/security-model)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/architecture -->
+# Architecture & Design Principles
+
+Authly is designed as a composable, zero-framework Crystal OAuth2 and OpenID Connect shard built directly on Crystal's standard `HTTP::Handler`.
+
+---
+
+## 1. Separation of Authorization Server and Resource Server
+
+Authly separates **issuing credentials** from **verifying credentials on API requests**:
+
+```mermaid
+flowchart TD
+    Req["Incoming HTTP Request"] --> Handler["Authly::Handler (Authorization Server)"]
+    Handler -->|"/oauth/* or /.well-known/*"| OAuthEndpoints["Authorize / Token / PAR / Challenge / Introspect / Revoke / Discovery"]
+    Handler -->|"All other paths"| Bearer["Authly::Handler::Bearer (Resource Server)"]
+    Bearer -->|"Verifies Bearer Token & populates context.authly_claims"| Scope["Authly::Handler::RequireScope"]
+    Scope -->|"Enforces route-level scopes"| App["Your Application Routes"]
+```
+
+- **Co-located Deployment**: Mount `Authly::Handler`, `Authly::Handler::Bearer`, and `Authly::Handler::RequireScope` in the same `HTTP::Server` (exempting `/oauth` and `/.well-known` on `Bearer`).
+- **Separate Microservices**: Run `Authly::Handler` on a dedicated Authorization Server (`auth.example.com`) and run `Authly::Handler::Bearer` on independent Resource Servers (`api.example.com`), verifying JWTs via the published public key (`config.public_key` or `config.verification_keys`).
+
+---
+
+## 2. Why Authly Does Not Own User Login
+
+Interactive OAuth2 endpoints (`/oauth/authorize` and `/device`) act on behalf of a signed-in human user (the **resource owner**). Authly deliberately does not implement password login forms, session cookies, or MFA screens. Instead, the host application supplies `config.authenticate_user`:
+
+```crystal
+config.authenticate_user = ->(context : HTTP::Server::Context) { MySession.current_user_id(context) }
+```
+
+::: tip
+This boundary provides two critical security properties:
+1. **No Untrusted Subject Parameters**: Authly never reads `user_id` or `consent` from query strings or POST bodies. The authenticated owner's identity comes exclusively from `config.authenticate_user`.
+2. **Fail-Closed by Default**: Until `config.authenticate_user` is configured, `/oauth/authorize` and `/device` refuse every request rather than issuing tokens for an unverified user.
+:::
+
+---
+
+## 3. Pluggable Store Architecture
+
+Authly isolates all state behind six focused interfaces so each concern can be backed by the right storage primitive:
+
+| Interface | What It Stores | Key Requirement |
+| :--- | :--- | :--- |
+| `TokenStore` | Opaque token payloads, revoked `jti`s, and refresh token families | Atomic `consume(jti)` and `StoreUnavailable` signaling |
+| `StateStore` | Anti-CSRF nonces for consent and device forms | Atomic single-use `consume(state)` |
+| `ChallengeStore` | Cryptographic challenge nonces (`POST /oauth/challenge`) | Atomic single-use `consume!` / `record_attempt!` |
+| `PARStore` | Pushed authorization request parameters (`request_uri`) | Atomic single-use `consume(request_uri)` |
+| `DeviceCodeStore` | Device flow `device_code` and `user_code` state | Indexed by both `device_code` and `user_code` |
+| `AttemptLimiter` | Rate-limit counters per source/owner within a sliding window | Atomic `increment(key, window)` and fail-closed capacity |
+
+<div class="content-ref">
+
+[custom-stores-and-models.md](/authly/how-to/custom-stores-and-models)
+
+</div>
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/token-strategies-and-lifecycle -->
+# Token Strategies & Refresh Token Lifecycle
+
+Authly supports two token strategies (`:jwt` and `:opaque`) and implements OAuth 2.1 / Security BCP refresh token rotation with family-level replay detection.
+
+---
+
+## 1. JWT vs. Opaque Access Tokens
+
+<Tabs>
+
+<Tab title=":jwt Strategy (Default)">
+
+- **Self-Contained**: Access tokens and refresh tokens are signed JSON Web Tokens containing `sub`, `iss`, `cid`, `scope`, `jti`, `iat`, `exp`, and optional `aud` and `cnf` claims.
+- **Stateless Verification**: Resource servers verify signatures and claims locally without a database lookup, consulting `TokenStore#revoked?(jti)` only for revocation checks.
+- **Best For**: Distributed microservices and high-throughput APIs.
+
+</Tab>
+
+
+<Tab title=":opaque Strategy">
+
+- **Reference Tokens**: Access and refresh tokens are 256-bit cryptographically random hex strings (`Random::Secure.hex(32)`).
+- **Zero Client-Visible Metadata**: Token claims (`cid`, `sub`, `scope`, `exp`, `cnf`) are stored exclusively server-side in `Authly.config.token_store`.
+- **Best For**: Environments where token claims must remain confidential from clients or where immediate centralized revocation is required.
+
+</Tab>
+
+
+</Tabs>
+
+
+---
+
+## 2. Strict Separation of Access and Refresh Tokens
+
+Every token issued by Authly carries an explicit `"token_type"` claim (`"access_token"` or `"refresh_token"`):
+
+::: warning
+`Authly::Handler::Bearer`, `Authly.valid?`, and `POST /oauth/introspect` **only accept `"access_token"`**. Presenting a refresh token as a Bearer token on an API route or to `/oauth/introspect` is always rejected, even though both tokens are signed with the same key.
+:::
+
+---
+
+## 3. Refresh Token Rotation & Family Reuse Detection
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Authly as Authly (/oauth/token)
+    participant Store as TokenStore
+
+    Client->>Authly: Redeem Refresh Token R1 (fid: F1)
+    Authly->>Store: consume(R1) -> true
+    Authly-->>Client: Issue Access Token + New Refresh Token R2 (fid: F1)
+    Note over Client,Authly: Attacker or replayed request presents R1 again
+    Client->>Authly: Redeem Refresh Token R1 (fid: F1)
+    Authly->>Store: consume(R1) -> false (Already Consumed!)
+    Authly->>Store: revoke_family(F1) (Invalidates R2 and entire family)
+    Authly-->>Client: 400 invalid_grant
+```
+
+When a refresh token is redeemed at `POST /oauth/token` (`grant_type=refresh_token`):
+
+1. **Single-Use Consumption**: Authly calls `token_store.consume(jti)` to atomically mark the presented refresh token as used.
+2. **Rotation within a Family (`fid`)**: A new access token and a **new** refresh token are issued, carrying the same rotation family ID (`fid`).
+3. **Replay / Theft Detection**: If an already-consumed refresh token is presented a second time (indicating either a network replay or that an attacker stole the token and raced the legitimate client), Authly immediately calls `RefreshToken.revoke_family(fid)`. Every refresh token in that family is invalidated, forcing a fresh sign-in.
+4. **Absolute Family Lifetime (`fexp`)**: Continuous rotation cannot extend a session indefinitely. Every refresh token family carries an absolute expiration timestamp (`fexp`, controlled by `config.refresh_absolute_ttl = 30.days`). No rotated refresh token can outlive its family's `fexp`.
+5. **Scope Narrowing**: A refresh request may omit `scope` (retaining the original scope) or request a narrower subset of scopes. Even when an access token is narrowed, the replacement refresh token preserves the original granted scope so subsequent refreshes can request other subsets of the original grant.
+
+---
+
+<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/security-model -->
+# Security Model & Multi-Node Deployment
+
+Authly's security design follows **RFC 6749**, **RFC 6750**, **OAuth 2.0 Security Best Current Practice (RFC 9700)**, and **FAPI** principles.
+
+---
+
+## 1. Atomic Single-Use Credentials
+
+Several credentials in OAuth2 must be **strictly single-use**:
+- Authorization codes (`jti` in `TokenStore#consume`)
+- Refresh tokens (`jti` in `TokenStore#consume`)
+- Pushed Authorization Request URIs (`request_uri` in `PARStore#consume`)
+- Consent & Device form CSRF tokens (`state` in `StateStore#consume`)
+- Cryptographic challenges (`challenge_id` in `ChallengeStore#consume!` / `record_attempt!`)
+
+::: danger
+### Why Check-Then-Delete Is Insecure
+A naive implementation that checks `if store.valid?(id)` and later calls `store.delete(id)` is vulnerable to a race condition (TOCTOU): two parallel requests presenting the same authorization code or challenge nonce can both pass `valid?` before either executes `delete`.
+:::
+
+Authly's handlers **never** call `valid?` followed by `delete`. Instead, they rely on a single atomic operation (`consume` / `consume!` / `record_attempt!`).
+- In Authly's in-memory stores, this atomicity is enforced with a `Mutex`.
+- In multi-node Redis or SQL stores, implement `consume` as a single atomic command (e.g., Redis `SET key 1 NX EX ttl`, `DEL key` returning `1`, or `GETDEL key`).
+
+---
+
+## 2. Cryptographic Challenge-Response Hardening
+
+Authly's Challenge-Response grant (`challenge_response` / `urn:ietf:params:oauth:grant-type:challenge`) defends against credential replay, timing side-channels, and brute-force guessing:
+
+1. **High-Entropy Nonces**: Challenges are 256-bit random values generated with `Random::Secure.hex(32)` and expire after `config.challenge_ttl` (`60.seconds` by default).
+2. **Client Binding**: Each challenge is bound to the `client_id` that requested it at `POST /oauth/challenge`. Presenting a valid signature under a different `client_id` fails with `invalid_grant` and immediately burns the challenge.
+3. **Constant-Time HMAC Verification**: Symmetric challenge responses (`HMAC-SHA256`, `HMAC-SHA384`, `HMAC-SHA512`) are compared using `Crypto::Subtle.constant_time_compare` so attackers cannot infer digest bytes via response timing.
+4. **Immediate Burn on Attempt**: With the default `config.challenge_max_attempts = 1`, the challenge is removed from `ChallengeStore` on the very first verification attempt—whether the signature is valid or invalid.
+
+---
+
+## 3. Algorithm Confusion & Key Separation
+
+- **JOSE Header `alg` Is Never Trusted**: When decoding JWTs, Authly verifies signatures exclusively against `Authly.config.algorithm`. Tokens carrying `"alg": "none"` or attempting RSA-to-HMAC public-key confusion are rejected.
+- **Public Key Validation in JWKS**: `Authly::JWKS` parses DER SubjectPublicKeyInfo structures and verifies that the public key type and curve match `config.algorithm` (`RS*` requires RSA; `ES256`/`ES384`/`ES512` require P-256/P-384/P-521). Private keys are refused outright so a misconfigured `public_key` can never leak private key material at `/.well-known/jwks.json`.
+
+---
+
+## 4. Fail-Closed Rate Limiting & Bounded In-Memory Stores
+
+Endpoints reachable before authentication or with short user codes (`/oauth/device/code`, `/device`, `/oauth/challenge`, `/oauth/register`) are targets for resource exhaustion and brute-force attacks:
+- **Bounded In-Memory Stores**: `InMemoryStateStore`, `InMemoryDeviceCodeStore`, `InMemoryChallengeStore`, and `InMemoryAttemptLimiter` enforce strict `MAX_ENTRIES` caps and sweep expired entries periodically during writes.
+- **Fail-Closed Rate Limiter**: `InMemoryAttemptLimiter` never evicts a live rate-limit counter to make room for new keys (which would allow an attacker to reset their own counter by flooding the limiter from spoofed keys). If all `MAX_ENTRIES` slots are occupied by live counters, new keys return `Int32::MAX` (`FULL`), causing the endpoint to reject requests until existing windows expire.
+
+---
+
+## 5. Multi-Node Deployment Checklist
+
+When running multiple instances of an Authly server behind a load balancer:
+- [ ] Configure the exact same `config.secret_key` (and `config.public_key` / `config.verification_keys`) on every node.
+- [ ] Replace all in-memory stores (`token_store`, `state_store`, `challenge_store`, `par_store`, `device_code_store`, `client_store`) with shared Redis or database implementations.
+- [ ] Replace `attempt_limiter` and `registration_limiter` with a shared atomic Redis `AttemptLimiter`.
+- [ ] Configure `config.attempt_source` to read the client IP header overwritten by your reverse proxy (e.g., `X-Real-IP`), and ensure the application is only reachable through that proxy.

@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.8.3">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>JoobQ::InFlight - joobq 0.8.3</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.8.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="../Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ" data-name="joobq">
+      <a href="../JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="../JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="../JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="../JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="../JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="../JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="../JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="../JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="../JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="../JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="../JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="../JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="../JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="../JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="../JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="../JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="../JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="../JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="../JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="../JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="../JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="../JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="../JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="../JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="../JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="../JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="../JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="../JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="../JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="../JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="../JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="../JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="../JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="../JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="../JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="../JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="../JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="../JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="../JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="../JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="../JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="../JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="../JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="../JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="../JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="../JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="../JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="../JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="../JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="../JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="../JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="../JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="../JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="../JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="../JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="../JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="../JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="../JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="../JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="../JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="../JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="../JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="../JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="../JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="../JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="../JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="../JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="../JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="../JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="../JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="../JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="../JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="../JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="../JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="../JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="../JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="../JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="../JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="../JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="../JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="../JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="../JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="../JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="../JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="../JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="../JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="../JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="../JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="../JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="../JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="../JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="../JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="../JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="../JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="../JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="../JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="../JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="../JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="../JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="../JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="../JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="../JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="../JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="../JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="../JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="../JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="../JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="../JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="../JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="../JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="../JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="../JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="../JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="../JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="../JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="../JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="../JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="../JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="../JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="../JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="../JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="../JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="../JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="../JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="../JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="../JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="../Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    module
+  </span> JoobQ::<wbr>InFlight
+
+</h1>
+
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>The jobs this process has claimed and not finished, with the queue each came from, so <code><a href="../JoobQ.html#shutdown%28timeout%3ATime%3A%3ASpan%3DSHUTDOWN_TIMEOUT%29%3ABool-class-method">JoobQ.shutdown</a></code> can
+let them finish and, at its deadline, put the rest back on their queues.</p>
+<p>A claim is identified by a token, not by the job's raw string (two claims of the same string must not
+collide). It is <code><a href="../JoobQ/InFlight.html#claimed%28queue%3AString%2Cjobs%3AArray%28String%29%29%3AArray%28Int64%29-class-method">.claimed</a></code> from the moment its worker got the job from Redis (before any fiber exists for it),
+<code>running</code> once its fiber began, <code>settling</code> while the fiber applies the outcome of a failure (scheduling a retry,
+dead-lettering) and <code>abandoned</code> when shutdown gave up on it and returned it to its queue.</p>
+<p>An abandoned execution must be inert: its fiber must not start the job (if it has not yet), must not touch the
+processing list when it ends (another process may have claimed the job since), and none of its failure or
+success handling may schedule, dead-letter, count or announce anything, because the requeued copy owns the
+job now. The handling asks <code><a href="../JoobQ/InFlight.html#settle%3ABool-class-method">.settle</a></code> before its first side effect: the answer and the move to <code>settling</code> are
+one step under the lock, so shutdown either abandoned the job before (the handling does nothing) or finds it
+settling and waits for it instead of requeuing it while a retry is being scheduled.</p>
+<p>When the fiber ends, the claim is <code><a href="../JoobQ/InFlight.html#finishing%28token%3AInt64%29%3ABool-class-method">.finishing</a></code> while the worker cleans up (removes the copy from the processing
+list, counts the job): it still counts as in flight, so shutdown waits for the cleanup. <code><a href="../JoobQ/InFlight.html#done%28token%3AInt64%2Cretain%3ABool%29%3ANil-class-method">.done</a></code> then forgets the
+claim, or, when Redis refused the cleanup (it was away), keeps it as <code><a href="../JoobQ/InFlight.html#retained%3AArray%28Tuple%28Int64%2CString%2CString%29%29-class-method">.retained</a></code> under the same token: nothing
+runs for it any more, but its copy is still in this process's own processing list. The owner re-drives it
+(<code><a href="../JoobQ/RedisStore.html#redrive_retained%3ARedrive-instance-method">RedisStore#redrive_retained</a></code>, oldest claim first); <code><a href="../JoobQ/InFlight.html#abandon_all%28settling%3ABool%3Dfalse%29%3AArray%28Tuple%28String%2CString%29%29-class-method">.abandon_all</a></code> leaves retained claims alone, and shutdown
+drains them in a step of their own that counts what it really put back.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      joobq/in_flight.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+
+  
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#abandon_all%28settling%3ABool%3Dfalse%29%3AArray%28Tuple%28String%2CString%29%29-class-method" class="signature"><strong>.abandon_all</strong>(settling : Bool = <span class="n">false</span>) : Array(Tuple(String, String))</a>
+        
+          <div class="summary"><p>Marks the claimed and running jobs abandoned and returns them as {queue, job}.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#abandoned%3F%3ABool-class-method" class="signature"><strong>.abandoned?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether the job being executed by the current fiber was abandoned by shutdown.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#after_settle%3AProc%28Nil%29%7CNil-class-method" class="signature"><strong>.after_settle</strong> : Proc(Nil) | Nil</a>
+        
+          <div class="summary"><p>Specs only: called, outside the lock, right after a fiber moved to <code>settling</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#after_settle%3D%28after_settle%3AProc%28Nil%29%7CNil%29-class-method" class="signature"><strong>.after_settle=</strong>(after_settle : Proc(Nil) | Nil)</a>
+        
+          <div class="summary"><p>Specs only: called, outside the lock, right after a fiber moved to <code>settling</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#any%3F%28queue%3AString%29%3ABool-class-method" class="signature"><strong>.any?</strong>(queue : String) : Bool</a>
+        
+          <div class="summary"><p>True while this process has a claim of <em>queue</em> that is claimed, running, settling or finishing (abandoned and retained ones do not count).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#applied%3ANil-class-method" class="signature"><strong>.applied</strong> : Nil</a>
+        
+          <div class="summary"><p>The failure outcome of the current fiber's claim was applied in one step that also took the copy off the processing list and counted the job: the worker's cleanup has nothing left to do (<code><a href="../JoobQ/InFlight.html#applied%3F%28token%3AInt64%29%3ABool-class-method">.applied?</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#applied%3F%28token%3AInt64%29%3ABool-class-method" class="signature"><strong>.applied?</strong>(token : Int64) : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#begin_run%28token%3AInt64%29%3ABool-class-method" class="signature"><strong>.begin_run</strong>(token : Int64) : Bool</a>
+        
+          <div class="summary"><p>The claim's fiber begins (the current fiber is remembered for <code><a href="../JoobQ/InFlight.html#settle%3ABool-class-method">.settle</a></code> and <code><a href="../JoobQ/InFlight.html#abandoned%3F%3ABool-class-method">.abandoned?</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#claimed%28queue%3AString%2Cjobs%3AArray%28String%29%29%3AArray%28Int64%29-class-method" class="signature"><strong>.claimed</strong>(queue : String, jobs : Array(String)) : Array(Int64)</a>
+        
+          <div class="summary"><p>Registers freshly claimed jobs, one token each in the order given.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#clear%3ANil-class-method" class="signature"><strong>.clear</strong> : Nil</a>
+        
+          <div class="summary"><p>Specs only: forgets everything.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#count%3AInt32-class-method" class="signature"><strong>.count</strong> : Int32</a>
+        
+          <div class="summary"><p>Jobs claimed, running, settling or finishing (cleaning up after the fiber ended); abandoned and retained ones are not counted.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#current%3ATuple%28String%2CString%29%7CNil-class-method" class="signature"><strong>.current</strong> : Tuple(String, String) | Nil</a>
+        
+          <div class="summary"><p>The queue and the raw copy the current fiber's claim holds in this process's processing list, while the job runs or applies a failure outcome; nil for a fiber that is not running a claimed job (a caller outside a worker, or a worker already cleaning up).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#current_applied%3F%3ABool-class-method" class="signature"><strong>.current_applied?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether the current fiber's claim has its outcome applied (see <code><a href="../JoobQ/InFlight.html#applied%3ANil-class-method">.applied</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#done%28token%3AInt64%2Cretain%3ABool%29%3ANil-class-method" class="signature"><strong>.done</strong>(token : Int64, retain : Bool) : Nil</a>
+        
+          <div class="summary"><p>The cleanup of a <code><a href="../JoobQ/InFlight.html#finishing%28token%3AInt64%29%3ABool-class-method">.finishing</a></code> claim is over: the claim is forgotten, or with <code>retain</code> (Redis refused the cleanup, so the copy is still in the processing list) it becomes <code><a href="../JoobQ/InFlight.html#retained%3AArray%28Tuple%28Int64%2CString%2CString%29%29-class-method">.retained</a></code>, in the same step.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fence%3ANil-class-method" class="signature"><strong>.fence</strong> : Nil</a>
+        
+          <div class="summary"><p>The current fiber's claim was reclaimed by another process (its copy is gone from this process's processing list): the execution becomes inert, like one abandoned at shutdown, because the process that reclaimed the job owns it now.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#finished%28token%3AInt64%29%3ABool-class-method" class="signature"><strong>.finished</strong>(token : Int64) : Bool</a>
+        
+          <div class="summary"><p>The claim's fiber ends, with nothing to clean up.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#finishing%28token%3AInt64%29%3ABool-class-method" class="signature"><strong>.finishing</strong>(token : Int64) : Bool</a>
+        
+          <div class="summary"><p>The claim's fiber ends and its cleanup begins (the claim stays counted, as <code><a href="../JoobQ/InFlight.html#finishing%28token%3AInt64%29%3ABool-class-method">.finishing</a></code>, until <code><a href="../JoobQ/InFlight.html#done%28token%3AInt64%2Cretain%3ABool%29%3ANil-class-method">.done</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#release%28token%3AInt64%29%3ABool-class-method" class="signature"><strong>.release</strong>(token : Int64) : Bool</a>
+        
+          <div class="summary"><p>Forgets a retained copy once it was put back (or found gone).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retained%3AArray%28Tuple%28Int64%2CString%2CString%29%29-class-method" class="signature"><strong>.retained</strong> : Array(Tuple(Int64, String, String))</a>
+        
+          <div class="summary"><p>The retained copies as {token, queue, job}, oldest claim first (by token, the order they were claimed in).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#settle%3ABool-class-method" class="signature"><strong>.settle</strong> : Bool</a>
+        
+          <div class="summary"><p>Called by the failure handling of the current fiber's job before its first side effect.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#wait%28timeout%3ATime%3A%3ASpan%29%3ABool-class-method" class="signature"><strong>.wait</strong>(timeout : Time::Span) : Bool</a>
+        
+          <div class="summary"><p>Waits until no job is claimed, running, settling or finishing, or <code>timeout</code> passes.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+
+  <div class="methods-inherited">
+    
+  </div>
+
+  
+
+  
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="abandon_all(settling:Bool=false):Array(Tuple(String,String))-class-method">
+      <div class="signature">
+        
+        def self.<strong>abandon_all</strong>(settling : Bool = <span class="n">false</span>) : Array(Tuple(String, String))
+
+        <a class="method-permalink" href="#abandon_all%28settling%3ABool%3Dfalse%29%3AArray%28Tuple%28String%2CString%29%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Marks the claimed and running jobs abandoned and returns them as {queue, job}. Jobs that are settling are
+left alone (they are applying a failure outcome and finish in a moment), unless <code>settling</code> is true: the last
+resort at the deadline, when their side effects may already be done.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="abandoned?:Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>abandoned?</strong> : Bool
+
+        <a class="method-permalink" href="#abandoned%3F%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the job being executed by the current fiber was abandoned by shutdown. Read only, and cheap enough
+for the hot path: false without taking a lock until some job has been abandoned.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="after_settle:Proc(Nil)|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>after_settle</strong> : Proc(Nil) | Nil
+
+        <a class="method-permalink" href="#after_settle%3AProc%28Nil%29%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Specs only: called, outside the lock, right after a fiber moved to <code>settling</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="after_settle=(after_settle:Proc(Nil)|Nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>after_settle=</strong>(after_settle : Proc(Nil) | Nil)
+
+        <a class="method-permalink" href="#after_settle%3D%28after_settle%3AProc%28Nil%29%7CNil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Specs only: called, outside the lock, right after a fiber moved to <code>settling</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="any?(queue:String):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>any?</strong>(queue : String) : Bool
+
+        <a class="method-permalink" href="#any%3F%28queue%3AString%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True while this process has a claim of <em>queue</em> that is claimed, running, settling or finishing (abandoned and retained ones do not count).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="applied:Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>applied</strong> : Nil
+
+        <a class="method-permalink" href="#applied%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The failure outcome of the current fiber's claim was applied in one step that also took the copy off the
+processing list and counted the job: the worker's cleanup has nothing left to do (<code><a href="../JoobQ/InFlight.html#applied%3F%28token%3AInt64%29%3ABool-class-method">.applied?</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="applied?(token:Int64):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>applied?</strong>(token : Int64) : Bool
+
+        <a class="method-permalink" href="#applied%3F%28token%3AInt64%29%3ABool-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="begin_run(token:Int64):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>begin_run</strong>(token : Int64) : Bool
+
+        <a class="method-permalink" href="#begin_run%28token%3AInt64%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The claim's fiber begins (the current fiber is remembered for <code><a href="../JoobQ/InFlight.html#settle%3ABool-class-method">.settle</a></code> and <code><a href="../JoobQ/InFlight.html#abandoned%3F%3ABool-class-method">.abandoned?</a></code>). False when
+shutdown abandoned the claim first: do not run the job.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="claimed(queue:String,jobs:Array(String)):Array(Int64)-class-method">
+      <div class="signature">
+        
+        def self.<strong>claimed</strong>(queue : String, jobs : Array(String)) : Array(Int64)
+
+        <a class="method-permalink" href="#claimed%28queue%3AString%2Cjobs%3AArray%28String%29%29%3AArray%28Int64%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Registers freshly claimed jobs, one token each in the order given. Call it as soon as the claim returns.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="clear:Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>clear</strong> : Nil
+
+        <a class="method-permalink" href="#clear%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Specs only: forgets everything.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="count:Int32-class-method">
+      <div class="signature">
+        
+        def self.<strong>count</strong> : Int32
+
+        <a class="method-permalink" href="#count%3AInt32-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Jobs claimed, running, settling or finishing (cleaning up after the fiber ended); abandoned and retained ones are not counted.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="current:Tuple(String,String)|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>current</strong> : Tuple(String, String) | Nil
+
+        <a class="method-permalink" href="#current%3ATuple%28String%2CString%29%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The queue and the raw copy the current fiber's claim holds in this process's processing list, while the job runs
+or applies a failure outcome; nil for a fiber that is not running a claimed job (a caller outside a worker, or a
+worker already cleaning up). The store fences the failure outcome on it (see <code>RedisStore#settle_claim</code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="current_applied?:Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>current_applied?</strong> : Bool
+
+        <a class="method-permalink" href="#current_applied%3F%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the current fiber's claim has its outcome applied (see <code><a href="../JoobQ/InFlight.html#applied%3ANil-class-method">.applied</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="done(token:Int64,retain:Bool):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>done</strong>(token : Int64, retain : Bool) : Nil
+
+        <a class="method-permalink" href="#done%28token%3AInt64%2Cretain%3ABool%29%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The cleanup of a <code><a href="../JoobQ/InFlight.html#finishing%28token%3AInt64%29%3ABool-class-method">.finishing</a></code> claim is over: the claim is forgotten, or with <code>retain</code> (Redis refused the
+cleanup, so the copy is still in the processing list) it becomes <code><a href="../JoobQ/InFlight.html#retained%3AArray%28Tuple%28Int64%2CString%2CString%29%29-class-method">.retained</a></code>, in the same step. A claim that
+shutdown abandoned meanwhile (the last resort) is forgotten either way: the requeued copy owns the job.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fence:Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>fence</strong> : Nil
+
+        <a class="method-permalink" href="#fence%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The current fiber's claim was reclaimed by another process (its copy is gone from this process's processing
+list): the execution becomes inert, like one abandoned at shutdown, because the process that reclaimed the job
+owns it now. Nothing of it is scheduled, counted or removed afterwards.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="finished(token:Int64):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>finished</strong>(token : Int64) : Bool
+
+        <a class="method-permalink" href="#finished%28token%3AInt64%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The claim's fiber ends, with nothing to clean up. True when shutdown had abandoned it (the job is already back
+on its queue: leave the processing list alone).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="finishing(token:Int64):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>finishing</strong>(token : Int64) : Bool
+
+        <a class="method-permalink" href="#finishing%28token%3AInt64%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The claim's fiber ends and its cleanup begins (the claim stays counted, as <code><a href="../JoobQ/InFlight.html#finishing%28token%3AInt64%29%3ABool-class-method">.finishing</a></code>, until <code><a href="../JoobQ/InFlight.html#done%28token%3AInt64%2Cretain%3ABool%29%3ANil-class-method">.done</a></code>). True
+when shutdown had abandoned it (the job is already back on its queue: leave the processing list alone, and do
+not call <code><a href="../JoobQ/InFlight.html#done%28token%3AInt64%2Cretain%3ABool%29%3ANil-class-method">.done</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="release(token:Int64):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>release</strong>(token : Int64) : Bool
+
+        <a class="method-permalink" href="#release%28token%3AInt64%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Forgets a retained copy once it was put back (or found gone). False when it was not retained any more.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retained:Array(Tuple(Int64,String,String))-class-method">
+      <div class="signature">
+        
+        def self.<strong>retained</strong> : Array(Tuple(Int64, String, String))
+
+        <a class="method-permalink" href="#retained%3AArray%28Tuple%28Int64%2CString%2CString%29%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The retained copies as {token, queue, job}, oldest claim first (by token, the order they were claimed in).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="settle:Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>settle</strong> : Bool
+
+        <a class="method-permalink" href="#settle%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Called by the failure handling of the current fiber's job before its first side effect. True: go ahead (the
+job is now <code>settling</code>, shutdown waits for it rather than abandoning it). False: shutdown abandoned this
+execution, so do nothing. True as well for a fiber that is not running a claimed job.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="wait(timeout:Time::Span):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>wait</strong>(timeout : Time::Span) : Bool
+
+        <a class="method-permalink" href="#wait%28timeout%3ATime%3A%3ASpan%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Waits until no job is claimed, running, settling or finishing, or <code>timeout</code> passes. True when the process went quiet.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,421 @@
+# Azu Toolkit documentation
+
+## Azu 1.6.2
+
+- [Azu Web Framework Overview](https://azutoolkit.github.io/azu/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
+- [Getting started](https://azutoolkit.github.io/azu/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
+- [Examples](https://azutoolkit.github.io/azu/docs/azu/examples): The runnable apps in the repository's playground folder, what each one shows, and the command that starts it.
+- [Everything in the box](https://azutoolkit.github.io/azu/docs/azu/explanation/features): What Azu ships today, grouped by what you are trying to do, with a link to the guide or reference for each.
+- [FAQ and troubleshooting](https://azutoolkit.github.io/azu/docs/azu/faq): Common questions, issues, and solutions when working with Azu.
+- [Migrate to 1.0](https://azutoolkit.github.io/azu/docs/azu/how-to/migrate-to-1.0): Upgrade from Azu 0.9 to the current 1.x release.
+- [Migrate to 0.6](https://azutoolkit.github.io/azu/docs/azu/how-to/migrate-to-0.6): 0.6 makes an application a value: `Azu::App` owns a configuration and a router, and nothing starts when you `require \"azu\"`.
+- [Building a user API](https://azutoolkit.github.io/azu/docs/azu/tutorials/building-a-user-api): Build a complete RESTful API for user management with type-safe endpoints, validation, and proper error handling.
+- [Working with databases](https://azutoolkit.github.io/azu/docs/azu/tutorials/working-with-databases): Store the users of an API in SQLite with CQL, in the files azu new generates, with one transaction per request.
+- [Adding WebSockets](https://azutoolkit.github.io/azu/docs/azu/tutorials/adding-websockets): Add real-time features to your Azu application using WebSocket channels.
+- [Building live components](https://azutoolkit.github.io/azu/docs/azu/tutorials/building-live-components): Create real-time, interactive UI with Azu's live components, called Spark components.
+- [Testing your app](https://azutoolkit.github.io/azu/docs/azu/tutorials/testing-your-app): Write tests for an Azu application: endpoints, request contracts, WebSocket channels and live components.
+- [Deploying to production](https://azutoolkit.github.io/azu/docs/azu/tutorials/deploying-to-production): Deploy an Azu application to a production environment.
+- [Create an endpoint](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/create-endpoint): Create type-safe HTTP endpoints in Azu.
+- [Handle parameters](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/handle-parameters): Extract and work with request parameters.
+- [Return different formats](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/return-different-formats): Return JSON, HTML, text, and other response formats.
+- [Publish your OpenAPI document](https://azutoolkit.github.io/azu/docs/azu/how-to/api/publish-openapi): Serve your app's OpenAPI document, show it in Swagger UI, keep a copy in git that CI checks, and add what Azu cannot infer.
+- [Validate requests](https://azutoolkit.github.io/azu/docs/azu/how-to/validation/validate-requests): Add validation to your request contracts.
+- [Handle file uploads](https://azutoolkit.github.io/azu/docs/azu/how-to/file-handling/handle-file-uploads): Accept and process file uploads in Azu.
+- [Validate file types](https://azutoolkit.github.io/azu/docs/azu/how-to/file-handling/validate-file-types): Validate uploaded file types for security.
+- [Handle validation errors](https://azutoolkit.github.io/azu/docs/azu/how-to/validation/handle-validation-errors): Handle and respond to validation errors in your Azu application.
+- [Handle errors gracefully](https://azutoolkit.github.io/azu/docs/azu/how-to/errors/handle-errors-gracefully): Catch, format, log and report errors in your Azu application.
+- [Create custom errors](https://azutoolkit.github.io/azu/docs/azu/how-to/errors/create-custom-errors): Create custom error types for your Azu application.
+- [Create custom middleware](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/create-custom-middleware): Write your own handlers.
+- [Add logging](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/add-logging): Log requests and your own events in an Azu application.
+- [Use sessions](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/use-sessions): Azu reads sessions through `Azu::SessionAdapter`, which the `session` shard fills.
+- [Authenticate and authorize requests](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/authenticate-and-authorize): Set up JWT, Bearer, or Authly authentication, declare role and scope rules on endpoints, and audit state-changing requests.
+- [Protect forms and APIs](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/protect-forms-and-apis): Add CSRF protection to forms and JavaScript calls, CORS to an API, a rate limit to the login, and the headers that matter behind a proxy.
+- [Render HTML templates](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/render-html-templates): Render HTML templates with Azu's Crinja template engine (Jinja2 syntax).
+- [Enable hot reload](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/enable-hot-reload): See template changes without restarting the server during development.
+- [Localize your app](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/localize-your-app): Translate pages and messages into several languages and serve each visitor in the one their browser asks for.
+- [Create a WebSocket channel](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/create-websocket-channel): Accept WebSocket connections with `Azu::Channel`.
+- [Broadcast messages](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/broadcast-messages): Channels and Spark components exchange messages through topics of `Azu::PubSub`.
+- [Build a live component](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/build-live-component): A live component keeps its state on the server.
+- [Stream server-sent events](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/stream-server-sent-events): Push a live feed from an endpoint to the browser with server-sent events, fed by `Azu::PubSub` and resumed after a reconnect.
+- [Define a schema](https://azutoolkit.github.io/azu/docs/azu/how-to/database/define-schema): Describe your database with CQL's schema DSL.
+- [Create models](https://azutoolkit.github.io/azu/docs/azu/how-to/database/create-models): Create CQL models that map to your database tables.
+- [Run migrations](https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations): Create and run database migrations with CQL.
+- [Query data](https://azutoolkit.github.io/azu/docs/azu/how-to/database/query-data): Query data with CQL models.
+- [Handle transactions](https://azutoolkit.github.io/azu/docs/azu/how-to/database/handle-transactions): Use database transactions with CQL for atomic operations.
+- [Set up a memory cache](https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-memory-cache): The memory store is the default: with no configuration `Azu.cache` already stores up to 1000 entries for an hour each, evicting the least recently used.
+- [Set up a Redis cache](https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-redis-cache): Make `Azu.cache` use Redis, so several processes or servers share one cache that survives restarts.
+- [Run background jobs](https://azutoolkit.github.io/azu/docs/azu/how-to/jobs/background-jobs): Enqueue work from an endpoint and process it in a separate worker process.
+- [Optimize database queries](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/optimize-database-queries): Improve database performance in an Azu application that uses CQL.
+- [Mount an app under a prefix](https://azutoolkit.github.io/azu/docs/azu/how-to/apps/mount-an-app): Serve a second Azu::App below a path of your app, link into it, guard it with middleware and test it.
+- [Run several apps in one process](https://azutoolkit.github.io/azu/docs/azu/how-to/apps/run-several-apps): Serve two Azu::App values on two ports from one program, stop one of them, and combine them with the include Azu facade.
+- [Optimize endpoints](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/optimize-endpoints): Make Azu endpoints faster.
+- [Monitor performance in development](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/monitor-performance): Record request, cache and component metrics with the performance monitor, and read them from code or as a report.
+- [Use the dev dashboard](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/use-dev-dashboard): Mount the development dashboard with the performance monitor that fills it, open it, and find what each tab shows.
+- [Configure production](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/configure-production): Configure your Azu application for production deployment.
+- [Deploy with Docker](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/deploy-with-docker): Containerize your Azu application and run it with Docker.
+- [Scale horizontally](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/scale-horizontally): Run several Azu processes behind one load balancer: keep shared state out of the process, give every process the same secrets, and let real-time traffic cross processes through Redis.
+- [Shut down gracefully](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate.
+- [Test endpoints](https://azutoolkit.github.io/azu/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
+- [Test WebSockets](https://azutoolkit.github.io/azu/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
+- [Debug exceptions](https://azutoolkit.github.io/azu/docs/azu/how-to/errors/debug-exceptions): Read Azu's development exception page, open frames in your editor, find every error in the dev dashboard, and add likely causes and signals of your own.
+- [Send email](https://azutoolkit.github.io/azu/docs/azu/how-to/mail/send-email): Write a mailer, send a message from an endpoint, test it, and deliver over SMTP in production.
+- [Use Vite](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/use-vite): Build an Azu app's scripts and styles with Vite, with hot module replacement in development and hashed files in production.
+- [Build Inertia pages](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/build-inertia-pages): Serve React, Vue or Svelte pages from Azu endpoints with Inertia, with typed props and validation errors on the form.
+- [Use feature flags](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/use-feature-flags): Ship code behind a flag, turn it on for one account, roll it out by percentage, and remove the flag when it is done.
+- [App](https://azutoolkit.github.io/azu/docs/azu/reference/api/app): `Azu::App`: an application as a value, with its configuration, router, handler chain and lifecycle; the `include Azu` facade and the `Azu` module functions.
+- [Router](https://azutoolkit.github.io/azu/docs/azu/reference/api/router): `Azu::Router`: declare routes (verbs, `endpoint`, `ws`, `scope`, `mount`), how requests are matched, and what a request that matches no route gets.
+- [Endpoint](https://azutoolkit.github.io/azu/docs/azu/reference/api/endpoint): Endpoints handle HTTP requests with type-safe request and response contracts: route macros, the helpers of `call`, request access and redirects.
+- [Request](https://azutoolkit.github.io/azu/docs/azu/reference/api/request): Request contracts define the expected shape of incoming request data and the validation rules it must pass.
+- [Response](https://azutoolkit.github.io/azu/docs/azu/reference/api/response): Response objects define how endpoint results are rendered to clients: built-in types, errors, headers and status.
+- [Content negotiation](https://azutoolkit.github.io/azu/docs/azu/reference/api/content-negotiation): One response type renders itself as HTML, JSON, XML or plain text, and the request's `Accept` header picks the format.
+- [OpenAPI](https://azutoolkit.github.io/azu/docs/azu/reference/api/openapi): Generate an OpenAPI 3.1 document from your endpoint contracts, serve it, and know what it cannot describe.
+- [Breaking changes](https://azutoolkit.github.io/azu/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.
+- [Authentication and authorization](https://azutoolkit.github.io/azu/docs/azu/reference/api/auth): `Azu::Auth`, `Azu::Access`, `Azu::RouteOptions`, and `Azu::Handler::Authentication`: principals, authenticators, role hierarchies, permissions, OAuth 2.0 scopes, and check-order guarantees.
+- [Error types](https://azutoolkit.github.io/azu/docs/azu/reference/errors/error-types): Azu's built-in error types, the status each one answers with, and the body it is written as.
+- [Built-in handlers](https://azutoolkit.github.io/azu/docs/azu/reference/handlers/built-in): Every middleware handler Azu ships in `Azu::Handler`: what it does, its options and where it goes in the chain.
+- [Handler pipeline](https://azutoolkit.github.io/azu/docs/azu/reference/api/handler-pipeline): Compose a chain of HTTP handlers with `Azu::HandlerPipeline`, and how it differs from the handler array an app starts with.
+- [Session adapter](https://azutoolkit.github.io/azu/docs/azu/reference/api/session-adapter): The seam through which templates, the CSRF session token store and the test client reach your session library.
+- [Templates and Renderable](https://azutoolkit.github.io/azu/docs/azu/reference/templates/renderable): How `Azu::Templates` finds, compiles, reloads and escapes templates, and how `Azu::Templates::Renderable#view` renders one with the request's variables.
+- [Template engine](https://azutoolkit.github.io/azu/docs/azu/reference/templates/engine): The syntax of Crinja, Azu's Jinja2-compatible template engine: variables, tags, inheritance, includes, macros, filters, tests and operators.
+- [Template helpers](https://azutoolkit.github.io/azu/docs/azu/reference/templates/helpers): Azu's built-in template helpers: forms, links, endpoint URLs, assets, dates, numbers, HTML and internationalization.
+- [Streaming and server-sent events](https://azutoolkit.github.io/azu/docs/azu/reference/api/streaming): Keep the connection open and write the body in pieces, as a chunked stream or as server-sent events.
+- [Channel](https://azutoolkit.github.io/azu/docs/azu/reference/api/channel): Handle a WebSocket connection with `Azu::Channel`: callbacks, instance methods, origin checks, topics and shutdown.
+- [PubSub](https://azutoolkit.github.io/azu/docs/azu/reference/api/pubsub): The topic bus channels, Spark components and Presence share: subscribe, broadcast, the in-memory and Redis backends, and writing a backend of your own.
+- [Presence](https://azutoolkit.github.io/azu/docs/azu/reference/api/presence): Track who is in a topic across processes with `Azu::Presence`, and receive join and leave diffs.
+- [Component](https://azutoolkit.github.io/azu/docs/azu/reference/api/component): Static HTML with `Azu::Component` and live, server-rendered views with `Azu::Spark::Component`: declarations, lifecycle, socket, bindings and testing.
+- [Spark JavaScript client](https://azutoolkit.github.io/azu/docs/azu/reference/spark-client): The browser half of Spark: serving the script, the connection lifecycle, event delivery, compressed frames, the client API, accessibility, patches, CSP and rehydration.
+- [Spark benchmarks](https://azutoolkit.github.io/azu/docs/azu/reference/spark-benchmarks): The Spark benchmark suite in `benchmark/spark/`: how to run it, what it measures and how to read and compare its results.
+- [Spark configuration](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/spark): Every setting of Spark live views: its type, default, environment variable and meaning, and the signing secret rule.
+- [Cache](https://azutoolkit.github.io/azu/docs/azu/reference/api/cache): The application cache: string values under keys, with a TTL, in memory or in Redis.
+- [Redis](https://azutoolkit.github.io/azu/docs/azu/reference/api/redis): The one Redis layer the cache, PubSub and Presence share: its config, pool, retries, health check and shutdown.
+- [CQL bridge](https://azutoolkit.github.io/azu/docs/azu/reference/api/cql-bridge): Build CQL models from request contracts, responses from models, and run each request in a CQL transaction.
+- [JoobQ bridge](https://azutoolkit.github.io/azu/docs/azu/reference/api/joobq-bridge): Carry the request id into JoobQ jobs, enqueue only after a successful response, and see a request's jobs on the exception page.
+- [CQL API](https://azutoolkit.github.io/azu/docs/azu/reference/database/cql-api): The CQL ORM as Azu apps use it: schemas, adapters, tables, models, CRUD, associations, callbacks, scopes, transactions and errors.
+- [Query methods](https://azutoolkit.github.io/azu/docs/azu/reference/database/query-methods): Every CQL model query method: retrieval, filtering, ordering, limits, selection, aggregates, joins, batches, bulk writes, locking and raw SQL.
+- [Database validations](https://azutoolkit.github.io/azu/docs/azu/reference/database/validations): The rules, messages, custom validators and lifecycle of CQL model validations (`CQL::ActiveRecord::Validations`).
+- [Configuration options](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/options): Every option of `Azu::Configuration`, with its type, default and environment variable.
+- [Environments](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/environments): Exactly which Azu behaviours depend on the environment, and how to set and check it.
+- [Azu::Env](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/env): The one place an application reads its environment: `.env` files, typed accessors and secrets.
+- [Instrumentation](https://azutoolkit.github.io/azu/docs/azu/reference/api/instrumentation): Subscribe to cache operations, Redis calls and Spark component steps, and hook into an app's start, through `Azu::Instrumentation`.
+- [Clock](https://azutoolkit.github.io/azu/docs/azu/reference/api/clock): The time source behind every TTL, window and token lifetime in Azu, and the fake clock that lets a spec move time instead of sleeping.
+- [Testing](https://azutoolkit.github.io/azu/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket.
+- [Dev tools](https://azutoolkit.github.io/azu/docs/azu/reference/dev/azu-dev): What `require \"azu/dev\"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers.
+- [Database dashboard](https://azutoolkit.github.io/azu/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it.
+- [Mail](https://azutoolkit.github.io/azu/docs/azu/reference/api/mail): Azu::Mailer, Azu::Mail::Message and the SMTP, log and memory transports: what they accept, what they refuse and how delivery is configured.
+- [Vite](https://azutoolkit.github.io/azu/docs/azu/reference/templates/vite): The vite_tags template function and config.vite: tags from the Vite dev server in development and from the build manifest elsewhere.
+- [Inertia](https://azutoolkit.github.io/azu/docs/azu/reference/api/inertia): Azu::Inertia: endpoints that answer with a page component and typed props, and the handler that speaks the rest of the Inertia protocol.
+- [Feature flags](https://azutoolkit.github.io/azu/docs/azu/reference/api/features): Azu::Features: feature flags with per-scope switches and percentage rollouts, decided by the environment, a memory or Redis store, and the definition.
+- [Architecture overview](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/overview): How the parts of Azu fit together: the app, the handler chain, the router, endpoints and the real-time layer.
+- [Apps, configuration and scope](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/apps-and-scope): Why an Azu app is a value, how code finds the configuration of the app serving it, what each app owns and what the process shares, and what a mount is.
+- [Request lifecycle](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/request-lifecycle): An HTTP request passes through an Azu application in eight stages, from the socket to the response.
+- [Endpoints](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/endpoints): The concept of endpoints in Azu and how they provide a structured approach to handling HTTP requests.
+- [Contracts](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/contracts): A contract is a type that states the shape of the data an endpoint takes or returns, so the compiler can check every use of it.
+- [Middleware](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/middleware): Azu's middleware, called handlers, and how they enable cross-cutting concerns.
+- [Real-time](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/real-time): How Azu does real-time communication: WebSocket channels for your own message protocol, the PubSub bus that connects them, and Spark live components for server-rendered UI.
+- [Components](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/components): The ideas behind Azu's components.
+- [Spark live views](https://azutoolkit.github.io/azu/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, in the spirit of Phoenix LiveView.
+- [Type safety](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/type-safety): Azu uses Crystal's type system so that the shape of every request, response and endpoint is checked when the application compiles.
+- [Performance design](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/performance-design): What Azu does to keep the work per request small, what it does not do, and how to measure your own application.
+- [Request-path performance and concurrency](https://azutoolkit.github.io/azu/docs/azu/explanation/request-path-performance)
+- [Development setup](https://azutoolkit.github.io/azu/docs/azu/contributing/setup): How to get a working checkout of Azu, run its specs and checks, and try a change.
+- [Code standards](https://azutoolkit.github.io/azu/docs/azu/contributing/standards): The conventions used in the Azu source.
+- [Documentation style](https://azutoolkit.github.io/azu/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what.
+- [Development roadmap](https://azutoolkit.github.io/azu/docs/azu/contributing/roadmap): Where Azu is heading and where contributions help most.
+
+## CQL 1.2.2
+
+- [CQL (Crystal Query Language)](https://azutoolkit.github.io/azu/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
+- [Installation](https://azutoolkit.github.io/azu/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
+- [Tutorials](https://azutoolkit.github.io/azu/docs/cql/tutorials/): Step-by-step lessons that build working projects, with the code and the output to expect at each step.
+- [Your First CQL App](https://azutoolkit.github.io/azu/docs/cql/tutorials/getting-started/your-first-cql-app): Build a small SQLite app: connect, migrate, define models, query, validate and use a transaction.
+- [Adding CQL to an Existing Project](https://azutoolkit.github.io/azu/docs/cql/tutorials/getting-started/adding-cql-to-existing-project): Add CQL to an app whose PostgreSQL database already has users and products tables, then move code over one query at a time.
+- [Part 1: Project Setup](https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/01-project-setup): Create the blog_engine project, add CQL and connect it to SQLite.
+- [Part 2: Database Schema](https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/02-database-schema): Write the four migrations for users, categories, posts and comments, run them, and look at the schema file the migrator generates.
+- [Part 3: Models and Relationships](https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/03-models-and-relationships): Map the four tables to model classes, connect them with associations, and try them out.
+- [Part 4: CRUD Operations](https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/04-crud-operations): Build one script that creates, queries, updates and deletes blog records.
+- [Part 5: Adding Features](https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/05-adding-features): Add validations, callbacks and transactions, seed sample data, print statistics, and prepare for production.
+- [How-to Guides](https://azutoolkit.github.io/azu/docs/cql/how-to/): One task per page, with code you can copy.
+- [Define a Model](https://azutoolkit.github.io/azu/docs/cql/how-to/models/define-model): Map a class to a table by including CQL::ActiveRecord::Model(Pk), where Pk is the primary key type.
+- [Add Validations](https://azutoolkit.github.io/azu/docs/cql/how-to/models/add-validations): Declare rules with validate so CQL checks a record before it saves it.
+- [Use Callbacks](https://azutoolkit.github.io/azu/docs/cql/how-to/models/use-callbacks): Register methods that CQL runs before or after a record is validated, saved or deleted.
+- [Use Timestamps](https://azutoolkit.github.io/azu/docs/cql/how-to/models/timestamps): Record when each row was created and last updated with created_at and updated_at.
+- [Implement Soft Deletes](https://azutoolkit.github.io/azu/docs/cql/how-to/models/soft-delete): Mark records as deleted with a deleted_at timestamp instead of removing their rows.
+- [Add Optimistic Locking](https://azutoolkit.github.io/azu/docs/cql/how-to/models/optimistic-locking): Stop a stale copy of a record from overwriting a newer update by checking a version column on every update.
+- [Track Changes and Update Only Changed Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/models/dirty-tracking): Make a model remember its saved values, so it reports what changed and update! and save send only those columns.
+- [Use UUID and ULID Primary Keys](https://azutoolkit.github.io/azu/docs/cql/how-to/models/uuid-ulid-primary-keys): Key a model on a UUID or a ULID that CQL generates in your application before the INSERT.
+- [Use Composite Primary Keys](https://azutoolkit.github.io/azu/docs/cql/how-to/models/composite-primary-keys): Map a model to a table whose primary key is several columns, and find, save, move and delete its rows by the key tuple.
+- [Store Exact Decimals](https://azutoolkit.github.io/azu/docs/cql/how-to/models/decimals): Declare an exact decimal column and read it as a BigDecimal in a model, with what each database keeps.
+- [Store Enums](https://azutoolkit.github.io/azu/docs/cql/how-to/models/enums): Give a model a Crystal enum property, stored as its name in a text column or its number in an integer column.
+- [Store JSON Documents](https://azutoolkit.github.io/azu/docs/cql/how-to/models/json-attributes): Give a model a JSON::Any property for a json or jsonb column, and typed accessors for its keys with store_accessor.
+- [Store Passwords and Secure Tokens](https://azutoolkit.github.io/azu/docs/cql/how-to/models/secure-passwords-and-tokens): Store a password as a bcrypt digest and check it with authenticate, and give a model random tokens with has_secure_token.
+- [Sign Record Ids](https://azutoolkit.github.io/azu/docs/cql/how-to/models/signed-ids): Put a tamper-proof token for a record in a link with signed_id, and turn it back into the record with find_signed.
+- [Use Single-Table Inheritance](https://azutoolkit.github.io/azu/docs/cql/how-to/models/single-table-inheritance): Store several model classes in one table, with a column naming each row's class, and read every row as its class.
+- [Normalize Attributes](https://azutoolkit.github.io/azu/docs/cql/how-to/models/normalize-attributes): Rewrite an attribute's value with normalizes, so it is stored and searched in one spelling.
+- [Set Up Belongs To](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/belongs-to): Declare belongs_to on the model that holds the foreign key, such as a Comment with a post_id.
+- [Set Up Has One](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/has-one): Declare has_one on the model whose single related record holds the foreign key, such as a User with one Profile.
+- [Set Up Has Many](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/has-many): Declare has_many on the model whose related records hold the foreign key, such as a User with many posts.
+- [Set Up Many-to-Many](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/many-to-many): Link two models through a join table, such as posts that have many tags and tags that have many posts.
+- [Set Up Through Associations](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/through): Reach the records an association of an association leads to with has_many through: and has_one through:.
+- [Set Up Polymorphic Associations](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/polymorphic): Let a record belong to one of several models with belongs_to polymorphic: and read the other side with has_many as: and has_one as:.
+- [Save Nested Records](https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/nested-attributes): Build, change and delete a has_many association's records from rows of attributes with accepts_nested_attributes_for, written by the owner's save in one transaction.
+- [Find Records](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/find-records): Look up model records by primary key or by attributes, and read single values without loading records.
+- [Filter with Where Clauses](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/filter-records): Filter model queries with hash conditions, typed blocks and SQL fragments; every value is bound as a parameter.
+- [Write Typed Queries](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/typed-where-dsl): Filter, order and join model queries with bare column names that the compiler checks.
+- [Build Complex Queries](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/complex-queries): Combine conditions, subqueries, aggregates, grouping, joins and raw SQL in one query.
+- [Create Query Scopes](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/scopes): Name reusable query fragments on a model with scope, then chain them like any query method.
+- [Paginate Results](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/pagination): Split results into numbered pages with limit and offset, or with the built-in page helpers.
+- [Use Cursor Pagination](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/cursor-pagination): Page through large or changing result sets by filtering past the last row seen instead of skipping rows with OFFSET.
+- [Inspect Queries with to_sql and explain](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/explain-and-to-sql): See the SQL and parameters a query will run, render it for another database, tag it with comments and hints, and ask the database for its execution plan.
+- [Run Queries in Parallel](https://azutoolkit.github.io/azu/docs/cql/how-to/querying/async-queries): Run independent queries at once with load_async, the *_async calculations, CQL.async and CQL.parallel.
+- [Use CTEs and Recursive CTEs](https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/ctes): Build WITH queries, recursive CTEs and subqueries in FROM on CQL::Query (AppDB.query), and with/from on model relations.
+- [Use Window Functions](https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/window-functions): Add ROW_NUMBER, running totals, LAG and other window functions to a CQL::Query (AppDB.query) with window; QueryBuilder and model classes do not have it.
+- [Combine Queries with Set Operations](https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/set-operations): Combine two CQL::Query objects with UNION, UNION ALL, INTERSECT and EXCEPT; the result is a CQL::CompoundQuery that runs like a query.
+- [Use FULL and CROSS Joins](https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/joins-full-cross): Add FULL JOIN and CROSS JOIN clauses to a CQL::Query (AppDB.query) with full and cross; on a QueryBuilder, reach them through with_query.
+- [Use Raw SQL Fragments Safely](https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/raw-fragments): Write a piece of SQL by hand inside a query, such as a database function or a JSON operator, while every value stays a bound parameter.
+- [Query JSON and Geospatial Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/json-and-geo-predicates): Filter on values inside a JSON column and on distance from a point; every path, value and coordinate is bound as a parameter.
+- [Create Records](https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/create): Insert rows with save, create! or insert_all, and know which of them validate.
+- [Update Records](https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/update): Change one record with save, write columns directly with update!, or update many rows with one statement.
+- [Delete Records](https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/delete): Delete one record with its callbacks, or many rows with one statement.
+- [Upsert Records](https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/upsert): Insert a row, or update the existing one when it collides with a unique key, with Insert#on_conflict and Insert#upsert.
+- [Use Transactions](https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/transactions): Make several writes succeed or fail together, and nest savepoints.
+- [Lock Rows](https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/row-locking): Lock the rows a query or a model relation reads with lock, to claim jobs from a queue or to update a balance safely.
+- [Create a Migration](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration): Write a CQL::Migration(version) subclass with change, or with up and down; defining the class registers it with CQL::Migrator.
+- [Run Migrations](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/run-migrations): Build a migrator for your schema, apply the pending migrations, and check what has run.
+- [Rollback Migrations](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/rollback): Undo applied migrations: the newest one, several, or everything newer than a version.
+- [Add Columns](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns): Add columns to an existing table with schema.alter, with defaults, indexes and data backfills.
+- [Create Indexes](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/indexes): Declare indexes with a new table, add them to existing tables in migrations, and check that queries use them.
+- [Dump and Validate Your Schema](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/schema-dump-and-validation): Generate a schema file from a live database, keep it in sync with migrations, and check that models still match it.
+- [Run Database Tasks](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/database-tasks): Create, set up, seed, reset, dump and load a database from CQL, with destructive tasks refused in production.
+- [Create Views and Other Database Objects](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/database-objects): Create views and materialized views in a migration that can roll itself back.
+- [Configure CQL](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/configure-cql): Configure CQL once, build the schema from that configuration, point models at the schema, then build the migrator.
+- [Configure Database Connection](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/database-connection): Point CQL at a database with a URL in CQL.configure; the URL scheme picks the adapter.
+- [Bind Models to a Database or Transaction](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/explicit-binding): Run the same models on caller-owned databases and transactions without changing global configuration.
+- [Set Up Connection Pooling](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/connection-pooling): Size the pool each schema opens, watch it, and fix checkouts that time out.
+- [Use a Read Replica](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/read-replicas): Send reads to a replica and writes to the primary with CQL::RoutedSource, CQL.connected_to and write prevention.
+- [Shard Tables Across Databases](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/sharding): Spread a table's rows over several databases with CQL::ShardedSource, shard_by and CQL.connected_to(shard:).
+- [Configure Multiple Environments](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/environments): Run the same app against different databases and defaults in development, test and production.
+- [Enable SSL Connections](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/ssl): Encrypt and verify PostgreSQL and CockroachDB connections with config.ssl or sslmode in the URL.
+- [Use MySQL 8.4 with Verified TLS](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/mysql): Connect to MySQL 8.4 with caching_sha2_password, verified TLS and bounded authentication using CQL's optional MySQL integration.
+- [Use CockroachDB](https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/cockroachdb): Connect CQL to CockroachDB through its PostgreSQL wire driver, and know what behaves differently from PostgreSQL.
+- [Native PostgreSQL Driver](https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/): CQL ships its own PostgreSQL wire-protocol driver; these guides use it for pooling, streaming, pipelining, COPY, TLS and connection poolers.
+- [Use AsyncEngine and Its Connection Pool](https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/async-engine): CQL::Postgres::AsyncEngine runs CQL statements over the native driver on its own fiber-safe connection pool.
+- [Run a Schema on the AsyncEngine's Pool](https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/schema-on-engine): Give a CQL::Schema a CQL::Postgres::EngineSource so models, queries, migrations, schema.transaction and schema.with_connection use the AsyncEngine's pool without using(engine) on every statement.
+- [Stream Large Results and Pipeline Statements](https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/streaming-and-pipelining): Stream big results a batch at a time instead of holding them in memory, and pipeline many small statements into one network round trip.
+- [Bulk Load with COPY and Send Binary Parameters](https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/copy-and-binary-params): Load or export many rows with one COPY, and send the values of array and many-parameter statements in binary.
+- [Configure TLS, Poolers, Timeouts and Transactions](https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/tls-and-poolers): Secure the connection, run behind a pooler such as PgBouncer, bound statement time, listen for notifications and tune transactions.
+- [Enable Query Caching](https://azutoolkit.github.io/azu/docs/cql/how-to/caching/query-cache): Cache expensive results and rendered fragments in a memory or Redis store, and drop them by key or by tag.
+- [Configure Redis Cache](https://azutoolkit.github.io/azu/docs/cql/how-to/caching/redis): Use Redis as the cache store so that every process shares the cached values.
+- [Use Per-Request Caching](https://azutoolkit.github.io/azu/docs/cql/how-to/caching/per-request): Count the statements each HTTP request runs so that repeated queries within one request show up.
+- [Optimizing Queries in CQL](https://azutoolkit.github.io/azu/docs/cql/how-to/performance/optimize-queries): Cut round trips, allocations and in-memory work: preload associations, select only the columns you need, and let the database count.
+- [Avoid N+1 Queries](https://azutoolkit.github.io/azu/docs/cql/how-to/performance/n-plus-one): Load associations and counts for a whole collection in a fixed number of queries, not one query per record.
+- [Load Associations in One Query With eager_load](https://azutoolkit.github.io/azu/docs/cql/how-to/performance/eager-load): Read records and their associations in one joined query with eager_load, and filter the loaded associations with a condition on the joined table.
+- [Refuse Lazy Loads With Strict Loading](https://azutoolkit.github.io/azu/docs/cql/how-to/performance/strict-loading): Make records refuse to read an association that was not preloaded, so an N+1 query fails in a spec instead of slowing a page.
+- [Telemetry](https://azutoolkit.github.io/azu/docs/cql/how-to/observability/telemetry): Subscribe to an event for every statement CQL runs, alert on slow ones, trace them, and watch transactions and the connection pool.
+- [Profile Queries and Detect N+1](https://azutoolkit.github.io/azu/docs/cql/how-to/observability/query-profiler): Turn on the CQL::Performance monitor to profile statements, find N+1 patterns, log SQL, and read health metrics and reports.
+- [Monitor Performance](https://azutoolkit.github.io/azu/docs/cql/how-to/observability/monitoring): Wire telemetry and the performance monitor into a production app: export metrics, count queries per request and expose a health check.
+- [Set Up Test Databases and Factories](https://azutoolkit.github.io/azu/docs/cql/how-to/testing/test-database): Point CQL at a separate database for specs, create its tables, clean it between examples, and build records with factories.
+- [Fix Connection Errors](https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/connection-errors): Find the connection error CQL printed, then apply its fix.
+- [Fix Migration Errors](https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/migration-errors): Find the error your migration raised, then apply its fix.
+- [Fix Schema Mapping Errors](https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/schema-mapping-errors): Run CQL's check that model getter types match the schema's columns, then fix each SchemaMappingError it raises.
+- [Fix Validation Errors](https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/validation-errors): Read why a record is invalid, handle a save that returns false or raises, and fix validations that do not run.
+- [Reference](https://azutoolkit.github.io/azu/docs/cql/reference/): Exact signatures, options, defaults and error classes.
+- [Quick Reference](https://azutoolkit.github.io/azu/docs/cql/reference/quick-reference): The most used CQL calls, one line each, and the CQL-specific terms they use.
+- [Configuration Reference](https://azutoolkit.github.io/azu/docs/cql/reference/configuration): Every setting on CQL::Configure::Config, its default in each environment, its validation message and the URL parameter it becomes, plus the environment variables CQL reads.
+- [Database Support](https://azutoolkit.github.io/azu/docs/cql/reference/database-support): What each adapter supports and the SQL it generates, from the dialects in src/dialects/.
+- [Error Codes](https://azutoolkit.github.io/azu/docs/cql/reference/error-codes): Every error class CQL defines, what raises it, and its message.
+- [Deprecations](https://azutoolkit.github.io/azu/docs/cql/reference/deprecations): Every deprecated CQL name, what replaces it, and how to move.
+- [ActiveRecord Parity](https://azutoolkit.github.io/azu/docs/cql/reference/parity): Which ActiveRecord features CQL has, feature by feature, with the specs that prove each one.
+- [Migration DSL Reference](https://azutoolkit.github.io/azu/docs/cql/reference/api/migration-dsl): Every method of the migration class, the table builder, the alter-table builder, the migrator and its config, with defaults and the SQL they produce.
+- [Database Introspection Reference](https://azutoolkit.github.io/azu/docs/cql/reference/api/database-introspection): schema.database: the tables, columns, keys, indexes and constraints a live database holds.
+- [Validation Options Reference](https://azutoolkit.github.io/azu/docs/cql/reference/api/validation-options): Every predicate the validate macro accepts, the value it takes, when it passes and its default message.
+- [Callback Hooks Reference](https://azutoolkit.github.io/azu/docs/cql/reference/api/callback-hooks): The lifecycle callback macros, the around_* and commit forms, the order they run in, and which persistence calls run them.
+- [Explanation](https://azutoolkit.github.io/azu/docs/cql/explanation/): How CQL works and why it is designed the way it is.
+- [Active Record Pattern](https://azutoolkit.github.io/azu/docs/cql/explanation/active-record-pattern): In the Active Record pattern a class wraps a table and each instance wraps one row, carrying both the data and the code that saves it. CQL's models follow it.
+- [Repository Pattern](https://azutoolkit.github.io/azu/docs/cql/explanation/repository-pattern): A repository puts all database access for one kind of record behind one object, so domain code works with plain objects that know nothing about storage.
+- [Safety Guardrails](https://azutoolkit.github.io/azu/docs/cql/explanation/safety-guardrails): How CQL makes the unsafe version of a query hard to write, and where the responsibility passes back to you.
+- [How CQL Keeps Queries Fast](https://azutoolkit.github.io/azu/docs/cql/explanation/performance-design): CQL keeps the work it adds to a query small: per-statement diagnostics are opt-in, results that never change are computed once, and the ActiveRecord layer reads the fewest rows.
+- [Resources](https://azutoolkit.github.io/azu/docs/cql/resources/): Answers to common questions and how to contribute to CQL.
+- [Frequently Asked Questions](https://azutoolkit.github.io/azu/docs/cql/resources/faq): Short answers, each linking to the page that covers the task.
+- [Contributing](https://azutoolkit.github.io/azu/docs/cql/resources/contributing): How to report a bug, the checks CI runs, and the conventions a pull request is reviewed against.
+
+## JoobQ 0.8.3
+
+- [Introduction](https://azutoolkit.github.io/azu/docs/joobq/): Background jobs, durable workflows and a self-hosted operations console for Crystal applications.
+- [Tutorials](https://azutoolkit.github.io/azu/docs/joobq/tutorials/): Lessons that take you from an empty project to a working result, one step at a time.
+- [Your first background job](https://azutoolkit.github.io/azu/docs/joobq/tutorials/first-background-job): Run your first typed background job with Crystal and Redis, in under five minutes.
+- [Your first Pro workflow](https://azutoolkit.github.io/azu/docs/joobq/tutorials/first-pro-workflow): Run one activity through the Pro workflow engine and read its result.
+- [Build a parallel workflow with the DSL](https://azutoolkit.github.io/azu/docs/joobq/tutorials/parallel-workflow-dsl): Build a workflow whose receipt step and settlement timer run in parallel after the order step.
+- [How-to Guides](https://azutoolkit.github.io/azu/docs/joobq/how-to/): Steps for one task each, from installing JoobQ to running it in production.
+- [Install JoobQ and its prerequisites](https://azutoolkit.github.io/azu/docs/joobq/how-to/install): Install Crystal, Redis and the JoobQ shards, and check that each one works.
+- [Use JoobQ in an Azu application](https://azutoolkit.github.io/azu/docs/joobq/how-to/use-joobq-in-azu): Generate jobs and inspect the same application configuration from the CLI.
+- [Write and enqueue jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/write-and-enqueue-jobs): Write a typed job, admit work, and keep retries safe.
+- [Delay and schedule jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/schedule-jobs): Run one job later, or enqueue a job at a fixed interval, so that it is processed by the queue's workers.
+- [Configure queues and worker counts](https://azutoolkit.github.io/azu/docs/joobq/how-to/configure-queues): Give each job type its queue and worker count, and keep urgent work on a queue of its own.
+- [Tune concurrency and shutdown](https://azutoolkit.github.io/azu/docs/joobq/how-to/tune-concurrency-and-shutdown): Tune work in flight without confusing fibers, threads, and connection counts.
+- [Set retries and handle failures](https://azutoolkit.github.io/azu/docs/joobq/how-to/handle-failures): Choose retries, compensation, and replay based on what actually happened.
+- [Configure an application](https://azutoolkit.github.io/azu/docs/joobq/how-to/configure-an-application): Give producers, workers, and inspection tools one predictable boot configuration.
+- [Connect to Redis](https://azutoolkit.github.io/azu/docs/joobq/how-to/connect-to-redis): Connect every producer and worker to the same verified Redis service.
+- [Run workers](https://azutoolkit.github.io/azu/docs/joobq/how-to/run-workers): Start the correct runtime, check progress, and stop it deliberately.
+- [Use clients and producers](https://azutoolkit.github.io/azu/docs/joobq/how-to/use-clients-and-producers): Admit jobs and interact with workflow runs without starting another worker.
+- [Write idempotent jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/write-idempotent-jobs): Retries should repeat the attempt without repeating the business effect.
+- [Keep jobs thin](https://azutoolkit.github.io/azu/docs/joobq/how-to/thin-jobs): Keep a job small so its business operation is easy to test and reuse.
+- [Enqueue from a transactional outbox](https://azutoolkit.github.io/azu/docs/joobq/how-to/transactional-outbox): Bridge a database transaction and Redis admission without hiding the crash window.
+- [Add Pro to an existing application](https://azutoolkit.github.io/azu/docs/joobq/how-to/add-pro): Add the Pro shard to an application that already uses JoobQ Core, and switch on one Pro feature.
+- [Rate-limit a job class](https://azutoolkit.github.io/azu/docs/joobq/how-to/rate-limit-a-job-class): Limit how often a job class starts across every worker process, with Pro's rate limiter.
+- [Run cron and recurring jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/run-cron-and-recurring-jobs): Run work on a cron pattern or an interval so that each run is a queued job with retries.
+- [Build and run workflows](https://azutoolkit.github.io/azu/docs/joobq/how-to/build-and-run-workflows): Build a typed workflow, start a run, and follow its result through the existing engine.
+- [Wait for approval](https://azutoolkit.github.io/azu/docs/joobq/how-to/wait-for-approval): Pause a workflow for an external decision without holding an activity open.
+- [Fan out and join](https://azutoolkit.github.io/azu/docs/joobq/how-to/fan-out-and-join): Run independent workflow branches together and join them before continuing.
+- [Compensate with a saga](https://azutoolkit.github.io/azu/docs/joobq/how-to/sagas-and-compensation): Recover from a later failure with explicit compensating operations.
+- [Test workflows](https://azutoolkit.github.io/azu/docs/joobq/how-to/test-workflows): Test business behavior, graph structure, and real worker execution separately.
+- [Migrate to the workflow DSL](https://azutoolkit.github.io/azu/docs/joobq/how-to/migrate-to-the-workflow-dsl): Adopt the DSL without silently changing persisted identities or dependency graphs.
+- [Pause queues during an outage](https://azutoolkit.github.io/azu/docs/joobq/how-to/pause-queues-during-an-outage): Stop workers from taking new jobs from a queue while a dependency is down, and start them again afterwards.
+- [Deploy and scale workers](https://azutoolkit.github.io/azu/docs/joobq/how-to/deploy-workers): Run a separate worker service with explicit startup and shutdown ownership.
+- [Prepare a cloud deployment](https://azutoolkit.github.io/azu/docs/joobq/how-to/prepare-a-cloud-deployment): Prepare a versioned worker artifact, runtime configuration, and cloud connection budget.
+- [Deploy on Kubernetes](https://azutoolkit.github.io/azu/docs/joobq/how-to/deploy-on-kubernetes): Deploy a tested worker image with private Redis access and enough time to stop.
+- [Set up Redis and recovery](https://azutoolkit.github.io/azu/docs/joobq/how-to/redis-and-recovery): Protect queue history and prove that a backup can restore useful work.
+- [Operate and upgrade](https://azutoolkit.github.io/azu/docs/joobq/how-to/operate-and-upgrade): Monitor completed work and deploy changes without abandoning old runs.
+- [Recover and migrate](https://azutoolkit.github.io/azu/docs/joobq/how-to/recover-and-migrate): Recover deliberately when processes, networks, or storage fail.
+- [Measure performance](https://azutoolkit.github.io/azu/docs/joobq/how-to/measure-performance): Measure completed work, tail latency, and recovery on your own workload.
+- [Troubleshoot](https://azutoolkit.github.io/azu/docs/joobq/how-to/troubleshoot): Start with the installed version, then follow the job through its actual processing path.
+- [Secure management access](https://azutoolkit.github.io/azu/docs/joobq/how-to/secure-management-access): Turn on Core's HTTP management API with bearer tokens for the roles you need, and check that each role gets what it should.
+- [Reference](https://azutoolkit.github.io/azu/docs/joobq/reference/): Exact names, defaults, commands, routes and roles, as the code defines them.
+- [Compatibility and support policy](https://azutoolkit.github.io/azu/docs/joobq/reference/compatibility): What JoobQ's version numbers promise, how deprecations work, which Redis, Crystal and JoobQ versions are supported, and how security fixes are announced.
+- [Open Source vs Pro vs JoobQUI feature matrix](https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix): Which feature is in the open-source core, in the Pro shard and in the JoobQUI console, row by row.
+- [Configuration](https://azutoolkit.github.io/azu/docs/joobq/reference/configuration): Every JoobQ Core setting (JoobQ.configure properties, YAML keys, JOOBQ_* and REDIS_* environment variables) with its default, and the Pro variables.
+- [Core API](https://azutoolkit.github.io/azu/docs/joobq/reference/core-api): The public Crystal API of JoobQ Core (the frozen members are listed on [Public API](public-api.md); jobs, queues, workers, dead letters, lifecycle) and its HTTP management routes.
+- [Public API](https://azutoolkit.github.io/azu/docs/joobq/reference/public-api): The public Crystal API of JoobQ Core that is frozen for 1.0, what is deprecated, and what is not covered.
+- [Error codes](https://azutoolkit.github.io/azu/docs/joobq/reference/error-codes): The diagnostic codes JoobQ Core puts at the end of its own error messages, with what each means and what to do.
+- [Delivery guarantees](https://azutoolkit.github.io/azu/docs/joobq/reference/delivery-guarantees): What JoobQ Core promises after each failure, when a job body can run twice, and what it does not guarantee.
+- [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro 0.2.4 beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs, metrics and licensing.
+- [Workflow DSL reference](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-dsl): The complete preview authoring surface, with explicit ordering and data references.
+- [Lifecycle controls](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls): Use existing lifecycle capabilities through declarative Crystal helpers.
+- [Azu CLI and terminal dashboard](https://azutoolkit.github.io/azu/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.62 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard.
+- [Explanation](https://azutoolkit.github.io/azu/docs/joobq/explanation/): How JoobQ works and why it is built this way.
+- [Why JoobQ](https://azutoolkit.github.io/azu/docs/joobq/explanation/why-joobq): What JoobQ is good at, for whom, and how to check the claims on your own hardware.
+- [Architecture at a glance](https://azutoolkit.github.io/azu/docs/joobq/explanation/application-architecture): Where Core, Pro and JoobQUI run, what each keeps in Redis and PostgreSQL, and how a job flows from a request to a worker.
+- [Open Source vs Pro vs JoobQUI](https://azutoolkit.github.io/azu/docs/joobq/explanation/pro-features): What the open-source core, the Pro shard and the JoobQUI console each add, and how a team grows from one to the next.
+- [Jobs and payloads](https://azutoolkit.github.io/azu/docs/joobq/explanation/job-lifecycle): What a JoobQ job is, what its stored JSON holds, and the states it moves through.
+- [Queues and priorities](https://azutoolkit.github.io/azu/docs/joobq/explanation/queues-and-workers): How JoobQ queues order work, and why priority means separate queues with their own workers.
+- [Workers and concurrency](https://azutoolkit.github.io/azu/docs/joobq/explanation/workers-and-concurrency): How many jobs a JoobQ process runs at once, and how it stops without losing work.
+- [Retries, backoff and the DLQ](https://azutoolkit.github.io/azu/docs/joobq/explanation/retries-and-dead-letters): How JoobQ retries a failed job, how long it waits between attempts, and what the dead letter queue keeps.
+- [Cron and recurring jobs](https://azutoolkit.github.io/azu/docs/joobq/explanation/delayed-and-recurring-jobs): The four ways JoobQ runs work later or repeatedly, and which of them use the queue, retries and the DLQ.
+- [Rate limiting and throttling](https://azutoolkit.github.io/azu/docs/joobq/explanation/rate-limiting-and-throttling): Core's per-process queue throttle and Pro's cross-process rate limiter, and which one protects a shared API.
+- [Reliability and recovery](https://azutoolkit.github.io/azu/docs/joobq/explanation/reliability-and-recovery): Why background work can run twice, which identities JoobQ gives you to recognise a repeat, and what Redis and a restart can and cannot recover.
+- [Workflows and sagas](https://azutoolkit.github.io/azu/docs/joobq/explanation/durable-workflows): How a Pro workflow keeps its state in a history, runs steps as activities, and undoes completed steps when a later one fails.
+- [Batches and unique jobs](https://azutoolkit.github.io/azu/docs/joobq/explanation/distributed-coordination): Pro's durable batches and unique admission, what they guarantee, and what they leave to you.
+- [Delivery](https://azutoolkit.github.io/azu/docs/joobq/explanation/delivery): Core's opt-in Delivery runtime, with request identities, leases and receipts, and how it differs from ordinary queues.
+- [Live observability and metrics](https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability): Which signals Core, Pro and JoobQUI record, where each one lives, and which of them a Prometheus server can scrape.
+- [Documentation validation](https://azutoolkit.github.io/azu/docs/joobq/validation): Reproduce the documentation checks and understand what they do not establish.
+- [Automatic releases](https://azutoolkit.github.io/azu/docs/joobq/releasing)
+
+## Authly 2.0.1
+
+- [Welcome to Authly](https://azutoolkit.github.io/azu/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
+- [Tutorials](https://azutoolkit.github.io/azu/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
+- [Getting Started: First OAuth2 Server & API](https://azutoolkit.github.io/azu/docs/authly/tutorials/getting-started): Build your first Crystal OAuth2 Authorization Server and Bearer-protected Resource API in 10 minutes.
+- [Interactive Sign-In with PKCE & OIDC](https://azutoolkit.github.io/azu/docs/authly/tutorials/authorization-code-pkce): Authenticate human resource owners with Authorization Code, PKCE (S256), and OpenID Connect ID Tokens.
+- [Cryptographic Challenge-Response Auth](https://azutoolkit.github.io/azu/docs/authly/tutorials/challenge-response-auth): Authenticate clients and resource owners using cryptographic challenge-response signatures (HMAC-SHA256, Ed25519, RSA, ECDSA).
+- [How-To Guides](https://azutoolkit.github.io/azu/docs/authly/how-to/): Practical recipes for configuring Authly in production environments.
+- [Implement Custom Clients, Owners & Redis Stores](https://azutoolkit.github.io/azu/docs/authly/how-to/custom-stores-and-models): Connect Authly to PostgreSQL and Redis by implementing AuthorizableClient, AuthorizableOwner, TokenStore, and ChallengeStore.
+- [Protect Resource APIs & Mount in Azu](https://azutoolkit.github.io/azu/docs/authly/how-to/protect-resource-apis): Protect HTTP::Server and Azu endpoints with Authly::Handler::Bearer, RequireScope, and audience verification.
+- [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)](https://azutoolkit.github.io/azu/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, and mTLS Certificate-Bound Tokens.
+- [Configure Asymmetric Keys, Key Rotation & JWKS](https://azutoolkit.github.io/azu/docs/authly/how-to/key-rotation-and-jwks): Sign tokens with RS256/ES256, rotate signing keys with zero downtime, and publish /.well-known/jwks.json.
+- [Configure Dynamic Client Registration & Device Flow](https://azutoolkit.github.io/azu/docs/authly/how-to/dynamic-client-registration): Enable RFC 7591 Dynamic Client Registration and RFC 8628 Device Authorization with rate-limiting protection.
+- [Configure Social Sign-In](https://azutoolkit.github.io/azu/docs/authly/how-to/social-sign-in): Configure Google, GitHub, Apple, Microsoft, Discord, and custom OAuth2/OIDC social sign-in flows.
+- [Reference](https://azutoolkit.github.io/azu/docs/authly/reference/): Exhaustive technical specifications for Authly's configuration, HTTP endpoints, Crystal APIs, and error codes.
+- [`Authly::Configuration`](https://azutoolkit.github.io/azu/docs/authly/reference/configuration): Complete reference of every setting, store, callback, and TTL on Authly::Configuration.
+- [HTTP Endpoints & Wire Protocol](https://azutoolkit.github.io/azu/docs/authly/reference/http-endpoints): Complete HTTP wire protocol specification for every endpoint mounted by Authly::Handler.
+- [Crystal API, Grants & Store Interfaces](https://azutoolkit.github.io/azu/docs/authly/reference/grants-and-interfaces): Signatures and contracts for Authly's Crystal modules, structs, classes, and store interfaces.
+- [Errors & RFC 6750 Challenge Responses](https://azutoolkit.github.io/azu/docs/authly/reference/errors): Complete catalog of Authly::Error codes, HTTP status mappings, and RFC 6750 WWW-Authenticate headers.
+- [Explanation](https://azutoolkit.github.io/azu/docs/authly/explanation/): Architectural deep-dives into Authly's design principles, token lifecycle, and security model.
+- [Architecture & Design Principles](https://azutoolkit.github.io/azu/docs/authly/explanation/architecture): How Authly separates the Authorization Server, Resource Server, host user authentication, and storage interfaces.
+- [Token Strategies & Refresh Token Lifecycle](https://azutoolkit.github.io/azu/docs/authly/explanation/token-strategies-and-lifecycle): Trade-offs between JWT and Opaque tokens, token-type isolation, and refresh token rotation with family replay detection.
+- [Security Model & Multi-Node Deployment](https://azutoolkit.github.io/azu/docs/authly/explanation/security-model): How Authly prevents TOCTOU replay attacks, timing side-channels, algorithm confusion, and resource exhaustion.
+
+## Session 1.1.1
+
+- [Session](https://azutoolkit.github.io/azu/docs/session/)
+- [Installation](https://azutoolkit.github.io/azu/docs/session/getting-started/installation)
+- [Quick Start](https://azutoolkit.github.io/azu/docs/session/getting-started/quick-start)
+- [Basic Configuration](https://azutoolkit.github.io/azu/docs/session/configuration/basic)
+- [Security Settings](https://azutoolkit.github.io/azu/docs/session/configuration/security)
+- [Performance Settings](https://azutoolkit.github.io/azu/docs/session/configuration/performance)
+- [Storage Backends Overview](https://azutoolkit.github.io/azu/docs/session/storage-backends/overview)
+- [Cookie Store](https://azutoolkit.github.io/azu/docs/session/storage-backends/cookie-store)
+- [Memory Store](https://azutoolkit.github.io/azu/docs/session/storage-backends/memory-store)
+- [Redis Store](https://azutoolkit.github.io/azu/docs/session/storage-backends/redis-store)
+- [Clustered Redis Store](https://azutoolkit.github.io/azu/docs/session/storage-backends/clustered-redis-store)
+- [Session Clustering Overview](https://azutoolkit.github.io/azu/docs/session/clustering/overview)
+- [Cluster Configuration](https://azutoolkit.github.io/azu/docs/session/clustering/configuration)
+- [Local Cache](https://azutoolkit.github.io/azu/docs/session/clustering/local-cache)
+- [Multi-Node Setup](https://azutoolkit.github.io/azu/docs/session/clustering/multi-node-setup)
+- [Type-Safe Sessions](https://azutoolkit.github.io/azu/docs/session/features/type-safe-sessions)
+- [Flash Messages](https://azutoolkit.github.io/azu/docs/session/features/flash-messages)
+- [Session Lifecycle](https://azutoolkit.github.io/azu/docs/session/features/session-lifecycle)
+- [Encryption & Signing](https://azutoolkit.github.io/azu/docs/session/security/encryption)
+- [Key Derivation](https://azutoolkit.github.io/azu/docs/session/security/key-derivation)
+- [Client Binding](https://azutoolkit.github.io/azu/docs/session/security/client-binding)
+- [Circuit Breaker](https://azutoolkit.github.io/azu/docs/session/resilience/circuit-breaker)
+- [Retry Logic](https://azutoolkit.github.io/azu/docs/session/resilience/retry-logic)
+- [Error Handling](https://azutoolkit.github.io/azu/docs/session/resilience/error-handling)
+- [Metrics](https://azutoolkit.github.io/azu/docs/session/observability/metrics)
+- [Query Interface](https://azutoolkit.github.io/azu/docs/session/observability/query-interface)
+- [Azu Integration](https://azutoolkit.github.io/azu/docs/session/integrations/azu-framework)
+- [Crystal HTTP::Server Integration](https://azutoolkit.github.io/azu/docs/session/integrations/http-server)
+- [Store API](https://azutoolkit.github.io/azu/docs/session/api/store)
+- [Session API](https://azutoolkit.github.io/azu/docs/session/api/session)
+- [Exceptions](https://azutoolkit.github.io/azu/docs/session/api/exceptions)
+
+## CLI 0.1.70
+
+- [Azu CLI](https://azutoolkit.github.io/azu/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
+- [Installation](https://azutoolkit.github.io/azu/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
+- [Quickstart](https://azutoolkit.github.io/azu/docs/cli/getting-started/quickstart): Create, run and extend your first Azu app in about 60 seconds.
+- [Project structure](https://azutoolkit.github.io/azu/docs/cli/getting-started/project-structure): Where everything lives in a generated Azu project, and the naming scheme the generators follow.
+- [Generated UI and navigation](https://azutoolkit.github.io/azu/docs/cli/generators/ui): Build and customize generated daisyUI pages with automatic application navigation.
+- [Terminal UI](https://azutoolkit.github.io/azu/docs/cli/getting-started/terminal-ui): Navigate Azu's development dashboard, inspect live data, and keep your terminal under control.
+- [Generators](https://azutoolkit.github.io/azu/docs/cli/generators/): What each azu generate type writes, how the files of one resource fit together, and where to read each generator in depth.
+- [Scaffold](https://azutoolkit.github.io/azu/docs/cli/generators/scaffold): Generate a full CRUD resource in one command, with the model, migration, endpoints, requests, services, pages and templates.
+- [Model](https://azutoolkit.github.io/azu/docs/cli/generators/model): Generate CQL ActiveRecord models and their create-table migrations from name:type attributes, with the types, modifiers and references they accept.
+- [Endpoint](https://azutoolkit.github.io/azu/docs/cli/generators/endpoint): Generate Azu endpoints for CRUD actions, web (pages and 303 redirects) or API (JSON), and see the Crystal they render to.
+- [Request](https://azutoolkit.github.io/azu/docs/cli/generators/request): Generate Azu::Request contracts per action, with the validations for create and update and the id for show, edit and destroy.
+- [Page](https://azutoolkit.github.io/azu/docs/cli/generators/page): Generate the page response of a read action with its Jinja template, or a JSON response class in an API project.
+- [Service](https://azutoolkit.github.io/azu/docs/cli/generators/service): Generate service classes for create, update and destroy, which save or delete the record a validated request describes.
+- [Middleware](https://azutoolkit.github.io/azu/docs/cli/generators/middleware): Generate an HTTP::Handler for authentication, authorization, rate limiting, CORS, logging or your own logic, and what each one does as generated.
+- [Component](https://azutoolkit.github.io/azu/docs/cli/generators/component): Generate an Azu::Component class with typed properties and a starter content block under src/components.
+- [Spark components and live scaffolds](https://azutoolkit.github.io/azu/docs/cli/generators/spark): Generate typed Spark components and database-backed live CRUD with daisyUI, bounded paging, shared services and HTTP form fallbacks.
+- [Custom validator](https://azutoolkit.github.io/azu/docs/cli/generators/custom-validator): Generate an Azu::Validator skeleton for a record, with a valid? method and the common checks to copy in.
+- [Migration](https://azutoolkit.github.io/azu/docs/cli/generators/migration): Generate a CQL migration from its name, so create, add, remove, index and drop steps come out right, with the table registered in schema.cr.
+- [Data migration](https://azutoolkit.github.io/azu/docs/cli/generators/data-migration): Generate a data migration that changes records rather than the schema, and run it with azu db:data:migrate.
+- [Authentication](https://azutoolkit.github.io/azu/docs/cli/generators/auth): Generate sign up, sign in, sign out and a protected account page for a web app, with an encrypted session cookie and login throttling.
+- [Channel](https://azutoolkit.github.io/azu/docs/cli/generators/channel): Generate an Azu::Channel, a WebSocket endpoint whose clients all receive every message any of them sends.
+- [Mailer](https://azutoolkit.github.io/azu/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email.
+- [Feature flag](https://azutoolkit.github.io/azu/docs/cli/generators/feature): Define a feature flag in the project's features initializer.
+- [JoobQ](https://azutoolkit.github.io/azu/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs.
+- [API resource](https://azutoolkit.github.io/azu/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes.
+- [Configuration](https://azutoolkit.github.io/azu/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads.
+- [Custom tasks](https://azutoolkit.github.io/azu/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks.
+- [Dashboard architecture](https://azutoolkit.github.io/azu/docs/cli/architecture/mission-control): How Azu's browser dashboard and terminal workspace share telemetry without sharing a process.
+- [Troubleshooting](https://azutoolkit.github.io/azu/docs/cli/troubleshooting/): The errors azu prints most often, grouped by symptom, with the cause and the fix for each.
+- [Command Reference](https://azutoolkit.github.io/azu/docs/cli/command-reference/): Index of every Azu CLI command with a link to its page, the global options, environment variables and exit codes.
+- [azu new](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-new): Create a new Azu project with the wizard or flags, covering project types, databases, Docker and CI, and the files it writes.
+- [azu init](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-init): Prepare an existing Crystal project for the Azu CLI by creating the directories the generators write to.
+- [azu generate](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-generate): Generate models, endpoints, requests, pages, services, migrations and whole CRUD scaffolds, previewed on a terminal and undoable with azu undo.
+- [azu dev](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-dev): Run your app in development, rebuilding and restarting it on every source change, with a dashboard for builds, the CLI's commands, a console, requests, SQL, jobs and logs.
+- [azu connect](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-connect): Monitor production from a local read-only HUD using verified SSH and sanitized metric snapshots.
+- [azu mcp](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-mcp): Connect coding assistants to the native Crystal Azu Toolkit MCP server with explicit workspace trust and reviewed changes.
+- [azu joobq](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-joobq): Inspect JoobQ queues, workflow steps, retries and dead letters from a bounded terminal dashboard.
+- [azu serve](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-serve): Compile and run the app with azu serve, restarting it when source or template files change. It is the older command beside azu dev.
+- [azu routes](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-routes): List every route of the app with its method, path, endpoint, request and response types, as a card, a table or JSON.
+- [azu config](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-config): Show the effective configuration of your app (server, TLS, templates, database, limits and more), with secrets masked.
+- [azu console](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-console): Open Crystal's interpreter with your app loaded, to run code against its models and configuration without starting the server.
+- [azu doctor](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-doctor): Check Crystal, shards, dependencies, the database, the environment, secrets and the port before you run the app. Read-only.
+- [azu test](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-test): Run the spec suite with crystal spec under the test environment, with a watch mode and name filters.
+- [Database commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
+- [Background jobs commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
+- [Session commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
+- [OpenAPI commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export.
+- [azu completion](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-completion): Print a bash, zsh or fish completion script for azu, with its commands and generator names.
+- [Scripts and AI agents](https://azutoolkit.github.io/azu/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes.
+- [Production builds](https://azutoolkit.github.io/azu/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment.

@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.8.3">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>JoobQ::APIHandler - joobq 0.8.3</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.8.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="../Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ" data-name="joobq">
+      <a href="../JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" current" data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="../JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="../JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="../JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="../JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="../JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="../JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="../JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="../JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="../JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="../JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="../JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="../JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="../JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="../JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="../JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="../JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="../JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="../JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="../JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="../JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="../JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="../JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="../JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="../JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="../JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="../JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="../JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="../JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="../JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="../JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="../JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="../JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="../JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="../JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="../JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="../JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="../JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="../JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="../JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="../JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="../JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="../JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="../JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="../JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="../JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="../JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="../JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="../JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="../JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="../JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="../JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="../JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="../JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="../JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="../JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="../JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="../JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="../JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="../JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="../JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="../JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="../JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="../JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="../JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="../JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="../JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="../JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="../JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="../JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="../JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="../JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="../JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="../JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="../JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="../JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="../JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="../JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="../JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="../JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="../JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="../JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="../JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="../JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="../JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="../JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="../JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="../JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="../JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="../JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="../JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="../JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="../JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="../JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="../JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="../JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="../JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="../JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="../JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="../JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="../JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="../JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="../JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="../JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="../JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="../JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="../JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="../JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="../JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="../JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="../JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="../JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="../JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="../JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="../JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="../JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="../JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="../JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="../JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="../JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="../JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="../JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="../JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="../JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="../JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="../JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="../Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> JoobQ::<wbr>APIHandler
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../JoobQ/APIHandler.html">JoobQ::APIHandler</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>The <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code> is a crucial component of the JoobQ library, designed to facilitate the integration of the JoobQ
+REST API with your HTTP webserver. It provides a set of predefined routes and handlers that allow you to manage
+job queues, enqueue new jobs, retrieve job statuses, and fetch queue metrics through HTTP requests.</p>
+<h4><a id="key-features" class="anchor" href="#key-features">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Key Features:</h4>
+<ul>
+<li><strong>Job Enqueuing</strong>: Allows clients to enqueue new jobs into specified queues.</li>
+<li><strong>Job Registry</strong>: Provides endpoints to retrieve the status and details of jobs.</li>
+<li><strong>Queue Metrics</strong>: Offers metrics and statistics about the queues, such as the number of jobs, processing times, etc.</li>
+</ul>
+<h4><a id="usage" class="anchor" href="#usage">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Usage:</h4>
+<p>To use the <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code>, you need to include it in your HTTP server setup. This involves requiring the necessary
+libraries, defining your server, and starting it with the <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code> mounted.</p>
+<h4><a id="example" class="anchor" href="#example">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Example:</h4>
+<p>Here's a quick example of how to set up an HTTP server with the <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code>:</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;http/server&quot;</span>
+<span class="k">require</span> <span class="s">&quot;json&quot;</span>
+<span class="k">require</span> <span class="s">&quot;joobq&quot;</span>
+
+<span class="k">module</span> <span class="t">MyApp</span>
+  <span class="k">class</span> <span class="t">Server</span>
+    <span class="k">def</span> <span class="m">start</span>
+      server <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span>.new([<span class="t">JoobQ</span><span class="t">::</span><span class="t">APIHandler</span>.new])
+      address <span class="o">=</span> <span class="s">&quot;0.0.0.0&quot;</span>
+      port <span class="o">=</span> <span class="n">8080</span>
+      puts <span class="s">&quot;Listening on http://</span><span class="i">#{</span>address<span class="i">}</span><span class="s">:</span><span class="i">#{</span>port<span class="i">}</span><span class="s">&quot;</span>
+      server.bind_tcp(address, port)
+      server.listen
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="t">MyApp</span><span class="t">::</span><span class="t">Server</span>.new.start</code></pre>
+<p>By following these steps, you can quickly integrate the JoobQ REST API into your application, enabling robust job
+queue management through simple HTTP requests.</p>
+<h2><a id="mounting-the-joob-q-rest-api-with-your-http-webserver" class="anchor" href="#mounting-the-joob-q-rest-api-with-your-http-webserver">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Mounting the JoobQ REST API with Your HTTP Webserver</h2>
+<p>The <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code> is a built-in component of the JoobQ library that provides a REST API for managing job queues,
+enqueuing jobs, and fetching queue metrics. It is designed to be mounted on an HTTP webserver to enable clients
+to interact with the JoobQ library through HTTP requests.</p>
+<p>To use the <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code> to mount the JoobQ REST API with your own HTTP webserver, follow these steps:</p>
+<h3><a id="step-1-require-necessary-libraries" class="anchor" href="#step-1-require-necessary-libraries">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Step 1: Require Necessary Libraries</h3>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;http/server&quot;</span>
+<span class="k">require</span> <span class="s">&quot;json&quot;</span>
+<span class="k">require</span> <span class="s">&quot;joobq&quot;</span></code></pre>
+<h3><a id="step-2-define-your-http-server" class="anchor" href="#step-2-define-your-http-server">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Step 2: Define Your HTTP Server</h3>
+<p>Create a new HTTP server and include the <code><a href="../JoobQ/APIHandler.html">APIHandler</a></code> from JoobQ. This handler will manage the routes for enqueuing
+jobs, retrieving job registry, and fetching queue metrics.</p>
+<pre><code class="language-crystal"><span class="k">module</span> <span class="t">MyApp</span>
+  <span class="k">class</span> <span class="t">Server</span>
+    <span class="k">def</span> <span class="m">start</span>
+      server <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span>.new([<span class="t">JoobQ</span><span class="t">::</span><span class="t">APIHandler</span>.new])
+      address <span class="o">=</span> <span class="s">&quot;0.0.0.0&quot;</span>
+      port <span class="o">=</span> <span class="n">8080</span>
+      puts <span class="s">&quot;Listening on http://</span><span class="i">#{</span>address<span class="i">}</span><span class="s">:</span><span class="i">#{</span>port<span class="i">}</span><span class="s">&quot;</span>
+      server.bind_tcp(address, port)
+      server.listen
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<h3><a id="step-3-start-the-server" class="anchor" href="#step-3-start-the-server">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Step 3: Start the Server</h3>
+<p>Instantiate and start your server. This will bind the server to the specified address and port, and start listening
+for incoming HTTP requests.</p>
+<pre><code class="language-crystal"><span class="t">MyApp</span><span class="t">::</span><span class="t">Server</span>.new.start</code></pre>
+<h3><a id="complete-example" class="anchor" href="#complete-example">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Complete Example</h3>
+<p>Here is a complete example demonstrating how to set up and start your HTTP server with the JoobQ REST API:</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;http/server&quot;</span>
+<span class="k">require</span> <span class="s">&quot;json&quot;</span>
+<span class="k">require</span> <span class="s">&quot;joobq&quot;</span>
+
+<span class="k">module</span> <span class="t">MyApp</span>
+  <span class="k">class</span> <span class="t">Server</span>
+    <span class="k">def</span> <span class="m">start</span>
+      server <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span>.new([<span class="t">JoobQ</span><span class="t">::</span><span class="t">APIHandler</span>.new])
+      address <span class="o">=</span> <span class="s">&quot;0.0.0.0&quot;</span>
+      port <span class="o">=</span> <span class="n">8080</span>
+      puts <span class="s">&quot;Listening on http://</span><span class="i">#{</span>address<span class="i">}</span><span class="s">:</span><span class="i">#{</span>port<span class="i">}</span><span class="s">&quot;</span>
+      server.bind_tcp(address, port)
+      server.listen
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="t">MyApp</span><span class="t">::</span><span class="t">Server</span>.new.start</code></pre>
+<h3><a id="additional-configuration" class="anchor" href="#additional-configuration">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Additional Configuration</h3>
+<p>You can configure JoobQ by using the <code><a href="../JoobQ.html#configure%28%26%29-class-method">JoobQ.configure</a></code> method to set up queues, schedulers, and other settings
+before starting the server.</p>
+<pre><code class="language-crystal"><span class="t">JoobQ</span>.configure <span class="k">do</span>
+  queue <span class="s">&quot;default&quot;</span>, <span class="n">10</span>, <span class="t">EmailJob</span>
+  scheduler <span class="k">do</span>
+    cron(<span class="s">&quot;*/1 * * * *&quot;</span>) { <span class="c"># Do Something }</span>
+    every <span class="n">1</span>.hour, <span class="t">EmailJob</span>, email_address: <span class="s">&quot;john.doe@example.com&quot;</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="t">MyApp</span><span class="t">::</span><span class="t">Server</span>.new.start</code></pre>
+<p>This setup will allow you to use the JoobQ REST API with your own HTTP webserver, enabling you to enqueue jobs,
+retrieve job registry, and fetch queue metrics through HTTP requests.</p>
+
+
+
+
+
+
+
+  <h2>
+    <a id="included-modules" class="anchor" href="#included-modules">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Included Modules
+  </h2>
+  <ul class="other-types-list">
+    
+      <li class="other-type">HTTP::Handler</li>
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      joobq/api_server.cr
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="ENDPOINTS">
+        <strong>ENDPOINTS</strong> = <code>{ {method: <span class="s">&quot;POST&quot;</span>, path: <span class="s">&quot;/joobq/jobs&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+  context.response.headers[<span class="s">&quot;Deprecation&quot;</span>] <span class="o">=</span> <span class="s">&quot;true&quot;</span>
+
+
+  content_type_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_content_type(context.request.headers[<span class="s">&quot;Content-Type&quot;</span>]?)
+  <span class="k">if</span> content_type_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(content_type_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+
+  request_body <span class="o">=</span> context.request.body.try(<span class="o">&amp;</span>.gets_to_end)
+  json_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_json_request(request_body)
+  <span class="k">if</span> json_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(json_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  payload <span class="o">=</span> json_validation.data.not_nil!
+
+
+  job_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_job_enqueue(payload)
+  <span class="k">if</span> job_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">422</span>
+    context.response.print(job_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  <span class="k">begin</span>
+    queue_name <span class="o">=</span> payload[<span class="s">&quot;queue&quot;</span>].to_s
+    queue <span class="o">=</span> <span class="t">JoobQ</span>[queue_name]
+
+    <span class="k">if</span> queue.job_type <span class="o">==</span> payload[<span class="s">&quot;job_type&quot;</span>].to_s
+    <span class="k">else</span>
+      mismatch <span class="o">=</span> <span class="t">APIValidation</span><span class="t">::</span><span class="t">ValidationResult</span>.new(<span class="n">true</span>)
+      mismatch.add_error(<span class="s">&quot;job_type&quot;</span>, <span class="s">&quot;Queue &#39;</span><span class="i">#{</span>queue_name<span class="i">}</span><span class="s">&#39; runs </span><span class="i">#{</span>queue.job_type<span class="i">}</span><span class="s"> jobs, not </span><span class="i">#{</span>payload[<span class="s">&quot;job_type&quot;</span>]<span class="i">}</span><span class="s">&quot;</span>, payload[<span class="s">&quot;job_type&quot;</span>], <span class="s">&quot;job_type_mismatch&quot;</span>)
+      context.response.status_code <span class="o">=</span> <span class="n">422</span>
+      context.response.print(mismatch.error_response.to_json)
+      <span class="k">return</span>
+    <span class="k">end</span>
+
+
+    jid <span class="o">=</span> <span class="t">APIHandler</span>.enqueue_posted_job(queue, payload)
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;Job enqueued&quot;</span>,
+      queue: queue_name,
+      job_id: jid,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">CREATED</span>
+    context.response.print(response.to_json)
+  <span class="k">rescue</span> ex : <span class="t">JSON</span><span class="t">::</span><span class="t">ParseException</span> <span class="o">|</span> <span class="t">JSON</span><span class="t">::</span><span class="t">SerializableError</span>
+    unfit <span class="o">=</span> <span class="t">APIValidation</span><span class="t">::</span><span class="t">ValidationResult</span>.new(<span class="n">true</span>)
+    unfit.add_error(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;Job data does not fit the job class: </span><span class="i">#{</span>ex.message.to_s.lines.first? <span class="o">||</span> <span class="s">&quot;invalid&quot;</span><span class="i">}</span><span class="s">&quot;</span>, <span class="n">nil</span>, <span class="s">&quot;invalid_job_data&quot;</span>)
+    context.response.status_code <span class="o">=</span> <span class="n">422</span>
+    context.response.print(unfit.error_response.to_json)
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error enqueuing job&quot;</span>, queue: queue_name, error: ex.message <span class="o">||</span> <span class="s">&quot;Unknown error&quot;</span>))
+
+    error_response <span class="o">=</span> {
+      error: <span class="s">&quot;Failed to enqueue job&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;enqueuing job&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.status_code <span class="o">=</span> <span class="n">500</span>
+    context.response.print(error_response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/jobs/registry&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+  context.response.print(<span class="t">::</span><span class="t">JoobQ</span>.config.job_registry.json)
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/health/check&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+  context.response.print({status: <span class="s">&quot;OK&quot;</span>}.to_json)
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/errors/stats&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+
+  error_counts <span class="o">=</span> <span class="t">JoobQ</span>.error_monitor.get_error_stats
+  recent_errors <span class="o">=</span> <span class="t">JoobQ</span>.error_monitor.get_recent_errors(<span class="n">1000</span>)
+
+  stats <span class="o">=</span> {
+    error_counts: error_counts,
+    recent_errors_count: recent_errors.size,
+    time_window: <span class="t">JoobQ</span>.error_monitor.time_window.to_s,
+  }
+  context.response.print(stats.to_json)
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/errors/recent&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+
+  query_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_error_query_params(context.request.query_params)
+  <span class="k">if</span> query_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(query_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  limit <span class="o">=</span> context.request.query_params[<span class="s">&quot;limit&quot;</span>]?.try(<span class="o">&amp;</span>.to_i) <span class="o">||</span> <span class="n">20</span>
+
+
+  recent_errors <span class="o">=</span> <span class="t">JoobQ</span>.error_monitor.get_recent_errors(limit)
+  context.response.print(recent_errors.map <span class="k">do</span> <span class="o">|</span>error<span class="o">|</span> <span class="t">PayloadRedaction</span>.redact(error) <span class="k">end</span>.to_json)
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/errors/by-type&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+
+  query_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_error_query_params(context.request.query_params)
+  <span class="k">if</span> query_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(query_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  error_type <span class="o">=</span> context.request.query_params[<span class="s">&quot;type&quot;</span>]?
+  <span class="k">if</span> error_type
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print({
+      error: <span class="s">&quot;Missing required parameter&quot;</span>,
+      message: <span class="s">&quot;The &#39;type&#39; parameter is required&quot;</span>,
+      parameter: <span class="s">&quot;type&quot;</span>,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+
+  type_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_error_type(error_type)
+  <span class="k">if</span> type_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(type_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  errors <span class="o">=</span> <span class="t">JoobQ</span>.error_monitor.get_errors_by_type(error_type)
+  context.response.print(errors.map <span class="k">do</span> <span class="o">|</span>error<span class="o">|</span> <span class="t">PayloadRedaction</span>.redact(error) <span class="k">end</span>.to_json)
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/errors/by-queue&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+
+  query_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_error_query_params(context.request.query_params)
+  <span class="k">if</span> query_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(query_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  queue_name <span class="o">=</span> context.request.query_params[<span class="s">&quot;queue&quot;</span>]?
+  <span class="k">if</span> queue_name
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print({
+      error: <span class="s">&quot;Missing required parameter&quot;</span>,
+      message: <span class="s">&quot;The &#39;queue&#39; parameter is required&quot;</span>,
+      parameter: <span class="s">&quot;queue&quot;</span>,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+
+  queue_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_queue_name(queue_name)
+  <span class="k">if</span> queue_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(queue_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  errors <span class="o">=</span> <span class="t">JoobQ</span>.error_monitor.get_errors_by_queue(queue_name)
+  context.response.print(errors.map <span class="k">do</span> <span class="o">|</span>error<span class="o">|</span> <span class="t">PayloadRedaction</span>.redact(error) <span class="k">end</span>.to_json)
+<span class="k">end</span>,  {method: <span class="s">&quot;POST&quot;</span>, path: <span class="s">&quot;/joobq/queues/:queue_name/reprocess&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+
+  path <span class="o">=</span> context.request.path
+  queue_match <span class="o">=</span> path.match(<span class="s">/^\/joobq\/queues\/([^\/]+)\/reprocess$/</span>)
+
+  <span class="k">if</span> queue_match <span class="o">&amp;&amp;</span> queue_match[<span class="n">1</span>]?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print({
+      error: <span class="s">&quot;Invalid path format&quot;</span>,
+      message: <span class="s">&quot;Missing or invalid queue name in path&quot;</span>,
+      expected_format: <span class="s">&quot;/joobq/queues/{queue_name}/reprocess&quot;</span>,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  queue_name <span class="o">=</span> queue_match[<span class="n">1</span>]
+
+
+  queue_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_queue_name(queue_name)
+  <span class="k">if</span> queue_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(queue_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  queue <span class="o">=</span> <span class="t">JoobQ</span>[queue_name]
+  <span class="k">if</span> queue
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">404</span>
+    context.response.print({
+      error: <span class="s">&quot;Queue not found&quot;</span>,
+      message: <span class="s">&quot;Queue &#39;</span><span class="i">#{</span>queue_name<span class="i">}</span><span class="s">&#39; does not exist&quot;</span>,
+      queue: queue_name,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  <span class="k">begin</span>
+    success <span class="o">=</span> <span class="k">if</span> redis_store <span class="o">=</span> queue.store.<span class="k">as?</span>(<span class="t">RedisStore</span>)
+      (redis_store.recover_orphaned_processing(queue_name)) <span class="o">&gt;</span> <span class="n">0</span>
+    <span class="k">else</span>
+      queue.store.move_job_back_to_queue(queue_name)
+    <span class="k">end</span>
+
+    <span class="k">if</span> success
+      response <span class="o">=</span> {
+        status: <span class="s">&quot;success&quot;</span>,
+        message: <span class="s">&quot;Successfully reprocessed busy jobs for queue &#39;</span><span class="i">#{</span>queue_name<span class="i">}</span><span class="s">&#39;&quot;</span>,
+        queue: queue_name,
+        timestamp: <span class="t">Time</span>.local.to_rfc3339,
+      }
+      context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">OK</span>
+      context.response.print(response.to_json)
+    <span class="k">else</span>
+      response <span class="o">=</span> {
+        status: <span class="s">&quot;warning&quot;</span>,
+        message: <span class="s">&quot;No busy jobs found to reprocess for queue &#39;</span><span class="i">#{</span>queue_name<span class="i">}</span><span class="s">&#39;&quot;</span>,
+        queue: queue_name,
+        timestamp: <span class="t">Time</span>.local.to_rfc3339,
+      }
+      context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">OK</span>
+      context.response.print(response.to_json)
+    <span class="k">end</span>
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error reprocessing busy jobs for queue&quot;</span>, queue: queue_name, error: ex.message <span class="o">||</span> <span class="s">&quot;Unknown error&quot;</span>, backtrace: ex.backtrace?.try() <span class="k">do</span> <span class="o">|</span>__arg6<span class="o">|</span> (__arg6.first(<span class="n">5</span>)).join(<span class="s">&quot;\n&quot;</span>) <span class="k">end</span>))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;reprocessing busy jobs&quot;</span>),
+      queue: queue_name,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">INTERNAL_SERVER_ERROR</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/pipeline/health&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  <span class="k">begin</span>
+    redis_store <span class="o">=</span> <span class="t">RedisStore</span>.instance
+    metrics <span class="o">=</span> redis_store.metrics
+    pipeline_stats <span class="o">=</span> <span class="t">RedisPipeline</span>.pipeline_stats
+    queue_metrics <span class="o">=</span> metrics.get_all_queue_metrics
+
+
+    success_rate <span class="o">=</span> pipeline_stats.total_pipeline_calls <span class="o">&gt;</span> <span class="n">0</span> ? (((pipeline_stats.total_pipeline_calls <span class="o">-</span> pipeline_stats.pipeline_failures).to_f <span class="o">/</span> pipeline_stats.total_pipeline_calls) <span class="o">*</span> <span class="n">100</span>) : <span class="n">100.0</span>
+
+    health_status <span class="o">=</span> <span class="k">if</span> success_rate <span class="o">&gt;=</span> <span class="n">99.0</span>
+      <span class="s">&quot;excellent&quot;</span>
+    <span class="k">elsif</span> success_rate <span class="o">&gt;=</span> <span class="n">95.0</span>
+      <span class="s">&quot;good&quot;</span>
+    <span class="k">elsif</span> success_rate <span class="o">&gt;=</span> <span class="n">90.0</span>
+      <span class="s">&quot;warning&quot;</span>
+    <span class="k">else</span>
+      <span class="s">&quot;critical&quot;</span>
+    <span class="k">end</span>
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;success&quot;</span>,
+      pipeline_health: {
+        status: health_status,
+        success_rate: success_rate.round(<span class="n">2</span>),
+        total_pipeline_calls: pipeline_stats.total_pipeline_calls,
+        total_commands_batched: pipeline_stats.total_commands_batched,
+        average_batch_size: pipeline_stats.average_batch_size.round(<span class="n">2</span>),
+        pipeline_failures: pipeline_stats.pipeline_failures,
+        last_reset: pipeline_stats.last_reset.to_rfc3339,
+        configuration: {
+          enabled: <span class="n">true</span>,
+          batch_size: <span class="t">JoobQ</span>.config.pipeline_batch_size,
+          timeout: <span class="t">JoobQ</span>.config.pipeline_timeout,
+          max_commands: <span class="t">JoobQ</span>.config.pipeline_max_commands,
+        },
+      },
+      queue_metrics: queue_metrics.transform_values <span class="k">do</span> <span class="o">|</span>metrics<span class="o">|</span>
+        {
+          queue_size: metrics.queue_size,
+          processing_size: metrics.processing_size,
+          failed_count: metrics.failed_count,
+          dead_letter_count: metrics.dead_letter_count,
+          processed_count: metrics.processed_count,
+        }
+      <span class="k">end</span>,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">OK</span>
+    context.response.print(response.to_json)
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error getting pipeline health&quot;</span>, error: ex.message <span class="o">||</span> <span class="s">&quot;Unknown error&quot;</span>))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;getting pipeline health&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">INTERNAL_SERVER_ERROR</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/pipeline/stats&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  <span class="k">begin</span>
+    pipeline_stats <span class="o">=</span> <span class="t">RedisPipeline</span>.pipeline_stats
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;success&quot;</span>,
+      pipeline_stats: {
+        total_pipeline_calls: pipeline_stats.total_pipeline_calls,
+        total_commands_batched: pipeline_stats.total_commands_batched,
+        average_batch_size: pipeline_stats.average_batch_size.round(<span class="n">2</span>),
+        pipeline_failures: pipeline_stats.pipeline_failures,
+        success_rate: pipeline_stats.total_pipeline_calls <span class="o">&gt;</span> <span class="n">0</span> ? (((pipeline_stats.total_pipeline_calls <span class="o">-</span> pipeline_stats.pipeline_failures).to_f <span class="o">/</span> pipeline_stats.total_pipeline_calls) <span class="o">*</span> <span class="n">100</span>).round(<span class="n">2</span>) : <span class="n">100.0</span>,
+        last_reset: pipeline_stats.last_reset.to_rfc3339,
+        uptime: (<span class="t">Time</span>.local <span class="o">-</span> pipeline_stats.last_reset).total_seconds.round(<span class="n">2</span>),
+      },
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">OK</span>
+    context.response.print(response.to_json)
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error getting pipeline statistics&quot;</span>, error: ex.message <span class="o">||</span> <span class="s">&quot;Unknown error&quot;</span>))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;getting pipeline statistics&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">INTERNAL_SERVER_ERROR</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;POST&quot;</span>, path: <span class="s">&quot;/joobq/pipeline/stats/reset&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  <span class="k">begin</span>
+    <span class="t">RedisPipeline</span>.reset_pipeline_stats
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;success&quot;</span>,
+      message: <span class="s">&quot;Pipeline statistics reset successfully&quot;</span>,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">OK</span>
+    context.response.print(response.to_json)
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error resetting pipeline statistics&quot;</span>, error: ex.message <span class="o">||</span> <span class="s">&quot;Unknown error&quot;</span>))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;resetting pipeline statistics&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status <span class="o">=</span> <span class="t">HTTP</span><span class="t">::</span><span class="t">Status</span><span class="t">::</span><span class="t">INTERNAL_SERVER_ERROR</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/jobs/retrying&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+  query_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_list_query_params(context.request.query_params)
+  <span class="k">if</span> query_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(query_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  limit <span class="o">=</span> context.request.query_params[<span class="s">&quot;limit&quot;</span>]?.try(<span class="o">&amp;</span>.to_i) <span class="o">||</span> <span class="n">50</span>
+  queue_name <span class="o">=</span> context.request.query_params[<span class="s">&quot;queue&quot;</span>]?
+
+  <span class="k">begin</span>
+    redis_store <span class="o">=</span> <span class="t">RedisStore</span>.instance
+
+
+    all_delayed_jobs <span class="o">=</span> redis_store.list_sorted_set_jobs(<span class="t">RedisStore</span><span class="t">::</span><span class="t">DELAYED_SET</span>, <span class="n">1</span>, <span class="t">RETRYING_SCAN_WINDOW</span>)
+
+
+    retrying_jobs <span class="o">=</span> all_delayed_jobs.<span class="k">select</span> <span class="k">do</span> <span class="o">|</span>job_json<span class="o">|</span>
+      <span class="k">begin</span>
+        parsed <span class="o">=</span> <span class="t">JSON</span>.parse(job_json)
+        status <span class="o">=</span> parsed[<span class="s">&quot;status&quot;</span>]?.try(<span class="o">&amp;</span>.as_s)
+        job_queue <span class="o">=</span> parsed[<span class="s">&quot;queue&quot;</span>]?.try(<span class="o">&amp;</span>.as_s)
+
+
+        is_retrying <span class="o">=</span> status.try(<span class="o">&amp;</span>.downcase) <span class="o">==</span> <span class="s">&quot;retrying&quot;</span>
+        matches_queue <span class="o">=</span> queue_name.<span class="k">nil?</span> <span class="o">||</span> (job_queue <span class="o">==</span> queue_name)
+
+        is_retrying <span class="o">&amp;&amp;</span> matches_queue
+      <span class="k">rescue</span>
+        <span class="n">false</span>
+      <span class="k">end</span>
+    <span class="k">end</span>.first(limit)
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;success&quot;</span>,
+      jobs: retrying_jobs.map <span class="k">do</span> <span class="o">|</span>j<span class="o">|</span> <span class="t">PayloadRedaction</span>.redact(<span class="t">JSON</span>.parse(j)) <span class="k">end</span>,
+      count: retrying_jobs.size,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.print(response.to_json)
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error getting retrying jobs&quot;</span>, error: ex.message))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;getting retrying jobs&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status_code <span class="o">=</span> <span class="n">500</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;GET&quot;</span>, path: <span class="s">&quot;/joobq/jobs/dead&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+  query_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_list_query_params(context.request.query_params)
+  <span class="k">if</span> query_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(query_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  limit <span class="o">=</span> context.request.query_params[<span class="s">&quot;limit&quot;</span>]?.try(<span class="o">&amp;</span>.to_i) <span class="o">||</span> <span class="n">50</span>
+  queue_name <span class="o">=</span> context.request.query_params[<span class="s">&quot;queue&quot;</span>]?
+
+  <span class="k">begin</span>
+    redis_store <span class="o">=</span> <span class="t">RedisStore</span>.instance
+
+
+    cached_dead_jobs <span class="o">=</span> (redis_store.redis.zrange(<span class="t">Keys</span><span class="t">::</span><span class="t">DEAD_LETTER</span>, <span class="n">0</span>, <span class="t">APIValidation</span><span class="t">::</span><span class="t">MAX_LIST_LIMIT</span> <span class="o">-</span> <span class="n">1</span>)).map() <span class="k">do</span> <span class="o">|</span>__arg16<span class="o">|</span> __arg16.<span class="k">as</span>(<span class="t">String</span>) <span class="k">end</span>
+
+    dead_jobs <span class="o">=</span> cached_dead_jobs.<span class="k">select</span> <span class="k">do</span> <span class="o">|</span>job_json<span class="o">|</span>
+      <span class="k">if</span> queue_name
+        <span class="k">begin</span>
+          parsed <span class="o">=</span> <span class="t">JSON</span>.parse(job_json)
+          job_queue <span class="o">=</span> parsed[<span class="s">&quot;queue&quot;</span>]?.try(<span class="o">&amp;</span>.as_s)
+          job_queue <span class="o">==</span> queue_name
+        <span class="k">rescue</span>
+          <span class="n">false</span>
+        <span class="k">end</span>
+      <span class="k">else</span>
+        <span class="n">true</span>
+      <span class="k">end</span>
+    <span class="k">end</span>.first(limit)
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;success&quot;</span>,
+      jobs: dead_jobs.map <span class="k">do</span> <span class="o">|</span>j<span class="o">|</span> <span class="t">PayloadRedaction</span>.redact(<span class="t">JSON</span>.parse(j)) <span class="k">end</span>,
+      count: dead_jobs.size,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+
+    context.response.print(response.to_json)
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error getting dead jobs&quot;</span>, error: ex.message))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;getting dead jobs&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status_code <span class="o">=</span> <span class="n">500</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span>,  {method: <span class="s">&quot;POST&quot;</span>, path: <span class="s">&quot;/joobq/jobs/:job_id/retry&quot;</span>} <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  context.response.content_type <span class="o">=</span> <span class="s">&quot;application/json&quot;</span>
+
+
+  path <span class="o">=</span> context.request.path
+  job_match <span class="o">=</span> path.match(<span class="s">/^\/joobq\/jobs\/([^\/]+)\/retry$/</span>)
+
+  <span class="k">if</span> job_match <span class="o">&amp;&amp;</span> job_match[<span class="n">1</span>]?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print({
+      error: <span class="s">&quot;Invalid path format&quot;</span>,
+      message: <span class="s">&quot;Missing or invalid job ID in path&quot;</span>,
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  job_id <span class="o">=</span> job_match[<span class="n">1</span>]
+
+
+  job_validation <span class="o">=</span> <span class="t">APIValidation</span>.validate_job_id(job_id)
+  <span class="k">if</span> job_validation.success?
+  <span class="k">else</span>
+    context.response.status_code <span class="o">=</span> <span class="n">400</span>
+    context.response.print(job_validation.error_response.to_json)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  <span class="k">begin</span>
+    dlq <span class="o">=</span> <span class="t">DeadLetterQueue</span>.new
+    entry <span class="o">=</span> dlq.find(job_id)
+    <span class="k">if</span> entry
+    <span class="k">else</span>
+      context.response.status_code <span class="o">=</span> <span class="n">404</span>
+      context.response.print({
+        error: <span class="s">&quot;Job not found&quot;</span>,
+        message: <span class="s">&quot;Job with ID &#39;</span><span class="i">#{</span>job_id<span class="i">}</span><span class="s">&#39; not found in dead letter queue&quot;</span>,
+        timestamp: <span class="t">Time</span>.local.to_rfc3339,
+      }.to_json)
+      <span class="k">return</span>
+    <span class="k">end</span>
+
+    outcome <span class="o">=</span> dlq.redrive([job_id])
+    <span class="k">if</span> outcome.succeeded <span class="o">==</span> <span class="n">1</span>
+      context.response.print({
+        status: <span class="s">&quot;success&quot;</span>,
+        message: <span class="s">&quot;Job &#39;</span><span class="i">#{</span>job_id<span class="i">}</span><span class="s">&#39; has been moved from dead letter queue back to &#39;</span><span class="i">#{</span>entry.queue<span class="i">}</span><span class="s">&#39; queue&quot;</span>,
+        job_id: job_id,
+        queue: entry.queue,
+        timestamp: <span class="t">Time</span>.local.to_rfc3339,
+      }.to_json)
+    <span class="k">else</span>
+      unredrivable <span class="o">=</span> <span class="o">!</span>outcome.unredrivable.empty?
+      context.response.status_code <span class="o">=</span> unredrivable ? <span class="n">422</span> : <span class="n">409</span>
+      context.response.print({
+        error: unredrivable ? <span class="s">&quot;Job cannot be retried&quot;</span> : <span class="s">&quot;Job was already handled&quot;</span>,
+        message: unredrivable ? <span class="s">&quot;The stored job could not be parsed, so it cannot run again&quot;</span> : <span class="s">&quot;Another operator moved this job first&quot;</span>,
+        timestamp: <span class="t">Time</span>.local.to_rfc3339,
+      }.to_json)
+    <span class="k">end</span>
+  <span class="k">rescue</span> ex
+    <span class="t">Log</span>.error(<span class="o">&amp;</span>.emit(<span class="s">&quot;Error retrying dead job&quot;</span>, job_id: job_id, error: ex.message))
+
+    response <span class="o">=</span> {
+      status: <span class="s">&quot;error&quot;</span>,
+      message: <span class="t">APIValidation</span>.safe_error_message(<span class="s">&quot;retrying job&quot;</span>),
+      timestamp: <span class="t">Time</span>.local.to_rfc3339,
+    }
+    context.response.status_code <span class="o">=</span> <span class="n">500</span>
+    context.response.print(response.to_json)
+  <span class="k">end</span>
+<span class="k">end</span> } <span class="k">of</span> <span class="t">NamedTuple</span>(method: <span class="t">String</span>, path: <span class="t">String</span>) <span class="o">=&gt;</span> <span class="t">Proc</span>(<span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>, <span class="t">Nil</span>)</code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="Log">
+        <strong>Log</strong> = <code><span class="t">::</span><span class="t">Log</span>.<span class="k">for</span>(<span class="s">&quot;API&quot;</span>)</code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="PROBES">
+        <strong>PROBES</strong> = <code>{<span class="s">&quot;/healthz&quot;</span> <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  probe_answer(context, <span class="n">200</span>, {status: <span class="s">&quot;ok&quot;</span>}.to_json)
+<span class="k">end</span>, <span class="s">&quot;/readyz&quot;</span> <span class="o">=&gt;</span> <span class="o">-&gt;</span>(context : <span class="t">HTTP</span><span class="t">::</span><span class="t">Server</span><span class="t">::</span><span class="t">Context</span>) <span class="k">do</span>
+  readiness <span class="o">=</span> <span class="t">APIServer</span>.readiness
+  status <span class="o">=</span> readiness[<span class="n">:ready</span>] ? <span class="s">&quot;ready&quot;</span> : <span class="s">&quot;not_ready&quot;</span>
+  probe_answer(context, readiness[<span class="n">:ready</span>] ? <span class="n">200</span> : <span class="n">503</span>, {status: status, checks: readiness[<span class="n">:checks</span>]}.to_json)
+<span class="k">end</span>}</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Liveness and readiness probes, answered without the management policy (see <code><a href="../JoobQ/APIHandler.html#call%28context%3AHTTP%3A%3AServer%3A%3AContext%29-instance-method">#call</a></code>).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="RETRYING_SCAN_WINDOW">
+        <strong>RETRYING_SCAN_WINDOW</strong> = <code><span class="n">1000</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Entries of the delayed set <code>GET /joobq/jobs/retrying</code> scans for retrying jobs, whatever <code>limit</code> is.</p>
+      </dd>
+      
+    
+  </dl>
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28policy%3AManagementPolicy%7CNil%3Dnil%2C%2A%2Cunsafe_no_auth%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(policy : ManagementPolicy | Nil = <span class="n">nil</span>, *, unsafe_no_auth : Bool = <span class="n">false</span>)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#enqueue_posted_job%28queue%3ABaseQueue%2Cpayload%3AJSON%3A%3AAny%29%3AString-class-method" class="signature"><strong>.enqueue_posted_job</strong>(queue : BaseQueue, payload : JSON::Any) : String</a>
+        
+          <div class="summary"><p>Enqueues the job a <code>POST /joobq/jobs</code> body describes: its <code>data</code> object is the job's own JSON, with <code>retries</code> from the body when given, put on <code>queue</code> (or delayed by <code>delay</code> seconds).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#register_endpoint%28method%2Cpath%2Chandler%29-class-method" class="signature"><strong>.register_endpoint</strong>(method, path, handler)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#call%28context%3AHTTP%3A%3AServer%3A%3AContext%29-instance-method" class="signature"><strong>#call</strong>(context : HTTP::Server::Context)</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(policy:ManagementPolicy|Nil=nil,*,unsafe_no_auth:Bool=false)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(policy : <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a> | Nil = <span class="n">nil</span>, *, unsafe_no_auth : Bool = <span class="n">false</span>)
+
+        <a class="method-permalink" href="#new%28policy%3AManagementPolicy%7CNil%3Dnil%2C%2A%2Cunsafe_no_auth%3ABool%3Dfalse%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="enqueue_posted_job(queue:BaseQueue,payload:JSON::Any):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>enqueue_posted_job</strong>(queue : <a href="../JoobQ/BaseQueue.html">BaseQueue</a>, payload : JSON::Any) : String
+
+        <a class="method-permalink" href="#enqueue_posted_job%28queue%3ABaseQueue%2Cpayload%3AJSON%3A%3AAny%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Enqueues the job a <code>POST /joobq/jobs</code> body describes: its <code>data</code> object is the job's own JSON, with <code>retries</code> from
+the body when given, put on <code>queue</code> (or delayed by <code>delay</code> seconds). Raises <code>JSON::ParseException</code> or
+<code>JSON::SerializableError</code> when <code>data</code> does not fit the queue's job class, and then enqueues nothing. Returns the job id.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="register_endpoint(method,path,handler)-class-method">
+      <div class="signature">
+        
+        def self.<strong>register_endpoint</strong>(method, path, handler)
+
+        <a class="method-permalink" href="#register_endpoint%28method%2Cpath%2Chandler%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="call(context:HTTP::Server::Context)-instance-method">
+      <div class="signature">
+        
+        def <strong>call</strong>(context : HTTP::Server::Context)
+
+        <a class="method-permalink" href="#call%28context%3AHTTP%3A%3AServer%3A%3AContext%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

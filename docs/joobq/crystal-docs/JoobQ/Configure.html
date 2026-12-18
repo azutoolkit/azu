@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.8.3">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>JoobQ::Configure - joobq 0.8.3</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.8.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="../Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ" data-name="joobq">
+      <a href="../JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="../JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="../JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="../JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="../JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="../JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="../JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="../JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="../JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="../JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="../JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="../JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="../JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="../JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="../JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" current" data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="../JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="../JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="../JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="../JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="../JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="../JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="../JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="../JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="../JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="../JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="../JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="../JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="../JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="../JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="../JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="../JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="../JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="../JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="../JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="../JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="../JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="../JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="../JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="../JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="../JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="../JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="../JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="../JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="../JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="../JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="../JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="../JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="../JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="../JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="../JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="../JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="../JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="../JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="../JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="../JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="../JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="../JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="../JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="../JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="../JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="../JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="../JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="../JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="../JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="../JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="../JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="../JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="../JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="../JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="../JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="../JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="../JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="../JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="../JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="../JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="../JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="../JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="../JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="../JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="../JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="../JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="../JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="../JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="../JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="../JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="../JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="../JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="../JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="../JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="../JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="../JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="../JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="../JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="../JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="../JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="../JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="../JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="../JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="../JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="../JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="../JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="../JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="../JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="../JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="../JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="../JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="../JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="../JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="../JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="../JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="../JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="../JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="../JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="../JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="../JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="../JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="../JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="../JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="../JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="../JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="../JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="../JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="../JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="../JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="../JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="../JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="../Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> JoobQ::<wbr>Configure
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../JoobQ/Configure.html">JoobQ::Configure</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p><code><a href="../JoobQ/Configure.html">Configure</a></code> is responsible for managing the settings for the <code><a href="../JoobQ.html">JoobQ</a></code> job queue system.</p>
+<h3><a id="features" class="anchor" href="#features">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Features</h3>
+<ul>
+<li>Centralizes job queue configurations, Redis connection setup, and queue properties.</li>
+<li>Provides default settings and allows easy customization through environment variables.</li>
+<li>Supports defining queues, middlewares, throttling, and scheduling jobs.</li>
+</ul>
+<h3><a id="usage-example" class="anchor" href="#usage-example">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Usage Example</h3>
+<pre><code class="language-crystal"><span class="t">JoobQ</span><span class="t">::</span><span class="t">Configure</span>.instance.queue <span class="s">&quot;my_queue&quot;</span>, <span class="n">5</span>, <span class="t">MyJob</span>, {limit: <span class="n">10</span>, period: <span class="n">1</span>.minute}</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      joobq/configure.cr
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="DEFAULT_OWNER_TTL">
+        <strong>DEFAULT_OWNER_TTL</strong> = <code><span class="t">RedisStore</span><span class="t">::</span><span class="t">DEFAULT_OWNER_TTL</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Crash recovery. A process whose last heartbeat is older than <code><a href="../JoobQ/Configure.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> is judged dead and its in-flight jobs go
+back to their queue the next time the reaper looks (every <code><a href="../JoobQ/Configure.html#reaper_interval%3ATime%3A%3ASpan-instance-method">#reaper_interval</a></code>), so they are back at most
+<code>owner_ttl + reaper_interval</code> after a crash (60 s by default). Shorter values recover sooner and make a process
+that stalls (a long GC pause, a frozen container) more likely to be judged dead while it still works.
+<code><a href="../JoobQ/Configure.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> must be the same on every process that shares a Redis: a process judges liveness by its own TTL.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="DEFAULT_REAPER_INTERVAL">
+        <strong>DEFAULT_REAPER_INTERVAL</strong> = <code><span class="n">30</span>.seconds</code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="MIN_REAPER_INTERVAL">
+        <strong>MIN_REAPER_INTERVAL</strong> = <code><span class="n">100</span>.milliseconds</code>
+      </dt>
+      
+    
+  </dl>
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#load_from_cli_args%28args%3AArray%28String%29%29%3AConfigure-class-method" class="signature"><strong>.load_from_cli_args</strong>(args : Array(String)) : Configure</a>
+        
+          <div class="summary"><p>Load from CLI arguments.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#load_from_yaml%28path%3AString%7CNil%3Dnil%2Cenv%3AString%7CNil%3Dnil%29%3AConfigure-class-method" class="signature"><strong>.load_from_yaml</strong>(path : String | Nil = <span class="n">nil</span>, env : String | Nil = <span class="n">nil</span>) : Configure</a>
+        
+          <div class="summary"><p>Loads and returns a configuration from a YAML file (it also applies the environment's override file), or from the search order when <code>path</code> is nil.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#load_from_yaml_sources%28sources%3AArray%28String%29%29%3AConfigure-class-method" class="signature"><strong>.load_from_yaml_sources</strong>(sources : Array(String)) : Configure</a>
+        
+          <div class="summary"><p>Load from multiple YAML sources with merging.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#load_hybrid%28yaml_path%3AString%7CNil%3Dnil%2C%26%29-class-method" class="signature"><strong>.load_hybrid</strong>(yaml_path : String | Nil = <span class="n">nil</span>, &)</a>
+        
+          <div class="summary"><p>Hybrid configuration - YAML + programmatic.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+  <h2>
+    <a id="macro-summary" class="anchor" href="#macro-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Macro Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#queue%28name%2Cworkers%2Cjob%2Cthrottle%3Dnil%29-macro" class="signature"><strong>queue</strong>(name, workers, job, throttle = <span class="n">nil</span>)</a>
+        
+          <div class="summary"><p>Macro: Define a queue</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#register_job%28job_class%29-macro" class="signature"><strong>register_job</strong>(job_class)</a>
+        
+          <div class="summary"><p>Helper macro to register a job type and add it to the factory</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#allow_plaintext_payloads%3D%28allow_plaintext_payloads%3ABool%29-instance-method" class="signature"><strong>#allow_plaintext_payloads=</strong>(allow_plaintext_payloads : Bool)</a>
+        
+          <div class="summary"><p>Whether a worker reads a payload property that is not sealed (written before it was encrypted).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#allow_plaintext_payloads%3F%3ABool-instance-method" class="signature"><strong>#allow_plaintext_payloads?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether a worker reads a payload property that is not sealed (written before it was encrypted).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#create_queues_from_yaml_config-instance-method" class="signature"><strong>#create_queues_from_yaml_config</strong></a>
+        
+          <div class="summary"><p>Create queues from stored queue_configs using the QueueFactory</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dead_letter_ttl%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#dead_letter_ttl</strong> : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dead_letter_ttl%3D%28dead_letter_ttl%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#dead_letter_ttl=</strong>(dead_letter_ttl : Time::Span)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#default_queue%3AString-instance-method" class="signature"><strong>#default_queue</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#default_queue%3D%28default_queue%3AString%29-instance-method" class="signature"><strong>#default_queue=</strong>(default_queue : String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#delayed_job_scheduler%3ADelayedJobScheduler-instance-method" class="signature"><strong>#delayed_job_scheduler</strong> : DelayedJobScheduler</a>
+        
+          <div class="summary"><p>Delayed job scheduler (processes retrying jobs)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#delayed_job_scheduler%3D%28delayed_job_scheduler%3ADelayedJobScheduler%29-instance-method" class="signature"><strong>#delayed_job_scheduler=</strong>(delayed_job_scheduler : DelayedJobScheduler)</a>
+        
+          <div class="summary"><p>Delayed job scheduler (processes retrying jobs)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#effective_reaper_interval%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#effective_reaper_interval</strong> : Time::Span</a>
+        
+          <div class="summary"><p>What the reaper runs at: never longer than the TTL, which would make recovery wait on the reaper.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#error_monitor%3AErrorMonitor-instance-method" class="signature"><strong>#error_monitor</strong> : ErrorMonitor</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#error_monitoring%28%26%29-instance-method" class="signature"><strong>#error_monitoring</strong>(&)</a>
+        
+          <div class="summary"><p>Configure error monitoring</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#error_monitoring%28alert_thresholds%3AHash%28String%2CInt32%29%7CNil%3Dnil%2Ctime_window%3ATime%3A%3ASpan%7CNil%3Dnil%2Cmax_recent_errors%3AInt32%7CNil%3Dnil%2Cnotify_alert%3AProc%28Hash%28String%2CString%29%2CNil%29%7CNil%3Dnil%29-instance-method" class="signature"><strong>#error_monitoring</strong>(alert_thresholds : Hash(String, Int32) | Nil = <span class="n">nil</span>, time_window : Time::Span | Nil = <span class="n">nil</span>, max_recent_errors : Int32 | Nil = <span class="n">nil</span>, notify_alert : Proc(Hash(String, String), Nil) | Nil = <span class="n">nil</span>)</a>
+        
+          <div class="summary"><p>Configure error monitoring with parameters</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#expired_job_reaper%3AExpiredJobReaper-instance-method" class="signature"><strong>#expired_job_reaper</strong> : ExpiredJobReaper</a>
+        
+          <div class="summary"><p>Expired job reaper (scans queues for expired jobs and reclaims dead processes' jobs).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#expires%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#expires</strong> : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#expires%3D%28expires%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#expires=</strong>(expires : Time::Span)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#failed_ttl%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#failed_ttl</strong> : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#failed_ttl%3D%28failed_ttl%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#failed_ttl=</strong>(failed_ttl : Time::Span)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fire_yaml_schedulers%3D%28fire%3ABool%29%3ABool-instance-method" class="signature"><strong>#fire_yaml_schedulers=</strong>(fire : Bool) : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fire_yaml_schedulers%3F%3ABool-instance-method" class="signature"><strong>#fire_yaml_schedulers?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether <code><a href="../JoobQ.html#forge%28trap_signals%3ABool%3Dtrap_signals_default%3F%2Cshutdown_timeout%3ATime%3A%3ASpan%3DSHUTDOWN_TIMEOUT%29-class-method">JoobQ.forge</a></code> fires the YAML <code>schedulers:</code> entries (see <code><a href="../JoobQ/YamlSchedules.html">YamlSchedules</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fire_yaml_schedulers_set%3F%3ABool-instance-method" class="signature"><strong>#fire_yaml_schedulers_set?</strong> : Bool</a>
+        
+          <div class="summary"><p>True once a source (YAML <code>fire_yaml_schedulers</code> or the setter) gave a value.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fire_yaml_schedulers_setting%3ABool-instance-method" class="signature"><strong>#fire_yaml_schedulers_setting</strong> : Bool</a>
+        
+          <div class="summary"><p>The value a source gave, whatever the environment says (what merging configurations copies).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#job_registry%3AJobSchemaRegistry-instance-method" class="signature"><strong>#job_registry</strong> : JobSchemaRegistry</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#job_registry%3D%28job_registry%3AJobSchemaRegistry%29-instance-method" class="signature"><strong>#job_registry=</strong>(job_registry : JobSchemaRegistry)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#middlewares%3AArray%28Middleware%29-instance-method" class="signature"><strong>#middlewares</strong> : Array(Middleware)</a>
+        
+          <div class="summary"><p>Middlewares and Pipeline</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#middlewares%3D%28middlewares%3AArray%28Middleware%29%29-instance-method" class="signature"><strong>#middlewares=</strong>(middlewares : Array(Middleware))</a>
+        
+          <div class="summary"><p>Middlewares and Pipeline</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_ttl%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#owner_ttl</strong> : Time::Span</a>
+        
+          <div class="summary"><p>The TTL in force: the Redis store's (what <code><a href="../JoobQ/Configure.html#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#owner_ttl=</a></code> and <code><a href="../JoobQ/RedisStore.html#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">RedisStore#owner_ttl=</a></code> both set).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#owner_ttl=</strong>(ttl : Time::Span) : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_ttl_set%3F%3ABool-instance-method" class="signature"><strong>#owner_ttl_set?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#payload_encryption%28current%3AString%2Cprevious%3AArray%28String%29%3D%5B%5DofString%29%3ANil-instance-method" class="signature"><strong>#payload_encryption</strong>(current : String, previous : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>) : Nil</a>
+        
+          <div class="summary"><p>Sets the payload encryption keys: <code>current</code> seals and opens, each of <code>previous</code> only opens.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#payload_keys%3AEncryption%3A%3AKeys%7CNil-instance-method" class="signature"><strong>#payload_keys</strong> : Encryption::Keys | Nil</a>
+        
+          <div class="summary"><p>Keys for <code>encrypted_property</code> (see <code><a href="../JoobQ/Encryption.html">JoobQ::Encryption</a></code>); when nil, <code>JOOBQ_PAYLOAD_KEYS</code> / <code>JOOBQ_PAYLOAD_KEY</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#payload_keys%3D%28payload_keys%3AEncryption%3A%3AKeys%7CNil%29-instance-method" class="signature"><strong>#payload_keys=</strong>(payload_keys : Encryption::Keys | Nil)</a>
+        
+          <div class="summary"><p>Keys for <code>encrypted_property</code> (see <code><a href="../JoobQ/Encryption.html">JoobQ::Encryption</a></code>); when nil, <code>JOOBQ_PAYLOAD_KEYS</code> / <code>JOOBQ_PAYLOAD_KEY</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline_batch_size%3AInt32-instance-method" class="signature"><strong>#pipeline_batch_size</strong> : Int32</a>
+        
+          <div class="summary"><p>Pipeline optimization settings (always enabled)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline_batch_size%3D%28pipeline_batch_size%3AInt32%29-instance-method" class="signature"><strong>#pipeline_batch_size=</strong>(pipeline_batch_size : Int32)</a>
+        
+          <div class="summary"><p>Pipeline optimization settings (always enabled)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline_max_commands%3AInt32-instance-method" class="signature"><strong>#pipeline_max_commands</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline_max_commands%3D%28pipeline_max_commands%3AInt32%29-instance-method" class="signature"><strong>#pipeline_max_commands=</strong>(pipeline_max_commands : Int32)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline_timeout%3AFloat64-instance-method" class="signature"><strong>#pipeline_timeout</strong> : Float64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline_timeout%3D%28pipeline_timeout%3AFloat64%29-instance-method" class="signature"><strong>#pipeline_timeout=</strong>(pipeline_timeout : Float64)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#queue_configs%3AHash%28String%2C%7Bjob_class_name%3AString%2Cworkers%3AInt32%2Cthrottle%3A%7Blimit%3AInt32%2Cperiod%3ATime%3A%3ASpan%7D%3F%7D%29-instance-method" class="signature"><strong>#queue_configs</strong> : Hash(String, {job_class_name: String, workers: Int32, throttle: {limit: Int32, period: Time::Span}?})</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#queues%3AHash%28String%2CJoobQ%3A%3ABaseQueue%29-instance-method" class="signature"><strong>#queues</strong> : Hash(String, JoobQ::BaseQueue)</a>
+        
+          <div class="summary"><p>Properties and Getters The one queue registry, shared with <code><a href="../JoobQ.html#queues-class-method">JoobQ.queues</a></code> and <code><a href="../JoobQ/QueueFactory.html#queues%3AHash%28String%2CBaseQueue%29-class-method">QueueFactory.queues</a></code> (the same Hash, not a copy).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reaper_interval%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#reaper_interval</strong> : Time::Span</a>
+        
+          <div class="summary"><p>The interval as set, or when unset the default 30 s lowered to the TTL.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reaper_interval%3D%28interval%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#reaper_interval=</strong>(interval : Time::Span) : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reaper_interval_set%3F%3ABool-instance-method" class="signature"><strong>#reaper_interval_set?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reaper_scan_limit%3AInt32-instance-method" class="signature"><strong>#reaper_scan_limit</strong> : Int32</a>
+        
+          <div class="summary"><p>Expired job reaper configuration (<code><a href="../JoobQ/Configure.html#reaper_interval%3ATime%3A%3ASpan-instance-method">#reaper_interval</a></code> is above)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reaper_scan_limit%3D%28reaper_scan_limit%3AInt32%29-instance-method" class="signature"><strong>#reaper_scan_limit=</strong>(reaper_scan_limit : Int32)</a>
+        
+          <div class="summary"><p>Expired job reaper configuration (<code><a href="../JoobQ/Configure.html#reaper_interval%3ATime%3A%3ASpan-instance-method">#reaper_interval</a></code> is above)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redact_api_payloads%3D%28redact_api_payloads%3ABool%29-instance-method" class="signature"><strong>#redact_api_payloads=</strong>(redact_api_payloads : Bool)</a>
+        
+          <div class="summary"><p>Whether the management API hides the value of any job argument whose name matches <code><a href="../JoobQ/Configure.html#redacted_payload_keys%3AArray%28String%29-instance-method">#redacted_payload_keys</a></code> (see <code><a href="../JoobQ/PayloadRedaction.html">JoobQ::PayloadRedaction</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redact_api_payloads%3F%3ABool-instance-method" class="signature"><strong>#redact_api_payloads?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether the management API hides the value of any job argument whose name matches <code><a href="../JoobQ/Configure.html#redacted_payload_keys%3AArray%28String%29-instance-method">#redacted_payload_keys</a></code> (see <code><a href="../JoobQ/PayloadRedaction.html">JoobQ::PayloadRedaction</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redacted_payload_keys%3AArray%28String%29-instance-method" class="signature"><strong>#redacted_payload_keys</strong> : Array(String)</a>
+        
+          <div class="summary"><p>Name fragments (case-insensitive, <code>-</code> and spaces count as <code>_</code>) that mark an argument as secret.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redacted_payload_keys%3D%28redacted_payload_keys%3AArray%28String%29%29-instance-method" class="signature"><strong>#redacted_payload_keys=</strong>(redacted_payload_keys : Array(String))</a>
+        
+          <div class="summary"><p>Name fragments (case-insensitive, <code>-</code> and spaces count as <code>_</code>) that mark an argument as secret.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#rest_api_enabled%3D%28rest_api_enabled%3ABool%29-instance-method" class="signature"><strong>#rest_api_enabled=</strong>(rest_api_enabled : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#rest_api_enabled%3F%3ABool-instance-method" class="signature"><strong>#rest_api_enabled?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retries%3AInt32-instance-method" class="signature"><strong>#retries</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retries%3D%28retries%3AInt32%29-instance-method" class="signature"><strong>#retries=</strong>(retries : Int32)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retry_jitter%3D%28retry_jitter%3ABool%29-instance-method" class="signature"><strong>#retry_jitter=</strong>(retry_jitter : Bool)</a>
+        
+          <div class="summary"><p>Full jitter on retry delays: jobs that failed together do not all retry at the same moment.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#retry_jitter%3F%3ABool-instance-method" class="signature"><strong>#retry_jitter?</strong> : Bool</a>
+        
+          <div class="summary"><p>Full jitter on retry delays: jobs that failed together do not all retry at the same moment.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#scheduler%28tz%3ATime%3A%3ALocation%3Dself.time_location%2C%26%29-instance-method" class="signature"><strong>#scheduler</strong>(tz : Time::Location = <span class="k">self</span>.time_location, &)</a>
+        
+          <div class="summary"><p>Add a scheduler and execute within its context</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#scheduler_configs%3AArray%28NamedTuple%28timezone%3AString%2Ccron_jobs%3AArray%28NamedTuple%28pattern%3AString%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%2Crecurring_jobs%3AArray%28NamedTuple%28interval%3ATime%3A%3ASpan%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%29%29-instance-method" class="signature"><strong>#scheduler_configs</strong> : Array(NamedTuple(timezone: String, cron_jobs: Array(NamedTuple(pattern: String, job: String, args: Hash(String, YAML::Any))), recurring_jobs: Array(NamedTuple(interval: Time::Span, job: String, args: Hash(String, YAML::Any)))))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#scheduler_configs%3D%28scheduler_configs%3AArray%28NamedTuple%28timezone%3AString%2Ccron_jobs%3AArray%28NamedTuple%28pattern%3AString%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%2Crecurring_jobs%3AArray%28NamedTuple%28interval%3ATime%3A%3ASpan%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%29%29%29-instance-method" class="signature"><strong>#scheduler_configs=</strong>(scheduler_configs : Array(NamedTuple(timezone: String, cron_jobs: Array(NamedTuple(pattern: String, job: String, args: Hash(String, YAML::Any))), recurring_jobs: Array(NamedTuple(interval: Time::Span, job: String, args: Hash(String, YAML::Any))))))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedulers%3AArray%28Scheduler%29-instance-method" class="signature"><strong>#schedulers</strong> : Array(Scheduler)</a>
+        
+          <div class="summary"><p>Schedulers</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedulers%3D%28schedulers%3AArray%28Scheduler%29%29-instance-method" class="signature"><strong>#schedulers=</strong>(schedulers : Array(Scheduler))</a>
+        
+          <div class="summary"><p>Schedulers</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#stats_enabled%3D%28stats_enabled%3ABool%29-instance-method" class="signature"><strong>#stats_enabled=</strong>(stats_enabled : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#stats_enabled%3F%3ABool-instance-method" class="signature"><strong>#stats_enabled?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#store%3AStore-instance-method" class="signature"><strong>#store</strong> : Store</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#store%3D%28store%3AStore%29%3AStore-instance-method" class="signature"><strong>#store=</strong>(store : Store) : Store</a>
+        
+          <div class="summary"><p>Replaces the store.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#store_configured%3D%28store_configured%3ABool%29-instance-method" class="signature"><strong>#store_configured=</strong>(store_configured : Bool)</a>
+        
+          <div class="summary"><p>True once a configuration source (a YAML <code>redis</code> section) chose the store, as opposed to the default built from the environment.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#store_configured%3F%3ABool-instance-method" class="signature"><strong>#store_configured?</strong> : Bool</a>
+        
+          <div class="summary"><p>True once a configuration source (a YAML <code>redis</code> section) chose the store, as opposed to the default built from the environment.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#time_location%3ATime%3A%3ALocation-instance-method" class="signature"><strong>#time_location</strong> : Time::Location</a>
+        
+          <div class="summary"><p>The zone JoobQ's own time computations use (cron patterns of the scheduler DSL).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#time_location%3D%28tz%3AString%3D%22America/New_York%22%29%3ATime%3A%3ALocation-instance-method" class="signature"><strong>#time_location=</strong>(tz : String = <span class="s">&quot;America/New_York&quot;</span>) : Time::Location</a>
+        
+          <div class="summary"><p>Sets the zone of JoobQ's cron patterns and <code><a href="../JoobQ/Scheduler.html">Scheduler</a></code> defaults, by IANA name.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#time_location%3D%28zone%3ATime%3A%3ALocation%29%3ATime%3A%3ALocation-instance-method" class="signature"><strong>#time_location=</strong>(zone : Time::Location) : Time::Location</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#time_location_configured%3D%28time_location_configured%3ABool%29-instance-method" class="signature"><strong>#time_location_configured=</strong>(time_location_configured : Bool)</a>
+        
+          <div class="summary"><p>True once a configuration source set <code><a href="../JoobQ/Configure.html#time_location%3ATime%3A%3ALocation-instance-method">#time_location</a></code>, so merging sources keeps the zone one of them chose.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#time_location_configured%3F%3ABool-instance-method" class="signature"><strong>#time_location_configured?</strong> : Bool</a>
+        
+          <div class="summary"><p>True once a configuration source set <code><a href="../JoobQ/Configure.html#time_location%3ATime%3A%3ALocation-instance-method">#time_location</a></code>, so merging sources keeps the zone one of them chose.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#timeout%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#timeout</strong> : Time::Span</a>
+        
+          <div class="summary"><p>The default limit JoobQ Pro's <code>Job#with_timeout</code> reads.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#timeout%3D%28span%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#timeout=</strong>(span : Time::Span) : Time::Span</a>
+        
+          <div class="summary"><p>Deprecated: Core does not enforce it (only JoobQ Pro reads it).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#timeout_set%3F%3ABool-instance-method" class="signature"><strong>#timeout_set?</strong> : Bool</a>
+        
+          <div class="summary"><p>True once a source (YAML <code><a href="../JoobQ/Configure.html#timeout%3ATime%3A%3ASpan-instance-method">#timeout</a></code>, <code>JOOBQ_TIMEOUT</code> or this setter) gave a value.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#use%28%26%29-instance-method" class="signature"><strong>#use</strong>(&)</a>
+        
+          <div class="summary"><p>DSL: Add custom middlewares</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#validate_configuration%3ANil-instance-method" class="signature"><strong>#validate_configuration</strong> : Nil</a>
+        
+          <div class="summary"><p>Validation methods</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#validate_pool_size%3ANil-instance-method" class="signature"><strong>#validate_pool_size</strong> : Nil</a>
+        
+          <div class="summary"><p>Validate Redis pool size against configured workers (call after queues are set up)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#validate_recovery_timing%3ANil-instance-method" class="signature"><strong>#validate_recovery_timing</strong> : Nil</a>
+        
+          <div class="summary"><p>Both set together and in conflict is an error.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#worker_batch_size%3AInt32-instance-method" class="signature"><strong>#worker_batch_size</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#worker_batch_size%3D%28worker_batch_size%3AInt32%29-instance-method" class="signature"><strong>#worker_batch_size=</strong>(worker_batch_size : Int32)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#yaml_schedules%3AYamlSchedules-instance-method" class="signature"><strong>#yaml_schedules</strong> : YamlSchedules</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="load_from_cli_args(args:Array(String)):Configure-class-method">
+      <div class="signature">
+        
+        def self.<strong>load_from_cli_args</strong>(args : Array(String)) : <a href="../JoobQ/Configure.html">Configure</a>
+
+        <a class="method-permalink" href="#load_from_cli_args%28args%3AArray%28String%29%29%3AConfigure-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Load from CLI arguments. Returns the configuration without installing it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="load_from_yaml(path:String|Nil=nil,env:String|Nil=nil):Configure-class-method">
+      <div class="signature">
+        
+        def self.<strong>load_from_yaml</strong>(path : String | Nil = <span class="n">nil</span>, env : String | Nil = <span class="n">nil</span>) : <a href="../JoobQ/Configure.html">Configure</a>
+
+        <a class="method-permalink" href="#load_from_yaml%28path%3AString%7CNil%3Dnil%2Cenv%3AString%7CNil%3Dnil%29%3AConfigure-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Loads and returns a configuration from a YAML file (it also applies the environment's override
+file), or from the search order when <code>path</code> is nil. Installs nothing: pass the
+result to <code><a href="../JoobQ.html#set_config%28config%3AConfigure%29%3ANil-class-method">JoobQ.set_config</a></code>, or use <code><a href="../JoobQ.html#initialize_config_with%28loading_method%3ASymbol%2C%2Aargs%2C%2A%2Akwargs%29%3ANil-class-method">JoobQ.initialize_config_with(:yaml, ...)</a></code> to load and install.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="load_from_yaml_sources(sources:Array(String)):Configure-class-method">
+      <div class="signature">
+        
+        def self.<strong>load_from_yaml_sources</strong>(sources : Array(String)) : <a href="../JoobQ/Configure.html">Configure</a>
+
+        <a class="method-permalink" href="#load_from_yaml_sources%28sources%3AArray%28String%29%29%3AConfigure-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Load from multiple YAML sources with merging. Returns the configuration without installing it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="load_hybrid(yaml_path:String|Nil=nil,&amp;)-class-method">
+      <div class="signature">
+        
+        def self.<strong>load_hybrid</strong>(yaml_path : String | Nil = <span class="n">nil</span>, &)
+
+        <a class="method-permalink" href="#load_hybrid%28yaml_path%3AString%7CNil%3Dnil%2C%26%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Hybrid configuration - YAML + programmatic. Returns the configuration without installing it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="macro-detail" class="anchor" href="#macro-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Macro Detail
+  </h2>
+  
+    <div class="entry-detail" id="queue(name,workers,job,throttle=nil)-macro">
+      <div class="signature">
+        
+        macro <strong>queue</strong>(name, workers, job, throttle = <span class="n">nil</span>)
+
+        <a class="method-permalink" href="#queue%28name%2Cworkers%2Cjob%2Cthrottle%3Dnil%29-macro">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Macro: Define a queue</p>
+<p>Adds a queue configuration and optionally applies throttling limits.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="register_job(job_class)-macro">
+      <div class="signature">
+        
+        macro <strong>register_job</strong>(job_class)
+
+        <a class="method-permalink" href="#register_job%28job_class%29-macro">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Helper macro to register a job type and add it to the factory</p>
+<p>This combines job registry and queue factory registration in one call.</p>
+<p>Example:</p>
+<pre><code class="language-crystal">config <span class="o">=</span> <span class="t">JoobQ</span>.config
+config.register_job(<span class="t">EmailJob</span>)
+config.register_job(<span class="t">ImageProcessingJob</span>)</code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="allow_plaintext_payloads=(allow_plaintext_payloads:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>allow_plaintext_payloads=</strong>(allow_plaintext_payloads : Bool)
+
+        <a class="method-permalink" href="#allow_plaintext_payloads%3D%28allow_plaintext_payloads%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether a worker reads a payload property that is not sealed (written before it was encrypted). False by
+default: anyone who can write to Redis could otherwise replace a sealed value with a plain one and it would
+run. Set it to true only while draining jobs stored before the property was encrypted.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="allow_plaintext_payloads?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>allow_plaintext_payloads?</strong> : Bool
+
+        <a class="method-permalink" href="#allow_plaintext_payloads%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether a worker reads a payload property that is not sealed (written before it was encrypted). False by
+default: anyone who can write to Redis could otherwise replace a sealed value with a plain one and it would
+run. Set it to true only while draining jobs stored before the property was encrypted.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="create_queues_from_yaml_config-instance-method">
+      <div class="signature">
+        
+        def <strong>create_queues_from_yaml_config</strong>
+
+        <a class="method-permalink" href="#create_queues_from_yaml_config-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Create queues from stored queue_configs using the QueueFactory</p>
+<p>This method bridges YAML configuration with actual queue instantiation.
+It should be called after:</p>
+<ol>
+<li>YAML configuration is loaded</li>
+<li>Job classes are defined and available</li>
+<li>Job types are registered with QueueFactory</li>
+</ol>
+<p>Example:</p>
+<pre><code class="language-crystal"><span class="c"># Load YAML config</span>
+<span class="t">JoobQ</span>.initialize_config_with(<span class="n">:file</span>, <span class="s">&quot;config/joobq.yml&quot;</span>)
+config <span class="o">=</span> <span class="t">JoobQ</span>.config
+
+<span class="c"># Register job types (must be done after job classes are defined)</span>
+<span class="t">QueueFactory</span>.register_job_type(<span class="t">EmailJob</span>)
+<span class="t">QueueFactory</span>.register_job_type(<span class="t">ImageProcessingJob</span>)
+
+<span class="c"># Create queues from YAML configuration</span>
+config.create_queues_from_yaml_config
+
+<span class="c"># Now queues are available</span>
+<span class="t">JoobQ</span>.start</code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dead_letter_ttl:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>dead_letter_ttl</strong> : Time::Span
+
+        <a class="method-permalink" href="#dead_letter_ttl%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dead_letter_ttl=(dead_letter_ttl:Time::Span)-instance-method">
+      <div class="signature">
+        
+        def <strong>dead_letter_ttl=</strong>(dead_letter_ttl : Time::Span)
+
+        <a class="method-permalink" href="#dead_letter_ttl%3D%28dead_letter_ttl%3ATime%3A%3ASpan%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="default_queue:String-instance-method">
+      <div class="signature">
+        
+        def <strong>default_queue</strong> : String
+
+        <a class="method-permalink" href="#default_queue%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="default_queue=(default_queue:String)-instance-method">
+      <div class="signature">
+        
+        def <strong>default_queue=</strong>(default_queue : String)
+
+        <a class="method-permalink" href="#default_queue%3D%28default_queue%3AString%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="delayed_job_scheduler:DelayedJobScheduler-instance-method">
+      <div class="signature">
+        
+        def <strong>delayed_job_scheduler</strong> : <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+
+        <a class="method-permalink" href="#delayed_job_scheduler%3ADelayedJobScheduler-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Delayed job scheduler (processes retrying jobs)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="delayed_job_scheduler=(delayed_job_scheduler:DelayedJobScheduler)-instance-method">
+      <div class="signature">
+        
+        def <strong>delayed_job_scheduler=</strong>(delayed_job_scheduler : <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>)
+
+        <a class="method-permalink" href="#delayed_job_scheduler%3D%28delayed_job_scheduler%3ADelayedJobScheduler%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Delayed job scheduler (processes retrying jobs)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="effective_reaper_interval:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>effective_reaper_interval</strong> : Time::Span
+
+        <a class="method-permalink" href="#effective_reaper_interval%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What the reaper runs at: never longer than the TTL, which would make recovery wait on the reaper.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="error_monitor:ErrorMonitor-instance-method">
+      <div class="signature">
+        
+        def <strong>error_monitor</strong> : <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+
+        <a class="method-permalink" href="#error_monitor%3AErrorMonitor-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="error_monitoring(&amp;)-instance-method">
+      <div class="signature">
+        
+        def <strong>error_monitoring</strong>(&)
+
+        <a class="method-permalink" href="#error_monitoring%28%26%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Configure error monitoring</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="error_monitoring(alert_thresholds:Hash(String,Int32)|Nil=nil,time_window:Time::Span|Nil=nil,max_recent_errors:Int32|Nil=nil,notify_alert:Proc(Hash(String,String),Nil)|Nil=nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>error_monitoring</strong>(alert_thresholds : Hash(String, Int32) | Nil = <span class="n">nil</span>, time_window : Time::Span | Nil = <span class="n">nil</span>, max_recent_errors : Int32 | Nil = <span class="n">nil</span>, notify_alert : Proc(Hash(String, String), Nil) | Nil = <span class="n">nil</span>)
+
+        <a class="method-permalink" href="#error_monitoring%28alert_thresholds%3AHash%28String%2CInt32%29%7CNil%3Dnil%2Ctime_window%3ATime%3A%3ASpan%7CNil%3Dnil%2Cmax_recent_errors%3AInt32%7CNil%3Dnil%2Cnotify_alert%3AProc%28Hash%28String%2CString%29%2CNil%29%7CNil%3Dnil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Configure error monitoring with parameters</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="expired_job_reaper:ExpiredJobReaper-instance-method">
+      <div class="signature">
+        
+        def <strong>expired_job_reaper</strong> : <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+
+        <a class="method-permalink" href="#expired_job_reaper%3AExpiredJobReaper-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Expired job reaper (scans queues for expired jobs and reclaims dead processes' jobs). Built on first use, with
+<code><a href="../JoobQ/Configure.html#effective_reaper_interval%3ATime%3A%3ASpan-instance-method">#effective_reaper_interval</a></code> of that moment: set <code><a href="../JoobQ/Configure.html#reaper_interval%3ATime%3A%3ASpan-instance-method">#reaper_interval</a></code> (and <code><a href="../JoobQ/Configure.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code>) before <code>forge</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="expires:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>expires</strong> : Time::Span
+
+        <a class="method-permalink" href="#expires%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="expires=(expires:Time::Span)-instance-method">
+      <div class="signature">
+        
+        def <strong>expires=</strong>(expires : Time::Span)
+
+        <a class="method-permalink" href="#expires%3D%28expires%3ATime%3A%3ASpan%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="failed_ttl:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>failed_ttl</strong> : Time::Span
+
+        <a class="method-permalink" href="#failed_ttl%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="failed_ttl=(failed_ttl:Time::Span)-instance-method">
+      <div class="signature">
+        
+        def <strong>failed_ttl=</strong>(failed_ttl : Time::Span)
+
+        <a class="method-permalink" href="#failed_ttl%3D%28failed_ttl%3ATime%3A%3ASpan%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fire_yaml_schedulers=(fire:Bool):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>fire_yaml_schedulers=</strong>(fire : Bool) : Bool
+
+        <a class="method-permalink" href="#fire_yaml_schedulers%3D%28fire%3ABool%29%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fire_yaml_schedulers?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>fire_yaml_schedulers?</strong> : Bool
+
+        <a class="method-permalink" href="#fire_yaml_schedulers%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <code><a href="../JoobQ.html#forge%28trap_signals%3ABool%3Dtrap_signals_default%3F%2Cshutdown_timeout%3ATime%3A%3ASpan%3DSHUTDOWN_TIMEOUT%29-class-method">JoobQ.forge</a></code> fires the YAML <code>schedulers:</code> entries (see <code><a href="../JoobQ/YamlSchedules.html">YamlSchedules</a></code>). On by default; turn it off in a
+process whose host fires them itself, or they run twice. <code>JOOBQ_FIRE_YAML_SCHEDULERS</code> (true/1/yes/on or
+false/0/no/off, any case) overrides the setting; empty or blank counts as unset, any other value raises
+<code><a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a></code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fire_yaml_schedulers_set?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>fire_yaml_schedulers_set?</strong> : Bool
+
+        <a class="method-permalink" href="#fire_yaml_schedulers_set%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True once a source (YAML <code>fire_yaml_schedulers</code> or the setter) gave a value.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fire_yaml_schedulers_setting:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>fire_yaml_schedulers_setting</strong> : Bool
+
+        <a class="method-permalink" href="#fire_yaml_schedulers_setting%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The value a source gave, whatever the environment says (what merging configurations copies).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="job_registry:JobSchemaRegistry-instance-method">
+      <div class="signature">
+        
+        def <strong>job_registry</strong> : <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+
+        <a class="method-permalink" href="#job_registry%3AJobSchemaRegistry-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="job_registry=(job_registry:JobSchemaRegistry)-instance-method">
+      <div class="signature">
+        
+        def <strong>job_registry=</strong>(job_registry : <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>)
+
+        <a class="method-permalink" href="#job_registry%3D%28job_registry%3AJobSchemaRegistry%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="middlewares:Array(Middleware)-instance-method">
+      <div class="signature">
+        
+        def <strong>middlewares</strong> : Array(<a href="../JoobQ/Middleware.html">Middleware</a>)
+
+        <a class="method-permalink" href="#middlewares%3AArray%28Middleware%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Middlewares and Pipeline</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="middlewares=(middlewares:Array(Middleware))-instance-method">
+      <div class="signature">
+        
+        def <strong>middlewares=</strong>(middlewares : Array(<a href="../JoobQ/Middleware.html">Middleware</a>))
+
+        <a class="method-permalink" href="#middlewares%3D%28middlewares%3AArray%28Middleware%29%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Middlewares and Pipeline</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_ttl:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_ttl</strong> : Time::Span
+
+        <a class="method-permalink" href="#owner_ttl%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The TTL in force: the Redis store's (what <code><a href="../JoobQ/Configure.html#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#owner_ttl=</a></code> and <code><a href="../JoobQ/RedisStore.html#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">RedisStore#owner_ttl=</a></code> both set).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_ttl=(ttl:Time::Span):Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_ttl=</strong>(ttl : Time::Span) : Time::Span
+
+        <a class="method-permalink" href="#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_ttl_set?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_ttl_set?</strong> : Bool
+
+        <a class="method-permalink" href="#owner_ttl_set%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="payload_encryption(current:String,previous:Array(String)=[]ofString):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>payload_encryption</strong>(current : String, previous : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>) : Nil
+
+        <a class="method-permalink" href="#payload_encryption%28current%3AString%2Cprevious%3AArray%28String%29%3D%5B%5DofString%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Sets the payload encryption keys: <code>current</code> seals and opens, each of <code>previous</code> only opens. Entries are
+<code>id:key</code> (32 bytes as 64 hex digits or base64).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="payload_keys:Encryption::Keys|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>payload_keys</strong> : <a href="../JoobQ/Encryption/Keys.html">Encryption::Keys</a> | Nil
+
+        <a class="method-permalink" href="#payload_keys%3AEncryption%3A%3AKeys%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Keys for <code>encrypted_property</code> (see <code><a href="../JoobQ/Encryption.html">JoobQ::Encryption</a></code>); when nil, <code>JOOBQ_PAYLOAD_KEYS</code> / <code>JOOBQ_PAYLOAD_KEY</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="payload_keys=(payload_keys:Encryption::Keys|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>payload_keys=</strong>(payload_keys : <a href="../JoobQ/Encryption/Keys.html">Encryption::Keys</a> | Nil)
+
+        <a class="method-permalink" href="#payload_keys%3D%28payload_keys%3AEncryption%3A%3AKeys%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Keys for <code>encrypted_property</code> (see <code><a href="../JoobQ/Encryption.html">JoobQ::Encryption</a></code>); when nil, <code>JOOBQ_PAYLOAD_KEYS</code> / <code>JOOBQ_PAYLOAD_KEY</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline_batch_size:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline_batch_size</strong> : Int32
+
+        <a class="method-permalink" href="#pipeline_batch_size%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Pipeline optimization settings (always enabled)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline_batch_size=(pipeline_batch_size:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline_batch_size=</strong>(pipeline_batch_size : Int32)
+
+        <a class="method-permalink" href="#pipeline_batch_size%3D%28pipeline_batch_size%3AInt32%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Pipeline optimization settings (always enabled)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline_max_commands:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline_max_commands</strong> : Int32
+
+        <a class="method-permalink" href="#pipeline_max_commands%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline_max_commands=(pipeline_max_commands:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline_max_commands=</strong>(pipeline_max_commands : Int32)
+
+        <a class="method-permalink" href="#pipeline_max_commands%3D%28pipeline_max_commands%3AInt32%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline_timeout:Float64-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline_timeout</strong> : Float64
+
+        <a class="method-permalink" href="#pipeline_timeout%3AFloat64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline_timeout=(pipeline_timeout:Float64)-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline_timeout=</strong>(pipeline_timeout : Float64)
+
+        <a class="method-permalink" href="#pipeline_timeout%3D%28pipeline_timeout%3AFloat64%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="queue_configs:Hash(String,{job_class_name:String,workers:Int32,throttle:{limit:Int32,period:Time::Span}?})-instance-method">
+      <div class="signature">
+        
+        def <strong>queue_configs</strong> : Hash(String, {job_class_name: String, workers: Int32, throttle: {limit: Int32, period: Time::Span}?})
+
+        <a class="method-permalink" href="#queue_configs%3AHash%28String%2C%7Bjob_class_name%3AString%2Cworkers%3AInt32%2Cthrottle%3A%7Blimit%3AInt32%2Cperiod%3ATime%3A%3ASpan%7D%3F%7D%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="queues:Hash(String,JoobQ::BaseQueue)-instance-method">
+      <div class="signature">
+        
+        def <strong>queues</strong> : Hash(String, <a href="../JoobQ/BaseQueue.html">JoobQ::BaseQueue</a>)
+
+        <a class="method-permalink" href="#queues%3AHash%28String%2CJoobQ%3A%3ABaseQueue%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Properties and Getters
+The one queue registry, shared with <code><a href="../JoobQ.html#queues-class-method">JoobQ.queues</a></code> and <code><a href="../JoobQ/QueueFactory.html#queues%3AHash%28String%2CBaseQueue%29-class-method">QueueFactory.queues</a></code> (the same Hash, not a copy).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reaper_interval:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>reaper_interval</strong> : Time::Span
+
+        <a class="method-permalink" href="#reaper_interval%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The interval as set, or when unset the default 30 s lowered to the TTL. It is also the cadence of the expired-job
+scan of every queue, so a very short one costs a scan of every queue each time (100 ms: ten per second).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reaper_interval=(interval:Time::Span):Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>reaper_interval=</strong>(interval : Time::Span) : Time::Span
+
+        <a class="method-permalink" href="#reaper_interval%3D%28interval%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reaper_interval_set?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>reaper_interval_set?</strong> : Bool
+
+        <a class="method-permalink" href="#reaper_interval_set%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reaper_scan_limit:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>reaper_scan_limit</strong> : Int32
+
+        <a class="method-permalink" href="#reaper_scan_limit%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Expired job reaper configuration (<code><a href="../JoobQ/Configure.html#reaper_interval%3ATime%3A%3ASpan-instance-method">#reaper_interval</a></code> is above)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reaper_scan_limit=(reaper_scan_limit:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>reaper_scan_limit=</strong>(reaper_scan_limit : Int32)
+
+        <a class="method-permalink" href="#reaper_scan_limit%3D%28reaper_scan_limit%3AInt32%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Expired job reaper configuration (<code><a href="../JoobQ/Configure.html#reaper_interval%3ATime%3A%3ASpan-instance-method">#reaper_interval</a></code> is above)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redact_api_payloads=(redact_api_payloads:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>redact_api_payloads=</strong>(redact_api_payloads : Bool)
+
+        <a class="method-permalink" href="#redact_api_payloads%3D%28redact_api_payloads%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the management API hides the value of any job argument whose name matches <code><a href="../JoobQ/Configure.html#redacted_payload_keys%3AArray%28String%29-instance-method">#redacted_payload_keys</a></code>
+(see <code><a href="../JoobQ/PayloadRedaction.html">JoobQ::PayloadRedaction</a></code>). On by default; false shows plain arguments to every API role.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redact_api_payloads?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>redact_api_payloads?</strong> : Bool
+
+        <a class="method-permalink" href="#redact_api_payloads%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the management API hides the value of any job argument whose name matches <code><a href="../JoobQ/Configure.html#redacted_payload_keys%3AArray%28String%29-instance-method">#redacted_payload_keys</a></code>
+(see <code><a href="../JoobQ/PayloadRedaction.html">JoobQ::PayloadRedaction</a></code>). On by default; false shows plain arguments to every API role.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redacted_payload_keys:Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>redacted_payload_keys</strong> : Array(String)
+
+        <a class="method-permalink" href="#redacted_payload_keys%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Name fragments (case-insensitive, <code>-</code> and spaces count as <code>_</code>) that mark an argument as secret.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redacted_payload_keys=(redacted_payload_keys:Array(String))-instance-method">
+      <div class="signature">
+        
+        def <strong>redacted_payload_keys=</strong>(redacted_payload_keys : Array(String))
+
+        <a class="method-permalink" href="#redacted_payload_keys%3D%28redacted_payload_keys%3AArray%28String%29%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Name fragments (case-insensitive, <code>-</code> and spaces count as <code>_</code>) that mark an argument as secret.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="rest_api_enabled=(rest_api_enabled:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>rest_api_enabled=</strong>(rest_api_enabled : Bool)
+
+        <a class="method-permalink" href="#rest_api_enabled%3D%28rest_api_enabled%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="rest_api_enabled?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>rest_api_enabled?</strong> : Bool
+
+        <a class="method-permalink" href="#rest_api_enabled%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retries:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>retries</strong> : Int32
+
+        <a class="method-permalink" href="#retries%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retries=(retries:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>retries=</strong>(retries : Int32)
+
+        <a class="method-permalink" href="#retries%3D%28retries%3AInt32%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retry_jitter=(retry_jitter:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>retry_jitter=</strong>(retry_jitter : Bool)
+
+        <a class="method-permalink" href="#retry_jitter%3D%28retry_jitter%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Full jitter on retry delays: jobs that failed together do not all retry at the same moment.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="retry_jitter?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>retry_jitter?</strong> : Bool
+
+        <a class="method-permalink" href="#retry_jitter%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Full jitter on retry delays: jobs that failed together do not all retry at the same moment.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="scheduler(tz:Time::Location=self.time_location,&amp;)-instance-method">
+      <div class="signature">
+        
+        def <strong>scheduler</strong>(tz : Time::Location = <span class="k">self</span>.time_location, &)
+
+        <a class="method-permalink" href="#scheduler%28tz%3ATime%3A%3ALocation%3Dself.time_location%2C%26%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Add a scheduler and execute within its context</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="scheduler_configs:Array(NamedTuple(timezone:String,cron_jobs:Array(NamedTuple(pattern:String,job:String,args:Hash(String,YAML::Any))),recurring_jobs:Array(NamedTuple(interval:Time::Span,job:String,args:Hash(String,YAML::Any)))))-instance-method">
+      <div class="signature">
+        
+        def <strong>scheduler_configs</strong> : Array(NamedTuple(timezone: String, cron_jobs: Array(NamedTuple(pattern: String, job: String, args: Hash(String, YAML::Any))), recurring_jobs: Array(NamedTuple(interval: Time::Span, job: String, args: Hash(String, YAML::Any)))))
+
+        <a class="method-permalink" href="#scheduler_configs%3AArray%28NamedTuple%28timezone%3AString%2Ccron_jobs%3AArray%28NamedTuple%28pattern%3AString%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%2Crecurring_jobs%3AArray%28NamedTuple%28interval%3ATime%3A%3ASpan%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="scheduler_configs=(scheduler_configs:Array(NamedTuple(timezone:String,cron_jobs:Array(NamedTuple(pattern:String,job:String,args:Hash(String,YAML::Any))),recurring_jobs:Array(NamedTuple(interval:Time::Span,job:String,args:Hash(String,YAML::Any))))))-instance-method">
+      <div class="signature">
+        
+        def <strong>scheduler_configs=</strong>(scheduler_configs : Array(NamedTuple(timezone: String, cron_jobs: Array(NamedTuple(pattern: String, job: String, args: Hash(String, YAML::Any))), recurring_jobs: Array(NamedTuple(interval: Time::Span, job: String, args: Hash(String, YAML::Any))))))
+
+        <a class="method-permalink" href="#scheduler_configs%3D%28scheduler_configs%3AArray%28NamedTuple%28timezone%3AString%2Ccron_jobs%3AArray%28NamedTuple%28pattern%3AString%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%2Crecurring_jobs%3AArray%28NamedTuple%28interval%3ATime%3A%3ASpan%2Cjob%3AString%2Cargs%3AHash%28String%2CYAML%3A%3AAny%29%29%29%29%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedulers:Array(Scheduler)-instance-method">
+      <div class="signature">
+        
+        def <strong>schedulers</strong> : Array(<a href="../JoobQ/Scheduler.html">Scheduler</a>)
+
+        <a class="method-permalink" href="#schedulers%3AArray%28Scheduler%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Schedulers</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedulers=(schedulers:Array(Scheduler))-instance-method">
+      <div class="signature">
+        
+        def <strong>schedulers=</strong>(schedulers : Array(<a href="../JoobQ/Scheduler.html">Scheduler</a>))
+
+        <a class="method-permalink" href="#schedulers%3D%28schedulers%3AArray%28Scheduler%29%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Schedulers</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="stats_enabled=(stats_enabled:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>stats_enabled=</strong>(stats_enabled : Bool)
+
+        <a class="method-permalink" href="#stats_enabled%3D%28stats_enabled%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="stats_enabled?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>stats_enabled?</strong> : Bool
+
+        <a class="method-permalink" href="#stats_enabled%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="store:Store-instance-method">
+      <div class="signature">
+        
+        def <strong>store</strong> : <a href="../JoobQ/Store.html">Store</a>
+
+        <a class="method-permalink" href="#store%3AStore-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="store=(store:Store):Store-instance-method">
+      <div class="signature">
+        
+        def <strong>store=</strong>(store : <a href="../JoobQ/Store.html">Store</a>) : <a href="../JoobQ/Store.html">Store</a>
+
+        <a class="method-permalink" href="#store%3D%28store%3AStore%29%3AStore-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Replaces the store. A Redis store takes <code><a href="../JoobQ/Configure.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> only when it was set on the configuration; otherwise the TTL
+of the assigned store stays (and <code><a href="../JoobQ/Configure.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> reports it).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="store_configured=(store_configured:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>store_configured=</strong>(store_configured : Bool)
+
+        <a class="method-permalink" href="#store_configured%3D%28store_configured%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True once a configuration source (a YAML <code>redis</code> section) chose the store, as opposed to the default built from
+the environment. Merging sources keeps a chosen store whichever source comes last.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="store_configured?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>store_configured?</strong> : Bool
+
+        <a class="method-permalink" href="#store_configured%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True once a configuration source (a YAML <code>redis</code> section) chose the store, as opposed to the default built from
+the environment. Merging sources keeps a chosen store whichever source comes last.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="time_location:Time::Location-instance-method">
+      <div class="signature">
+        
+        def <strong>time_location</strong> : Time::Location
+
+        <a class="method-permalink" href="#time_location%3ATime%3A%3ALocation-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The zone JoobQ's own time computations use (cron patterns of the scheduler DSL). The process zone,
+<code>Time::Location.local</code>, is never touched.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="time_location=(tz:String=&quot;America/New_York&quot;):Time::Location-instance-method">
+      <div class="signature">
+        
+        def <strong>time_location=</strong>(tz : String = <span class="s">&quot;America/New_York&quot;</span>) : Time::Location
+
+        <a class="method-permalink" href="#time_location%3D%28tz%3AString%3D%22America/New_York%22%29%3ATime%3A%3ALocation-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Sets the zone of JoobQ's cron patterns and <code><a href="../JoobQ/Scheduler.html">Scheduler</a></code> defaults, by IANA name. Does not change the process zone.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="time_location=(zone:Time::Location):Time::Location-instance-method">
+      <div class="signature">
+        
+        def <strong>time_location=</strong>(zone : Time::Location) : Time::Location
+
+        <a class="method-permalink" href="#time_location%3D%28zone%3ATime%3A%3ALocation%29%3ATime%3A%3ALocation-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="time_location_configured=(time_location_configured:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>time_location_configured=</strong>(time_location_configured : Bool)
+
+        <a class="method-permalink" href="#time_location_configured%3D%28time_location_configured%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True once a configuration source set <code><a href="../JoobQ/Configure.html#time_location%3ATime%3A%3ALocation-instance-method">#time_location</a></code>, so merging sources keeps the zone one of them chose.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="time_location_configured?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>time_location_configured?</strong> : Bool
+
+        <a class="method-permalink" href="#time_location_configured%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True once a configuration source set <code><a href="../JoobQ/Configure.html#time_location%3ATime%3A%3ALocation-instance-method">#time_location</a></code>, so merging sources keeps the zone one of them chose.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="timeout:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>timeout</strong> : Time::Span
+
+        <a class="method-permalink" href="#timeout%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The default limit JoobQ Pro's <code>Job#with_timeout</code> reads. Core never enforces it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="timeout=(span:Time::Span):Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>timeout=</strong>(span : Time::Span) : Time::Span
+
+        <a class="method-permalink" href="#timeout%3D%28span%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Deprecated: Core does not enforce it (only JoobQ Pro reads it). Warns once per process.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="timeout_set?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>timeout_set?</strong> : Bool
+
+        <a class="method-permalink" href="#timeout_set%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>True once a source (YAML <code><a href="../JoobQ/Configure.html#timeout%3ATime%3A%3ASpan-instance-method">#timeout</a></code>, <code>JOOBQ_TIMEOUT</code> or this setter) gave a value.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="use(&amp;)-instance-method">
+      <div class="signature">
+        
+        def <strong>use</strong>(&)
+
+        <a class="method-permalink" href="#use%28%26%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>DSL: Add custom middlewares</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="validate_configuration:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>validate_configuration</strong> : Nil
+
+        <a class="method-permalink" href="#validate_configuration%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Validation methods</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="validate_pool_size:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>validate_pool_size</strong> : Nil
+
+        <a class="method-permalink" href="#validate_pool_size%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Validate Redis pool size against configured workers (call after queues are set up)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="validate_recovery_timing:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>validate_recovery_timing</strong> : Nil
+
+        <a class="method-permalink" href="#validate_recovery_timing%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Both set together and in conflict is an error. An interval set alone above the TTL in force (a pure expired-job
+knob before the TTL was a setting) is clamped with a warning, so an existing configuration keeps booting.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="worker_batch_size:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>worker_batch_size</strong> : Int32
+
+        <a class="method-permalink" href="#worker_batch_size%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="worker_batch_size=(worker_batch_size:Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>worker_batch_size=</strong>(worker_batch_size : Int32)
+
+        <a class="method-permalink" href="#worker_batch_size%3D%28worker_batch_size%3AInt32%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="yaml_schedules:YamlSchedules-instance-method">
+      <div class="signature">
+        
+        def <strong>yaml_schedules</strong> : <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+
+        <a class="method-permalink" href="#yaml_schedules%3AYamlSchedules-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

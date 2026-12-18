@@ -1,0 +1,123 @@
+# Azu 1.6.2
+
+## Azu
+
+- [Azu Web Framework Overview](https://azutoolkit.github.io/azu/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
+- [Getting started](https://azutoolkit.github.io/azu/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
+- [Examples](https://azutoolkit.github.io/azu/docs/azu/examples): The runnable apps in the repository's playground folder, what each one shows, and the command that starts it.
+- [Everything in the box](https://azutoolkit.github.io/azu/docs/azu/explanation/features): What Azu ships today, grouped by what you are trying to do, with a link to the guide or reference for each.
+- [FAQ and troubleshooting](https://azutoolkit.github.io/azu/docs/azu/faq): Common questions, issues, and solutions when working with Azu.
+- [Migrate to 1.0](https://azutoolkit.github.io/azu/docs/azu/how-to/migrate-to-1.0): Upgrade from Azu 0.9 to the current 1.x release.
+- [Migrate to 0.6](https://azutoolkit.github.io/azu/docs/azu/how-to/migrate-to-0.6): 0.6 makes an application a value: `Azu::App` owns a configuration and a router, and nothing starts when you `require \"azu\"`.
+- [Building a user API](https://azutoolkit.github.io/azu/docs/azu/tutorials/building-a-user-api): Build a complete RESTful API for user management with type-safe endpoints, validation, and proper error handling.
+- [Working with databases](https://azutoolkit.github.io/azu/docs/azu/tutorials/working-with-databases): Store the users of an API in SQLite with CQL, in the files azu new generates, with one transaction per request.
+- [Adding WebSockets](https://azutoolkit.github.io/azu/docs/azu/tutorials/adding-websockets): Add real-time features to your Azu application using WebSocket channels.
+- [Building live components](https://azutoolkit.github.io/azu/docs/azu/tutorials/building-live-components): Create real-time, interactive UI with Azu's live components, called Spark components.
+- [Testing your app](https://azutoolkit.github.io/azu/docs/azu/tutorials/testing-your-app): Write tests for an Azu application: endpoints, request contracts, WebSocket channels and live components.
+- [Deploying to production](https://azutoolkit.github.io/azu/docs/azu/tutorials/deploying-to-production): Deploy an Azu application to a production environment.
+- [Create an endpoint](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/create-endpoint): Create type-safe HTTP endpoints in Azu.
+- [Handle parameters](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/handle-parameters): Extract and work with request parameters.
+- [Return different formats](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/return-different-formats): Return JSON, HTML, text, and other response formats.
+- [Publish your OpenAPI document](https://azutoolkit.github.io/azu/docs/azu/how-to/api/publish-openapi): Serve your app's OpenAPI document, show it in Swagger UI, keep a copy in git that CI checks, and add what Azu cannot infer.
+- [Validate requests](https://azutoolkit.github.io/azu/docs/azu/how-to/validation/validate-requests): Add validation to your request contracts.
+- [Handle file uploads](https://azutoolkit.github.io/azu/docs/azu/how-to/file-handling/handle-file-uploads): Accept and process file uploads in Azu.
+- [Validate file types](https://azutoolkit.github.io/azu/docs/azu/how-to/file-handling/validate-file-types): Validate uploaded file types for security.
+- [Handle validation errors](https://azutoolkit.github.io/azu/docs/azu/how-to/validation/handle-validation-errors): Handle and respond to validation errors in your Azu application.
+- [Handle errors gracefully](https://azutoolkit.github.io/azu/docs/azu/how-to/errors/handle-errors-gracefully): Catch, format, log and report errors in your Azu application.
+- [Create custom errors](https://azutoolkit.github.io/azu/docs/azu/how-to/errors/create-custom-errors): Create custom error types for your Azu application.
+- [Create custom middleware](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/create-custom-middleware): Write your own handlers.
+- [Add logging](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/add-logging): Log requests and your own events in an Azu application.
+- [Use sessions](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/use-sessions): Azu reads sessions through `Azu::SessionAdapter`, which the `session` shard fills.
+- [Authenticate and authorize requests](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/authenticate-and-authorize): Set up JWT, Bearer, or Authly authentication, declare role and scope rules on endpoints, and audit state-changing requests.
+- [Protect forms and APIs](https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/protect-forms-and-apis): Add CSRF protection to forms and JavaScript calls, CORS to an API, a rate limit to the login, and the headers that matter behind a proxy.
+- [Render HTML templates](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/render-html-templates): Render HTML templates with Azu's Crinja template engine (Jinja2 syntax).
+- [Enable hot reload](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/enable-hot-reload): See template changes without restarting the server during development.
+- [Localize your app](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/localize-your-app): Translate pages and messages into several languages and serve each visitor in the one their browser asks for.
+- [Create a WebSocket channel](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/create-websocket-channel): Accept WebSocket connections with `Azu::Channel`.
+- [Broadcast messages](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/broadcast-messages): Channels and Spark components exchange messages through topics of `Azu::PubSub`.
+- [Build a live component](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/build-live-component): A live component keeps its state on the server.
+- [Stream server-sent events](https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/stream-server-sent-events): Push a live feed from an endpoint to the browser with server-sent events, fed by `Azu::PubSub` and resumed after a reconnect.
+- [Define a schema](https://azutoolkit.github.io/azu/docs/azu/how-to/database/define-schema): Describe your database with CQL's schema DSL.
+- [Create models](https://azutoolkit.github.io/azu/docs/azu/how-to/database/create-models): Create CQL models that map to your database tables.
+- [Run migrations](https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations): Create and run database migrations with CQL.
+- [Query data](https://azutoolkit.github.io/azu/docs/azu/how-to/database/query-data): Query data with CQL models.
+- [Handle transactions](https://azutoolkit.github.io/azu/docs/azu/how-to/database/handle-transactions): Use database transactions with CQL for atomic operations.
+- [Set up a memory cache](https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-memory-cache): The memory store is the default: with no configuration `Azu.cache` already stores up to 1000 entries for an hour each, evicting the least recently used.
+- [Set up a Redis cache](https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-redis-cache): Make `Azu.cache` use Redis, so several processes or servers share one cache that survives restarts.
+- [Run background jobs](https://azutoolkit.github.io/azu/docs/azu/how-to/jobs/background-jobs): Enqueue work from an endpoint and process it in a separate worker process.
+- [Optimize database queries](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/optimize-database-queries): Improve database performance in an Azu application that uses CQL.
+- [Mount an app under a prefix](https://azutoolkit.github.io/azu/docs/azu/how-to/apps/mount-an-app): Serve a second Azu::App below a path of your app, link into it, guard it with middleware and test it.
+- [Run several apps in one process](https://azutoolkit.github.io/azu/docs/azu/how-to/apps/run-several-apps): Serve two Azu::App values on two ports from one program, stop one of them, and combine them with the include Azu facade.
+- [Optimize endpoints](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/optimize-endpoints): Make Azu endpoints faster.
+- [Monitor performance in development](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/monitor-performance): Record request, cache and component metrics with the performance monitor, and read them from code or as a report.
+- [Use the dev dashboard](https://azutoolkit.github.io/azu/docs/azu/how-to/performance/use-dev-dashboard): Mount the development dashboard with the performance monitor that fills it, open it, and find what each tab shows.
+- [Configure production](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/configure-production): Configure your Azu application for production deployment.
+- [Deploy with Docker](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/deploy-with-docker): Containerize your Azu application and run it with Docker.
+- [Scale horizontally](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/scale-horizontally): Run several Azu processes behind one load balancer: keep shared state out of the process, give every process the same secrets, and let real-time traffic cross processes through Redis.
+- [Shut down gracefully](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate.
+- [Test endpoints](https://azutoolkit.github.io/azu/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
+- [Test WebSockets](https://azutoolkit.github.io/azu/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
+- [Debug exceptions](https://azutoolkit.github.io/azu/docs/azu/how-to/errors/debug-exceptions): Read Azu's development exception page, open frames in your editor, find every error in the dev dashboard, and add likely causes and signals of your own.
+- [Send email](https://azutoolkit.github.io/azu/docs/azu/how-to/mail/send-email): Write a mailer, send a message from an endpoint, test it, and deliver over SMTP in production.
+- [Use Vite](https://azutoolkit.github.io/azu/docs/azu/how-to/templates/use-vite): Build an Azu app's scripts and styles with Vite, with hot module replacement in development and hashed files in production.
+- [Build Inertia pages](https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/build-inertia-pages): Serve React, Vue or Svelte pages from Azu endpoints with Inertia, with typed props and validation errors on the form.
+- [Use feature flags](https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/use-feature-flags): Ship code behind a flag, turn it on for one account, roll it out by percentage, and remove the flag when it is done.
+- [App](https://azutoolkit.github.io/azu/docs/azu/reference/api/app): `Azu::App`: an application as a value, with its configuration, router, handler chain and lifecycle; the `include Azu` facade and the `Azu` module functions.
+- [Router](https://azutoolkit.github.io/azu/docs/azu/reference/api/router): `Azu::Router`: declare routes (verbs, `endpoint`, `ws`, `scope`, `mount`), how requests are matched, and what a request that matches no route gets.
+- [Endpoint](https://azutoolkit.github.io/azu/docs/azu/reference/api/endpoint): Endpoints handle HTTP requests with type-safe request and response contracts: route macros, the helpers of `call`, request access and redirects.
+- [Request](https://azutoolkit.github.io/azu/docs/azu/reference/api/request): Request contracts define the expected shape of incoming request data and the validation rules it must pass.
+- [Response](https://azutoolkit.github.io/azu/docs/azu/reference/api/response): Response objects define how endpoint results are rendered to clients: built-in types, errors, headers and status.
+- [Content negotiation](https://azutoolkit.github.io/azu/docs/azu/reference/api/content-negotiation): One response type renders itself as HTML, JSON, XML or plain text, and the request's `Accept` header picks the format.
+- [OpenAPI](https://azutoolkit.github.io/azu/docs/azu/reference/api/openapi): Generate an OpenAPI 3.1 document from your endpoint contracts, serve it, and know what it cannot describe.
+- [Breaking changes](https://azutoolkit.github.io/azu/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.
+- [Authentication and authorization](https://azutoolkit.github.io/azu/docs/azu/reference/api/auth): `Azu::Auth`, `Azu::Access`, `Azu::RouteOptions`, and `Azu::Handler::Authentication`: principals, authenticators, role hierarchies, permissions, OAuth 2.0 scopes, and check-order guarantees.
+- [Error types](https://azutoolkit.github.io/azu/docs/azu/reference/errors/error-types): Azu's built-in error types, the status each one answers with, and the body it is written as.
+- [Built-in handlers](https://azutoolkit.github.io/azu/docs/azu/reference/handlers/built-in): Every middleware handler Azu ships in `Azu::Handler`: what it does, its options and where it goes in the chain.
+- [Handler pipeline](https://azutoolkit.github.io/azu/docs/azu/reference/api/handler-pipeline): Compose a chain of HTTP handlers with `Azu::HandlerPipeline`, and how it differs from the handler array an app starts with.
+- [Session adapter](https://azutoolkit.github.io/azu/docs/azu/reference/api/session-adapter): The seam through which templates, the CSRF session token store and the test client reach your session library.
+- [Templates and Renderable](https://azutoolkit.github.io/azu/docs/azu/reference/templates/renderable): How `Azu::Templates` finds, compiles, reloads and escapes templates, and how `Azu::Templates::Renderable#view` renders one with the request's variables.
+- [Template engine](https://azutoolkit.github.io/azu/docs/azu/reference/templates/engine): The syntax of Crinja, Azu's Jinja2-compatible template engine: variables, tags, inheritance, includes, macros, filters, tests and operators.
+- [Template helpers](https://azutoolkit.github.io/azu/docs/azu/reference/templates/helpers): Azu's built-in template helpers: forms, links, endpoint URLs, assets, dates, numbers, HTML and internationalization.
+- [Streaming and server-sent events](https://azutoolkit.github.io/azu/docs/azu/reference/api/streaming): Keep the connection open and write the body in pieces, as a chunked stream or as server-sent events.
+- [Channel](https://azutoolkit.github.io/azu/docs/azu/reference/api/channel): Handle a WebSocket connection with `Azu::Channel`: callbacks, instance methods, origin checks, topics and shutdown.
+- [PubSub](https://azutoolkit.github.io/azu/docs/azu/reference/api/pubsub): The topic bus channels, Spark components and Presence share: subscribe, broadcast, the in-memory and Redis backends, and writing a backend of your own.
+- [Presence](https://azutoolkit.github.io/azu/docs/azu/reference/api/presence): Track who is in a topic across processes with `Azu::Presence`, and receive join and leave diffs.
+- [Component](https://azutoolkit.github.io/azu/docs/azu/reference/api/component): Static HTML with `Azu::Component` and live, server-rendered views with `Azu::Spark::Component`: declarations, lifecycle, socket, bindings and testing.
+- [Spark JavaScript client](https://azutoolkit.github.io/azu/docs/azu/reference/spark-client): The browser half of Spark: serving the script, the connection lifecycle, event delivery, compressed frames, the client API, accessibility, patches, CSP and rehydration.
+- [Spark benchmarks](https://azutoolkit.github.io/azu/docs/azu/reference/spark-benchmarks): The Spark benchmark suite in `benchmark/spark/`: how to run it, what it measures and how to read and compare its results.
+- [Spark configuration](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/spark): Every setting of Spark live views: its type, default, environment variable and meaning, and the signing secret rule.
+- [Cache](https://azutoolkit.github.io/azu/docs/azu/reference/api/cache): The application cache: string values under keys, with a TTL, in memory or in Redis.
+- [Redis](https://azutoolkit.github.io/azu/docs/azu/reference/api/redis): The one Redis layer the cache, PubSub and Presence share: its config, pool, retries, health check and shutdown.
+- [CQL bridge](https://azutoolkit.github.io/azu/docs/azu/reference/api/cql-bridge): Build CQL models from request contracts, responses from models, and run each request in a CQL transaction.
+- [JoobQ bridge](https://azutoolkit.github.io/azu/docs/azu/reference/api/joobq-bridge): Carry the request id into JoobQ jobs, enqueue only after a successful response, and see a request's jobs on the exception page.
+- [CQL API](https://azutoolkit.github.io/azu/docs/azu/reference/database/cql-api): The CQL ORM as Azu apps use it: schemas, adapters, tables, models, CRUD, associations, callbacks, scopes, transactions and errors.
+- [Query methods](https://azutoolkit.github.io/azu/docs/azu/reference/database/query-methods): Every CQL model query method: retrieval, filtering, ordering, limits, selection, aggregates, joins, batches, bulk writes, locking and raw SQL.
+- [Database validations](https://azutoolkit.github.io/azu/docs/azu/reference/database/validations): The rules, messages, custom validators and lifecycle of CQL model validations (`CQL::ActiveRecord::Validations`).
+- [Configuration options](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/options): Every option of `Azu::Configuration`, with its type, default and environment variable.
+- [Environments](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/environments): Exactly which Azu behaviours depend on the environment, and how to set and check it.
+- [Azu::Env](https://azutoolkit.github.io/azu/docs/azu/reference/configuration/env): The one place an application reads its environment: `.env` files, typed accessors and secrets.
+- [Instrumentation](https://azutoolkit.github.io/azu/docs/azu/reference/api/instrumentation): Subscribe to cache operations, Redis calls and Spark component steps, and hook into an app's start, through `Azu::Instrumentation`.
+- [Clock](https://azutoolkit.github.io/azu/docs/azu/reference/api/clock): The time source behind every TTL, window and token lifetime in Azu, and the fake clock that lets a spec move time instead of sleeping.
+- [Testing](https://azutoolkit.github.io/azu/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket.
+- [Dev tools](https://azutoolkit.github.io/azu/docs/azu/reference/dev/azu-dev): What `require \"azu/dev\"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers.
+- [Database dashboard](https://azutoolkit.github.io/azu/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it.
+- [Mail](https://azutoolkit.github.io/azu/docs/azu/reference/api/mail): Azu::Mailer, Azu::Mail::Message and the SMTP, log and memory transports: what they accept, what they refuse and how delivery is configured.
+- [Vite](https://azutoolkit.github.io/azu/docs/azu/reference/templates/vite): The vite_tags template function and config.vite: tags from the Vite dev server in development and from the build manifest elsewhere.
+- [Inertia](https://azutoolkit.github.io/azu/docs/azu/reference/api/inertia): Azu::Inertia: endpoints that answer with a page component and typed props, and the handler that speaks the rest of the Inertia protocol.
+- [Feature flags](https://azutoolkit.github.io/azu/docs/azu/reference/api/features): Azu::Features: feature flags with per-scope switches and percentage rollouts, decided by the environment, a memory or Redis store, and the definition.
+- [Architecture overview](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/overview): How the parts of Azu fit together: the app, the handler chain, the router, endpoints and the real-time layer.
+- [Apps, configuration and scope](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/apps-and-scope): Why an Azu app is a value, how code finds the configuration of the app serving it, what each app owns and what the process shares, and what a mount is.
+- [Request lifecycle](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/request-lifecycle): An HTTP request passes through an Azu application in eight stages, from the socket to the response.
+- [Endpoints](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/endpoints): The concept of endpoints in Azu and how they provide a structured approach to handling HTTP requests.
+- [Contracts](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/contracts): A contract is a type that states the shape of the data an endpoint takes or returns, so the compiler can check every use of it.
+- [Middleware](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/middleware): Azu's middleware, called handlers, and how they enable cross-cutting concerns.
+- [Real-time](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/real-time): How Azu does real-time communication: WebSocket channels for your own message protocol, the PubSub bus that connects them, and Spark live components for server-rendered UI.
+- [Components](https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/components): The ideas behind Azu's components.
+- [Spark live views](https://azutoolkit.github.io/azu/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, in the spirit of Phoenix LiveView.
+- [Type safety](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/type-safety): Azu uses Crystal's type system so that the shape of every request, response and endpoint is checked when the application compiles.
+- [Performance design](https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/performance-design): What Azu does to keep the work per request small, what it does not do, and how to measure your own application.
+- [Request-path performance and concurrency](https://azutoolkit.github.io/azu/docs/azu/explanation/request-path-performance)
+- [Development setup](https://azutoolkit.github.io/azu/docs/azu/contributing/setup): How to get a working checkout of Azu, run its specs and checks, and try a change.
+- [Code standards](https://azutoolkit.github.io/azu/docs/azu/contributing/standards): The conventions used in the Azu source.
+- [Documentation style](https://azutoolkit.github.io/azu/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what.
+- [Development roadmap](https://azutoolkit.github.io/azu/docs/azu/contributing/roadmap): Where Azu is heading and where contributions help most.

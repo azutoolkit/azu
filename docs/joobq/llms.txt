@@ -1,0 +1,72 @@
+# JoobQ 0.8.3
+
+## JoobQ
+
+- [Introduction](https://azutoolkit.github.io/azu/docs/joobq/): Background jobs, durable workflows and a self-hosted operations console for Crystal applications.
+- [Tutorials](https://azutoolkit.github.io/azu/docs/joobq/tutorials/): Lessons that take you from an empty project to a working result, one step at a time.
+- [Your first background job](https://azutoolkit.github.io/azu/docs/joobq/tutorials/first-background-job): Run your first typed background job with Crystal and Redis, in under five minutes.
+- [Your first Pro workflow](https://azutoolkit.github.io/azu/docs/joobq/tutorials/first-pro-workflow): Run one activity through the Pro workflow engine and read its result.
+- [Build a parallel workflow with the DSL](https://azutoolkit.github.io/azu/docs/joobq/tutorials/parallel-workflow-dsl): Build a workflow whose receipt step and settlement timer run in parallel after the order step.
+- [How-to Guides](https://azutoolkit.github.io/azu/docs/joobq/how-to/): Steps for one task each, from installing JoobQ to running it in production.
+- [Install JoobQ and its prerequisites](https://azutoolkit.github.io/azu/docs/joobq/how-to/install): Install Crystal, Redis and the JoobQ shards, and check that each one works.
+- [Use JoobQ in an Azu application](https://azutoolkit.github.io/azu/docs/joobq/how-to/use-joobq-in-azu): Generate jobs and inspect the same application configuration from the CLI.
+- [Write and enqueue jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/write-and-enqueue-jobs): Write a typed job, admit work, and keep retries safe.
+- [Delay and schedule jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/schedule-jobs): Run one job later, or enqueue a job at a fixed interval, so that it is processed by the queue's workers.
+- [Configure queues and worker counts](https://azutoolkit.github.io/azu/docs/joobq/how-to/configure-queues): Give each job type its queue and worker count, and keep urgent work on a queue of its own.
+- [Tune concurrency and shutdown](https://azutoolkit.github.io/azu/docs/joobq/how-to/tune-concurrency-and-shutdown): Tune work in flight without confusing fibers, threads, and connection counts.
+- [Set retries and handle failures](https://azutoolkit.github.io/azu/docs/joobq/how-to/handle-failures): Choose retries, compensation, and replay based on what actually happened.
+- [Configure an application](https://azutoolkit.github.io/azu/docs/joobq/how-to/configure-an-application): Give producers, workers, and inspection tools one predictable boot configuration.
+- [Connect to Redis](https://azutoolkit.github.io/azu/docs/joobq/how-to/connect-to-redis): Connect every producer and worker to the same verified Redis service.
+- [Run workers](https://azutoolkit.github.io/azu/docs/joobq/how-to/run-workers): Start the correct runtime, check progress, and stop it deliberately.
+- [Use clients and producers](https://azutoolkit.github.io/azu/docs/joobq/how-to/use-clients-and-producers): Admit jobs and interact with workflow runs without starting another worker.
+- [Write idempotent jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/write-idempotent-jobs): Retries should repeat the attempt without repeating the business effect.
+- [Keep jobs thin](https://azutoolkit.github.io/azu/docs/joobq/how-to/thin-jobs): Keep a job small so its business operation is easy to test and reuse.
+- [Enqueue from a transactional outbox](https://azutoolkit.github.io/azu/docs/joobq/how-to/transactional-outbox): Bridge a database transaction and Redis admission without hiding the crash window.
+- [Add Pro to an existing application](https://azutoolkit.github.io/azu/docs/joobq/how-to/add-pro): Add the Pro shard to an application that already uses JoobQ Core, and switch on one Pro feature.
+- [Rate-limit a job class](https://azutoolkit.github.io/azu/docs/joobq/how-to/rate-limit-a-job-class): Limit how often a job class starts across every worker process, with Pro's rate limiter.
+- [Run cron and recurring jobs](https://azutoolkit.github.io/azu/docs/joobq/how-to/run-cron-and-recurring-jobs): Run work on a cron pattern or an interval so that each run is a queued job with retries.
+- [Build and run workflows](https://azutoolkit.github.io/azu/docs/joobq/how-to/build-and-run-workflows): Build a typed workflow, start a run, and follow its result through the existing engine.
+- [Wait for approval](https://azutoolkit.github.io/azu/docs/joobq/how-to/wait-for-approval): Pause a workflow for an external decision without holding an activity open.
+- [Fan out and join](https://azutoolkit.github.io/azu/docs/joobq/how-to/fan-out-and-join): Run independent workflow branches together and join them before continuing.
+- [Compensate with a saga](https://azutoolkit.github.io/azu/docs/joobq/how-to/sagas-and-compensation): Recover from a later failure with explicit compensating operations.
+- [Test workflows](https://azutoolkit.github.io/azu/docs/joobq/how-to/test-workflows): Test business behavior, graph structure, and real worker execution separately.
+- [Migrate to the workflow DSL](https://azutoolkit.github.io/azu/docs/joobq/how-to/migrate-to-the-workflow-dsl): Adopt the DSL without silently changing persisted identities or dependency graphs.
+- [Pause queues during an outage](https://azutoolkit.github.io/azu/docs/joobq/how-to/pause-queues-during-an-outage): Stop workers from taking new jobs from a queue while a dependency is down, and start them again afterwards.
+- [Deploy and scale workers](https://azutoolkit.github.io/azu/docs/joobq/how-to/deploy-workers): Run a separate worker service with explicit startup and shutdown ownership.
+- [Prepare a cloud deployment](https://azutoolkit.github.io/azu/docs/joobq/how-to/prepare-a-cloud-deployment): Prepare a versioned worker artifact, runtime configuration, and cloud connection budget.
+- [Deploy on Kubernetes](https://azutoolkit.github.io/azu/docs/joobq/how-to/deploy-on-kubernetes): Deploy a tested worker image with private Redis access and enough time to stop.
+- [Set up Redis and recovery](https://azutoolkit.github.io/azu/docs/joobq/how-to/redis-and-recovery): Protect queue history and prove that a backup can restore useful work.
+- [Operate and upgrade](https://azutoolkit.github.io/azu/docs/joobq/how-to/operate-and-upgrade): Monitor completed work and deploy changes without abandoning old runs.
+- [Recover and migrate](https://azutoolkit.github.io/azu/docs/joobq/how-to/recover-and-migrate): Recover deliberately when processes, networks, or storage fail.
+- [Measure performance](https://azutoolkit.github.io/azu/docs/joobq/how-to/measure-performance): Measure completed work, tail latency, and recovery on your own workload.
+- [Troubleshoot](https://azutoolkit.github.io/azu/docs/joobq/how-to/troubleshoot): Start with the installed version, then follow the job through its actual processing path.
+- [Secure management access](https://azutoolkit.github.io/azu/docs/joobq/how-to/secure-management-access): Turn on Core's HTTP management API with bearer tokens for the roles you need, and check that each role gets what it should.
+- [Reference](https://azutoolkit.github.io/azu/docs/joobq/reference/): Exact names, defaults, commands, routes and roles, as the code defines them.
+- [Compatibility and support policy](https://azutoolkit.github.io/azu/docs/joobq/reference/compatibility): What JoobQ's version numbers promise, how deprecations work, which Redis, Crystal and JoobQ versions are supported, and how security fixes are announced.
+- [Open Source vs Pro vs JoobQUI feature matrix](https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix): Which feature is in the open-source core, in the Pro shard and in the JoobQUI console, row by row.
+- [Configuration](https://azutoolkit.github.io/azu/docs/joobq/reference/configuration): Every JoobQ Core setting (JoobQ.configure properties, YAML keys, JOOBQ_* and REDIS_* environment variables) with its default, and the Pro variables.
+- [Core API](https://azutoolkit.github.io/azu/docs/joobq/reference/core-api): The public Crystal API of JoobQ Core (the frozen members are listed on [Public API](public-api.md); jobs, queues, workers, dead letters, lifecycle) and its HTTP management routes.
+- [Public API](https://azutoolkit.github.io/azu/docs/joobq/reference/public-api): The public Crystal API of JoobQ Core that is frozen for 1.0, what is deprecated, and what is not covered.
+- [Error codes](https://azutoolkit.github.io/azu/docs/joobq/reference/error-codes): The diagnostic codes JoobQ Core puts at the end of its own error messages, with what each means and what to do.
+- [Delivery guarantees](https://azutoolkit.github.io/azu/docs/joobq/reference/delivery-guarantees): What JoobQ Core promises after each failure, when a job body can run twice, and what it does not guarantee.
+- [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro 0.2.4 beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs, metrics and licensing.
+- [Workflow DSL reference](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-dsl): The complete preview authoring surface, with explicit ordering and data references.
+- [Lifecycle controls](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls): Use existing lifecycle capabilities through declarative Crystal helpers.
+- [Azu CLI and terminal dashboard](https://azutoolkit.github.io/azu/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.62 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard.
+- [Explanation](https://azutoolkit.github.io/azu/docs/joobq/explanation/): How JoobQ works and why it is built this way.
+- [Why JoobQ](https://azutoolkit.github.io/azu/docs/joobq/explanation/why-joobq): What JoobQ is good at, for whom, and how to check the claims on your own hardware.
+- [Architecture at a glance](https://azutoolkit.github.io/azu/docs/joobq/explanation/application-architecture): Where Core, Pro and JoobQUI run, what each keeps in Redis and PostgreSQL, and how a job flows from a request to a worker.
+- [Open Source vs Pro vs JoobQUI](https://azutoolkit.github.io/azu/docs/joobq/explanation/pro-features): What the open-source core, the Pro shard and the JoobQUI console each add, and how a team grows from one to the next.
+- [Jobs and payloads](https://azutoolkit.github.io/azu/docs/joobq/explanation/job-lifecycle): What a JoobQ job is, what its stored JSON holds, and the states it moves through.
+- [Queues and priorities](https://azutoolkit.github.io/azu/docs/joobq/explanation/queues-and-workers): How JoobQ queues order work, and why priority means separate queues with their own workers.
+- [Workers and concurrency](https://azutoolkit.github.io/azu/docs/joobq/explanation/workers-and-concurrency): How many jobs a JoobQ process runs at once, and how it stops without losing work.
+- [Retries, backoff and the DLQ](https://azutoolkit.github.io/azu/docs/joobq/explanation/retries-and-dead-letters): How JoobQ retries a failed job, how long it waits between attempts, and what the dead letter queue keeps.
+- [Cron and recurring jobs](https://azutoolkit.github.io/azu/docs/joobq/explanation/delayed-and-recurring-jobs): The four ways JoobQ runs work later or repeatedly, and which of them use the queue, retries and the DLQ.
+- [Rate limiting and throttling](https://azutoolkit.github.io/azu/docs/joobq/explanation/rate-limiting-and-throttling): Core's per-process queue throttle and Pro's cross-process rate limiter, and which one protects a shared API.
+- [Reliability and recovery](https://azutoolkit.github.io/azu/docs/joobq/explanation/reliability-and-recovery): Why background work can run twice, which identities JoobQ gives you to recognise a repeat, and what Redis and a restart can and cannot recover.
+- [Workflows and sagas](https://azutoolkit.github.io/azu/docs/joobq/explanation/durable-workflows): How a Pro workflow keeps its state in a history, runs steps as activities, and undoes completed steps when a later one fails.
+- [Batches and unique jobs](https://azutoolkit.github.io/azu/docs/joobq/explanation/distributed-coordination): Pro's durable batches and unique admission, what they guarantee, and what they leave to you.
+- [Delivery](https://azutoolkit.github.io/azu/docs/joobq/explanation/delivery): Core's opt-in Delivery runtime, with request identities, leases and receipts, and how it differs from ordinary queues.
+- [Live observability and metrics](https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability): Which signals Core, Pro and JoobQUI record, where each one lives, and which of them a Prometheus server can scrape.
+- [Documentation validation](https://azutoolkit.github.io/azu/docs/joobq/validation): Reproduce the documentation checks and understand what they do not establish.
+- [Automatic releases](https://azutoolkit.github.io/azu/docs/joobq/releasing)

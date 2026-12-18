@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.1.70">
+<meta name="crystal_docs.project_name" content="azu_cli">
+
+
+
+<link href="../../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../../js/doc.js"></script>
+
+  <meta name="repository-name" content="azu_cli">
+  <title>AzuCLI::OpenAPI::Server - azu_cli 0.1.70</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../../index.html">
+          azu_cli
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.1.70
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="azu_cli/AzuCLI" data-name="azucli">
+      <a href="../../AzuCLI.html">AzuCLI</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/AgentFiles" data-name="azucli::agentfiles">
+      <a href="../../AzuCLI/AgentFiles.html">AgentFiles</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/AppConfig" data-name="azucli::appconfig">
+      <a href="../../AzuCLI/AppConfig.html">AppConfig</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/AppConfig/Runner" data-name="azucli::appconfig::runner">
+      <a href="../../AzuCLI/AppConfig/Runner.html">Runner</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/AppConfig/Runner/Error" data-name="azucli::appconfig::runner::error">
+      <a href="../../AzuCLI/AppConfig/Runner/Error.html">Error</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/AppConfig/Setting" data-name="azucli::appconfig::setting">
+      <a href="../../AzuCLI/AppConfig/Setting.html">Setting</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/AppConfig/Table" data-name="azucli::appconfig::table">
+      <a href="../../AzuCLI/AppConfig/Table.html">Table</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/BoundedCapture" data-name="azucli::boundedcapture">
+      <a href="../../AzuCLI/BoundedCapture.html">BoundedCapture</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/CLI" data-name="azucli::cli">
+      <a href="../../AzuCLI/CLI.html">CLI</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands" data-name="azucli::commands">
+      <a href="../../AzuCLI/Commands.html">Commands</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/AgentsInit" data-name="azucli::commands::agentsinit">
+      <a href="../../AzuCLI/Commands/AgentsInit.html">AgentsInit</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Base" data-name="azucli::commands::base">
+      <a href="../../AzuCLI/Commands/Base.html">Base</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Catalog" data-name="azucli::commands::catalog">
+      <a href="../../AzuCLI/Commands/Catalog.html">Catalog</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Catalog/Entry" data-name="azucli::commands::catalog::entry">
+      <a href="../../AzuCLI/Commands/Catalog/Entry.html">Entry</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Completion" data-name="azucli::commands::completion">
+      <a href="../../AzuCLI/Commands/Completion.html">Completion</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Config" data-name="azucli::commands::config">
+      <a href="../../AzuCLI/Commands/Config.html">Config</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Connect" data-name="azucli::commands::connect">
+      <a href="../../AzuCLI/Commands/Connect.html">Connect</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Console" data-name="azucli::commands::console">
+      <a href="../../AzuCLI/Commands/Console.html">Console</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Console/Environment" data-name="azucli::commands::console::environment">
+      <a href="../../AzuCLI/Commands/Console/Environment.html">Environment</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Console/SystemEnvironment" data-name="azucli::commands::console::systemenvironment">
+      <a href="../../AzuCLI/Commands/Console/SystemEnvironment.html">SystemEnvironment</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Context" data-name="azucli::commands::context">
+      <a href="../../AzuCLI/Commands/Context.html">Context</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Database" data-name="azucli::commands::database">
+      <a href="../../AzuCLI/Commands/Database.html">Database</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Database/DatabaseTask" data-name="azucli::commands::database::databasetask">
+      <a href="../../AzuCLI/Commands/Database/DatabaseTask.html">DatabaseTask</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Database/InMemoryDatabase" data-name="azucli::commands::database::inmemorydatabase">
+      <a href="../../AzuCLI/Commands/Database/InMemoryDatabase.html">InMemoryDatabase</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Database/ScriptOutput" data-name="azucli::commands::database::scriptoutput">
+      <a href="../../AzuCLI/Commands/Database/ScriptOutput.html">ScriptOutput</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/DB" data-name="azucli::commands::db">
+      <a href="../../AzuCLI/Commands/DB.html">DB</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Create" data-name="azucli::commands::db::create">
+      <a href="../../AzuCLI/Commands/DB/Create.html">Create</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/DataMigrate" data-name="azucli::commands::db::datamigrate">
+      <a href="../../AzuCLI/Commands/DB/DataMigrate.html">DataMigrate</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Drop" data-name="azucli::commands::db::drop">
+      <a href="../../AzuCLI/Commands/DB/Drop.html">Drop</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Migrate" data-name="azucli::commands::db::migrate">
+      <a href="../../AzuCLI/Commands/DB/Migrate.html">Migrate</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Reset" data-name="azucli::commands::db::reset">
+      <a href="../../AzuCLI/Commands/DB/Reset.html">Reset</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Rollback" data-name="azucli::commands::db::rollback">
+      <a href="../../AzuCLI/Commands/DB/Rollback.html">Rollback</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/SchemaLoad" data-name="azucli::commands::db::schemaload">
+      <a href="../../AzuCLI/Commands/DB/SchemaLoad.html">SchemaLoad</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Seed" data-name="azucli::commands::db::seed">
+      <a href="../../AzuCLI/Commands/DB/Seed.html">Seed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/DB/Seeds" data-name="azucli::commands::db::seeds">
+      <a href="../../AzuCLI/Commands/DB/Seeds.html">Seeds</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Seeds/Entry" data-name="azucli::commands::db::seeds::entry">
+      <a href="../../AzuCLI/Commands/DB/Seeds/Entry.html">Entry</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Setup" data-name="azucli::commands::db::setup">
+      <a href="../../AzuCLI/Commands/DB/Setup.html">Setup</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Status" data-name="azucli::commands::db::status">
+      <a href="../../AzuCLI/Commands/DB/Status.html">Status</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Validate" data-name="azucli::commands::db::validate">
+      <a href="../../AzuCLI/Commands/DB/Validate.html">Validate</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DB/Verify" data-name="azucli::commands::db::verify">
+      <a href="../../AzuCLI/Commands/DB/Verify.html">Verify</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DeclaredOptions" data-name="azucli::commands::declaredoptions">
+      <a href="../../AzuCLI/Commands/DeclaredOptions.html">DeclaredOptions</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Dev" data-name="azucli::commands::dev">
+      <a href="../../AzuCLI/Commands/Dev.html">Dev</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Dev/Child" data-name="azucli::commands::dev::child">
+      <a href="../../AzuCLI/Commands/Dev/Child.html">Child</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Dev/Events" data-name="azucli::commands::dev::events">
+      <a href="../../AzuCLI/Commands/Dev/Events.html">Events</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Doctor" data-name="azucli::commands::doctor">
+      <a href="../../AzuCLI/Commands/Doctor.html">Doctor</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Generate" data-name="azucli::commands::generate">
+      <a href="../../AzuCLI/Commands/Generate.html">Generate</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Generate/Generators" data-name="azucli::commands::generate::generators">
+      <a href="../../AzuCLI/Commands/Generate/Generators.html">Generators</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/GeneratorCatalog" data-name="azucli::commands::generatorcatalog">
+      <a href="../../AzuCLI/Commands/GeneratorCatalog.html">GeneratorCatalog</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/GeneratorSpec" data-name="azucli::commands::generatorspec">
+      <a href="../../AzuCLI/Commands/GeneratorSpec.html">GeneratorSpec</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Help" data-name="azucli::commands::help">
+      <a href="../../AzuCLI/Commands/Help.html">Help</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Init" data-name="azucli::commands::init">
+      <a href="../../AzuCLI/Commands/Init.html">Init</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Jobs" data-name="azucli::commands::jobs">
+      <a href="../../AzuCLI/Commands/Jobs.html">Jobs</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Base" data-name="azucli::commands::jobs::base">
+      <a href="../../AzuCLI/Commands/Jobs/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Clear" data-name="azucli::commands::jobs::clear">
+      <a href="../../AzuCLI/Commands/Jobs/Clear.html">Clear</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/DLQ" data-name="azucli::commands::jobs::dlq">
+      <a href="../../AzuCLI/Commands/Jobs/DLQ.html">DLQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Pause" data-name="azucli::commands::jobs::pause">
+      <a href="../../AzuCLI/Commands/Jobs/Pause.html">Pause</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Resume" data-name="azucli::commands::jobs::resume">
+      <a href="../../AzuCLI/Commands/Jobs/Resume.html">Resume</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Retry" data-name="azucli::commands::jobs::retry">
+      <a href="../../AzuCLI/Commands/Jobs/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Status" data-name="azucli::commands::jobs::status">
+      <a href="../../AzuCLI/Commands/Jobs/Status.html">Status</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/UI" data-name="azucli::commands::jobs::ui">
+      <a href="../../AzuCLI/Commands/Jobs/UI.html">UI</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Jobs/Worker" data-name="azucli::commands::jobs::worker">
+      <a href="../../AzuCLI/Commands/Jobs/Worker.html">Worker</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/JoobQ" data-name="azucli::commands::joobq">
+      <a href="../../AzuCLI/Commands/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MCP" data-name="azucli::commands::mcp">
+      <a href="../../AzuCLI/Commands/MCP.html">MCP</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/New" data-name="azucli::commands::new">
+      <a href="../../AzuCLI/Commands/New.html">New</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/NewWizard" data-name="azucli::commands::newwizard">
+      <a href="../../AzuCLI/Commands/NewWizard.html">NewWizard</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/OpenAPI" data-name="azucli::commands::openapi">
+      <a href="../../AzuCLI/Commands/OpenAPI.html">OpenAPI</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/OpenAPI/Export" data-name="azucli::commands::openapi::export">
+      <a href="../../AzuCLI/Commands/OpenAPI/Export.html">Export</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/OpenAPI/Generate" data-name="azucli::commands::openapi::generate">
+      <a href="../../AzuCLI/Commands/OpenAPI/Generate.html">Generate</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Option" data-name="azucli::commands::option">
+      <a href="../../AzuCLI/Commands/Option.html">Option</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Reference" data-name="azucli::commands::reference">
+      <a href="../../AzuCLI/Commands/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Result" data-name="azucli::commands::result">
+      <a href="../../AzuCLI/Commands/Result.html">Result</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Routes" data-name="azucli::commands::routes">
+      <a href="../../AzuCLI/Commands/Routes.html">Routes</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Serve" data-name="azucli::commands::serve">
+      <a href="../../AzuCLI/Commands/Serve.html">Serve</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Serve/StderrTail" data-name="azucli::commands::serve::stderrtail">
+      <a href="../../AzuCLI/Commands/Serve/StderrTail.html">StderrTail</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Session" data-name="azucli::commands::session">
+      <a href="../../AzuCLI/Commands/Session.html">Session</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Session/Clear" data-name="azucli::commands::session::clear">
+      <a href="../../AzuCLI/Commands/Session/Clear.html">Clear</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Session/GeneratedInitializer" data-name="azucli::commands::session::generatedinitializer">
+      <a href="../../AzuCLI/Commands/Session/GeneratedInitializer.html">GeneratedInitializer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Session/RedisTarget" data-name="azucli::commands::session::redistarget">
+      <a href="../../AzuCLI/Commands/Session/RedisTarget.html">RedisTarget</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Session/Setup" data-name="azucli::commands::session::setup">
+      <a href="../../AzuCLI/Commands/Session/Setup.html">Setup</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Commands/Test" data-name="azucli::commands::test">
+      <a href="../../AzuCLI/Commands/Test.html">Test</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Test/Run" data-name="azucli::commands::test::run">
+      <a href="../../AzuCLI/Commands/Test/Run.html">Run</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Undo" data-name="azucli::commands::undo">
+      <a href="../../AzuCLI/Commands/Undo.html">Undo</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/Version" data-name="azucli::commands::version">
+      <a href="../../AzuCLI/Commands/Version.html">Version</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Config" data-name="azucli::config">
+      <a href="../../AzuCLI/Config.html">Config</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/Adapters" data-name="azucli::config::adapters">
+      <a href="../../AzuCLI/Config/Adapters.html">Adapters</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/ErrorCategory" data-name="azucli::config::errorcategory">
+      <a href="../../AzuCLI/Config/ErrorCategory.html">ErrorCategory</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/ErrorSeverity" data-name="azucli::config::errorseverity">
+      <a href="../../AzuCLI/Config/ErrorSeverity.html">ErrorSeverity</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/Extensions" data-name="azucli::config::extensions">
+      <a href="../../AzuCLI/Config/Extensions.html">Extensions</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/Hosts" data-name="azucli::config::hosts">
+      <a href="../../AzuCLI/Config/Hosts.html">Hosts</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/HttpStatus" data-name="azucli::config::httpstatus">
+      <a href="../../AzuCLI/Config/HttpStatus.html">HttpStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/Paths" data-name="azucli::config::paths">
+      <a href="../../AzuCLI/Config/Paths.html">Paths</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/Patterns" data-name="azucli::config::patterns">
+      <a href="../../AzuCLI/Config/Patterns.html">Patterns</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/Ports" data-name="azucli::config::ports">
+      <a href="../../AzuCLI/Config/Ports.html">Ports</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Config/TemplateEngines" data-name="azucli::config::templateengines">
+      <a href="../../AzuCLI/Config/TemplateEngines.html">TemplateEngines</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer" data-name="azucli::devserver">
+      <a href="../../AzuCLI/DevServer.html">DevServer</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Action" data-name="azucli::devserver::action">
+      <a href="../../AzuCLI/DevServer/Action.html">Action</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/AuthTab" data-name="azucli::devserver::authtab">
+      <a href="../../AzuCLI/DevServer/AuthTab.html">AuthTab</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Batcher" data-name="azucli::devserver::batcher">
+      <a href="../../AzuCLI/DevServer/Batcher.html">Batcher</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Builder" data-name="azucli::devserver::builder">
+      <a href="../../AzuCLI/DevServer/Builder.html">Builder</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Builder/Result" data-name="azucli::devserver::builder::result">
+      <a href="../../AzuCLI/DevServer/Builder/Result.html">Result</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Child" data-name="azucli::devserver::child">
+      <a href="../../AzuCLI/DevServer/Child.html">Child</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Classifier" data-name="azucli::devserver::classifier">
+      <a href="../../AzuCLI/DevServer/Classifier.html">Classifier</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/CommandComposer" data-name="azucli::devserver::commandcomposer">
+      <a href="../../AzuCLI/DevServer/CommandComposer.html">CommandComposer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/CompilerError" data-name="azucli::devserver::compilererror">
+      <a href="../../AzuCLI/DevServer/CompilerError.html">CompilerError</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/CompilerProgress" data-name="azucli::devserver::compilerprogress">
+      <a href="../../AzuCLI/DevServer/CompilerProgress.html">CompilerProgress</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Console" data-name="azucli::devserver::console">
+      <a href="../../AzuCLI/DevServer/Console.html">Console</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Console/Entry" data-name="azucli::devserver::console::entry">
+      <a href="../../AzuCLI/DevServer/Console/Entry.html">Entry</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/Entry/Status" data-name="azucli::devserver::console::entry::status">
+      <a href="../../AzuCLI/DevServer/Console/Entry/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/Evaluator" data-name="azucli::devserver::console::evaluator">
+      <a href="../../AzuCLI/DevServer/Console/Evaluator.html">Evaluator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/History" data-name="azucli::devserver::console::history">
+      <a href="../../AzuCLI/DevServer/Console/History.html">History</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/Outcome" data-name="azucli::devserver::console::outcome">
+      <a href="../../AzuCLI/DevServer/Console/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/Ranges" data-name="azucli::devserver::console::ranges">
+      <a href="../../AzuCLI/DevServer/Console/Ranges.html">Ranges</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/Snippet" data-name="azucli::devserver::console::snippet">
+      <a href="../../AzuCLI/DevServer/Console/Snippet.html">Snippet</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Console/Token" data-name="azucli::devserver::console::token">
+      <a href="../../AzuCLI/DevServer/Console/Token.html">Token</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Control" data-name="azucli::devserver::control">
+      <a href="../../AzuCLI/DevServer/Control.html">Control</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Control/Command" data-name="azucli::devserver::control::command">
+      <a href="../../AzuCLI/DevServer/Control/Command.html">Command</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Control/Run" data-name="azucli::devserver::control::run">
+      <a href="../../AzuCLI/DevServer/Control/Run.html">Run</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Control/Runner" data-name="azucli::devserver::control::runner">
+      <a href="../../AzuCLI/DevServer/Control/Runner.html">Runner</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Control/Status" data-name="azucli::devserver::control::status">
+      <a href="../../AzuCLI/DevServer/Control/Status.html">Status</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Control/Trigger" data-name="azucli::devserver::control::trigger">
+      <a href="../../AzuCLI/DevServer/Control/Trigger.html">Trigger</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/DashboardState" data-name="azucli::devserver::dashboardstate">
+      <a href="../../AzuCLI/DevServer/DashboardState.html">DashboardState</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/DashboardState/Card" data-name="azucli::devserver::dashboardstate::card">
+      <a href="../../AzuCLI/DevServer/DashboardState/Card.html">Card</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/DashboardState/Data" data-name="azucli::devserver::dashboardstate::data">
+      <a href="../../AzuCLI/DevServer/DashboardState/Data.html">Data</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/DiagnosticData" data-name="azucli::devserver::diagnosticdata">
+      <a href="../../AzuCLI/DevServer/DiagnosticData.html">DiagnosticData</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/ErrorsTab" data-name="azucli::devserver::errorstab">
+      <a href="../../AzuCLI/DevServer/ErrorsTab.html">ErrorsTab</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Events" data-name="azucli::devserver::events">
+      <a href="../../AzuCLI/DevServer/Events.html">Events</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/AppExited" data-name="azucli::devserver::events::appexited">
+      <a href="../../AzuCLI/DevServer/Events/AppExited.html">AppExited</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/AppStarted" data-name="azucli::devserver::events::appstarted">
+      <a href="../../AzuCLI/DevServer/Events/AppStarted.html">AppStarted</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/BuildFinished" data-name="azucli::devserver::events::buildfinished">
+      <a href="../../AzuCLI/DevServer/Events/BuildFinished.html">BuildFinished</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/BuildLine" data-name="azucli::devserver::events::buildline">
+      <a href="../../AzuCLI/DevServer/Events/BuildLine.html">BuildLine</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/BuildStarted" data-name="azucli::devserver::events::buildstarted">
+      <a href="../../AzuCLI/DevServer/Events/BuildStarted.html">BuildStarted</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/Changed" data-name="azucli::devserver::events::changed">
+      <a href="../../AzuCLI/DevServer/Events/Changed.html">Changed</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/ConsoleFinished" data-name="azucli::devserver::events::consolefinished">
+      <a href="../../AzuCLI/DevServer/Events/ConsoleFinished.html">ConsoleFinished</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/ConsoleProgress" data-name="azucli::devserver::events::consoleprogress">
+      <a href="../../AzuCLI/DevServer/Events/ConsoleProgress.html">ConsoleProgress</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/ConsoleWarm" data-name="azucli::devserver::events::consolewarm">
+      <a href="../../AzuCLI/DevServer/Events/ConsoleWarm.html">ConsoleWarm</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/ControlFinished" data-name="azucli::devserver::events::controlfinished">
+      <a href="../../AzuCLI/DevServer/Events/ControlFinished.html">ControlFinished</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/ControlQueued" data-name="azucli::devserver::events::controlqueued">
+      <a href="../../AzuCLI/DevServer/Events/ControlQueued.html">ControlQueued</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/ControlStarted" data-name="azucli::devserver::events::controlstarted">
+      <a href="../../AzuCLI/DevServer/Events/ControlStarted.html">ControlStarted</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/InterpreterProbe" data-name="azucli::devserver::events::interpreterprobe">
+      <a href="../../AzuCLI/DevServer/Events/InterpreterProbe.html">InterpreterProbe</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/JobsSample" data-name="azucli::devserver::events::jobssample">
+      <a href="../../AzuCLI/DevServer/Events/JobsSample.html">JobsSample</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/LogLine" data-name="azucli::devserver::events::logline">
+      <a href="../../AzuCLI/DevServer/Events/LogLine.html">LogLine</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/Queue" data-name="azucli::devserver::events::queue">
+      <a href="../../AzuCLI/DevServer/Events/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/RemoteStatus" data-name="azucli::devserver::events::remotestatus">
+      <a href="../../AzuCLI/DevServer/Events/RemoteStatus.html">RemoteStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/RssSample" data-name="azucli::devserver::events::rsssample">
+      <a href="../../AzuCLI/DevServer/Events/RssSample.html">RssSample</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Events/Telemetry" data-name="azucli::devserver::events::telemetry">
+      <a href="../../AzuCLI/DevServer/Events/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/FeaturesTab" data-name="azucli::devserver::featurestab">
+      <a href="../../AzuCLI/DevServer/FeaturesTab.html">FeaturesTab</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/GlobWatcher" data-name="azucli::devserver::globwatcher">
+      <a href="../../AzuCLI/DevServer/GlobWatcher.html">GlobWatcher</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Hud" data-name="azucli::devserver::hud">
+      <a href="../../AzuCLI/DevServer/Hud.html">Hud</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Hud/State" data-name="azucli::devserver::hud::state">
+      <a href="../../AzuCLI/DevServer/Hud/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Hud/Tab" data-name="azucli::devserver::hud::tab">
+      <a href="../../AzuCLI/DevServer/Hud/Tab.html">Tab</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Hud/WarmUp" data-name="azucli::devserver::hud::warmup">
+      <a href="../../AzuCLI/DevServer/Hud/WarmUp.html">WarmUp</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/JobsSampler" data-name="azucli::devserver::jobssampler">
+      <a href="../../AzuCLI/DevServer/JobsSampler.html">JobsSampler</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/LineSink" data-name="azucli::devserver::linesink">
+      <a href="../../AzuCLI/DevServer/LineSink.html">LineSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailersTab" data-name="azucli::devserver::mailerstab">
+      <a href="../../AzuCLI/DevServer/MailersTab.html">MailersTab</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Memory" data-name="azucli::devserver::memory">
+      <a href="../../AzuCLI/DevServer/Memory.html">Memory</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/MissionControl" data-name="azucli::devserver::missioncontrol">
+      <a href="../../AzuCLI/DevServer/MissionControl.html">MissionControl</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/MissionControl/Tab" data-name="azucli::devserver::missioncontrol::tab">
+      <a href="../../AzuCLI/DevServer/MissionControl/Tab.html">Tab</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/PipelineTab" data-name="azucli::devserver::pipelinetab">
+      <a href="../../AzuCLI/DevServer/PipelineTab.html">PipelineTab</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/PipelineTab/Step" data-name="azucli::devserver::pipelinetab::step">
+      <a href="../../AzuCLI/DevServer/PipelineTab/Step.html">Step</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Plan" data-name="azucli::devserver::plan">
+      <a href="../../AzuCLI/DevServer/Plan.html">Plan</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DevServer/Polling" data-name="azucli::devserver::polling">
+      <a href="../../AzuCLI/DevServer/Polling.html">Polling</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Polling/Stamp" data-name="azucli::devserver::polling::stamp">
+      <a href="../../AzuCLI/DevServer/Polling/Stamp.html">Stamp</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/SharedTelemetry" data-name="azucli::devserver::sharedtelemetry">
+      <a href="../../AzuCLI/DevServer/SharedTelemetry.html">SharedTelemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/SnapshotExport" data-name="azucli::devserver::snapshotexport">
+      <a href="../../AzuCLI/DevServer/SnapshotExport.html">SnapshotExport</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/SQLTab" data-name="azucli::devserver::sqltab">
+      <a href="../../AzuCLI/DevServer/SQLTab.html">SQLTab</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/TelemetryServer" data-name="azucli::devserver::telemetryserver">
+      <a href="../../AzuCLI/DevServer/TelemetryServer.html">TelemetryServer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/Watcher" data-name="azucli::devserver::watcher">
+      <a href="../../AzuCLI/DevServer/Watcher.html">Watcher</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Diagnostics" data-name="azucli::diagnostics">
+      <a href="../../AzuCLI/Diagnostics.html">Diagnostics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/Check" data-name="azucli::diagnostics::check">
+      <a href="../../AzuCLI/Diagnostics/Check.html">Check</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/Checks" data-name="azucli::diagnostics::checks">
+      <a href="../../AzuCLI/Diagnostics/Checks.html">Checks</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/LocalSystem" data-name="azucli::diagnostics::localsystem">
+      <a href="../../AzuCLI/Diagnostics/LocalSystem.html">LocalSystem</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/PortState" data-name="azucli::diagnostics::portstate">
+      <a href="../../AzuCLI/Diagnostics/PortState.html">PortState</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/Report" data-name="azucli::diagnostics::report">
+      <a href="../../AzuCLI/Diagnostics/Report.html">Report</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/Status" data-name="azucli::diagnostics::status">
+      <a href="../../AzuCLI/Diagnostics/Status.html">Status</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Diagnostics/System" data-name="azucli::diagnostics::system">
+      <a href="../../AzuCLI/Diagnostics/System.html">System</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/DotEnv" data-name="azucli::dotenv">
+      <a href="../../AzuCLI/DotEnv.html">DotEnv</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DotEnv/ParseError" data-name="azucli::dotenv::parseerror">
+      <a href="../../AzuCLI/DotEnv/ParseError.html">ParseError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate" data-name="azucli::generate">
+      <a href="../../AzuCLI/Generate.html">Generate</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Auth" data-name="azucli::generate::auth">
+      <a href="../../AzuCLI/Generate/Auth.html">Auth</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Channel" data-name="azucli::generate::channel">
+      <a href="../../AzuCLI/Generate/Channel.html">Channel</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Component" data-name="azucli::generate::component">
+      <a href="../../AzuCLI/Generate/Component.html">Component</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/DataMigration" data-name="azucli::generate::datamigration">
+      <a href="../../AzuCLI/Generate/DataMigration.html">DataMigration</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Endpoint" data-name="azucli::generate::endpoint">
+      <a href="../../AzuCLI/Generate/Endpoint.html">Endpoint</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Feature" data-name="azucli::generate::feature">
+      <a href="../../AzuCLI/Generate/Feature.html">Feature</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Field" data-name="azucli::generate::field">
+      <a href="../../AzuCLI/Generate/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Frontend" data-name="azucli::generate::frontend">
+      <a href="../../AzuCLI/Generate/Frontend.html">Frontend</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/InertiaScaffold" data-name="azucli::generate::inertiascaffold">
+      <a href="../../AzuCLI/Generate/InertiaScaffold.html">InertiaScaffold</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Job" data-name="azucli::generate::job">
+      <a href="../../AzuCLI/Generate/Job.html">Job</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/JoobQ" data-name="azucli::generate::joobq">
+      <a href="../../AzuCLI/Generate/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Mailer" data-name="azucli::generate::mailer">
+      <a href="../../AzuCLI/Generate/Mailer.html">Mailer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Middleware" data-name="azucli::generate::middleware">
+      <a href="../../AzuCLI/Generate/Middleware.html">Middleware</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Migration" data-name="azucli::generate::migration">
+      <a href="../../AzuCLI/Generate/Migration.html">Migration</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Model" data-name="azucli::generate::model">
+      <a href="../../AzuCLI/Generate/Model.html">Model</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Navigation" data-name="azucli::generate::navigation">
+      <a href="../../AzuCLI/Generate/Navigation.html">Navigation</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Page" data-name="azucli::generate::page">
+      <a href="../../AzuCLI/Generate/Page.html">Page</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Project" data-name="azucli::generate::project">
+      <a href="../../AzuCLI/Generate/Project.html">Project</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Request" data-name="azucli::generate::request">
+      <a href="../../AzuCLI/Generate/Request.html">Request</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Resource" data-name="azucli::generate::resource">
+      <a href="../../AzuCLI/Generate/Resource.html">Resource</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Response" data-name="azucli::generate::response">
+      <a href="../../AzuCLI/Generate/Response.html">Response</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Seed" data-name="azucli::generate::seed">
+      <a href="../../AzuCLI/Generate/Seed.html">Seed</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Service" data-name="azucli::generate::service">
+      <a href="../../AzuCLI/Generate/Service.html">Service</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Session" data-name="azucli::generate::session">
+      <a href="../../AzuCLI/Generate/Session.html">Session</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/SessionWiring" data-name="azucli::generate::sessionwiring">
+      <a href="../../AzuCLI/Generate/SessionWiring.html">SessionWiring</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/SocialAuth" data-name="azucli::generate::socialauth">
+      <a href="../../AzuCLI/Generate/SocialAuth.html">SocialAuth</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Spark" data-name="azucli::generate::spark">
+      <a href="../../AzuCLI/Generate/Spark.html">Spark</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/SparkScaffold" data-name="azucli::generate::sparkscaffold">
+      <a href="../../AzuCLI/Generate/SparkScaffold.html">SparkScaffold</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/SparkWiring" data-name="azucli::generate::sparkwiring">
+      <a href="../../AzuCLI/Generate/SparkWiring.html">SparkWiring</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Template" data-name="azucli::generate::template">
+      <a href="../../AzuCLI/Generate/Template.html">Template</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Validator" data-name="azucli::generate::validator">
+      <a href="../../AzuCLI/Generate/Validator.html">Validator</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/GeneratePlan" data-name="azucli::generateplan">
+      <a href="../../AzuCLI/GeneratePlan.html">GeneratePlan</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Diff" data-name="azucli::generateplan::diff">
+      <a href="../../AzuCLI/GeneratePlan/Diff.html">Diff</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/DiffLine" data-name="azucli::generateplan::diffline">
+      <a href="../../AzuCLI/GeneratePlan/DiffLine.html">DiffLine</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Entry" data-name="azucli::generateplan::entry">
+      <a href="../../AzuCLI/GeneratePlan/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Kind" data-name="azucli::generateplan::kind">
+      <a href="../../AzuCLI/GeneratePlan/Kind.html">Kind</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/GeneratePreview" data-name="azucli::generatepreview">
+      <a href="../../AzuCLI/GeneratePreview.html">GeneratePreview</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePreview/Check" data-name="azucli::generatepreview::check">
+      <a href="../../AzuCLI/GeneratePreview/Check.html">Check</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePreview/TypeChecked" data-name="azucli::generatepreview::typechecked">
+      <a href="../../AzuCLI/GeneratePreview/TypeChecked.html">TypeChecked</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/JoobQDashboard" data-name="azucli::joobqdashboard">
+      <a href="../../AzuCLI/JoobQDashboard.html">JoobQDashboard</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/Controller" data-name="azucli::joobqdashboard::controller">
+      <a href="../../AzuCLI/JoobQDashboard/Controller.html">Controller</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/Notice" data-name="azucli::joobqdashboard::notice">
+      <a href="../../AzuCLI/JoobQDashboard/Notice.html">Notice</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/ProcessSource" data-name="azucli::joobqdashboard::processsource">
+      <a href="../../AzuCLI/JoobQDashboard/ProcessSource.html">ProcessSource</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/JoobQDashboard/Screen" data-name="azucli::joobqdashboard::screen">
+      <a href="../../AzuCLI/JoobQDashboard/Screen.html">Screen</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/Screen/Data" data-name="azucli::joobqdashboard::screen::data">
+      <a href="../../AzuCLI/JoobQDashboard/Screen/Data.html">Data</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/Screen/Tab" data-name="azucli::joobqdashboard::screen::tab">
+      <a href="../../AzuCLI/JoobQDashboard/Screen/Tab.html">Tab</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/Snapshot" data-name="azucli::joobqdashboard::snapshot">
+      <a href="../../AzuCLI/JoobQDashboard/Snapshot.html">Snapshot</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/JoobQDashboard/Source" data-name="azucli::joobqdashboard::source">
+      <a href="../../AzuCLI/JoobQDashboard/Source.html">Source</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Logger" data-name="azucli::logger">
+      <a href="../../AzuCLI/Logger.html">Logger</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/MCPBridge" data-name="azucli::mcpbridge">
+      <a href="../../AzuCLI/MCPBridge.html">MCPBridge</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MCPBridge/DatabaseAdapter" data-name="azucli::mcpbridge::databaseadapter">
+      <a href="../../AzuCLI/MCPBridge/DatabaseAdapter.html">DatabaseAdapter</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Middleware" data-name="azucli::middleware">
+      <a href="../../AzuCLI/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Middleware/Base" data-name="azucli::middleware::base">
+      <a href="../../AzuCLI/Middleware/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Middleware/Configuration" data-name="azucli::middleware::configuration">
+      <a href="../../AzuCLI/Middleware/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Middleware/ErrorHandler" data-name="azucli::middleware::errorhandler">
+      <a href="../../AzuCLI/Middleware/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Middleware/Logging" data-name="azucli::middleware::logging">
+      <a href="../../AzuCLI/Middleware/Logging.html">Logging</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent open current" data-id="azu_cli/AzuCLI/OpenAPI" data-name="azucli::openapi">
+      <a href="../../AzuCLI/OpenAPI.html">OpenAPI</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/CodeGenerator" data-name="azucli::openapi::codegenerator">
+      <a href="../../AzuCLI/OpenAPI/CodeGenerator.html">CodeGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Components" data-name="azucli::openapi::components">
+      <a href="../../AzuCLI/OpenAPI/Components.html">Components</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Contact" data-name="azucli::openapi::contact">
+      <a href="../../AzuCLI/OpenAPI/Contact.html">Contact</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/EndpointGenerator" data-name="azucli::openapi::endpointgenerator">
+      <a href="../../AzuCLI/OpenAPI/EndpointGenerator.html">EndpointGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Example" data-name="azucli::openapi::example">
+      <a href="../../AzuCLI/OpenAPI/Example.html">Example</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/OpenAPI/Exporter" data-name="azucli::openapi::exporter">
+      <a href="../../AzuCLI/OpenAPI/Exporter.html">Exporter</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Exporter/Error" data-name="azucli::openapi::exporter::error">
+      <a href="../../AzuCLI/OpenAPI/Exporter/Error.html">Error</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Header" data-name="azucli::openapi::header">
+      <a href="../../AzuCLI/OpenAPI/Header.html">Header</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Info" data-name="azucli::openapi::info">
+      <a href="../../AzuCLI/OpenAPI/Info.html">Info</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/License" data-name="azucli::openapi::license">
+      <a href="../../AzuCLI/OpenAPI/License.html">License</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/MediaType" data-name="azucli::openapi::mediatype">
+      <a href="../../AzuCLI/OpenAPI/MediaType.html">MediaType</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/ModelGenerator" data-name="azucli::openapi::modelgenerator">
+      <a href="../../AzuCLI/OpenAPI/ModelGenerator.html">ModelGenerator</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/OpenAPI/Names" data-name="azucli::openapi::names">
+      <a href="../../AzuCLI/OpenAPI/Names.html">Names</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Names/Invalid" data-name="azucli::openapi::names::invalid">
+      <a href="../../AzuCLI/OpenAPI/Names/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Operation" data-name="azucli::openapi::operation">
+      <a href="../../AzuCLI/OpenAPI/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Parameter" data-name="azucli::openapi::parameter">
+      <a href="../../AzuCLI/OpenAPI/Parameter.html">Parameter</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/OpenAPI/Parser" data-name="azucli::openapi::parser">
+      <a href="../../AzuCLI/OpenAPI/Parser.html">Parser</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Parser/OperationInfo" data-name="azucli::openapi::parser::operationinfo">
+      <a href="../../AzuCLI/OpenAPI/Parser/OperationInfo.html">OperationInfo</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/PathItem" data-name="azucli::openapi::pathitem">
+      <a href="../../AzuCLI/OpenAPI/PathItem.html">PathItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/RequestBody" data-name="azucli::openapi::requestbody">
+      <a href="../../AzuCLI/OpenAPI/RequestBody.html">RequestBody</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/RequestGenerator" data-name="azucli::openapi::requestgenerator">
+      <a href="../../AzuCLI/OpenAPI/RequestGenerator.html">RequestGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Response" data-name="azucli::openapi::response">
+      <a href="../../AzuCLI/OpenAPI/Response.html">Response</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/ResponseGenerator" data-name="azucli::openapi::responsegenerator">
+      <a href="../../AzuCLI/OpenAPI/ResponseGenerator.html">ResponseGenerator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Schema" data-name="azucli::openapi::schema">
+      <a href="../../AzuCLI/OpenAPI/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/SchemaMapper" data-name="azucli::openapi::schemamapper">
+      <a href="../../AzuCLI/OpenAPI/SchemaMapper.html">SchemaMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/SecurityScheme" data-name="azucli::openapi::securityscheme">
+      <a href="../../AzuCLI/OpenAPI/SecurityScheme.html">SecurityScheme</a>
+      
+    </li>
+  
+  <li class=" current" data-id="azu_cli/AzuCLI/OpenAPI/Server" data-name="azucli::openapi::server">
+      <a href="../../AzuCLI/OpenAPI/Server.html">Server</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Spec" data-name="azucli::openapi::spec">
+      <a href="../../AzuCLI/OpenAPI/Spec.html">Spec</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/OpenAPI/Tag" data-name="azucli::openapi::tag">
+      <a href="../../AzuCLI/OpenAPI/Tag.html">Tag</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Plugins" data-name="azucli::plugins">
+      <a href="../../AzuCLI/Plugins.html">Plugins</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Plugins/Base" data-name="azucli::plugins::base">
+      <a href="../../AzuCLI/Plugins/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Plugins/GeneratorPlugin" data-name="azucli::plugins::generatorplugin">
+      <a href="../../AzuCLI/Plugins/GeneratorPlugin.html">GeneratorPlugin</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ProcessTree" data-name="azucli::processtree">
+      <a href="../../AzuCLI/ProcessTree.html">ProcessTree</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/ProjectContext" data-name="azucli::projectcontext">
+      <a href="../../AzuCLI/ProjectContext.html">ProjectContext</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ProjectContext/Migration" data-name="azucli::projectcontext::migration">
+      <a href="../../AzuCLI/ProjectContext/Migration.html">Migration</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ProjectContext/Model" data-name="azucli::projectcontext::model">
+      <a href="../../AzuCLI/ProjectContext/Model.html">Model</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ProjectContext/Route" data-name="azucli::projectcontext::route">
+      <a href="../../AzuCLI/ProjectContext/Route.html">Route</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ProjectContext/Variable" data-name="azucli::projectcontext::variable">
+      <a href="../../AzuCLI/ProjectContext/Variable.html">Variable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ProjectDetector" data-name="azucli::projectdetector">
+      <a href="../../AzuCLI/ProjectDetector.html">ProjectDetector</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote" data-name="azucli::remote">
+      <a href="../../AzuCLI/Remote.html">Remote</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Monitor" data-name="azucli::remote::monitor">
+      <a href="../../AzuCLI/Remote/Monitor.html">Monitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Reader" data-name="azucli::remote::reader">
+      <a href="../../AzuCLI/Remote/Reader.html">Reader</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Target" data-name="azucli::remote::target">
+      <a href="../../AzuCLI/Remote/Target.html">Target</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/RouteListing" data-name="azucli::routelisting">
+      <a href="../../AzuCLI/RouteListing.html">RouteListing</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/RouteListing/Entry" data-name="azucli::routelisting::entry">
+      <a href="../../AzuCLI/RouteListing/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/RouteListing/Runner" data-name="azucli::routelisting::runner">
+      <a href="../../AzuCLI/RouteListing/Runner.html">Runner</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/RouteListing/Runner/Error" data-name="azucli::routelisting::runner::error">
+      <a href="../../AzuCLI/RouteListing/Runner/Error.html">Error</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/RouteListing/Table" data-name="azucli::routelisting::table">
+      <a href="../../AzuCLI/RouteListing/Table.html">Table</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ScratchFile" data-name="azucli::scratchfile">
+      <a href="../../AzuCLI/ScratchFile.html">ScratchFile</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/ShardFile" data-name="azucli::shardfile">
+      <a href="../../AzuCLI/ShardFile.html">ShardFile</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
+      <a href="../../AzuCLI/UI.html">UI</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Action" data-name="azucli::ui::action">
+      <a href="../../AzuCLI/UI/Action.html">Action</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Attr" data-name="azucli::ui::attr">
+      <a href="../../AzuCLI/UI/Attr.html">Attr</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Cell" data-name="azucli::ui::cell">
+      <a href="../../AzuCLI/UI/Cell.html">Cell</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/ChoiceStep" data-name="azucli::ui::choicestep">
+      <a href="../../AzuCLI/UI/ChoiceStep.html">ChoiceStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/ColorDepth" data-name="azucli::ui::colordepth">
+      <a href="../../AzuCLI/UI/ColorDepth.html">ColorDepth</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Editor" data-name="azucli::ui::editor">
+      <a href="../../AzuCLI/UI/Editor.html">Editor</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Event" data-name="azucli::ui::event">
+      <a href="../../AzuCLI/UI/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Frame" data-name="azucli::ui::frame">
+      <a href="../../AzuCLI/UI/Frame.html">Frame</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/FullScreenRenderer" data-name="azucli::ui::fullscreenrenderer">
+      <a href="../../AzuCLI/UI/FullScreenRenderer.html">FullScreenRenderer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Glyphs" data-name="azucli::ui::glyphs">
+      <a href="../../AzuCLI/UI/Glyphs.html">Glyphs</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Highlight" data-name="azucli::ui::highlight">
+      <a href="../../AzuCLI/UI/Highlight.html">Highlight</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/InlineRenderer" data-name="azucli::ui::inlinerenderer">
+      <a href="../../AzuCLI/UI/InlineRenderer.html">InlineRenderer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+      <a href="../../AzuCLI/UI/Input.html">Input</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Inspector" data-name="azucli::ui::inspector">
+      <a href="../../AzuCLI/UI/Inspector.html">Inspector</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Inspector/Item" data-name="azucli::ui::inspector::item">
+      <a href="../../AzuCLI/UI/Inspector/Item.html">Item</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Json" data-name="azucli::ui::json">
+      <a href="../../AzuCLI/UI/Json.html">Json</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Key" data-name="azucli::ui::key">
+      <a href="../../AzuCLI/UI/Key.html">Key</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/KeyCode" data-name="azucli::ui::keycode">
+      <a href="../../AzuCLI/UI/KeyCode.html">KeyCode</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Lines" data-name="azucli::ui::lines">
+      <a href="../../AzuCLI/UI/Lines.html">Lines</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Lines/Kind" data-name="azucli::ui::lines::kind">
+      <a href="../../AzuCLI/UI/Lines/Kind.html">Kind</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Message" data-name="azucli::ui::message">
+      <a href="../../AzuCLI/UI/Message.html">Message</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Option" data-name="azucli::ui::option">
+      <a href="../../AzuCLI/UI/Option.html">Option</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Plain" data-name="azucli::ui::plain">
+      <a href="../../AzuCLI/UI/Plain.html">Plain</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Program" data-name="azucli::ui::program">
+      <a href="../../AzuCLI/UI/Program.html">Program</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Rect" data-name="azucli::ui::rect">
+      <a href="../../AzuCLI/UI/Rect.html">Rect</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Renderer" data-name="azucli::ui::renderer">
+      <a href="../../AzuCLI/UI/Renderer.html">Renderer</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Reporter" data-name="azucli::ui::reporter">
+      <a href="../../AzuCLI/UI/Reporter.html">Reporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Resize" data-name="azucli::ui::resize">
+      <a href="../../AzuCLI/UI/Resize.html">Resize</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Rgb" data-name="azucli::ui::rgb">
+      <a href="../../AzuCLI/UI/Rgb.html">Rgb</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Rich" data-name="azucli::ui::rich">
+      <a href="../../AzuCLI/UI/Rich.html">Rich</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Screen" data-name="azucli::ui::screen">
+      <a href="../../AzuCLI/UI/Screen.html">Screen</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Seg" data-name="azucli::ui::seg">
+      <a href="../../AzuCLI/UI/Seg.html">Seg</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Step" data-name="azucli::ui::step">
+      <a href="../../AzuCLI/UI/Step.html">Step</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Style" data-name="azucli::ui::style">
+      <a href="../../AzuCLI/UI/Style.html">Style</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/StyleTable" data-name="azucli::ui::styletable">
+      <a href="../../AzuCLI/UI/StyleTable.html">StyleTable</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Table" data-name="azucli::ui::table">
+      <a href="../../AzuCLI/UI/Table.html">Table</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Task" data-name="azucli::ui::task">
+      <a href="../../AzuCLI/UI/Task.html">Task</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Task/State" data-name="azucli::ui::task::state">
+      <a href="../../AzuCLI/UI/Task/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Terminal" data-name="azucli::ui::terminal">
+      <a href="../../AzuCLI/UI/Terminal.html">Terminal</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/TextStep" data-name="azucli::ui::textstep">
+      <a href="../../AzuCLI/UI/TextStep.html">TextStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Theme" data-name="azucli::ui::theme">
+      <a href="../../AzuCLI/UI/Theme.html">Theme</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Tick" data-name="azucli::ui::tick">
+      <a href="../../AzuCLI/UI/Tick.html">Tick</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Toggle" data-name="azucli::ui::toggle">
+      <a href="../../AzuCLI/UI/Toggle.html">Toggle</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/ToggleStep" data-name="azucli::ui::togglestep">
+      <a href="../../AzuCLI/UI/ToggleStep.html">ToggleStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Token" data-name="azucli::ui::token">
+      <a href="../../AzuCLI/UI/Token.html">Token</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Viewport" data-name="azucli::ui::viewport">
+      <a href="../../AzuCLI/UI/Viewport.html">Viewport</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Widgets" data-name="azucli::ui::widgets">
+      <a href="../../AzuCLI/UI/Widgets.html">Widgets</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Width" data-name="azucli::ui::width">
+      <a href="../../AzuCLI/UI/Width.html">Width</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Wizard" data-name="azucli::ui::wizard">
+      <a href="../../AzuCLI/UI/Wizard.html">Wizard</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Wizard/Outcome" data-name="azucli::ui::wizard::outcome">
+      <a href="../../AzuCLI/UI/Wizard/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Undo" data-name="azucli::undo">
+      <a href="../../AzuCLI/Undo.html">Undo</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Undo/FileRecord" data-name="azucli::undo::filerecord">
+      <a href="../../AzuCLI/Undo/FileRecord.html">FileRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Undo/Manifest" data-name="azucli::undo::manifest">
+      <a href="../../AzuCLI/Undo/Manifest.html">Manifest</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Undo/Step" data-name="azucli::undo::step">
+      <a href="../../AzuCLI/Undo/Step.html">Step</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Utils" data-name="azucli::utils">
+      <a href="../../AzuCLI/Utils.html">Utils</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Validators" data-name="azucli::validators">
+      <a href="../../AzuCLI/Validators.html">Validators</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Validators/JinjaValidator" data-name="azucli::validators::jinjavalidator">
+      <a href="../../AzuCLI/Validators/JinjaValidator.html">JinjaValidator</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Validators/JinjaValidator/ValidationError" data-name="azucli::validators::jinjavalidator::validationerror">
+      <a href="../../AzuCLI/Validators/JinjaValidator/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Validators/JinjaValidator/ValidationResult" data-name="azucli::validators::jinjavalidator::validationresult">
+      <a href="../../AzuCLI/Validators/JinjaValidator/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Validators/MigrationValidator" data-name="azucli::validators::migrationvalidator">
+      <a href="../../AzuCLI/Validators/MigrationValidator.html">MigrationValidator</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuMonitor" data-name="azumonitor">
+      <a href="../../AzuMonitor.html">AzuMonitor</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuMonitor/Snapshot" data-name="azumonitor::snapshot">
+      <a href="../../AzuMonitor/Snapshot.html">Snapshot</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> AzuCLI::<wbr>OpenAPI::<wbr>Server
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../AzuCLI/OpenAPI/Server.html">AzuCLI::OpenAPI::Server</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="included-modules" class="anchor" href="#included-modules">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Included Modules
+  </h2>
+  <ul class="other-types-list">
+    
+      <li class="other-type">JSON::Serializable</li>
+    
+      <li class="other-type">YAML::Serializable</li>
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      azu_cli/openapi/spec.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28ctx%3AYAML%3A%3AParseContext%2Cnode%3AYAML%3A%3ANodes%3A%3ANode%29-class-method" class="signature"><strong>.new</strong>(ctx : YAML::ParseContext, node : YAML::Nodes::Node)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28pull%3AJSON%3A%3APullParser%29-class-method" class="signature"><strong>.new</strong>(pull : JSON::PullParser)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28url%3AString%2Cdescription%3AString%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(url : String, description : String | Nil = <span class="n">nil</span>)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28%2A%2C__pull_for_json_serializablepull%3AJSON%3A%3APullParser%29-class-method" class="signature"><strong>.new</strong>(*, __pull_for_json_serializable pull : JSON::PullParser)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28%2A%2C__context_for_yaml_serializablectx%3AYAML%3A%3AParseContext%2C__node_for_yaml_serializablenode%3AYAML%3A%3ANodes%3A%3ANode%29-class-method" class="signature"><strong>.new</strong>(*, __context_for_yaml_serializable ctx : YAML::ParseContext, __node_for_yaml_serializable node : YAML::Nodes::Node)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#description%3AString%7CNil-instance-method" class="signature"><strong>#description</strong> : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#description%3D%28description%3AString%7CNil%29-instance-method" class="signature"><strong>#description=</strong>(description : String | Nil)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#url%3AString-instance-method" class="signature"><strong>#url</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#url%3D%28url%3AString%29-instance-method" class="signature"><strong>#url=</strong>(url : String)</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(ctx:YAML::ParseContext,node:YAML::Nodes::Node)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(ctx : YAML::ParseContext, node : YAML::Nodes::Node)
+
+        <a class="method-permalink" href="#new%28ctx%3AYAML%3A%3AParseContext%2Cnode%3AYAML%3A%3ANodes%3A%3ANode%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(pull:JSON::PullParser)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(pull : JSON::PullParser)
+
+        <a class="method-permalink" href="#new%28pull%3AJSON%3A%3APullParser%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(url:String,description:String|Nil=nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(url : String, description : String | Nil = <span class="n">nil</span>)
+
+        <a class="method-permalink" href="#new%28url%3AString%2Cdescription%3AString%7CNil%3Dnil%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(*,__pull_for_json_serializablepull:JSON::PullParser)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(*, __pull_for_json_serializable pull : JSON::PullParser)
+
+        <a class="method-permalink" href="#new%28%2A%2C__pull_for_json_serializablepull%3AJSON%3A%3APullParser%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(*,__context_for_yaml_serializablectx:YAML::ParseContext,__node_for_yaml_serializablenode:YAML::Nodes::Node)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(*, __context_for_yaml_serializable ctx : YAML::ParseContext, __node_for_yaml_serializable node : YAML::Nodes::Node)
+
+        <a class="method-permalink" href="#new%28%2A%2C__context_for_yaml_serializablectx%3AYAML%3A%3AParseContext%2C__node_for_yaml_serializablenode%3AYAML%3A%3ANodes%3A%3ANode%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="description:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>description</strong> : String | Nil
+
+        <a class="method-permalink" href="#description%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="description=(description:String|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>description=</strong>(description : String | Nil)
+
+        <a class="method-permalink" href="#description%3D%28description%3AString%7CNil%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="url:String-instance-method">
+      <div class="signature">
+        
+        def <strong>url</strong> : String
+
+        <a class="method-permalink" href="#url%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="url=(url:String)-instance-method">
+      <div class="signature">
+        
+        def <strong>url=</strong>(url : String)
+
+        <a class="method-permalink" href="#url%3D%28url%3AString%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

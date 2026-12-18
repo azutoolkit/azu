@@ -1,0 +1,3566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.8.3">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>JoobQ::RedisStore - joobq 0.8.3</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.8.3
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="../Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ" data-name="joobq">
+      <a href="../JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="../JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="../JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="../JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="../JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="../JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="../JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="../JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="../JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="../JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="../JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="../JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="../JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="../JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="../JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="../JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="../JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="../JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="../JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="../JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="../JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="../JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="../JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="../JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="../JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="../JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="../JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="../JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="../JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="../JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="../JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="../JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="../JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="../JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="../JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="../JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="../JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="../JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="../JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="../JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="../JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="../JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="../JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="../JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="../JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="../JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="../JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="../JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="../JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="../JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="../JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="../JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="../JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="../JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="../JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="../JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="../JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="../JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="../JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="../JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="../JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="../JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="../JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="../JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="../JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="../JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="../JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="../JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="../JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="../JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="../JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="../JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="../JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="../JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="../JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="../JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="../JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="../JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="../JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="../JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="../JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="../JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="../JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="../JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="../JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="../JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="../JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="../JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="../JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="../JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="../JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="../JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="../JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="../JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="../JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="../JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="../JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="../JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="../JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="../JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="../JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="../JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="../JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="../JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="../JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="../JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="../JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="../JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="../JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="../JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="../JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="../JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="../JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="../JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="../JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="../JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="../JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="../JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="../JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="../JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="../JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="../JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="../JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="../JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="../JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="../JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="../Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> JoobQ::<wbr>RedisStore
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../JoobQ/RedisStore.html">JoobQ::RedisStore</a></li><li class="superclass"><a href="../JoobQ/Store.html">JoobQ::Store</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      joobq/redis_store.cr
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="DEFAULT_OWNER_TTL">
+        <strong>DEFAULT_OWNER_TTL</strong> = <code><span class="n">30</span>.seconds</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>How long a process's last heartbeat counts as alive. <code><a href="../JoobQ/Configure.html#owner_ttl%3ATime%3A%3ASpan-instance-method">Configure#owner_ttl</a></code> sets it (see <code><a href="../JoobQ/RedisStore.html#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#owner_ttl=</a></code>).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="DELAYED_SET">
+        <strong>DELAYED_SET</strong> = <code><span class="t">Keys</span><span class="t">::</span><span class="t">DELAYED_JOBS</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="MAX_OWNER_BEAT">
+        <strong>MAX_OWNER_BEAT</strong> = <code><span class="n">10</span>.seconds</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The longest gap between two beats; a shorter TTL beats at a third of it (<code><a href="../JoobQ/RedisStore.html#owner_beat%3ATime%3A%3ASpan-instance-method">#owner_beat</a></code>).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="OWNER_ID">
+        <strong>OWNER_ID</strong> = <code><span class="s">/\A[^:]+:[^:]+\z/</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The shape of an owner id: <code>&lt;host&gt;:&lt;pid&gt;</code>, exactly one colon. Recovery tells a queue's own processing lists
+from those of a queue whose name merely starts with it by this shape.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="OWNER_TTL_RANGE">
+        <strong>OWNER_TTL_RANGE</strong> = <code><span class="n">1</span>.second..<span class="n">1</span>.hour</code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="OWNERS">
+        <strong>OWNERS</strong> = <code><span class="t">Keys</span><span class="t">::</span><span class="t">PROCESSING_OWNERS</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Each process claims into its own processing list, <code>joobq:v1:processing:&lt;queue&gt;:&lt;owner&gt;</code>, and publishes a liveness
+heartbeat in the <code>joobq:v1:processing-owners</code> sorted set (score = last beat, ms). Recovery returns a processing
+list to its queue only when its owner's heartbeat has lapsed, so a live process's in-flight jobs are never
+moved out from under it. <code>joobq:v1:processing:&lt;queue&gt;</code> with no owner suffix is the shared list older (0.5)
+workers claimed into; it is migrated once no live owner remains. The heartbeat is independent of the optional
+<code><a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a></code>, so recovery is correct whether or not a process publishes the richer worker snapshot.
+Not under the <code>joobq:v1:processing:</code> prefix (a hyphen, not a colon), so the processing-list SCANs never match it,
+and a queue literally named &quot;owners&quot; does not collide with it.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="PROMOTE_DUE">
+        <strong>PROMOTE_DUE</strong> = <code><span class="s">&quot;  local score = redis.call(&#39;ZSCORE&#39;, KEYS[1], ARGV[1])\n  if not score or tonumber(score) &gt; tonumber(ARGV[3]) then return 0 end\n  redis.call(&#39;RPUSH&#39;, KEYS[2], ARGV[2])\n  redis.call(&#39;ZREM&#39;, KEYS[1], ARGV[1])\n  return 1&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Source membership is the claim: competing schedulers cannot promote the same
+member twice. Write the destination first: Lua does not roll back on errors.
+JSON is parsed/re-encoded in Crystal, preserving Int64 values (Lua cjson uses doubles).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="RECOVER_BATCH">
+        <strong>RECOVER_BATCH</strong> = <code><span class="n">1000</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="RECOVER_PROCESSING">
+        <strong>RECOVER_PROCESSING</strong> = <code><span class="s">&quot;  local n = 0\n  local limit = tonumber(ARGV[1])\n  while n &lt; limit and redis.call(&#39;LMOVE&#39;, KEYS[1], KEYS[2], &#39;LEFT&#39;, &#39;LEFT&#39;) do\n    n = n + 1\n  end\n  return n&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Drains a processing list to the head of its queue, oldest claim first, in one atomic script, and returns the
+count. Each claim pushed the job onto the head of its processing list (BLMOVE/LMOVE ... LEFT LEFT, and the old
+BRPOPLPUSH too), so moving head to head preserves claim order: the recovered jobs run next, before the jobs
+still waiting.
+Moves up to ARGV[1] jobs from the head of a (dead owner's) processing list to the head of its queue, and
+returns how many it moved. Bounded so a huge leftover list does not block single-threaded Redis in one script;
+the caller loops until a short batch signals the list is empty. Nothing else claims from a dead owner's list,
+so order is preserved across batches.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="REQUEUE">
+        <strong>REQUEUE</strong> = <code><span class="s">&quot;  if redis.call(&#39;LREM&#39;, KEYS[1], 1, ARGV[1]) == 1 then\n    redis.call(&#39;RPUSH&#39;, KEYS[3], ARGV[1])\n    return 1\n  end\n  if redis.call(&#39;LREM&#39;, KEYS[2], 1, ARGV[1]) == 1 then\n    redis.call(&#39;RPUSH&#39;, KEYS[3], ARGV[1])\n    return 1\n  end\n  return 0&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Takes the job off whichever of this process's processing lists holds it (its own owner list, or the legacy
+shared list a seeded or pre-0.6 job sits in) and pushes it to the tail of the queue. KEYS: self list, legacy
+list, queue.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="REQUEUE_BATCH">
+        <strong>REQUEUE_BATCH</strong> = <code><span class="n">100</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="REQUEUE_MANY">
+        <strong>REQUEUE_MANY</strong> = <code><span class="s">&quot;  local n = 0\n  for i = 1, #ARGV do\n    local ok, removed = pcall(redis.call, &#39;LREM&#39;, KEYS[3 * i - 2], 1, ARGV[i])\n    if not (ok and removed == 1) then\n      ok, removed = pcall(redis.call, &#39;LREM&#39;, KEYS[3 * i - 1], 1, ARGV[i])\n    end\n    if ok and removed == 1 then\n      if pcall(redis.call, &#39;LPUSH&#39;, KEYS[3 * i], ARGV[i]) then n = n + 1 end\n    end\n  end\n  return n&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p><code><a href="../JoobQ/RedisStore.html#REQUEUE">REQUEUE</a></code> to the head of the queue, for many jobs in one script. KEYS are (self list, legacy list, queue) per
+entry, ARGV the jobs, each taken off whichever list holds it and LPUSHed in turn (so the last entry ends up at
+the head). An entry whose commands fail (a key of the wrong type, say) is skipped inside the script, so one bad
+entry neither stops the others nor produces an error reply; a pipeline would raise at the first error reply and
+leave the connection with unread replies.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="RETRY_IF_HELD">
+        <strong>RETRY_IF_HELD</strong> = <code><span class="s">&quot;  local removed = redis.call(&#39;LREM&#39;, KEYS[1], 1, ARGV[1])\n  if removed == 0 then removed = redis.call(&#39;LREM&#39;, KEYS[2], 1, ARGV[1]) end\n  if removed == 0 then return 0 end\n  redis.call(&#39;ZADD&#39;, KEYS[3], ARGV[2], ARGV[3])\n  redis.call(&#39;HINCRBY&#39;, KEYS[4], ARGV[4], 1)\n  redis.call(&#39;HINCRBY&#39;, KEYS[5], &#39;global&#39;, 1)\n  redis.call(&#39;HINCRBY&#39;, KEYS[6], ARGV[4], 1)\n  redis.call(&#39;HINCRBY&#39;, KEYS[7], &#39;global&#39;, 1)\n  return 1&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Schedules a retry and takes the claimed copy off this process's processing list, in one step, only while the copy
+is there (KEYS: own list, legacy list, delayed set, retries, total retries, processed, total processed; ARGV: the
+claimed copy, the due time, the retry, the queue). One step, so a cleanup lost afterwards leaves no copy to
+re-drive (it would run the job a third time).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="SETTLE">
+        <strong>SETTLE</strong> = <code><span class="s">&quot;  local removed = redis.call(&#39;LREM&#39;, KEYS[1], 1, ARGV[1])\n  if removed == 0 then removed = redis.call(&#39;LREM&#39;, KEYS[2], 1, ARGV[1]) end\n  if removed == 0 then return 0 end\n  redis.call(&#39;HINCRBY&#39;, KEYS[3], ARGV[2], 1)\n  redis.call(&#39;HINCRBY&#39;, KEYS[4], &#39;global&#39;, 1)\n  if ARGV[3] == &#39;1&#39; then\n    redis.call(&#39;HINCRBY&#39;, KEYS[5], ARGV[2], 1)\n    redis.call(&#39;HINCRBY&#39;, KEYS[6], &#39;global&#39;, 1)\n  end\n  return 1&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>What settling a finished claim does, in one atomic step: take one copy of the job off this process's processing
+list (or the legacy shared list) and, only if it was there, count it. KEYS: own list, legacy list, processed,
+total processed, completed, total completed; ARGV: the job, its queue, &quot;1&quot; to count it completed too.</p>
+<p>This is the fence. The copy in this process's list is the claim, and recovery takes it away (LMOVE) when it
+judges this process dead, so a process whose heartbeat lapsed (frozen, partitioned) and whose list another
+process reclaimed finds the copy gone: the script counts nothing and answers 0. The two steps (reclaim, settle)
+are each atomic, so a claim is counted by whoever holds the copy, never by both.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="TAKE_DUE">
+        <strong>TAKE_DUE</strong> = <code><span class="s">&quot;  local jobs = redis.call(&#39;ZRANGEBYSCORE&#39;, KEYS[1], 0, ARGV[1], &#39;LIMIT&#39;, 0, ARGV[2])\n  for _, job in ipairs(jobs) do\n    redis.call(&#39;ZREM&#39;, KEYS[1], job)\n  end\n  return jobs&quot;</span></code>
+      </dt>
+      
+    
+  </dl>
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#from_env%3ARedisStore-class-method" class="signature"><strong>.from_env</strong> : RedisStore</a>
+        
+          <div class="summary"><p>The store the environment asks for: REDIS_URL (with REDIS_TLS_VERIFY and REDIS_CA_FILE) when it is set, otherwise REDIS_HOST, REDIS_PORT and REDIS_PASS.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#instance%3ARedisStore-class-method" class="signature"><strong>.instance</strong> : RedisStore</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28host%3AString%3DENV.fetch%28%22REDIS_HOST%22%2C%22localhost%22%29%2Cport%3AInt32%3D%28ENV.fetch%28%22REDIS_PORT%22%2C%226379%22%29%29.to_i%2Cpassword%3AString%7CNil%3DENV%5B%22REDIS_PASS%22%5D%3F%2Cpool_size%3AInt32%3D%28ENV.fetch%28%22REDIS_POOL_SIZE%22%2C%22500%22%29%29.to_i%2Cpool_timeout%3AFloat64%3D%28ENV.fetch%28%22REDIS_POOL_TIMEOUT%22%2C%222.0%22%29%29.to_f64%2Cconnect_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_CONNECT_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Ccommand_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_COMMAND_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Coperation_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_OPERATION_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%29-class-method" class="signature"><strong>.new</strong>(host : String = <span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_HOST&quot;</span>, <span class="s">&quot;localhost&quot;</span>), port : Int32 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_PORT&quot;</span>, <span class="s">&quot;6379&quot;</span>)).to_i, password : String | Nil = <span class="t">ENV</span>[<span class="s">&quot;REDIS_PASS&quot;</span>]?, pool_size : Int32 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_SIZE&quot;</span>, <span class="s">&quot;500&quot;</span>)).to_i, pool_timeout : Float64 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_TIMEOUT&quot;</span>, <span class="s">&quot;2.0&quot;</span>)).to_f64, connect_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_CONNECT_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, command_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_COMMAND_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, operation_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_OPERATION_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28%2A%2Curl%3AString%2Cpool_size%3AInt32%3D%28ENV.fetch%28%22REDIS_POOL_SIZE%22%2C%22500%22%29%29.to_i%2Cpool_timeout%3AFloat64%3D%28ENV.fetch%28%22REDIS_POOL_TIMEOUT%22%2C%222.0%22%29%29.to_f64%2Cverify%3ABool%3Dtrue%2Cca_file%3AString%7CNil%3Dnil%2Cconnect_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_CONNECT_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Ccommand_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_COMMAND_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Coperation_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_OPERATION_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%29-class-method" class="signature"><strong>.new</strong>(*, url : String, pool_size : Int32 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_SIZE&quot;</span>, <span class="s">&quot;500&quot;</span>)).to_i, pool_timeout : Float64 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_TIMEOUT&quot;</span>, <span class="s">&quot;2.0&quot;</span>)).to_f64, verify : Bool = <span class="n">true</span>, ca_file : String | Nil = <span class="n">nil</span>, connect_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_CONNECT_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, command_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_COMMAND_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, operation_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_OPERATION_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds)</a>
+        
+          <div class="summary"><p>Connects to the server a <code>redis://</code> or <code>rediss://</code> URL names (see <code><a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a></code>): as an ACL user when the URL has a user name, over TLS for <code>rediss</code>, on the database in its path.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#check_owner_ttl%28ttl%3ATime%3A%3ASpan%29%3ANil-class-method" class="signature"><strong>.check_owner_ttl</strong>(ttl : Time::Span) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#verify_setting%28value%3AString%7CNil%2Cname%3AString%29%3ABool%7CNil-class-method" class="signature"><strong>.verify_setting</strong>(value : String | Nil, name : String) : Bool | Nil</a>
+        
+          <div class="summary"><p><code>true</code>/<code>1</code>/<code>yes</code>/<code>on</code> and <code>false</code>/<code>0</code>/<code>no</code>/<code>off</code> (any case); nil when <code>value</code> is unset or empty.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#beat_owner%3ANil-instance-method" class="signature"><strong>#beat_owner</strong> : Nil</a>
+        
+          <div class="summary"><p>Publishes this process's heartbeat.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#blocking_claim%28queue_name%3AString%2Cconnection%3ARedis%29%3AString%7CNil-instance-method" class="signature"><strong>#blocking_claim</strong>(queue_name : String, connection : Redis) : String | Nil</a>
+        
+          <div class="summary"><p>Claims the oldest job, blocking up to BLOCKING_TIMEOUT, on the caller's dedicated connection (not the pool).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#blocking_connection%3ARedisClient-instance-method" class="signature"><strong>#blocking_connection</strong> : RedisClient</a>
+        
+          <div class="summary"><p>A dedicated, non-pooled connection for a queue dispatcher's blocking BLMOVE.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#claim_held%3F%28queue_name%3AString%2Cjob_json%3AString%29%3ABool-instance-method" class="signature"><strong>#claim_held?</strong>(queue_name : String, job_json : String) : Bool</a>
+        
+          <div class="summary"><p>Whether this process's processing list (or the legacy shared list) still holds the claimed copy.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#claim_job%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method" class="signature"><strong>#claim_job</strong>(queue_name : String, worker_id : String, klass : Class) : String | Nil</a>
+        
+          <div class="summary"><p>Claims the oldest job (see <code><a href="../JoobQ/RedisStore.html#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#dequeue</a></code>)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#claim_jobs_batch%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%3D5%29%3AArray%28String%29-instance-method" class="signature"><strong>#claim_jobs_batch</strong>(queue_name : String, worker_id : String, klass : Class, batch_size : Int32 = <span class="n">5</span>) : Array(String)</a>
+        
+          <div class="summary"><p>Claims up to <code>batch_size</code> jobs, oldest first (see <code><a href="../JoobQ/RedisStore.html#dequeue_batch%28queue_name%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%3D10%29%3AArray%28String%29-instance-method">#dequeue_batch</a></code>)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cleanup_job%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#cleanup_job</strong>(job_json : String, queue_name : String) : Bool</a>
+        
+          <div class="summary"><p>Removes a finished job from the processing list and counts it as processed, unless another process reclaimed it (<code><a href="../JoobQ/RedisStore.html#SETTLE">SETTLE</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cleanup_jobs_batch%28job_jsons%3AArray%28String%29%2Cqueue_name%3AString%29%3ANil-instance-method" class="signature"><strong>#cleanup_jobs_batch</strong>(job_jsons : Array(String), queue_name : String) : Nil</a>
+        
+          <div class="summary"><p>Batch job cleanup for high performance</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#clear_queue%28queue_name%3AString%29%3ANil-instance-method" class="signature"><strong>#clear_queue</strong>(queue_name : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#clear_queues_batch%28queue_names%3AArray%28String%29%29%3ANil-instance-method" class="signature"><strong>#clear_queues_batch</strong>(queue_names : Array(String)) : Nil</a>
+        
+          <div class="summary"><p>Optimized method to clear multiple queues in a single pipeline</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#close%3ANil-instance-method" class="signature"><strong>#close</strong> : Nil</a>
+        
+          <div class="summary"><p>Closes current connections for either constructor.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#collect_statistics_batch%3AHash%28String%2CInt64%29-instance-method" class="signature"><strong>#collect_statistics_batch</strong> : Hash(String, Int64)</a>
+        
+          <div class="summary"><p>Optimized connection reuse for statistics collection</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#delete_job%28job%3AString%29%3ANil-instance-method" class="signature"><strong>#delete_job</strong>(job : String) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method" class="signature"><strong>#dequeue</strong>(queue_name : String, klass : Class) : String | Nil</a>
+        
+          <div class="summary"><p>Claims the oldest job: producers RPUSH to the tail, so taking the head (BLMOVE ...</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dequeue_batch%28queue_name%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%3D10%29%3AArray%28String%29-instance-method" class="signature"><strong>#dequeue_batch</strong>(queue_name : String, klass : Class, batch_size : Int32 = <span class="n">10</span>) : Array(String)</a>
+        
+          <div class="summary"><p>Claims up to <code>batch_size</code> jobs from the head of the queue without blocking, oldest first (the order the replies come back in).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#desired_concurrency%28queue_name%3AString%29%3ANamedTuple%28count%3AInt32%2Cset_at%3AInt64%29%7CNil-instance-method" class="signature"><strong>#desired_concurrency</strong>(queue_name : String) : NamedTuple(count: Int32, set_at: Int64) | Nil</a>
+        
+          <div class="summary"><p>Desired worker count shared between processes, with when it was set.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#drain_processing_list%28list_key%3AString%2Cqueue_name%3AString%29%3AInt64-instance-method" class="signature"><strong>#drain_processing_list</strong>(list_key : String, queue_name : String) : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#endpoint%3ARedisEndpoint%7CNil-instance-method" class="signature"><strong>#endpoint</strong> : RedisEndpoint | Nil</a>
+        
+          <div class="summary"><p>The parsed URL of a store made with <code>url:</code>; nil for one made with host and port.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#enqueue%28job%3AJob%29%3AString-instance-method" class="signature"><strong>#enqueue</strong>(job : Job) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#enqueue_batch%28jobs%3AArray%28Job%29%2Cbatch_size%3AInt32%3D1000%2C%2A%2Cjson_sizes%3AArray%28Int32%29%7CNil%3Dnil%29%3ANil-instance-method" class="signature"><strong>#enqueue_batch</strong>(jobs : Array(Job), batch_size : Int32 = <span class="n">1000</span>, *, json_sizes : Array(Int32) | Nil = <span class="n">nil</span>) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#ensure_list_move_support%21%3ANil-instance-method" class="signature"><strong>#ensure_list_move_support!</strong> : Nil</a>
+        
+          <div class="summary"><p>Claims use LMOVE/BLMOVE (Redis 6.2+).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fetch_due_jobs%28current_time%3DTime.local%2Cdelay_set%3AString%3DDELAYED_SET%2Climit%3AInt32%3D50%2Cremove%3ABool%3Dtrue%29%3AArray%28String%29-instance-method" class="signature"><strong>#fetch_due_jobs</strong>(current_time = <span class="t">Time</span>.local, delay_set : String = <span class="t">DELAYED_SET</span>, limit : Int32 = <span class="n">50</span>, remove : Bool = <span class="n">true</span>) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#find_jobs_batch%28jids%3AArray%28String%29%29%3AHash%28String%2CString%7CNil%29-instance-method" class="signature"><strong>#find_jobs_batch</strong>(jids : Array(String)) : Hash(String, String | Nil)</a>
+        
+          <div class="summary"><p>Simplified batch job lookup - search in all known locations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_all_queue_metrics%3AHash%28String%2CQueueMetrics%29-instance-method" class="signature"><strong>#get_all_queue_metrics</strong> : Hash(String, QueueMetrics)</a>
+        
+          <div class="summary"><p>Get metrics for all configured queues using pipelining</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_multiple_state_counts%28states%3AArray%28String%29%29%3AHash%28String%2CInt32%29-instance-method" class="signature"><strong>#get_multiple_state_counts</strong>(states : Array(String)) : Hash(String, Int32)</a>
+        
+          <div class="summary"><p>Optimized method to get job counts for multiple states at once</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_processing_jobs_count%3AInt32-instance-method" class="signature"><strong>#get_processing_jobs_count</strong> : Int32</a>
+        
+          <div class="summary"><p>Optimized method to get processing jobs count using Lua script</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_queue_metrics%28queue_name%3AString%29%3AQueueMetrics-instance-method" class="signature"><strong>#get_queue_metrics</strong>(queue_name : String) : QueueMetrics</a>
+        
+          <div class="summary"><p>Get metrics for a single queue</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_queue_metrics_pipelined%28queue_names%3AArray%28String%29%29%3AHash%28String%2CQueueMetrics%29-instance-method" class="signature"><strong>#get_queue_metrics_pipelined</strong>(queue_names : Array(String)) : Hash(String, QueueMetrics)</a>
+        
+          <div class="summary"><p>Get queue metrics for multiple queues using pipelining</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_retrying_jobs_count%3AInt32-instance-method" class="signature"><strong>#get_retrying_jobs_count</strong> : Int32</a>
+        
+          <div class="summary"><p>Optimized retrying jobs count using Lua script for better performance</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#get_retrying_jobs_paginated%28page%3AInt32%2Cper_page%3AInt32%29%3AArray%28String%29-instance-method" class="signature"><strong>#get_retrying_jobs_paginated</strong>(page : Int32, per_page : Int32) : Array(String)</a>
+        
+          <div class="summary"><p>Optimized retrying jobs pagination using Lua script</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#health%3ARedisHealth-instance-method" class="signature"><strong>#health</strong> : RedisHealth</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#health_check%3AHash%28String%2CString%7CInt32%7CBool%7CFloat64%29-instance-method" class="signature"><strong>#health_check</strong> : Hash(String, String | Int32 | Bool | Float64)</a>
+        
+          <div class="summary"><p>Connection pool health check with detailed metrics</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#heartbeat_pause%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#heartbeat_pause</strong> : Time::Span</a>
+        
+          <div class="summary"><p>How soon the heartbeat looks again: the beat period, or sooner while retained copies wait to be re-driven (never later than the beat period, or a short TTL would lapse while the re-drive keeps failing).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#host%3AString-instance-method" class="signature"><strong>#host</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#inspect%28io%3AIO%29%3ANil-instance-method" class="signature"><strong>#inspect</strong>(io : IO) : Nil</a>
+        
+          <div class="summary"><p>Host, port and pool only: the default <code><a href="../JoobQ/RedisStore.html#inspect%28io%3AIO%29%3ANil-instance-method">#inspect</a></code> would print the password this store was given.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method" class="signature"><strong>#list_jobs</strong>(queue_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)</a>
+        
+          <div class="summary"><p>A page of the waiting jobs, the next to run first (workers claim from the head of the list).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#list_sorted_set_jobs%28set_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method" class="signature"><strong>#list_sorted_set_jobs</strong>(set_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#live_owners%28key%3AString%3DOWNERS%29%3ASet%28String%29-instance-method" class="signature"><strong>#live_owners</strong>(key : String = <span class="t">OWNERS</span>) : Set(String)</a>
+        
+          <div class="summary"><p>Owner ids whose heartbeat is within the TTL.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#mark_as_dead%28job%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method" class="signature"><strong>#mark_as_dead</strong>(job : Job, expiration_time : Int64) : Nil</a>
+        
+          <div class="summary"><p>Scored by time of death like every other dead-letter writer, so entries sort and age consistently; <code>expiration_time</code> is kept for the Store interface.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#mark_job_completed%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#mark_job_completed</strong>(job_json : String, queue_name : String) : Bool</a>
+        
+          <div class="summary"><p>Mark job as completed with statistics, unless another process reclaimed it (<code><a href="../JoobQ/RedisStore.html#SETTLE">SETTLE</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#metrics%3ARedisMetrics-instance-method" class="signature"><strong>#metrics</strong> : RedisMetrics</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method" class="signature"><strong>#move_job_back_to_queue</strong>(queue_name : String, include_self : Bool = <span class="n">false</span>) : Bool</a>
+        
+          <div class="summary"><p>Reclaims the queue's orphaned (dead-owner) processing lists; never touches a live process's list.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#move_to_dead_letter%28job%3AJob%2Cqueue_name%3AString%29%3ANil-instance-method" class="signature"><strong>#move_to_dead_letter</strong>(job : Job, queue_name : String) : Nil</a>
+        
+          <div class="summary"><p>High-performance move to dead letter queue using pipelined operations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#move_to_retry%28job%3AJob%2Cqueue_name%3AString%2Cdelay_ms%3AInt64%29%3ABool-instance-method" class="signature"><strong>#move_to_retry</strong>(job : Job, queue_name : String, delay_ms : Int64) : Bool</a>
+        
+          <div class="summary"><p>High-performance move to retry queue using pipelined operations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_beat%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#owner_beat</strong> : Time::Span</a>
+        
+          <div class="summary"><p>The pause between two heartbeats: a third of the TTL, at most 10 seconds, so a process misses two beats before it is judged dead.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_id%3AString-instance-method" class="signature"><strong>#owner_id</strong> : String</a>
+        
+          <div class="summary"><p>Identifies this process's processing lists and heartbeat.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_id%3D%28id%3AString%29%3AString-instance-method" class="signature"><strong>#owner_id=</strong>(id : String) : String</a>
+        
+          <div class="summary"><p>Keeps the batch-cleanup pipeline on the same owner id, so a spec that poses as another process cleans up the list it claimed into.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_ttl%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#owner_ttl</strong> : Time::Span</a>
+        
+          <div class="summary"><p>How long after its last beat a process is judged dead and its processing lists are reclaimed.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#owner_ttl=</strong>(ttl : Time::Span) : Time::Span</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#paused%3F%28queue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#paused?</strong>(queue_name : String) : Bool</a>
+        
+          <div class="summary"><p>Optional capabilities.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pipeline%3ARedisPipeline-instance-method" class="signature"><strong>#pipeline</strong> : RedisPipeline</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pool_size%3AInt32-instance-method" class="signature"><strong>#pool_size</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#pool_timeout%3AFloat64-instance-method" class="signature"><strong>#pool_timeout</strong> : Float64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#port%3AInt32-instance-method" class="signature"><strong>#port</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#process_due_delayed_jobs%28queue_name%3AString%29%3AArray%28String%29-instance-method" class="signature"><strong>#process_due_delayed_jobs</strong>(queue_name : String) : Array(String)</a>
+        
+          <div class="summary"><p>Preserve the legacy return contract: all scanned due jobs, including other queues.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#processing_list%28pattern%3AString%3D%22%23%7BPROCESSING_QUEUE%7D%3A%2A%22%2Climit%3AInt32%3D100%29%3AArray%28String%29-instance-method" class="signature"><strong>#processing_list</strong>(pattern : String = <span class="s">&quot;</span><span class="i">#{</span><span class="t">PROCESSING_QUEUE</span><span class="i">}</span><span class="s">:*&quot;</span>, limit : Int32 = <span class="n">100</span>) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#processing_list_paginated%28offset%3AInt32%2Climit%3AInt32%2Cpattern%3AString%3D%22%23%7BPROCESSING_QUEUE%7D%3A%2A%22%29%3AArray%28String%29-instance-method" class="signature"><strong>#processing_list_paginated</strong>(offset : Int32, limit : Int32, pattern : String = <span class="s">&quot;</span><span class="i">#{</span><span class="t">PROCESSING_QUEUE</span><span class="i">}</span><span class="s">:*&quot;</span>) : Array(String)</a>
+        
+          <div class="summary"><p>Optimized processing jobs list with batch operations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#processing_lists%28queue_name%3AString%29%3AArray%28String%29-instance-method" class="signature"><strong>#processing_lists</strong>(queue_name : String) : Array(String)</a>
+        
+          <div class="summary"><p>The processing-list keys that belong to <code>queue_name</code>: one per owner (<code>...:&lt;queue&gt;:&lt;owner&gt;</code>) plus the shared legacy list (<code>...:&lt;queue&gt;</code>) older workers used.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#processing_queue_size%28queue_name%3AString%29%3AInt64-instance-method" class="signature"><strong>#processing_queue_size</strong>(queue_name : String) : Int64</a>
+        
+          <div class="summary"><p>Get count of jobs currently in processing queue The jobs in processing across every owner of the queue, plus the legacy shared list.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#promote_due_jobs%28current_time%3ATime%3DTime.utc%2Cdelay_set%3AString%3DDELAYED_SET%2Cqueue_name%3AString%7CNil%3Dnil%2Climit%3AInt32%3D50%2C%2A%2Creport_scanned%3ABool%3Dfalse%29%3AArray%28String%29-instance-method" class="signature"><strong>#promote_due_jobs</strong>(current_time : Time = <span class="t">Time</span>.utc, delay_set : String = <span class="t">DELAYED_SET</span>, queue_name : String | Nil = <span class="n">nil</span>, limit : Int32 = <span class="n">50</span>, *, report_scanned : Bool = <span class="n">false</span>) : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#queue_size%28queue_name%3AString%29%3AInt64-instance-method" class="signature"><strong>#queue_size</strong>(queue_name : String) : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#queue_sizes_batch%28queue_names%3AArray%28String%29%29%3AHash%28String%2CInt64%29-instance-method" class="signature"><strong>#queue_sizes_batch</strong>(queue_names : Array(String)) : Hash(String, Int64)</a>
+        
+          <div class="summary"><p>Optimized batch queue sizes to reduce connection overhead</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#recover_orphaned_processing%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3AInt64-instance-method" class="signature"><strong>#recover_orphaned_processing</strong>(queue_name : String, include_self : Bool = <span class="n">false</span>) : Int64</a>
+        
+          <div class="summary"><p>Returns the jobs of crashed or stopped processes to the head of their queue, in claim order, and deletes the drained list.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redis_now_ms%3AInt64-instance-method" class="signature"><strong>#redis_now_ms</strong> : Int64</a>
+        
+          <div class="summary"><p>The Redis server clock, in milliseconds, so every process's heartbeat and every reader's TTL cutoff are on one clock: a process is never judged dead because another node's wall clock runs ahead of it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redrive_one%28queue_name%3AString%2Cjob_json%3AString%29%3AInt32-instance-method" class="signature"><strong>#redrive_one</strong>(queue_name : String, job_json : String) : Int32</a>
+        
+          <div class="summary"><p>Runs the requeue script for one retained copy: 1 when it was still in the list and went back, 0 otherwise.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redrive_retained%3ARedrive-instance-method" class="signature"><strong>#redrive_retained</strong> : Redrive</a>
+        
+          <div class="summary"><p>Puts the copies this process retained (jobs whose outcome it could not store) back at the head of their queues, newest claim first so the oldest ends up in front, each in one atomic step.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method" class="signature"><strong>#release_job_claim</strong>(queue_name : String, worker_id : String) : Nil</a>
+        
+          <div class="summary"><p>Nothing to release: a claim is the job's place in the processing list, which completion, retry or dead-lettering removes</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#release_job_claims_batch%28queue_name%3AString%2Cworker_id%3AString%2Cjob_count%3AInt32%29%3ANil-instance-method" class="signature"><strong>#release_job_claims_batch</strong>(queue_name : String, worker_id : String, job_count : Int32) : Nil</a>
+        
+          <div class="summary"><p>Nothing to release (see <code><a href="../JoobQ/RedisStore.html#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method">#release_job_claim</a></code>)</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#requeue_from_processing%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#requeue_from_processing</strong>(job_json : String, queue_name : String) : Bool</a>
+        
+          <div class="summary"><p>Puts a claimed job back at the tail of its queue (behind the waiting jobs), in one step: it is taken off the processing list and pushed, or (when it is no longer there, e.g.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#requeue_many_from_processing%28entries%3AArray%28Tuple%28String%2CString%29%29%29%3AInt32-instance-method" class="signature"><strong>#requeue_many_from_processing</strong>(entries : Array(Tuple(String, String))) : Int32</a>
+        
+          <div class="summary"><p>Returns jobs abandoned at shutdown, given as {queue, job} pairs in claim order, to the head of their queues so they run next, in that order; returns how many were put back.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reset%3ANil-instance-method" class="signature"><strong>#reset</strong> : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedule%28job%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%3DDELAYED_SET%29%3ANil-instance-method" class="signature"><strong>#schedule</strong>(job : Job, delay_in_ms : Int64, delay_set : String = <span class="t">DELAYED_SET</span>) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedule_delayed_retry%28job%3AJob%2Cqueue_name%3AString%2Cdelay_ms%3AInt64%29%3ABool-instance-method" class="signature"><strong>#schedule_delayed_retry</strong>(job : Job, queue_name : String, delay_ms : Int64) : Bool</a>
+        
+          <div class="summary"><p>Schedule delayed retry - simplified version of move_to_retry</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#schedule_job%28job%3AString%2Cschedule_time%3AInt64%29%3ANil-instance-method" class="signature"><strong>#schedule_job</strong>(job : String, schedule_time : Int64) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_concurrency%28queue_name%3AString%2Ccount%3AInt32%29%3ANil-instance-method" class="signature"><strong>#set_concurrency</strong>(queue_name : String, count : Int32) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_paused%28queue_name%3AString%2Cpaused%3ABool%29%3ANil-instance-method" class="signature"><strong>#set_paused</strong>(queue_name : String, paused : Bool) : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_paused_reviewed%28queue_name%3AString%2Cexpected%3ABool%2Cpaused%3ABool%29%3ABool-instance-method" class="signature"><strong>#set_paused_reviewed</strong>(queue_name : String, expected : Bool, paused : Bool) : Bool</a>
+        
+          <div class="summary"><p>Compare-and-set for a reviewed operator change.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_size%28set_name%3AString%29%3AInt64-instance-method" class="signature"><strong>#set_size</strong>(set_name : String) : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#set_sizes_batch%28set_names%3AArray%28String%29%29%3AHash%28String%2CInt64%29-instance-method" class="signature"><strong>#set_sizes_batch</strong>(set_names : Array(String)) : Hash(String, Int64)</a>
+        
+          <div class="summary"><p>Optimized batch set sizes to reduce connection overhead</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#start_owner_heartbeat%3ANil-instance-method" class="signature"><strong>#start_owner_heartbeat</strong> : Nil</a>
+        
+          <div class="summary"><p>Starts this process's liveness heartbeat (idempotent, process-wide).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#stop_owner_heartbeat%3ANil-instance-method" class="signature"><strong>#stop_owner_heartbeat</strong> : Nil</a>
+        
+          <div class="summary"><p>Stops the heartbeat and drops this process's owner entry, so recovery on another process can reclaim this process's lists at once rather than waiting out the TTL.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#verify_job_removed_from_processing%3F%28job_id%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="signature"><strong>#verify_job_removed_from_processing?</strong>(job_id : String, queue_name : String) : Bool</a>
+        
+          <div class="summary"><p>Verify that a job has been properly removed from processing queue</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#verify_job_uniqueness%28job_jid%3AString%2Cqueue_name%3AString%29%3AHash%28String%2CInt32%29-instance-method" class="signature"><strong>#verify_job_uniqueness</strong>(job_jid : String, queue_name : String) : Hash(String, Int32)</a>
+        
+          <div class="summary"><p>Verify that a job exists in only one location (for debugging/testing) Returns a hash with the job's locations</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#warn_reclaimed%28queue_name%3AString%2Cjob_json%3AString%29%3ANil-instance-method" class="signature"><strong>#warn_reclaimed</strong>(queue_name : String, job_json : String) : Nil</a>
+        
+          <div class="summary"><p>The warning for a claim whose copy is gone: this process's heartbeat lapsed and another process took its jobs.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from class <code><a href="../JoobQ/Store.html">JoobQ::Store</a></code></h3>
+  
+  
+    <a href="../JoobQ/Store.html#claim_job%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method" class="tooltip">
+      <span>claim_job(queue_name : String, worker_id : String, klass : Class) : String | Nil</span>
+    claim_job</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#claim_jobs_batch%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%29%3AArray%28String%29-instance-method" class="tooltip">
+      <span>claim_jobs_batch(queue_name : String, worker_id : String, klass : Class, batch_size : Int32) : Array(String)</span>
+    claim_jobs_batch</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#cleanup_job%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="tooltip">
+      <span>cleanup_job(job_json : String, queue_name : String) : Bool</span>
+    cleanup_job</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#cleanup_jobs_batch%28job_jsons%3AArray%28String%29%2Cqueue_name%3AString%29%3ANil-instance-method" class="tooltip">
+      <span>cleanup_jobs_batch(job_jsons : Array(String), queue_name : String) : Nil</span>
+    cleanup_jobs_batch</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#clear_queue%28queue_name%3AString%29%3ANil-instance-method" class="tooltip">
+      <span>clear_queue(queue_name : String) : Nil</span>
+    clear_queue</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#delete_job%28job%3AString%29%3ANil-instance-method" class="tooltip">
+      <span>delete_job(job : String) : Nil</span>
+    delete_job</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method" class="tooltip">
+      <span>dequeue(queue_name : String, klass : Class) : String | Nil</span>
+    dequeue</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#desired_concurrency%28queue_name%3AString%29%3ANamedTuple%28count%3AInt32%2Cset_at%3AInt64%29%7CNil-instance-method" class="tooltip">
+      <span>desired_concurrency(queue_name : String) : NamedTuple(count: Int32, set_at: Int64) | Nil</span>
+    desired_concurrency</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#enqueue%28job%3AJoobQ%3A%3AJob%29%3AString-instance-method" class="tooltip">
+      <span>enqueue(job : JoobQ::Job) : String</span>
+    enqueue</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#enqueue_batch%28jobs%3AArray%28JoobQ%3A%3AJob%29%2Cbatch_size%3AInt32%29%3ANil-instance-method" class="tooltip">
+      <span>enqueue_batch(jobs : Array(JoobQ::Job), batch_size : Int32) : Nil</span>
+    enqueue_batch</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#fetch_due_jobs%28current_time%3ATime%2Cdelay_set%3AString%2Climit%3AInt32%2Cremove%3ABool%29%3AArray%28String%29-instance-method" class="tooltip">
+      <span>fetch_due_jobs(current_time : Time, delay_set : String, limit : Int32, remove : Bool) : Array(String)</span>
+    fetch_due_jobs</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method" class="tooltip">
+      <span>list_jobs(queue_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)</span>
+    list_jobs</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#mark_as_dead%28job%3AJoobQ%3A%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method" class="tooltip">
+      <span>mark_as_dead(job : JoobQ::Job, expiration_time : Int64) : Nil</span>
+    mark_as_dead</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#mark_job_completed%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="tooltip">
+      <span>mark_job_completed(job_json : String, queue_name : String) : Bool</span>
+    mark_job_completed</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method" class="tooltip">
+      <span>move_job_back_to_queue(queue_name : String, include_self : Bool = <span class="n">false</span>) : Bool</span>
+    move_job_back_to_queue</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#paused%3F%28queue_name%3AString%29%3ABool-instance-method" class="tooltip">
+      <span>paused?(queue_name : String) : Bool</span>
+    paused?</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#processing_queue_size%28queue_name%3AString%29%3AInt64-instance-method" class="tooltip">
+      <span>processing_queue_size(queue_name : String) : Int64</span>
+    processing_queue_size</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#queue_size%28queue_name%3AString%29%3AInt64-instance-method" class="tooltip">
+      <span>queue_size(queue_name : String) : Int64</span>
+    queue_size</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method" class="tooltip">
+      <span>release_job_claim(queue_name : String, worker_id : String) : Nil</span>
+    release_job_claim</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#release_job_claims_batch%28queue_name%3AString%2Cworker_id%3AString%2Cjob_count%3AInt32%29%3ANil-instance-method" class="tooltip">
+      <span>release_job_claims_batch(queue_name : String, worker_id : String, job_count : Int32) : Nil</span>
+    release_job_claims_batch</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#schedule%28job%3AJoobQ%3A%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%29%3ANil-instance-method" class="tooltip">
+      <span>schedule(job : JoobQ::Job, delay_in_ms : Int64, delay_set : String) : Nil</span>
+    schedule</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#schedule_job%28job%3AString%2Cschedule_time%3AInt64%29%3ANil-instance-method" class="tooltip">
+      <span>schedule_job(job : String, schedule_time : Int64) : Nil</span>
+    schedule_job</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#set_concurrency%28queue_name%3AString%2Ccount%3AInt32%29%3ANil-instance-method" class="tooltip">
+      <span>set_concurrency(queue_name : String, count : Int32) : Nil</span>
+    set_concurrency</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#set_paused%28queue_name%3AString%2Cpaused%3ABool%29%3ANil-instance-method" class="tooltip">
+      <span>set_paused(queue_name : String, paused : Bool) : Nil</span>
+    set_paused</a>, 
+    
+  
+    <a href="../JoobQ/Store.html#verify_job_removed_from_processing%3F%28job_id%3AString%2Cqueue_name%3AString%29%3ABool-instance-method" class="tooltip">
+      <span>verify_job_removed_from_processing?(job_id : String, queue_name : String) : Bool</span>
+    verify_job_removed_from_processing?</a>
+    
+  
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="from_env:RedisStore-class-method">
+      <div class="signature">
+        
+        def self.<strong>from_env</strong> : <a href="../JoobQ/RedisStore.html">RedisStore</a>
+
+        <a class="method-permalink" href="#from_env%3ARedisStore-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The store the environment asks for: REDIS_URL (with REDIS_TLS_VERIFY and REDIS_CA_FILE) when it is set, otherwise
+REDIS_HOST, REDIS_PORT and REDIS_PASS. A REDIS_URL that cannot be used raises <code><a href="../JoobQ/RedisEndpoint/Invalid.html">RedisEndpoint::Invalid</a></code> rather
+than falling back to a plain connection to REDIS_HOST.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="instance:RedisStore-class-method">
+      <div class="signature">
+        
+        def self.<strong>instance</strong> : <a href="../JoobQ/RedisStore.html">RedisStore</a>
+
+        <a class="method-permalink" href="#instance%3ARedisStore-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(host:String=ENV.fetch(&quot;REDIS_HOST&quot;,&quot;localhost&quot;),port:Int32=(ENV.fetch(&quot;REDIS_PORT&quot;,&quot;6379&quot;)).to_i,password:String|Nil=ENV[&quot;REDIS_PASS&quot;]?,pool_size:Int32=(ENV.fetch(&quot;REDIS_POOL_SIZE&quot;,&quot;500&quot;)).to_i,pool_timeout:Float64=(ENV.fetch(&quot;REDIS_POOL_TIMEOUT&quot;,&quot;2.0&quot;)).to_f64,connect_timeout:Time::Span=(ENV.fetch(&quot;REDIS_CONNECT_TIMEOUT&quot;,&quot;5.0&quot;)).to_f64.seconds,command_timeout:Time::Span=(ENV.fetch(&quot;REDIS_COMMAND_TIMEOUT&quot;,&quot;5.0&quot;)).to_f64.seconds,operation_timeout:Time::Span=(ENV.fetch(&quot;REDIS_OPERATION_TIMEOUT&quot;,&quot;5.0&quot;)).to_f64.seconds)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(host : String = <span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_HOST&quot;</span>, <span class="s">&quot;localhost&quot;</span>), port : Int32 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_PORT&quot;</span>, <span class="s">&quot;6379&quot;</span>)).to_i, password : String | Nil = <span class="t">ENV</span>[<span class="s">&quot;REDIS_PASS&quot;</span>]?, pool_size : Int32 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_SIZE&quot;</span>, <span class="s">&quot;500&quot;</span>)).to_i, pool_timeout : Float64 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_TIMEOUT&quot;</span>, <span class="s">&quot;2.0&quot;</span>)).to_f64, connect_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_CONNECT_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, command_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_COMMAND_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, operation_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_OPERATION_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds)
+
+        <a class="method-permalink" href="#new%28host%3AString%3DENV.fetch%28%22REDIS_HOST%22%2C%22localhost%22%29%2Cport%3AInt32%3D%28ENV.fetch%28%22REDIS_PORT%22%2C%226379%22%29%29.to_i%2Cpassword%3AString%7CNil%3DENV%5B%22REDIS_PASS%22%5D%3F%2Cpool_size%3AInt32%3D%28ENV.fetch%28%22REDIS_POOL_SIZE%22%2C%22500%22%29%29.to_i%2Cpool_timeout%3AFloat64%3D%28ENV.fetch%28%22REDIS_POOL_TIMEOUT%22%2C%222.0%22%29%29.to_f64%2Cconnect_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_CONNECT_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Ccommand_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_COMMAND_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Coperation_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_OPERATION_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(*,url:String,pool_size:Int32=(ENV.fetch(&quot;REDIS_POOL_SIZE&quot;,&quot;500&quot;)).to_i,pool_timeout:Float64=(ENV.fetch(&quot;REDIS_POOL_TIMEOUT&quot;,&quot;2.0&quot;)).to_f64,verify:Bool=true,ca_file:String|Nil=nil,connect_timeout:Time::Span=(ENV.fetch(&quot;REDIS_CONNECT_TIMEOUT&quot;,&quot;5.0&quot;)).to_f64.seconds,command_timeout:Time::Span=(ENV.fetch(&quot;REDIS_COMMAND_TIMEOUT&quot;,&quot;5.0&quot;)).to_f64.seconds,operation_timeout:Time::Span=(ENV.fetch(&quot;REDIS_OPERATION_TIMEOUT&quot;,&quot;5.0&quot;)).to_f64.seconds)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(*, url : String, pool_size : Int32 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_SIZE&quot;</span>, <span class="s">&quot;500&quot;</span>)).to_i, pool_timeout : Float64 = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_POOL_TIMEOUT&quot;</span>, <span class="s">&quot;2.0&quot;</span>)).to_f64, verify : Bool = <span class="n">true</span>, ca_file : String | Nil = <span class="n">nil</span>, connect_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_CONNECT_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, command_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_COMMAND_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds, operation_timeout : Time::Span = (<span class="t">ENV</span>.fetch(<span class="s">&quot;REDIS_OPERATION_TIMEOUT&quot;</span>, <span class="s">&quot;5.0&quot;</span>)).to_f64.seconds)
+
+        <a class="method-permalink" href="#new%28%2A%2Curl%3AString%2Cpool_size%3AInt32%3D%28ENV.fetch%28%22REDIS_POOL_SIZE%22%2C%22500%22%29%29.to_i%2Cpool_timeout%3AFloat64%3D%28ENV.fetch%28%22REDIS_POOL_TIMEOUT%22%2C%222.0%22%29%29.to_f64%2Cverify%3ABool%3Dtrue%2Cca_file%3AString%7CNil%3Dnil%2Cconnect_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_CONNECT_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Ccommand_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_COMMAND_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%2Coperation_timeout%3ATime%3A%3ASpan%3D%28ENV.fetch%28%22REDIS_OPERATION_TIMEOUT%22%2C%225.0%22%29%29.to_f64.seconds%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Connects to the server a <code>redis://</code> or <code>rediss://</code> URL names (see <code><a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a></code>): as an ACL user when the
+URL has a user name, over TLS for <code>rediss</code>, on the database in its path. <code>verify</code> and <code>ca_file</code> control how
+the server certificate is checked.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="check_owner_ttl(ttl:Time::Span):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>check_owner_ttl</strong>(ttl : Time::Span) : Nil
+
+        <a class="method-permalink" href="#check_owner_ttl%28ttl%3ATime%3A%3ASpan%29%3ANil-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="verify_setting(value:String|Nil,name:String):Bool|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>verify_setting</strong>(value : String | Nil, name : String) : Bool | Nil
+
+        <a class="method-permalink" href="#verify_setting%28value%3AString%7CNil%2Cname%3AString%29%3ABool%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><code>true</code>/<code>1</code>/<code>yes</code>/<code>on</code> and <code>false</code>/<code>0</code>/<code>no</code>/<code>off</code> (any case); nil when <code>value</code> is unset or empty. Anything else
+raises, because a misspelt &quot;off&quot; would otherwise be read as &quot;on&quot;.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="beat_owner:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>beat_owner</strong> : Nil
+
+        <a class="method-permalink" href="#beat_owner%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Publishes this process's heartbeat. A beat that finds the previous one older than <code><a href="../JoobQ/RedisStore.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> (or gone: a reader
+pruned it) means recovery may have judged this process dead and returned its jobs to their queues: it is logged,
+and the claims it held settle as fenced (see <code><a href="../JoobQ/RedisStore.html#SETTLE">SETTLE</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="blocking_claim(queue_name:String,connection:Redis):String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>blocking_claim</strong>(queue_name : String, connection : Redis) : String | Nil
+
+        <a class="method-permalink" href="#blocking_claim%28queue_name%3AString%2Cconnection%3ARedis%29%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Claims the oldest job, blocking up to BLOCKING_TIMEOUT, on the caller's dedicated connection (not the pool).
+Claims into this process's own processing list, exactly like <code><a href="../JoobQ/RedisStore.html#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#dequeue</a></code>, so recovery is unchanged. Returns nil
+only on an empty queue (the block timed out). A connection error — including the close used to interrupt the
+block on stop — is raised, not swallowed, so the dispatcher can tell &quot;empty&quot; from &quot;Redis is down&quot; and back off
+on the latter instead of reconnect-storming.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="blocking_connection:RedisClient-instance-method">
+      <div class="signature">
+        
+        def <strong>blocking_connection</strong> : <a href="../JoobQ/RedisClient.html">RedisClient</a>
+
+        <a class="method-permalink" href="#blocking_connection%3ARedisClient-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>A dedicated, non-pooled connection for a queue dispatcher's blocking BLMOVE. The command timeout is kept well
+above the block timeout so the block itself never trips it; closing the connection interrupts a blocked call.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="claim_held?(queue_name:String,job_json:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>claim_held?</strong>(queue_name : String, job_json : String) : Bool
+
+        <a class="method-permalink" href="#claim_held%3F%28queue_name%3AString%2Cjob_json%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether this process's processing list (or the legacy shared list) still holds the claimed copy. A read, so it
+fences only when nothing is written between the check and the settlement (an unparseable payload).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="claim_job(queue_name:String,worker_id:String,klass:Class):String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>claim_job</strong>(queue_name : String, worker_id : String, klass : Class) : String | Nil
+
+        <a class="method-permalink" href="#claim_job%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Claims the oldest job (see <code><a href="../JoobQ/RedisStore.html#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#dequeue</a></code>)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="claim_jobs_batch(queue_name:String,worker_id:String,klass:Class,batch_size:Int32=5):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>claim_jobs_batch</strong>(queue_name : String, worker_id : String, klass : Class, batch_size : Int32 = <span class="n">5</span>) : Array(String)
+
+        <a class="method-permalink" href="#claim_jobs_batch%28queue_name%3AString%2Cworker_id%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%3D5%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Claims up to <code>batch_size</code> jobs, oldest first (see <code><a href="../JoobQ/RedisStore.html#dequeue_batch%28queue_name%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%3D10%29%3AArray%28String%29-instance-method">#dequeue_batch</a></code>)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cleanup_job(job_json:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>cleanup_job</strong>(job_json : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#cleanup_job%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Removes a finished job from the processing list and counts it as processed, unless another process reclaimed it
+(<code><a href="../JoobQ/RedisStore.html#SETTLE">SETTLE</a></code>). False (after logging) when Redis could not take it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cleanup_jobs_batch(job_jsons:Array(String),queue_name:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>cleanup_jobs_batch</strong>(job_jsons : Array(String), queue_name : String) : Nil
+
+        <a class="method-permalink" href="#cleanup_jobs_batch%28job_jsons%3AArray%28String%29%2Cqueue_name%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Batch job cleanup for high performance</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="clear_queue(queue_name:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>clear_queue</strong>(queue_name : String) : Nil
+
+        <a class="method-permalink" href="#clear_queue%28queue_name%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="clear_queues_batch(queue_names:Array(String)):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>clear_queues_batch</strong>(queue_names : Array(String)) : Nil
+
+        <a class="method-permalink" href="#clear_queues_batch%28queue_names%3AArray%28String%29%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized method to clear multiple queues in a single pipeline</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="close:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>close</strong> : Nil
+
+        <a class="method-permalink" href="#close%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Closes current connections for either constructor. Later commands reconnect.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="collect_statistics_batch:Hash(String,Int64)-instance-method">
+      <div class="signature">
+        
+        def <strong>collect_statistics_batch</strong> : Hash(String, Int64)
+
+        <a class="method-permalink" href="#collect_statistics_batch%3AHash%28String%2CInt64%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized connection reuse for statistics collection</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="delete_job(job:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>delete_job</strong>(job : String) : Nil
+
+        <a class="method-permalink" href="#delete_job%28job%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dequeue(queue_name:String,klass:Class):String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>dequeue</strong>(queue_name : String, klass : Class) : String | Nil
+
+        <a class="method-permalink" href="#dequeue%28queue_name%3AString%2Cklass%3AClass%29%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Claims the oldest job: producers RPUSH to the tail, so taking the head (BLMOVE ... LEFT LEFT, Redis 6.2+) gives
+first-in-first-out order. The job moves to the head of the processing list in the same atomic step, so a crash
+after the claim leaves it there for <code><a href="../JoobQ/RedisStore.html#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method">#move_job_back_to_queue</a></code>. Blocks up to BLOCKING_TIMEOUT when the queue is empty.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dequeue_batch(queue_name:String,klass:Class,batch_size:Int32=10):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>dequeue_batch</strong>(queue_name : String, klass : Class, batch_size : Int32 = <span class="n">10</span>) : Array(String)
+
+        <a class="method-permalink" href="#dequeue_batch%28queue_name%3AString%2Cklass%3AClass%2Cbatch_size%3AInt32%3D10%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Claims up to <code>batch_size</code> jobs from the head of the queue without blocking, oldest first (the order the replies
+come back in). Each LMOVE is atomic on its own, like the single claim; an empty queue answers nil.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="desired_concurrency(queue_name:String):NamedTuple(count:Int32,set_at:Int64)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>desired_concurrency</strong>(queue_name : String) : NamedTuple(count: Int32, set_at: Int64) | Nil
+
+        <a class="method-permalink" href="#desired_concurrency%28queue_name%3AString%29%3ANamedTuple%28count%3AInt32%2Cset_at%3AInt64%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class <a href="../JoobQ/Store.html">JoobQ::Store</a>
+            </div>
+          
+          <p>Desired worker count shared between processes, with when it was set.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="drain_processing_list(list_key:String,queue_name:String):Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>drain_processing_list</strong>(list_key : String, queue_name : String) : Int64
+
+        <a class="method-permalink" href="#drain_processing_list%28list_key%3AString%2Cqueue_name%3AString%29%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="endpoint:RedisEndpoint|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>endpoint</strong> : <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a> | Nil
+
+        <a class="method-permalink" href="#endpoint%3ARedisEndpoint%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The parsed URL of a store made with <code>url:</code>; nil for one made with host and port.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="enqueue(job:Job):String-instance-method">
+      <div class="signature">
+        
+        def <strong>enqueue</strong>(job : <a href="../JoobQ/Job.html">Job</a>) : String
+
+        <a class="method-permalink" href="#enqueue%28job%3AJob%29%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="enqueue_batch(jobs:Array(Job),batch_size:Int32=1000,*,json_sizes:Array(Int32)|Nil=nil):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>enqueue_batch</strong>(jobs : Array(<a href="../JoobQ/Job.html">Job</a>), batch_size : Int32 = <span class="n">1000</span>, *, json_sizes : Array(Int32) | Nil = <span class="n">nil</span>) : Nil
+
+        <a class="method-permalink" href="#enqueue_batch%28jobs%3AArray%28Job%29%2Cbatch_size%3AInt32%3D1000%2C%2A%2Cjson_sizes%3AArray%28Int32%29%7CNil%3Dnil%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="ensure_list_move_support!:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>ensure_list_move_support!</strong> : Nil
+
+        <a class="method-permalink" href="#ensure_list_move_support%21%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Claims use LMOVE/BLMOVE (Redis 6.2+). On an older server every claim would fail and be logged while the queue
+grows, so a queue refuses to start instead. Asks the server itself (LMOVE on a key that does not exist moves
+nothing) rather than parsing a version string, so Redis-compatible servers that implement the command pass.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fetch_due_jobs(current_time=Time.local,delay_set:String=DELAYED_SET,limit:Int32=50,remove:Bool=true):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>fetch_due_jobs</strong>(current_time = <span class="t">Time</span>.local, delay_set : String = <span class="t">DELAYED_SET</span>, limit : Int32 = <span class="n">50</span>, remove : Bool = <span class="n">true</span>) : Array(String)
+
+        <a class="method-permalink" href="#fetch_due_jobs%28current_time%3DTime.local%2Cdelay_set%3AString%3DDELAYED_SET%2Climit%3AInt32%3D50%2Cremove%3ABool%3Dtrue%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="find_jobs_batch(jids:Array(String)):Hash(String,String|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>find_jobs_batch</strong>(jids : Array(String)) : Hash(String, String | Nil)
+
+        <a class="method-permalink" href="#find_jobs_batch%28jids%3AArray%28String%29%29%3AHash%28String%2CString%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Simplified batch job lookup - search in all known locations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_all_queue_metrics:Hash(String,QueueMetrics)-instance-method">
+      <div class="signature">
+        
+        def <strong>get_all_queue_metrics</strong> : Hash(String, <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>)
+
+        <a class="method-permalink" href="#get_all_queue_metrics%3AHash%28String%2CQueueMetrics%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Get metrics for all configured queues using pipelining</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_multiple_state_counts(states:Array(String)):Hash(String,Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>get_multiple_state_counts</strong>(states : Array(String)) : Hash(String, Int32)
+
+        <a class="method-permalink" href="#get_multiple_state_counts%28states%3AArray%28String%29%29%3AHash%28String%2CInt32%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized method to get job counts for multiple states at once</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_processing_jobs_count:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>get_processing_jobs_count</strong> : Int32
+
+        <a class="method-permalink" href="#get_processing_jobs_count%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized method to get processing jobs count using Lua script</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_queue_metrics(queue_name:String):QueueMetrics-instance-method">
+      <div class="signature">
+        
+        def <strong>get_queue_metrics</strong>(queue_name : String) : <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+
+        <a class="method-permalink" href="#get_queue_metrics%28queue_name%3AString%29%3AQueueMetrics-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Get metrics for a single queue</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_queue_metrics_pipelined(queue_names:Array(String)):Hash(String,QueueMetrics)-instance-method">
+      <div class="signature">
+        
+        def <strong>get_queue_metrics_pipelined</strong>(queue_names : Array(String)) : Hash(String, <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>)
+
+        <a class="method-permalink" href="#get_queue_metrics_pipelined%28queue_names%3AArray%28String%29%29%3AHash%28String%2CQueueMetrics%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Get queue metrics for multiple queues using pipelining</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_retrying_jobs_count:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>get_retrying_jobs_count</strong> : Int32
+
+        <a class="method-permalink" href="#get_retrying_jobs_count%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized retrying jobs count using Lua script for better performance</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="get_retrying_jobs_paginated(page:Int32,per_page:Int32):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>get_retrying_jobs_paginated</strong>(page : Int32, per_page : Int32) : Array(String)
+
+        <a class="method-permalink" href="#get_retrying_jobs_paginated%28page%3AInt32%2Cper_page%3AInt32%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized retrying jobs pagination using Lua script</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="health:RedisHealth-instance-method">
+      <div class="signature">
+        
+        def <strong>health</strong> : <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+
+        <a class="method-permalink" href="#health%3ARedisHealth-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="health_check:Hash(String,String|Int32|Bool|Float64)-instance-method">
+      <div class="signature">
+        
+        def <strong>health_check</strong> : Hash(String, String | Int32 | Bool | Float64)
+
+        <a class="method-permalink" href="#health_check%3AHash%28String%2CString%7CInt32%7CBool%7CFloat64%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Connection pool health check with detailed metrics</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="heartbeat_pause:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>heartbeat_pause</strong> : Time::Span
+
+        <a class="method-permalink" href="#heartbeat_pause%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>How soon the heartbeat looks again: the beat period, or sooner while retained copies wait to be re-driven (never
+later than the beat period, or a short TTL would lapse while the re-drive keeps failing).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="host:String-instance-method">
+      <div class="signature">
+        
+        def <strong>host</strong> : String
+
+        <a class="method-permalink" href="#host%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="inspect(io:IO):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>inspect</strong>(io : IO) : Nil
+
+        <a class="method-permalink" href="#inspect%28io%3AIO%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Host, port and pool only: the default <code><a href="../JoobQ/RedisStore.html#inspect%28io%3AIO%29%3ANil-instance-method">#inspect</a></code> would print the password this store was given.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="list_jobs(queue_name:String,page_number:Int32=1,page_size:Int32=200):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>list_jobs</strong>(queue_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)
+
+        <a class="method-permalink" href="#list_jobs%28queue_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>A page of the waiting jobs, the next to run first (workers claim from the head of the list).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="list_sorted_set_jobs(set_name:String,page_number:Int32=1,page_size:Int32=200):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>list_sorted_set_jobs</strong>(set_name : String, page_number : Int32 = <span class="n">1</span>, page_size : Int32 = <span class="n">200</span>) : Array(String)
+
+        <a class="method-permalink" href="#list_sorted_set_jobs%28set_name%3AString%2Cpage_number%3AInt32%3D1%2Cpage_size%3AInt32%3D200%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="live_owners(key:String=OWNERS):Set(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>live_owners</strong>(key : String = <span class="t">OWNERS</span>) : Set(String)
+
+        <a class="method-permalink" href="#live_owners%28key%3AString%3DOWNERS%29%3ASet%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Owner ids whose heartbeat is within the TTL. Lapsed entries are pruned as they are read. Liveness is scored by
+the Redis clock, so recovery does not depend on the worker and reaper clocks agreeing. A process paused (GC,
+starvation) longer than <code><a href="../JoobQ/RedisStore.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> can still be judged dead and have its jobs recovered, so jobs stay idempotent.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="mark_as_dead(job:Job,expiration_time:Int64):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>mark_as_dead</strong>(job : <a href="../JoobQ/Job.html">Job</a>, expiration_time : Int64) : Nil
+
+        <a class="method-permalink" href="#mark_as_dead%28job%3AJob%2Cexpiration_time%3AInt64%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Scored by time of death like every other dead-letter writer, so entries sort
+and age consistently; <code>expiration_time</code> is kept for the Store interface.
+Inside a worker, only while this process still holds the claim (see <code>settle_claim</code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="mark_job_completed(job_json:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>mark_job_completed</strong>(job_json : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#mark_job_completed%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Mark job as completed with statistics, unless another process reclaimed it (<code><a href="../JoobQ/RedisStore.html#SETTLE">SETTLE</a></code>). False (after logging) when
+Redis could not take it: the copy is then still in the processing list.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="metrics:RedisMetrics-instance-method">
+      <div class="signature">
+        
+        def <strong>metrics</strong> : <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+
+        <a class="method-permalink" href="#metrics%3ARedisMetrics-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="move_job_back_to_queue(queue_name:String,include_self:Bool=false):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>move_job_back_to_queue</strong>(queue_name : String, include_self : Bool = <span class="n">false</span>) : Bool
+
+        <a class="method-permalink" href="#move_job_back_to_queue%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Reclaims the queue's orphaned (dead-owner) processing lists; never touches a live process's list. <code><a href="../JoobQ/Queue.html#start-instance-method">Queue#start</a></code>
+passes <code>include_self: true</code> to also clear a previous incarnation's leftovers before this process claims. True
+when at least one job was moved; false when none, or when Redis failed (logged). Operate this on a live system
+only to recover crashed workers: it cannot take a job a live worker still holds.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="move_to_dead_letter(job:Job,queue_name:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>move_to_dead_letter</strong>(job : <a href="../JoobQ/Job.html">Job</a>, queue_name : String) : Nil
+
+        <a class="method-permalink" href="#move_to_dead_letter%28job%3AJob%2Cqueue_name%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>High-performance move to dead letter queue using pipelined operations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="move_to_retry(job:Job,queue_name:String,delay_ms:Int64):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>move_to_retry</strong>(job : <a href="../JoobQ/Job.html">Job</a>, queue_name : String, delay_ms : Int64) : Bool
+
+        <a class="method-permalink" href="#move_to_retry%28job%3AJob%2Cqueue_name%3AString%2Cdelay_ms%3AInt64%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>High-performance move to retry queue using pipelined operations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_beat:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_beat</strong> : Time::Span
+
+        <a class="method-permalink" href="#owner_beat%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The pause between two heartbeats: a third of the TTL, at most 10 seconds, so a process misses two beats before it
+is judged dead.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_id:String-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_id</strong> : String
+
+        <a class="method-permalink" href="#owner_id%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Identifies this process's processing lists and heartbeat. Stable for the life of the process; a crashed process
+that restarts gets a new pid and so a new id, which leaves its old list orphaned for recovery. Settable so a
+spec can act as several processes against one Redis.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_id=(id:String):String-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_id=</strong>(id : String) : String
+
+        <a class="method-permalink" href="#owner_id%3D%28id%3AString%29%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Keeps the batch-cleanup pipeline on the same owner id, so a spec that poses as another process cleans up the
+list it claimed into.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_ttl:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_ttl</strong> : Time::Span
+
+        <a class="method-permalink" href="#owner_ttl%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>How long after its last beat a process is judged dead and its processing lists are reclaimed. A crashed process's
+jobs are back on their queue at most <code><a href="../JoobQ/RedisStore.html#owner_ttl%3ATime%3A%3ASpan-instance-method">#owner_ttl</a></code> plus the reaper interval after the crash (30 s + 30 s by
+default). Between 1 second and 1 hour; <code><a href="../JoobQ/Configure.html#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">Configure#owner_ttl=</a></code> sets it on the configured store.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="owner_ttl=(ttl:Time::Span):Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>owner_ttl=</strong>(ttl : Time::Span) : Time::Span
+
+        <a class="method-permalink" href="#owner_ttl%3D%28ttl%3ATime%3A%3ASpan%29%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="paused?(queue_name:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>paused?</strong>(queue_name : String) : Bool
+
+        <a class="method-permalink" href="#paused%3F%28queue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class <a href="../JoobQ/Store.html">JoobQ::Store</a>
+            </div>
+          
+          <p>Optional capabilities. Reads are safe defaults; writes raise, so a store
+that cannot pause or resize queues says so instead of silently ignoring it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pipeline:RedisPipeline-instance-method">
+      <div class="signature">
+        
+        def <strong>pipeline</strong> : <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+
+        <a class="method-permalink" href="#pipeline%3ARedisPipeline-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pool_size:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>pool_size</strong> : Int32
+
+        <a class="method-permalink" href="#pool_size%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="pool_timeout:Float64-instance-method">
+      <div class="signature">
+        
+        def <strong>pool_timeout</strong> : Float64
+
+        <a class="method-permalink" href="#pool_timeout%3AFloat64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="port:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>port</strong> : Int32
+
+        <a class="method-permalink" href="#port%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="process_due_delayed_jobs(queue_name:String):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>process_due_delayed_jobs</strong>(queue_name : String) : Array(String)
+
+        <a class="method-permalink" href="#process_due_delayed_jobs%28queue_name%3AString%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Preserve the legacy return contract: all scanned due jobs, including other queues.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="processing_list(pattern:String=&quot;#{PROCESSING_QUEUE}:*&quot;,limit:Int32=100):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>processing_list</strong>(pattern : String = <span class="s">&quot;</span><span class="i">#{</span><span class="t">PROCESSING_QUEUE</span><span class="i">}</span><span class="s">:*&quot;</span>, limit : Int32 = <span class="n">100</span>) : Array(String)
+
+        <a class="method-permalink" href="#processing_list%28pattern%3AString%3D%22%23%7BPROCESSING_QUEUE%7D%3A%2A%22%2Climit%3AInt32%3D100%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="processing_list_paginated(offset:Int32,limit:Int32,pattern:String=&quot;#{PROCESSING_QUEUE}:*&quot;):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>processing_list_paginated</strong>(offset : Int32, limit : Int32, pattern : String = <span class="s">&quot;</span><span class="i">#{</span><span class="t">PROCESSING_QUEUE</span><span class="i">}</span><span class="s">:*&quot;</span>) : Array(String)
+
+        <a class="method-permalink" href="#processing_list_paginated%28offset%3AInt32%2Climit%3AInt32%2Cpattern%3AString%3D%22%23%7BPROCESSING_QUEUE%7D%3A%2A%22%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized processing jobs list with batch operations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="processing_lists(queue_name:String):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>processing_lists</strong>(queue_name : String) : Array(String)
+
+        <a class="method-permalink" href="#processing_lists%28queue_name%3AString%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The processing-list keys that belong to <code>queue_name</code>: one per owner (<code>...:&lt;queue&gt;:&lt;owner&gt;</code>) plus the shared
+legacy list (<code>...:&lt;queue&gt;</code>) older workers used. A SCAN by prefix also matches another queue whose name starts
+with this one (<code>default</code> and <code>default:x</code>), so a key counts only when it is the legacy list or when what follows
+the queue name has the shape of an owner id (<code><a href="../JoobQ/RedisStore.html#OWNER_ID">OWNER_ID</a></code>). The list <code>...:default:x:&lt;host&gt;:&lt;pid&gt;</code> of queue
+<code>default:x</code> is then not read as owner <code>x:&lt;host&gt;:&lt;pid&gt;</code> of <code>default</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="processing_queue_size(queue_name:String):Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>processing_queue_size</strong>(queue_name : String) : Int64
+
+        <a class="method-permalink" href="#processing_queue_size%28queue_name%3AString%29%3AInt64-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Get count of jobs currently in processing queue
+The jobs in processing across every owner of the queue, plus the legacy shared list.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="promote_due_jobs(current_time:Time=Time.utc,delay_set:String=DELAYED_SET,queue_name:String|Nil=nil,limit:Int32=50,*,report_scanned:Bool=false):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>promote_due_jobs</strong>(current_time : Time = <span class="t">Time</span>.utc, delay_set : String = <span class="t">DELAYED_SET</span>, queue_name : String | Nil = <span class="n">nil</span>, limit : Int32 = <span class="n">50</span>, *, report_scanned : Bool = <span class="n">false</span>) : Array(String)
+
+        <a class="method-permalink" href="#promote_due_jobs%28current_time%3ATime%3DTime.utc%2Cdelay_set%3AString%3DDELAYED_SET%2Cqueue_name%3AString%7CNil%3Dnil%2Climit%3AInt32%3D50%2C%2A%2Creport_scanned%3ABool%3Dfalse%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="queue_size(queue_name:String):Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>queue_size</strong>(queue_name : String) : Int64
+
+        <a class="method-permalink" href="#queue_size%28queue_name%3AString%29%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="queue_sizes_batch(queue_names:Array(String)):Hash(String,Int64)-instance-method">
+      <div class="signature">
+        
+        def <strong>queue_sizes_batch</strong>(queue_names : Array(String)) : Hash(String, Int64)
+
+        <a class="method-permalink" href="#queue_sizes_batch%28queue_names%3AArray%28String%29%29%3AHash%28String%2CInt64%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized batch queue sizes to reduce connection overhead</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="recover_orphaned_processing(queue_name:String,include_self:Bool=false):Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>recover_orphaned_processing</strong>(queue_name : String, include_self : Bool = <span class="n">false</span>) : Int64
+
+        <a class="method-permalink" href="#recover_orphaned_processing%28queue_name%3AString%2Cinclude_self%3ABool%3Dfalse%29%3AInt64-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns the jobs of crashed or stopped processes to the head of their queue, in claim order, and deletes the
+drained list. A processing list is reclaimed only when its owner's heartbeat has lapsed (<code><a href="../JoobQ/RedisStore.html#live_owners%28key%3AString%3DOWNERS%29%3ASet%28String%29-instance-method">#live_owners</a></code>), so a
+running process's in-flight jobs are never moved. <code>include_self</code> drains this process's own list too, which is
+safe at start-up (no worker of this process is claiming yet) but never from the periodic reaper, where this
+process is live and working. The shared legacy list (no owner) is migrated only when no owner is live at all,
+the first 0.6 process into an otherwise-drained cluster; stop 0.5 workers first (see the CHANGELOG). Returns
+how many jobs were moved.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redis_now_ms:Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>redis_now_ms</strong> : Int64
+
+        <a class="method-permalink" href="#redis_now_ms%3AInt64-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The Redis server clock, in milliseconds, so every process's heartbeat and every reader's TTL cutoff are on one
+clock: a process is never judged dead because another node's wall clock runs ahead of it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redrive_one(queue_name:String,job_json:String):Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>redrive_one</strong>(queue_name : String, job_json : String) : Int32
+
+        <a class="method-permalink" href="#redrive_one%28queue_name%3AString%2Cjob_json%3AString%29%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Runs the requeue script for one retained copy: 1 when it was still in the list and went back, 0 otherwise.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redrive_retained:Redrive-instance-method">
+      <div class="signature">
+        
+        def <strong>redrive_retained</strong> : <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+
+        <a class="method-permalink" href="#redrive_retained%3ARedrive-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Puts the copies this process retained (jobs whose outcome it could not store) back at the head of their queues,
+newest claim first so the oldest ends up in front, each in one atomic step. Each copy is forgotten once handled,
+so it is re-driven at most once. On a Redis failure it stops there and counts the copies not reached as failed.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="release_job_claim(queue_name:String,worker_id:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>release_job_claim</strong>(queue_name : String, worker_id : String) : Nil
+
+        <a class="method-permalink" href="#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Nothing to release: a claim is the job's place in the processing list, which completion, retry or
+dead-lettering removes</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="release_job_claims_batch(queue_name:String,worker_id:String,job_count:Int32):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>release_job_claims_batch</strong>(queue_name : String, worker_id : String, job_count : Int32) : Nil
+
+        <a class="method-permalink" href="#release_job_claims_batch%28queue_name%3AString%2Cworker_id%3AString%2Cjob_count%3AInt32%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Nothing to release (see <code><a href="../JoobQ/RedisStore.html#release_job_claim%28queue_name%3AString%2Cworker_id%3AString%29%3ANil-instance-method">#release_job_claim</a></code>)</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="requeue_from_processing(job_json:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>requeue_from_processing</strong>(job_json : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#requeue_from_processing%28job_json%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Puts a claimed job back at the tail of its queue (behind the waiting jobs), in one step: it is taken off the
+processing list and pushed, or (when it is no longer there, e.g. another process reclaimed it) nothing happens.
+Not counted as processed. Used for a job bounced for missing encryption keys, which should not come straight
+back.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="requeue_many_from_processing(entries:Array(Tuple(String,String))):Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>requeue_many_from_processing</strong>(entries : Array(Tuple(String, String))) : Int32
+
+        <a class="method-permalink" href="#requeue_many_from_processing%28entries%3AArray%28Tuple%28String%2CString%29%29%29%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns jobs abandoned at shutdown, given as {queue, job} pairs in claim order, to the head of their queues so
+they run next, in that order; returns how many were put back. Each job is taken off this process's own
+processing list (or the legacy shared list) and skipped if it is no longer there. The entries are pushed last
+to first (each push goes in front of the one before), one script per hundred; if a script itself fails, its
+entries are tried one by one and a failing one is logged and skipped.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reset:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>reset</strong> : Nil
+
+        <a class="method-permalink" href="#reset%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedule(job:Job,delay_in_ms:Int64,delay_set:String=DELAYED_SET):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>schedule</strong>(job : <a href="../JoobQ/Job.html">Job</a>, delay_in_ms : Int64, delay_set : String = <span class="t">DELAYED_SET</span>) : Nil
+
+        <a class="method-permalink" href="#schedule%28job%3AJob%2Cdelay_in_ms%3AInt64%2Cdelay_set%3AString%3DDELAYED_SET%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedule_delayed_retry(job:Job,queue_name:String,delay_ms:Int64):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>schedule_delayed_retry</strong>(job : <a href="../JoobQ/Job.html">Job</a>, queue_name : String, delay_ms : Int64) : Bool
+
+        <a class="method-permalink" href="#schedule_delayed_retry%28job%3AJob%2Cqueue_name%3AString%2Cdelay_ms%3AInt64%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Schedule delayed retry - simplified version of move_to_retry</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="schedule_job(job:String,schedule_time:Int64):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>schedule_job</strong>(job : String, schedule_time : Int64) : Nil
+
+        <a class="method-permalink" href="#schedule_job%28job%3AString%2Cschedule_time%3AInt64%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_concurrency(queue_name:String,count:Int32):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>set_concurrency</strong>(queue_name : String, count : Int32) : Nil
+
+        <a class="method-permalink" href="#set_concurrency%28queue_name%3AString%2Ccount%3AInt32%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_paused(queue_name:String,paused:Bool):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>set_paused</strong>(queue_name : String, paused : Bool) : Nil
+
+        <a class="method-permalink" href="#set_paused%28queue_name%3AString%2Cpaused%3ABool%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_paused_reviewed(queue_name:String,expected:Bool,paused:Bool):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>set_paused_reviewed</strong>(queue_name : String, expected : Bool, paused : Bool) : Bool
+
+        <a class="method-permalink" href="#set_paused_reviewed%28queue_name%3AString%2Cexpected%3ABool%2Cpaused%3ABool%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Compare-and-set for a reviewed operator change. A concurrent operator's
+state is not overwritten after the preview was taken.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_size(set_name:String):Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>set_size</strong>(set_name : String) : Int64
+
+        <a class="method-permalink" href="#set_size%28set_name%3AString%29%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="set_sizes_batch(set_names:Array(String)):Hash(String,Int64)-instance-method">
+      <div class="signature">
+        
+        def <strong>set_sizes_batch</strong>(set_names : Array(String)) : Hash(String, Int64)
+
+        <a class="method-permalink" href="#set_sizes_batch%28set_names%3AArray%28String%29%29%3AHash%28String%2CInt64%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Optimized batch set sizes to reduce connection overhead</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="start_owner_heartbeat:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>start_owner_heartbeat</strong> : Nil
+
+        <a class="method-permalink" href="#start_owner_heartbeat%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Starts this process's liveness heartbeat (idempotent, process-wide). <code><a href="../JoobQ/Queue.html#start-instance-method">Queue#start</a></code> calls it before claiming,
+so every processing list a 0.6 process owns has a live heartbeat while the process runs. The same loop
+re-drives the copies of jobs whose outcome could not be stored (<code><a href="../JoobQ/RedisStore.html#redrive_retained%3ARedrive-instance-method">#redrive_retained</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="stop_owner_heartbeat:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>stop_owner_heartbeat</strong> : Nil
+
+        <a class="method-permalink" href="#stop_owner_heartbeat%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Stops the heartbeat and drops this process's owner entry, so recovery on another process can reclaim this
+process's lists at once rather than waiting out the TTL. A crash skips this and the entry lapses after the TTL.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="verify_job_removed_from_processing?(job_id:String,queue_name:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>verify_job_removed_from_processing?</strong>(job_id : String, queue_name : String) : Bool
+
+        <a class="method-permalink" href="#verify_job_removed_from_processing%3F%28job_id%3AString%2Cqueue_name%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Verify that a job has been properly removed from processing queue</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="verify_job_uniqueness(job_jid:String,queue_name:String):Hash(String,Int32)-instance-method">
+      <div class="signature">
+        
+        def <strong>verify_job_uniqueness</strong>(job_jid : String, queue_name : String) : Hash(String, Int32)
+
+        <a class="method-permalink" href="#verify_job_uniqueness%28job_jid%3AString%2Cqueue_name%3AString%29%3AHash%28String%2CInt32%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Verify that a job exists in only one location (for debugging/testing)
+Returns a hash with the job's locations</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="warn_reclaimed(queue_name:String,job_json:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>warn_reclaimed</strong>(queue_name : String, job_json : String) : Nil
+
+        <a class="method-permalink" href="#warn_reclaimed%28queue_name%3AString%2Cjob_json%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The warning for a claim whose copy is gone: this process's heartbeat lapsed and another process took its jobs.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>
