@@ -15,10 +15,7 @@ describe "Azu::CQL namespace compatibility" do
     CQLNamespaceSpec::Model.should eq(::CQL::ActiveRecord::Model)
   end
 
-  it "does not export CQL's private migration implementation" do
-    {{ Azu::CQL.has_constant?("MigrationLock") }}.should be_false
-  end
-
+  # Which CQL types are private depends on the CQL version (`MigrationLock` was until 1.2), so none is named here.
   {% for name in ::CQL.constants %}
     {% type = ::CQL.constant(name) %}
     {% if type.is_a?(TypeNode) && type.private? %}
