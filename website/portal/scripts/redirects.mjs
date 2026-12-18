@@ -17,5 +17,16 @@ for (const p of generated.projects) {
     for (const [path, route] of Object.entries(p.gitbook)) map[`https://${space}/${path}`.replace(/\/$/, "")] = ROOT + route
   }
 }
+// Pages that were merged into another: their GitBook address and their old address here lead to the new page.
+const MOVED = { azu: { "how-to/database/define-schema": "how-to/database/run-migrations" } }
+for (const [slug, pages] of Object.entries(MOVED)) {
+  for (const [from, to] of Object.entries(pages)) {
+    const target = `${ROOT}/${slug}/${to}`
+    for (const space of SPACES[slug] || []) map[`https://${space}/${from}`] = target
+    const html = `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${target}">` +
+      `<meta http-equiv="refresh" content="0; url=${target}"><a href="${target}">Moved here</a>`
+    writeFileSync(join(dist, slug, `${from}.html`), html)
+  }
+}
 writeFileSync(join(dist, "redirects.json"), JSON.stringify(map, null, 2))
 console.log(`redirects: ${Object.keys(map).length} GitBook addresses`)

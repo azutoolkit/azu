@@ -49,7 +49,6 @@
 * [Broadcast messages](how-to/real-time/broadcast-messages.md)
 * [Build a live component](how-to/real-time/build-live-component.md)
 * [Stream server-sent events](how-to/real-time/stream-server-sent-events.md)
-* [Define a schema](how-to/database/define-schema.md)
 * [Create models](how-to/database/create-models.md)
 * [Run migrations](how-to/database/run-migrations.md)
 * [Query data](how-to/database/query-data.md)

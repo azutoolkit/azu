@@ -59,22 +59,23 @@ There is no `length`, `format`, `numericality`, `inclusion`, `exclusion`, `uniqu
 [Custom Validators](#custom-validators) for how to express those.
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :accounts do
     primary :id, Int64
-    column :name, String
-    column :slug, String
-    column :email, String
-    column :code, String
-    column :age, Int32
-    column :score, Float64
-    column :role, String
-    column :username, String
-    column :terms, Bool, default: false
-    column :password, String, null: true
+    text :name
+    text :slug
+    text :email
+    text :code
+    integer :age
+    double :score
+    text :role
+    text :username
+    boolean :terms, default: false
+    text :password, null: true
   end
 end
 
@@ -129,14 +130,15 @@ account.valid?   # => false (terms not accepted, password missing)
 give each its own message:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :people do
     primary :id, Int64
-    column :email, String
-    column :age, Int32
+    text :email
+    integer :age
   end
 end
 
@@ -166,15 +168,16 @@ or more validators (`use UniqueEmail, AdultsOnly`) and can be called again; the 
 before those of the `validate` rules:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :orders do
     primary :id, Int64
-    column :number, String
-    column :total, Float64
-    column :discount, Float64, null: true
+    text :number
+    double :total
+    double :discount, null: true
   end
 end
 
@@ -231,14 +234,15 @@ when a `before_validation` callback matters.
 There is no `full_messages`, `on(:field)` or `errors.add`; build those from the array:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
   end
 end
 
@@ -294,14 +298,15 @@ for an invalid record. It can call `errors`, which validates on demand; use `bef
 record. A callback returning `false` stops the sequence and `save` returns `false`.
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
   end
 end
 

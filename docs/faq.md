@@ -46,19 +46,21 @@ Yes, basic Crystal knowledge is required. However, Crystal's syntax is similar t
 
 <summary>How do I handle database connections in Azu?</summary>
 
-Azu works with CQL (Crystal Query Language), which provides typed models and queries. Define the schema once,
-point models at it, and use them in endpoints:
+Azu works with CQL (Crystal Query Language), which provides typed models and queries. `azu generate model` writes a
+model and the migration that creates its table. `azu db:migrate` runs the migration and regenerates
+`src/db/schema.cr`, which the model points at. You then use the model in endpoints:
 
 ```crystal
 require "azu"
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AppDB = CQL::Schema.define(:app, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./app.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AppDB = Azu::CQL.schema :app_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
     timestamps
   end
 end

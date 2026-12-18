@@ -4,8 +4,9 @@ description: Use database transactions with CQL for atomic operations.
 
 # Handle transactions
 
-Before you start: a project made by `azu new` and models for your tables (see [Create models](create-models.md)). The
-examples on this page use these tables and models, laid out in the files `azu new` and `azu generate model` write:
+Before you start, you need a project made by `azu new` and models for your tables (see
+[Create models](create-models.md)). The examples on this page use these tables and models. `src/db/schema.cr` is as
+`azu db:migrate` writes it after the models' migrations:
 
 <!-- prelude -->
 ```crystal
@@ -14,11 +15,12 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/acme.db")
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
 # src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
@@ -28,20 +30,20 @@ AcmeDB = Azu::CQL.schema :acme do
   table :accounts do
     primary :id, Int64
     bigint :user_id
-    column :balance, Float64
+    double :balance
   end
 
   table :transfers do
     primary :id, Int64
     bigint :from_account_id
     bigint :to_account_id
-    column :amount, Float64
+    double :amount
     timestamp :completed_at
   end
 
   table :orders do
     primary :id, Int64
-    column :total, Float64
+    double :total
   end
 end
 

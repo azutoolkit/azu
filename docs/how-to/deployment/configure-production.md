@@ -222,7 +222,7 @@ Where the pool settings go depends on which pool serves the schema:
 
 When `Azu::CQL.schema` takes its URL from `Azu::CQL.configure { |c| c.db = ... }`, `c.pool.size` sets the size for
 either pool, and parameters on the URL win. See the [Database dashboard](../../reference/database-dashboard.md)
-reference and the [database guides](../database/define-schema.md).
+reference and [Create models](../database/create-models.md#database-connection).
 
 ## Rate limiting
 
