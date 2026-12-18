@@ -181,7 +181,7 @@ Multi-node setup: [Real-time across processes](how-to/deployment/scale-horizonta
 <tr><td><strong>Concepts</strong></td><td>Why Azu works the way it does, and how the parts fit.</td><td><a href="explanation/architecture/overview.md">overview.md</a></td></tr>
 </tbody></table>
 
-Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in the box](explanation/features.md) (every feature, with its guide) · [FAQ and troubleshooting](faq.md) · [Migrate to 0.6](how-to/migrate-to-0.6.md) · [Breaking changes](reference/breaking-changes.md)
+Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in the box](explanation/features.md) (every feature, with its guide) · [FAQ and troubleshooting](faq.md) · [Migrate to 1.0](how-to/migrate-to-1.0.md) · [Migrate to 0.6](how-to/migrate-to-0.6.md) · [Breaking changes](reference/breaking-changes.md)
 
 ## Tutorials
 
@@ -210,7 +210,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) |
 | Performance | [Optimize endpoints](how-to/performance/optimize-endpoints.md) · [Optimize database queries](how-to/performance/optimize-database-queries.md) · [Monitor performance in development](how-to/performance/monitor-performance.md) · [Use the dev dashboard](how-to/performance/use-dev-dashboard.md) |
 | Deployment | [Configure production](how-to/deployment/configure-production.md) · [Deploy with Docker](how-to/deployment/deploy-with-docker.md) · [Scale horizontally](how-to/deployment/scale-horizontally.md) · [Shut down gracefully](how-to/deployment/graceful-shutdown.md) · [Use feature flags](how-to/deployment/use-feature-flags.md) |
-| Upgrading | [Migrate to 0.6](how-to/migrate-to-0.6.md): from the global `configure` style to `Azu::App` |
+| Upgrading | [Migrate to 1.0](how-to/migrate-to-1.0.md): from 0.9 to the current release; [Migrate to 0.6](how-to/migrate-to-0.6.md): from the global `configure` style to `Azu::App` |
 
 ## Reference
 

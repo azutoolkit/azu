@@ -1,0 +1,6 @@
+node_modules/
+content/
+dist/
+.vitepress/cache/
+.vitepress/generated.json
+.vitepress/theme/tokens.css

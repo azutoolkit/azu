@@ -8,6 +8,7 @@
 * [Examples](examples.md)
 * [Everything in the box](explanation/features.md)
 * [FAQ and troubleshooting](faq.md)
+* [Migrate to 1.0](how-to/migrate-to-1.0.md)
 * [Migrate to 0.6](how-to/migrate-to-0.6.md)
 
 ## Tutorials

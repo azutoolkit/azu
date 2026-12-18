@@ -11,7 +11,10 @@ module Azu::OpenAPI
     form_schema : Map?,
     response_schema : Map?,
     components : Components,
-    response_types : Array(String) = [] of String do
+    response_types : Array(String) = [] of String
+
+  # The methods are outside `record`'s block: `crystal docs` cannot parse a documented `private def` inside one.
+  struct Operation
     # The operation of an endpoint of type `endpoint` with the given request and response types.
     # A request that is not a `JSON::Serializable` struct (the bare `Azu::Request`) declares no fields,
     # and a response that is not one has no schema: nothing says what it renders.
