@@ -2,7 +2,7 @@
 
 # Azu
 
-[![Crystal CI](https://github.com/azutoolkit/azu/actions/workflows/crystal.yml/badge.svg)](https://github.com/azutoolkit/azu/actions/workflows/crystal.yml) [![CodeQL](https://github.com/azutoolkit/azu/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/azutoolkit/azu/actions/workflows/github-code-scanning/codeql) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Discord](https://img.shields.io/discord/1583870635904606362?label=discord&logo=discord)](https://discord.gg/INVITE)
+[![Crystal CI](https://github.com/azutoolkit/azu/actions/workflows/crystal.yml/badge.svg)](https://github.com/azutoolkit/azu/actions/workflows/crystal.yml) [![CodeQL](https://github.com/azutoolkit/azu/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/azutoolkit/azu/actions/workflows/github-code-scanning/codeql) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Discord](https://img.shields.io/discord/1583870635904606362?label=discord&logo=discord)](https://discord.gg/Br2GMGpnbH)
 
 **Azu is a web framework for Crystal built on typed contracts and real-time.** Every endpoint declares the request it accepts and the response it returns, Azu validates the request before your code runs, and the same contracts give you links, an OpenAPI document and tests. Live components, WebSockets, pub/sub and presence are in the box.
 
@@ -296,7 +296,7 @@ The raw snapshot is committed: [report](benchmark/snapshots/2026-12-15-v1.5.3-cq
 
 Bug reports and pull requests are welcome. [Contributing setup](docs/contributing/setup.md) covers building and testing; [standards](docs/contributing/standards.md) covers style. Run `crystal spec` and `crystal tool format --check src spec` before you push.
 
-Questions, design ideas, or something you built with Azu? Come say hi on the [Azu Discord](https://discord.gg/INVITE). Bugs still go in an issue so they don't get lost in chat.
+Questions, design ideas, or something you built with Azu? Come say hi on the [Azu Discord](https://discord.gg/Br2GMGpnbH). Bugs still go in an issue so they don't get lost in chat.
 
 Found a vulnerability? Please report it privately as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 
