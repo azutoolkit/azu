@@ -3,10 +3,11 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { DOCS_URL } from "../../lib/site.mjs"
 
 const portal = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const dist = join(portal, "dist")
-const ROOT = "https://azutoolkit.github.io/azu/docs"
+const ROOT = DOCS_URL.replace(/\/$/, "")
 const generated = JSON.parse(readFileSync(join(portal, ".vitepress", "generated.json"), "utf8"))
 // The GitBook spaces that were published (the other projects linked to GitHub).
 const SPACES = { azu: ["azutopia.gitbook.io/azu"], cql: ["azutopia.gitbook.io/cql"], session: ["azutopia.gitbook.io/session", "azutoolkit.gitbook.io/session"] }

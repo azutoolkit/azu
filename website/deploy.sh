@@ -3,7 +3,8 @@
 #
 #   website/deploy.sh <built site> <checkout of gh-pages> [<built portal>]
 #
-# Everything in the checkout is replaced: the site at the root, the portal (website/portal/dist) in docs/. The
+# Everything in the checkout is replaced: the site at the root (with the CNAME file the build wrote, which keeps
+# the custom domain), the portal (website/portal/dist) in docs/. The
 # checkout must already hold this site (marked by .azu-site), or be empty. It only changes files; the caller
 # commits and pushes.
 set -euo pipefail

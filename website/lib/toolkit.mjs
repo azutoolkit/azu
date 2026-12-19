@@ -6,6 +6,8 @@
 // when the site is built, so nothing can verify them here: when a project's
 // README changes, update its entry and its files in src/snippets/toolkit/.
 
+import { DOCS_URL } from "./site.mjs"
+
 const GITHUB = "https://github.com/azutoolkit"
 
 export const projects = [
@@ -15,7 +17,7 @@ export const projects = [
     icon: "db",
     accent: "teal",
     repo: `${GITHUB}/cql`,
-    docs: "https://azutoolkit.github.io/azu/docs/cql/",
+    docs: `${DOCS_URL}cql/`,
     short: "A type-safe query builder and ORM for SQLite, PostgreSQL, MySQL and CockroachDB.",
     tagline: "A type-safe query builder and Active Record ORM for Crystal.",
     lead: "Schemas, models and queries are Crystal code, so a misspelled column or a value of the wrong type stops the build instead of failing in production. For SQLite, PostgreSQL, MySQL and CockroachDB.",
@@ -63,7 +65,7 @@ export const projects = [
     icon: "queue",
     accent: "amber",
     repo: `${GITHUB}/joobq`,
-    docs: "https://azutoolkit.github.io/azu/docs/joobq/",
+    docs: `${DOCS_URL}joobq/`,
     short: "Background jobs and durable workflows on your own Redis: typed jobs, retries, dead letters and cron.",
     tagline: "Background jobs and durable workflows for Crystal on your own Redis.",
     lead: "Typed jobs, retries, dead letters and cron, and workflows that pick up where they stopped after a crash. It all runs in any Crystal program, straight on your Redis, with no server to operate.",
@@ -153,7 +155,7 @@ export const projects = [
     icon: "key",
     accent: "violet",
     repo: `${GITHUB}/authly`,
-    docs: "https://azutoolkit.github.io/azu/docs/authly/",
+    docs: `${DOCS_URL}authly/`,
     short: "OAuth 2.0 and OpenID Connect, as an authorization server or to protect an API.",
     tagline: "OAuth 2.0 and OpenID Connect for Crystal.",
     lead: "A library built on Crystal's standard <code>HTTP::Handler</code>. Mount it as an authorization server, protect your API routes as a resource server, or run both in the same process.",
@@ -195,7 +197,7 @@ export const projects = [
     icon: "cookie",
     accent: "teal",
     repo: `${GITHUB}/session`,
-    docs: "https://azutoolkit.github.io/azu/docs/session/",
+    docs: `${DOCS_URL}session/`,
     short: "Type-safe sessions in a cookie, in memory or in Redis.",
     tagline: "Type-safe session management for Crystal.",
     lead: "A session is a Crystal class with typed properties, kept in a cookie, in memory, in Redis or in clustered Redis.",
@@ -224,7 +226,7 @@ export const projects = [
     icon: "terminal",
     accent: "amber",
     repo: `${GITHUB}/azu_cli`,
-    docs: "https://azutoolkit.github.io/azu/docs/cli/",
+    docs: `${DOCS_URL}cli/`,
     docsLabel: "Commands",
     short: "Creates projects and generates scaffolds, models, frontends, mailers and authentication.",
     tagline: "The command line for the Azu Toolkit.",

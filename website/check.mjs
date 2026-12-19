@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
+import { BASE_PATH, CUSTOM_DOMAIN } from "./lib/site.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -45,8 +46,8 @@ for (const file of pages) {
     }
     let [path, anchor] = url.split("#")
     if (absolute && path !== "") {
-      if (!path.startsWith("/azu/")) problems.push(`${name}: ${url} must be absolute (the 404 page is served for any path)`)
-      path = path.replace(/^\/azu\//, "")
+      if (!path.startsWith(BASE_PATH)) problems.push(`${name}: ${url} must be absolute (the 404 page is served for any path)`)
+      path = path.slice(BASE_PATH.length)
     }
     let target = path === "" ? file : join(absolute ? site : dirname(file), path)
     if (existsSync(target) && statSync(target).isDirectory()) target = join(target, "index.html")
@@ -70,6 +71,11 @@ for (const file of pages) {
 for (const file of walk(join(site, "assets")).filter(file => /\.(css|js)$/.test(file))) {
   const source = readFileSync(file, "utf8")
   if (/url\(\s*["']?https?:|@import|fetch\(|XMLHttpRequest|WebSocket\(/.test(source)) problems.push(`${relative(site, file)}: reaches for another host`)
+}
+
+// Each deploy replaces the whole branch, so the built site must carry the domain GitHub Pages serves it at.
+if (CUSTOM_DOMAIN && (!existsSync(join(site, "CNAME")) || readFileSync(join(site, "CNAME"), "utf8").trim() !== CUSTOM_DOMAIN)) {
+  problems.push(`CNAME must hold ${CUSTOM_DOMAIN}, or the deploy removes the custom domain`)
 }
 
 const readme = readFileSync(join(repo, "README.md"), "utf8")

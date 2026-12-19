@@ -5,12 +5,13 @@
 import { createRequire } from "node:module"
 import { mkdirSync } from "node:fs"
 import { serve } from "./serve.mjs"
+import { BASE_PATH, DOCS_BASE } from "../../lib/site.mjs"
 
 const { chromium } = createRequire(import.meta.url)("playwright")
 const shots = process.argv[2]
 if (shots) mkdirSync(shots, { recursive: true })
 const server = await serve(4175)
-const ROOT = "http://127.0.0.1:4175/azu/docs/"
+const ROOT = `http://127.0.0.1:4175${DOCS_BASE}`
 const PAGES = ["", "azu/", "azu/tutorials/getting-started", "azu/reference/api/endpoint", "cql/", "joobq/", "authly/", "session/", "cli/"]
 const SEARCHES = { endpoint: "/azu/", validate: "/azu/", migration: "/", spark: "/azu/", deploy: "/" }
 const problems = []
@@ -31,7 +32,7 @@ try {
   // The website's theme choice (localStorage azu-theme) carries over, and a choice here goes back.
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const page = await context.newPage()
-  await page.goto("http://127.0.0.1:4175/azu/")
+  await page.goto(`http://127.0.0.1:4175${BASE_PATH}`)
   await page.evaluate(() => localStorage.setItem("azu-theme", "light"))
   await page.goto(ROOT + "azu/")
   if (await page.evaluate(() => document.documentElement.classList.contains("dark"))) problems.push("light theme from the website not applied")

@@ -197,7 +197,7 @@ On rollback, a `dir.down { ... }` block runs at the same place among the changes
 mirror images, define `up` and `down` instead of `change`, with the same verbs in each. Related guides:
 
 - To update a large table in batches, see
-  [CQL: Migrate data in batches](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns#migrate-data-in-batches).
+  [CQL: Migrate data in batches](https://azutoolkit.org/docs/cql/how-to/migrations/add-columns#migrate-data-in-batches).
 - To keep data changes apart from schema changes, run `azu generate data:migration BackfillSlugs`. It writes the
   migration to `src/db/data_migrations/`, and `azu db:data:migrate` runs those.
 
@@ -264,5 +264,5 @@ migrator.pending_migrations           # the classes not applied yet
 
 - [Create models](create-models.md)
 - [Query data](query-data.md)
-- [CQL: Create a migration](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration)
+- [CQL: Create a migration](https://azutoolkit.org/docs/cql/how-to/migrations/create-migration)
 - [Working with databases](../../tutorials/working-with-databases.md)

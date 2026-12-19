@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs"
 import { defineConfig } from "vitepress"
 import { shiki } from "../scripts/tokens.mjs"
+import { SITE_URL, DOCS_BASE } from "../../lib/site.mjs"
 
 const generated = JSON.parse(readFileSync(new URL("./generated.json", import.meta.url), "utf8"))
-const SITE = "https://azutoolkit.github.io/azu"
-const BASE = "/azu/docs/"
+const SITE = SITE_URL.replace(/\/$/, "")
+const BASE = DOCS_BASE
 
 // GitHub-style heading ids, so the anchors the repositories link to (#handlercors) keep working.
 const slugify = (text: string) =>
