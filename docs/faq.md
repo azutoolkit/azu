@@ -557,7 +557,8 @@ For a running development server, `require "azu/dev"` adds the profiler and dash
 
 - **GitHub Issues**: [azutoolkit/azu/issues](https://github.com/azutoolkit/azu/issues)
 - **Crystal Community**: [Crystal Language Forum](https://forum.crystal-lang.org/)
-- **Documentation**: [Official Azu Docs](https://azutopia.gitbook.io/azu/)
+- **Discord**: [Azu Discord](https://discord.gg/INVITE), for quick questions and showing what you're building
+- **Documentation**: [Azu Toolkit docs](https://azutoolkit.org/docs/)
 
 ### Reporting issues
 
