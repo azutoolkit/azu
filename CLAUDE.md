@@ -45,6 +45,8 @@ src/azu/
 ├── policy.cr           # Azu::Policy(Record): what a principal may do with one record; endpoints ask with the `authorize` / `allowed?` macros (handler/endpoint.cr)
 ├── routable.cr         # Azu::Routable: what the router dispatches to (endpoints, upgraders, plain handlers)
 ├── router.cr + router/ # Routing on an in-house segment tree (router/tree.cr); `App#start` freezes the routers
+├── structured.cr       # Azu::Structured: JSON from outside (model output, webhooks) read into an Azu::Request and checked by its `validate` rules; `Structured.schema(T)` is its JSON Schema (OpenAPI.standalone, $defs)
+├── mcp/                # Opt-in MCP tools (`require "azu/mcp"`, entry point mcp/mcp.cr): `mcp_tool` endpoint macro, Catalog (tools from routes, input/output schema from the OpenAPI contracts), Server (JSON-RPC: initialize, ping, tools/list, tools/call), Invocation (a call dispatched through the router with the caller's principal), Handler (Streamable HTTP POST, Origin check, `approval` for `confirm: true`); docs/reference/api/mcp.md
 ├── openapi/            # Azu::OpenAPI: OpenAPI 3.1 document from Endpoint contracts + Handler (docs/reference/api/openapi.md)
 ├── endpoint.cr         # Type-safe request handlers
 ├── request.cr          # Request contracts with validation
