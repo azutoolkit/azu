@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/ai-agents/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/developer-dashboard/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/features/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/get-started/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/performance/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/cql/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/joobq/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/authly/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/session/</loc></url>
-  <url><loc>https://azutoolkit.github.io/azu/ecosystem/cli/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/ai-agents/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/developer-dashboard/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/</loc></url>
+  <url><loc>https://azutoolkit.org/features/</loc></url>
+  <url><loc>https://azutoolkit.org/get-started/</loc></url>
+  <url><loc>https://azutoolkit.org/</loc></url>
+  <url><loc>https://azutoolkit.org/performance/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/cql/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/joobq/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/authly/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/session/</loc></url>
+  <url><loc>https://azutoolkit.org/ecosystem/cli/</loc></url>
 </urlset>

@@ -1,54 +1,54 @@
-# CLI 0.1.74
+# CLI 0.1.75
 
 ## CLI
 
-- [Azu CLI](https://azutoolkit.github.io/azu/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
-- [Installation](https://azutoolkit.github.io/azu/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
-- [Quickstart](https://azutoolkit.github.io/azu/docs/cli/getting-started/quickstart): Create, run and extend your first Azu app in about 60 seconds.
-- [Project structure](https://azutoolkit.github.io/azu/docs/cli/getting-started/project-structure): Where everything lives in a generated Azu project, and the naming scheme the generators follow.
-- [Generated UI and navigation](https://azutoolkit.github.io/azu/docs/cli/generators/ui): Build and customize generated daisyUI pages with automatic application navigation.
-- [Terminal UI](https://azutoolkit.github.io/azu/docs/cli/getting-started/terminal-ui): Navigate Azu's development dashboard, inspect live data, and keep your terminal under control.
-- [Generators](https://azutoolkit.github.io/azu/docs/cli/generators/): What each azu generate type writes, how the files of one resource fit together, and where to read each generator in depth.
-- [Scaffold](https://azutoolkit.github.io/azu/docs/cli/generators/scaffold): Generate a full CRUD resource in one command, with the model, migration, endpoints, requests, services, pages and templates.
-- [Model](https://azutoolkit.github.io/azu/docs/cli/generators/model): Generate CQL ActiveRecord models and their create-table migrations from name:type attributes, with the types, modifiers and references they accept.
-- [Endpoint](https://azutoolkit.github.io/azu/docs/cli/generators/endpoint): Generate Azu endpoints for CRUD actions, web (pages and 303 redirects) or API (JSON), and see the Crystal they render to.
-- [Request](https://azutoolkit.github.io/azu/docs/cli/generators/request): Generate Azu::Request contracts per action, with the validations for create and update and the id for show, edit and destroy.
-- [Page](https://azutoolkit.github.io/azu/docs/cli/generators/page): Generate the page response of a read action with its Jinja template, or a JSON response class in an API project.
-- [Service](https://azutoolkit.github.io/azu/docs/cli/generators/service): Generate service classes for create, update and destroy, which save or delete the record a validated request describes.
-- [Middleware](https://azutoolkit.github.io/azu/docs/cli/generators/middleware): Generate an HTTP::Handler for authentication, authorization, rate limiting, CORS, logging or your own logic, and what each one does as generated.
-- [Component](https://azutoolkit.github.io/azu/docs/cli/generators/component): Generate an Azu::Component class with typed properties and a starter content block under src/components.
-- [Spark components and live scaffolds](https://azutoolkit.github.io/azu/docs/cli/generators/spark): Generate typed Spark components and database-backed live CRUD with daisyUI, bounded paging, shared services and HTTP form fallbacks.
-- [Custom validator](https://azutoolkit.github.io/azu/docs/cli/generators/custom-validator): Generate an Azu::Validator skeleton for a record, with a valid? method and the common checks to copy in.
-- [Migration](https://azutoolkit.github.io/azu/docs/cli/generators/migration): Generate a CQL migration from its name, so create, add, remove, index and drop steps come out right, with the table registered in schema.cr.
-- [Data migration](https://azutoolkit.github.io/azu/docs/cli/generators/data-migration): Generate a data migration that changes records rather than the schema, and run it with azu db:data:migrate.
-- [Authentication](https://azutoolkit.github.io/azu/docs/cli/generators/auth): Generate sign up, sign in, sign out and a protected account page for a web app, with an encrypted session cookie and login throttling.
-- [Channel](https://azutoolkit.github.io/azu/docs/cli/generators/channel): Generate an Azu::Channel, a WebSocket endpoint whose clients all receive every message any of them sends.
-- [Mailer](https://azutoolkit.github.io/azu/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email.
-- [Feature flag](https://azutoolkit.github.io/azu/docs/cli/generators/feature): Define a feature flag in the project's features initializer.
-- [JoobQ](https://azutoolkit.github.io/azu/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs.
-- [API resource](https://azutoolkit.github.io/azu/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes.
-- [Configuration](https://azutoolkit.github.io/azu/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads.
-- [Custom tasks](https://azutoolkit.github.io/azu/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks.
-- [Dashboard architecture](https://azutoolkit.github.io/azu/docs/cli/architecture/mission-control): How Azu's browser dashboard and terminal workspace share telemetry without sharing a process.
-- [Troubleshooting](https://azutoolkit.github.io/azu/docs/cli/troubleshooting/): The errors azu prints most often, grouped by symptom, with the cause and the fix for each.
-- [Command Reference](https://azutoolkit.github.io/azu/docs/cli/command-reference/): Index of every Azu CLI command with a link to its page, the global options, environment variables and exit codes.
-- [azu new](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-new): Create a new Azu project with the wizard or flags, covering project types, databases, Docker and CI, and the files it writes.
-- [azu init](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-init): Prepare an existing Crystal project for the Azu CLI by creating the directories the generators write to.
-- [azu generate](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-generate): Generate models, endpoints, requests, pages, services, migrations and whole CRUD scaffolds, previewed on a terminal and undoable with azu undo.
-- [azu dev](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-dev): Run your app in development, rebuilding and restarting it on every source change, with a dashboard for builds, the CLI's commands, a console, requests, SQL, jobs and logs.
-- [azu connect](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-connect): Monitor production from a local read-only HUD using verified SSH and sanitized metric snapshots.
-- [azu mcp](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-mcp): Connect coding assistants to the native Crystal Azu Toolkit MCP server with explicit workspace trust and reviewed changes.
-- [azu joobq](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-joobq): Inspect JoobQ queues, workflow steps, retries and dead letters from a bounded terminal dashboard.
-- [azu serve](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-serve): Compile and run the app with azu serve, restarting it when source or template files change. It is the older command beside azu dev.
-- [azu routes](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-routes): List every route of the app with its method, path, endpoint, request and response types, as a card, a table or JSON.
-- [azu config](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-config): Show the effective configuration of your app (server, TLS, templates, database, limits and more), with secrets masked.
-- [azu console](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-console): Open Crystal's interpreter with your app loaded, to run code against its models and configuration without starting the server.
-- [azu doctor](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-doctor): Check Crystal, shards, dependencies, the database, the environment, secrets and the port before you run the app. Read-only.
-- [azu test](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-test): Run the spec suite with crystal spec under the test environment, with a watch mode and name filters.
-- [Database commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
-- [Background jobs commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
-- [Session commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
-- [OpenAPI commands](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export.
-- [azu completion](https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-completion): Print a bash, zsh or fish completion script for azu, with its commands and generator names.
-- [Scripts and AI agents](https://azutoolkit.github.io/azu/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes.
-- [Production builds](https://azutoolkit.github.io/azu/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment.
+- [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
+- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
+- [Quickstart](https://azutoolkit.org/docs/cli/getting-started/quickstart): Create, run and extend your first Azu app in about 60 seconds.
+- [Project structure](https://azutoolkit.org/docs/cli/getting-started/project-structure): Where everything lives in a generated Azu project, and the naming scheme the generators follow.
+- [Generated UI and navigation](https://azutoolkit.org/docs/cli/generators/ui): Build and customize generated daisyUI pages with automatic application navigation.
+- [Terminal UI](https://azutoolkit.org/docs/cli/getting-started/terminal-ui): Navigate Azu's development dashboard, inspect live data, and keep your terminal under control.
+- [Generators](https://azutoolkit.org/docs/cli/generators/): What each azu generate type writes, how the files of one resource fit together, and where to read each generator in depth.
+- [Scaffold](https://azutoolkit.org/docs/cli/generators/scaffold): Generate a full CRUD resource in one command, with the model, migration, endpoints, requests, services, pages and templates.
+- [Model](https://azutoolkit.org/docs/cli/generators/model): Generate CQL ActiveRecord models and their create-table migrations from name:type attributes, with the types, modifiers and references they accept.
+- [Endpoint](https://azutoolkit.org/docs/cli/generators/endpoint): Generate Azu endpoints for CRUD actions, web (pages and 303 redirects) or API (JSON), and see the Crystal they render to.
+- [Request](https://azutoolkit.org/docs/cli/generators/request): Generate Azu::Request contracts per action, with the validations for create and update and the id for show, edit and destroy.
+- [Page](https://azutoolkit.org/docs/cli/generators/page): Generate the page response of a read action with its Jinja template, or a JSON response class in an API project.
+- [Service](https://azutoolkit.org/docs/cli/generators/service): Generate service classes for create, update and destroy, which save or delete the record a validated request describes.
+- [Middleware](https://azutoolkit.org/docs/cli/generators/middleware): Generate an HTTP::Handler for authentication, authorization, rate limiting, CORS, logging or your own logic, and what each one does as generated.
+- [Component](https://azutoolkit.org/docs/cli/generators/component): Generate an Azu::Component class with typed properties and a starter content block under src/components.
+- [Spark components and live scaffolds](https://azutoolkit.org/docs/cli/generators/spark): Generate typed Spark components and database-backed live CRUD with daisyUI, bounded paging, shared services and HTTP form fallbacks.
+- [Custom validator](https://azutoolkit.org/docs/cli/generators/custom-validator): Generate an Azu::Validator skeleton for a record, with a valid? method and the common checks to copy in.
+- [Migration](https://azutoolkit.org/docs/cli/generators/migration): Generate a CQL migration from its name, so create, add, remove, index and drop steps come out right, with the table registered in schema.cr.
+- [Data migration](https://azutoolkit.org/docs/cli/generators/data-migration): Generate a data migration that changes records rather than the schema, and run it with azu db:data:migrate.
+- [Authentication](https://azutoolkit.org/docs/cli/generators/auth): Generate sign up, sign in, sign out and a protected account page for a web app, with an encrypted session cookie and login throttling.
+- [Channel](https://azutoolkit.org/docs/cli/generators/channel): Generate an Azu::Channel, a WebSocket endpoint whose clients all receive every message any of them sends.
+- [Mailer](https://azutoolkit.org/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email.
+- [Feature flag](https://azutoolkit.org/docs/cli/generators/feature): Define a feature flag in the project's features initializer.
+- [JoobQ](https://azutoolkit.org/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs.
+- [API resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes.
+- [Configuration](https://azutoolkit.org/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads.
+- [Custom tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks.
+- [Dashboard architecture](https://azutoolkit.org/docs/cli/architecture/mission-control): How Azu's browser dashboard and terminal workspace share telemetry without sharing a process.
+- [Troubleshooting](https://azutoolkit.org/docs/cli/troubleshooting/): The errors azu prints most often, grouped by symptom, with the cause and the fix for each.
+- [Command Reference](https://azutoolkit.org/docs/cli/command-reference/): Index of every Azu CLI command with a link to its page, the global options, environment variables and exit codes.
+- [azu new](https://azutoolkit.org/docs/cli/command-reference/azu-new): Create a new Azu project with the wizard or flags, covering project types, databases, Docker and CI, and the files it writes.
+- [azu init](https://azutoolkit.org/docs/cli/command-reference/azu-init): Prepare an existing Crystal project for the Azu CLI by creating the directories the generators write to.
+- [azu generate](https://azutoolkit.org/docs/cli/command-reference/azu-generate): Generate models, endpoints, requests, pages, services, migrations and whole CRUD scaffolds, previewed on a terminal and undoable with azu undo.
+- [azu dev](https://azutoolkit.org/docs/cli/command-reference/azu-dev): Run your app in development, rebuilding and restarting it on every source change, with a dashboard for builds, the CLI's commands, a console, requests, SQL, jobs and logs.
+- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Monitor production from a local read-only HUD using verified SSH and sanitized metric snapshots.
+- [azu mcp](https://azutoolkit.org/docs/cli/command-reference/azu-mcp): Connect coding assistants to the native Crystal Azu Toolkit MCP server with explicit workspace trust and reviewed changes.
+- [azu joobq](https://azutoolkit.org/docs/cli/command-reference/azu-joobq): Inspect JoobQ queues, workflow steps, retries and dead letters from a bounded terminal dashboard.
+- [azu serve](https://azutoolkit.org/docs/cli/command-reference/azu-serve): Compile and run the app with azu serve, restarting it when source or template files change. It is the older command beside azu dev.
+- [azu routes](https://azutoolkit.org/docs/cli/command-reference/azu-routes): List every route of the app with its method, path, endpoint, request and response types, as a card, a table or JSON.
+- [azu config](https://azutoolkit.org/docs/cli/command-reference/azu-config): Show the effective configuration of your app (server, TLS, templates, database, limits and more), with secrets masked.
+- [azu console](https://azutoolkit.org/docs/cli/command-reference/azu-console): Open Crystal's interpreter with your app loaded, to run code against its models and configuration without starting the server.
+- [azu doctor](https://azutoolkit.org/docs/cli/command-reference/azu-doctor): Check Crystal, shards, dependencies, the database, the environment, secrets and the port before you run the app. Read-only.
+- [azu test](https://azutoolkit.org/docs/cli/command-reference/azu-test): Run the spec suite with crystal spec under the test environment, with a watch mode and name filters.
+- [Database commands](https://azutoolkit.org/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
+- [Background jobs commands](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
+- [Session commands](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
+- [OpenAPI commands](https://azutoolkit.org/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export.
+- [azu completion](https://azutoolkit.org/docs/cli/command-reference/azu-completion): Print a bash, zsh or fish completion script for azu, with its commands and generator names.
+- [Scripts and AI agents](https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes.
+- [Production builds](https://azutoolkit.org/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment.

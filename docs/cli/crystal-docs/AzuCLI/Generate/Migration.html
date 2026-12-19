@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.1.74">
+<meta name="crystal_docs.project_version" content="0.1.75">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Migration - azu_cli 0.1.74</title>
+  <title>AzuCLI::Generate::Migration - azu_cli 0.1.75</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.1.74
+        0.1.75
       </span>
     </div>
   </div>
@@ -2148,6 +2148,15 @@
   
   <dl>
     
+      <dt class="entry-const" id="COLUMNS_IN_NAME">
+        <strong>COLUMNS_IN_NAME</strong> = <code>{<span class="s">&quot;add_columns&quot;</span> <span class="o">=&gt;</span> <span class="s">/\Aadd_(.+)_to_/</span>, <span class="s">&quot;remove_columns&quot;</span> <span class="o">=&gt;</span> <span class="s">/\Aremove_(.+)_from_/</span>, <span class="s">&quot;change_columns&quot;</span> <span class="o">=&gt;</span> <span class="s">/\Achange_(.+)_in_/</span>}</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The words between the verb and the table cut at the last separator, as <code><a href="../../AzuCLI/Generate/Migration.html#NAME_PREFIXES">NAME_PREFIXES</a></code> finds the table.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="NAME_PREFIXES">
         <strong>NAME_PREFIXES</strong> = <code>[<span class="s">/^create_/</span>, <span class="s">/^update_/</span>, <span class="s">/^delete_/</span>, <span class="s">/^drop_/</span>, <span class="s">/^add_.*_to_/</span>, <span class="s">/^remove_.*_from_/</span>, <span class="s">/^change_.*_in_/</span>]</code>
       </dt>
@@ -2257,7 +2266,7 @@
       <li class="entry-summary">
         <a href="#column_names%3AArray%28String%29-instance-method" class="signature"><strong>#column_names</strong> : Array(String)</a>
         
-          <div class="summary"><p>Extract column names from migration name</p></div>
+          <div class="summary"><p>The columns the migration changes: the fields given (<code>avatar_url:string</code>), else the words of the name between the verb and the table, one column per <code>_and_</code> (<code>add_avatar_url_and_bio_to_users</code> is avatar_url and bio).</p></div>
         
       </li>
     
@@ -2620,7 +2629,8 @@ nowhere to go, which is the one case refused.</p>
       
         <div class="doc">
           
-          <p>Extract column names from migration name</p>
+          <p>The columns the migration changes: the fields given (<code>avatar_url:string</code>), else the words of the name between
+the verb and the table, one column per <code>_and_</code> (<code>add_avatar_url_and_bio_to_users</code> is avatar_url and bio).</p>
         </div>
       
       <br/>

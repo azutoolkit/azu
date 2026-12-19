@@ -1,4 +1,4 @@
-<!-- https://azutoolkit.github.io/azu/docs/joobq/ -->
+<!-- https://azutoolkit.org/docs/joobq/ -->
 # Introduction
 
 JoobQ runs background jobs for Crystal applications on the Redis you already have. JoobQ Pro adds durable workflows and coordination on top of it, and JoobQUI is a self-hosted console and API that operates both, with workers in eight more languages.
@@ -34,7 +34,7 @@ Versions are stated once, on the [compatibility page](/joobq/reference/compatibi
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/tutorials/ -->
+<!-- https://azutoolkit.org/docs/joobq/tutorials/ -->
 # Tutorials
 
 Each tutorial has one outcome and numbered steps, with the output you should see after each one. Start with the first background job; it takes under five minutes. The label after each page says which part of JoobQ it uses: Core, Pro or JoobQUI.
@@ -56,7 +56,7 @@ Each tutorial has one outcome and numbered steps, with the output you should see
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/tutorials/first-background-job -->
+<!-- https://azutoolkit.org/docs/joobq/tutorials/first-background-job -->
 # Your first background job
 
 *Tutorial · Core*
@@ -210,7 +210,7 @@ You have run a typed job through Redis and stopped its worker cleanly. On the ma
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/tutorials/first-pro-workflow -->
+<!-- https://azutoolkit.org/docs/joobq/tutorials/first-pro-workflow -->
 # Your first Pro workflow
 
 *Tutorial · Pro*
@@ -339,7 +339,7 @@ You have run an activity through the workflow engine: the run's steps were recor
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/tutorials/parallel-workflow-dsl -->
+<!-- https://azutoolkit.org/docs/joobq/tutorials/parallel-workflow-dsl -->
 # Build a parallel workflow with the DSL
 
 *Tutorial · Pro · Preview*
@@ -441,7 +441,7 @@ flowchart LR
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/ -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/ -->
 # How-to Guides
 
 Each guide reaches one goal: prerequisites, steps and a check that it worked. The label after each page says which part of JoobQ it applies to: Core, Pro or JoobQUI.
@@ -501,7 +501,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/install -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/install -->
 # Install JoobQ and its prerequisites
 
 *How-to · Core · Pro*
@@ -557,7 +557,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/use-joobq-in-azu -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/use-joobq-in-azu -->
 # Use JoobQ in an Azu application
 
 *How-to · Core*
@@ -618,7 +618,7 @@ azu joobq --boot src/initializers/joobq.cr
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/write-and-enqueue-jobs -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/write-and-enqueue-jobs -->
 # Write and enqueue jobs
 
 *How-to · Core*
@@ -656,7 +656,7 @@ The worker's log shows `Job completed successfully` with the `jid` that `enqueue
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/schedule-jobs -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/schedule-jobs -->
 # Delay and schedule jobs
 
 *How-to · Core*
@@ -740,7 +740,7 @@ The report ran on the `reports` queue's worker, so it has the queue's retries an
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/configure-queues -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/configure-queues -->
 # Configure queues and worker counts
 
 *How-to · Core*
@@ -783,7 +783,7 @@ The most jobs one process runs at once on a queue is workers times `worker_batch
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/tune-concurrency-and-shutdown -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/tune-concurrency-and-shutdown -->
 # Tune concurrency and shutdown
 
 *How-to · Core*
@@ -817,7 +817,7 @@ CRYSTAL_WORKERS=4 ./bin/worker
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/handle-failures -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/handle-failures -->
 # Set retries and handle failures
 
 *How-to · Core · Pro*
@@ -859,7 +859,7 @@ azu jobs:retry --queue orders --limit 1 --dry-run
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/configure-an-application -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/configure-an-application -->
 # Configure an application
 
 *How-to · Core*
@@ -903,7 +903,7 @@ crystal run src/worker.cr
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/connect-to-redis -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/connect-to-redis -->
 # Connect to Redis
 
 *How-to · Core*
@@ -973,7 +973,7 @@ Keep the hostname the same as the one on the server certificate; do not turn ver
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/run-workers -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/run-workers -->
 # Run workers
 
 *How-to · Core · Pro*
@@ -1024,7 +1024,7 @@ CRYSTAL_WORKERS=4 ./bin/worker
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/use-clients-and-producers -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/use-clients-and-producers -->
 # Use clients and producers
 
 *How-to · Core · Pro*
@@ -1069,7 +1069,7 @@ result = client.result(id, timeout: 10.seconds)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/write-idempotent-jobs -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/write-idempotent-jobs -->
 # Write idempotent jobs
 
 *How-to · Core*
@@ -1097,7 +1097,7 @@ result = client.result(id, timeout: 10.seconds)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/thin-jobs -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/thin-jobs -->
 # Keep jobs thin
 
 *How-to · Core*
@@ -1160,7 +1160,7 @@ Run `crystal run src/receipt_worker.cr`. It prints `Order 42: 2500 cents`; stop 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/transactional-outbox -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/transactional-outbox -->
 # Enqueue from a transactional outbox
 
 *How-to · Core*
@@ -1205,7 +1205,7 @@ COMMIT;
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/add-pro -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/add-pro -->
 # Add Pro to an existing application
 
 *How-to · Pro*
@@ -1252,7 +1252,7 @@ COMMIT;
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/rate-limit-a-job-class -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/rate-limit-a-job-class -->
 # Rate-limit a job class
 
 *How-to · Pro*
@@ -1334,7 +1334,7 @@ No more than two requests start in any one-second window, whatever the number of
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/run-cron-and-recurring-jobs -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/run-cron-and-recurring-jobs -->
 # Run cron and recurring jobs
 
 *How-to · Core*
@@ -1415,7 +1415,7 @@ Each run reached the `digests` queue, so a failing run is retried and dead-lette
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/build-and-run-workflows -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows -->
 # Build and run workflows
 
 *How-to · Pro*
@@ -1480,7 +1480,7 @@ The program prints `Processed order 42`.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/wait-for-approval -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/wait-for-approval -->
 # Wait for approval
 
 *How-to · Pro*
@@ -1552,7 +1552,7 @@ The program prints `Approved order 42`, and `client.query(id, "approval")` retur
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/fan-out-and-join -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/fan-out-and-join -->
 # Fan out and join
 
 *How-to · Pro*
@@ -1602,7 +1602,7 @@ flowchart LR
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/sagas-and-compensation -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/sagas-and-compensation -->
 # Compensate with a saga
 
 *How-to · Pro*
@@ -1694,7 +1694,7 @@ sequenceDiagram
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/test-workflows -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/test-workflows -->
 # Test workflows
 
 *How-to · Pro*
@@ -1742,7 +1742,7 @@ The spec passes, and every scenario of step 3 ends with the expected status and 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/migrate-to-the-workflow-dsl -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/migrate-to-the-workflow-dsl -->
 # Migrate to the workflow DSL
 
 *How-to · Pro · Preview*
@@ -1779,7 +1779,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/pause-queues-during-an-outage -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/pause-queues-during-an-outage -->
 # Pause queues during an outage
 
 *How-to · Core · JoobQUI*
@@ -1822,7 +1822,7 @@ On a Prometheus server, alert on `joobqui_queue_paused == 1` lasting longer than
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/deploy-workers -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/deploy-workers -->
 # Deploy and scale workers
 
 *How-to · Core · Pro*
@@ -1942,7 +1942,7 @@ puts result["process"].as_s
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/prepare-a-cloud-deployment -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/prepare-a-cloud-deployment -->
 # Prepare a cloud deployment
 
 *How-to · Core · Pro*
@@ -1985,7 +1985,7 @@ Every row of the table has its evidence recorded.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/deploy-on-kubernetes -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/deploy-on-kubernetes -->
 # Deploy on Kubernetes
 
 *How-to · Core · Pro*
@@ -2080,7 +2080,7 @@ kubectl -n orders logs deployment/orders-worker
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/redis-and-recovery -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/redis-and-recovery -->
 # Set up Redis and recovery
 
 *How-to · Core · Pro*
@@ -2127,7 +2127,7 @@ maxmemory-policy noeviction
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/operate-and-upgrade -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/operate-and-upgrade -->
 # Operate and upgrade
 
 *How-to · Core · Pro*
@@ -2189,7 +2189,7 @@ Workers with build ids still take compensations from the shared activity queue, 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/recover-and-migrate -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/recover-and-migrate -->
 # Recover and migrate
 
 *How-to · Core · Pro*
@@ -2249,7 +2249,7 @@ Every job and run id from step 1 is either complete with its effect checked, or 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/measure-performance -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/measure-performance -->
 # Measure performance
 
 *How-to · Core*
@@ -2278,7 +2278,7 @@ You have a table of completed jobs per second and p99 completion time per settin
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/troubleshoot -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/troubleshoot -->
 # Troubleshoot
 
 *How-to · Core · Pro*
@@ -2321,7 +2321,7 @@ When reporting an issue, include redacted configuration, exact revisions, proces
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/how-to/secure-management-access -->
+<!-- https://azutoolkit.org/docs/joobq/how-to/secure-management-access -->
 # Secure management access
 
 *How-to · Core · Pro*
@@ -2384,7 +2384,7 @@ Every route, the health check included, needs a token. A worker with the API on 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/ -->
+<!-- https://azutoolkit.org/docs/joobq/reference/ -->
 # Reference
 
 Reference pages are tables that mirror the code at the versions on the [compatibility page](/joobq/reference/compatibility). The label after each page says which part of JoobQ it describes: Core, Pro or JoobQUI.
@@ -2420,7 +2420,7 @@ Reference pages are tables that mirror the code at the versions on the [compatib
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/compatibility -->
+<!-- https://azutoolkit.org/docs/joobq/reference/compatibility -->
 # Compatibility and support policy
 
 *Reference · Core · Pro · JoobQUI*
@@ -2526,7 +2526,7 @@ Vulnerabilities are reported privately, as [SECURITY.md](https://github.com/azut
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix -->
+<!-- https://azutoolkit.org/docs/joobq/reference/feature-matrix -->
 # Open Source vs Pro vs JoobQUI feature matrix
 
 *Reference · Core · Pro · JoobQUI*
@@ -2588,7 +2588,7 @@ Vulnerabilities are reported privately, as [SECURITY.md](https://github.com/azut
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/configuration -->
+<!-- https://azutoolkit.org/docs/joobq/reference/configuration -->
 # Configuration
 
 *Reference · Core · Pro*
@@ -2688,7 +2688,7 @@ A stored job carries its format version as `"v"`. See [Recover and migrate](/joo
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/core-api -->
+<!-- https://azutoolkit.org/docs/joobq/reference/core-api -->
 # Core API
 
 *Reference · Core*
@@ -2786,7 +2786,7 @@ JoobQ ships no OpenAPI file for these routes. Pro adds routes to the same API wh
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/public-api -->
+<!-- https://azutoolkit.org/docs/joobq/reference/public-api -->
 # Public API
 
 *Reference · Core*
@@ -2928,7 +2928,7 @@ Still callable; the compiler warns at each call site. Removed no sooner than the
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/error-codes -->
+<!-- https://azutoolkit.org/docs/joobq/reference/error-codes -->
 # Error codes
 
 *Reference · Core*
@@ -2975,7 +2975,7 @@ the full registry is `errors/codes.json` in the joobqui repository.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/delivery-guarantees -->
+<!-- https://azutoolkit.org/docs/joobq/reference/delivery-guarantees -->
 # Delivery guarantees
 
 *Reference · Core*
@@ -3022,7 +3022,7 @@ For the mechanisms, read [Reliability and recovery](/joobq/explanation/reliabili
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api -->
+<!-- https://azutoolkit.org/docs/joobq/reference/pro-api -->
 # Pro API
 
 *Reference · Pro*
@@ -3109,7 +3109,7 @@ Both need a `JoobQ::Delivery::Runtime`.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-dsl -->
+<!-- https://azutoolkit.org/docs/joobq/reference/workflow-dsl -->
 # Workflow DSL reference
 
 *Reference · Pro · Preview*
@@ -3204,7 +3204,7 @@ For queries, scopes, updates, version changes, and continuation, see [lifecycle 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls -->
+<!-- https://azutoolkit.org/docs/joobq/reference/workflow-lifecycle-controls -->
 # Lifecycle controls
 
 *Reference · Pro · Preview*
@@ -3281,7 +3281,7 @@ See the [migration guide](/joobq/how-to/migrate-to-the-workflow-dsl) before conv
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/reference/azu-cli-and-terminal -->
+<!-- https://azutoolkit.org/docs/joobq/reference/azu-cli-and-terminal -->
 # Azu CLI and terminal dashboard
 
 *Reference · Core · Pro*
@@ -3322,7 +3322,7 @@ Mutating commands (`jobs:pause`, `jobs:resume`, `jobs:retry`, `jobs:clear`) take
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/ -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/ -->
 # Explanation
 
 Explanation pages give the background behind the tasks: the model, the trade-offs and the limits. Each one shows the idea in a diagram and a small program you can run, and says where JoobQUI fits. The label after each page says which part of JoobQ it covers: Core, Pro or JoobQUI.
@@ -3357,7 +3357,7 @@ Explanation pages give the background behind the tasks: the model, the trade-off
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/why-joobq -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/why-joobq -->
 # Why JoobQ
 
 *Explanation · Core · Pro · JoobQUI*
@@ -3448,7 +3448,7 @@ Know the limits before you choose: jobs come out of a queue oldest first (first 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/application-architecture -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/application-architecture -->
 # Architecture at a glance
 
 *Explanation · Core · Pro · JoobQUI*
@@ -3557,7 +3557,7 @@ JoobQUI instances elect a leader per role with a Redis lease (`joobqui:lease:ale
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/pro-features -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/pro-features -->
 # Open Source vs Pro vs JoobQUI
 
 *Explanation · Core · Pro · JoobQUI*
@@ -3649,7 +3649,7 @@ The full, row-by-row list is the [feature matrix](/joobq/reference/compatibility
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/job-lifecycle -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/job-lifecycle -->
 # Jobs and payloads
 
 *Explanation · Core*
@@ -3754,7 +3754,7 @@ A job can run more than once: a worker can finish the work and die before it rec
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/queues-and-workers -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/queues-and-workers -->
 # Queues and priorities
 
 *Explanation · Core*
@@ -3847,7 +3847,7 @@ The deprecated `POST /joobq/jobs` route validates a `priority` field (0 to 100) 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/workers-and-concurrency -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/workers-and-concurrency -->
 # Workers and concurrency
 
 *Explanation · Core*
@@ -3967,7 +3967,7 @@ A job put back at shutdown runs again from the start on the next worker. Its `pe
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/retries-and-dead-letters -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/retries-and-dead-letters -->
 # Retries, backoff and the DLQ
 
 *Explanation · Core*
@@ -4094,7 +4094,7 @@ The DLQ is a Redis sorted set that grows until you purge it: `dead_letter_ttl` i
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/delayed-and-recurring-jobs -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/delayed-and-recurring-jobs -->
 # Cron and recurring jobs
 
 *Explanation · Core · Pro · JoobQUI*
@@ -4195,7 +4195,7 @@ Every failure was only logged. To keep retries, make the recurring callback enqu
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/rate-limiting-and-throttling -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/rate-limiting-and-throttling -->
 # Rate limiting and throttling
 
 *Explanation · Core · Pro*
@@ -4368,7 +4368,7 @@ A Core throttle in each of five processes allows five times the limit. A Pro per
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/reliability-and-recovery -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/reliability-and-recovery -->
 # Reliability and recovery
 
 *Explanation · Core · Pro*
@@ -4503,7 +4503,7 @@ Two cases are not recovered automatically today:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/durable-workflows -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/durable-workflows -->
 # Workflows and sagas
 
 *Explanation · Pro*
@@ -4636,7 +4636,7 @@ A compensation is another activity: it can fail or run twice, and it is not a da
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/distributed-coordination -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/distributed-coordination -->
 # Batches and unique jobs
 
 *Explanation · Pro · Preview*
@@ -4753,7 +4753,7 @@ The program creates and seals a one-member batch, admits `invoice-42` once and i
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/delivery -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/delivery -->
 # Delivery
 
 *Explanation · Core · Preview*
@@ -4838,7 +4838,7 @@ Drained cleanly: true
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability -->
+<!-- https://azutoolkit.org/docs/joobq/explanation/metrics-and-observability -->
 # Live observability and metrics
 
 *Explanation · Core · Pro · JoobQUI*
@@ -4917,7 +4917,7 @@ Pro's `WebhookAlertHandler` only logs that it would send a webhook. For alert no
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/validation -->
+<!-- https://azutoolkit.org/docs/joobq/validation -->
 # Documentation validation
 
 The [compatibility page](/joobq/reference/compatibility) records the release baselines. Executable fixtures live in `examples/docs/`; their committed lockfiles resolve Core and Pro separately. The quick-start Crystal code is checked byte-for-byte against its executable fixture.
@@ -5049,7 +5049,7 @@ For Site Git Sync, use the root `gitbook-docs.yaml`, which maps the unified book
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/joobq/releasing -->
+<!-- https://azutoolkit.org/docs/joobq/releasing -->
 # Automatic releases
 
 A push to `master` that changes code (not only documentation) and passes the

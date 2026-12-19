@@ -1,4 +1,4 @@
-<!-- https://azutoolkit.github.io/azu/docs/cli/ -->
+<!-- https://azutoolkit.org/docs/cli/ -->
 # Azu CLI
 
 Azu CLI takes you from an empty directory to a running Crystal application, then keeps the tools you need close by: generators, migrations, live diagnostics, background jobs, and a console.
@@ -118,7 +118,7 @@ Ctrl-P navigate   [ / ] page   Tab focus   Enter inspect   h help
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/getting-started/installation -->
+<!-- https://azutoolkit.org/docs/cli/getting-started/installation -->
 # Installation
 
 Azu CLI is one binary, built from source with Crystal. There is no Homebrew formula and no prebuilt release binary yet.
@@ -312,7 +312,7 @@ project's own code.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/getting-started/quickstart -->
+<!-- https://azutoolkit.org/docs/cli/getting-started/quickstart -->
 # Quickstart
 
 Create a web project, start the dev server and scaffold a CRUD resource while it runs. No database server needed.
@@ -463,7 +463,7 @@ azu db:status
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/getting-started/project-structure -->
+<!-- https://azutoolkit.org/docs/cli/getting-started/project-structure -->
 # Project structure
 
 Every generator writes to a predictable place with a predictable name, so you can find code without searching. This page is the map.
@@ -592,7 +592,7 @@ Generated resource names avoid reserved ones such as `Templates`, so a resource 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/ui -->
+<!-- https://azutoolkit.org/docs/cli/generators/ui -->
 # Generated UI and navigation
 
 ## Overview
@@ -708,7 +708,7 @@ After changing generator markup or frontend dependencies, run `sh scripts/build_
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/getting-started/terminal-ui -->
+<!-- https://azutoolkit.org/docs/cli/getting-started/terminal-ui -->
 # Terminal UI
 
 ## Overview & visual demo
@@ -809,7 +809,7 @@ Page 1/2 · [ / ] page · Tab select · Enter inspect
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/ -->
+<!-- https://azutoolkit.org/docs/cli/generators/ -->
 # Generators
 
 `azu g` (or `azu generate`) writes the files for one layer of an Azu app: models and migrations, endpoints, requests, services, pages and middleware. Every file follows the Azu contract style, so the layers agree on names and types. Each generator has its own page below. This one shows how they fit together.
@@ -967,7 +967,7 @@ Names must be valid Crystal identifiers, singular and plural must differ, and Az
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/scaffold -->
+<!-- https://azutoolkit.org/docs/cli/generators/scaffold -->
 # Scaffold
 
 `azu g scaffold` writes a complete CRUD resource in the Azu contract style: a model and its migration, seven endpoints, request contracts, services, pages and Jinja templates. In an API project, or with `--api-only`, it writes JSON responses instead of pages and templates. [`azu g api_resource`](/cli/generators/api-resource) is the same generator with the API layout forced on.
@@ -1283,7 +1283,7 @@ Attribute types are checked here. A `title:foo` stops the run with `Unsupported 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/model -->
+<!-- https://azutoolkit.org/docs/cli/generators/model -->
 # Model
 
 `azu g model` writes a CQL model to `src/models/` and a create-table migration to `src/db/migrations/`. When `src/db/schema.cr` exists, it also appends the table to that file. The model holds columns and associations only. Validation lives in the request contracts.
@@ -1487,7 +1487,7 @@ Don't name an attribute after a Crystal keyword or a method the model already ha
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/endpoint -->
+<!-- https://azutoolkit.org/docs/cli/generators/endpoint -->
 # Endpoint
 
 `azu g endpoint` writes one `Azu::Endpoint` struct per action, under `src/endpoints/<plural>/`. A web endpoint answers reads with a page and writes with a `303` redirect. An API endpoint answers with JSON. The endpoint names its request and its response, but it doesn't create them: generate those with `azu g request` and `azu g page`, or use `azu g scaffold` to make everything at once.
@@ -1655,7 +1655,7 @@ Don't pass `--force` over an endpoint you have edited. It overwrites the file wi
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/request -->
+<!-- https://azutoolkit.org/docs/cli/generators/request -->
 # Request
 
 `azu g request` writes one `Azu::Request` struct per action, under `src/requests/<plural>/`. Create and update carry the resource's attributes. Show, edit and destroy carry the `id` from the route. Index and new carry nothing. The request is where input gets validated, so the endpoint and the service can trust what they receive.
@@ -1803,7 +1803,7 @@ Don't reuse one request for create and update. Create requires the strings and u
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/page -->
+<!-- https://azutoolkit.org/docs/cli/generators/page -->
 # Page
 
 `azu g page` writes the response of one read action. In a web project that's a page class under `src/pages/<plural>/` and its Jinja template under `public/templates/<app>/<plural>/`. In an API project, or with `--api-only`, it writes a JSON response class under `src/responses/` instead. That only covers `index` and `show`.
@@ -1949,7 +1949,7 @@ Don't remove the `| e` filters from the generated `.jinja` templates. User value
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/service -->
+<!-- https://azutoolkit.org/docs/cli/generators/service -->
 # Service
 
 `azu g service` writes one class per write action under `src/services/<plural>/`. A service takes the validated request, saves or deletes the record, and returns it. It doesn't validate: the request already did that.
@@ -2087,7 +2087,7 @@ Don't call a service with a request you built by hand from `params`. Skipping th
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/middleware -->
+<!-- https://azutoolkit.org/docs/cli/generators/middleware -->
 # Middleware
 
 `azu g middleware` writes one `HTTP::Handler` class to `src/middleware/<name>_middleware.cr`. `--type` picks the skeleton: `authentication` (the default), `authorization`, `logging`, `cors`, `rate_limiting` or `custom`. Any other value is refused with exit code 2. Every skeleton compiles as generated and fails closed: nothing passes an authentication or authorization handler until you configure it. The generator doesn't register the handler for you.
@@ -2242,7 +2242,7 @@ The `authentication` type is one shared token, which suits a service-to-service 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/component -->
+<!-- https://azutoolkit.org/docs/cli/generators/component -->
 # Component
 
 `azu g component` writes one `Azu::Component` class under `src/components/`. Each `name:type` attribute becomes a typed property, with a default for the types that have one, and the class comes with a placeholder `content` method to replace. The project loads `src/components/**` at boot, so a new component is available to the app without a require.
@@ -2385,7 +2385,7 @@ The `content` method and the `UserCardComponent` text are placeholders. Replace 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/spark -->
+<!-- https://azutoolkit.org/docs/cli/generators/spark -->
 # Spark components and live scaffolds
 
 ## Overview & visual demo
@@ -2486,7 +2486,7 @@ Run `scripts/e2e_spark_app.sh` from the CLI repository after building `bin/azu` 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/custom-validator -->
+<!-- https://azutoolkit.org/docs/cli/generators/custom-validator -->
 # Custom validator
 
 `azu g validator` writes one `Azu::Validator` class for a record type. Its `valid?` method returns an empty error list, and the file carries a comment block of the usual checks to copy from. The command takes no rule options, so the checks are yours to write.
@@ -2626,7 +2626,7 @@ The uniqueness pattern in the comment is a query, so two requests can both pass 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/migration -->
+<!-- https://azutoolkit.org/docs/cli/generators/migration -->
 # Migration
 
 `azu g migration` writes one `CQL::Migration` class under `src/db/migrations/`. The name decides what the migration does: `create_comments` makes a table and registers it in `src/db/schema.cr`, `add_slug_to_posts` adds a column, and `remove_title_from_posts` drops one. Run the file with `azu db:migrate`.
@@ -2679,7 +2679,7 @@ azu g migration add_slug_to_posts slug:string
 azu g migration remove_title_from_posts title:string
 ```
 
-For `add_`, the columns come from the name (`add_name_and_email_to_users`) and their types from the `name:type` arguments. For `remove_`, the arguments name the columns.
+The `name:type` arguments are the columns (`add_avatar_to_users avatar_url:string` adds `avatar_url`). Without arguments the name gives them, `_and_` between two (`add_avatar_url_and_bio_to_users` adds `avatar_url` and `bio`, both `String`).
 
 </Tab>
 
@@ -2835,7 +2835,7 @@ See [database commands](/cli/command-reference/azu-db) for the rest.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/data-migration -->
+<!-- https://azutoolkit.org/docs/cli/generators/data-migration -->
 # Data migration
 
 `azu g data:migration` writes one `CQL::Migration` class under `src/db/data_migrations/`. Its `up` and `down` change records: backfill a column, move rows between tables, normalize values. It does not change the schema. Schema migrations and data migrations share one version sequence, so their timestamps never repeat, and you run the data ones with `azu db:data:migrate`.
@@ -2992,7 +2992,7 @@ Data and schema migrations share one version sequence: the generator takes the t
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/auth -->
+<!-- https://azutoolkit.org/docs/cli/generators/auth -->
 # Authentication
 
 `azu g auth` writes a complete session-cookie login for a web project: a `User` model and its migration, registration, sign in, sign out and an `/account` page that needs a signed-in user. Passwords are bcrypt digests and the session is an encrypted cookie, so there is no extra service to run. Sign-in and sign-up are throttled by code the generator writes. API projects are refused.
@@ -3292,7 +3292,7 @@ Don't commit `.env`, and don't put `SESSION_SECRET` in code. Set it in your host
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/channel -->
+<!-- https://azutoolkit.org/docs/cli/generators/channel -->
 # Channel
 
 `azu g channel` writes one `Azu::Channel` class under `src/channels/`, served at a WebSocket path named after the channel. Every message a client sends goes to every client of the channel, the sender included. The project loads `src/channels/**` at boot. Change `on_connect` and `on_message` to add rooms, authentication or filtering.
@@ -3436,7 +3436,7 @@ Origins are checked against `WEBSOCKET_ALLOWED_ORIGINS`, and messages above `WEB
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/mailer -->
+<!-- https://azutoolkit.org/docs/cli/generators/mailer -->
 # Mailer
 
 `azu generate mailer` writes a mailer on azu's `azu/mail`: a class with one method per email, an HTML and a
@@ -3540,7 +3540,7 @@ Don't put SMTP credentials in a file you commit. `MAIL_URL` belongs in the envir
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/feature -->
+<!-- https://azutoolkit.org/docs/cli/generators/feature -->
 # Feature flag
 
 `azu generate feature` defines a flag on azu's `azu/features`. The first flag writes
@@ -3624,7 +3624,7 @@ Don't use a flag as an access check. A flag decides what is shown or tried; who 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/joobq -->
+<!-- https://azutoolkit.org/docs/cli/generators/joobq -->
 # JoobQ
 
 `azu g joobq` adds JoobQ to a project: three YAML configs (development, production and test), an initializer that reads `REDIS_URL`, an example job and `src/worker.cr`. `azu g job` writes one `JoobQ::Job` struct per job, with typed parameters. A worker started with `azu jobs:worker` runs the queues the initializer registers.
@@ -3867,7 +3867,7 @@ Don't put a Redis password in `src/initializers/joobq.cr`. The file is committed
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/generators/api-resource -->
+<!-- https://azutoolkit.org/docs/cli/generators/api-resource -->
 # API resource
 
 `azu g api_resource` writes a JSON API for one resource: five endpoints (index, show, create, update, destroy), request contracts, services, response classes, a model and its migration. It writes no pages, templates, `new` or `edit` routes, in a web project or an API project. It is the [scaffold](/cli/generators/scaffold) with the API layout forced on, so `azu g scaffold post ... --api-only` writes the same files.
@@ -4123,7 +4123,7 @@ The app can export an OpenAPI description of its routes. See [OpenAPI commands](
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/advanced/configuration -->
+<!-- https://azutoolkit.org/docs/cli/advanced/configuration -->
 # Configuration
 
 Your app is configured by environment variables, loaded from `.env` files. There is no configuration file: the CLI itself reads a handful of environment variables and nothing else.
@@ -4250,7 +4250,7 @@ The CLI loads the `.env*` files of whatever project it runs in, for every comman
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/advanced/custom-tasks -->
+<!-- https://azutoolkit.org/docs/cli/advanced/custom-tasks -->
 # Custom tasks
 
 Projects made with `azu new` (example code on, the default) include a small task runner built on [Topia](https://github.com/azutoolkit/topia). Use it for the scripts your project needs: cleaning, seeding, exporting, anything you'd otherwise keep in a shell file.
@@ -4331,7 +4331,7 @@ Don't put secrets in a task's command line. Read them from the environment, whic
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/architecture/mission-control -->
+<!-- https://azutoolkit.org/docs/cli/architecture/mission-control -->
 # Dashboard architecture
 
 ## Overview & visual demo
@@ -4430,7 +4430,7 @@ Lost application connection:     Stale sample · waiting for application
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/troubleshooting/ -->
+<!-- https://azutoolkit.org/docs/cli/troubleshooting/ -->
 # Troubleshooting
 
 Most azu errors name what to fix: a file and line, a variable, or a hint under the failing check. Start with `azu doctor`, then find the message below and apply its fix. When `azu dev` cannot build, the app you were running keeps running and the card shows the compiler's message.
@@ -4853,7 +4853,7 @@ Don't `kill -9` `azu dev`: the app it started keeps running and holds the port. 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/ -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/ -->
 # Command Reference
 
 ## Overview & visual demo
@@ -4973,7 +4973,7 @@ Most commands work from the project root. `init`, `routes`, `console` and `dev` 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-new -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-new -->
 # azu new
 
 ## Overview & visual demo
@@ -5292,7 +5292,7 @@ With JoobQ on (the default for web and api), the project has `config/jobs.yml`, 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-init -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-init -->
 # azu init
 
 ## Overview & visual demo
@@ -5382,7 +5382,7 @@ These directories, created if missing:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-generate -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-generate -->
 # azu generate
 
 ## Overview & visual demo
@@ -5629,7 +5629,7 @@ See [Spark generators](/cli/generators/spark) for live components and `scaffold 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-dev -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-dev -->
 # azu dev
 
 ## Workspace HUD
@@ -5864,7 +5864,7 @@ Use `azu dev --snapshot /absolute/private/path/store/snapshot.json` to atomicall
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-connect -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-connect -->
 # azu connect
 
 ## Overview
@@ -6054,7 +6054,7 @@ actual deployment before connecting.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-mcp -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-mcp -->
 # azu mcp
 
 ## Overview
@@ -6128,7 +6128,7 @@ The snapshot exporter merges authentication frames with the latest application s
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-joobq -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-joobq -->
 # azu joobq
 
 ## Overview & visual demo
@@ -6209,7 +6209,7 @@ The default adapter redacts common credential keys in job payloads and never wri
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-serve -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-serve -->
 # azu serve
 
 ## Overview & visual demo
@@ -6330,7 +6330,7 @@ For a production run, build the binary yourself or use the generated `Dockerfile
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-routes -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-routes -->
 # azu routes
 
 ## Overview & visual demo
@@ -6447,7 +6447,7 @@ The script requires `src/<project>.cr`, which every generated web and api projec
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-config -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-config -->
 # azu config
 
 ## Overview & visual demo
@@ -6571,7 +6571,7 @@ If the app can't be loaded, the last lines of the compiler's output are shown. A
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-console -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-console -->
 # azu console
 
 ## Overview & visual demo
@@ -6671,7 +6671,7 @@ The scratch file is deleted when the command ends. After a crash or SIGKILL it c
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-doctor -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-doctor -->
 # azu doctor
 
 `azu doctor` runs nine checks on the project and the machine it runs on and reports each one as ok, a warning or a failure. It changes nothing, and it never prints a variable's value or the password in a URL.
@@ -6776,7 +6776,7 @@ Don't read a clean run as proof the app works. Doctor checks the environment, no
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-test -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-test -->
 # azu test
 
 `azu test` (alias `azu t`) runs `crystal spec` for your project with `CRYSTAL_ENV=test`, so the `.env.test` file is the one that applies. It adds a watch mode that reruns the suite when a file under `src/` or `spec/` changes, and a `--filter` that picks examples by name.
@@ -6887,7 +6887,7 @@ Don't export `DATABASE_URL` in your shell for the tests. It wins over `.env.test
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-db -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-db -->
 # Database commands
 
 The `db:*` commands manage the database of a CQL project: create it, run and roll back migrations, reset it, seed it and show migration status. They take the connection from `DATABASE_URL` or the `AZU_DB_*` variables, and the environment from `AZU_ENV` or `CRYSTAL_ENV`.
@@ -7131,7 +7131,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-jobs -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
 Generated applications target Azu `>= 1.6.1, < 2.0`, CQL `>= 1.2.1, < 2.0` and JoobQ `~> 0.8`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
@@ -7301,7 +7301,7 @@ waiting jobs cannot be recovered by the CLI. Prefer pause when stopping intake.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-session -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-session -->
 # Session commands
 
 `azu session:setup` gives a web project sessions in one command: a typed `UserSession`, its store, the session handler, and a random `SESSION_SECRET` in your git-ignored `.env`. `azu session:clear` deletes the sessions kept in Redis. For sign-in, use `azu generate auth`: it sets up the same session and the sign-in pages with it.
@@ -7419,7 +7419,7 @@ Don't use `session:clear` to log everyone out of cookie sessions. It refuses. Ch
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-openapi -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-openapi -->
 # OpenAPI commands
 
 `azu openapi:generate` writes models, endpoints, requests and pages from an OpenAPI document. `azu openapi:export` goes the other way: it builds the document from the endpoints your app really declares.
@@ -7520,7 +7520,7 @@ Don't read a missing file after a failed export as a bug in the spec. A compile 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/azu-completion -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-completion -->
 # azu completion
 
 `azu completion` prints a shell completion script to stdout. Load it with `eval` in your shell's startup file, or save it into your shell's completions directory.
@@ -7661,7 +7661,7 @@ Don't expect every flag to complete. Bash completes values for `--shell`, `--for
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/scripts-and-agents -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents -->
 # Scripts and AI agents
 
 Every command behaves the same on a pipe as on a terminal: it reads its options from one declared list, writes its data to stdout and its log lines to stderr, ends with a meaningful exit code, and never waits for an answer nobody can give. Two commands exist for a reader that is not a person: `azu context` describes the project and `azu commands` describes the CLI.
@@ -7822,7 +7822,7 @@ Every command lists its `options`, `new` and `generate` included. `generators` h
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cli/command-reference/building-for-production -->
+<!-- https://azutoolkit.org/docs/cli/command-reference/building-for-production -->
 # Production builds
 
 ::: warning

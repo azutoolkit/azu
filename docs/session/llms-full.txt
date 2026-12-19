@@ -1,4 +1,4 @@
-<!-- https://azutoolkit.github.io/azu/docs/session/ -->
+<!-- https://azutoolkit.org/docs/session/ -->
 # Session
 
 **A production-ready, type-safe session management library for Crystal applications.**
@@ -97,7 +97,7 @@ Continue to the [Installation](/session/getting-started/installation) guide to a
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/getting-started/installation -->
+<!-- https://azutoolkit.org/docs/session/getting-started/installation -->
 # Installation
 
 ## Requirements
@@ -188,7 +188,7 @@ redis-cli ping
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/getting-started/quick-start -->
+<!-- https://azutoolkit.org/docs/session/getting-started/quick-start -->
 # Quick Start
 
 This guide walks you through creating your first session-enabled application.
@@ -416,7 +416,7 @@ server.listen(8080)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/configuration/basic -->
+<!-- https://azutoolkit.org/docs/session/configuration/basic -->
 # Basic Configuration
 
 Configure Session to match your application's requirements.
@@ -555,7 +555,7 @@ store = Session.session
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/configuration/security -->
+<!-- https://azutoolkit.org/docs/session/configuration/security -->
 # Security Settings
 
 Configure security features to protect session data.
@@ -626,7 +626,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/configuration/performance -->
+<!-- https://azutoolkit.org/docs/session/configuration/performance -->
 # Performance Settings
 
 Optimize session performance for your workload.
@@ -710,7 +710,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/overview -->
+<!-- https://azutoolkit.org/docs/session/storage-backends/overview -->
 # Storage Backends Overview
 
 Session supports multiple storage backends, each optimized for different use cases.
@@ -820,7 +820,7 @@ xychart-beta
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/cookie-store -->
+<!-- https://azutoolkit.org/docs/session/storage-backends/cookie-store -->
 # Cookie Store
 
 The Cookie Store encrypts and signs session data, storing it entirely in the client's browser.
@@ -870,7 +870,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/memory-store -->
+<!-- https://azutoolkit.org/docs/session/storage-backends/memory-store -->
 # Memory Store
 
 The Memory Store keeps sessions in server memory for fast access.
@@ -931,7 +931,7 @@ puts "Expired: #{stats[:expired_sessions]}"
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/redis-store -->
+<!-- https://azutoolkit.org/docs/session/storage-backends/redis-store -->
 # Redis Store
 
 The Redis Store provides persistent, distributed session storage.
@@ -1031,7 +1031,7 @@ Consider the [Clustered Redis Store](/session/storage-backends/clustered-redis-s
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/storage-backends/clustered-redis-store -->
+<!-- https://azutoolkit.org/docs/session/storage-backends/clustered-redis-store -->
 # Clustered Redis Store
 
 The Clustered Redis Store extends the standard Redis Store with local caching and cluster-wide session invalidation via Redis Pub/Sub.
@@ -1362,7 +1362,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/clustering/overview -->
+<!-- https://azutoolkit.org/docs/session/clustering/overview -->
 # Session Clustering Overview
 
 Session clustering enables multi-node deployments where multiple application instances share session state through Redis with local caching for performance.
@@ -1502,7 +1502,7 @@ With a typical cache hit rate of 80-90%, you can reduce Redis load by 80-90% for
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/clustering/configuration -->
+<!-- https://azutoolkit.org/docs/session/clustering/configuration -->
 # Cluster Configuration
 
 This page covers all configuration options for session clustering.
@@ -1767,7 +1767,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/clustering/local-cache -->
+<!-- https://azutoolkit.org/docs/session/clustering/local-cache -->
 # Local Cache
 
 The local cache is an in-memory caching layer that reduces Redis load by storing frequently accessed sessions locally on each application node.
@@ -2000,7 +2000,7 @@ config.cluster.local_cache_ttl = 1.second
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/clustering/multi-node-setup -->
+<!-- https://azutoolkit.org/docs/session/clustering/multi-node-setup -->
 # Multi-Node Setup
 
 This guide covers deploying session clustering in a production multi-node environment.
@@ -2420,7 +2420,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/features/type-safe-sessions -->
+<!-- https://azutoolkit.org/docs/session/features/type-safe-sessions -->
 # Type-Safe Sessions
 
 Define your session data as a Crystal class with compile-time type safety. All session types inherit from `Session::Base` and are parameterized through the generic store system.
@@ -2501,7 +2501,7 @@ This means you cannot accidentally store the wrong session type or access proper
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/features/flash-messages -->
+<!-- https://azutoolkit.org/docs/session/features/flash-messages -->
 # Flash Messages
 
 Flash provides temporary message storage that persists for exactly one request, then auto-clears. Useful for notifications like "Saved successfully" or "Invalid credentials".
@@ -2577,7 +2577,7 @@ store.flash.keep("notice")
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/features/session-lifecycle -->
+<!-- https://azutoolkit.org/docs/session/features/session-lifecycle -->
 # Session Lifecycle
 
 Sessions follow a predictable lifecycle from creation through expiration or deletion. The store manages this lifecycle and triggers callbacks at each stage.
@@ -2686,7 +2686,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/security/encryption -->
+<!-- https://azutoolkit.org/docs/session/security/encryption -->
 # Encryption & Signing
 
 Session protects data integrity and confidentiality using AES-256-CBC encryption with HMAC signing.
@@ -2764,7 +2764,7 @@ The default digest is `:sha256`. If you're migrating from an older version that 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/security/key-derivation -->
+<!-- https://azutoolkit.org/docs/session/security/key-derivation -->
 # Key Derivation
 
 PBKDF2-SHA256 derives the 32-byte AES key from your secret. It does not make a weak or short secret safe: the HMAC
@@ -2813,7 +2813,7 @@ When `use_kdf` is enabled, `Message::Encryptor` runs `OpenSSL::PKCS5.pbkdf2_hmac
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/security/client-binding -->
+<!-- https://azutoolkit.org/docs/session/security/client-binding -->
 # Client Binding
 
 Bind sessions to client fingerprints (IP address and/or User-Agent) to prevent session hijacking. A stolen session cookie won't work from a different client.
@@ -2869,7 +2869,7 @@ For most applications, User-Agent binding alone provides good protection with mi
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/resilience/circuit-breaker -->
+<!-- https://azutoolkit.org/docs/session/resilience/circuit-breaker -->
 # Circuit Breaker
 
 The circuit breaker prevents cascading failures by detecting backend outages and failing fast instead of waiting for timeouts.
@@ -2946,7 +2946,7 @@ store.circuit_breaker.try(&.reset!)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/resilience/retry-logic -->
+<!-- https://azutoolkit.org/docs/session/resilience/retry-logic -->
 # Retry Logic
 
 Automatic retry with exponential backoff and jitter for transient failures like network timeouts and connection drops.
@@ -3028,7 +3028,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/resilience/error-handling -->
+<!-- https://azutoolkit.org/docs/session/resilience/error-handling -->
 # Error Handling
 
 Session uses specific exception types for precise error handling and graceful degradation.
@@ -3110,7 +3110,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/observability/metrics -->
+<!-- https://azutoolkit.org/docs/session/observability/metrics -->
 # Metrics
 
 Session provides a pluggable metrics backend for observability. Track session creation rates, load times, error counts, and more.
@@ -3194,7 +3194,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/observability/query-interface -->
+<!-- https://azutoolkit.org/docs/session/observability/query-interface -->
 # Query Interface
 
 `QueryableStore(T)` provides methods to search, filter, and bulk-operate on sessions. This is useful for admin dashboards, session management, and security operations like revoking compromised sessions.
@@ -3256,7 +3256,7 @@ store.each_session { |s| puts "#{s.session_id}: #{s.username}" }
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/integrations/azu-framework -->
+<!-- https://azutoolkit.org/docs/session/integrations/azu-framework -->
 # Azu Integration
 
 `require "session/azu"` is the opt-in integration with the [Azu web framework](https://github.com/azutoolkit/azu), or any `HTTP::Server` application. It needs no dependency on Azu: it adds a typed `session` and `flash` to `HTTP::Server::Context`, which every Azu endpoint has at hand.
@@ -3410,7 +3410,7 @@ cookies.fill_from_server_headers(response.headers)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/integrations/http-server -->
+<!-- https://azutoolkit.org/docs/session/integrations/http-server -->
 # Crystal HTTP::Server Integration
 
 Integrate Session with Crystal's built-in HTTP::Server for lightweight applications.
@@ -3680,7 +3680,7 @@ server = HTTP::Server.new([
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/api/store -->
+<!-- https://azutoolkit.org/docs/session/api/store -->
 # Store API
 
 `Store(T)` is the abstract base class for all storage backends. `T` must inherit from `Session::Base` and provide a parameterless constructor.
@@ -3757,7 +3757,7 @@ Subclasses must implement:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/api/session -->
+<!-- https://azutoolkit.org/docs/session/api/session -->
 # Session API
 
 `Session::Base` is the abstract class all session data types inherit from. It includes `JSON::Serializable` for automatic serialization.
@@ -3827,7 +3827,7 @@ Session.session                # => Shorthand for config.session
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/session/api/exceptions -->
+<!-- https://azutoolkit.org/docs/session/api/exceptions -->
 # Exceptions
 
 Complete exception reference for the Session library. All exceptions accept an optional `cause : Exception?` for wrapping underlying errors.

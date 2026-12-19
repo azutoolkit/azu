@@ -1,4 +1,4 @@
-<!-- https://azutoolkit.github.io/azu/docs/azu/ -->
+<!-- https://azutoolkit.org/docs/azu/ -->
 <img width="900" alt="azu-readme-cover" src="https://github.com/user-attachments/assets/15b65c4e-6754-4b58-a9b5-3373a69d0244" />
 
 # Azu Web Framework Overview
@@ -231,7 +231,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/getting-started -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/getting-started -->
 # Getting started
 
 You type every file. You need [Crystal](https://crystal-lang.org/install/) 1.22.1 or newer and a terminal.
@@ -554,7 +554,7 @@ Without `PERFORMANCE_MONITORING=true` the dashboard still opens, with your route
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/examples -->
+<!-- https://azutoolkit.org/docs/azu/examples -->
 # Examples
 
 The repository's [`playground/`](https://github.com/azutoolkit/azu/blob/master/playground/README.md) folder holds small
@@ -665,7 +665,7 @@ CI type-checks every script in `playground/examples/` (`crystal build --no-codeg
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/features -->
+<!-- https://azutoolkit.org/docs/azu/explanation/features -->
 # Everything in the box
 
 A feature marked **opt-in** needs its own `require`; `require "azu"` alone does not load it. [Breaking changes](/azu/reference/breaking-changes) are listed per release.
@@ -715,16 +715,16 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq). JoobQ Pro (the `joobq_pro` shard) and JoobQUI (a self-hosted, commercial console) are separate products that build on it.
 
 - **JoobQ bridge.** `require "azu/joobq"`: a job carries the id of the request that enqueued it and runs under it, `Azu::Jobs.enqueue_later` holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued. [JoobQ bridge](/azu/reference/api/joobq-bridge).
-- **Durable workflows (JoobQ Pro).** The `joobq_pro` shard runs several steps as one unit: activities in sequence or in `parallel`, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed. [Workflows and sagas](https://azutoolkit.github.io/azu/docs/joobq/explanation/durable-workflows), [Build and run workflows](https://azutoolkit.github.io/azu/docs/joobq/how-to/build-and-run-workflows).
-- **Sagas and lifecycle controls (JoobQ Pro).** A step can name a compensating activity; when the workflow fails, is cancelled or times out, the compensations run newest first. A run can be cancelled, terminated, or have one failed step retried, and cancellation scopes and continue-as-new keep long runs manageable. [Compensate with a saga](https://azutoolkit.github.io/azu/docs/joobq/how-to/sagas-and-compensation), [Lifecycle controls](https://azutoolkit.github.io/azu/docs/joobq/reference/workflow-lifecycle-controls).
-- **Workflow schedules and build ids (JoobQ Pro).** Start workflows on a schedule with an overlap policy, catch-up and a time zone, and pin runs to a worker build id so a deploy does not change the code under a run that already started. [Pro API](https://azutoolkit.github.io/azu/docs/joobq/reference/pro-api), [Operate and upgrade](https://azutoolkit.github.io/azu/docs/joobq/how-to/operate-and-upgrade).
-- **Rate limits across processes (JoobQ Pro).** JoobQ's own throttle counts inside one process; Pro's `RateLimiter` limits how often a job class starts across every worker process, which is what protects a shared API. [Rate-limit a job class](https://azutoolkit.github.io/azu/docs/joobq/how-to/rate-limit-a-job-class), [Rate limiting and throttling](https://azutoolkit.github.io/azu/docs/joobq/explanation/rate-limiting-and-throttling).
-- **Batches and unique jobs (JoobQ Pro).** Durable batches group jobs and track them as one, and unique admission refuses a second job with the same identity. Both are a preview. [Batches and unique jobs](https://azutoolkit.github.io/azu/docs/joobq/explanation/distributed-coordination).
-- **Metrics and alert rules (JoobQ Pro).** Pro adds run-time percentiles and the `/joobq/metrics`, `/joobq/percentiles` and `/joobq/alerts` routes to JoobQ's management API, and alert rules that write to the log. [Live observability and metrics](https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability).
-- **Operator console (JoobQUI).** JoobQUI is a separate, commercial console that you host next to your Redis: queues, jobs, workers and dead letters in the browser, live. Pause, resume or clear a queue, set its concurrency, and list, redrive, purge or export dead letters as CSV or JSON. [Open Source vs Pro vs JoobQUI](https://azutoolkit.github.io/azu/docs/joobq/explanation/pro-features), [JoobQUI](https://www.joobq.io/console).
-- **Workflow runs in the console (JoobQUI).** Each Pro workflow run with its history and graph; signal, query or update a run, cancel or terminate it, retry one step, and create, trigger or backfill workflow schedules. [Feature matrix](https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix#workflows).
-- **Roles, sign-in and audit (JoobQUI).** Viewer, operator and admin roles, API tokens, TOTP two-factor, OIDC single sign-on and an audit log; payload keys that look like secrets are masked wherever a payload is shown. [Feature matrix](https://azutoolkit.github.io/azu/docs/joobq/reference/feature-matrix#operations-and-security).
-- **Prometheus and alert channels (JoobQUI).** A `/metrics` endpoint for Prometheus with job duration histograms, charts, and alert rules with acknowledgement that notify by email, Slack, PagerDuty or a signed webhook. [Live observability and metrics](https://azutoolkit.github.io/azu/docs/joobq/explanation/metrics-and-observability).
+- **Durable workflows (JoobQ Pro).** The `joobq_pro` shard runs several steps as one unit: activities in sequence or in `parallel`, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed. [Workflows and sagas](https://azutoolkit.org/docs/joobq/explanation/durable-workflows), [Build and run workflows](https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows).
+- **Sagas and lifecycle controls (JoobQ Pro).** A step can name a compensating activity; when the workflow fails, is cancelled or times out, the compensations run newest first. A run can be cancelled, terminated, or have one failed step retried, and cancellation scopes and continue-as-new keep long runs manageable. [Compensate with a saga](https://azutoolkit.org/docs/joobq/how-to/sagas-and-compensation), [Lifecycle controls](https://azutoolkit.org/docs/joobq/reference/workflow-lifecycle-controls).
+- **Workflow schedules and build ids (JoobQ Pro).** Start workflows on a schedule with an overlap policy, catch-up and a time zone, and pin runs to a worker build id so a deploy does not change the code under a run that already started. [Pro API](https://azutoolkit.org/docs/joobq/reference/pro-api), [Operate and upgrade](https://azutoolkit.org/docs/joobq/how-to/operate-and-upgrade).
+- **Rate limits across processes (JoobQ Pro).** JoobQ's own throttle counts inside one process; Pro's `RateLimiter` limits how often a job class starts across every worker process, which is what protects a shared API. [Rate-limit a job class](https://azutoolkit.org/docs/joobq/how-to/rate-limit-a-job-class), [Rate limiting and throttling](https://azutoolkit.org/docs/joobq/explanation/rate-limiting-and-throttling).
+- **Batches and unique jobs (JoobQ Pro).** Durable batches group jobs and track them as one, and unique admission refuses a second job with the same identity. Both are a preview. [Batches and unique jobs](https://azutoolkit.org/docs/joobq/explanation/distributed-coordination).
+- **Metrics and alert rules (JoobQ Pro).** Pro adds run-time percentiles and the `/joobq/metrics`, `/joobq/percentiles` and `/joobq/alerts` routes to JoobQ's management API, and alert rules that write to the log. [Live observability and metrics](https://azutoolkit.org/docs/joobq/explanation/metrics-and-observability).
+- **Operator console (JoobQUI).** JoobQUI is a separate, commercial console that you host next to your Redis: queues, jobs, workers and dead letters in the browser, live. Pause, resume or clear a queue, set its concurrency, and list, redrive, purge or export dead letters as CSV or JSON. [Open Source vs Pro vs JoobQUI](https://azutoolkit.org/docs/joobq/explanation/pro-features), [JoobQUI](https://www.joobq.io/console).
+- **Workflow runs in the console (JoobQUI).** Each Pro workflow run with its history and graph; signal, query or update a run, cancel or terminate it, retry one step, and create, trigger or backfill workflow schedules. [Feature matrix](https://azutoolkit.org/docs/joobq/reference/feature-matrix#workflows).
+- **Roles, sign-in and audit (JoobQUI).** Viewer, operator and admin roles, API tokens, TOTP two-factor, OIDC single sign-on and an audit log; payload keys that look like secrets are masked wherever a payload is shown. [Feature matrix](https://azutoolkit.org/docs/joobq/reference/feature-matrix#operations-and-security).
+- **Prometheus and alert channels (JoobQUI).** A `/metrics` endpoint for Prometheus with job duration histograms, charts, and alert rules with acknowledgement that notify by email, Slack, PagerDuty or a signed webhook. [Live observability and metrics](https://azutoolkit.org/docs/joobq/explanation/metrics-and-observability).
 - **Workers in other languages (JoobQUI).** The SDK gateway lets workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP and .NET share queues with your Crystal workers. [JoobQ SDKs](https://www.joobq.io/languages).
 
 ## Mail
@@ -767,7 +767,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/faq -->
+<!-- https://azutoolkit.org/docs/azu/faq -->
 # FAQ and troubleshooting
 
 ## Frequently asked questions
@@ -1337,7 +1337,7 @@ When reporting issues, include:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/migrate-to-1.0 -->
+<!-- https://azutoolkit.org/docs/azu/how-to/migrate-to-1.0 -->
 # Migrate to 1.0
 
 Before you start: your app runs on Azu 0.9 and its specs pass. Details are in
@@ -1416,7 +1416,7 @@ headers = Azu::Handler::SecurityHeaders.new(hsts: :auto, cross_origin_resource_p
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/migrate-to-0.6 -->
+<!-- https://azutoolkit.org/docs/azu/how-to/migrate-to-0.6 -->
 # Migrate to 0.6
 
 The global shim (`include Azu`, `configure`, `Azu::CONFIG`, the endpoint verb macros) is a supported single-app
@@ -1671,7 +1671,7 @@ passes the app's).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/building-a-user-api -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/building-a-user-api -->
 # Building a user API
 
 ## What you'll build
@@ -2100,7 +2100,7 @@ from `src/user_api.cr`.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/working-with-databases -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/working-with-databases -->
 # Working with databases
 
 ## What you'll build
@@ -2470,7 +2470,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/adding-websockets -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/adding-websockets -->
 # Adding WebSockets
 
 ## What you'll build
@@ -2790,7 +2790,7 @@ socket.close
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/building-live-components -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/building-live-components -->
 # Building live components
 
 The state lives on the server; the browser only sends events and applies the HTML the
@@ -3231,7 +3231,7 @@ sends it a message; both return after the component has handled them.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/testing-your-app -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/testing-your-app -->
 # Testing your app
 
 The examples use Crystal's `spec` and `Azu::Testing`, the test harness Azu ships. `require "azu/testing"` loads
@@ -3687,7 +3687,7 @@ spec/
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/tutorials/deploying-to-production -->
+<!-- https://azutoolkit.org/docs/azu/tutorials/deploying-to-production -->
 # Deploying to production
 
 This tutorial uses the `UserAPI`
@@ -3921,7 +3921,7 @@ Before going live:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/create-endpoint -->
+<!-- https://azutoolkit.org/docs/azu/how-to/endpoints/create-endpoint -->
 # Create an endpoint
 
 ## Basic endpoint
@@ -4193,7 +4193,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/handle-parameters -->
+<!-- https://azutoolkit.org/docs/azu/how-to/endpoints/handle-parameters -->
 # Handle parameters
 
 ## Route parameters
@@ -4448,7 +4448,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/return-different-formats -->
+<!-- https://azutoolkit.org/docs/azu/how-to/endpoints/return-different-formats -->
 # Return different formats
 
 An endpoint returns a response object, and the body is whatever the response's `render` returns. The format
@@ -4774,7 +4774,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/api/publish-openapi -->
+<!-- https://azutoolkit.org/docs/azu/how-to/api/publish-openapi -->
 # Publish your OpenAPI document
 
 Azu builds an OpenAPI 3.1 document from the request and response types of your endpoints; what it contains is
@@ -4983,7 +4983,7 @@ writes the file.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/validation/validate-requests -->
+<!-- https://azutoolkit.org/docs/azu/how-to/validation/validate-requests -->
 # Validate requests
 
 ## Basic validation
@@ -5285,7 +5285,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/file-handling/handle-file-uploads -->
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/handle-file-uploads -->
 # Handle file uploads
 
 ## How uploads work
@@ -5496,7 +5496,7 @@ Azu does not ship a storage client. Use the client of your storage service and g
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/file-handling/validate-file-types -->
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/validate-file-types -->
 # Validate file types
 
 ::: warning
@@ -5671,7 +5671,7 @@ path (`upload.temp_path`), so an external virus scanner can read it before you k
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/validation/handle-validation-errors -->
+<!-- https://azutoolkit.org/docs/azu/how-to/validation/handle-validation-errors -->
 # Handle validation errors
 
 ## Automatic error handling
@@ -6001,7 +6001,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/errors/handle-errors-gracefully -->
+<!-- https://azutoolkit.org/docs/azu/how-to/errors/handle-errors-gracefully -->
 # Handle errors gracefully
 
 ## Built-in error handling
@@ -6269,7 +6269,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/errors/create-custom-errors -->
+<!-- https://azutoolkit.org/docs/azu/how-to/errors/create-custom-errors -->
 # Create custom errors
 
 An error is an `Azu::Response::Error`: an exception that is also a response. `Azu::Handler::Rescuer` catches it and
@@ -6577,7 +6577,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/create-custom-middleware -->
+<!-- https://azutoolkit.org/docs/azu/how-to/middleware/create-custom-middleware -->
 # Create custom middleware
 
 A handler is any class that includes `HTTP::Handler` and implements `call(context)`; Azu has no base class of its
@@ -6892,7 +6892,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/add-logging -->
+<!-- https://azutoolkit.org/docs/azu/how-to/middleware/add-logging -->
 # Add logging
 
 Azu logs through Crystal's standard `Log`; there is nothing to learn beyond configuring `Log` and, if you want,
@@ -7209,7 +7209,7 @@ Azu::Env.redacted({"name" => "Ada", "password" => "hunter2", "next" => "https://
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/use-sessions -->
+<!-- https://azutoolkit.org/docs/azu/how-to/middleware/use-sessions -->
 # Use sessions
 
 Azu has no session store of its own. It reads sessions through a small seam, `Azu::SessionAdapter`, and the
@@ -7389,7 +7389,7 @@ WebSocket channel or a `spawn`ed fiber has no session and gets `Session::Web::Mi
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/authenticate-and-authorize -->
+<!-- https://azutoolkit.org/docs/azu/how-to/middleware/authenticate-and-authorize -->
 # Authenticate and authorize requests
 
 Azu authenticates requests before the router matches a path (so an unauthenticated caller receives `401` and cannot probe which routes exist) and checks role, permission, and OAuth 2.0 scope rules after routing matches (`404` or `405` first, then `403`). Full details of the types and options are in [Authentication and authorization](/azu/reference/api/auth).
@@ -7592,7 +7592,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/middleware/protect-forms-and-apis -->
+<!-- https://azutoolkit.org/docs/azu/how-to/middleware/protect-forms-and-apis -->
 # Protect forms and APIs
 
 Each protection is a handler in the array you pass to `start`. The sections below add them one at a time; the last
@@ -7928,7 +7928,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/templates/render-html-templates -->
+<!-- https://azutoolkit.org/docs/azu/how-to/templates/render-html-templates -->
 # Render HTML templates
 
 ## Basic template rendering
@@ -8274,7 +8274,7 @@ See [Template helpers](/azu/reference/templates/helpers).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/templates/enable-hot-reload -->
+<!-- https://azutoolkit.org/docs/azu/how-to/templates/enable-hot-reload -->
 # Enable hot reload
 
 ## Enable hot reload
@@ -8420,7 +8420,7 @@ Register the channel only in development: a channel exposes a route in every env
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/templates/localize-your-app -->
+<!-- https://azutoolkit.org/docs/azu/how-to/templates/localize-your-app -->
 # Localize your app
 
 Translations live in YAML files, one top-level key per locale. `Azu::Handler::Locale` picks the locale of each
@@ -8689,7 +8689,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/create-websocket-channel -->
+<!-- https://azutoolkit.org/docs/azu/how-to/real-time/create-websocket-channel -->
 # Create a WebSocket channel
 
 ## Basic channel
@@ -9082,7 +9082,7 @@ Azu::CONFIG.websocket.ping_interval = 20.seconds
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/broadcast-messages -->
+<!-- https://azutoolkit.org/docs/azu/how-to/real-time/broadcast-messages -->
 # Broadcast messages
 
 ## Basic broadcasting
@@ -9340,7 +9340,7 @@ Redis goes away.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/build-live-component -->
+<!-- https://azutoolkit.org/docs/azu/how-to/real-time/build-live-component -->
 # Build a live component
 
 The browser sends events over a WebSocket, the server renders again and sends back only the HTML that changed.
@@ -9682,7 +9682,7 @@ Testing over a real socket is covered in [Testing WebSockets](/azu/how-to/testin
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/real-time/stream-server-sent-events -->
+<!-- https://azutoolkit.org/docs/azu/how-to/real-time/stream-server-sent-events -->
 # Stream server-sent events
 
 Server-sent events are a one-way stream over an ordinary `GET`: the browser's `EventSource` opens it, hands each event
@@ -9934,7 +9934,7 @@ serve the app on a port (`app.server(...).bind_unused_port`) and read the stream
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/create-models -->
+<!-- https://azutoolkit.org/docs/azu/how-to/database/create-models -->
 # Create models
 
 A model is a class that includes `CQL::ActiveRecord::Model(PrimaryKeyType)` and binds to a table with `db_context`.
@@ -10359,7 +10359,7 @@ writes `DATABASE_URL` to `.env.development` and `.env.test`, which the app loads
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/run-migrations -->
+<!-- https://azutoolkit.org/docs/azu/how-to/database/run-migrations -->
 # Run migrations
 
 A migration is a class that subclasses `CQL::Migration(version)` and describes one change in `def change`.
@@ -10555,7 +10555,7 @@ On rollback, a `dir.down { ... }` block runs at the same place among the changes
 mirror images, define `up` and `down` instead of `change`, with the same verbs in each. Related guides:
 
 - To update a large table in batches, see
-  [CQL: Migrate data in batches](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns#migrate-data-in-batches).
+  [CQL: Migrate data in batches](https://azutoolkit.org/docs/cql/how-to/migrations/add-columns#migrate-data-in-batches).
 - To keep data changes apart from schema changes, run `azu generate data:migration BackfillSlugs`. It writes the
   migration to `src/db/data_migrations/`, and `azu db:data:migrate` runs those.
 
@@ -10622,12 +10622,12 @@ migrator.pending_migrations           # the classes not applied yet
 
 - [Create models](/azu/how-to/database/create-models)
 - [Query data](/azu/how-to/database/query-data)
-- [CQL: Create a migration](https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration)
+- [CQL: Create a migration](https://azutoolkit.org/docs/cql/how-to/migrations/create-migration)
 - [Working with databases](/azu/tutorials/working-with-databases)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/query-data -->
+<!-- https://azutoolkit.org/docs/azu/how-to/database/query-data -->
 # Query data
 
 Model queries return a `QueryBuilder`. Every method that adds a condition returns a new builder, so queries chain, and
@@ -10964,7 +10964,7 @@ User.where(active: false).delete_all
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/database/handle-transactions -->
+<!-- https://azutoolkit.org/docs/azu/how-to/database/handle-transactions -->
 # Handle transactions
 
 Before you start, you need a project made by `azu new` and models for your tables (see
@@ -11304,7 +11304,7 @@ when the request's transaction commits.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-memory-cache -->
+<!-- https://azutoolkit.org/docs/azu/how-to/caching/setup-memory-cache -->
 # Set up a memory cache
 
 The memory store lives in the memory of one process, so each process of a deployment has its own copy (use
@@ -11527,7 +11527,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/caching/setup-redis-cache -->
+<!-- https://azutoolkit.org/docs/azu/how-to/caching/setup-redis-cache -->
 # Set up a Redis cache
 
 ## Prerequisites
@@ -11716,7 +11716,7 @@ Use it in the handler array of `start`; `/health` answers `200`, or `503 {"statu
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/jobs/background-jobs -->
+<!-- https://azutoolkit.org/docs/azu/how-to/jobs/background-jobs -->
 # Run background jobs
 
 Azu has no job queue of its own; [JoobQ](https://github.com/azutoolkit/joobq) is a separate shard that keeps jobs in Redis, so **you need a Redis server** for this guide (Redis is optional for Azu itself). `azu new` includes JoobQ by default, and `--no-joobq` leaves it out.
@@ -11859,7 +11859,7 @@ In a generated project `azu jobs:worker` replaces the second command.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/performance/optimize-database-queries -->
+<!-- https://azutoolkit.org/docs/azu/how-to/performance/optimize-database-queries -->
 # Optimize database queries
 
 To see what your app actually runs, `require "azu/cql"`: the dev dashboard's Database tab lists every statement tagged
@@ -12486,7 +12486,7 @@ With `require "azu/cql"` the dashboard subscribes the same way and also logs que
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/apps/mount-an-app -->
+<!-- https://azutoolkit.org/docs/azu/how-to/apps/mount-an-app -->
 # Mount an app under a prefix
 
 `mount` hands every request below a path to another `Azu::App`. The mounted app keeps its own routes and
@@ -12712,7 +12712,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/apps/run-several-apps -->
+<!-- https://azutoolkit.org/docs/azu/how-to/apps/run-several-apps -->
 # Run several apps in one process
 
 Each `Azu::App` has its own configuration, router, handler chain and server, so one program can serve a public site
@@ -12881,7 +12881,7 @@ with `endpoint` (see [Router](/azu/reference/api/router#registering-an-endpoint-
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/performance/optimize-endpoints -->
+<!-- https://azutoolkit.org/docs/azu/how-to/performance/optimize-endpoints -->
 # Optimize endpoints
 
 For what the framework itself costs and how to measure it, see
@@ -13165,7 +13165,7 @@ request and `Azu::Instrumentation.on_cache` every cache operation; see
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/performance/monitor-performance -->
+<!-- https://azutoolkit.org/docs/azu/how-to/performance/monitor-performance -->
 # Monitor performance in development
 
 ::: warning
@@ -13279,7 +13279,7 @@ The methods, the fields of the stats and the JSON keys are listed in [Dev tools]
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/performance/use-dev-dashboard -->
+<!-- https://azutoolkit.org/docs/azu/how-to/performance/use-dev-dashboard -->
 # Use the dev dashboard
 
 Before you start: an app that uses the `include Azu` facade and runs in development (`CRYSTAL_ENV` unset or
@@ -13403,7 +13403,7 @@ requests, SQL and configuration.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/configure-production -->
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/configure-production -->
 # Configure production
 
 ## Environment configuration
@@ -13666,7 +13666,7 @@ Before deploying:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/deploy-with-docker -->
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/deploy-with-docker -->
 # Deploy with Docker
 
 ::: info
@@ -13807,7 +13807,7 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/scale-horizontally -->
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/scale-horizontally -->
 # Scale horizontally
 
 ## Stateless design
@@ -14011,7 +14011,7 @@ MyApp.log.info { "instance #{Azu::Env.fetch("HOSTNAME", "unknown")} version #{Az
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/graceful-shutdown -->
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/graceful-shutdown -->
 # Shut down gracefully
 
 ## What a stop does
@@ -14112,7 +14112,7 @@ Each `Azu::App` tracks its own sockets and requests. `SIGTERM` or `SIGINT` stops
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/testing/test-endpoints -->
+<!-- https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints -->
 # Test endpoints
 
 `require "azu/testing"` loads `Azu::Testing::Client`. The client builds each request in memory and calls the
@@ -14696,7 +14696,7 @@ calls `Time.utc` directly does not; [Testing](/azu/reference/api/testing#time) l
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/testing/test-websockets -->
+<!-- https://azutoolkit.org/docs/azu/how-to/testing/test-websockets -->
 # Test WebSockets
 
 `require "azu/testing"` loads `Azu::Testing::Client`, whose `connect` performs the WebSocket handshake by calling
@@ -15090,7 +15090,7 @@ configuration, so the spec needs no setup.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/errors/debug-exceptions -->
+<!-- https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions -->
 # Debug exceptions
 
 Before you start: an app with `Azu::Handler::Rescuer` in its handler chain (the default stack has it), running in
@@ -15227,7 +15227,7 @@ The report holds redacted request data only.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/mail/send-email -->
+<!-- https://azutoolkit.org/docs/azu/how-to/mail/send-email -->
 # Send email
 
 Before you start: an Azu app with a template directory. No extra shard is needed.
@@ -15349,7 +15349,7 @@ An SMTP conversation takes time the request should not wait for. With [JoobQ](/a
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/templates/use-vite -->
+<!-- https://azutoolkit.org/docs/azu/how-to/templates/use-vite -->
 # Use Vite
 
 Before you start: an Azu app that renders Jinja templates, and Node 20 or newer.
@@ -15504,7 +15504,7 @@ Add `@vitejs/plugin-react` to the Vite plugins and print its preamble before the
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/endpoints/build-inertia-pages -->
+<!-- https://azutoolkit.org/docs/azu/how-to/endpoints/build-inertia-pages -->
 # Build Inertia pages
 
 Before you start: an app set up with [Vite](/azu/how-to/templates/use-vite). The steps use React and the Inertia 3
@@ -15728,7 +15728,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/how-to/deployment/use-feature-flags -->
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/use-feature-flags -->
 # Use feature flags
 
 Before you start: an Azu app. Redis only when more than one node serves it.
@@ -15851,7 +15851,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/app -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/app -->
 # App
 
 `Azu::App` is an application as a value: a `Configuration` (with the router in it), a handler chain and a lifecycle
@@ -16137,7 +16137,7 @@ Everything on this page works on `Azu::App.default` too (`Azu::App.default.stop`
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/router -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/router -->
 # Router
 
 `Azu::Router` is the segment-tree router at the end of an app's handler chain (`app.router`, the same object as
@@ -16483,7 +16483,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/endpoint -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/endpoint -->
 # Endpoint
 
 An endpoint is a struct (or class) that includes `Azu::Endpoint(Request, Response)`: it declares its route with a
@@ -16982,7 +16982,7 @@ Available as private methods inside `call` and action hooks:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/request -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/request -->
 # Request
 
 A request contract is a struct that includes `Azu::Request`: the typed fields an endpoint reads from the body, the
@@ -17334,7 +17334,7 @@ sees them; handlers around the endpoint still see the final status code.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/response -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/response -->
 # Response
 
 A response is a struct (or class) that includes `Azu::Response`: the value an endpoint's `call` returns, whose
@@ -17665,7 +17665,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/content-negotiation -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/content-negotiation -->
 # Content negotiation
 
 `Azu::Response::Negotiable` finds the formats a type defines, `Azu::Negotiation` chooses
@@ -17827,7 +17827,7 @@ carries the response schema when the type is a `JSON::Serializable`; the others 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/openapi -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/openapi -->
 # OpenAPI
 
 `Azu::OpenAPI` builds an [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0) document from the
@@ -18073,7 +18073,7 @@ the app has.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/breaking-changes -->
+<!-- https://azutoolkit.org/docs/azu/reference/breaking-changes -->
 # Breaking changes
 
 Every change merged to `master` is released: as a patch version by default, as a minor one when its commit message
@@ -19500,7 +19500,7 @@ Step by step, with old and new code side by side: [Migrate to 0.6](/azu/how-to/m
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/auth -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/auth -->
 # Authentication and authorization
 
 `Azu::Auth`, `Azu::Access`, and `Azu::Handler::Authentication` authenticate callers before routing and authorize them against per-route role, permission, and OAuth 2.0 scope rules after routing. They are part of `require "azu"`. Authentication runs before the segment tree matches a path, so an unauthenticated request gets `401` without revealing which paths or methods exist; authorization runs as a post-match router hook after `404` and `405` and before the endpoint action.
@@ -19740,7 +19740,7 @@ Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#c
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/errors/error-types -->
+<!-- https://azutoolkit.org/docs/azu/reference/errors/error-types -->
 # Error types
 
 Every HTTP error Azu writes is an `Azu::Response::Error`: an `Exception` that is also an `Azu::Response`. Raise it
@@ -20061,7 +20061,7 @@ of a broken request contract uses, and it is the same for every JSON client (see
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/handlers/built-in -->
+<!-- https://azutoolkit.org/docs/azu/reference/handlers/built-in -->
 # Built-in handlers
 
 Azu ships handlers for the common middleware needs. They are all `HTTP::Handler`s in the `Azu::Handler`
@@ -20850,7 +20850,7 @@ environment only: elsewhere it passes every request to the next handler, and bui
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/handler-pipeline -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/handler-pipeline -->
 # Handler pipeline
 
 `Azu::HandlerPipeline` links handlers into one chain, in the order they are added, and returns the first: an
@@ -20946,7 +20946,7 @@ happens (no `prepare`, signal handling, draining or `Azu.shutdown`).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/session-adapter -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/session-adapter -->
 # Session adapter
 
 `Azu::SessionAdapter` tells Azu how to read the session of a request. Azu has no session store and no dependency on
@@ -21035,7 +21035,7 @@ once, before serving.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/templates/renderable -->
+<!-- https://azutoolkit.org/docs/azu/reference/templates/renderable -->
 # Templates and Renderable
 
 `Azu::Templates` is the template set of a configuration (`config.templates`): the directories it searches, the Crinja
@@ -21187,7 +21187,7 @@ render time, so it applies to preloaded templates too. With it off, `App#start` 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/templates/engine -->
+<!-- https://azutoolkit.org/docs/azu/reference/templates/engine -->
 # Template engine
 
 Azu renders templates with [Crinja](https://github.com/straight-shoota/crinja), a Crystal implementation of the
@@ -21568,7 +21568,7 @@ Disable processing:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/templates/helpers -->
+<!-- https://azutoolkit.org/docs/azu/reference/templates/helpers -->
 # Template helpers
 
 Azu registers these filters and functions on the Crinja environment of every template, with
@@ -22860,7 +22860,7 @@ template. `Registry.reset!` (for specs) removes every registration except the en
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/streaming -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/streaming -->
 # Streaming and server-sent events
 
 Two responses keep the connection open and write the body in pieces: `Azu::Response::Stream` for any
@@ -23020,7 +23020,7 @@ events back until the compressor's buffer fills. Other streams are compressed an
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/channel -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/channel -->
 # Channel
 
 `Azu::Channel` handles one WebSocket connection. Azu builds a new instance for every client that connects, so
@@ -23373,7 +23373,7 @@ calls `Azu.shutdown`, which closes Spark connections and the PubSub backend. See
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/pubsub -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/pubsub -->
 # PubSub
 
 `Azu::PubSub` delivers a message broadcast to a topic to every handler subscribed to that topic. Channels
@@ -23540,7 +23540,7 @@ from its transport, as `PubSub::Redis` does.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/presence -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/presence -->
 # Presence
 
 `Azu::Presence` answers "who is in this topic right now?" across processes. A *key* (a user id, a session) is
@@ -23728,7 +23728,7 @@ A store is a Strategy: implement `Azu::Presence::Store` (`put`, `delete`, `store
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/component -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/component -->
 # Component
 
 Azu has two kinds of components, and both come with `require "azu"`:
@@ -24046,7 +24046,7 @@ Spark's settings (`Azu::Spark.config`) are on [Spark configuration](/azu/referen
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/spark-client -->
+<!-- https://azutoolkit.org/docs/azu/reference/spark-client -->
 # Spark JavaScript client
 
 `azu_spark.js` is the browser half of [Spark](/azu/explanation/spark-live-views). It has no
@@ -24729,7 +24729,7 @@ Event delivery:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/spark-benchmarks -->
+<!-- https://azutoolkit.org/docs/azu/reference/spark-benchmarks -->
 # Spark benchmarks
 
 The repository ships a benchmark suite for Spark in `benchmark/spark/`. It exists to answer relative
@@ -24851,7 +24851,7 @@ comparison; the JSON files are uploaded as a workflow artifact.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/configuration/spark -->
+<!-- https://azutoolkit.org/docs/azu/reference/configuration/spark -->
 # Spark configuration
 
 `Azu::Spark::Configuration` holds the settings of Spark live views: where the WebSocket and the client script are
@@ -24932,7 +24932,7 @@ pages needs the same secret: set `SPARK_SECRET` to the same value on every node.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/cache -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/cache -->
 # Cache
 
 `Azu.cache` is the application's cache: an `Azu::Cache::Manager` that stores strings under keys, with a TTL, in
@@ -25216,7 +25216,7 @@ Every operation is reported to `Azu::Instrumentation.on_cache` subscribers; see 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/redis -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/redis -->
 # Redis
 
 `Azu::Redis` is the one place Azu opens connections to Redis. The cache (`Cache::RedisStore`), the PubSub backend
@@ -25435,7 +25435,7 @@ Every `run`, `multi` and `pipelined` is reported to `Azu::Instrumentation.on_red
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/cql-bridge -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/cql-bridge -->
 # CQL bridge
 
 `require "azu/cql"` (opt-in, see [Database dashboard](/azu/reference/database-dashboard)) also connects Azu's request and
@@ -25729,7 +25729,7 @@ Because of that, one adapter serves both:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/joobq-bridge -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/joobq-bridge -->
 # JoobQ bridge
 
 `require "azu/joobq"` connects [JoobQ](https://github.com/azutoolkit/joobq) background jobs to Azu. It is opt-in:
@@ -25902,7 +25902,7 @@ JoobQ's own API and UI remain the place to manage queues.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/database/cql-api -->
+<!-- https://azutoolkit.org/docs/azu/reference/database/cql-api -->
 # CQL API
 
 CQL (Crystal Query Language) is the ORM used with Azu for database operations. It is a separate shard
@@ -26491,7 +26491,7 @@ see [Working with Databases](/azu/tutorials/working-with-databases).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/database/query-methods -->
+<!-- https://azutoolkit.org/docs/azu/reference/database/query-methods -->
 # Query methods
 
 These are the query methods of a CQL model (`CQL::ActiveRecord::Model`, from the CQL shard: `require "cql"`). A model
@@ -27149,7 +27149,7 @@ User.where(active: true)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/database/validations -->
+<!-- https://azutoolkit.org/docs/azu/reference/database/validations -->
 # Database validations
 
 `CQL::ActiveRecord::Validations` checks a model's attributes before `save` writes them. It belongs to the CQL shard
@@ -27490,7 +27490,7 @@ User.new(" Ada ", " ADA@EXAMPLE.COM ").save
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/configuration/options -->
+<!-- https://azutoolkit.org/docs/azu/reference/configuration/options -->
 # Configuration options
 
 `Azu::Configuration` holds the settings of an app: its server, environment, templates, uploads, WebSockets, cache,
@@ -27990,7 +27990,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/configuration/environments -->
+<!-- https://azutoolkit.org/docs/azu/reference/configuration/environments -->
 # Environments
 
 `Azu::Configuration#env` names the environment the application runs in, an `Azu::Environment` that comes with
@@ -28243,7 +28243,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/configuration/env -->
+<!-- https://azutoolkit.org/docs/azu/reference/configuration/env -->
 # Azu::Env
 
 `Azu::Env` is where an application reads its environment: it loads `.env` files, reads typed values and guards
@@ -28420,7 +28420,7 @@ applications of `azu new` load `.env` at boot and read `CSRF_SECRET` / `SESSION_
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/instrumentation -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/instrumentation -->
 # Instrumentation
 
 `Azu::Instrumentation` is the seam between Azu's core and the code that measures it: `require "azu/dev"` (the
@@ -28517,7 +28517,7 @@ is off.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/clock -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/clock -->
 # Clock
 
 `Azu::Clock` is where Azu reads the time for everything that expires: cache entries, throttle windows, CSRF and
@@ -28614,7 +28614,7 @@ These read `Azu::Clock`:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/testing -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/testing -->
 # Testing
 
 `Azu::Testing` drives an `Azu::App` in process: no socket is opened, yet a request goes through the
@@ -28988,7 +28988,7 @@ close frame and waits for the channel's `on_close`.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/dev/azu-dev -->
+<!-- https://azutoolkit.org/docs/azu/reference/dev/azu-dev -->
 # Dev tools
 
 `require "azu/dev"`, after `require "azu"`, loads Azu's development tooling: `Handler::DevDashboard`,
@@ -29246,7 +29246,7 @@ The CLI labels older or missing telemetry as unavailable, marks stale samples, a
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/database-dashboard -->
+<!-- https://azutoolkit.org/docs/azu/reference/database-dashboard -->
 # Database dashboard
 
 The dev dashboard's **Database** tab shows the SQL statements an app runs: KPIs, N+1 analysis, recent queries tagged
@@ -29649,7 +29649,7 @@ The errors array contains up to ten reports from the existing development rescue
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/mail -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/mail -->
 # Mail
 
 `require "azu/mail"` adds email: mailers that render Jinja templates, a message type that writes its own MIME
@@ -29797,7 +29797,7 @@ that is not.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/templates/vite -->
+<!-- https://azutoolkit.org/docs/azu/reference/templates/vite -->
 # Vite
 
 `require "azu/vite"` adds the `vite_tags` template function. It is opt-in (`require "azu"` alone does not load
@@ -29882,7 +29882,7 @@ style tag.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/inertia -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/inertia -->
 # Inertia
 
 `require "azu/inertia"` lets an endpoint answer with a page component and its props, for a frontend built with
@@ -30019,7 +30019,7 @@ variables of your own (a `Hash(String, String)`, computed on a first visit only)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/reference/api/features -->
+<!-- https://azutoolkit.org/docs/azu/reference/api/features -->
 # Feature flags
 
 `require "azu/features"` adds feature flags. It is opt-in (`require "azu"` alone does not load it) and needs no
@@ -30145,7 +30145,7 @@ A flag is decided by the first of these that says something:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/overview -->
+<!-- https://azutoolkit.org/docs/azu/explanation/architecture/overview -->
 # Architecture overview
 
 ## Design philosophy
@@ -30367,7 +30367,7 @@ What the code does for speed (the router, the handlers, the cache) and what it m
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/apps-and-scope -->
+<!-- https://azutoolkit.org/docs/azu/explanation/architecture/apps-and-scope -->
 # Apps, configuration and scope
 
 ## An app is a value
@@ -30483,7 +30483,7 @@ An app is mounted once, because its links carry the one prefix it is mounted at;
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/request-lifecycle -->
+<!-- https://azutoolkit.org/docs/azu/explanation/architecture/request-lifecycle -->
 # Request lifecycle
 
 The program in
@@ -30793,7 +30793,7 @@ See the [channel reference](/azu/reference/api/channel).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/endpoints -->
+<!-- https://azutoolkit.org/docs/azu/explanation/concepts/endpoints -->
 # Endpoints
 
 ## What is an endpoint?
@@ -31296,7 +31296,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/contracts -->
+<!-- https://azutoolkit.org/docs/azu/explanation/concepts/contracts -->
 # Contracts
 
 This page explains request and response contracts, what they give an application and what they cost.
@@ -31799,7 +31799,7 @@ since a contract can be tested on its own.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/middleware -->
+<!-- https://azutoolkit.org/docs/azu/explanation/concepts/middleware -->
 # Middleware
 
 ## What is middleware?
@@ -32189,7 +32189,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/real-time -->
+<!-- https://azutoolkit.org/docs/azu/explanation/concepts/real-time -->
 # Real-time
 
 ## Why real-time?
@@ -32513,7 +32513,7 @@ code, so the browser reconnects to another process (see [Shut Down Gracefully](/
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/concepts/components -->
+<!-- https://azutoolkit.org/docs/azu/explanation/concepts/components -->
 # Components
 
 For the API see the
@@ -32824,7 +32824,7 @@ most `Azu::Spark.config.max_components`).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/spark-live-views -->
+<!-- https://azutoolkit.org/docs/azu/explanation/spark-live-views -->
 # Spark live views
 
 State lives on the server; the browser sends events; the server renders
@@ -32993,7 +32993,7 @@ field are in [the client reference](/azu/reference/spark-client#events-and-deliv
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/type-safety -->
+<!-- https://azutoolkit.org/docs/azu/explanation/architecture/type-safety -->
 # Type safety
 
 A typo, a missing field or an unhandled `nil` stops the build instead of reaching a user. This
@@ -33277,7 +33277,7 @@ generic code instead of checking types at runtime (for measurements, see
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/architecture/performance-design -->
+<!-- https://azutoolkit.org/docs/azu/explanation/architecture/performance-design -->
 # Performance design
 
 ## What Azu builds on
@@ -33516,7 +33516,7 @@ something subscribes.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/explanation/request-path-performance -->
+<!-- https://azutoolkit.org/docs/azu/explanation/request-path-performance -->
 # Request-path performance and concurrency
 
 This review targets Azu v1.0.3 (`bfba09ee16ca1fb0157a9d1762c4448bdd44ccf2`),
@@ -33756,7 +33756,7 @@ and is excluded from the final tables.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/contributing/setup -->
+<!-- https://azutoolkit.org/docs/azu/contributing/setup -->
 # Development setup
 
 ## Prerequisites
@@ -33881,7 +33881,7 @@ something that is not meant to compile (shell output, historical APIs) use anoth
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/contributing/standards -->
+<!-- https://azutoolkit.org/docs/azu/contributing/standards -->
 # Code standards
 
 CI enforces `crystal tool format` and Ameba on `src/` (`crystal run lib/ameba/bin/ameba.cr -- ./src`, configured by
@@ -34080,7 +34080,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/contributing/docs-style -->
+<!-- https://azutoolkit.org/docs/azu/contributing/docs-style -->
 # Documentation style
 
 A reader who knows these rules can guess where a fact lives and what a page will contain. CI enforces the mechanical ones (see [Checks](#checks)); review enforces the rest.
@@ -34170,7 +34170,7 @@ example, the default handler stack lives on [App](/azu/reference/api/app), error
 ## GitBook blocks
 
 Pages use GitBook's blocks where a block reads better than plain Markdown. The
-[docs portal](https://azutoolkit.github.io/azu/docs/) (`website/portal`) converts them when it builds: hint to a
+[docs portal](https://azutoolkit.org/docs/) (`website/portal`) converts them when it builds: hint to a
 callout, tabs to tabs, stepper to numbered steps, code title to a titled fence, page link to a link card. GitHub
 shows the block tags as text; the portal is the target. Use each block for its one job:
 
@@ -34283,7 +34283,7 @@ publishes `docs/` only. To link a file elsewhere in the repository, use its GitH
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/azu/contributing/roadmap -->
+<!-- https://azutoolkit.org/docs/azu/contributing/roadmap -->
 # Development roadmap
 
 This page lists directions, not promises: there are

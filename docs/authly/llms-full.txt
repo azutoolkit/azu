@@ -1,4 +1,4 @@
-<!-- https://azutoolkit.github.io/azu/docs/authly/ -->
+<!-- https://azutoolkit.org/docs/authly/ -->
 # Welcome to Authly
 
 **Authly** is a strongly-typed, zero-framework Crystal shard for building **OAuth 2.0**, **OpenID Connect (OIDC)**, and **Financial-grade API (FAPI)** Authorization Servers and Resource Servers on top of Crystal's standard `HTTP::Handler`.
@@ -98,7 +98,7 @@ shards install
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/ -->
+<!-- https://azutoolkit.org/docs/authly/tutorials/ -->
 # Tutorials
 
 These step-by-step tutorials guide you through building working authentication flows in Crystal. Each tutorial is self-contained and produces a runnable application.
@@ -125,7 +125,7 @@ These step-by-step tutorials guide you through building working authentication f
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/getting-started -->
+<!-- https://azutoolkit.org/docs/authly/tutorials/getting-started -->
 # Getting Started: First OAuth2 Server & API
 
 In this tutorial, you will build a single Crystal HTTP server that acts as both an **OAuth2 Authorization Server** and a **Protected Resource API**. By the end, you will issue a JWT access token using the `client_credentials` grant and use it to call a scope-protected `/orders` endpoint.
@@ -405,7 +405,7 @@ curl -s http://127.0.0.1:8080/orders \
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/authorization-code-pkce -->
+<!-- https://azutoolkit.org/docs/authly/tutorials/authorization-code-pkce -->
 # Interactive Sign-In with PKCE & OIDC
 
 In this tutorial, you will configure an interactive **Authorization Code with PKCE (`S256`)** flow and **OpenID Connect (`openid`)** ID token issuance in Authly.
@@ -572,7 +572,7 @@ code_verifier=<CODE_VERIFIER>
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/tutorials/challenge-response-auth -->
+<!-- https://azutoolkit.org/docs/authly/tutorials/challenge-response-auth -->
 # Cryptographic Challenge-Response Auth
 
 In this tutorial, you will authenticate a client and a resource owner using Authly's **Challenge-Response** flow (`POST /oauth/challenge` and `POST /oauth/token` with `grant_type=challenge_response` or `urn:ietf:params:oauth:grant-type:challenge`).
@@ -779,7 +779,7 @@ With `config.challenge_max_attempts = 1` (the default), every challenge is atomi
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/ -->
+<!-- https://azutoolkit.org/docs/authly/how-to/ -->
 # How-To Guides
 
 These guides show you how to solve specific problems in production—such as connecting Authly to PostgreSQL and Redis, enforcing FAPI security profiles, rotating signing keys, and protecting API routes.
@@ -827,7 +827,7 @@ These guides show you how to solve specific problems in production—such as con
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/custom-stores-and-models -->
+<!-- https://azutoolkit.org/docs/authly/how-to/custom-stores-and-models -->
 # Implement Custom Clients, Owners & Redis Stores
 
 Authly's built-in stores (`InMemoryStore`, `InMemoryStateStore`, `InMemoryChallengeStore`, `InMemoryPARStore`, `InMemoryDeviceCodeStore`, `InMemoryAttemptLimiter`) are designed for single-process development and testing. For production or multi-node deployments, implement Authly's store and model interfaces against your database and Redis.
@@ -1078,7 +1078,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/protect-resource-apis -->
+<!-- https://azutoolkit.org/docs/authly/how-to/protect-resource-apis -->
 # Protect Resource APIs & Mount in Azu
 
 Authly provides two standalone `HTTP::Handler` middlewares for protecting Resource Server routes:
@@ -1188,7 +1188,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/fapi-and-advanced-security -->
+<!-- https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security -->
 # Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)
 
 This guide shows how to configure Authly's **Financial-grade API (FAPI)** and **OAuth 2.0 Security Best Current Practice** features.
@@ -1320,7 +1320,7 @@ server {
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/key-rotation-and-jwks -->
+<!-- https://azutoolkit.org/docs/authly/how-to/key-rotation-and-jwks -->
 # Configure Asymmetric Keys, Key Rotation & JWKS
 
 By default, Authly signs JWTs with `HS256` using a symmetric `secret_key`. When Resource Servers are separate services or third parties verify ID tokens, configure **asymmetric signing** (`RS256`, `ES256`, etc.) and publish public keys at `/.well-known/jwks.json`.
@@ -1397,7 +1397,7 @@ Once `max(access_ttl, refresh_ttl)` has elapsed since the rotation, remove `"202
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/dynamic-client-registration -->
+<!-- https://azutoolkit.org/docs/authly/how-to/dynamic-client-registration -->
 # Configure Dynamic Client Registration & Device Flow
 
 This guide explains how to enable **OAuth 2.0 Dynamic Client Registration (RFC 7591)** and **Device Authorization Grant (RFC 8628)** with rate-limiting protection.
@@ -1516,7 +1516,7 @@ curl -X POST http://localhost:8080/oauth/token \
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/how-to/social-sign-in -->
+<!-- https://azutoolkit.org/docs/authly/how-to/social-sign-in -->
 # Configure Social Sign-In
 
 Authly provides built-in Social Sign-In support for **Google**, **GitHub**, **Apple**, **Microsoft / Entra ID**, **Discord**, and any custom OAuth 2.0 / OIDC identity provider (`Authly::Social::GenericOAuth2`).
@@ -1707,7 +1707,7 @@ curl -X POST https://auth.example.com/oauth/token \
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/reference/ -->
+<!-- https://azutoolkit.org/docs/authly/reference/ -->
 # Reference
 
 Use these pages to look up exact configuration properties, wire protocol parameters, Crystal type signatures, and HTTP error responses.
@@ -1741,7 +1741,7 @@ Use these pages to look up exact configuration properties, wire protocol paramet
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/reference/configuration -->
+<!-- https://azutoolkit.org/docs/authly/reference/configuration -->
 # `Authly::Configuration`
 
 `Authly.configure { |config| ... }` yields the global `Authly::Configuration` singleton (`Authly.config`).
@@ -1845,7 +1845,7 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/reference/http-endpoints -->
+<!-- https://azutoolkit.org/docs/authly/reference/http-endpoints -->
 # HTTP Endpoints & Wire Protocol
 
 `Authly::Handler` routes the following OAuth2 and OpenID Connect endpoints. All other paths fall through to the next handler in the `HTTP::Server` chain.
@@ -2022,7 +2022,7 @@ Requires `Authorization: Bearer <access_token>`. Returns claims filtered by the 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/reference/grants-and-interfaces -->
+<!-- https://azutoolkit.org/docs/authly/reference/grants-and-interfaces -->
 # Crystal API, Grants & Store Interfaces
 
 This document lists the primary Crystal modules, structs, classes, and interfaces in `Authly`.
@@ -2315,7 +2315,7 @@ Retrieved via `context.authly_claims` (`Authly::Claims?`) or `context.authly_cla
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/reference/errors -->
+<!-- https://azutoolkit.org/docs/authly/reference/errors -->
 # Errors & RFC 6750 Challenge Responses
 
 ## 1. `Authly::Error(Code)` (`src/authly/error.cr`)
@@ -2360,7 +2360,7 @@ All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carry
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/ -->
+<!-- https://azutoolkit.org/docs/authly/explanation/ -->
 # Explanation
 
 These pages cover how Authly is designed, how token rotation families work under the hood, and what security invariants you must maintain when deploying across multiple nodes.
@@ -2387,7 +2387,7 @@ These pages cover how Authly is designed, how token rotation families work under
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/architecture -->
+<!-- https://azutoolkit.org/docs/authly/explanation/architecture -->
 # Architecture & Design Principles
 
 Authly is designed as a composable, zero-framework Crystal OAuth2 and OpenID Connect shard built directly on Crystal's standard `HTTP::Handler`.
@@ -2449,7 +2449,7 @@ Authly isolates all state behind six focused interfaces so each concern can be b
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/token-strategies-and-lifecycle -->
+<!-- https://azutoolkit.org/docs/authly/explanation/token-strategies-and-lifecycle -->
 # Token Strategies & Refresh Token Lifecycle
 
 Authly supports two token strategies (`:jwt` and `:opaque`) and implements OAuth 2.1 / Security BCP refresh token rotation with family-level replay detection.
@@ -2521,7 +2521,7 @@ When a refresh token is redeemed at `POST /oauth/token` (`grant_type=refresh_tok
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/authly/explanation/security-model -->
+<!-- https://azutoolkit.org/docs/authly/explanation/security-model -->
 # Security Model & Multi-Node Deployment
 
 Authly's security design follows **RFC 6749**, **RFC 6750**, **OAuth 2.0 Security Best Current Practice (RFC 9700)**, and **FAPI** principles.

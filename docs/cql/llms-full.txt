@@ -1,4 +1,4 @@
-<!-- https://azutoolkit.github.io/azu/docs/cql/ -->
+<!-- https://azutoolkit.org/docs/cql/ -->
 # CQL (Crystal Query Language)
 
 <img width="1990" height="480" alt="cql-gitbook-cover" src="https://github.com/user-attachments/assets/cbb3a012-00a3-41df-bc49-8295ac1cbdd2" />
@@ -45,7 +45,7 @@ Source, issues and releases: [azutoolkit/cql](https://github.com/azutoolkit/cql)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/installation -->
+<!-- https://azutoolkit.org/docs/cql/installation -->
 # Installation
 
 CQL needs Crystal 1.19.1 or later (`shard.yml`); CI builds with Crystal 1.22.1.
@@ -200,7 +200,7 @@ For another database, change `adapter:` and `uri:` and the `require` lines to th
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/ -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/ -->
 # Tutorials
 
 ## Getting Started
@@ -226,7 +226,7 @@ For single tasks, see the [How-to Guides](/cql/how-to/).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/getting-started/your-first-cql-app -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/getting-started/your-first-cql-app -->
 # Your First CQL App
 
 **You need:** Crystal 1.19.1 or later and the SQLite 3 development library (`libsqlite3-dev` on Debian and Ubuntu).
@@ -644,7 +644,7 @@ The five-part blog tutorial builds a larger app:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/getting-started/adding-cql-to-existing-project -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/getting-started/adding-cql-to-existing-project -->
 # Adding CQL to an Existing Project
 
 **You need:** an existing Crystal project, its database URL, and the basics from [Your First CQL App](/cql/tutorials/getting-started/your-first-cql-app).
@@ -985,7 +985,7 @@ The how-to guides cover each feature:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/01-project-setup -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/building-a-blog/01-project-setup -->
 # Part 1: Project Setup
 
 Parts 2 to 5 build on this project, so keep it.
@@ -1195,7 +1195,7 @@ Database connection: OK
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/02-database-schema -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/building-a-blog/02-database-schema -->
 # Part 2: Database Schema
 
 **You need:** the project from [Part 1](/cql/tutorials/building-a-blog/01-project-setup).
@@ -1422,7 +1422,7 @@ An auto-increment `primary` key becomes `INTEGER PRIMARY KEY AUTOINCREMENT` on S
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/03-models-and-relationships -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/building-a-blog/03-models-and-relationships -->
 # Part 3: Models and Relationships
 
 **You need:** the project from [Part 2](/cql/tutorials/building-a-blog/02-database-schema), with `src/schemas/app_schema.cr` generated. Each model finds its table in that `AppSchema` by its class name (`Post` is `posts`), so it needs no `db_context`.
@@ -1702,7 +1702,7 @@ To filter one user's posts in the database, query the model: `Post.where(user_id
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/04-crud-operations -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/building-a-blog/04-crud-operations -->
 # Part 4: CRUD Operations
 
 Each step adds to `src/crud.cr`; run it after each step.
@@ -2019,7 +2019,7 @@ After deleting Jane: 2 posts
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/tutorials/building-a-blog/05-adding-features -->
+<!-- https://azutoolkit.org/docs/cql/tutorials/building-a-blog/05-adding-features -->
 # Part 5: Adding Features
 
 **You need:** the project from [Part 4](/cql/tutorials/building-a-blog/04-crud-operations).
@@ -2446,7 +2446,7 @@ The how-to guides cover each feature as a task:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/ -->
+<!-- https://azutoolkit.org/docs/cql/how-to/ -->
 # How-to Guides
 
 New to CQL? Start with the [tutorials](/cql/tutorials/); for every option and method, see the [reference](/cql/reference/).
@@ -2591,7 +2591,7 @@ New to CQL? Start with the [tutorials](/cql/tutorials/); for every option and me
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/define-model -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/define-model -->
 # Define a Model
 
 ## Write the Model
@@ -2766,7 +2766,7 @@ User.new == User.new         # => false for a class model
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/add-validations -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/add-validations -->
 # Add Validations
 
 ## Declare Rules
@@ -2990,7 +2990,7 @@ User.new("Ada", "ada@gmail.com").valid?    # => true
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/use-callbacks -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/use-callbacks -->
 # Use Callbacks
 
 ## Register Callbacks
@@ -3186,7 +3186,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/timestamps -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/timestamps -->
 # Use Timestamps
 
 ## Add the Columns and Properties
@@ -3291,7 +3291,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/soft-delete -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/soft-delete -->
 # Implement Soft Deletes
 
 ## Enable Soft Deletes
@@ -3416,7 +3416,7 @@ A `:restrict_with_error` association with records raises before `deleted_at` is 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/optimistic-locking -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/optimistic-locking -->
 # Add Optimistic Locking
 
 ## Add a Version Column
@@ -3521,7 +3521,7 @@ stale.delete!                          # raises CQL::OptimisticLockError
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/dirty-tracking -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/dirty-tracking -->
 # Track Changes and Update Only Changed Columns
 
 ## Enable Dirty Tracking
@@ -3633,7 +3633,7 @@ Each tracked record keeps a copy of its column values (one hash), so loading man
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/uuid-ulid-primary-keys -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/uuid-ulid-primary-keys -->
 # Use UUID and ULID Primary Keys
 
 | Model type parameter | `id` type | Generated by | Stored as |
@@ -3805,7 +3805,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/composite-primary-keys -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/composite-primary-keys -->
 # Use Composite Primary Keys
 
 Give the model one type per key column, as a tuple, and name the columns in `db_context`. The table declares the same
@@ -3925,7 +3925,7 @@ Not supported yet on a composite-key model:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/decimals -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/decimals -->
 # Store Exact Decimals
 
 A `Float64` cannot hold `0.1`; money and measurements need a decimal column and a `BigDecimal` property.
@@ -4001,7 +4001,7 @@ The refusal covers what a record writes with `save`, `save!`, `create!(record)` 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/enums -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/enums -->
 # Store Enums
 
 A Crystal enum property needs no declaration beyond its type: the column it maps to decides how it is stored.
@@ -4090,7 +4090,7 @@ A stored name or number the enum does not have makes the read raise `DB::Mapping
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/json-attributes -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/json-attributes -->
 # Store JSON Documents
 
 A property typed `JSON::Any` (or `JSON::Any?`) maps a `json` column. It needs no converter annotation: CQL writes
@@ -4187,7 +4187,7 @@ record.save!
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/secure-passwords-and-tokens -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/secure-passwords-and-tokens -->
 # Store Passwords and Secure Tokens
 
 `has_secure_password` keeps a password as a bcrypt digest, never as text. `has_secure_token` gives a column a random token when the record is inserted. Both use Crystal's standard library: no extra shard.
@@ -4282,7 +4282,7 @@ Give the column a unique index: a clash is very unlikely, but the index turns on
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/signed-ids -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/signed-ids -->
 # Sign Record Ids
 
 `record.signed_id` returns a token that names the record; `Model.find_signed(token)` turns it back into the record.
@@ -4347,7 +4347,7 @@ one by one before it expires, and two models on the same table and secret accept
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/single-table-inheritance -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/single-table-inheritance -->
 # Use Single-Table Inheritance
 
 Subclasses of a model that calls `single_table_inheritance` share its table. A text column, `type` by default,
@@ -4445,7 +4445,7 @@ class's row, and that raises `CQL::SubclassNotFound`.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/models/normalize-attributes -->
+<!-- https://azutoolkit.org/docs/cql/how-to/models/normalize-attributes -->
 # Normalize Attributes
 
 `normalizes` takes one or more properties and a function of the property's type. The function rewrites each value,
@@ -4524,7 +4524,7 @@ A subclass inherits its parent's normalizers and may replace one with its own `n
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/belongs-to -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/belongs-to -->
 # Set Up Belongs To
 
 ## Declare the Association
@@ -4800,7 +4800,7 @@ The association name and foreign key must be Symbol literals, and the foreign ke
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/has-one -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/has-one -->
 # Set Up Has One
 
 ## Declare the Association
@@ -4965,7 +4965,7 @@ The strategy and the user's `DELETE` run in one transaction, soft deletes apply 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/has-many -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/has-many -->
 # Set Up Has Many
 
 ## Declare the Association
@@ -5203,7 +5203,7 @@ references :user, null: true, on_delete: :cascade
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/many-to-many -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/many-to-many -->
 # Set Up Many-to-Many
 
 ## Create the Tables
@@ -5408,7 +5408,7 @@ post.tags.delete_all        # => Int64 join rows removed; the tags stay, whateve
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/through -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/through -->
 # Set Up Through Associations
 
 `through:` reads, and over a join model links, the records at the end of two associations: a post's tags through its taggings, an author's comments through their posts, a comment's author through its post.
@@ -5551,7 +5551,7 @@ A through association of a through association is not supported.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/polymorphic -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/polymorphic -->
 # Set Up Polymorphic Associations
 
 A polymorphic association lets one table point at rows of several: a comment on a post or on a photo, an image owned by any model. Two columns name the row, its id and its model, and the model lists every model it can belong to, so the reader's type is known when the program compiles.
@@ -5653,7 +5653,7 @@ A through association cannot go through a polymorphic association, either side (
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/relationships/nested-attributes -->
+<!-- https://azutoolkit.org/docs/cql/how-to/relationships/nested-attributes -->
 # Save Nested Records
 
 `accepts_nested_attributes_for :posts` gives the owner a `posts_attributes=` writer. Each row builds, changes or
@@ -5749,7 +5749,7 @@ the request's parameters.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/find-records -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/find-records -->
 # Find Records
 
 ## Find by Primary Key
@@ -5944,7 +5944,7 @@ User.where(active: true).ids                        # => Array(Int64)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/filter-records -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/filter-records -->
 # Filter with Where Clauses
 
 ## Match Values
@@ -6120,7 +6120,7 @@ User.where(active: true).count # SELECT COUNT(*) FROM users WHERE users.active =
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/typed-where-dsl -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/typed-where-dsl -->
 # Write Typed Queries
 
 The examples use a `User` with `name`, `email`, `role`, `status : String`, `age : Int32`, `score : Float64?` and `created_at : Time?`, which `has_one :profile` (`country : String`) and `has_many :posts`.
@@ -6493,7 +6493,7 @@ When a model declares `db_context ..., primary_key: :custom_key`, `Model::Column
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/complex-queries -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/complex-queries -->
 # Build Complex Queries
 
 ## Chain Conditions
@@ -6698,7 +6698,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/scopes -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/scopes -->
 # Create Query Scopes
 
 ## Define Scopes
@@ -6825,7 +6825,7 @@ Each model's queries run that model's own scopes, so two models can define scope
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/pagination -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/pagination -->
 # Paginate Results
 
 ## Page a Query
@@ -6911,7 +6911,7 @@ list_posts({"page" => "2", "per_page" => "500"})[:meta]
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/cursor-pagination -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/cursor-pagination -->
 # Use Cursor Pagination
 
 ## Use the Built-in Helpers
@@ -7023,7 +7023,7 @@ Back the cursor's sort columns with an index in the same order (here `[:views_co
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/explain-and-to-sql -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/explain-and-to-sql -->
 # Inspect Queries with to_sql and explain
 
 ## See the SQL and Its Parameters
@@ -7201,7 +7201,7 @@ Plans are diagnostics: `explain` is not cached and not counted by the performanc
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/querying/async-queries -->
+<!-- https://azutoolkit.org/docs/cql/how-to/querying/async-queries -->
 # Run Queries in Parallel
 
 ## Start a query, wait for it later
@@ -7292,7 +7292,7 @@ in-memory SQLite database is private to one connection: async queries need a fil
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/ctes -->
+<!-- https://azutoolkit.org/docs/cql/how-to/advanced-sql/ctes -->
 # Use CTEs and Recursive CTEs
 
 The examples use `orders(customer_id, total)`, `customers(id, name)`, `users(name, age)` and `nodes(id, parent_id, name)`.
@@ -7459,7 +7459,7 @@ In a set operation, an operand that declares CTEs is grouped: `UNION (WITH t AS 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/window-functions -->
+<!-- https://azutoolkit.org/docs/cql/how-to/advanced-sql/window-functions -->
 # Use Window Functions
 
 The examples use a `staff(id, dept, name, salary)` table.
@@ -7594,7 +7594,7 @@ Aliases are checked as identifiers (`as: :"x; DROP TABLE staff"` raises `Invalid
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/set-operations -->
+<!-- https://azutoolkit.org/docs/cql/how-to/advanced-sql/set-operations -->
 # Combine Queries with Set Operations
 
 ## Combine Two Queries
@@ -7682,7 +7682,7 @@ MySQL needs 8.0.31+ for `INTERSECT` and `EXCEPT`. Render for another dialect wit
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/joins-full-cross -->
+<!-- https://azutoolkit.org/docs/cql/how-to/advanced-sql/joins-full-cross -->
 # Use FULL and CROSS Joins
 
 ## Keep Unmatched Rows from Both Sides
@@ -7768,7 +7768,7 @@ On models, join declared associations with `User.joins(:posts)` and `left_joins`
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/raw-fragments -->
+<!-- https://azutoolkit.org/docs/cql/how-to/advanced-sql/raw-fragments -->
 # Use Raw SQL Fragments Safely
 
 ## Add a Fragment to where
@@ -7871,7 +7871,7 @@ A column literally named `sql` still filters with `where(sql: "abc")`.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/advanced-sql/json-and-geo-predicates -->
+<!-- https://azutoolkit.org/docs/cql/how-to/advanced-sql/json-and-geo-predicates -->
 # Query JSON and Geospatial Columns
 
 The examples use a `documents` table:
@@ -8074,7 +8074,7 @@ For case-insensitive matching with `ilike` and `not_ilike`, see [Match Patterns]
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/create -->
+<!-- https://azutoolkit.org/docs/cql/how-to/data-operations/create -->
 # Create Records
 
 ## Build and Save
@@ -8274,7 +8274,7 @@ inserted.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/update -->
+<!-- https://azutoolkit.org/docs/cql/how-to/data-operations/update -->
 # Update Records
 
 ## Change Attributes and Save
@@ -8503,7 +8503,7 @@ For read-modify-write updates that race, such as the `views_count` increment abo
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/delete -->
+<!-- https://azutoolkit.org/docs/cql/how-to/data-operations/delete -->
 # Delete Records
 
 ## Delete One Record
@@ -8578,7 +8578,7 @@ To keep rows and set a `deleted_at` timestamp instead, include `CQL::ActiveRecor
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/upsert -->
+<!-- https://azutoolkit.org/docs/cql/how-to/data-operations/upsert -->
 # Upsert Records
 
 The examples use an `accounts` table with a unique `email`:
@@ -8725,7 +8725,7 @@ A statement from `build` is a snapshot: a later `do_update` on the same `Insert`
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/transactions -->
+<!-- https://azutoolkit.org/docs/cql/how-to/data-operations/transactions -->
 # Use Transactions
 
 ## Wrap Writes in a Transaction
@@ -8972,7 +8972,7 @@ retried; a `COMMIT` or `ROLLBACK` statement it sends itself is not detected, so 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/data-operations/row-locking -->
+<!-- https://azutoolkit.org/docs/cql/how-to/data-operations/row-locking -->
 # Lock Rows
 
 Row locks work on PostgreSQL, MySQL and CockroachDB, not on SQLite.
@@ -9127,7 +9127,7 @@ SQLite has no row locks (it serializes writers), so use a plain transaction ther
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/create-migration -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/create-migration -->
 # Create a Migration
 
 ## Write a Migration With `change`
@@ -9313,7 +9313,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/run-migrations -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/run-migrations -->
 # Run Migrations
 
 ## Build the Migrator
@@ -9562,7 +9562,7 @@ it once: set `c.migrations_table = :schema_migrations`, or rename the table to `
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/rollback -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/rollback -->
 # Rollback Migrations
 
 ## Roll Back the Newest Migrations
@@ -9696,7 +9696,7 @@ migrator.up
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/add-columns -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/add-columns -->
 # Add Columns
 
 ## Add Nullable Columns
@@ -9969,7 +9969,7 @@ UUID columns map to UUID on PostgreSQL/CockroachDB, TEXT on SQLite, and CHAR(36)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/indexes -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/indexes -->
 # Create Indexes
 
 ## Declare Indexes With the Table
@@ -10100,7 +10100,7 @@ puts User.where(active: true).query.explain
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/schema-dump-and-validation -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/schema-dump-and-validation -->
 # Dump and Validate Your Schema
 
 Schema files are written to a temporary file in the destination directory, flushed to disk, then renamed over the
@@ -10307,7 +10307,7 @@ Every call reads the database again. See the [Database Introspection Reference](
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/database-tasks -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/database-tasks -->
 # Run Database Tasks
 
 ## Set Up a Database From Nothing
@@ -10438,7 +10438,7 @@ not. `CQL_ALLOW_DESTRUCTIVE=1` in the environment lifts the guard for one comman
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/migrations/database-objects -->
+<!-- https://azutoolkit.org/docs/cql/how-to/migrations/database-objects -->
 # Create Views and Other Database Objects
 
 ## Create a View
@@ -10638,7 +10638,7 @@ The schema file declares tables only: the dump names each view, enum type and ex
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/configure-cql -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/configure-cql -->
 # Configure CQL
 
 ```text
@@ -10880,7 +10880,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/database-connection -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/database-connection -->
 # Configure Database Connection
 
 For when settings are read and validated see [Configure CQL](/cql/how-to/configuration/configure-cql). Every setting is in the [configuration reference](/cql/reference/configuration).
@@ -11107,7 +11107,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/explicit-binding -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/explicit-binding -->
 # Bind Models to a Database or Transaction
 
 Declare a mapping without opening a pool, then supply the execution resource explicitly:
@@ -11198,7 +11198,7 @@ Independent streams in one physical database should use separate `migration_tabl
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/connection-pooling -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/connection-pooling -->
 # Set Up Connection Pooling
 
 ## Configure the pool with `CQL.configure`
@@ -11289,7 +11289,7 @@ If the pool is simply too small for the traffic, raise `pool_size`, keeping the 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/read-replicas -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/read-replicas -->
 # Use a Read Replica
 
 ## Give the schema a primary and a replica
@@ -11418,7 +11418,7 @@ schema's name. `APP_SOURCE.pool_stats(:reading)` gives one role's pool.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/sharding -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/sharding -->
 # Shard Tables Across Databases
 
 ## Give the schema one source per shard
@@ -11571,7 +11571,7 @@ CQL refuses what would span shards, before anything is sent:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/environments -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/environments -->
 # Configure Multiple Environments
 
 ## Set the environment
@@ -11642,7 +11642,7 @@ puts "db=#{config.db.gsub(/:[^:@\/]+@/, ":****@")}" # hides the password: postgr
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/ssl -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/ssl -->
 # Enable SSL Connections
 
 ## Configure SSL with `CQL.configure`
@@ -11739,7 +11739,7 @@ The crystal-mysql shard in `lib/` (0.16.0) has no TLS support and ignores `sslmo
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/mysql -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/mysql -->
 # Use MySQL 8.4 with Verified TLS
 
 CQL's optional `require "cql/mysql"` entry point supports MySQL 8.4's default
@@ -11901,7 +11901,7 @@ certificate rotation, failover and workload limits still need validation against
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/configuration/cockroachdb -->
+<!-- https://azutoolkit.org/docs/cql/how-to/configuration/cockroachdb -->
 # Use CockroachDB
 
 Support was verified against CockroachDB v24.3.5 (single node, insecure, and secure with `sslmode=verify-full` and a password).
@@ -12038,7 +12038,7 @@ For TLS errors see [TLS, poolers and timeouts](/cql/how-to/postgres-native/tls-a
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/ -->
+<!-- https://azutoolkit.org/docs/cql/how-to/postgres-native/ -->
 # Native PostgreSQL Driver
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
@@ -12134,7 +12134,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/async-engine -->
+<!-- https://azutoolkit.org/docs/cql/how-to/postgres-native/async-engine -->
 # Use AsyncEngine and Its Connection Pool
 
 ## Connect
@@ -12345,7 +12345,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/schema-on-engine -->
+<!-- https://azutoolkit.org/docs/cql/how-to/postgres-native/schema-on-engine -->
 # Run a Schema on the AsyncEngine's Pool
 
 ## Connect the Schema
@@ -12438,7 +12438,7 @@ The source's adapter must match the schema's (`CQL::Adapter::Postgres` or `Cockr
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/streaming-and-pipelining -->
+<!-- https://azutoolkit.org/docs/cql/how-to/postgres-native/streaming-and-pipelining -->
 # Stream Large Results and Pipeline Statements
 
 ## Stream Rows
@@ -12565,7 +12565,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/copy-and-binary-params -->
+<!-- https://azutoolkit.org/docs/cql/how-to/postgres-native/copy-and-binary-params -->
 # Bulk Load with COPY and Send Binary Parameters
 
 ## COPY in Text Format
@@ -12672,7 +12672,7 @@ A deferred parameter keeps a reference to its array or JSON value; mutate it onl
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/postgres-native/tls-and-poolers -->
+<!-- https://azutoolkit.org/docs/cql/how-to/postgres-native/tls-and-poolers -->
 # Configure TLS, Poolers, Timeouts and Transactions
 
 ## TLS
@@ -12865,7 +12865,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/caching/query-cache -->
+<!-- https://azutoolkit.org/docs/cql/how-to/caching/query-cache -->
 # Enable Query Caching
 
 | Piece | Class | Use it for |
@@ -13120,7 +13120,7 @@ When the block runs every time, check `Cache.enabled?` and that the key holds no
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/caching/redis -->
+<!-- https://azutoolkit.org/docs/cql/how-to/caching/redis -->
 # Configure Redis Cache
 
 CQL depends on the `crystal-redis` shard (`stefanwille/crystal-redis`, `~> 2.8`), so there is nothing to add to `shard.yml`. You need a reachable Redis server.
@@ -13253,7 +13253,7 @@ If the cache still behaves like memory, the config's `type` is still `Memory`, o
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/caching/per-request -->
+<!-- https://azutoolkit.org/docs/cql/how-to/caching/per-request -->
 # Use Per-Request Caching
 
 ## See What It Tracks
@@ -13477,7 +13477,7 @@ CQL::Cache::RequestQueryCacheHelper.clear            # drop the current request'
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/performance/optimize-queries -->
+<!-- https://azutoolkit.org/docs/cql/how-to/performance/optimize-queries -->
 # Optimizing Queries in CQL
 
 ::: tip
@@ -13790,7 +13790,7 @@ Keep SQL logging and the performance monitor off in production; the production m
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/performance/n-plus-one -->
+<!-- https://azutoolkit.org/docs/cql/how-to/performance/n-plus-one -->
 # Avoid N+1 Queries
 
 ## Spot the Pattern
@@ -14029,7 +14029,7 @@ Without `preload(:user)` the block runs 4 queries (the posts, then one per post)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/performance/eager-load -->
+<!-- https://azutoolkit.org/docs/cql/how-to/performance/eager-load -->
 # Load Associations in One Query With eager_load
 
 ## Join the Associations
@@ -14147,7 +14147,7 @@ Two `has_many` joins multiply the rows (20 posts and 10 notes make 200 rows per 
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/performance/strict-loading -->
+<!-- https://azutoolkit.org/docs/cql/how-to/performance/strict-loading -->
 # Refuse Lazy Loads With Strict Loading
 
 ## Make a Relation Strict
@@ -14274,7 +14274,7 @@ The default, `:raise`, suits development and specs.
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/observability/telemetry -->
+<!-- https://azutoolkit.org/docs/cql/how-to/observability/telemetry -->
 # Telemetry
 
 ## Subscribe to Query Events
@@ -14433,7 +14433,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/observability/query-profiler -->
+<!-- https://azutoolkit.org/docs/cql/how-to/observability/query-profiler -->
 # Profile Queries and Detect N+1
 
 ## Turn It On
@@ -14652,7 +14652,7 @@ The monitor allocates only a slow query's `QueryData` and SQL log lines. The ben
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/observability/monitoring -->
+<!-- https://azutoolkit.org/docs/cql/how-to/observability/monitoring -->
 # Monitor Performance
 
 Build on [telemetry](/cql/how-to/observability/telemetry) and the [performance monitor](/cql/how-to/observability/query-profiler):
@@ -14767,7 +14767,7 @@ What feeds the health score and each key is in [Health and Metrics](/cql/how-to/
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/testing/test-database -->
+<!-- https://azutoolkit.org/docs/cql/how-to/testing/test-database -->
 # Set Up Test Databases and Factories
 
 ## Create the Database
@@ -15010,7 +15010,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/connection-errors -->
+<!-- https://azutoolkit.org/docs/cql/how-to/troubleshooting/connection-errors -->
 # Fix Connection Errors
 
 ## Know where errors come from
@@ -15171,7 +15171,7 @@ end
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/migration-errors -->
+<!-- https://azutoolkit.org/docs/cql/how-to/troubleshooting/migration-errors -->
 # Fix Migration Errors
 
 Check which migrations have run first, as in [Check Status](/cql/how-to/migrations/run-migrations#check-status). SQLite messages below come from SQLite. PostgreSQL errors go through CQL's native driver, which prints a fixed title for SQLSTATE classes whose server text can quote values; the server's own text is in `server_message`:
@@ -15354,7 +15354,7 @@ To start a development database over, see [Refresh a Development Database](/cql/
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/schema-mapping-errors -->
+<!-- https://azutoolkit.org/docs/cql/how-to/troubleshooting/schema-mapping-errors -->
 # Fix Schema Mapping Errors
 
 ## Run the check where it can finish
@@ -15468,7 +15468,7 @@ The lookup cannot see it. It reads only literal `table :name` calls written dire
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/how-to/troubleshooting/validation-errors -->
+<!-- https://azutoolkit.org/docs/cql/how-to/troubleshooting/validation-errors -->
 # Fix Validation Errors
 
 ## See what is invalid
@@ -15590,7 +15590,7 @@ Spec `valid?` and `errors` on records built with `new`, not with the class-level
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/ -->
+<!-- https://azutoolkit.org/docs/cql/reference/ -->
 # Reference
 
 For step-by-step tasks see the [How-to Guides](/cql/how-to/); for the reasons behind the design see [Explanation](/cql/explanation/).
@@ -15611,7 +15611,7 @@ For step-by-step tasks see the [How-to Guides](/cql/how-to/); for the reasons be
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/quick-reference -->
+<!-- https://azutoolkit.org/docs/cql/reference/quick-reference -->
 # Quick Reference
 
 The full signatures of every type and method are in the generated [API reference](https://azutoolkit.github.io/cql/api/).
@@ -15924,7 +15924,7 @@ For each database's URL, see [Configure Database Connection](/cql/how-to/configu
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/configuration -->
+<!-- https://azutoolkit.org/docs/cql/reference/configuration -->
 # Configuration Reference
 
 ## Access
@@ -16292,7 +16292,7 @@ migrator = CQL.build_migrator(AppDB)
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/database-support -->
+<!-- https://azutoolkit.org/docs/cql/reference/database-support -->
 # Database Support
 
 In the tables, "raises" means CQL raises `CQL::DialectError` (or the subclass named) when it generates the SQL.
@@ -16460,7 +16460,7 @@ See the [Migration DSL](/cql/reference/api/migration-dsl) for the full statement
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/error-codes -->
+<!-- https://azutoolkit.org/docs/cql/reference/error-codes -->
 # Error Codes
 
 CQL's own classes inherit from `CQL::Error < Exception`.
@@ -16742,7 +16742,7 @@ These `CQL::` classes are defined, and some are rescued, but nothing in CQL rais
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/deprecations -->
+<!-- https://azutoolkit.org/docs/cql/reference/deprecations -->
 # Deprecations
 
 A deprecated name still works and makes the compiler print `Warning: Deprecated ...` with the replacement, after the file, line and source of the call. It is removed only in the next major version. To list the calls in your code, build it and read the warnings:
@@ -16789,7 +16789,7 @@ The earlier names of the table and alter verbs (`create_index`, `drop_index`, `d
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/parity -->
+<!-- https://azutoolkit.org/docs/cql/reference/parity -->
 # ActiveRecord Parity
 
 <!-- Generated by script/parity/report.py from parity/features.yml. Do not edit by hand. -->
@@ -17291,7 +17291,7 @@ Done means implemented and covered by the spec listed. Partial names what is mis
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/api/migration-dsl -->
+<!-- https://azutoolkit.org/docs/cql/reference/api/migration-dsl -->
 # Migration DSL Reference
 
 ## Migration class
@@ -17964,7 +17964,7 @@ migrator.up_to(20250125001401_i64)  # apply the pending ones up to and including
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/api/database-introspection -->
+<!-- https://azutoolkit.org/docs/cql/reference/api/database-introspection -->
 # Database Introspection Reference
 
 `schema.database` returns a `CQL::Database`: a reader of the live database's catalog. `schema.tables` is what the
@@ -18159,7 +18159,7 @@ lines go to `STDOUT`, whatever `io` is. `structure:dump` replaces the file at it
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/api/validation-options -->
+<!-- https://azutoolkit.org/docs/cql/reference/api/validation-options -->
 # Validation Options Reference
 
 The default message is what `errors.map(&.message)` returns.
@@ -18342,7 +18342,7 @@ There are no `format`, `length`, `numericality` or `inclusion` options. A `befor
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/reference/api/callback-hooks -->
+<!-- https://azutoolkit.org/docs/cql/reference/api/callback-hooks -->
 # Callback Hooks Reference
 
 Every callback names an instance method (private ones too); there are no block forms. Each macro takes
@@ -18588,7 +18588,7 @@ Post.destroy_callbacks?          # => true
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/explanation/ -->
+<!-- https://azutoolkit.org/docs/cql/explanation/ -->
 # Explanation
 
 For step-by-step tasks, see the [How-to Guides](/cql/how-to/).
@@ -18602,7 +18602,7 @@ For step-by-step tasks, see the [How-to Guides](/cql/how-to/).
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/explanation/active-record-pattern -->
+<!-- https://azutoolkit.org/docs/cql/explanation/active-record-pattern -->
 # Active Record Pattern
 
 ## The Model Holds Data, Rules and Persistence
@@ -18724,7 +18724,7 @@ Active Record fits CRUD-heavy applications, prototypes, and domains whose object
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/explanation/repository-pattern -->
+<!-- https://azutoolkit.org/docs/cql/explanation/repository-pattern -->
 # Repository Pattern
 
 CQL ships a generic repository, `CQL::Repository(T, Pk)`, and works well with repositories you write around a model.
@@ -18851,7 +18851,7 @@ Use models directly for plain CRUD and a repository where business rules must no
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/explanation/safety-guardrails -->
+<!-- https://azutoolkit.org/docs/cql/explanation/safety-guardrails -->
 # Safety Guardrails
 
 For the steps, see [Use Raw SQL Fragments Safely](/cql/how-to/advanced-sql/raw-fragments) and [Write Typed Queries](/cql/how-to/querying/typed-where-dsl).
@@ -18995,7 +18995,7 @@ A pooled connection keeps what its last borrower set: `set_config` values that r
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/explanation/performance-design -->
+<!-- https://azutoolkit.org/docs/cql/explanation/performance-design -->
 # How CQL Keeps Queries Fast
 
 To tune an application, see [Optimize Queries](/cql/how-to/performance/optimize-queries). To measure CQL itself, see the [benchmarks README](https://github.com/azutoolkit/cql/blob/master/benchmarks/README.md).
@@ -19077,7 +19077,7 @@ The ActiveRecord layer picks the query that does the least work:
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/resources/ -->
+<!-- https://azutoolkit.org/docs/cql/resources/ -->
 # Resources
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
@@ -19089,7 +19089,7 @@ Source code, issues and releases: [azutoolkit/cql](https://github.com/azutoolkit
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/resources/faq -->
+<!-- https://azutoolkit.org/docs/cql/resources/faq -->
 # Frequently Asked Questions
 
 ## General
@@ -19226,7 +19226,7 @@ Use a separate test database and empty the tables between examples, or roll each
 
 ---
 
-<!-- https://azutoolkit.github.io/azu/docs/cql/resources/contributing -->
+<!-- https://azutoolkit.org/docs/cql/resources/contributing -->
 # Contributing
 
 ## Report a Bug or Request a Feature
