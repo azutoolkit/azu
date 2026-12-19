@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="0.9.0">
+<meta name="crystal_docs.project_name" content="joobq">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="joobq">
+  <title>JoobQPro::MetricsCollector - joobq 0.9.0</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          joobq
+        </a>
+      </h1>
+
+      <span class="project-version">
+        0.9.0
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class=" " data-id="joobq/Fiber" data-name="fiber">
+      <a href="../Fiber.html">Fiber</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ" data-name="joobq">
+      <a href="../JoobQ.html">JoobQ</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIHandler" data-name="joobq::apihandler">
+      <a href="../JoobQ/APIHandler.html">APIHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIServer" data-name="joobq::apiserver">
+      <a href="../JoobQ/APIServer.html">APIServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/APIValidation" data-name="joobq::apivalidation">
+      <a href="../JoobQ/APIValidation.html">APIValidation</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationError" data-name="joobq::apivalidation::validationerror">
+      <a href="../JoobQ/APIValidation/ValidationError.html">ValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/APIValidation/ValidationResult" data-name="joobq::apivalidation::validationresult">
+      <a href="../JoobQ/APIValidation/ValidationResult.html">ValidationResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BackgroundLoop" data-name="joobq::backgroundloop">
+      <a href="../JoobQ/BackgroundLoop.html">BackgroundLoop</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/BaseQueue" data-name="joobq::basequeue">
+      <a href="../JoobQ/BaseQueue.html">BaseQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CachedFlag" data-name="joobq::cachedflag">
+      <a href="../JoobQ/CachedFlag.html">CachedFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Coded" data-name="joobq::coded">
+      <a href="../JoobQ/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigFileNotFoundError" data-name="joobq::configfilenotfounderror">
+      <a href="../JoobQ/ConfigFileNotFoundError.html">ConfigFileNotFoundError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigLoadError" data-name="joobq::configloaderror">
+      <a href="../JoobQ/ConfigLoadError.html">ConfigLoadError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigMapper" data-name="joobq::configmapper">
+      <a href="../JoobQ/ConfigMapper.html">ConfigMapper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigNotInitializedError" data-name="joobq::confignotinitializederror">
+      <a href="../JoobQ/ConfigNotInitializedError.html">ConfigNotInitializedError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigParseError" data-name="joobq::configparseerror">
+      <a href="../JoobQ/ConfigParseError.html">ConfigParseError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Configure" data-name="joobq::configure">
+      <a href="../JoobQ/Configure.html">Configure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidationError" data-name="joobq::configvalidationerror">
+      <a href="../JoobQ/ConfigValidationError.html">ConfigValidationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ConfigValidator" data-name="joobq::configvalidator">
+      <a href="../JoobQ/ConfigValidator.html">ConfigValidator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/CronJobScheduler" data-name="joobq::cronjobscheduler">
+      <a href="../JoobQ/CronJobScheduler.html">CronJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterManager" data-name="joobq::deadlettermanager">
+      <a href="../JoobQ/DeadLetterManager.html">DeadLetterManager</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/DeadLetterQueue" data-name="joobq::deadletterqueue">
+      <a href="../JoobQ/DeadLetterQueue.html">DeadLetterQueue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Entry" data-name="joobq::deadletterqueue::entry">
+      <a href="../JoobQ/DeadLetterQueue/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadLetterQueue/Outcome" data-name="joobq::deadletterqueue::outcome">
+      <a href="../JoobQ/DeadLetterQueue/Outcome.html">Outcome</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineConnection" data-name="joobq::deadlineconnection">
+      <a href="../JoobQ/DeadlineConnection.html">DeadlineConnection</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineIO" data-name="joobq::deadlineio">
+      <a href="../JoobQ/DeadlineIO.html">DeadlineIO</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineSocket" data-name="joobq::deadlinesocket">
+      <a href="../JoobQ/DeadlineSocket.html">DeadlineSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineTCPSocket" data-name="joobq::deadlinetcpsocket">
+      <a href="../JoobQ/DeadlineTCPSocket.html">DeadlineTCPSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DeadlineUNIXSocket" data-name="joobq::deadlineunixsocket">
+      <a href="../JoobQ/DeadlineUNIXSocket.html">DeadlineUNIXSocket</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/DelayedJobScheduler" data-name="joobq::delayedjobscheduler">
+      <a href="../JoobQ/DelayedJobScheduler.html">DelayedJobScheduler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery" data-name="joobq::delivery">
+      <a href="../JoobQ/Delivery.html">Delivery</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Admission" data-name="joobq::delivery::admission">
+      <a href="../JoobQ/Delivery/Admission.html">Admission</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionCode" data-name="joobq::delivery::admissioncode">
+      <a href="../JoobQ/Delivery/AdmissionCode.html">AdmissionCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/AdmissionFailed" data-name="joobq::delivery::admissionfailed">
+      <a href="../JoobQ/Delivery/AdmissionFailed.html">AdmissionFailed</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Backup" data-name="joobq::delivery::backup">
+      <a href="../JoobQ/Delivery/Backup.html">Backup</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Entry" data-name="joobq::delivery::backup::entry">
+      <a href="../JoobQ/Delivery/Backup/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Backup/Image" data-name="joobq::delivery::backup::image">
+      <a href="../JoobQ/Delivery/Backup/Image.html">Image</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Checksum" data-name="joobq::delivery::checksum">
+      <a href="../JoobQ/Delivery/Checksum.html">Checksum</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Circuit" data-name="joobq::delivery::circuit">
+      <a href="../JoobQ/Delivery/Circuit.html">Circuit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Claim" data-name="joobq::delivery::claim">
+      <a href="../JoobQ/Delivery/Claim.html">Claim</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Context" data-name="joobq::delivery::context">
+      <a href="../JoobQ/Delivery/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/CorruptRecord" data-name="joobq::delivery::corruptrecord">
+      <a href="../JoobQ/Delivery/CorruptRecord.html">CorruptRecord</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Drain" data-name="joobq::delivery::drain">
+      <a href="../JoobQ/Delivery/Drain.html">Drain</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Journal" data-name="joobq::delivery::journal(t)">
+      <a href="../JoobQ/Delivery/Journal.html">Journal</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/LeaseLost" data-name="joobq::delivery::leaselost">
+      <a href="../JoobQ/Delivery/LeaseLost.html">LeaseLost</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Ledger" data-name="joobq::delivery::ledger">
+      <a href="../JoobQ/Delivery/Ledger.html">Ledger</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Metrics" data-name="joobq::delivery::metrics">
+      <a href="../JoobQ/Delivery/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Migration" data-name="joobq::delivery::migration">
+      <a href="../JoobQ/Delivery/Migration.html">Migration</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Migration/Report" data-name="joobq::delivery::migration::report">
+      <a href="../JoobQ/Delivery/Migration/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/OTLPExporter" data-name="joobq::delivery::otlpexporter">
+      <a href="../JoobQ/Delivery/OTLPExporter.html">OTLPExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Outcome" data-name="joobq::delivery::outcome">
+      <a href="../JoobQ/Delivery/Outcome.html">Outcome</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Record" data-name="joobq::delivery::record">
+      <a href="../JoobQ/Delivery/Record.html">Record</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Delivery/Runtime" data-name="joobq::delivery::runtime">
+      <a href="../JoobQ/Delivery/Runtime.html">Runtime</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/ActiveLease" data-name="joobq::delivery::runtime::activelease">
+      <a href="../JoobQ/Delivery/Runtime/ActiveLease.html">ActiveLease</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Runtime/Registration" data-name="joobq::delivery::runtime::registration">
+      <a href="../JoobQ/Delivery/Runtime/Registration.html">Registration</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Script" data-name="joobq::delivery::script">
+      <a href="../JoobQ/Delivery/Script.html">Script</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Scripts" data-name="joobq::delivery::scripts">
+      <a href="../JoobQ/Delivery/Scripts.html">Scripts</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Settlement" data-name="joobq::delivery::settlement">
+      <a href="../JoobQ/Delivery/Settlement.html">Settlement</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Span" data-name="joobq::delivery::span">
+      <a href="../JoobQ/Delivery/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/SpanExporter" data-name="joobq::delivery::spanexporter">
+      <a href="../JoobQ/Delivery/SpanExporter.html">SpanExporter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/State" data-name="joobq::delivery::state">
+      <a href="../JoobQ/Delivery/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/Telemetry" data-name="joobq::delivery::telemetry">
+      <a href="../JoobQ/Delivery/Telemetry.html">Telemetry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Delivery/TraceParent" data-name="joobq::delivery::traceparent">
+      <a href="../JoobQ/Delivery/TraceParent.html">TraceParent</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Encryption" data-name="joobq::encryption">
+      <a href="../JoobQ/Encryption.html">Encryption</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/ConfigurationError" data-name="joobq::encryption::configurationerror">
+      <a href="../JoobQ/Encryption/ConfigurationError.html">ConfigurationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Error" data-name="joobq::encryption::error">
+      <a href="../JoobQ/Encryption/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Field" data-name="joobq::encryption::field(t)">
+      <a href="../JoobQ/Encryption/Field.html">Field</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/Keys" data-name="joobq::encryption::keys">
+      <a href="../JoobQ/Encryption/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Encryption/PlaintextRefused" data-name="joobq::encryption::plaintextrefused">
+      <a href="../JoobQ/Encryption/PlaintextRefused.html">PlaintextRefused</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCode" data-name="joobq::errorcode">
+      <a href="../JoobQ/ErrorCode.html">ErrorCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorCodes" data-name="joobq::errorcodes">
+      <a href="../JoobQ/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorContext" data-name="joobq::errorcontext">
+      <a href="../JoobQ/ErrorContext.html">ErrorContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorHandler" data-name="joobq::errorhandler">
+      <a href="../JoobQ/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ErrorMonitor" data-name="joobq::errormonitor">
+      <a href="../JoobQ/ErrorMonitor.html">ErrorMonitor</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Event" data-name="joobq::event">
+      <a href="../JoobQ/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventBus" data-name="joobq::eventbus">
+      <a href="../JoobQ/EventBus.html">EventBus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Events" data-name="joobq::events">
+      <a href="../JoobQ/Events.html">Events</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/EventSink" data-name="joobq::eventsink">
+      <a href="../JoobQ/EventSink.html">EventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExpiredJobReaper" data-name="joobq::expiredjobreaper">
+      <a href="../JoobQ/ExpiredJobReaper.html">ExpiredJobReaper</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ExponentialBackoff" data-name="joobq::exponentialbackoff">
+      <a href="../JoobQ/ExponentialBackoff.html">ExponentialBackoff</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/InFlight" data-name="joobq::inflight">
+      <a href="../JoobQ/InFlight.html">InFlight</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/Entry" data-name="joobq::inflight::entry">
+      <a href="../JoobQ/InFlight/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/InFlight/State" data-name="joobq::inflight::state">
+      <a href="../JoobQ/InFlight/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Job" data-name="joobq::job">
+      <a href="../JoobQ/Job.html">Job</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Job/Status" data-name="joobq::job::status">
+      <a href="../JoobQ/Job/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/JobSchemaRegistry" data-name="joobq::jobschemaregistry">
+      <a href="../JoobQ/JobSchemaRegistry.html">JobSchemaRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Keys" data-name="joobq::keys">
+      <a href="../JoobQ/Keys.html">Keys</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Keyspace" data-name="joobq::keyspace">
+      <a href="../JoobQ/Keyspace.html">Keyspace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Keyspace/Report" data-name="joobq::keyspace::report">
+      <a href="../JoobQ/Keyspace/Report.html">Report</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/KeyspaceMigrationError" data-name="joobq::keyspacemigrationerror">
+      <a href="../JoobQ/KeyspaceMigrationError.html">KeyspaceMigrationError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Latency" data-name="joobq::latency">
+      <a href="../JoobQ/Latency.html">Latency</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementHTTPServer" data-name="joobq::managementhttpserver">
+      <a href="../JoobQ/ManagementHTTPServer.html">ManagementHTTPServer</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/ManagementPolicy" data-name="joobq::managementpolicy">
+      <a href="../JoobQ/ManagementPolicy.html">ManagementPolicy</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/ManagementPolicy/Role" data-name="joobq::managementpolicy::role">
+      <a href="../JoobQ/ManagementPolicy/Role.html">Role</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Middleware" data-name="joobq::middleware">
+      <a href="../JoobQ/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Retry" data-name="joobq::middleware::retry">
+      <a href="../JoobQ/Middleware/Retry.html">Retry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Throttle" data-name="joobq::middleware::throttle">
+      <a href="../JoobQ/Middleware/Throttle.html">Throttle</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Middleware/Timeout" data-name="joobq::middleware::timeout">
+      <a href="../JoobQ/Middleware/Timeout.html">Timeout</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/MonitoredErrorHandler" data-name="joobq::monitorederrorhandler">
+      <a href="../JoobQ/MonitoredErrorHandler.html">MonitoredErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/NonRetryableError" data-name="joobq::nonretryableerror">
+      <a href="../JoobQ/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/PayloadRedaction" data-name="joobq::payloadredaction">
+      <a href="../JoobQ/PayloadRedaction.html">PayloadRedaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Queue" data-name="joobq::queue(t)">
+      <a href="../JoobQ/Queue.html">Queue</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/QueueFactory" data-name="joobq::queuefactory">
+      <a href="../JoobQ/QueueFactory.html">QueueFactory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/FactoryProc" data-name="joobq::queuefactory::factoryproc">
+      <a href="../JoobQ/QueueFactory/FactoryProc.html">FactoryProc</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/JobBuilder" data-name="joobq::queuefactory::jobbuilder">
+      <a href="../JoobQ/QueueFactory/JobBuilder.html">JobBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactory/RegistryProc" data-name="joobq::queuefactory::registryproc">
+      <a href="../JoobQ/QueueFactory/RegistryProc.html">RegistryProc</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/QueueFactoryError" data-name="joobq::queuefactoryerror">
+      <a href="../JoobQ/QueueFactoryError.html">QueueFactoryError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RecurringJobScheduler" data-name="joobq::recurringjobscheduler">
+      <a href="../JoobQ/RecurringJobScheduler.html">RecurringJobScheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisBudget" data-name="joobq::redisbudget">
+      <a href="../JoobQ/RedisBudget.html">RedisBudget</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisClient" data-name="joobq::redisclient">
+      <a href="../JoobQ/RedisClient.html">RedisClient</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisEndpoint" data-name="joobq::redisendpoint">
+      <a href="../JoobQ/RedisEndpoint.html">RedisEndpoint</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEndpoint/Invalid" data-name="joobq::redisendpoint::invalid">
+      <a href="../JoobQ/RedisEndpoint/Invalid.html">Invalid</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisEventSink" data-name="joobq::rediseventsink">
+      <a href="../JoobQ/RedisEventSink.html">RedisEventSink</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisHealth" data-name="joobq::redishealth">
+      <a href="../JoobQ/RedisHealth.html">RedisHealth</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisMetrics" data-name="joobq::redismetrics">
+      <a href="../JoobQ/RedisMetrics.html">RedisMetrics</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisMetrics/QueueMetrics" data-name="joobq::redismetrics::queuemetrics">
+      <a href="../JoobQ/RedisMetrics/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisOutcomeUnknown" data-name="joobq::redisoutcomeunknown">
+      <a href="../JoobQ/RedisOutcomeUnknown.html">RedisOutcomeUnknown</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisPipeline" data-name="joobq::redispipeline">
+      <a href="../JoobQ/RedisPipeline.html">RedisPipeline</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/Operation" data-name="joobq::redispipeline::operation">
+      <a href="../JoobQ/RedisPipeline/Operation.html">Operation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPipeline/PipelineStats" data-name="joobq::redispipeline::pipelinestats">
+      <a href="../JoobQ/RedisPipeline/PipelineStats.html">PipelineStats</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisPool" data-name="joobq::redispool">
+      <a href="../JoobQ/RedisPool.html">RedisPool</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/RedisStore" data-name="joobq::redisstore">
+      <a href="../JoobQ/RedisStore.html">RedisStore</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/QueueMetrics" data-name="joobq::redisstore::queuemetrics">
+      <a href="../JoobQ/RedisStore/QueueMetrics.html">QueueMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RedisStore/Redrive" data-name="joobq::redisstore::redrive">
+      <a href="../JoobQ/RedisStore/Redrive.html">Redrive</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/RunningQueues" data-name="joobq::runningqueues">
+      <a href="../JoobQ/RunningQueues.html">RunningQueues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Scheduler" data-name="joobq::scheduler">
+      <a href="../JoobQ/Scheduler.html">Scheduler</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/CronJob" data-name="joobq::scheduler::cronjob">
+      <a href="../JoobQ/Scheduler/CronJob.html">CronJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Scheduler/RecurringJob" data-name="joobq::scheduler::recurringjob">
+      <a href="../JoobQ/Scheduler/RecurringJob.html">RecurringJob</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/SerializedJob" data-name="joobq::serializedjob">
+      <a href="../JoobQ/SerializedJob.html">SerializedJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Store" data-name="joobq::store">
+      <a href="../JoobQ/Store.html">Store</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/ThrottlerConfig" data-name="joobq::throttlerconfig">
+      <a href="../JoobQ/ThrottlerConfig.html">ThrottlerConfig</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQ/Timeout" data-name="joobq::timeout">
+      <a href="../JoobQ/Timeout.html">Timeout</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQ/Timeout/TimeoutError" data-name="joobq::timeout::timeouterror">
+      <a href="../JoobQ/Timeout/TimeoutError.html">TimeoutError</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnknownQueue" data-name="joobq::unknownqueue">
+      <a href="../JoobQ/UnknownQueue.html">UnknownQueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/UnsupportedJobVersion" data-name="joobq::unsupportedjobversion">
+      <a href="../JoobQ/UnsupportedJobVersion.html">UnsupportedJobVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/Worker" data-name="joobq::worker(t)">
+      <a href="../JoobQ/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerInfo" data-name="joobq::workerinfo">
+      <a href="../JoobQ/WorkerInfo.html">WorkerInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerManager" data-name="joobq::workermanager(t)">
+      <a href="../JoobQ/WorkerManager.html">WorkerManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/WorkerRegistry" data-name="joobq::workerregistry">
+      <a href="../JoobQ/WorkerRegistry.html">WorkerRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQ/YamlSchedules" data-name="joobq::yamlschedules">
+      <a href="../JoobQ/YamlSchedules.html">YamlSchedules</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent open current" data-id="joobq/JoobQPro" data-name="joobqpro">
+      <a href="../JoobQPro.html">JoobQPro</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Alerting" data-name="joobqpro::alerting">
+      <a href="../JoobQPro/Alerting.html">Alerting</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/Alert" data-name="joobqpro::alerting::alert">
+      <a href="../JoobQPro/Alerting/Alert.html">Alert</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertHandler" data-name="joobqpro::alerting::alerthandler">
+      <a href="../JoobQPro/Alerting/AlertHandler.html">AlertHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertManager" data-name="joobqpro::alerting::alertmanager">
+      <a href="../JoobQPro/Alerting/AlertManager.html">AlertManager</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertOperator" data-name="joobqpro::alerting::alertoperator">
+      <a href="../JoobQPro/Alerting/AlertOperator.html">AlertOperator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertRule" data-name="joobqpro::alerting::alertrule">
+      <a href="../JoobQPro/Alerting/AlertRule.html">AlertRule</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertSeverity" data-name="joobqpro::alerting::alertseverity">
+      <a href="../JoobQPro/Alerting/AlertSeverity.html">AlertSeverity</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertStatus" data-name="joobqpro::alerting::alertstatus">
+      <a href="../JoobQPro/Alerting/AlertStatus.html">AlertStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/AlertSummary" data-name="joobqpro::alerting::alertsummary">
+      <a href="../JoobQPro/Alerting/AlertSummary.html">AlertSummary</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/DefaultAlertRules" data-name="joobqpro::alerting::defaultalertrules">
+      <a href="../JoobQPro/Alerting/DefaultAlertRules.html">DefaultAlertRules</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/LogAlertHandler" data-name="joobqpro::alerting::logalerthandler">
+      <a href="../JoobQPro/Alerting/LogAlertHandler.html">LogAlertHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/PendingAlert" data-name="joobqpro::alerting::pendingalert">
+      <a href="../JoobQPro/Alerting/PendingAlert.html">PendingAlert</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/PendingAlertInfo" data-name="joobqpro::alerting::pendingalertinfo">
+      <a href="../JoobQPro/Alerting/PendingAlertInfo.html">PendingAlertInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/TimeSpanConverter" data-name="joobqpro::alerting::timespanconverter">
+      <a href="../JoobQPro/Alerting/TimeSpanConverter.html">TimeSpanConverter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Alerting/WebhookAlertHandler" data-name="joobqpro::alerting::webhookalerthandler">
+      <a href="../JoobQPro/Alerting/WebhookAlertHandler.html">WebhookAlertHandler</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Batch" data-name="joobqpro::batch">
+      <a href="../JoobQPro/Batch.html">Batch</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Batch/BatchStatus" data-name="joobqpro::batch::batchstatus">
+      <a href="../JoobQPro/Batch/BatchStatus.html">BatchStatus</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/BatchCallback" data-name="joobqpro::batchcallback">
+      <a href="../JoobQPro/BatchCallback.html">BatchCallback</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/BatchCallbackJob" data-name="joobqpro::batchcallbackjob">
+      <a href="../JoobQPro/BatchCallbackJob.html">BatchCallbackJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/BatchCallbackRegistry" data-name="joobqpro::batchcallbackregistry">
+      <a href="../JoobQPro/BatchCallbackRegistry.html">BatchCallbackRegistry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/BatchJob" data-name="joobqpro::batchjob">
+      <a href="../JoobQPro/BatchJob.html">BatchJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Coded" data-name="joobqpro::coded">
+      <a href="../JoobQPro/Coded.html">Coded</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Durable" data-name="joobqpro::durable">
+      <a href="../JoobQPro/Durable.html">Durable</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/BatchDocument" data-name="joobqpro::durable::batchdocument">
+      <a href="../JoobQPro/Durable/BatchDocument.html">BatchDocument</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/Batches" data-name="joobqpro::durable::batches">
+      <a href="../JoobQPro/Durable/Batches.html">Batches</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/Dispatch" data-name="joobqpro::durable::dispatch">
+      <a href="../JoobQPro/Durable/Dispatch.html">Dispatch</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/UniqueCode" data-name="joobqpro::durable::uniquecode">
+      <a href="../JoobQPro/Durable/UniqueCode.html">UniqueCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/UniqueDocument" data-name="joobqpro::durable::uniquedocument">
+      <a href="../JoobQPro/Durable/UniqueDocument.html">UniqueDocument</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/UniqueJobs" data-name="joobqpro::durable::uniquejobs">
+      <a href="../JoobQPro/Durable/UniqueJobs.html">UniqueJobs</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Durable/UniqueResult" data-name="joobqpro::durable::uniqueresult">
+      <a href="../JoobQPro/Durable/UniqueResult.html">UniqueResult</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/ErrorCodes" data-name="joobqpro::errorcodes">
+      <a href="../JoobQPro/ErrorCodes.html">ErrorCodes</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Log" data-name="joobqpro::log">
+      <a href="../JoobQPro/Log.html">Log</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Log/Backend" data-name="joobqpro::log::backend">
+      <a href="../JoobQPro/Log/Backend.html">Backend</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Log/WebSocketDispatcher" data-name="joobqpro::log::websocketdispatcher">
+      <a href="../JoobQPro/Log/WebSocketDispatcher.html">WebSocketDispatcher</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Metrics" data-name="joobqpro::metrics">
+      <a href="../JoobQPro/Metrics.html">Metrics</a>
+      
+    </li>
+  
+  <li class=" current" data-id="joobq/JoobQPro/MetricsCollector" data-name="joobqpro::metricscollector">
+      <a href="../JoobQPro/MetricsCollector.html">MetricsCollector</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/MetricsRegistry" data-name="joobqpro::metricsregistry">
+      <a href="../JoobQPro/MetricsRegistry.html">MetricsRegistry</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/MetricsService" data-name="joobqpro::metricsservice">
+      <a href="../JoobQPro/MetricsService.html">MetricsService</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/MetricsService/GlobalMetricsData" data-name="joobqpro::metricsservice::globalmetricsdata">
+      <a href="../JoobQPro/MetricsService/GlobalMetricsData.html">GlobalMetricsData</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/MetricsService/QueueMetricsData" data-name="joobqpro::metricsservice::queuemetricsdata">
+      <a href="../JoobQPro/MetricsService/QueueMetricsData.html">QueueMetricsData</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Middleware" data-name="joobqpro::middleware">
+      <a href="../JoobQPro/Middleware.html">Middleware</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Middleware/Metrics" data-name="joobqpro::middleware::metrics">
+      <a href="../JoobQPro/Middleware/Metrics.html">Metrics</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/OvertimeSeries" data-name="joobqpro::overtimeseries">
+      <a href="../JoobQPro/OvertimeSeries.html">OvertimeSeries</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/OvertimeSeries/Series" data-name="joobqpro::overtimeseries::series">
+      <a href="../JoobQPro/OvertimeSeries/Series.html">Series</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/OvertimeSeries/SeriesData" data-name="joobqpro::overtimeseries::seriesdata">
+      <a href="../JoobQPro/OvertimeSeries/SeriesData.html">SeriesData</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Percentiles" data-name="joobqpro::percentiles">
+      <a href="../JoobQPro/Percentiles.html">Percentiles</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/BucketInfo" data-name="joobqpro::percentiles::bucketinfo">
+      <a href="../JoobQPro/Percentiles/BucketInfo.html">BucketInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/GlobalPercentiles" data-name="joobqpro::percentiles::globalpercentiles">
+      <a href="../JoobQPro/Percentiles/GlobalPercentiles.html">GlobalPercentiles</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/Histogram" data-name="joobqpro::percentiles::histogram">
+      <a href="../JoobQPro/Percentiles/Histogram.html">Histogram</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/PercentileSnapshot" data-name="joobqpro::percentiles::percentilesnapshot">
+      <a href="../JoobQPro/Percentiles/PercentileSnapshot.html">PercentileSnapshot</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/PercentileStats" data-name="joobqpro::percentiles::percentilestats">
+      <a href="../JoobQPro/Percentiles/PercentileStats.html">PercentileStats</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/PercentileTracker" data-name="joobqpro::percentiles::percentiletracker">
+      <a href="../JoobQPro/Percentiles/PercentileTracker.html">PercentileTracker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Percentiles/QueuePercentiles" data-name="joobqpro::percentiles::queuepercentiles">
+      <a href="../JoobQPro/Percentiles/QueuePercentiles.html">QueuePercentiles</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Prometheus" data-name="joobqpro::prometheus">
+      <a href="../JoobQPro/Prometheus.html">Prometheus</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Prometheus/Counter" data-name="joobqpro::prometheus::counter">
+      <a href="../JoobQPro/Prometheus/Counter.html">Counter</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Prometheus/Histogram" data-name="joobqpro::prometheus::histogram(n)">
+      <a href="../JoobQPro/Prometheus/Histogram.html">Histogram</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/RateLimit" data-name="joobqpro::ratelimit">
+      <a href="../JoobQPro/RateLimit.html">RateLimit</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/RateLimited" data-name="joobqpro::ratelimited">
+      <a href="../JoobQPro/RateLimited.html">RateLimited</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/RateLimiter" data-name="joobqpro::ratelimiter">
+      <a href="../JoobQPro/RateLimiter.html">RateLimiter</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/RateLimiter/Permit" data-name="joobqpro::ratelimiter::permit">
+      <a href="../JoobQPro/RateLimiter/Permit.html">Permit</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/RateLimitExceeded" data-name="joobqpro::ratelimitexceeded">
+      <a href="../JoobQPro/RateLimitExceeded.html">RateLimitExceeded</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/RateLimitMiddleware" data-name="joobqpro::ratelimitmiddleware">
+      <a href="../JoobQPro/RateLimitMiddleware.html">RateLimitMiddleware</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/RedisInfo" data-name="joobqpro::redisinfo">
+      <a href="../JoobQPro/RedisInfo.html">RedisInfo</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/RedisInfo/Data" data-name="joobqpro::redisinfo::data">
+      <a href="../JoobQPro/RedisInfo/Data.html">Data</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/StatsUtils" data-name="joobqpro::statsutils">
+      <a href="../JoobQPro/StatsUtils.html">StatsUtils</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/UniqueEnqueue" data-name="joobqpro::uniqueenqueue">
+      <a href="../JoobQPro/UniqueEnqueue.html">UniqueEnqueue</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/UniqueEnqueueResult" data-name="joobqpro::uniqueenqueueresult">
+      <a href="../JoobQPro/UniqueEnqueueResult.html">UniqueEnqueueResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/UniqueJob" data-name="joobqpro::uniquejob">
+      <a href="../JoobQPro/UniqueJob.html">UniqueJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/UniqueJobMiddleware" data-name="joobqpro::uniquejobmiddleware">
+      <a href="../JoobQPro/UniqueJobMiddleware.html">UniqueJobMiddleware</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/UniqueLock" data-name="joobqpro::uniquelock">
+      <a href="../JoobQPro/UniqueLock.html">UniqueLock</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/UniquenessMode" data-name="joobqpro::uniquenessmode">
+      <a href="../JoobQPro/UniquenessMode.html">UniquenessMode</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows" data-name="joobqpro::workflows">
+      <a href="../JoobQPro/Workflows.html">Workflows</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Activities" data-name="joobqpro::workflows::activities">
+      <a href="../JoobQPro/Workflows/Activities.html">Activities</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Activities/Handler" data-name="joobqpro::workflows::activities::handler">
+      <a href="../JoobQPro/Workflows/Activities/Handler.html">Handler</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ActivityBinding" data-name="joobqpro::workflows::activitybinding">
+      <a href="../JoobQPro/Workflows/ActivityBinding.html">ActivityBinding</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ActivityContext" data-name="joobqpro::workflows::activitycontext">
+      <a href="../JoobQPro/Workflows/ActivityContext.html">ActivityContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ActivityJob" data-name="joobqpro::workflows::activityjob">
+      <a href="../JoobQPro/Workflows/ActivityJob.html">ActivityJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ActivityRunner" data-name="joobqpro::workflows::activityrunner">
+      <a href="../JoobQPro/Workflows/ActivityRunner.html">ActivityRunner</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Archive" data-name="joobqpro::workflows::archive">
+      <a href="../JoobQPro/Workflows/Archive.html">Archive</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchivedRun" data-name="joobqpro::workflows::archivedrun">
+      <a href="../JoobQPro/Workflows/ArchivedRun.html">ArchivedRun</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveEntry" data-name="joobqpro::workflows::archiveentry">
+      <a href="../JoobQPro/Workflows/ArchiveEntry.html">ArchiveEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveError" data-name="joobqpro::workflows::archiveerror">
+      <a href="../JoobQPro/Workflows/ArchiveError.html">ArchiveError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveFailure" data-name="joobqpro::workflows::archivefailure">
+      <a href="../JoobQPro/Workflows/ArchiveFailure.html">ArchiveFailure</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveRedacted" data-name="joobqpro::workflows::archiveredacted">
+      <a href="../JoobQPro/Workflows/ArchiveRedacted.html">ArchiveRedacted</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveRefused" data-name="joobqpro::workflows::archiverefused">
+      <a href="../JoobQPro/Workflows/ArchiveRefused.html">ArchiveRefused</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveSummary" data-name="joobqpro::workflows::archivesummary">
+      <a href="../JoobQPro/Workflows/ArchiveSummary.html">ArchiveSummary</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ArchiveTooLarge" data-name="joobqpro::workflows::archivetoolarge">
+      <a href="../JoobQPro/Workflows/ArchiveTooLarge.html">ArchiveTooLarge</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/AttributeError" data-name="joobqpro::workflows::attributeerror">
+      <a href="../JoobQPro/Workflows/AttributeError.html">AttributeError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/AttributeType" data-name="joobqpro::workflows::attributetype">
+      <a href="../JoobQPro/Workflows/AttributeType.html">AttributeType</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BackfillResult" data-name="joobqpro::workflows::backfillresult">
+      <a href="../JoobQPro/Workflows/BackfillResult.html">BackfillResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Blueprint" data-name="joobqpro::workflows::blueprint">
+      <a href="../JoobQPro/Workflows/Blueprint.html">Blueprint</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildError" data-name="joobqpro::workflows::builderror">
+      <a href="../JoobQPro/Workflows/BuildError.html">BuildError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildIds" data-name="joobqpro::workflows::buildids">
+      <a href="../JoobQPro/Workflows/BuildIds.html">BuildIds</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildInfo" data-name="joobqpro::workflows::buildinfo">
+      <a href="../JoobQPro/Workflows/BuildInfo.html">BuildInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildInUse" data-name="joobqpro::workflows::buildinuse">
+      <a href="../JoobQPro/Workflows/BuildInUse.html">BuildInUse</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildPin" data-name="joobqpro::workflows::buildpin">
+      <a href="../JoobQPro/Workflows/BuildPin.html">BuildPin</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildPolicy" data-name="joobqpro::workflows::buildpolicy">
+      <a href="../JoobQPro/Workflows/BuildPolicy.html">BuildPolicy</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/BuildRetired" data-name="joobqpro::workflows::buildretired">
+      <a href="../JoobQPro/Workflows/BuildRetired.html">BuildRetired</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Catalog" data-name="joobqpro::workflows::catalog">
+      <a href="../JoobQPro/Workflows/Catalog.html">Catalog</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/CatalogBuilder" data-name="joobqpro::workflows::catalogbuilder">
+      <a href="../JoobQPro/Workflows/CatalogBuilder.html">CatalogBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Change" data-name="joobqpro::workflows::change">
+      <a href="../JoobQPro/Workflows/Change.html">Change</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ChildCoordinator" data-name="joobqpro::workflows::childcoordinator">
+      <a href="../JoobQPro/Workflows/ChildCoordinator.html">ChildCoordinator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Client" data-name="joobqpro::workflows::client">
+      <a href="../JoobQPro/Workflows/Client.html">Client</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Compensation" data-name="joobqpro::workflows::compensation">
+      <a href="../JoobQPro/Workflows/Compensation.html">Compensation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ConflictError" data-name="joobqpro::workflows::conflicterror">
+      <a href="../JoobQPro/Workflows/ConflictError.html">ConflictError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Continuations" data-name="joobqpro::workflows::continuations">
+      <a href="../JoobQPro/Workflows/Continuations.html">Continuations</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ContinuePolicy" data-name="joobqpro::workflows::continuepolicy">
+      <a href="../JoobQPro/Workflows/ContinuePolicy.html">ContinuePolicy</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/CronError" data-name="joobqpro::workflows::cronerror">
+      <a href="../JoobQPro/Workflows/CronError.html">CronError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/CronExpression" data-name="joobqpro::workflows::cronexpression">
+      <a href="../JoobQPro/Workflows/CronExpression.html">CronExpression</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DeadlineKind" data-name="joobqpro::workflows::deadlinekind">
+      <a href="../JoobQPro/Workflows/DeadlineKind.html">DeadlineKind</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Decider" data-name="joobqpro::workflows::decider">
+      <a href="../JoobQPro/Workflows/Decider.html">Decider</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Decider/Pass" data-name="joobqpro::workflows::decider::pass">
+      <a href="../JoobQPro/Workflows/Decider/Pass.html">Pass</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Decision" data-name="joobqpro::workflows::decision">
+      <a href="../JoobQPro/Workflows/Decision.html">Decision</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Definition" data-name="joobqpro::workflows::definition">
+      <a href="../JoobQPro/Workflows/Definition.html">Definition</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DefinitionCache" data-name="joobqpro::workflows::definitioncache">
+      <a href="../JoobQPro/Workflows/DefinitionCache.html">DefinitionCache</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DefinitionError" data-name="joobqpro::workflows::definitionerror">
+      <a href="../JoobQPro/Workflows/DefinitionError.html">DefinitionError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DeliveryBridge" data-name="joobqpro::workflows::deliverybridge">
+      <a href="../JoobQPro/Workflows/DeliveryBridge.html">DeliveryBridge</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Divergence" data-name="joobqpro::workflows::divergence">
+      <a href="../JoobQPro/Workflows/Divergence.html">Divergence</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DivergenceKind" data-name="joobqpro::workflows::divergencekind">
+      <a href="../JoobQPro/Workflows/DivergenceKind.html">DivergenceKind</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DSL" data-name="joobqpro::workflows::dsl">
+      <a href="../JoobQPro/Workflows/DSL.html">DSL</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DSLValidation" data-name="joobqpro::workflows::dslvalidation">
+      <a href="../JoobQPro/Workflows/DSLValidation.html">DSLValidation</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/DSLValues" data-name="joobqpro::workflows::dslvalues">
+      <a href="../JoobQPro/Workflows/DSLValues.html">DSLValues</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Effect" data-name="joobqpro::workflows::effect">
+      <a href="../JoobQPro/Workflows/Effect.html">Effect</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Effect/Any" data-name="joobqpro::workflows::effect::any">
+      <a href="../JoobQPro/Workflows/Effect/Any.html">Any</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Effect/CancelChild" data-name="joobqpro::workflows::effect::cancelchild">
+      <a href="../JoobQPro/Workflows/Effect/CancelChild.html">CancelChild</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Effect/Child" data-name="joobqpro::workflows::effect::child">
+      <a href="../JoobQPro/Workflows/Effect/Child.html">Child</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Effect/Deadline" data-name="joobqpro::workflows::effect::deadline">
+      <a href="../JoobQPro/Workflows/Effect/Deadline.html">Deadline</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Effect/Dispatch" data-name="joobqpro::workflows::effect::dispatch">
+      <a href="../JoobQPro/Workflows/Effect/Dispatch.html">Dispatch</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Effect/Timer" data-name="joobqpro::workflows::effect::timer">
+      <a href="../JoobQPro/Workflows/Effect/Timer.html">Timer</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/EventTooLarge" data-name="joobqpro::workflows::eventtoolarge">
+      <a href="../JoobQPro/Workflows/EventTooLarge.html">EventTooLarge</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/EventType" data-name="joobqpro::workflows::eventtype">
+      <a href="../JoobQPro/Workflows/EventType.html">EventType</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Expression" data-name="joobqpro::workflows::expression">
+      <a href="../JoobQPro/Workflows/Expression.html">Expression</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/FileArchive" data-name="joobqpro::workflows::filearchive">
+      <a href="../JoobQPro/Workflows/FileArchive.html">FileArchive</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Filter" data-name="joobqpro::workflows::filter">
+      <a href="../JoobQPro/Workflows/Filter.html">Filter</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Filter/Condition" data-name="joobqpro::workflows::filter::condition">
+      <a href="../JoobQPro/Workflows/Filter/Condition.html">Condition</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Filter/Op" data-name="joobqpro::workflows::filter::op">
+      <a href="../JoobQPro/Workflows/Filter/Op.html">Op</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Filter/Scalar" data-name="joobqpro::workflows::filter::scalar">
+      <a href="../JoobQPro/Workflows/Filter/Scalar.html">Scalar</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/FlowBuilder" data-name="joobqpro::workflows::flowbuilder">
+      <a href="../JoobQPro/Workflows/FlowBuilder.html">FlowBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Found" data-name="joobqpro::workflows::found">
+      <a href="../JoobQPro/Workflows/Found.html">Found</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/HistoryEvent" data-name="joobqpro::workflows::historyevent">
+      <a href="../JoobQPro/Workflows/HistoryEvent.html">HistoryEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/HistoryTooLarge" data-name="joobqpro::workflows::historytoolarge">
+      <a href="../JoobQPro/Workflows/HistoryTooLarge.html">HistoryTooLarge</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Launch" data-name="joobqpro::workflows::launch">
+      <a href="../JoobQPro/Workflows/Launch.html">Launch</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Launched" data-name="joobqpro::workflows::launched">
+      <a href="../JoobQPro/Workflows/Launched.html">Launched</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Migration" data-name="joobqpro::workflows::migration">
+      <a href="../JoobQPro/Workflows/Migration.html">Migration</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/MigrationConflict" data-name="joobqpro::workflows::migrationconflict">
+      <a href="../JoobQPro/Workflows/MigrationConflict.html">MigrationConflict</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Namespace" data-name="joobqpro::workflows::namespace">
+      <a href="../JoobQPro/Workflows/Namespace.html">Namespace</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/NamespaceMismatch" data-name="joobqpro::workflows::namespacemismatch">
+      <a href="../JoobQPro/Workflows/NamespaceMismatch.html">NamespaceMismatch</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/NonRetryableError" data-name="joobqpro::workflows::nonretryableerror">
+      <a href="../JoobQPro/Workflows/NonRetryableError.html">NonRetryableError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Orchestrator" data-name="joobqpro::workflows::orchestrator">
+      <a href="../JoobQPro/Workflows/Orchestrator.html">Orchestrator</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/OverlapPolicy" data-name="joobqpro::workflows::overlappolicy">
+      <a href="../JoobQPro/Workflows/OverlapPolicy.html">OverlapPolicy</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Page" data-name="joobqpro::workflows::page">
+      <a href="../JoobQPro/Workflows/Page.html">Page</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ParallelBuilder" data-name="joobqpro::workflows::parallelbuilder">
+      <a href="../JoobQPro/Workflows/ParallelBuilder.html">ParallelBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Query" data-name="joobqpro::workflows::query">
+      <a href="../JoobQPro/Workflows/Query.html">Query</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Reconciler" data-name="joobqpro::workflows::reconciler">
+      <a href="../JoobQPro/Workflows/Reconciler.html">Reconciler</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Redaction" data-name="joobqpro::workflows::redaction">
+      <a href="../JoobQPro/Workflows/Redaction.html">Redaction</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Redaction/EventHook" data-name="joobqpro::workflows::redaction::eventhook">
+      <a href="../JoobQPro/Workflows/Redaction/EventHook.html">EventHook</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Redaction/StateHook" data-name="joobqpro::workflows::redaction::statehook">
+      <a href="../JoobQPro/Workflows/Redaction/StateHook.html">StateHook</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Reference" data-name="joobqpro::workflows::reference">
+      <a href="../JoobQPro/Workflows/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/RemoteActivities" data-name="joobqpro::workflows::remoteactivities">
+      <a href="../JoobQPro/Workflows/RemoteActivities.html">RemoteActivities</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Replay" data-name="joobqpro::workflows::replay">
+      <a href="../JoobQPro/Workflows/Replay.html">Replay</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Replay/Diverged" data-name="joobqpro::workflows::replay::diverged">
+      <a href="../JoobQPro/Workflows/Replay/Diverged.html">Diverged</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ReplayResult" data-name="joobqpro::workflows::replayresult">
+      <a href="../JoobQPro/Workflows/ReplayResult.html">ReplayResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Retention" data-name="joobqpro::workflows::retention">
+      <a href="../JoobQPro/Workflows/Retention.html">Retention</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/RetryPolicy" data-name="joobqpro::workflows::retrypolicy">
+      <a href="../JoobQPro/Workflows/RetryPolicy.html">RetryPolicy</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Runtime" data-name="joobqpro::workflows::runtime">
+      <a href="../JoobQPro/Workflows/Runtime.html">Runtime</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Schedule" data-name="joobqpro::workflows::schedule">
+      <a href="../JoobQPro/Workflows/Schedule.html">Schedule</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ScheduleError" data-name="joobqpro::workflows::scheduleerror">
+      <a href="../JoobQPro/Workflows/ScheduleError.html">ScheduleError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ScheduleInfo" data-name="joobqpro::workflows::scheduleinfo">
+      <a href="../JoobQPro/Workflows/ScheduleInfo.html">ScheduleInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ScheduleNotFound" data-name="joobqpro::workflows::schedulenotfound">
+      <a href="../JoobQPro/Workflows/ScheduleNotFound.html">ScheduleNotFound</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/SchedulePage" data-name="joobqpro::workflows::schedulepage">
+      <a href="../JoobQPro/Workflows/SchedulePage.html">SchedulePage</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Scheduler" data-name="joobqpro::workflows::scheduler">
+      <a href="../JoobQPro/Workflows/Scheduler.html">Scheduler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Schedules" data-name="joobqpro::workflows::schedules">
+      <a href="../JoobQPro/Workflows/Schedules.html">Schedules</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Scope" data-name="joobqpro::workflows::scope">
+      <a href="../JoobQPro/Workflows/Scope.html">Scope</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ScopeError" data-name="joobqpro::workflows::scopeerror">
+      <a href="../JoobQPro/Workflows/ScopeError.html">ScopeError</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Scopes" data-name="joobqpro::workflows::scopes">
+      <a href="../JoobQPro/Workflows/Scopes.html">Scopes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ScopeState" data-name="joobqpro::workflows::scopestate">
+      <a href="../JoobQPro/Workflows/ScopeState.html">ScopeState</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/ScopeStatus" data-name="joobqpro::workflows::scopestatus">
+      <a href="../JoobQPro/Workflows/ScopeStatus.html">ScopeStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/SearchAttributes" data-name="joobqpro::workflows::searchattributes">
+      <a href="../JoobQPro/Workflows/SearchAttributes.html">SearchAttributes</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/SequenceBuilder" data-name="joobqpro::workflows::sequencebuilder">
+      <a href="../JoobQPro/Workflows/SequenceBuilder.html">SequenceBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/State" data-name="joobqpro::workflows::state">
+      <a href="../JoobQPro/Workflows/State.html">State</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Step" data-name="joobqpro::workflows::step">
+      <a href="../JoobQPro/Workflows/Step.html">Step</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/StepKind" data-name="joobqpro::workflows::stepkind">
+      <a href="../JoobQPro/Workflows/StepKind.html">StepKind</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/StepState" data-name="joobqpro::workflows::stepstate">
+      <a href="../JoobQPro/Workflows/StepState.html">StepState</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/StepStatus" data-name="joobqpro::workflows::stepstatus">
+      <a href="../JoobQPro/Workflows/StepStatus.html">StepStatus</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Store" data-name="joobqpro::workflows::store">
+      <a href="../JoobQPro/Workflows/Store.html">Store</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Store/Appended" data-name="joobqpro::workflows::store::appended">
+      <a href="../JoobQPro/Workflows/Store/Appended.html">Appended</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Store/Change" data-name="joobqpro::workflows::store::change">
+      <a href="../JoobQPro/Workflows/Store/Change.html">Change</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Store/Code" data-name="joobqpro::workflows::store::code">
+      <a href="../JoobQPro/Workflows/Store/Code.html">Code</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Store/Starting" data-name="joobqpro::workflows::store::starting">
+      <a href="../JoobQPro/Workflows/Store/Starting.html">Starting</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UnknownBuild" data-name="joobqpro::workflows::unknownbuild">
+      <a href="../JoobQPro/Workflows/UnknownBuild.html">UnknownBuild</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UnsupportedVersion" data-name="joobqpro::workflows::unsupportedversion">
+      <a href="../JoobQPro/Workflows/UnsupportedVersion.html">UnsupportedVersion</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UpdateHandler" data-name="joobqpro::workflows::updatehandler">
+      <a href="../JoobQPro/Workflows/UpdateHandler.html">UpdateHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UpdateOutcome" data-name="joobqpro::workflows::updateoutcome">
+      <a href="../JoobQPro/Workflows/UpdateOutcome.html">UpdateOutcome</a>
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JoobQPro/Workflows/Updates" data-name="joobqpro::workflows::updates">
+      <a href="../JoobQPro/Workflows/Updates.html">Updates</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Updates/Validator" data-name="joobqpro::workflows::updates::validator">
+      <a href="../JoobQPro/Workflows/Updates/Validator.html">Validator</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UpdateState" data-name="joobqpro::workflows::updatestate">
+      <a href="../JoobQPro/Workflows/UpdateState.html">UpdateState</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UpdateStatus" data-name="joobqpro::workflows::updatestatus">
+      <a href="../JoobQPro/Workflows/UpdateStatus.html">UpdateStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/UpdateTimeout" data-name="joobqpro::workflows::updatetimeout">
+      <a href="../JoobQPro/Workflows/UpdateTimeout.html">UpdateTimeout</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/VersionGate" data-name="joobqpro::workflows::versiongate">
+      <a href="../JoobQPro/Workflows/VersionGate.html">VersionGate</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Versioning" data-name="joobqpro::workflows::versioning">
+      <a href="../JoobQPro/Workflows/Versioning.html">Versioning</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Visibility" data-name="joobqpro::workflows::visibility">
+      <a href="../JoobQPro/Workflows/Visibility.html">Visibility</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/Worker" data-name="joobqpro::workflows::worker">
+      <a href="../JoobQPro/Workflows/Worker.html">Worker</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/WorkflowBuilder" data-name="joobqpro::workflows::workflowbuilder">
+      <a href="../JoobQPro/Workflows/WorkflowBuilder.html">WorkflowBuilder</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/WorkflowFailed" data-name="joobqpro::workflows::workflowfailed">
+      <a href="../JoobQPro/Workflows/WorkflowFailed.html">WorkflowFailed</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/WorkflowNotFound" data-name="joobqpro::workflows::workflownotfound">
+      <a href="../JoobQPro/Workflows/WorkflowNotFound.html">WorkflowNotFound</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JoobQPro/Workflows/WorkflowStatus" data-name="joobqpro::workflows::workflowstatus">
+      <a href="../JoobQPro/Workflows/WorkflowStatus.html">WorkflowStatus</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="joobq/JSON" data-name="json">
+      <a href="../JSON.html">JSON</a>
+      
+        <ul>
+  
+  <li class=" " data-id="joobq/JSON/Schema" data-name="json::schema">
+      <a href="../JSON/Schema.html">Schema</a>
+      
+    </li>
+  
+  <li class=" " data-id="joobq/JSON/Serializable" data-name="json::serializable">
+      <a href="../JSON/Serializable.html">Serializable</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="joobq/Pool" data-name="pool(t)">
+      <a href="../Pool.html">Pool</a>
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> JoobQPro::<wbr>MetricsCollector
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../JoobQPro/MetricsCollector.html">JoobQPro::MetricsCollector</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      pro/metrics/metrics_collector.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28metrics%3AHash%28String%2CJoobQPro%3A%3AMetrics%29%7CMetricsRegistry%2Cinstance_id%3AString%3DSystem.hostname%2Credis%3ARedis%3A%3APooledClient%3DJoobQ%3A%3ARedisStore.instance.redis%2Cinterval%3ATime%3A%3ASpan%3D1.second%2Cerror_backoff%3ATime%3A%3ASpan%3D5.seconds%29-class-method" class="signature"><strong>.new</strong>(metrics : Hash(String, JoobQPro::Metrics) | MetricsRegistry, instance_id : String = <span class="t">System</span>.hostname, redis : Redis::PooledClient = <span class="t">JoobQ</span><span class="t">::</span><span class="t">RedisStore</span>.instance.redis, interval : Time::Span = <span class="n">1</span>.second, error_backoff : Time::Span = <span class="n">5</span>.seconds)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#collect_and_store_metrics-instance-method" class="signature"><strong>#collect_and_store_metrics</strong></a>
+        
+          <div class="summary"><p>Collect and store per-queue metrics into Redis</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#collect_queue_metrics%28queue_metrics%29-instance-method" class="signature"><strong>#collect_queue_metrics</strong>(queue_metrics)</a>
+        
+          <div class="summary"><p>Collect metrics for a single queue</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#start_metrics_collection%3ABool-instance-method" class="signature"><strong>#start_metrics_collection</strong> : Bool</a>
+        
+          <div class="summary"><p>Start metrics collection process.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#stop_metrics_collection%3ABool-instance-method" class="signature"><strong>#stop_metrics_collection</strong> : Bool</a>
+        
+          <div class="summary"><p>Stops the collection loop and waits up to 5 seconds for an in-flight collection to finish (BackgroundLoop#stop logs a warning and gives up after that).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#stop_within%28wait%3ATime%3A%3ASpan%29%3ABool-instance-method" class="signature"><strong>#stop_within</strong>(wait : Time::Span) : Bool</a>
+        
+          <div class="summary"><p>Stops the loop, waiting up to <code>wait</code>; true when no pass is under way afterwards (whether or not it was running).</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(metrics:Hash(String,JoobQPro::Metrics)|MetricsRegistry,instance_id:String=System.hostname,redis:Redis::PooledClient=JoobQ::RedisStore.instance.redis,interval:Time::Span=1.second,error_backoff:Time::Span=5.seconds)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(metrics : Hash(String, <a href="../JoobQPro/Metrics.html">JoobQPro::Metrics</a>) | <a href="../JoobQPro/MetricsRegistry.html">MetricsRegistry</a>, instance_id : String = <span class="t">System</span>.hostname, redis : Redis::PooledClient = <span class="t">JoobQ</span><span class="t">::</span><span class="t">RedisStore</span>.instance.redis, interval : Time::Span = <span class="n">1</span>.second, error_backoff : Time::Span = <span class="n">5</span>.seconds)
+
+        <a class="method-permalink" href="#new%28metrics%3AHash%28String%2CJoobQPro%3A%3AMetrics%29%7CMetricsRegistry%2Cinstance_id%3AString%3DSystem.hostname%2Credis%3ARedis%3A%3APooledClient%3DJoobQ%3A%3ARedisStore.instance.redis%2Cinterval%3ATime%3A%3ASpan%3D1.second%2Cerror_backoff%3ATime%3A%3ASpan%3D5.seconds%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="collect_and_store_metrics-instance-method">
+      <div class="signature">
+        
+        def <strong>collect_and_store_metrics</strong>
+
+        <a class="method-permalink" href="#collect_and_store_metrics-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Collect and store per-queue metrics into Redis</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="collect_queue_metrics(queue_metrics)-instance-method">
+      <div class="signature">
+        
+        def <strong>collect_queue_metrics</strong>(queue_metrics)
+
+        <a class="method-permalink" href="#collect_queue_metrics%28queue_metrics%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Collect metrics for a single queue</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="start_metrics_collection:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>start_metrics_collection</strong> : Bool
+
+        <a class="method-permalink" href="#start_metrics_collection%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Start metrics collection process. A failing collection (a Redis outage,
+say) is logged and retried after a backoff instead of ending the loop.
+Returns false when already running.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="stop_metrics_collection:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>stop_metrics_collection</strong> : Bool
+
+        <a class="method-permalink" href="#stop_metrics_collection%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Stops the collection loop and waits up to 5 seconds for an in-flight
+collection to finish (BackgroundLoop#stop logs a warning and gives up
+after that). Returns false when the loop was not running.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="stop_within(wait:Time::Span):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>stop_within</strong>(wait : Time::Span) : Bool
+
+        <a class="method-permalink" href="#stop_within%28wait%3ATime%3A%3ASpan%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Stops the loop, waiting up to <code>wait</code>; true when no pass is under way afterwards (whether or not it was running).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>
