@@ -13,7 +13,7 @@ The bridge needs JoobQ 0.8 or newer.
 dependencies:
   joobq:
     github: azutoolkit/joobq
-    version: ~> 0.8.2
+    version: ~> 0.8
 ```
 
 The bridge is the module `Azu::Jobs`. It is not called `Azu::JoobQ` so that `JoobQ` keeps meaning the shard inside an
