@@ -1,5 +1,6 @@
 // The screenshots in src/assets/img/shots: real output of the CLI and of a generated app; the joobqui-* ones are
 // the JoobQUI console in its mock mode (synthetic data, stated in the image and the caption)
+// and the vintage-* ones are Vintage running on its demo seed
 // (README.md says how to retake them). `{{shot name}}` in a page becomes the figure below.
 // width and height are the file's pixels, so the page reserves the space before it loads.
 const term = { kind: "term" }
@@ -149,6 +150,39 @@ export const shots = {
     title: "JoobQUI · Queues",
     alt: "The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons.",
     caption: "A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.",
+  },
+  // Vintage (azutoolkit/vintage) on its demo seed, dark theme: taken from the running application.
+  "vintage-review": {
+    ...web,
+    width: 2560,
+    height: 1800,
+    title: "Vintage · a review",
+    alt: "A review page in Vintage: the title Pin JWT verification to the key id and add a 30-second replay window, marked high risk; what changes and why; four claims, three marked In the diff and one Not in the diff; what the revision needs before it can land; the files grouped under Read closely, Logic and Mechanical; and panels for approval, threads and revisions.",
+    caption: "A review in Vintage's demo data: the intent and the claims come before the diff, the files are grouped by risk, and the panel on the right says which teams still have to approve.",
+  },
+  "vintage-inbox": {
+    ...web,
+    width: 2560,
+    height: 1520,
+    title: "Vintage · Inbox",
+    alt: "The Vintage inbox: three open reviews under Security and high-risk logic, each marked High with the team it still needs, and three under Approved, marked Low.",
+    caption: "The inbox, riskiest first. Two of the six reviews were opened by agents, and each row says what its policy still needs.",
+  },
+  "vintage-landing": {
+    ...web,
+    width: 2560,
+    height: 1800,
+    title: "Vintage · Landing",
+    alt: "The landing page of a repository in Vintage: one review waiting in line, one under test with one of two checks passed, the default branch passing; below, a review that did not land because a check failed, with the agent that wrote it asked to repair it.",
+    caption: "A repository's landing page: what is in line, what is under test, what CI said about the newest commits, and a change that did not land, with the reason.",
+  },
+  "vintage-policy": {
+    ...web,
+    width: 2560,
+    height: 1800,
+    title: "Vintage · Default policy",
+    alt: "The default policy page in Vintage: four rules in words, such as security-sensitive or logic changes in files matching auth need one approval from the security team; a form to try the policy on an open review; and the policy as YAML.",
+    caption: "The organization's policy in words, a trial on an open review, and the YAML it is written in.",
   },
 }
 
