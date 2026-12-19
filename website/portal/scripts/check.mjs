@@ -4,10 +4,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { DOCS_BASE as BASE } from "../../lib/site.mjs"
 
 const portal = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const dist = join(portal, "dist")
-const BASE = "/azu/docs/"
 const problems = []
 
 const walk = dir => readdirSync(dir).flatMap(name => {

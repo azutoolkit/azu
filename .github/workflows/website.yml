@@ -1,7 +1,8 @@
 name: Website
 
 # Builds the site in website/ and publishes it with GitHub Pages, which serves the gh-pages branch of this
-# repository at https://azutoolkit.github.io/azu/. Each deploy replaces the whole branch (website/deploy.sh).
+# repository at the custom domain in its CNAME file: https://azutoolkit.org/ (website/lib/site.mjs names it, and the
+# build writes the CNAME). Each deploy replaces the whole branch (website/deploy.sh).
 #
 # It runs when a push to master changes the site, and after every Crystal CI run on master: the site shows the
 # version in shard.yml, the feature list in docs/, the README's code and the benchmark snapshots, and the release
@@ -9,7 +10,7 @@ name: Website
 # nothing on gh-pages commits nothing.
 #
 # The docs portal (website/portal) is built in the same job from the docs/ of every toolkit repository, checked out
-# under sources/, and published at /azu/docs/ with each project's crystal docs under /azu/docs/<project>/crystal-docs/. The
+# under sources/, and published at /docs/ with each project's crystal docs under /docs/<project>/crystal-docs/. The
 # other repositories cannot trigger this workflow: the nightly run picks up their changes.
 on:
   push:

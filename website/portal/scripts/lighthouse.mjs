@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { serve } from "./serve.mjs"
+import { DOCS_BASE } from "../../lib/site.mjs"
 
 const PAGES = ["", "azu/tutorials/getting-started", "azu/reference/api/endpoint", "cql/", "joobq/"]
 const MIN = 0.95
@@ -17,7 +18,7 @@ const failures = []
 
 try {
   for (const [i, page] of PAGES.entries()) {
-    const url = `http://127.0.0.1:${port}/azu/docs/${page}`
+    const url = `http://127.0.0.1:${port}${DOCS_BASE}${page}`
     const report = join(out, `${i}.json`)
     // Async: the server answers from this process.
     await promisify(execFile)("npx", ["-y", "lighthouse@12.8.2", url, "--quiet", "--output=json", `--output-path=${report}`,

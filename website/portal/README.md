@@ -1,6 +1,6 @@
 # Docs portal
 
-<https://azutoolkit.github.io/azu/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session and the CLI in one VitePress
+<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session and the CLI in one VitePress
 site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this folder only builds them.
 
 ```bash

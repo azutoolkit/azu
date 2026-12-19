@@ -3,9 +3,10 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { DOCS_URL } from "../../lib/site.mjs"
 
 const portal = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const ROOT = "https://azutoolkit.github.io/azu/docs"
+const ROOT = DOCS_URL.replace(/\/$/, "")
 const generated = JSON.parse(readFileSync(join(portal, ".vitepress", "generated.json"), "utf8"))
 
 const walk = dir => readdirSync(dir).sort().flatMap(name => {

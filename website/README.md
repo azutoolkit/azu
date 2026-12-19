@@ -1,11 +1,11 @@
 # The Azu website
 
-The marketing site at <https://azutoolkit.github.io/azu/>. Plain HTML, CSS and a little JavaScript; the build is one
+The marketing site at <https://azutoolkit.org/>. Plain HTML, CSS and a little JavaScript; the build is one
 Node script with no dependencies (Node 20 or newer).
 
 ```bash
 node website/build.mjs            # website/src -> website/_site
-node website/build.mjs --serve    # build, then serve http://127.0.0.1:4173/azu/
+node website/build.mjs --serve    # build, then serve http://127.0.0.1:4173/
 node website/check.mjs            # links, anchors, snippets, no third-party requests
 ```
 
@@ -81,6 +81,13 @@ The files are 41 to 207 KB, about 1.9 MB together. Keep a new one under about 25
 `.github/workflows/website.yml` builds and checks the site, then `deploy.sh` copies it into the `gh-pages` branch,
 which GitHub Pages serves. Each deploy replaces the whole branch: the site at the root, the docs portal in `docs/`.
 
+The address is in one place, `lib/site.mjs` (`https://azutoolkit.org/`; `SITE_URL` overrides it): the site, the
+portal and the portal's scripts read it from there. The build writes the domain into `CNAME`, which is where GitHub
+Pages reads a branch's custom domain from, and `check.mjs` fails without it: a deploy that left it out would take
+the domain away. GitHub redirects the old address, `azutoolkit.github.io/azu/`, to the domain. The DNS records
+(the apex's `A`/`AAAA` records for GitHub Pages, `www` as a `CNAME` to `azutoolkit.github.io`) are set where the
+domain's DNS is hosted, not in this repository.
+
 ## Themes
 
 The site is black by default and has a paper (light) theme behind the header toggle. Every colour is a custom
@@ -105,5 +112,5 @@ goes to the page on the docs portal (`lib/docs.mjs`). The links in `features.md`
 
 ## Docs portal
 
-`portal/` builds <https://azutoolkit.github.io/azu/docs/> with VitePress from the `docs/` folder of each toolkit
+`portal/` builds <https://azutoolkit.org/docs/> with VitePress from the `docs/` folder of each toolkit
 repository (Azu, CQL, JoobQ, Authly, Session, CLI). The pages stay in those repositories; see `portal/README.md`.

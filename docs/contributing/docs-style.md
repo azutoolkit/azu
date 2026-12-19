@@ -91,7 +91,7 @@ example, the default handler stack lives on [App](../reference/api/app.md), erro
 ## GitBook blocks
 
 Pages use GitBook's blocks where a block reads better than plain Markdown. The
-[docs portal](https://azutoolkit.github.io/azu/docs/) (`website/portal`) converts them when it builds: hint to a
+[docs portal](https://azutoolkit.org/docs/) (`website/portal`) converts them when it builds: hint to a
 callout, tabs to tabs, stepper to numbered steps, code title to a titled fence, page link to a link card. GitHub
 shows the block tags as text; the portal is the target. Use each block for its one job:
 

@@ -2,7 +2,7 @@
 // Builds the Azu website: website/src -> website/_site. No dependencies.
 //
 //   node website/build.mjs            # build
-//   node website/build.mjs --serve    # build, then serve _site on http://127.0.0.1:4173/azu/
+//   node website/build.mjs --serve    # build, then serve _site on http://127.0.0.1:4173/
 //
 // What it does: joins pages with the layout and partials, highlights code
 // snippets, computes the benchmark charts from benchmark/snapshots/*.json and
@@ -18,17 +18,14 @@ import { features } from "./lib/features.mjs"
 import * as toolkit from "./lib/toolkit.mjs"
 import { docs } from "./lib/docs.mjs"
 import * as shots from "./lib/shots.mjs"
+import { SITE_URL, BASE_PATH, DOCS_URL, CUSTOM_DOMAIN } from "./lib/site.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
 const src = join(here, "src")
 const out = join(here, "_site")
 
-// Where the site is served. GitHub Pages serves a project site below /<repo>/.
-const SITE_URL = (process.env.SITE_URL || "https://azutoolkit.github.io/azu/").replace(/\/?$/, "/")
-const BASE_PATH = new URL(SITE_URL).pathname
 const REPO_URL = "https://github.com/azutoolkit/azu"
-const DOCS_URL = "https://azutoolkit.github.io/azu/docs/"
 
 const read = path => readFileSync(path, "utf8")
 const version = (read(join(repo, "shard.yml")).match(/^version:\s*(\S+)/m) || [])[1]
@@ -158,6 +155,9 @@ function build() {
       `\n</urlset>\n`,
   )
   writeFileSync(join(out, ".nojekyll"), "")
+  // GitHub Pages reads the custom domain from this file, and each deploy replaces the whole branch: without it
+  // the next deploy would take the domain away.
+  if (CUSTOM_DOMAIN) writeFileSync(join(out, "CNAME"), CUSTOM_DOMAIN)
   // The deploy workflow leaves a branch alone unless this marker says the root is this site.
   writeFileSync(join(out, ".azu-site"), `azu ${version}\n`)
   console.log(`built ${sources.length} pages for azu ${version} -> ${out}`)
