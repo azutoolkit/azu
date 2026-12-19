@@ -14,6 +14,7 @@ const GITHUB = "https://github.com/azutoolkit"
 export const projects = [
   {
     slug: "cql",
+    seo: { title: "CQL: type-safe query builder and ORM for Crystal", description: "CQL is a type-safe query builder and Active Record ORM for Crystal. A misspelled column is a compiler error. SQLite, PostgreSQL, MySQL and CockroachDB." },
     name: "CQL",
     icon: "db",
     accent: "teal",
@@ -62,6 +63,7 @@ export const projects = [
   },
   {
     slug: "joobq",
+    seo: { title: "JoobQ: background jobs and workflows for Crystal", description: "JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron schedules." },
     name: "JoobQ",
     icon: "queue",
     accent: "amber",
@@ -152,6 +154,7 @@ export const projects = [
   },
   {
     slug: "authly",
+    seo: { title: "Authly: OAuth 2.0 and OpenID Connect for Crystal", description: "Authly is OAuth 2.0 and OpenID Connect for Crystal: run an authorization server, or protect an API with access tokens." },
     name: "Authly",
     icon: "key",
     accent: "violet",
@@ -194,6 +197,7 @@ export const projects = [
   },
   {
     slug: "session",
+    seo: { title: "Session: type-safe sessions for Crystal", description: "Session gives Crystal apps type-safe sessions, stored in a cookie, in memory or in Redis." },
     name: "Session",
     icon: "cookie",
     accent: "teal",
@@ -223,6 +227,7 @@ export const projects = [
   },
   {
     slug: "cli",
+    seo: { title: "Azu CLI: generate Crystal web apps and scaffolds", description: "The Azu CLI creates Crystal web projects and generates scaffolds, models, frontends, mailers and authentication, then runs them with azu dev." },
     name: "Azu CLI",
     icon: "terminal",
     accent: "amber",
@@ -466,8 +471,10 @@ ${others.map(card).join("\n")}
 `
   return {
     meta: {
-      title: `${name} · The Azu Toolkit`,
-      description: `${project.tagline} ${project.short}`,
+      // The page's title and description in search results: say what it is and that it is for Crystal, once.
+      title: project.seo ? `${project.seo.title} · Azu Toolkit` : `${name} · The Azu Toolkit`,
+      description: project.seo ? project.seo.description : `${project.tagline} ${project.short}`,
+      software: { name, description: project.tagline, repo: project.repo },
       out: `ecosystem/${slug}/index.html`,
       page: "ecosystem",
     },

@@ -6,7 +6,7 @@
 
 **Azu is a web framework for Crystal built on typed contracts and real-time.** Every endpoint declares the request it accepts and the response it returns, Azu validates the request before your code runs, and the same contracts give you links, an OpenAPI document and tests. Live components, WebSockets, pub/sub and presence are in the box.
 
-**Website:** <https://azutoolkit.org/> · **Docs:** <https://azutopia.gitbook.io/azu/>
+**Website:** <https://azutoolkit.org/> · **Docs:** <https://azutoolkit.org/docs/>
 
 For allocation-sensitive APIs, `Azu::Response::Json.new({message: "Hello, World!"})`
 serializes directly to buffered HTTP IO. See the [request-path performance guide](docs/explanation/request-path-performance.md)
