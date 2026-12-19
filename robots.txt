@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://azutoolkit.org/sitemap.xml
+Sitemap: https://azutoolkit.org/docs/sitemap.xml
