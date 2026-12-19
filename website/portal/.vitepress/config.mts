@@ -60,8 +60,22 @@ export default defineConfig({
   },
   transformPageData(page) {
     const description = page.frontmatter.description
+    const url = `${SITE}/docs/${page.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "")}`
+    // The same title the browser tab shows (titleTemplate), for link previews.
+    const title = page.title ? `${page.title} · Azu Toolkit docs` : "Azu Toolkit docs"
     page.frontmatter.head ??= []
-    page.frontmatter.head.push(["link", { rel: "canonical", href: `${SITE}/docs/${page.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "")}` }])
+    page.frontmatter.head.push(["link", { rel: "canonical", href: url }])
+    // Link previews on Slack, Discord, X and the forums: the website's card image, with the page's own title.
+    page.frontmatter.head.push(
+      ["meta", { property: "og:type", content: "article" }],
+      ["meta", { property: "og:site_name", content: "Azu Toolkit" }],
+      ["meta", { property: "og:title", content: title }],
+      ["meta", { property: "og:url", content: url }],
+      ["meta", { property: "og:image", content: `${SITE}/assets/img/og.png` }],
+      ["meta", { property: "og:image:width", content: "1200" }],
+      ["meta", { property: "og:image:height", content: "630" }],
+      ["meta", { name: "twitter:card", content: "summary_large_image" }],
+    )
     if (description) page.frontmatter.head.push(["meta", { property: "og:description", content: description }])
   },
   themeConfig: {

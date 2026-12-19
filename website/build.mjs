@@ -52,6 +52,38 @@ function frontMatter(source) {
   return { meta, body: source.slice(match[0].length) }
 }
 
+// schema.org data for search engines, inline in the page (nothing loads from another host). The home page
+// describes Azu itself and the site; a toolkit project's page describes that project. Other pages carry none.
+function structuredData(meta, path) {
+  const software = ({ name, description, repo: codeRepository, version: softwareVersion }) => ({
+    "@type": "SoftwareSourceCode",
+    name,
+    description,
+    codeRepository,
+    programmingLanguage: { "@type": "ComputerLanguage", name: "Crystal", url: "https://crystal-lang.org/" },
+    license: "https://opensource.org/licenses/MIT",
+    ...(softwareVersion ? { version: softwareVersion } : {}),
+  })
+  let data
+  if (meta.page === "home" && path === "") {
+    data = [
+      { "@type": "WebSite", name: "Azu", url: SITE_URL },
+      {
+        ...software({ name: "Azu", description: meta.description, repo: REPO_URL, version }),
+        url: SITE_URL,
+        runtimePlatform: `Crystal ${crystal}+`,
+        keywords: "Crystal, web framework, type-safe, WebSockets, OpenAPI, live components",
+      },
+    ]
+  } else if (meta.software) {
+    data = [{ ...software(meta.software), url: SITE_URL + path }]
+  } else {
+    return ""
+  }
+  const json = JSON.stringify({ "@context": "https://schema.org", "@graph": data }).replace(/</g, "\\u003c")
+  return `<script type="application/ld+json">${json}</script>`
+}
+
 function snippet(file, attrs) {
   const path = join(src, "snippets", file)
   const lang = attrs.lang || extname(file).slice(1)
@@ -132,6 +164,7 @@ function build() {
       blob,
       page: meta.page || "",
       robots: meta.noindex ? '<meta name="robots" content="noindex">' : "",
+      jsonld: structuredData(meta, path),
       year: String(new Date().getUTCFullYear()),
       content: body,
       bench_date: bench.date,
@@ -158,6 +191,11 @@ function build() {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       pages.map(path => `  <url><loc>${SITE_URL}${path}</loc></url>`).join("\n") +
       `\n</urlset>\n`,
+  )
+  // Both sitemaps: this site's and the docs portal's (VitePress writes docs/sitemap.xml).
+  writeFileSync(
+    join(out, "robots.txt"),
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\nSitemap: ${DOCS_URL}sitemap.xml\n`,
   )
   writeFileSync(join(out, ".nojekyll"), "")
   // GitHub Pages reads the custom domain from this file, and each deploy replaces the whole branch: without it
