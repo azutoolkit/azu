@@ -140,8 +140,8 @@ function linkRewriter(project, file, gitbook) {
       const inRepo = resolved.replace(/^\.\.\//, "")
       const kind = /\.(png|jpe?g|gif|svg|webp)$/i.test(inRepo) ? "raw" : "blob"
       return kind === "raw"
-        ? `https://raw.githubusercontent.com/azutoolkit/${project.repo}/master/${inRepo}`
-        : `${GITHUB}/${project.repo}/blob/master/${inRepo}${anchor}`
+        ? `https://raw.githubusercontent.com/azutoolkit/${project.repo}/${project.branch || "master"}/${inRepo}`
+        : `${GITHUB}/${project.repo}/blob/${project.branch || "master"}/${inRepo}${anchor}`
     }
     if (resolved.endsWith(".md")) return route(project.slug, resolved) + anchor
     // A bare relative asset path is a module import for Vite; it must start with "./".
@@ -213,7 +213,7 @@ function overview(list) {
   const cards = list.map(p => `  <a class="kit-card" href="${p.slug}/"><strong>${p.name}</strong> <span class="kit-version">v${p.version}</span><span>${p.tagline}</span></a>`).join("\n")
   return `---
 title: Azu Toolkit documentation
-description: Documentation for Azu, CQL, JoobQ, Authly, Session and the Azu CLI.
+description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI and Vintage.
 layout: doc
 aside: false
 prev: false

@@ -18,7 +18,8 @@ async function render() {
     theme: isDark.value ? "dark" : "neutral",
     securityLevel: "strict",
     fontFamily,
-    themeVariables: { fontFamily },
+    // The dark theme's own edge-label chip (#585858 under #ccc text) is below 4.5:1.
+    themeVariables: isDark.value ? { fontFamily, edgeLabelBackground: "#3a3a3a" } : { fontFamily },
   })
   const id = `mermaid-${Math.random().toString(36).slice(2)}-${seq++}`
   svg.value = (await mermaid.render(id, decodeURIComponent(props.code))).svg

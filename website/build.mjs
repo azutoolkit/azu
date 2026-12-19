@@ -60,6 +60,9 @@ function snippet(file, attrs) {
   return `<pre class="code" data-lang="${lang}"${label} tabindex="0"><code>${highlight(code, lang)}</code></pre>`
 }
 
+// A generated section (lib/toolkit.mjs) may hold a screenshot too.
+const figures = html => html.replace(/\{\{shot\s+([\w-]+)\s*\}\}/g, (_, name) => shots.render(name))
+
 function attributes(text) {
   const attrs = {}
   for (const [, key, value] of text.matchAll(/(\w+)="([^"]*)"/g)) attrs[key] = value
@@ -99,10 +102,11 @@ function build() {
 
   const layout = partials.layout
   const pages = []
-  // Pages are the files in src/pages plus one generated page per toolkit project.
+  // Pages are the files in src/pages plus one generated page per toolkit project and per showcase application.
   const sources = [
     ...readdirSync(join(src, "pages")).sort().map(name => frontMatter(read(join(src, "pages", name)))),
     ...toolkit.projects.map(toolkit.page),
+    ...toolkit.showcase.map(toolkit.showcasePage),
   ]
   for (const { meta, body } of sources) {
     const target = meta.out
@@ -112,7 +116,7 @@ function build() {
     const path = target.replace(/index\.html$/, "")
     const blob = `${REPO_URL}/blob/master`
     const local = html =>
-      html
+      figures(html)
         .replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
         .replaceAll("{{root}}", root)
         .replaceAll("{{blob}}", blob)
@@ -137,6 +141,7 @@ function build() {
       toolkit_cards: local(toolkit.cards()),
       toolkit_modules: local(toolkit.moduleGrid()),
       toolkit_grid: local(toolkit.grid({ repo: REPO_URL, docs: DOCS_URL, crystal, version })),
+      toolkit_showcase: local(toolkit.showcaseGrid()),
       toolkit_footer: local(toolkit.footerLinks()),
     }
     for (const key of ["home", "start", "features", "performance", "ecosystem"]) {

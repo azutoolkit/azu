@@ -19,7 +19,7 @@ const switcher = {
 export default defineConfig({
   title: "Azu Toolkit",
   titleTemplate: ":title · Azu Toolkit docs",
-  description: "Documentation for Azu, CQL, JoobQ, Authly, Session and the Azu CLI.",
+  description: "Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI and Vintage.",
   lang: "en",
   base: BASE,
   srcDir: "content",
@@ -75,8 +75,9 @@ export default defineConfig({
     sidebar: Object.fromEntries(generated.projects.map(p => [`/${p.slug}/`, [
       { text: `${p.name} v${p.version}`, link: `/${p.slug}/` },
       ...p.sidebar,
-      // crystal docs of the latest release, published by website.yml next to the pages.
-      { text: "API (crystal docs)", link: `${SITE}/docs/${p.slug}/crystal-docs/` },
+      // crystal docs of the latest release, published by website.yml next to the pages (shards only: `api: false`
+      // in projects.mjs is an application).
+      ...(p.api === false ? [] : [{ text: "API (crystal docs)", link: `${SITE}/docs/${p.slug}/crystal-docs/` }]),
     ]])),
     outline: { level: [2, 3] },
     socialLinks: [{ icon: "github", link: "https://github.com/azutoolkit" }],
@@ -100,9 +101,10 @@ export default defineConfig({
       // Serialized to the client by its source text, so it carries the repository map itself.
       pattern: new Function("page", `
         const repos = ${JSON.stringify(Object.fromEntries(generated.projects.map(p => [p.slug, p.repo])))}
+        const branches = ${JSON.stringify(Object.fromEntries(generated.projects.filter(p => p.branch).map(p => [p.slug, p.branch])))}
         const [slug, ...rest] = page.filePath.split("/")
         const file = rest.join("/").replace(/(^|\\/)index\\.md$/, "$1README.md")
-        return "https://github.com/azutoolkit/" + (repos[slug] || "azu") + "/edit/master/docs/" + file
+        return "https://github.com/azutoolkit/" + (repos[slug] || "azu") + "/edit/" + (branches[slug] || "master") + "/docs/" + file
       `) as (page: { filePath: string }) => string,
       text: "Edit this page on GitHub",
     },

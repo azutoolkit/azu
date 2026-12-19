@@ -2,6 +2,9 @@
 //
 // Each project's docs stay in its own repository (docs/ + docs/SUMMARY.md). scripts/sync.mjs reads them from
 // DOCS_SOURCES/<repo> (default: the directory holding this azu checkout) and writes content/<slug>/.
+//
+// `branch` is the repository's default branch when it is not master ("Edit this page" and links out of docs/ go
+// there). `api: false` is for a project that is an application, not a shard: it has no crystal docs to link to.
 
 export const projects = [
   { slug: "azu", name: "Azu", repo: "azu", tagline: "Type-safe web framework: endpoints, contracts, real-time, templates." },
@@ -10,6 +13,7 @@ export const projects = [
   { slug: "authly", name: "Authly", repo: "authly", tagline: "OAuth 2.0 and OpenID Connect provider." },
   { slug: "session", name: "Session", repo: "session", tagline: "Signed and encrypted sessions: cookie, memory, Redis, clustered." },
   { slug: "cli", name: "CLI", repo: "azu_cli", tagline: "Generators, migrations, a dev server and a terminal dashboard." },
+  { slug: "vintage", name: "Vintage", repo: "vintage", branch: "main", api: false, tagline: "Intent-first code review and landing for teams that ship with coding agents. Built with the toolkit." },
 ]
 
 // The five sidebar groups, in order. `More` holds contributing and maintainer pages.
