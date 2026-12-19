@@ -1,6 +1,6 @@
 # Docs portal
 
-<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session and the CLI in one VitePress
+<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session, the CLI and Vintage in one VitePress
 site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this folder only builds them.
 
 ```bash
@@ -26,3 +26,12 @@ The repositories are read from `DOCS_SOURCES` (default: the folder holding this 
 
 A new page appears once it is in its project's `SUMMARY.md`. A new project goes in `projects.mjs`,
 `scripts/api-docs.sh` and `.github/workflows/website.yml`.
+
+Two optional keys of a project in `projects.mjs`: `branch`, the default branch that "Edit this page" and links to
+files in the repository point at (`master` when left out; Vintage uses `main`), and `api: false` for a project
+without crystal docs (Vintage is an application with no release tags: it is not in `scripts/api-docs.sh` and its
+sidebar has no API link).
+
+The workflow clones each repository anonymously and reads the `docs/` of its default branch, so a source must be
+public and have `docs/SUMMARY.md` there before it is added to the workflow's list: without it the Website build
+stops at the clone or at "SUMMARY.md not found".

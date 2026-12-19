@@ -36,6 +36,8 @@
   --green-rgb: 134 226 155;
   --violet: #c9b0ff;
   --violet-rgb: 201 176 255;
+  --wine: #f08ba4;
+  --wine-rgb: 240 139 164;
   --slate: #777773;
   --code-bg: #0a0a0a;
   --code-text: #dedede;
@@ -91,6 +93,8 @@
   --green-rgb: 24 117 58;
   --violet: #6238c9;
   --violet-rgb: 98 56 201;
+  --wine: #a5304f;
+  --wine-rgb: 165 48 79;
   --slate: #7b7f87;
   --code-bg: #fdfcf9;
   --code-text: #22262c;
@@ -568,6 +572,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-card { --accent: var(--teal); --accent-rgb: var(--teal-rgb); position: relative; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem 1.5rem 1.1rem; overflow: hidden; transition: transform 0.3s var(--ease), border-color 0.3s, background 0.3s; }
 .kit-card.accent-amber { --accent: var(--amber-text); --accent-rgb: 255 184 77; }
 .kit-card.accent-violet { --accent: var(--violet); --accent-rgb: var(--violet-rgb); }
+.kit-card.accent-wine { --accent: var(--wine); --accent-rgb: var(--wine-rgb); }
 /* The accent: a hand-drawn stroke along the top edge, wider when the card is active. */
 .kit-card::before { content: ""; position: absolute; top: 0; left: 1.5rem; width: 3.25rem; height: 3px; border-radius: 0 0 3px 4px; background: var(--accent); transition: width 0.35s var(--ease); }
 .kit-card:hover, .kit-card:focus-within { transform: translateY(-4px); border-color: rgb(var(--accent-rgb) / 0.55); background: var(--panel-2); }
@@ -603,6 +608,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .card-icon.accent-teal { background: rgb(var(--teal-rgb) / 0.12); color: var(--teal); }
 .card-icon.accent-amber { background: rgb(255 184 77 / 0.14); color: var(--amber-text); }
 .card-icon.accent-violet { background: rgb(var(--violet-rgb) / 0.12); color: var(--violet); }
+.card-icon.accent-wine { background: rgb(var(--wine-rgb) / 0.14); color: var(--wine); }
 .crumbs { font-size: 0.9rem; color: var(--faint); margin: 0 0 1.5rem; }
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--teal); }
@@ -610,6 +616,9 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-title h1 { margin: 0; }
 .kit-title .card-icon { width: 64px; height: 64px; margin: 0; }
 .kit-title .card-icon .i { width: 31px; height: 31px; }
+.kit-title .kit-mark { width: 64px; height: 64px; flex: none; }
+.built-with { margin-top: clamp(3rem, 6vw, 5rem); }
+.built-with h3 { font-size: clamp(1.7rem, 1.8vw + 1rem, 2.4rem); margin-bottom: 0.9rem; }
 .kit-tagline { font: italic 480 clamp(1.3rem, 1.2vw + 1rem, 1.7rem)/1.3 var(--font-display); margin: 0 0 0.8rem; max-width: 34rem; }
 .page-hero .hero-cta { margin-top: 1.75rem; }
 .page-hero ul.hero-meta { list-style: none; padding: 0; margin: 0; }
