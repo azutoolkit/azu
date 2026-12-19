@@ -3,8 +3,9 @@
 // Each project's docs stay in its own repository (docs/ + docs/SUMMARY.md). scripts/sync.mjs reads them from
 // DOCS_SOURCES/<repo> (default: the directory holding this azu checkout) and writes content/<slug>/.
 //
-// `branch` is the repository's default branch when it is not master ("Edit this page" and links out of docs/ go
-// there). `api: false` is for a project that is an application, not a shard: it has no crystal docs to link to.
+// `branch` is the branch the portal reads a repository at, when it is not its default branch master: the Website
+// workflow clones it (scripts/sources.mjs), and "Edit this page" and links out of docs/ go there. `api: false` is
+// for a project that is an application, not a shard: it has no crystal docs to link to.
 
 export const projects = [
   { slug: "azu", name: "Azu", repo: "azu", tagline: "Type-safe web framework: endpoints, contracts, real-time, templates." },
