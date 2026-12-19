@@ -1,6 +1,6 @@
 # Docs portal
 
-<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session and the CLI in one VitePress
+<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session, the CLI and Vintage in one VitePress
 site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this folder only builds them.
 
 ```bash
@@ -18,11 +18,20 @@ The repositories are read from `DOCS_SOURCES` (default: the folder holding this 
 | File | Does |
 |---|---|
 | `projects.mjs` | the projects, the sidebar groups (Start, Tutorials, Guides, Reference, Concepts) and Azu's modules |
+| `scripts/sources.mjs` | the repositories to clone and the branch of each, for the Website workflow |
 | `scripts/sync.mjs` | copies each `docs/`, converts it, writes the sidebars from `SUMMARY.md` |
 | `scripts/convert.mjs` | GitBook blocks (`hint`, `tabs`, `stepper`, `code`, `content-ref`) to VitePress |
 | `scripts/tokens.mjs` | colours and code theme from `website/src/assets/css/site.css` |
 | `scripts/llms.mjs` | `llms.txt` and `llms-full.txt`, per project and for the portal |
 | `scripts/redirects.mjs` | the GitBook map (`redirects.json`): every old GitBook address and its page here |
 
-A new page appears once it is in its project's `SUMMARY.md`. A new project goes in `projects.mjs`,
-`scripts/api-docs.sh` and `.github/workflows/website.yml`.
+A new page appears once it is in its project's `SUMMARY.md`. A new project goes in `projects.mjs` and
+`scripts/api-docs.sh`; the Website workflow clones what `projects.mjs` lists (`scripts/sources.mjs`).
+
+Two optional keys of a project in `projects.mjs`: `branch`, the branch the portal reads the repository at (the
+workflow clones it, and "Edit this page" and links to files in the repository point at it; the default branch,
+`master`, when left out; Vintage uses `main`), and `api: false` for a project without crystal docs (Vintage is an
+application with no release tags: it is not in `scripts/api-docs.sh` and its sidebar has no API link).
+
+The workflow clones each repository anonymously, so a source must be public and have `docs/SUMMARY.md` on that
+branch before it is added: without it the Website build stops at the clone or at "SUMMARY.md not found".

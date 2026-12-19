@@ -11,7 +11,11 @@ name: Website
 #
 # The docs portal (website/portal) is built in the same job from the docs/ of every toolkit repository, checked out
 # under sources/, and published at /docs/ with each project's crystal docs under /docs/<project>/crystal-docs/. The
-# other repositories cannot trigger this workflow: the nightly run picks up their changes.
+# other repositories cannot trigger this workflow: the nightly run picks up their changes. Vintage, an application
+# built with the toolkit, is one of the sources: its docs/ are a space of the portal, and it has no crystal docs.
+# The sources and the branch to read each at come from website/portal/projects.mjs (scripts/sources.mjs): the
+# branch a project names there, its default branch otherwise. The clone is anonymous, so every source repository
+# has to be public.
 on:
   push:
     branches: [master]
@@ -49,17 +53,18 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
       - name: Check out the other toolkit repositories (the portal's sources)
         run: |
           mkdir -p "$RUNNER_TEMP/sources"
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/sources/azu"
-          for repo in cql joobq authly session azu_cli; do
-            git clone -q --filter=blob:none "https://github.com/azutoolkit/$repo.git" "$RUNNER_TEMP/sources/$repo"
+          node website/portal/scripts/sources.mjs | while read -r repo branch; do
+            git clone -q --filter=blob:none ${branch:+--branch "$branch"} \
+              "https://github.com/azutoolkit/$repo.git" "$RUNNER_TEMP/sources/$repo"
           done
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
 
       - name: Build the site
         run: node website/build.mjs

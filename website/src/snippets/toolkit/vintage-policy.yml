@@ -1,0 +1,16 @@
+default:
+  approvals: 1              # from anyone with write access, when no rule below asks for something
+
+rules:
+  - name: auth-logic
+    when:
+      paths: ["**/auth/**"]                      # any of these paths ...
+      tags: [security_sensitive, internal_logic] # ... with any of these tags, in the same file
+    require:
+      team: sec-team        # a GitHub team of the organization
+      approvals: 1
+  - name: docs
+    when:
+      only_tags: [comments_only, formatting_only] # every file carries only these tags
+    require:
+      approvals: 0          # nothing needed

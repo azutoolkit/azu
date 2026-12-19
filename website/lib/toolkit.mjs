@@ -1,5 +1,6 @@
 // The Azu Toolkit: one entry per project. Each becomes a page under
 // ecosystem/<slug>/, a card on the toolkit page and a card on the home page.
+// `showcase`, further down, lists the applications built with the toolkit.
 //
 // The words and the code come from each project's own README (and, for the
 // "with Azu" part, from Azu's docs). Those repositories are not checked out
@@ -337,6 +338,44 @@ export const projects = [
   },
 ]
 
+// Applications built with the toolkit. They are not shards, so they are not in `projects`: each gets a page under
+// ecosystem/<slug>/, a card in the "Built with the toolkit" section of the toolkit page and of the home page, and
+// a space in the docs portal (website/portal/projects.mjs). The words come from the application's own README and
+// docs, and the screenshots from the running application (lib/shots.mjs).
+export const showcase = [
+  {
+    slug: "vintage",
+    name: "Vintage",
+    icon: "vintage",
+    accent: "wine",
+    mark: "vintage-mark.svg",
+    repo: `${GITHUB}/vintage`,
+    docs: `${DOCS_URL}vintage/`,
+    short: "Intent-first code review and landing for teams that ship with coding agents.",
+    tagline: "Intent-first code review and landing for teams that ship with coding agents.",
+    lead: "Vintage sits over Git and GitHub. It shows what a change is meant to do before the diff, orders the diff by risk, lets a reviewer hand an instruction to the agent that wrote the change, and lands approved work through a queue that keeps the default branch green.",
+    facts: ["MIT", "Crystal 1.22.1+", "PostgreSQL · Redis", "MCP and HTTP for agents"],
+    built: "Azu serves the pages, the MCP server and the agent API; CQL holds the data; JoobQ runs every Git and GitHub operation; Session and Authly sign people in with GitHub.",
+    features: [
+      ["Intent before the diff", "A review opens with what the change does, why, and the author's claims. Each claim that points at a line shows \"In the diff\" or \"Not in the diff\"."],
+      ["The diff ordered by risk", "Every hunk is tagged: security sensitive, public API, logic, tests, moved, generated, formatting, comments. What must be read closely comes first, and mechanical changes are folded."],
+      ["Policies", "Who has to approve which kind of change, as a short YAML file per organization. A repository adds rules of its own, read at the commit the change started from."],
+      ["Agents as authors", "A coding agent opens reviews in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve."],
+      ["A landing queue", "Approved reviews are squashed, one commit each, and tested together on a branch. The default branch moves only to the commit that was tested."],
+      ["Pull requests, if you want them", "Per repository, a review and a GitHub pull request can be two views of one change, with a <code>vintage/review</code> commit status."],
+    ],
+    // Which piece of the toolkit does what, from Vintage's architecture page.
+    pieces: [
+      ["Azu", "{{root}}features/", "Endpoints with typed requests and one response type, Jinja templates, the handler chain (CSRF, security headers, request ids), the OpenAPI document of the agent API, and pub/sub for live updates."],
+      ["CQL", "{{root}}ecosystem/cql/", "Models, queries and migrations on PostgreSQL."],
+      ["JoobQ", "{{root}}ecosystem/joobq/", "The background jobs on Redis: syncing an organization, reading a revision, stepping a landing queue, mirroring a pull request."],
+      ["Session", "{{root}}ecosystem/session/", "The signed-in session, kept in an encrypted cookie."],
+      ["Authly", "{{root}}ecosystem/authly/", "Sign-in with GitHub."],
+      ["Azu CLI", "{{root}}ecosystem/cli/", "The project was created with <code>azu new</code>; <code>azu dev</code>, the database commands and the generators are how it is developed."],
+    ],
+  },
+]
+
 const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
 const bar = title => `<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${title}</span></div>`
 const window_ = ({ file, title }) => `<div class="window" data-copy>\n${bar(title)}\n{{code toolkit/${file}}}\n</div>`
@@ -436,6 +475,146 @@ ${others.map(card).join("\n")}
   }
 }
 
+// The source of one showcase application's page.
+export function showcasePage(app) {
+  const { slug, name } = app
+  const body = `
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> <a href="{{root}}ecosystem/#built-with">Built with the toolkit</a> <span aria-hidden="true">/</span> ${name}</p>
+    <div class="kit-title reveal">
+      <img class="kit-mark" src="{{root}}assets/img/${app.mark}" width="64" height="64" alt="">
+      <h1>${name}</h1>
+    </div>
+    <p class="kit-tagline">${app.tagline}</p>
+    <p class="lead">${app.lead}</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="${app.docs}">Documentation <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="${app.repo}">${icon("github")} ${name} on GitHub</a>
+    </div>
+    <ul class="hero-meta">${app.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap reveal">
+    {{shot vintage-review eager="yes"}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <h2 class="sr-only">What ${name} does</h2>
+    <div class="cards reveal">
+${app.features.map(([title, text]) => `      <article class="card"><h3>${title}</h3><p>${text}</p></article>`).join("\n")}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">The inbox</p>
+      <h2>The riskiest review first</h2>
+      <p class="lead">Open reviews are grouped by how closely they have to be read: security and high-risk logic at the top, mechanical changes at the bottom. Each row says what the policy still needs.</p>
+      <p><a class="btn btn-ghost btn-small" href="${app.docs}explanation/risk-ordering">Why the diff is ordered by risk <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot vintage-inbox}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Policies</p>
+      <h2>Who approves what, in a few lines of YAML</h2>
+      <p class="lead">A rule matches paths and tags and asks for a team or a number of approvals. The file is read strictly: an unknown key or tag is an error, so a typo cannot quietly loosen a rule.</p>
+      <div class="window" data-copy>
+${bar("Settings, Default policy")}
+{{code toolkit/vintage-policy.yml}}
+</div>
+    </div>
+    {{shot vintage-policy}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Landing</p>
+      <h2>Tested as it will land</h2>
+      <p class="lead">Up to four approved reviews that touch different files are stacked on the tip of the default branch and pushed to a <code>vintage/landing/</code> branch. When CI passes there, the default branch moves to exactly that commit. A change that fails stays open with the reason, and an agent that wrote it gets the repair as a task.</p>
+      <p><a class="btn btn-ghost btn-small" href="${app.docs}explanation/the-landing-queue">The landing queue <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot vintage-landing}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split kit-even reveal">
+    <div>
+      <p class="eyebrow">Run it</p>
+      <h2>Two commands and a GitHub App</h2>
+      <p class="lead">The bundle in <code>deploy/</code> runs the web process, the worker, PostgreSQL and Redis with Docker Compose. Then <code>/setup</code> creates the GitHub App.</p>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/vintage-run.sh}}
+</div>
+      <p class="sim">From the Vintage README. <a href="${app.docs}tutorials/first-installation">The first installation</a> does it on one computer in about twenty minutes.</p>
+    </div>
+    <div>
+      <p class="eyebrow amber">Connect an agent</p>
+      <h2>Claude Code, or anything that speaks MCP</h2>
+      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has seven tools: open a review, read the feedback, wait for work, report progress, reply, and ask to land.</p>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/vintage-agent.sh}}
+</div>
+      <p class="sim">From <a href="${app.docs}how-to/agents/connect-an-agent">Connect an agent</a>. The same operations are a JSON API under <code>/api/v1</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="built-with">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow">Built with the toolkit</p>
+      <h2>One application, every piece</h2>
+      <p class="lead">${name} is an Azu application written in Crystal. This is what each piece of the toolkit does in it.</p>
+    </div>
+    <div class="table-scroll" role="region" aria-label="What each piece of the toolkit does in ${name}" tabindex="0">
+      <table class="bench-table kit-table">
+        <thead><tr><th scope="col">Piece</th><th scope="col">In ${name}</th></tr></thead>
+        <tbody>
+${app.pieces.map(([piece, href, does]) => `          <tr><th scope="row"><a href="${href}">${piece}</a></th><td>${does}</td></tr>`).join("\n")}
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><strong>Status.</strong> ${name} is version 0.1.0. The review and landing loop is covered by specs, and it ran against the real GitHub for the first time on 2026-12-19, on one computer. <a href="${app.docs}tutorials/first-installation#what-the-first-run-showed">What that run showed</a>, and what it did not reach, is in its documentation.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The toolkit it is built with</p>
+    <h2 class="kit-more">Made to fit together</h2>
+    <div class="kit reveal">
+${projects.map(card).join("\n")}
+    </div>
+  </div>
+</section>
+`
+  return {
+    meta: {
+      title: `${name} · Built with the Azu Toolkit`,
+      description: `${app.tagline} An application built with Azu, CQL, JoobQ, Session and Authly.`,
+      out: `ecosystem/${slug}/index.html`,
+      page: "ecosystem",
+    },
+    body,
+  }
+}
+
 // A card that links to the project's page (home page and "the rest of the toolkit").
 export function card(project) {
   return `      <article class="card">
@@ -450,12 +629,12 @@ export function card(project) {
 // not a link itself: its title and its three links are, so nothing nests.
 const out = `<svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg>`
 
-function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, pageLabel, repo, docs, docsLabel, featured }) {
+function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, pageLabel, repo, docs, docsLabel, featured, heading = "h2" }) {
   return `    <article class="kit-card accent-${accent}${featured ? " kit-card-azu" : ""}">
       <header class="kit-card-head">
         <div class="card-icon accent-${accent}">${icon(glyph)}</div>
         <div>
-          <h2><a href="${page}">${name}</a></h2>
+          <${heading}><a href="${page}">${name}</a></${heading}>
           <p class="kit-card-tagline">${tagline}</p>
         </div>
       </header>
@@ -551,10 +730,24 @@ const moduleCard = module => `    <article class="kit-card accent-${module.accen
 
 export const moduleGrid = () => modules.map(moduleCard).join("\n")
 
+// The "Built with the toolkit" section: one wide card per application, beside a screenshot of it.
+const showcaseCard = app =>
+  kitCard({
+    ...app,
+    heading: "h3", // it sits under the section's own heading on both pages
+    note: ["Built with", app.built],
+    page: `{{root}}ecosystem/${app.slug}/`,
+    pageLabel: `See ${app.name}`,
+  })
+
+export const showcaseGrid = () =>
+  showcase.map(app => `    <div class="kit-split kit-even reveal">\n${showcaseCard(app)}\n      {{shot ${app.slug}-review}}\n    </div>`).join("\n")
+
 export const cards = () => projects.map(card).join("\n")
 export const footerLinks = () =>
   [
     ...projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`),
+    ...showcase.map(app => `        <li><a href="{{root}}ecosystem/${app.slug}/">${app.name}</a></li>`),
     `        <li><a href="{{root}}ecosystem/developer-dashboard/">Dev dashboard</a></li>`,
     `        <li><a href="{{root}}ecosystem/ai-agents/">AI agents</a></li>`,
   ].join("\n")

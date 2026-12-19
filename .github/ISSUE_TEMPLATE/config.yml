@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://discord.gg/Br2GMGpnbH
+    about: Usage questions and design chat. Bugs and feature requests belong in an issue.
+  - name: Report a security problem
+    url: https://github.com/azutoolkit/azu/blob/master/SECURITY.md
+    about: Please report vulnerabilities privately, not in a public issue.
