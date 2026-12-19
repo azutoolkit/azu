@@ -42,7 +42,9 @@ module Azu::MCP
       path = route.path == "/" && !prefix.empty? ? prefix : prefix + route.path
       name = unique(options.name || default_name(route.target.endpoint_class_name))
       input, output = schemas(operation, route.method, path)
-      @tools << Tool.new(name, route.method, path, options, describe(route, options, path), input, output)
+      aliases = options.arguments || {} of String => String
+      rename(input, aliases, name)
+      @tools << Tool.new(name, route.method, path, options, describe(route, options, path), input, output, aliases)
     end
 
     # `Users::CreateEndpoint` is `users_create`, as its conventional action name.
@@ -70,13 +72,29 @@ module Azu::MCP
       fields = NO_BODY.includes?(method) ? operation.form_schema : operation.request_schema
       input = fields ? OpenAPI.standalone(fields, operation.components) : OpenAPI::Map{"type" => "object", "properties" => OpenAPI::Map.new}
       require_path_parameters(input, path)
+      input["additionalProperties"] = false
       output = operation.response_schema.try { |schema| OpenAPI.standalone(schema, operation.components) }
       output = nil unless output.try(&.["type"]?) == "object"
       {input, output}
     end
 
+    # `mcp_tool arguments: {"review" => "number"}`: the agent writes `review` for the route's `number`.
+    private def rename(input : OpenAPI::Map, aliases : Hash(String, String), tool : String) : Nil
+      return if aliases.empty?
+      properties = input["properties"].as(OpenAPI::Map)
+      required = input["required"]?.as?(Array(OpenAPI::Value))
+      aliases.each do |argument, field|
+        unless schema = properties.delete(field)
+          raise ArgumentError.new("MCP tool #{tool}: `arguments` renames #{field.inspect}, which is neither a field of the request nor a path parameter")
+        end
+        raise ArgumentError.new("MCP tool #{tool}: `arguments` renames #{field.inspect} to #{argument.inspect}, which is taken") if properties.has_key?(argument)
+        properties[argument] = schema
+        required.try { |list| list.map! { |name| name == field ? argument.as(OpenAPI::Value) : name } }
+      end
+    end
+
     private def path_only(path : String) : OpenAPI::Map
-      input = OpenAPI::Map{"type" => "object", "properties" => OpenAPI::Map.new}
+      input = OpenAPI::Map{"type" => "object", "properties" => OpenAPI::Map.new, "additionalProperties" => false}
       require_path_parameters(input, path)
       input
     end

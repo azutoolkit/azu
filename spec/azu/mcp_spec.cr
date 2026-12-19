@@ -63,6 +63,40 @@ module MCPSpec
     end
   end
 
+  struct WorkRequest
+    include Azu::Request
+
+    @[Azu::Doc("How long to wait for work, in seconds")]
+    getter wait : Int32 = 20
+
+    validate wait, gte: 0, lte: 50
+
+    def initialize(@wait = 20)
+    end
+  end
+
+  struct WorkEndpoint
+    include Azu::Endpoint(WorkRequest, Post)
+
+    mcp_tool "wait_for_work", arguments: {wait_seconds: "wait"}, read_only: false, destructive: false
+
+    def call : Post
+      content_type "application/json"
+      Post.new(work_request.wait.to_i64, "waited")
+    end
+  end
+
+  struct ReviewEndpoint
+    include Azu::Endpoint(Azu::BareRequest, Post)
+
+    mcp_tool "get_review", arguments: {"review" => "number"}
+
+    def call : Post
+      content_type "application/json"
+      Post.new(params["number"].to_s.lchop("V-").to_i64, "review")
+    end
+  end
+
   struct Triage
     include Azu::Request
 
@@ -121,6 +155,16 @@ module MCPSpec
     end
   end
 
+  struct BrokenAliasEndpoint
+    include Azu::Endpoint(SearchRequest, Post)
+
+    mcp_tool "broken", arguments: {query: "nothing"}
+
+    def call : Post
+      Post.new(0, "")
+    end
+  end
+
   # Not a tool: no `mcp_tool`.
   struct HiddenEndpoint
     include Azu::Endpoint(ShowRequest, Post)
@@ -143,16 +187,18 @@ module MCPSpec
       get "/posts/:id", ShowEndpoint, public: true
       delete "/posts/:id", DeleteEndpoint, public: true
       get "/hidden/:id", HiddenEndpoint, public: true
+      post "/work", WorkEndpoint, public: true
+      get "/reviews/:number", ReviewEndpoint, public: true
     end
     app
   end
 
-  def self.client(approval : Azu::MCP::Approval? = nil) : Azu::Testing::Client
+  def self.client(approval : Azu::MCP::Approval? = nil, on_initialize : Azu::MCP::OnInitialize? = nil) : Azu::Testing::Client
     app = self.app
     handlers = [
       Azu::Handler::Rescuer.new,
       Azu::Handler::Authentication.new(app.config),
-      Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("posts", "1.0.0"), instructions: "Posts of the blog", approval: approval),
+      Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("posts", "1.0.0"), instructions: "Posts of the blog", approval: approval, on_initialize: on_initialize),
     ] of HTTP::Handler
     Azu::Testing::Client.new(app, handlers)
   end
@@ -183,6 +229,13 @@ describe Azu::MCP do
       unknown["protocolVersion"].should eq Azu::MCP::PROTOCOL_VERSIONS.first
     end
 
+    it "tells on_initialize which client connected" do
+      seen = [] of String
+      hook = Azu::MCP::OnInitialize.new { |client, context| seen << "#{client.name} #{client.version} as #{context.principal.try(&.id)}" }
+      MCPSpec.rpc(MCPSpec.client(on_initialize: hook), "initialize", {"protocolVersion" => "2025-11-25", "clientInfo" => {"name" => "claude-code", "version" => "2.1"}})
+      seen.should eq ["claude-code 2.1 as reader-1"]
+    end
+
     it "does not answer a notification" do
       client = MCPSpec.client
       response = client.post("/mcp", headers: HTTP::Headers{"Content-Type" => "application/json", "Authorization" => "Bearer reader"},
@@ -195,7 +248,7 @@ describe Azu::MCP do
   describe "tools/list" do
     it "lists only the endpoints that declare mcp_tool, named and described" do
       tools = MCPSpec.tools(MCPSpec.client)
-      tools.keys.sort.should eq %w(create_post delete_post mcp_spec_search show_post)
+      tools.keys.sort.should eq %w(create_post delete_post get_review mcp_spec_search show_post wait_for_work)
       tools["create_post"]["description"].should eq "Publish a post"
       tools["mcp_spec_search"]["title"].should eq "Search posts"
       tools["delete_post"]["description"].as_s.should contain "approval"
@@ -231,6 +284,45 @@ describe Azu::MCP do
       tools["create_post"]["annotations"]["readOnlyHint"].should be_false
       tools["create_post"]["annotations"]["idempotentHint"].should be_false
       tools["create_post"]["annotations"].as_h.has_key?("destructiveHint").should be_false
+    end
+  end
+
+  describe "argument names and descriptions" do
+    it "gives a field's Azu::Doc as its description, in the tool and in OpenAPI" do
+      work = MCPSpec.tools(MCPSpec.client)["wait_for_work"]
+      work["inputSchema"]["properties"]["wait_seconds"]["description"].should eq "How long to wait for work, in seconds"
+      work["inputSchema"]["properties"]["wait_seconds"]["maximum"].should eq 50
+      work["inputSchema"]["properties"].as_h.has_key?("wait").should be_false
+      work["inputSchema"]["additionalProperties"].should be_false
+
+      document = JSON.parse(Azu::OpenAPI.document(MCPSpec.app, Azu::OpenAPI::Info.new("t", "1")).to_json)
+      body = document["paths"]["/work"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+      body["properties"]["wait"]["description"].should eq "How long to wait for work, in seconds"
+    end
+
+    it "fills a route's field and path parameter from their aliases" do
+      client = MCPSpec.client
+      review = MCPSpec.tools(client)["get_review"]
+      review["inputSchema"]["required"].as_a.should eq ["review"]
+
+      MCPSpec.rpc(client, "tools/call", {"name" => "get_review", "arguments" => {"review" => "V-12"}}).json["result"]["structuredContent"]["id"].should eq 12
+      MCPSpec.rpc(client, "tools/call", {"name" => "wait_for_work", "arguments" => {"wait_seconds" => 5}}).json["result"]["structuredContent"]["id"].should eq 5
+
+      missing = MCPSpec.rpc(client, "tools/call", {"name" => "get_review", "arguments" => {} of String => String}).json["result"]
+      missing["content"][0]["text"].as_s.should contain %("review")
+    end
+
+    it "refuses an argument the tool does not take, naming the ones it does" do
+      client = MCPSpec.client
+      wrong = MCPSpec.rpc(client, "tools/call", {"name" => "wait_for_work", "arguments" => {"wait" => 5}}).json["result"]
+      wrong["isError"].should be_true
+      wrong["content"][0]["text"].as_s.should eq "Unknown argument: wait. wait_for_work takes wait_seconds."
+    end
+
+    it "fails to build a catalog whose alias names no field" do
+      app = Azu::App.new
+      app.routes { get "/broken", MCPSpec::BrokenAliasEndpoint, public: true }
+      expect_raises(ArgumentError, /neither a field/) { Azu::MCP::Catalog.new(app) }
     end
   end
 

@@ -9,7 +9,8 @@ module Azu::MCP
     destructive : Bool? = nil,
     idempotent : Bool? = nil,
     open_world : Bool? = nil,
-    confirm : Bool = false
+    confirm : Bool = false,
+    arguments : Hash(String, String)? = nil
 
   # One tool: the route it calls and the definition `tools/list` gives for it.
   class Tool
@@ -24,6 +25,8 @@ module Azu::MCP
     getter input_schema : OpenAPI::Map
     getter output_schema : OpenAPI::Map?
     getter path_parameters : Array(String)
+    # The argument names the agent uses, each with the field or path parameter of the route it fills.
+    getter aliases : Hash(String, String)
 
     def initialize(
       @name : String,
@@ -33,9 +36,22 @@ module Azu::MCP
       @description : String,
       @input_schema : OpenAPI::Map,
       @output_schema : OpenAPI::Map?,
+      @aliases : Hash(String, String) = {} of String => String,
     )
       raise ArgumentError.new("MCP tool name #{@name.inspect} must be 1-128 letters, digits, '_', '-' or '.'") unless @name.matches?(NAME)
       @path_parameters = @path.scan(/\/[:*](\w+)/).map(&.[1])
+    end
+
+    # The names of the arguments the tool takes, as the agent writes them.
+    def argument_names : Array(String)
+      @input_schema["properties"]?.as?(OpenAPI::Map).try(&.keys) || [] of String
+    end
+
+    # The arguments as the route reads them: an aliased name becomes the field or path parameter it stands for.
+    def route_arguments(arguments : Hash(String, JSON::Any)) : Hash(String, JSON::Any)
+      arguments.each_with_object({} of String => JSON::Any) do |(name, value), routed|
+        routed[@aliases[name]? || name] = value
+      end
     end
 
     # Whether a person must allow each call (`mcp_tool confirm: true`).

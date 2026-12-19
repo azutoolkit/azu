@@ -6,6 +6,12 @@ module Azu::MCP
   # that asks the agent to have a person do it.
   alias Approval = Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)
 
+  # The client that sent `initialize`, as its `clientInfo` names it (`claude-code`, `2.1.0`).
+  record Client, name : String?, version : String?
+
+  # Called on every `initialize`, with the client and the request: to record which program an agent uses.
+  alias OnInitialize = Proc(Client, HTTP::Server::Context, Nil)
+
   # The JSON-RPC side of the server: one message in, one response out (`nil` for a notification). Stateless: no
   # session is kept between requests, so any node of a cluster can answer any of them.
   class Server
@@ -17,7 +23,8 @@ module Azu::MCP
 
     getter catalog : Catalog
 
-    def initialize(@app : App, @info : Info, @catalog : Catalog, @instructions : String? = nil, @approval : Approval? = nil)
+    def initialize(@app : App, @info : Info, @catalog : Catalog, @instructions : String? = nil, @approval : Approval? = nil,
+                   @on_initialize : OnInitialize? = nil)
     end
 
     def handle(message : JSON::Any, context : HTTP::Server::Context) : OpenAPI::Map?
@@ -34,12 +41,20 @@ module Azu::MCP
 
     private def dispatch(id : OpenAPI::Value, method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context) : OpenAPI::Map
       case method
-      when "initialize" then success(id, initialize_result(params))
+      when "initialize"
+        announce(params, context)
+        success(id, initialize_result(params))
       when "ping"       then success(id, OpenAPI::Map.new)
       when "tools/list" then success(id, OpenAPI::Map{"tools" => @catalog.tools.map(&.definition.as(OpenAPI::Value))})
       when "tools/call" then call_tool(id, params, context)
       else                   failure(id, METHOD_NOT_FOUND, "Method not found: #{method}")
       end
+    end
+
+    private def announce(params : Hash(String, JSON::Any), context : HTTP::Server::Context) : Nil
+      return unless hook = @on_initialize
+      info = params["clientInfo"]?.try(&.as_h?)
+      hook.call(Client.new(info.try(&.["name"]?).try(&.as_s?), info.try(&.["version"]?).try(&.as_s?)), context)
     end
 
     private def initialize_result(params : Hash(String, JSON::Any)) : OpenAPI::Map

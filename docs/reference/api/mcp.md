@@ -77,6 +77,7 @@ app.server(app.default_handlers(handlers))
 | `idempotent` | `Bool?` | `true` for PUT and DELETE, left out otherwise | `idempotentHint` |
 | `open_world` | `Bool?` | left out | `openWorldHint` |
 | `confirm` | `Bool` | `false` | Every call asks the handler's `approval` first |
+| `arguments` | `Hash` or `NamedTuple` | `nil` | Other names for arguments: `{review: "number"}` lets the agent write `review` for the route's `:number` (a path parameter or a field of the request) |
 
 A hint that is left out lets the client assume the cautious default.
 
@@ -90,6 +91,7 @@ A hint that is left out lets the client assume the cautious default.
 | `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
 | `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` answer |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
+| `on_initialize` | `Azu::MCP::OnInitialize?` | `nil` | `Proc(Client, HTTP::Server::Context, Nil)`, called on every `initialize` with `Client#name` and `Client#version` from the client's `clientInfo` |
 
 ### `Azu::MCP`
 
@@ -114,7 +116,13 @@ A hint that is left out lets the client assume the cautious default.
 - **Input schema.** The contract's fields with their `validate` rules as keywords, built like the
   [OpenAPI](openapi.md) request schema. For GET, DELETE and HEAD this is the query form; otherwise it is the JSON
   body. The path's parameters are required arguments. Nested types are placed in `$defs`, so every schema is
-  self-contained.
+  self-contained. A field's `@[Azu::Doc("...")]` becomes its `description` (see [OpenAPI](openapi.md#field-descriptions)).
+- **Unknown arguments.** The input schema has `additionalProperties: false`. A call with an argument the tool
+  does not take is a tool error that names the arguments it does take. Over HTTP the same request would ignore
+  the extra field; for an agent, a misspelled name is a mistake it should hear about.
+- **Aliases.** With `arguments:`, the schema and the error messages use the agent's names, and a call fills the
+  route's field or path parameter from them. An alias naming neither a field nor a path parameter raises
+  `ArgumentError` when the catalog is built.
 - **Output schema.** The response's schema, given only when it is a JSON object (a `JSON::Serializable`
   response or `Response::Json(T)`). A successful call whose body is a JSON object returns it as
   `structuredContent` as well as text.

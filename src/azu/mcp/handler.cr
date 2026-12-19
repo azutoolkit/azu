@@ -28,6 +28,7 @@ module Azu::MCP
       @allowed_origins : Array(String) = [] of String,
       @instructions : String? = nil,
       @approval : Approval? = nil,
+      @on_initialize : OnInitialize? = nil,
     )
       @path = path.rstrip('/')
       @path = "/" if @path.empty?
@@ -105,7 +106,7 @@ module Azu::MCP
 
     private def server : Server
       @lock.synchronize do
-        @server ||= Server.new(@app, @info, Catalog.new(@app), @instructions, @approval)
+        @server ||= Server.new(@app, @info, Catalog.new(@app), @instructions, @approval, @on_initialize)
       end
     end
   end

@@ -18,7 +18,10 @@ module Azu
     # The name defaults to the endpoint's action name (`Posts::CreateEndpoint` is `posts_create`). The hints
     # (`read_only`, `destructive`, `idempotent`, `open_world`) tell the client how careful to be; left out, they
     # follow the HTTP method. `confirm: true` makes every call ask the handler's `approval` first.
-    macro mcp_tool(name = nil, *, title = nil, description = nil, read_only = nil, destructive = nil, idempotent = nil, open_world = nil, confirm = false)
+    #
+    # `arguments` gives an argument another name than the field or path parameter it fills: with
+    # `arguments: {review: "number"}` the agent writes `review` for the route's `:number`.
+    macro mcp_tool(name = nil, *, title = nil, description = nil, read_only = nil, destructive = nil, idempotent = nil, open_world = nil, confirm = false, arguments = nil)
       ::Azu::MCP.declare({{ @type.name.stringify }}, ::Azu::MCP::ToolOptions.new(
         name: {{ name }},
         title: {{ title }},
@@ -28,6 +31,7 @@ module Azu
         idempotent: {{ idempotent }},
         open_world: {{ open_world }},
         confirm: {{ confirm }},
+        arguments: {% if arguments %}{ {% for argument, field in arguments %}{{ argument.id.stringify }} => {{ field.id.stringify }}, {% end %} } of String => String{% else %}nil{% end %},
       ))
     end
   end

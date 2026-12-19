@@ -12,7 +12,9 @@ module Azu::MCP
     class ArgumentProblem < Exception
     end
 
-    def self.call(app : App, tool : Tool, arguments : Hash(String, JSON::Any), outer : HTTP::Server::Context) : OpenAPI::Map
+    def self.call(app : App, tool : Tool, given : Hash(String, JSON::Any), outer : HTTP::Server::Context) : OpenAPI::Map
+      refuse_unknown(tool, given)
+      arguments = tool.route_arguments(given)
       target = target_for(tool, arguments)
       headers = HTTP::Headers{"Host" => outer.request.headers["Host"]? || "localhost", "Accept" => "application/json"}
       outer.request.headers["Authorization"]?.try { |value| headers["Authorization"] = value }
@@ -45,13 +47,25 @@ module Azu::MCP
       HTTP::Client::Response.from_io(io)
     end
 
+    # An argument the tool does not take is refused, not dropped: a misspelt name would otherwise be ignored.
+    private def self.refuse_unknown(tool : Tool, given : Hash(String, JSON::Any)) : Nil
+      known = tool.argument_names
+      unknown = given.keys.reject { |name| known.includes?(name) }
+      return if unknown.empty?
+      takes = known.empty? ? "no arguments" : known.join(", ")
+      raise ArgumentProblem.new("Unknown argument#{unknown.size == 1 ? "" : "s"}: #{unknown.join(", ")}. #{tool.name} takes #{takes}.")
+    end
+
     # The route's path with its parameters filled in from the arguments, and for a method without a body the other
     # arguments as the query string.
     private def self.target_for(tool : Tool, arguments : Hash(String, JSON::Any)) : String
       path = tool.path.gsub(/\/([:*])(\w+)/) do
         glob, name = $1 == "*", $2
         value = arguments[name]?.try { |any| scalar(any) }
-        raise ArgumentProblem.new("Missing required argument #{name.inspect} (part of the path)") if value.nil? || value.empty?
+        if value.nil? || value.empty?
+          argument = tool.aliases.key_for?(name) || name
+          raise ArgumentProblem.new("Missing required argument #{argument.inspect} (part of the path)")
+        end
         "/" + (glob ? URI.encode_path(value) : URI.encode_path_segment(value))
       end
       return path unless Catalog::NO_BODY.includes?(tool.method)
