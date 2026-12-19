@@ -84,6 +84,8 @@
 * [Handler pipeline](reference/api/handler-pipeline.md)
 * [Session adapter](reference/api/session-adapter.md)
 * [OpenAPI](reference/api/openapi.md)
+* [MCP tools](reference/api/mcp.md)
+* [Structured input](reference/api/structured.md)
 * [Testing](reference/api/testing.md)
 * [Channel](reference/api/channel.md)
 * [PubSub](reference/api/pubsub.md)

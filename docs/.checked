@@ -111,5 +111,7 @@ docs/how-to/templates/use-vite.md
 docs/reference/api/inertia.md
 docs/how-to/endpoints/build-inertia-pages.md
 docs/reference/api/features.md
+docs/reference/api/mcp.md
+docs/reference/api/structured.md
 docs/how-to/deployment/use-feature-flags.md
 docs/how-to/migrate-to-1.0.md
