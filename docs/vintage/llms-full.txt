@@ -1361,6 +1361,58 @@ under review, and nothing else. It can reply only in threads of reviews it opene
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/get-notified -->
+# Get notified
+
+Vintage tells you when something needs you or when something of yours happened. You see it under **For you**
+in the header; an organization can also send every event to one Slack channel.
+
+## What you are told
+
+| Event | Who is told |
+| :--- | :--- |
+| A revision waits for approval from a team | The members of that team, not its author. A requirement any member with write access can meet names nobody: it goes to the Slack channel only |
+| A comment or a new thread on a review | The person the review belongs to (its author, or the supervisor of the agent that opened it), and whoever started the thread |
+| The last approval the policy asked for was given | The person the review belongs to |
+| A review landed | The person it belongs to, and whoever asked to land it |
+| A review did not land (its checks failed, or it conflicts) | The same, with the reason |
+| An agent gave up on a task | The agent's supervisor |
+| The default branch turned red | Whoever asked for the landing that put the failing commit there |
+
+Nobody is told about what they did themselves, and nobody about a repository they cannot read on GitHub. An
+event is told once, however many times Vintage notices it. You are told by GitHub account, so sign in with
+GitHub to be told.
+
+## Read them
+
+- **For you** (`G` then `F`) lists the newest 100, unread ones marked with a dot. The number in the header is
+  how many are unread; it updates without reloading.
+- Opening a review marks what was said about it as read. **Mark all as read** does the rest.
+- Notifications are kept for 90 days.
+
+## Send them to Slack
+
+Owners of the organization on GitHub do this; members see only whether a channel is set.
+
+1. In Slack, add an **Incoming Webhook** for the channel you want (Apps, Incoming Webhooks) and copy its
+   address. It starts with `https://hooks.slack.com/services/`.
+2. In Vintage, open **Settings**, **Notifications**, paste the address and press **Save**.
+3. Press **Send a test message** and look for it in the channel.
+
+Every event is posted once, with a link to its review. The address is kept sealed in the database and never
+shown again: to change it, paste a new one; **Remove** stops the posts.
+
+When a post does not go through, the card says why ("Slack answered 404. The address may have been removed in
+Slack.") until the next one does. A failed post never holds up the review, approval or landing that caused it.
+
+## See also
+
+- [Approve a change](/vintage/how-to/review/approve-a-change)
+- [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
+- [Limits](/vintage/reference/limits)
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent -->
 # Connect an agent
 
@@ -2376,6 +2428,12 @@ over the stored values only when it names the whole app: every one of the first 
 | `LANDING_CHECK_TIMEOUT_MINUTES` | `60` | How long a batch under test waits for its checks before it is stopped (1 to 1440) |
 | `PUBSUB_REDIS_URL` | `REDIS_URL` | The Redis that carries "something changed" between processes |
 
+## Notifications
+
+Nothing to set in the environment. An organization's Slack channel is a setting its owners make on the
+Notifications page, kept sealed with `VINTAGE_SECRETS_KEY` like the GitHub App's secrets. The worker runs the
+`notify` queue that posts to it. See [Get notified](/vintage/how-to/review/get-notified).
+
 ## The Docker bundle only
 
 | Variable | Default | For |
@@ -3042,6 +3100,16 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Reviews approved by "Approve all" at once | 100 |
 | Commits on a landing page that can be reverted | The newest 30 |
 
+## Notifications
+
+| What | Limit |
+| --- | --- |
+| Shown under For you | The newest 100 |
+| Kept | 90 days; the worker removes older ones once a day |
+| Slack channels per organization | 1 |
+| Slack address | 500 characters, `https://hooks.slack.com/services/...` only |
+| Waiting for Slack to answer | 10 seconds; a post is tried 3 more times |
+
 ## Policy
 
 | What | Limit |
@@ -3112,6 +3180,7 @@ Every page works without them, and without JavaScript.
 | --- | --- |
 | `Ctrl K` (`⌘ K` on a Mac) | Opens the command palette: search for a review number, a repository or a page |
 | `G` then `I` | Goes to the inbox |
+| `G` then `F` | Goes to what is for you |
 | `G` then `L` | Goes to landing |
 | `G` then `S` | Goes to settings |
 | `?` | Opens the shortcut sheet |
@@ -3658,7 +3727,7 @@ flowchart TD
 | Process | Does | Keeps state |
 | --- | --- | --- |
 | `vintage web` | Pages, the MCP server and the JSON API for agents, the webhook address | No |
-| `vintage worker` | Every Git and GitHub operation: syncing, reading revisions, the landing queues, mirroring pull requests, polling | No |
+| `vintage worker` | Every Git and GitHub operation: syncing, reading revisions, the landing queues, mirroring pull requests, polling; posting to Slack and removing old notifications | No |
 | `vintage migrate` | Applies pending database migrations and exits | No |
 
 Neither long-lived process keeps state of its own, so any number of each may run.
@@ -3802,6 +3871,14 @@ database, and back up `deploy/.env` with it.
 
 `/setup` is closed in production and staging while `VINTAGE_SETUP_CODE` is unset, and asks for the code while it
 is set. Clear it once the app exists.
+
+## The Slack channel
+
+An organization's Slack address lets anyone who holds it post to that channel, so it is kept like the GitHub
+App's secrets: sealed under `VINTAGE_SECRETS_KEY`, set and removed by owners only, never shown again, never
+logged and never put in an error message. Only `https://hooks.slack.com/services/...` is accepted, so the
+setting cannot make Vintage call another host. What is posted is escaped, so a review title cannot ping a
+channel or carry a link of its own.
 
 ## Webhooks
 

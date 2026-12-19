@@ -15,6 +15,7 @@
 - [Read a review](https://azutoolkit.org/docs/vintage/how-to/review/read-a-review): Read a change in the order Vintage suggests, compare revisions and discuss lines in threads.
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
+- [Get notified](https://azutoolkit.org/docs/vintage/how-to/review/get-notified): What Vintage tells you, where you see it, and how to send every event to a Slack channel.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
 - [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.

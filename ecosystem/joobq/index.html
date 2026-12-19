@@ -175,13 +175,15 @@
       <p class="eyebrow">Workflows</p>
       <h2>Work that outlives the process running it</h2>
       <p class="lead">A workflow is a declared graph of steps. Each state change is an event appended to the run's history in Redis, and the state is always rebuilt from that history, so a run continues after a worker crashes or is redeployed.</p>
-      <p>Workflows come from the <code>joobq_pro</code> shard, which builds on JoobQ: activities run as ordinary JoobQ jobs on the queues you already have.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/joobq/blob/master/docs/how-to/build-and-run-workflows.md">Build and run workflows <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p>Workflows come from JoobQ Pro, which ships in the JoobQ shard and loads with <code>require "joobq/pro"</code>: activities run as ordinary JoobQ jobs on the queues you already have.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows">Build and run workflows <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div>
       <div class="window" data-copy>
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/workflows/checkout.cr</span></div>
-<pre class="code" data-lang="cr" tabindex="0"><code><span class="tok-k">include</span> <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</span>::<span class="tok-t">DSL</span>
+<pre class="code" data-lang="cr" tabindex="0"><code><span class="tok-k">require</span> <span class="tok-s">&quot;joobq/pro&quot;</span>
+
+<span class="tok-k">include</span> <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</span>::<span class="tok-t">DSL</span>
 
 <span class="tok-t">Checkout</span> = workflow <span class="tok-s">&quot;checkout&quot;</span>, timeout: <span class="tok-n">15</span>.minutes <span class="tok-k">do</span>
   step <span class="tok-y">:charge</span>, <span class="tok-t">ChargeCard</span>, input: {amount: input(<span class="tok-y">:amount</span>)},
@@ -191,7 +193,7 @@
 
 worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</span>::<span class="tok-t">Worker</span>.new.register(<span class="tok-t">Checkout</span>).start</code></pre>
 </div>
-      <p class="sim">A charge retried up to three times, then a wait of up to an hour for an <code>approve</code> signal: the workflow DSL from the JoobQ Pro README.</p>
+      <p class="sim">A charge retried up to three times, then a wait of up to an hour for an <code>approve</code> signal: the JoobQ Pro workflow DSL.</p>
     </div>
   </div>
   <div class="wrap">
@@ -217,7 +219,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
         <tbody>
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
-          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a></td><td>MIT, free</td></tr>
+          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a>, in the JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row"><a href="#console">A console for operators</a>: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
         </tbody>
       </table>

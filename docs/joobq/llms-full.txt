@@ -20,7 +20,7 @@ flowchart LR
 | Part | What it is | Label on pages |
 | --- | --- | --- |
 | JoobQ | The open-source `joobq` shard: jobs, queues, workers, retries, dead letters, scheduling | **Core** |
-| JoobQ Pro | The `joobq_pro` shard: workflows, sagas, rate limits, batches, metrics | **Pro** |
+| JoobQ Pro | Part of the same shard, loaded with `require "joobq/pro"`: workflows, sagas, rate limits, batches, metrics | **Pro** |
 | JoobQUI | The console, `/api/v1`, `/metrics` and the SDK gateway, run on your servers | **JoobQUI** |
 
 Versions are stated once, on the [compatibility page](/joobq/reference/compatibility). Features that are not shipped yet are labelled **Roadmap**, and ones that are shipped but still settling are labelled **Preview**.
@@ -83,7 +83,7 @@ version: 0.1.0
 dependencies:
   joobq:
     github: azutoolkit/joobq
-    version: ~> 0.8
+    version: ~> 0.9
 ```
 
 Install it:
@@ -103,7 +103,7 @@ I: Fetching https://github.com/ysbaddaden/pool.git
 I: Installing pool (0.2.4)
 I: Installing redis (2.9.1)
 I: Installing cron_parser (0.4.0)
-I: Installing joobq (0.8.3)
+I: Installing joobq (0.9.0)
 I: Writing shard.lock
 ```
 
@@ -215,7 +215,7 @@ You have run a typed job through Redis and stopped its worker cleanly. On the ma
 
 *Tutorial · Pro*
 
-You will define a one-step workflow, start a run for order 42, and print the run's result. You need Crystal 1.22 or newer, a Redis server on `localhost:6379`, and read access to the `azutoolkit/joobq-pro` repository.
+You will define a one-step workflow, start a run for order 42, and print the run's result. You need Crystal 1.22 or newer and a Redis server on `localhost:6379`.
 
 <div class="steps">
 
@@ -233,20 +233,19 @@ name: order_workflow
 version: 0.1.0
 
 dependencies:
-  joobq_pro:
-    github: azutoolkit/joobq-pro
-    version: ~> 0.8
+  joobq:
+    github: azutoolkit/joobq
+    version: ~> 0.9
 ```
 
 ```sh
 shards install
 ```
 
-You should see `joobq` installed with it:
+Pro is part of the `joobq` shard, so that is the only JoobQ entry. You should see:
 
 ```
 I: Resolving dependencies
-I: Fetching https://github.com/azutoolkit/joobq-pro.git
 I: Fetching https://github.com/azutoolkit/joobq.git
 I: Fetching https://github.com/stefanwille/crystal-redis.git
 I: Fetching https://github.com/kostya/cron_parser.git
@@ -254,8 +253,7 @@ I: Fetching https://github.com/ysbaddaden/pool.git
 I: Installing pool (0.2.4)
 I: Installing redis (2.9.1)
 I: Installing cron_parser (0.4.0)
-I: Installing joobq (0.8.3)
-I: Installing joobq_pro (0.8.0)
+I: Installing joobq (0.9.0)
 I: Writing shard.lock
 ```
 
@@ -270,7 +268,7 @@ Create `src/workflow.cr`:
 
 <!-- example: pro/first_workflow.cr -->
 ```crystal [src/workflow.cr]
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 struct OrderInput
@@ -302,7 +300,7 @@ ensure
 end
 ```
 
-`ProcessOrder` is the activity; the `workflow` block declares one step, `:process`, that runs it with the run's input.
+`require "joobq/pro"` loads Core and Pro. `ProcessOrder` is the activity; the `workflow` block declares one step, `:process`, that runs it with the run's input.
 
 </div>
 
@@ -312,10 +310,10 @@ end
 ## Run it
 
 ```sh
-JOOBQ_PRO_LICENSE=<your key> crystal run src/workflow.cr
+crystal run src/workflow.cr
 ```
 
-Without a key the worker refuses to start (`MissingLicenseError`). With one you should see:
+You should see:
 
 ```
 Processed order 42
@@ -356,7 +354,7 @@ Create `src/checkout.cr`:
 
 <!-- example: pro/workflow_dsl.cr -->
 ```crystal [src/checkout.cr]
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 struct OrderInput
@@ -411,7 +409,7 @@ end
 crystal run src/checkout.cr
 ```
 
-After the licence warning (if you have no `JOOBQ_PRO_LICENSE`), you should see:
+You should see:
 
 ```
 Receipt: Processed order 42
@@ -508,29 +506,21 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ## Prerequisites
 
-- Crystal 1.22 or newer and Shards (both `joobq` 0.8.3 and `joobq_pro` 0.8.0 declare `crystal: ">= 1.22.0"`).
+- Crystal 1.22 or newer and Shards (`joobq` 0.9.0 declares `crystal: ">= 1.22.0"`).
 - A Redis server your workers can reach. JoobQ connects to `localhost:6379` unless `REDIS_URL` or `REDIS_HOST`/`REDIS_PORT` say otherwise.
-- For Pro: read access to the private `azutoolkit/joobq-pro` repository, with Git credentials configured on the machine that runs `shards install`.
 
 ## Steps
 
-1. Add Core to `shard.yml`:
+1. Add JoobQ to `shard.yml`:
 
    ```yaml
    dependencies:
      joobq:
        github: azutoolkit/joobq
-       version: ~> 0.8
+       version: ~> 0.9
    ```
 
-   For Pro, add `joobq_pro` instead; it brings the matching `joobq` with it:
-
-   ```yaml
-   dependencies:
-     joobq_pro:
-       github: azutoolkit/joobq-pro
-       version: ~> 0.8
-   ```
+   Pro is in the same shard. A program that uses it requires `joobq/pro` instead of `joobq`; nothing else is installed.
 
 2. Install, and commit the resulting `shard.lock`:
 
@@ -546,7 +536,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ## Verify
 
-- `shards install` prints `I: Installing joobq (0.8.3)` (and `I: Installing joobq_pro (0.8.0)` for Pro), then `I: Writing shard.lock`.
+- `shards install` prints `I: Installing joobq (0.9.0)`, then `I: Writing shard.lock`.
 - `redis-cli -u "$REDIS_URL" ping` answers `PONG`.
 - Run [Your first background job](/joobq/tutorials/first-background-job): it prints `Processed order 42`.
 
@@ -564,7 +554,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ## Prerequisites
 
-- An Azu application with Azu CLI 0.1.62, and `joobq` (or `joobq_pro`) in its `shard.yml` with `shards install` run; the generator writes files but installs nothing.
+- An Azu application with Azu CLI 0.1.62, and `joobq` in its `shard.yml` with `shards install` run; the generator writes files but installs nothing.
 
 ## Steps
 
@@ -1048,7 +1038,7 @@ Store the returned `jid` with your record; it is not a completion receipt, and a
 1. Create a `JoobQPro::Workflows::Client` after loading the same store configuration as the workers; it starts no workers.
 2. Start the run with a stable id, so a second start with that id is a no-op (`try_start` returns whether this call created it):
 
-<!-- illustrative: Pro: producer code after requiring joobq_pro and configuring the shared Redis store -->
+<!-- illustrative: Pro: producer code after requiring joobq/pro and configuring the shared Redis store -->
 ```crystal
 client = JoobQPro::Workflows::Client.new
 id, created = client.try_start("orders", 42_i64, id: "order-42-v1")
@@ -1210,39 +1200,49 @@ COMMIT;
 
 *How-to · Pro*
 
+From JoobQ 0.9.0, Pro is part of the `joobq` shard under the same MIT licence. There is nothing to buy, no second shard to install and no licence key.
+
 ## Prerequisites
 
-- An application on JoobQ Core 0.8.
-- Read access to the private `azutoolkit/joobq-pro` repository; keep the Git credentials in your credential manager or CI secrets, not in the dependency URL.
-- A Pro licence key (`JOOBQ_PRO_LICENSE` or `JOOBQ_PRO_LICENSE_FILE`), also in development: without one, Pro features refuse to start.
+- An application on JoobQ 0.9 or newer.
 
 ## Steps
 
-1. Replace the `joobq` dependency with `joobq_pro`, which requires `joobq >= 0.8.0, < 0.9.0`:
+1. Keep the `joobq` dependency as it is:
 
    ```yaml
    dependencies:
-     joobq_pro:
-       github: azutoolkit/joobq-pro
-       version: ~> 0.8
+     joobq:
+       github: azutoolkit/joobq
+       version: ~> 0.9
    ```
 
-2. Run `shards install` and commit `shard.lock`.
-3. Require Pro where you required Core; your job classes and queues stay as they are:
+2. Require Pro where you required Core; it loads Core too, and your job classes and queues stay as they are:
 
    <!-- illustrative: Pro: the application's boot file -->
    ```crystal
-   require "joobq_pro"
+   require "joobq/pro"
    ```
 
-4. Give the process its licence key through your secret manager: `JOOBQ_PRO_LICENSE`.
-5. Switch on one feature: a [workflow](/joobq/how-to/build-and-run-workflows), a [rate limit](/joobq/how-to/rate-limit-a-job-class), or the metrics middleware (`config.middlewares.unshift(JoobQPro::Middleware::Metrics.instance)`).
-6. On shutdown, stop Pro before Core: `JoobQPro.shutdown`, then `JoobQ.shutdown`.
+   `require "joobq"` alone does not load Pro, so an application that does not use it compiles none of it.
+3. Switch on one feature: a [workflow](/joobq/how-to/build-and-run-workflows), a [rate limit](/joobq/how-to/rate-limit-a-job-class), or the metrics middleware (`config.middlewares.unshift(JoobQPro::Middleware::Metrics.instance)`).
+4. On shutdown, stop Pro before Core: `JoobQPro.shutdown`, then `JoobQ.shutdown`.
+
+## Move from the `joobq_pro` shard
+
+Until 0.8, Pro was a separate shard in a private repository and needed a licence key. To move an application over:
+
+1. In `shard.yml`, remove the `joobq_pro` entry and depend on `joobq` `~> 0.9`. Run `shards install` and commit `shard.lock`.
+2. Replace `require "joobq_pro"` with `require "joobq/pro"`. The `JoobQPro` names are unchanged.
+3. Delete calls to `JoobQPro.init`, `validate_license`, `licensed?`, `license`, `tier`, `feature?` and `with_feature`, and any `rescue JoobQPro::LicenseError`: they no longer exist. Every feature is available.
+4. Remove `JOOBQ_PRO_LICENSE` and `JOOBQ_PRO_LICENSE_FILE` from your secrets, and the Git credentials your build used for the private repository.
+
+Redis is untouched: Pro reads and writes the same `joobq_pro:` keys as before, so runs in flight continue and nothing is migrated. Deploy the new build the way you deploy any other.
 
 ## Verify
 
-- `shards install` lists `joobq (0.8.3)` and `joobq_pro (0.8.0)`.
-- At boot, with no licence key, the log shows `JoobQ Pro is running without a valid license.`; with a valid key it does not.
+- `shards install` lists `joobq (0.9.0)` or newer, and no `joobq_pro`.
+- The application starts with no `JOOBQ_PRO_LICENSE` set and logs no licence warning.
 - Run [Your first Pro workflow](/joobq/tutorials/first-pro-workflow): it prints `Processed order 42`.
 
 ## See also
@@ -1270,7 +1270,7 @@ COMMIT;
 
 <!-- example: pro/rate_limit.cr -->
 ```crystal
-require "joobq_pro"
+require "joobq/pro"
 
 STARTED = Time.instant
 
@@ -1430,7 +1430,7 @@ Each run reached the `digests` queue, so a failing run is retried and dead-lette
 
 <!-- example: pro/first_workflow.cr -->
 ```crystal [src/order_workflow.cr]
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 struct OrderInput
@@ -1495,7 +1495,7 @@ The program prints `Processed order 42`.
 
 <!-- example: pro/approval_workflow.cr -->
 ```crystal [src/review_order.cr]
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 struct ReviewInput
@@ -1617,7 +1617,7 @@ flowchart LR
 
 <!-- example: pro/compensation_workflow.cr -->
 ```crystal [src/compensated_checkout.cr]
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 # A visible test effect, not a durable inventory database.
@@ -1723,13 +1723,11 @@ end
 ```
    Run `crystal spec spec/checkout_spec.cr`.
 3. Test execution against a dedicated Redis with the same locked dependencies as production: success, a transient retry, a permanent failure, compensation, a signal timeout, and a restart while work waits. Assert the business effect and the final status.
-4. Run the documentation's Pro fixtures the same way from the joobq repository:
+4. Run the documentation's Pro examples the same way from the joobq repository:
 
 ```sh
-cd examples/docs/pro
-shards install --frozen
-cd ../../..
-JOOBQ_PRO_LICENSE=<your key> python3 scripts/test_docs_examples.py --edition pro
+shards install
+python3 scripts/test_docs_examples.py --edition pro
 ```
 
 ## Verify
@@ -1829,7 +1827,7 @@ On a Prometheus server, alert on `joobqui_queue_paused == 1` lasting longer than
 
 ## Prerequisites
 
-- The worker's code in a project with a committed `shard.lock`; for Pro, read access to the Pro repository at build time.
+- The worker's code in a project with a committed `shard.lock`.
 
 ## Steps
 
@@ -1837,7 +1835,7 @@ On a Prometheus server, alert on `joobqui_queue_paused == 1` lasting longer than
 
 <!-- example: pro/production_worker.cr -->
 ```crystal [src/worker.cr]
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 class ProcessOrder
@@ -1919,7 +1917,7 @@ With the worker running, run this producer from another terminal with the same R
 
 <!-- example: pro/worker_probe.cr -->
 ```crystal [src/worker_probe.cr]
-require "joobq_pro"
+require "joobq/pro"
 
 # Run separately, after production_worker.cr is ready, against the same Redis.
 client = JoobQPro::Workflows::Client.new
@@ -1954,7 +1952,7 @@ puts result["process"].as_s
 
 ## Steps
 
-1. Keep repository credentials (for Pro) in the build system, and Redis credentials, application secrets and `JOOBQ_PRO_LICENSE` in runtime secret management.
+1. Keep Redis credentials and application secrets in runtime secret management.
 2. Inject `REDIS_URL` (a `rediss://` URL for TLS) and, for a private CA, mount it and set the trust options:
 
 ```sh
@@ -1993,7 +1991,7 @@ Every row of the table has its evidence recorded.
 ## Prerequisites
 
 - An image of the [Pro worker entry point](/joobq/how-to/deploy-workers), built with `-Dpreview_mt`, pushed with an immutable digest, able to run as UID 10001, with its shared libraries and CA trust inside (the manifest mounts the root filesystem read-only).
-- An `orders` namespace, an `orders-worker` Secret with `REDIS_URL` (and `JOOBQ_PRO_LICENSE` if used), and a `redis-ca` ConfigMap with your provider's `ca.pem`. For a publicly trusted certificate, leave out the CA volume and `REDIS_CA_FILE`.
+- An `orders` namespace, an `orders-worker` Secret with `REDIS_URL`, and a `redis-ca` ConfigMap with your provider's `ca.pem`. For a publicly trusted certificate, leave out the CA volume and `REDIS_CA_FILE`.
 - Network policy that lets the worker reach Redis and its own dependencies.
 
 ## Steps
@@ -2301,9 +2299,9 @@ The legacy queue view does not automatically include Delivery receipts or Pro wo
 
 The management API was enabled without any nonempty role token. Either disable the API when it is not needed, or configure [management credentials](/joobq/how-to/secure-management-access). `forge` logs `Rest API Enabled: true` or `false` at start.
 
-## Pro cannot be installed or activated
+## Pro cannot be loaded
 
-Verify private repository access in the same build environment running Shards. Keep tokens out of `shard.yml`. Check the Pro dependency graph and license configuration independently; these are different concerns. Follow [Adding Pro](/joobq/how-to/add-pro).
+Pro is part of the `joobq` shard from 0.9.0 and needs no licence key and no extra dependency. `can't find file 'joobq/pro'` means the installed `joobq` is older than 0.9.0: check `shard.lock`. An application that still depends on the retired `joobq_pro` shard should drop that entry and follow [Add Pro](/joobq/how-to/add-pro).
 
 ## Compilation fails after an upgrade
 
@@ -2329,7 +2327,7 @@ When reporting an issue, include redacted configuration, exact revisions, proces
 ## Prerequisites
 
 - A worker process you start with `JoobQ.forge`.
-- A secret manager for the tokens. Pro repository access and `JOOBQ_PRO_LICENSE` are separate credentials; neither grants management access.
+- A secret manager for the tokens.
 
 ## Steps
 
@@ -2431,14 +2429,14 @@ Every page of these docs describes the versions below. A page that says somethin
 
 | Component | Version | Source |
 | --- | --- | --- |
-| JoobQ (Core) | 0.8.3, tag `v0.8.3` | `joobq/shard.yml` |
-| JoobQ Pro | 0.8.0, needs `joobq >= 0.8.0, < 0.9.0` (as of its `shard.yml`) | `joobq-pro/shard.yml` |
+| JoobQ (Core) | 0.9.0, tag `v0.9.0` | `joobq/shard.yml` |
+| JoobQ Pro | the same release: part of the `joobq` shard from 0.9.0 (`require "joobq/pro"`) | `joobq/shard.yml` |
 | JoobQUI | `master` of `azutoolkit/joobqui` | |
 | Azu CLI | 0.1.62, tag `v0.1.62` | `azu_cli/shard.yml` |
 
-`scripts/check_docs.py` fails when the JoobQ (Core) row differs from `version:` in `shard.yml`, so a release that does not update this page does not pass the docs check. It checks the JoobQ Pro row the same way against `shard.yml` of a `joobq-pro` checkout next to this repository (or the one `JOOBQ_PRO_CHECKOUT` names) and, when there is none, prints `Pro row not checked (no joobq-pro checkout)` and goes on. `joobq-pro` is private, so CI has no checkout and never checks the Pro row; the Pro version is the one in `joobq-pro`'s `shard.yml` when this page was last edited with a checkout at hand. JoobQUI's and Azu CLI's rows are never checked.
+`scripts/check_docs.py` fails when the JoobQ (Core) row differs from `version:` in `shard.yml`, so a release that does not update this page does not pass the docs check. JoobQUI's and Azu CLI's rows are never checked.
 
-JoobQ **0.8.0** carries the breaking changes listed under *0.8.0* in the changelog (the `joobq:v1:` keyspace move, `allow_plaintext_payloads` defaulting to `false`, redacted API payloads, the removal of `JoobQ.scheduler`), a minor release under the policy below. JoobQ Pro's `joobq >= 0.7.2, < 0.8.0` constraint (and JoobQUI's `= 0.7.2`) has not been widened yet: it moves with their move to the `joobq:v1:` keys, so neither can pick up 0.8.0 before then.
+JoobQ **0.8.0** carries the breaking changes listed under *0.8.0* in the changelog (the `joobq:v1:` keyspace move, `allow_plaintext_payloads` defaulting to `false`, redacted API payloads, the removal of `JoobQ.scheduler`), a minor release under the policy below. JoobQ **0.9.0** adds JoobQ Pro to this shard under the MIT licence; until then it was the separate, licence-keyed `joobq_pro` shard, last released as 0.8.0 (see [Add Pro](/joobq/how-to/add-pro) to move over). JoobQUI declares which `joobq` it needs and moves on its own schedule.
 
 ## Supported versions
 
@@ -2449,7 +2447,7 @@ JoobQ **0.8.0** carries the breaking changes listed under *0.8.0* in the changel
 | Component | Requires |
 | --- | --- |
 | JoobQ | Crystal `>= 1.22.0` (`shard.yml`); shards `redis` (stefanwille/crystal-redis) and `cron_parser`; Redis 6.2 or newer (FIFO claims use `BLMOVE`/`LMOVE`) |
-| JoobQ Pro | Crystal `>= 1.22.0`; `joobq >= 0.7.2, < 0.8.0`; `redis ~> 2.9.1`; read access to the private `azutoolkit/joobq-pro` repository |
+| JoobQ Pro | What JoobQ requires; nothing else to install and no licence key |
 | JoobQUI self-hosted | PostgreSQL and Redis; a licence, except with `JOOBQUI_LICENSE_DEV_BYPASS` in development |
 | Redis | One server or a managed equivalent; not Redis Cluster |
 | Opt-in Delivery runtime | Redis with `appendonly yes`, `appendfsync always`, `maxmemory-policy noeviction` (checked at start) |
@@ -2465,13 +2463,13 @@ Supported means the floor above; **tested** means what CI runs. Only these combi
 | Core CI (`ci.yml`), the Redis range | 1.22.1 (`crystallang/crystal:1.22.1-alpine`) | 6.2.24 (the floor), 7.4.12, 8.0.6 |
 | Core CI (`ci.yml`), the Crystal range | 1.22.0 (the floor) and `latest` (`crystallang/crystal:latest-alpine`; reported, not gating the release) | 8.0.6 |
 | Documentation examples, Core (`ci.yml`) | 1.22.1 | 8.0.6 |
-| Documentation examples, Pro | run locally with `--edition pro`, not in CI | any local `redis-server` |
+| Documentation examples, Pro (`ci.yml`) | 1.22.1 | 8.0.6 |
 
 Every Core CI row runs the whole spec suite, TLS and the Redis restart and outage smokes included. The Redis rows run with `REDIS_HOST`/`REDIS_PORT` and, on 6.2 and 8.0, also with `REDIS_URL`; Redis 7.4 is tested only without `REDIS_URL`. Redis 6.2 is the first release with `LMOVE`/`BLMOVE`, so it is the floor; CI uses its newest patch release, 6.2.24. The Crystal rows run on one Redis, so a pairing not listed (Crystal 1.22.0 with Redis 6.2, for one) is not tested.
 
 **Not tested, so not claimed:** glibc (CI runs on Alpine, musl), ARM, macOS, Crystal nightly, Redis 7.0 to 7.2, Redis Cluster and Sentinel. `latest` is whatever Crystal release the image holds on the day of the run, and a failing `latest` leg does not stop a release: it is a report to read, so a newer Crystal than the floor is claimed only as far as the last green `latest` run.
 
-The example fixtures in `examples/docs/` pin `joobq = 0.8.3` (Core) and `joobq_pro` (Pro) in their `shard.yml`, with the resolved graphs in `shard.lock`.
+The Core example fixture in `examples/docs/core/` pins a released `joobq` in its `shard.yml`, with the resolved graph in `shard.lock`; the Pro examples in `examples/docs/pro/` run against the source of the checkout.
 
 ## What a version number means
 
@@ -2492,7 +2490,7 @@ JoobQ uses [semantic versioning](https://semver.org). The public API is what [Pu
 
 - A **patch** release (`0.7.2` to `0.7.3`) fixes bugs and never breaks a frozen member.
 - A **minor** release (`0.7.x` to `0.8.0`) may break a frozen member, change a default, move the keyspace or raise the format version. Each such change is listed under **Changed (breaking)** in the changelog with an upgrade note, and says what to do.
-- JoobQ Pro and JoobQUI declare which JoobQ minor they need (`>= 0.7.2, < 0.8.0`); upgrade them together with JoobQ across a minor.
+- JoobQUI declares which JoobQ minor it needs; upgrade it together with JoobQ across a minor. JoobQ Pro is part of this shard and always matches it.
 
 ### From 1.0
 
@@ -2531,7 +2529,7 @@ Vulnerabilities are reported privately, as [SECURITY.md](https://github.com/azut
 
 *Reference · Core · Pro · JoobQUI*
 
-"Pro" includes everything in Core. "JoobQUI" is what the console and its API add to whatever your workers run. **Preview** is shipped but still settling; **Roadmap** is not shipped.
+Core and Pro are one MIT-licensed shard: `require "joobq"` loads Core, `require "joobq/pro"` loads both, so "Pro" includes everything in Core. "JoobQUI" is what the console and its API add to whatever your workers run. **Preview** is shipped but still settling; **Roadmap** is not shipped.
 
 ## Jobs and queues
 
@@ -2655,7 +2653,6 @@ Searched in order: `./joobq.yml`, `./config/joobq.yml`, `./config/joobq.yaml`, `
 | `JOOBQ_TRAP_SIGNALS` | on | `0`, `false`, `no`: `forge` installs no signal handlers |
 | `JOOBQ_EVENTS_MAX_BYTES` | 64 MiB | Byte cap of the `joobq:v1:events` stream (also capped near 50,000 entries); `0` turns the byte cap off |
 | `LOG_LEVEL` | none | When set, loading JoobQ sets `Log` up from it (`Log.setup_from_env`: every source, standard output), which replaces a `Log.setup` made before `require "joobq"`: configure `Log` after the require to keep your own. When unset, JoobQ leaves `Log` alone: your own `Log.setup` is kept, and without one Crystal logs `info` and above to standard output |
-| `JOOBQ_PRO_LICENSE` | none | Pro licence key |
 | `JOOBQ_PRO_BUILD_ID` | none | Build id of a Pro workflow worker |
 | `CRYSTAL_WORKERS` | Crystal's | Crystal runtime threads (multithreaded builds); JoobQ does not read it |
 
@@ -2876,7 +2873,7 @@ Every property in the table of [Configuration](/joobq/reference/configuration) i
 | `JoobQ::Configure#retries` | Default retries |
 | `JoobQ::Configure#expires` | Default job lifetime |
 | `JoobQ::Configure#fire_yaml_schedulers?` | Whether `forge` fires the YAML `schedulers:` entries |
-| `JoobQ::Configure#timeout` | Deprecated: not enforced by Core; joobq-pro's `Job#with_timeout` reads it as its default limit |
+| `JoobQ::Configure#timeout` | Deprecated: not enforced by Core; JoobQ Pro's `Job#with_timeout` reads it as its default limit |
 | `JoobQ::Configure#dead_letter_ttl` | Dead letter retention |
 | `JoobQ::Configure#worker_batch_size` | Jobs a worker holds at once |
 | `JoobQ::Configure#rest_api_enabled?` | Management API on or off |
@@ -2943,7 +2940,7 @@ Ranges: JQ-1xx configuration, JQ-2xx Redis and storage, JQ-3xx jobs and queues, 
 management API (no codes yet).
 
 Other JoobQ products use the same scheme and the same `https://joobq.io/errors/JQ-xxx` pages, so a code means one thing
-everywhere: JQ-6xx and JQ-7xx are JoobQ Pro (workflows, batches, rate limits), JQ-8xx and JQ-8000 and up are the JoobQUI
+everywhere: JQ-7xx are JoobQ Pro (workflows, batches, rate limits; JQ-6xx were its licence-key errors, retired in 0.9.0 and never reused), JQ-8xx and JQ-8000 and up are the JoobQUI
 console and API, and JQ-9xx are the nine SDKs. This page lists only the JQ-1xx to JQ-5xx codes that JoobQ itself raises;
 the full registry is `errors/codes.json` in the joobqui repository.
 
@@ -3093,14 +3090,13 @@ The DSL that defines workflows has its own page: [Workflow DSL](/joobq/reference
 
 Both need a `JoobQ::Delivery::Runtime`.
 
-## Metrics and licensing
+## Metrics and shutdown
 
 | Member | Description |
 | --- | --- |
 | `JoobQPro::Middleware::Metrics.instance` | Add to `config.middlewares`; registers `GET /joobq/queues`, `/joobq/metrics`, `/joobq/percentiles`, `/joobq/alerts` and `POST /joobq/alerts/:id/acknowledge` on Core's management API |
 | `JoobQPro.shutdown(timeout = 15.seconds) : Bool` | Stops workflow workers and the metrics collector; call it before `JoobQ.shutdown` |
-| `JoobQPro.licensed?`, `.license`, `.tier`, `.feature?(name)` | Licence state from `JOOBQ_PRO_LICENSE` |
-| `JoobQPro::LicenseTier` | `Pro`, `Enterprise`, `Trial` |
+| `JoobQPro::VERSION` | The version of the `joobq` shard |
 
 ## See also
 
@@ -3562,7 +3558,7 @@ JoobQUI instances elect a leader per role with a Redis lease (`joobqui:lease:ale
 
 *Explanation · Core · Pro · JoobQUI*
 
-JoobQ comes in three layers that stack: the open-source `joobq` shard runs jobs, the `joobq_pro` shard adds durable workflows and coordination on top of it, and JoobQUI is a self-hosted console and API that operates both. You can start with Core alone and add the others without rewriting your jobs.
+JoobQ comes in three layers that stack: the open-source `joobq` shard runs jobs, Pro adds durable workflows and coordination on top of it, and JoobQUI is a self-hosted console and API that operates both. Core and Pro are one MIT-licensed shard: `require "joobq"` loads Core, `require "joobq/pro"` loads both. JoobQUI is commercial. You can start with Core alone and add the others without rewriting your jobs.
 
 ## When to use it
 
@@ -3575,7 +3571,7 @@ JoobQ comes in three layers that stack: the open-source `joobq` shard runs jobs,
 ```mermaid
 flowchart LR
   App[Your Crystal app] --> Core[joobq shard]
-  App --> Pro[joobq_pro shard]
+  App --> Pro["joobq/pro, same shard"]
   Pro --> Core
   Core --> Redis[(Your Redis)]
   UI[JoobQUI, self-hosted] --> Redis
@@ -3583,40 +3579,26 @@ flowchart LR
   SDK[Python, TypeScript, Go, ... workers] -->|HTTPS| UI
 ```
 
-Pro requires Core (`joobq >= 0.8.0, < 0.9.0` for Pro 0.8.0) and uses the same Redis. JoobQUI reads and writes the same Redis keys as your workers, and keeps accounts, tokens and the audit log in PostgreSQL.
+Pro uses the same Redis as Core. JoobQUI reads and writes the same Redis keys as your workers, and keeps accounts, tokens and the audit log in PostgreSQL.
 
 ## Example
 
-The two shard entries, as the documentation fixtures pin them:
+One shard entry serves both; the require line chooses what is loaded:
 
 ```yaml
-# Core only
 dependencies:
   joobq:
     github: azutoolkit/joobq
-    version: ~> 0.8
+    version: ~> 0.9
 ```
 
-```yaml
-# Pro (a private repository: you need read access); it brings joobq with it
-dependencies:
-  joobq_pro:
-    github: azutoolkit/joobq-pro
-    version: ~> 0.8
+<!-- illustrative: Pro: the two require lines an application chooses between -->
+```crystal
+require "joobq"     # Core only
+require "joobq/pro" # Core and Pro
 ```
 
-A Pro program without `JOOBQ_PRO_LICENSE` still runs (with `CRYSTAL_ENV` or `JOOBQ_ENV` set to `development` or `test`, Pro treats itself as licensed and prints no warning). Output of `LOG_LEVEL=warn crystal run first_workflow.cr` with no licence key:
-
-```
-2026-11-06T01:27:09.734679Z   WARN - joobq_pro.license: No license key found. Set JOOBQ_PRO_LICENSE environment variable.
-2026-11-06T01:27:09.734692Z   WARN - joobq_pro.license: Purchase a license at https://joobq.dev/pricing
-2026-11-06T01:27:09.734703Z   WARN - joobq_pro.license: ======================================================================
-2026-11-06T01:27:09.734704Z   WARN - joobq_pro.license: JoobQ Pro is running without a valid license.
-2026-11-06T01:27:09.734704Z   WARN - joobq_pro.license: Pro features will work but this is not licensed for production use.
-2026-11-06T01:27:09.734705Z   WARN - joobq_pro.license: Purchase a license at https://joobq.dev/pricing
-2026-11-06T01:27:09.734705Z   WARN - joobq_pro.license: ======================================================================
-Processed order 42
-```
+Pro needs no licence key. Until 0.8 it was the separate `joobq_pro` shard and did: [Add Pro](/joobq/how-to/add-pro#move-from-the-joobq_pro-shard) lists what to change.
 
 ## Options
 
@@ -3632,10 +3614,6 @@ Processed order 42
 | HTTP management API | `/joobq/*`, bearer tokens, off by default | + JSON metrics routes | `/api/v1`, described at `/api/v1/openapi.json` |
 
 The full, row-by-row list is the [feature matrix](/joobq/reference/compatibility).
-
-::: warning
-**Pro features need a licence key.** Without a valid `JOOBQ_PRO_LICENSE` (or `JOOBQ_PRO_LICENSE_FILE`), a Pro feature refuses to start (`JoobQPro::MissingLicenseError`, JQ-601); a feature the key does not include raises `FeatureNotLicensedError`. A paid key keeps working, with a warning, for 7 days after it expires; a trial key stops at its expiry. The key is checked offline.
-:::
 
 ::: info
 **JoobQUI** is sold as self-hosted software that you run next to your Redis and PostgreSQL. The JoobQ portal (app.joobq.io) is where you buy the licence and get the licence token you set as `JOOBQUI_LICENSE`: see [Get a licence and connect your deployment](/joobq/how-to/#production-ops).
@@ -4286,7 +4264,7 @@ Pro rate limit, 2 per second on the job class, shared through Redis (run with th
 
 <!-- example: pro/rate_limit.cr -->
 ```crystal
-require "joobq_pro"
+require "joobq/pro"
 
 STARTED = Time.instant
 
@@ -4363,7 +4341,7 @@ A Core throttle in each of five processes allows five times the limit. A Pro per
 ## Next steps
 
 - [Workers and concurrency](/joobq/explanation/workers-and-concurrency): limit jobs at once instead of starts per second.
-- [Add Pro](/joobq/how-to/add-pro): add `joobq_pro` to the application.
+- [Add Pro](/joobq/how-to/add-pro): load Pro in the application.
 - [Batches and unique jobs](/joobq/explanation/distributed-coordination): the other Pro coordination services.
 
 ---
@@ -4548,7 +4526,7 @@ Workflow workers announce their build every 3 seconds, and a build whose workers
 
 <!-- example: pro/compensation_workflow.cr -->
 ```crystal
-require "joobq_pro"
+require "joobq/pro"
 include JoobQPro::Workflows::DSL
 
 # A visible test effect, not a durable inventory database.
@@ -4667,7 +4645,7 @@ A batch records its members before it is sealed, and reconciliation follows each
 
 <!-- example: pro/coordination.cr -->
 ```crystal
-require "joobq_pro"
+require "joobq/pro"
 
 JoobQ.configure { |config| config.rest_api_enabled = false }
 store = JoobQ::RedisStore.instance
@@ -4935,13 +4913,12 @@ cd ../../..
 python3 scripts/test_docs_examples.py --edition core
 ```
 
-For authorized Pro developers:
+The Pro examples run against this checkout's own source (`require "joobq/pro"` resolves to `src/pro.cr`), with the
+shards of the repository root:
 
 ```sh
-cd examples/docs/pro
-shards install --frozen
-cd ../../..
-JOOBQ_PRO_LICENSE=<your key> python3 scripts/test_docs_examples.py --edition pro
+shards install
+python3 scripts/test_docs_examples.py --edition pro
 ```
 
 Requirements: Crystal 1.22.1, Shards, Python 3.10+, Redis server, and the native libraries needed to build Crystal applications. Dependency installation requires network access and, for Pro, authorized repository access. The runner starts disposable loopback Redis with AOF, `appendfsync always`, and `noeviction`; it ignores inherited Redis and JoobQ environment settings. It never flushes your application Redis.
@@ -4981,7 +4958,7 @@ This creates a temporary project, generates the JoobQ setup and a typed job, run
 | `pro/observability.cr` | Completion/busy counters, Redis metrics collection, collector shutdown |
 | `pro/rate_limit.cr` | `RateLimitMiddleware` added by hand: at most two starts per window across four workers |
 
-Fragments marked as illustrative show an integration point; they are not standalone programs. The checker enforces that distinction. No private Pro implementation sources are copied into the public documentation.
+Fragments marked as illustrative show an integration point; they are not standalone programs. The checker enforces that distinction.
 
 ## Validation record
 
@@ -4992,17 +4969,17 @@ The original book baseline (Core v0.5.1 / Pro v0.2.0) was validated locally on *
 - All **ten Mermaid diagrams** rendered to SVG using Mermaid **11.17.2** (installed with Mermaid CLI 11.12.0) in Chromium over a local HTTP preview. This is a syntax/render check, not a hosted GitBook preview.
 - Azu CLI source at `v0.1.59` (`dbf1cc5aa949cbbfc507eec87ae6bed83c2af2a0`) was built locally. The generator/operator walkthrough passed against the Core fixture, including the explicitly empty worker registry in this release. CLI build dependencies used the existing development installation; the Core/Pro example graphs were installed from their release constraints and locked separately.
 
-CI repeats Core fixtures in the public repository using Redis 8.0.6. The coordinated Pro repository workflow runs Pro fixtures against the documented release with authorized access; public fork CI does not require private credentials. Hosted CI status belongs to the pull requests and must be checked before merge.
+CI repeats the Core fixtures against the released Core graph and the Pro fixtures against the checkout, both on Redis 8.0.6; neither needs credentials. Hosted CI status belongs to the pull requests and must be checked before merge.
 
 These checks do not establish a production throughput guarantee, complete chaos coverage, deployment-specific TLS/failover behavior, or GitBook publication. Screenshot markers are editorial requests, not captured images. Mermaid rendering and GitBook sync status are reported separately.
 
 ## Workflow DSL release checks
 
-The fixtures are pinned to **Core v0.8.3** and **Pro v0.8.0** (release commit `493e4aec5725ad46f61372be7e31c59ca440e047`, which requires Core `>= 0.8.0, < 0.9.0`); `--pro-source` checks that commit. The records below describe the earlier v0.2.2 baseline. The [DSL guide](/joobq/tutorials/parallel-workflow-dsl) and the workflow fixtures were first written against **Pro v0.2.2**, release commit `92879b94a3be2580e749f3a0acc829b9276040dc`. `examples/docs/pro/workflow_dsl.cr` is checked against the book and Pro's example (apart from the local source require). The private Pro documentation workflow pins this release, compiles all eight Pro fixture programs, and runs them against disposable Redis. The public Core job never needs private Pro access.
+The Core fixture is pinned to **Core v0.8.3**; the Pro examples run against the source in this repository, where Pro has lived since 0.9.0 (before that it was the separate `joobq_pro` shard, last released as v0.8.0). The records below describe the earlier v0.2.2 baseline of that shard. The [DSL guide](/joobq/tutorials/parallel-workflow-dsl) and the workflow fixtures were first written against **Pro v0.2.2**, release commit `92879b94a3be2580e749f3a0acc829b9276040dc`. `examples/docs/pro/workflow_dsl.cr` is checked against the book and Pro's example (apart from the local source require). At that baseline a private Pro documentation workflow pinned this release, compiled all eight Pro fixture programs, and ran them against disposable Redis; CI now runs them from this repository.
 
 Validated locally on **October 30, 2026** with Crystal **1.22.1** and Redis **8.0.2**: all **eleven** fixture programs present at that revision passed (three Core, eight Pro), including approval/query, compensation, a separate producer/worker probe, coordination, observability, retry/DLQ/replay, and SIGTERM shutdown. Dependencies were installed from the frozen Core v0.5.1 and Pro v0.2.2 fixture graphs. The GitBook checker and its five regression tests passed. All 17 Mermaid diagrams rendered in Chromium with Mermaid 11.17.2. The Kubernetes manifest parsed successfully, with matching selectors, volume references, and shutdown budget checks; it was not applied to a cluster. The systemd unit and managed-cloud topology remain deployment recipes to validate in your own environment.
 
-Use `python3 scripts/test_docs_examples.py --edition pro`, with `JOOBQ_PRO_LICENSE` set, after installing the frozen Pro fixture graph to repeat the Pro checks, including the producer probe before worker shutdown.
+Use `python3 scripts/test_docs_examples.py --edition pro`, after `shards install` at the repository root, to repeat the Pro checks, including the producer probe before worker shutdown.
 
 The supporting DSL implementation was validated on October 30, 2026 with Crystal 1.22.1 and Redis 8.0.2: the workflow example, 22 focused DSL specs with four workers and `-Dpreview_mt`, seven compile-failure contracts, and 15 offline builder/registration specs. The final full Pro regression suite passed 442 tests, with no failures, errors, or pending tests. Offline tests used an unreachable Redis port and did not open a connection. The new workflow Mermaid diagram rendered in Chromium with Mermaid 11.17.2. These checks cover graph/hash parity, nested groups, lifecycle operations, typed registration conflicts, recovery, and build pinning. They do not certify deployment durability or performance.
 
@@ -5029,11 +5006,11 @@ This audit uses the exact [documented releases](/joobq/reference/compatibility),
 | Per-worker in-flight capacity depends on batch size; jobs run in separate fibers | [Core worker loop](https://github.com/azutoolkit/joobq/blob/b7511747f60df2cafdc8bee53118386b2c47a08e/src/joobq/worker.cr) |
 | Startup returns every stranded job of a crashed process to the head of its queue (heartbeat-gated, per-process processing lists); the Redis DLQ writer does not apply the supplied expiration | [Core store operations](https://github.com/azutoolkit/joobq/blob/master/src/joobq/redis_store.cr) |
 | Core shutdown's Boolean indicates invocation, not clean drain | [Core lifecycle](https://github.com/azutoolkit/joobq/blob/b7511747f60df2cafdc8bee53118386b2c47a08e/src/joobq/lifecycle.cr#L63) |
-| Schedule-to-start expiration redispatches/rearms instead of failing the step | [Pro reconciler](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/reconciler.cr#L60) |
-| Build workers also consume the shared queue; compensations use that shared path | [Pro worker](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/worker.cr), [reconciler](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/reconciler.cr#L125) |
-| Activity deduplication keys are stable per run/step, not across new runs | [Pro activity context](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/activities.cr#L29) |
-| Stable-ID starts, paged history, and client wait timeouts | [Pro client](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/client.cr) |
-| Sequential/parallel construction, references, and checked durations | [Pro DSL builder](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/dsl/builder.cr), [values](https://github.com/azutoolkit/joobq-pro/blob/92879b94a3be2580e749f3a0acc829b9276040dc/src/workflows/dsl/values.cr) |
+| Schedule-to-start expiration redispatches/rearms instead of failing the step | [Pro reconciler](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/reconciler.cr#L60) |
+| Build workers also consume the shared queue; compensations use that shared path | [Pro worker](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/worker.cr), [reconciler](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/reconciler.cr#L125) |
+| Activity deduplication keys are stable per run/step, not across new runs | [Pro activity context](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/activities.cr#L29) |
+| Stable-ID starts, paged history, and client wait timeouts | [Pro client](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/client.cr) |
+| Sequential/parallel construction, references, and checked durations | [Pro DSL builder](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/dsl/builder.cr), [values](https://github.com/azutoolkit/joobq/blob/master/src/pro/workflows/dsl/values.cr) |
 
 The accuracy-and-guides update passed **twelve** executable programs (four Core, eight Pro) on Crystal 1.22.1 and Redis 8.0.2, plus the book checker, its five regression tests, and Crystal formatting. The production worker and its separate producer also compiled with `--release -Dpreview_mt` and passed admission, repeated-ID checks, completion, and SIGTERM with `CRYSTAL_WORKERS=4`. Twenty reviewed source files matched the exact release commits byte-for-byte. This is a functional smoke test, not a throughput or deployment certification.
 
@@ -5072,8 +5049,9 @@ package registry.
 ## Prepare a release
 
 1. Choose a stable semantic version greater than the latest released version. A section of the changelog that holds
-   breaking changes is a minor release before 1.0 (0.8.0 was one); when a release breaks what JoobQ Pro or JoobQUI
-   rely on, their `joobq` constraint is widened in the same release train (joobq-pro and joobqui move together with it). The Core row of
+   breaking changes is a minor release before 1.0 (0.8.0 was one); when a release breaks what JoobQUI
+   relies on, its `joobq` constraint is widened in the same release train (joobqui moves together with it; JoobQ Pro is
+   part of this shard and is released with it). The Core row of
    `docs/reference/compatibility.md` is changed to the new version in the same pull request (the docs check fails otherwise). What a major, minor and patch
    number promise, and how deprecations are announced, is the [compatibility policy](/joobq/reference/compatibility).
 2. Update the top-level `version:` in `shard.yml` in a normal pull request. For

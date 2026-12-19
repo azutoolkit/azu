@@ -712,10 +712,10 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 
 ## Background jobs
 
-Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq). JoobQ Pro (the `joobq_pro` shard) and JoobQUI (a self-hosted, commercial console) are separate products that build on it.
+Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq). JoobQ Pro is part of the same shard, MIT licensed like the rest of it and loaded with `require "joobq/pro"`; JoobQUI (a self-hosted, commercial console) is a separate product that builds on it.
 
 - **JoobQ bridge.** `require "azu/joobq"`: a job carries the id of the request that enqueued it and runs under it, `Azu::Jobs.enqueue_later` holds a job until the response is a success, and the exception page lists the jobs a failing request enqueued. [JoobQ bridge](/azu/reference/api/joobq-bridge).
-- **Durable workflows (JoobQ Pro).** The `joobq_pro` shard runs several steps as one unit: activities in sequence or in `parallel`, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed. [Workflows and sagas](https://azutoolkit.org/docs/joobq/explanation/durable-workflows), [Build and run workflows](https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows).
+- **Durable workflows (JoobQ Pro).** JoobQ Pro runs several steps as one unit: activities in sequence or in `parallel`, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed. [Workflows and sagas](https://azutoolkit.org/docs/joobq/explanation/durable-workflows), [Build and run workflows](https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows).
 - **Sagas and lifecycle controls (JoobQ Pro).** A step can name a compensating activity; when the workflow fails, is cancelled or times out, the compensations run newest first. A run can be cancelled, terminated, or have one failed step retried, and cancellation scopes and continue-as-new keep long runs manageable. [Compensate with a saga](https://azutoolkit.org/docs/joobq/how-to/sagas-and-compensation), [Lifecycle controls](https://azutoolkit.org/docs/joobq/reference/workflow-lifecycle-controls).
 - **Workflow schedules and build ids (JoobQ Pro).** Start workflows on a schedule with an overlap policy, catch-up and a time zone, and pin runs to a worker build id so a deploy does not change the code under a run that already started. [Pro API](https://azutoolkit.org/docs/joobq/reference/pro-api), [Operate and upgrade](https://azutoolkit.org/docs/joobq/how-to/operate-and-upgrade).
 - **Rate limits across processes (JoobQ Pro).** JoobQ's own throttle counts inside one process; Pro's `RateLimiter` limits how often a job class starts across every worker process, which is what protects a shared API. [Rate-limit a job class](https://azutoolkit.org/docs/joobq/how-to/rate-limit-a-job-class), [Rate limiting and throttling](https://azutoolkit.org/docs/joobq/explanation/rate-limiting-and-throttling).
@@ -25742,7 +25742,7 @@ The bridge needs JoobQ 0.8 or newer.
 dependencies:
   joobq:
     github: azutoolkit/joobq
-    version: ~> 0.8.2
+    version: ~> 0.8
 ```
 
 The bridge is the module `Azu::Jobs`. It is not called `Azu::JoobQ` so that `JoobQ` keeps meaning the shard inside an
