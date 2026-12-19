@@ -1,0 +1,3895 @@
+<!-- https://azutoolkit.org/docs/vintage/ -->
+# Vintage
+
+Vintage is where a team reviews and lands changes when much of the code is written by coding agents. It sits over
+Git and GitHub and changes four things about review:
+
+- **Intent before the diff.** A review opens with what the change is meant to do, why, and the author's claims.
+  Vintage checks each claim's `path:line` against the diff.
+- **The diff ordered by risk.** Every hunk is tagged (security sensitive, public API, logic, tests, moved,
+  generated, formatting, comments) and the page puts what must be read closely first.
+- **Instructions the author can act on.** A reviewer hands an instruction to the agent that wrote the change; the
+  agent answers with a new revision, and the thread shows what it is doing meanwhile.
+- **A landing queue.** Approved work reaches the default branch as one tested commit per review. The branch never
+  moves to a commit that was not tested.
+
+![The review page: intent, claims checked against the diff, what the policy needs, files ordered by risk](./assets/review.webp)
+
+## How a change moves
+
+```mermaid
+flowchart TD
+  push[Branch pushed to GitHub] --> review[Review: intent, why, claims]
+  review --> revision[Revision read from Git: diff, tags, risk]
+  revision --> policy{Policy satisfied?}
+  policy -- "threads and instructions" --> again[New revision]
+  again --> revision
+  policy -- approved --> queue[Landing queue]
+  queue --> test["Tested on vintage/landing/n"]
+  test -- "checks pass" --> main[Default branch moves to the tested commit]
+  test -- "fails or conflicts" --> again
+```
+
+[How a change moves](/vintage/explanation/how-a-change-moves) walks through each step.
+
+## What it is made of
+
+Vintage is an [Azu](https://azutoolkit.org) application written in Crystal, on PostgreSQL through
+[CQL](https://github.com/azutoolkit/cql) and Redis through [JoobQ](https://github.com/azutoolkit/joobq). One
+binary runs as the web process, the worker, or the migrations. Code is read from Git mirrors, never through the
+GitHub API, and agents connect over [MCP](https://modelcontextprotocol.io) or plain HTTP.
+[Architecture](/vintage/explanation/architecture) has the whole picture.
+
+## Start here
+
+| You want to | Read |
+| :--- | :--- |
+| Try it on your own computer against the real GitHub | [The first installation](/vintage/tutorials/first-installation) |
+| Understand the model before installing anything | [How a change moves](/vintage/explanation/how-a-change-moves) |
+| Put it on a server | [Deploy with Docker](/vintage/how-to/install/deploy-with-docker) |
+| Connect Claude Code or another agent | [Connect an agent](/vintage/how-to/agents/connect-an-agent) |
+| Say who must approve what | [Write a policy](/vintage/how-to/policies/write-a-policy) |
+| Find out why something did not work | [Troubleshooting](/vintage/troubleshooting) |
+
+## Status
+
+Vintage is version 0.1.0. The review and landing loop is covered by specs against local repositories and a
+stand-in for GitHub, and it ran against the real GitHub for the first time on 2026-12-19, following
+[The first installation](/vintage/tutorials/first-installation): one computer with Docker, a GitHub App created by
+`/setup`, a throwaway private repository with one workflow, and an agent connected over MCP.
+
+- **Worked against GitHub:** the app created from the manifest without a webhook, sign-in, reviews mirrored as
+  pull requests with the `vintage/review` status, approval, landing through a tested `vintage/landing/...` branch
+  (four times), a landing that failed its check and left `main` alone, a pull request opened by hand adopted as
+  a review and closed with it, an instruction to an agent answered with a new revision.
+- **Not exercised yet:** webhook delivery (the run was on `localhost`, where Vintage polls GitHub instead), two
+  reviews landing in one batch, a conflict with the default branch, a second commit on a pull request opened by
+  hand, branch protection or rulesets on the default branch, more than one organization, and anything larger
+  than a toy repository.
+
+Run the first installation once on your own setup before you invite an organization: it takes about twenty
+minutes. [What the first run showed](/vintage/tutorials/first-installation#what-the-first-run-showed) has the record,
+step by step.
+
+## How these pages are organized
+
+| Section | Holds |
+| :--- | :--- |
+| Tutorials | Lessons you follow from start to finish: the first installation, a review, working with an agent |
+| How-to guides | One task each: install, review, connect agents, land, mirror pull requests, write policies, operate |
+| Reference | Facts to look up: settings, commands, the agent tools and API, the policy file, tags, limits |
+| Concepts | Why Vintage works the way it does |
+| Contributing | Working on Vintage itself |
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/tutorials/first-installation -->
+# The first installation, on your own computer
+
+This runs Vintage against the real GitHub on one computer with Docker: nothing is deployed and GitHub never has
+to reach your machine. Use a repository you can throw away. It takes about twenty minutes.
+
+Vintage is tested against a stand-in for GitHub. This is where it meets the real one, so each step says what
+should happen and what to look at when it does not. The guide was first run on 2026-12-19;
+[what that run showed](#what-the-first-run-showed) is at the end.
+
+## What you need
+
+- Docker with Compose, and `openssl` (macOS and Linux have it).
+- Chrome, Edge or Firefox. Safari refuses the session cookie on `http://localhost`.
+- A GitHub organization you own, or your personal account.
+- A repository there that you can throw away, with one commit on `main` and this workflow, so that there is CI
+  to wait for:
+
+  ```yaml
+  # .github/workflows/ci.yml
+  name: ci
+  on:
+    push:
+      branches: [main, "vintage/landing/**"]
+  jobs:
+    ci:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - run: echo ok
+  ```
+
+## 1. Start it
+
+```bash
+deploy/init-env.sh http://localhost:4000
+```
+
+```bash
+docker compose -f deploy/compose.yml up -d --build
+```
+
+The first command prints a setup code and writes `deploy/.env` with random secrets; nothing in that file should
+be pasted anywhere. The build takes a few minutes the first time.
+
+**Expect:** `docker compose -f deploy/compose.yml ps` shows `web` and `worker` running and `migrate` exited with
+0, and <http://localhost:4000/health> answers.
+
+**If the build stops at "certificate signer not trusted":** something on your network (a company proxy, a VPN
+or an antivirus product) re-signs HTTPS with an authority of its own. Your computer trusts it, a container does
+not. This names it:
+
+```bash
+docker run --rm crystallang/crystal:1.22.1 sh -c 'openssl s_client -connect github.com:443 -servername github.com </dev/null 2>/dev/null | grep "i:"'
+```
+
+Put that authority's certificate in `deploy/certs/` as PEM text in a file ending in `.crt` (one file may hold
+several; the folder is git-ignored) and run the `up` command again. The image then trusts it while it builds
+and while it runs, so the app reaches GitHub too. On macOS the System keychain holds such a certificate, and
+this writes every one whose name contains the word you give. Replace `Zscaler` with a word from the names the
+first command printed:
+
+```bash
+security find-certificate -a -c "Zscaler" -p /Library/Keychains/System.keychain > deploy/certs/network.crt
+```
+
+```bash
+grep -c "BEGIN CERTIFICATE" deploy/certs/network.crt
+```
+
+The second command counts what was written; 0 means no certificate has that word in its name.
+
+Elsewhere, ask whoever runs the network for its root certificate, or export it from your system's certificate
+store. A binary (DER) file is refused with the command that converts it.
+
+## 2. Create and install the GitHub App
+
+Open <http://localhost:4000/setup>. The page says GitHub cannot send webhooks to `http://localhost:4000` and that
+the worker asks GitHub instead. Enter the setup code, name your organization (leave it empty for your own
+account) and continue. GitHub shows the app it is about to create; confirm it, then install it on the throwaway
+repository only.
+
+**Expect:** GitHub sends the browser back to Vintage after each of the two steps, and the page ends with
+"First sync: Done" and the number of repositories and members.
+
+**If not:** when GitHub shows an error instead of the confirmation page, its message names the part of the
+manifest it refuses. When the browser comes back to an error page, look at
+`docker compose -f deploy/compose.yml logs web`.
+
+### The app by hand
+
+If GitHub still refuses what `/setup` sends, register the app yourself: your organization's settings, Developer
+settings, GitHub Apps, **New GitHub App**.
+
+| Field | Value |
+| :--- | :--- |
+| Homepage URL | `http://localhost:4000` |
+| Callback URL | `http://localhost:4000/auth/github/callback` |
+| Setup URL | `http://localhost:4000/setup/installed`, with "Redirect on update" ticked |
+| Webhook | "Active" unticked |
+| Repository permissions | Contents: read and write. Metadata: read. Checks: read. Commit statuses: read and write. Pull requests: read and write |
+| Organization permissions | Members: read |
+| Where can this app be installed | Only on this account |
+
+After **Create GitHub App**, generate a client secret and a private key on the app's page. Add these lines to
+`deploy/.env` (the slug is the last part of the app's public link, `github.com/apps/<slug>`):
+
+```
+GITHUB_APP_ID=
+GITHUB_APP_SLUG=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GITHUB_PRIVATE_KEY=
+```
+
+The key goes on one line, its newlines written as `\n`. This prints it that way from the file GitHub gave you:
+
+```bash
+awk 'NF { printf "%s\\n", $0 }' the-downloaded-key.pem
+```
+
+Run the `up` command again and open <http://localhost:4000/setup>: it now shows only the install step.
+
+## 3. Sign in
+
+Choose **Sign in with GitHub**.
+
+**Expect:** you land in the inbox of your organization. Settings, Repositories lists the throwaway repository.
+Someone who is not a member of the organization gets "no organization" after signing in.
+
+## 4. Review, mirror, land
+
+1. Settings, Repositories, **Change** on the repository: tick "Land approved reviews onto `main` through
+   Vintage", keep "Wait for CI", enter `ci` under "Checks that must pass", **Save**. Open **Change** again,
+   tick "Mirror reviews as pull requests on GitHub", **Save**.
+2. Push a branch with a small change to the repository, then **New review** in the inbox: choose the repository
+   and the branch, say what the change is for.
+3. **Expect, within half a minute:** the review shows the diff; its header has a "PR #1" link; on GitHub the
+   pull request carries the intent, a block that links back to the review, and a pending `vintage/review` status.
+4. Approve it. Whoever opened a review cannot approve it, so sign in as a second member with write access (a
+   private window does). Alone? Do step 6 first, then approve and land the review your agent opens: with the
+   default policy your approval of your agent's change counts. **Expect:** the status on GitHub turns green.
+5. **Land.** **Expect:** a branch `vintage/landing/...` appears on GitHub and its workflow runs; when it has
+   passed, Vintage moves `main` to that commit (the landing page shows each step), the review says "Landed on
+   main as ...", and the pull request is closed with a comment naming the commit. Without webhooks each of
+   these shows up to half a minute after it happened.
+
+**If not:** `docker compose -f deploy/compose.yml logs worker` names what GitHub refused. "Resource not
+accessible by integration" means the app lacks a permission: compare the app's permissions on GitHub with the
+list on `/setup`. A refused push to `main` means a branch protection rule or a ruleset applies: add the app to
+those who may bypass it.
+
+## 5. The other direction
+
+On GitHub, push another branch and open a pull request for it by hand.
+
+**Expect, within half a minute:** it is in the Vintage inbox as a review, with your description as its intent.
+Push another commit to the branch: the review gets a second revision. Close the pull request: the review closes.
+
+## 6. Connect an agent
+
+Settings, Agents, **New agent**: give it the repository and copy its token (shown once). Then follow
+[Connect an agent](/vintage/how-to/agents/connect-an-agent) with the address `http://localhost:4000/mcp`, and ask the agent to
+make a small change and submit it for review.
+
+**If the agent says it has no Vintage tools:** the server was added in another folder, or with an empty token.
+Run `claude mcp list` in the folder the agent works in ([Connect an agent](/vintage/how-to/agents/connect-an-agent) says more).
+
+**Expect:** the review appears in the inbox with the agent as its author, and a comment that ends with an
+instruction to the agent reaches it as a task.
+
+## When you are done
+
+```bash
+docker compose -f deploy/compose.yml down -v
+```
+
+That removes the containers and their data. Delete the GitHub App under your organization's settings,
+Developer settings, GitHub Apps, and the throwaway repository.
+
+## What to report
+
+For anything that did not behave as written: the step, what you saw, and the lines the worker or the web
+process logged at that moment. Logs never contain tokens or keys, but leave `deploy/.env` out of anything you
+share.
+
+## What the first run showed
+
+Run on 2026-12-19 on macOS with Docker Desktop, behind a network that re-signs HTTPS, against a private
+repository with one workflow (`ci`, on pushes to `main` and `vintage/landing/**`) and one agent (Claude Code).
+GitHub's side of every step was read back from GitHub's API; what the pages showed was reported by the person
+at the keyboard.
+
+| Step | Result |
+| :--- | :--- |
+| 1. Build and start | Failed at first: the build could not verify GitHub's certificate behind the re-signing network. Fixed by `deploy/certs` (see the trouble under step 1). |
+| 2. Create and install the app | GitHub refused the manifest: a webhook address on `localhost` is not allowed, even switched off. Fixed: where GitHub cannot reach Vintage the app is created without a webhook, and Vintage is set up without a webhook secret. |
+| 3. Sign in | Worked. |
+| 4. Review, mirror, land | Worked with a review opened by the agent: pull request with intent, claims, block and status; green after approval; `main` moved to the tested commit, pull request closed with the landing comment, landing branch removed. Four landings. |
+| 4, a failing check | A change that did not parse failed `ci` on its landing branch; `main` stayed, the agent got a repair task, pushed a fix, and the review landed after a new approval. Fixed on the way: the pull request now says that a landing was tried and why it stopped. |
+| 5. The other direction | A pull request opened by hand became a review within half a minute; closing it closed the review. Pushing a second commit to it was not tried. |
+| 6. Connect an agent | Worked once the MCP server was added in the folder the agent runs in (see the trouble under step 6). An instruction in a thread came back as a second revision about a minute later. Fixed on the way: a revision can say what the change is now (title, intent, claims), and a push Vintage notices before the agent submits it is one revision, not two. |
+
+Not reached by this run: webhook delivery (everything above arrived by polling), two reviews in one batch, a
+conflict with `main`, a protected default branch, a second organization.
+
+## Where to go next
+
+- [Deploy with Docker](/vintage/how-to/install/deploy-with-docker) puts Vintage on a server with a public address.
+- [Review and land a change](/vintage/tutorials/review-and-land-a-change) goes through a review slowly, screen by screen.
+- [Troubleshooting](/vintage/troubleshooting) lists every "if not" of this guide and the others by symptom.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/how-a-change-moves -->
+# How a change moves
+
+A change goes through the same seven steps whether a person or an agent wrote it. This page names each step and
+the words Vintage uses for it, so the other pages can be short.
+
+## 1. A branch is pushed
+
+The author pushes a branch to GitHub with the access they already have. Vintage never takes code from a form, an
+API call or an agent: it reads commits from Git, and only from the repository itself (not from a fork).
+
+## 2. A review is opened
+
+A **review** is one change to one repository: a branch (or a single commit) and the branch it is meant for. It
+is numbered per organization and shown as `V-12`. Opening one takes:
+
+| Field | Meaning |
+| :--- | :--- |
+| Title | One line, under 200 characters |
+| What changes | The **intent**: what the code does differently after this change |
+| Why | The reason: the bug, the ticket, the measurement |
+| Claims | Up to 12 statements a reviewer can check, each optionally ending in `path:line` |
+
+A person opens a review from the inbox with **New review**. An agent calls `vintage_submit_changeset`. Where a
+repository mirrors pull requests, a pull request opened on GitHub becomes a review by itself.
+
+## 3. The revision is read
+
+Every state of the change is a **revision**: `v1`, `v2` and so on. The worker reads each one in the background:
+
+1. It fetches the repository into a bare mirror.
+2. It finds the commit where the branch left its target (the merge base) and stores the diff from there.
+3. It gives every hunk its **tags** and the revision a **risk**: high, medium or low.
+4. It works out what the **policy** asks of this revision: which teams, how many approvals.
+
+A revision is `pending` while this runs, then `ready`, or `failed` with a sentence that says why. The page of a
+pending revision refreshes itself.
+
+## 4. People read it
+
+The review page shows the intent first, then the claims ("In the diff" or "Not in the diff"), then what the
+policy still needs, then the files in three groups: **Read closely**, **Logic** and **Mechanical**. A
+**thread** is a conversation about one line or about the whole change.
+
+## 5. The change is revised
+
+A new commit on the branch becomes a new revision: by a webhook from GitHub, by the worker's own polling, by
+**Check for new commits** on the page, or because the agent submitted it. `v1 → v2` shows only what changed
+between two revisions. Threads move with their lines; a thread whose line was rewritten stays on its old
+revision, marked "Outdated".
+
+On a review an agent opened, a comment can be sent as an **instruction**. It reaches the agent as a **task**;
+the agent answers with a new revision, a reply, or the reason it could not.
+
+## 6. It is approved
+
+An **approval** belongs to one revision: a new revision needs approving again. Who must approve is decided by
+the organization's default policy plus the repository's own `.vintage/policy.yml`, read at the commit the
+change started from. The author of a review cannot approve it, and an agent cannot approve anything.
+
+## 7. It lands
+
+Where a repository has landing on, **Land** (or `vintage_request_land`) puts the approved review in the
+repository's **landing queue**:
+
+1. Up to four queued reviews that touch different files are squashed, one commit each, onto the tip of the
+   default branch.
+2. The result is pushed to `vintage/landing/<n>`, where CI runs on exactly the commit that would land.
+3. When the checks pass, the default branch moves to that commit by a compare-and-swap push.
+
+A batch that fails is taken apart and each change tested alone. A change that fails alone, or no longer merges,
+stays open with the reason on its page. If an agent wrote it, the agent gets the repair as a task.
+
+## The states you will see
+
+| Thing | States |
+| :--- | :--- |
+| Review | `open`, `closed`, `landed` |
+| Revision | `pending` (being read), `ready`, `failed` (could not be read) |
+| Thread | open, resolved; either can be "Outdated" |
+| Task of an agent | `queued`, `claimed`, `done`, `failed` |
+| Landing of a review | `not_requested`, `requested` (waiting for approvals), `queued`, `testing`, `failed`, `conflict`, `landed` |
+
+## Where to go next
+
+- [Review and land a change](/vintage/tutorials/review-and-land-a-change) does all of this once.
+- [Intent and claims](/vintage/explanation/intent-and-claims), [Risk ordering](/vintage/explanation/risk-ordering),
+  [Policies and approvals](/vintage/explanation/policies-and-approvals) and [The landing queue](/vintage/explanation/the-landing-queue) explain why
+  each step is the way it is.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/troubleshooting -->
+# Troubleshooting
+
+Each entry is a symptom, the cause, and what to do. Two commands answer most questions on the Docker bundle:
+
+```bash
+docker compose -f deploy/compose.yml ps
+```
+
+```bash
+docker compose -f deploy/compose.yml logs -f web worker
+```
+
+`web` and `worker` should be running and `migrate` exited with 0. Logs never contain tokens or keys, but leave
+`deploy/.env` out of anything you share.
+
+## Installing and starting
+
+| Symptom | Cause and fix |
+| :--- | :--- |
+| The build stops at "certificate signer not trusted" | Your network re-signs HTTPS with an authority a container does not trust. [Trust your network's certificates](/vintage/how-to/install/trust-network-certificates) |
+| The build stops with "... holds no PEM certificate" or "... is empty" | A file in `deploy/certs/` is binary (DER) or the export found nothing. The message names the file and the command that converts it |
+| `deploy/init-env.sh` says "exists already; it was left alone" | `deploy/.env` is there from an earlier run. The script never overwrites it: edit the file, or remove it to start over (that discards its secrets) |
+| Compose stops with "Set APP_URL in deploy/.env" (or another name) | The variable is missing from `deploy/.env`. `deploy/init-env.sh` writes all of the required ones |
+| `web` exits at once in production | A required secret is unset. [Configuration](/vintage/reference/configuration) lists the ones production refuses to start without |
+| Signing in returns you to the sign-in page | Sessions use `Secure` cookies: the address must be https, except `http://localhost`, where Chrome, Edge and Firefox accept them and Safari does not |
+| Pages load but never update by themselves | The proxy in front of Vintage buffers responses. It must pass `GET` requests that stay open (server-sent events) without buffering |
+
+## Setup and sign-in
+
+| Symptom | Cause and fix |
+| :--- | :--- |
+| `/setup` says "Setup is closed" | `VINTAGE_SETUP_CODE` is unset in production or staging. Set it, restart, open the page again |
+| GitHub shows an error instead of the app's confirmation page | Its message names the part of the manifest it refuses. Register the app by hand: [Create the GitHub App](/vintage/how-to/install/create-the-github-app#register-the-app-by-hand) |
+| The browser comes back from GitHub to an error page | Look at the `web` log. The setup link is good for one hour and only in the browser that started it |
+| The sign-in page offers only "Set up Vintage" | This Vintage has no GitHub App yet, so nobody can sign in with GitHub |
+| "No organization yet" after signing in | You are not a member of an organization that installed the app, or the last sync was before you joined. An owner presses **Sync now** under Settings, Repositories |
+| The log says "the stored secret for ... cannot be opened: was VINTAGE_SECRETS_KEY changed?" | It was. Put the old key back; without it the stored GitHub App key is lost and the app must be [replaced](/vintage/how-to/install/create-the-github-app#replace-the-app) |
+| "The app is suspended on ..." in the inbox or under Repositories | An owner suspended the installation on GitHub. They resume it there |
+
+## Reviews
+
+| Symptom | Cause and fix |
+| :--- | :--- |
+| A review stays on "Reading v1 from Git" | The worker is not running, or cannot reach GitHub. Check `worker` in the two commands above |
+| "v1 could not be read" with "has no branch ... to compare with" | The target branch does not exist in the repository. Close the review and open it with the right **Into** |
+| "... shares no history with ..." | The branch was not created from the target branch's history |
+| "Everything on ... is already in ..." | The branch has no commit of its own yet. Push one, then **Try again** |
+| "GitHub did not let Vintage fetch this repository" | The app lost access to it: check the installation's repositories on GitHub |
+| A push did not add a revision | Without webhooks, a push shows up within the polling pause (30 seconds by default). **Check for new commits** on the review asks at once |
+| The repository is not in the **New review** list | You cannot read it on GitHub, or the app was not given it. An owner chooses repositories on GitHub and presses **Sync now** |
+| A page that exists answers 404 | You are not a member of the organization, or cannot read the repository. Vintage answers both the same as "does not exist" |
+| "Approve" is missing | The note under the button's place says why: you opened the review, you lack write access, or the revision is still being read |
+| A team is shown as unknown and never satisfied | The policy names a team GitHub does not have. Fix the policy, or create the team and **Sync now** |
+
+## Landing
+
+| Symptom | Cause and fix |
+| :--- | :--- |
+| "Landing through Vintage is off for ..." | An owner turns it on under Settings, Repositories: [Turn on landing](/vintage/how-to/landing/turn-on-landing) |
+| "No check reported on ... within 60 minutes. CI has to run on branches named vintage/landing/*." | The workflow does not run on the landing branches. Add `"vintage/landing/**"` to its push branches |
+| "The checks on ... did not finish within 60 minutes." | CI is slower than `LANDING_CHECK_TIMEOUT_MINUTES`, or a named check never reports. Raise the timeout or correct "Checks that must pass" |
+| "... could not be moved: the Git host refused the push" | A branch protection rule or ruleset applies. Add the Vintage app to those who may bypass it |
+| The worker logs "Resource not accessible by integration" | The app lacks a permission. Compare its permissions on GitHub with [The GitHub App](/vintage/reference/github-app) |
+| "It no longer merges into main: ... conflict." | The change conflicts with what landed meanwhile. [When a landing fails](/vintage/how-to/landing/when-a-landing-fails) |
+| A queued review left the queue by itself | A new revision arrived or an approval was withdrawn. The new revision needs its own approvals |
+
+## Agents
+
+| Symptom | Cause and fix |
+| :--- | :--- |
+| The agent says it has no Vintage tools | The MCP server was added in another folder, or with an empty token. Run `claude mcp list` in the folder the agent works in |
+| `401` with `unauthorized` | No token, a wrong one, or a revoked one. An owner makes a new one with **Replace token** under Settings, Agents |
+| `403` with `forbidden_origin` | The call came from a web page of another site. Call from the agent's own process |
+| `429` with `too_many_requests` | Over 300 calls a minute for the agent, or 20 wrong tokens a minute from one address. `Retry-After` has the seconds to wait |
+| Settings, Agents shows "Never connected" or "Offline" | Nothing is pushed to an agent: it shows as online only while it calls. Start it and let it call `vintage_wait_for_work` |
+| "... has had 3 attempts in this thread. A person takes it from here." | The limit of three instructions per thread. Finish it yourself or start a new thread |
+| A submitted branch shows a revision in state `failed` | The branch was never pushed, or is not in this repository. The feedback's `error` says which |
+
+## Pull requests
+
+| Symptom | Cause and fix |
+| :--- | :--- |
+| "The pull request on GitHub is out of date: ..." on a review | GitHub refused a call; the worker tries again. If it says "Resource not accessible by integration", the app lacks the **Pull requests** permission: accept the request under the organization's settings, GitHub Apps |
+| A pull request opened on GitHub is not in the inbox | It is a draft, comes from a fork, or the repository's "Mirror reviews as pull requests" is off. Drafts are taken when they are marked ready |
+| GitHub shows a landed change as "closed", not "merged" | Vintage lands a change as one new commit, so GitHub sees no merge. The closing comment names the landed commit |
+
+## If Redis is lost
+
+Queued jobs are lost with it. Open reviews stay: **Sync now**, **Check for new commits** and **Try again** on a
+review start the work again, and the worker looks at every landing queue every 20 seconds.
+
+## What to report
+
+For anything that did not behave as written: the step, what you saw, and the lines the worker or the web
+process logged at that moment.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/tutorials/review-and-land-a-change -->
+# Review and land a change
+
+In this tutorial you take one small change from a pushed branch to a commit on `main`. You will open a review,
+read it, approve it as a second person and land it through the queue.
+
+It continues from [The first installation](/vintage/tutorials/first-installation): you need a running Vintage, a repository
+the GitHub App can see with a CI workflow that runs on `vintage/landing/**`, and two members with write access
+(the person who opens a review cannot approve it).
+
+::: info
+Working on Vintage itself? The demo seed has open reviews in every state and needs no GitHub:
+[Development setup](/vintage/contributing/setup). There, sign in as `dev@vintage.test`, turn on landing for a
+repository and land a review that is already approved. The screens are the same.
+:::
+
+## 1. Turn on landing for the repository
+
+Open **Settings**, then **Repositories**, and press **Change** beside the repository.
+
+![The landing settings of one repository](../assets/repository-landing.webp)
+
+1. Tick "Land approved reviews onto `main` through Vintage".
+2. Keep "Wait for CI on the commit it would become".
+3. Leave "Checks that must pass" empty to wait for every check that reports, or name yours, one per line.
+4. Press **Save**.
+
+The page says "`<owner>/<name>` lands through Vintage." and the row shows "Lands through Vintage".
+
+## 2. Push a branch and open the review
+
+Make a small change on a branch and push it:
+
+```bash
+git switch -c fix-onboarding-typos
+```
+
+```bash
+git commit -am "Fix typos in the onboarding guide"
+```
+
+```bash
+git push -u origin fix-onboarding-typos
+```
+
+In the **Inbox**, press **New review** (or `N`). Choose the repository, enter the branch under "Branch or
+commit" and leave "Into" empty for the default branch. Then say what the change is for:
+
+| Field | Write |
+| :--- | :--- |
+| Title | `Fix typos and a dead link in the onboarding guide` |
+| What changes | `Two typos and the link to the on-call runbook are fixed in the onboarding guide.` |
+| Why | `New joiners reported the dead link.` |
+| Claims | `The runbook link points at the page that exists guides/onboarding.md:5` |
+
+Press **Open review**. The page says "Reading v1 from Git" for a moment, then shows the diff.
+
+## 3. Read it
+
+The review page puts things in the order worth reading:
+
+1. **What changes** and **Why**, as the author wrote them.
+2. **Claims**, each marked "In the diff" (with a link to the line) or "Not in the diff". Vintage checks only
+   that the line is part of the diff; whether the claim is true is yours to judge.
+3. **What v1 needs before it can land**: one line per requirement of the policy, with the rule that asks for it.
+4. The files, grouped as **Read closely**, **Logic** and **Mechanical**. This change touches only a Markdown
+   file, so it is "Low risk" and tagged "Comments and docs only".
+
+Press `]` to jump to the next hunk that needs a close read, and `J` / `K` to move between files. Click a line
+number to start a thread on that line.
+
+## 4. Approve it
+
+The author cannot approve their own review, so sign in as the second member (a private window does). In the
+inbox the review sits under **Mechanical** with "Needs 1 approval".
+
+Open it. The **Approval** panel says "Waiting for approval" and, under the button, "Your approval completes it."
+Press **Approve v1** (or `A`).
+
+The panel now says "Approved" with your name, and the **Landing** panel offers **Land V-...**.
+
+## 5. Land it
+
+Press **Land V-...**. The page says the review "is next to land", and the Landing panel moves through:
+
+| Panel says | Meaning |
+| :--- | :--- |
+| Queued: "Next to land on main." | It waits for the worker to build the batch |
+| Testing: "Being tested on top of main as `<commit>`. It lands when its checks pass." | The commit that would land is on `vintage/landing/<n>` and CI is running on it |
+| Landed: "Landed on main as `<commit>`." | `main` moved to exactly the tested commit |
+
+Open **Landing** in the top bar and choose the repository to watch it from the queue's side:
+
+![The landing page of a repository: in line, under test, the default branch's health, activity](../assets/landing.webp)
+
+On GitHub, the branch `vintage/landing/<n>` appears while the checks run and is removed afterwards, and `main`
+has one new commit: its author is the review's author, its committer is Vintage, and its message carries the
+title, the intent, a link to the review and who approved.
+
+## What you did
+
+You opened a review with its intent, read it by risk, approved one revision and landed it as one tested commit.
+
+## Where to go next
+
+- [Work with an agent](/vintage/tutorials/work-with-an-agent): the same loop with an agent as the author.
+- [When a landing fails](/vintage/how-to/landing/when-a-landing-fails): what the queue does with a red check or a
+  conflict.
+- [Write a policy](/vintage/how-to/policies/write-a-policy): ask for a team's approval where it matters.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/tutorials/work-with-an-agent -->
+# Work with an agent
+
+In this tutorial a coding agent opens a review in its own name, you send it an instruction in a thread, it
+answers with a second revision, and the change lands. The agent here is Claude Code; any client that speaks
+MCP over HTTP works the same way.
+
+You need a running Vintage where you are an owner of the organization
+([The first installation](/vintage/tutorials/first-installation)), a repository with landing on
+([Review and land a change](/vintage/tutorials/review-and-land-a-change), step 1), and Claude Code in a clone of that repository
+with push access.
+
+## 1. Make the agent
+
+Open **Settings**, then **Agents**, and press **New agent**.
+
+| Field | Enter |
+| :--- | :--- |
+| Name | `docs-agent` (2 to 39 lowercase letters, digits or hyphens) |
+| Supervisor | yourself |
+| Repositories | "Only these", and tick the repository |
+
+Press **Create agent**. The next page shows the agent in four steps. Under "2. Its token" is the token, **shown
+once**: press **Copy** and keep it somewhere only the agent can read. Vintage stores only a fingerprint of it.
+
+::: warning
+The token is a password. Do not paste it into a repository, a chat or a screenshot. If it is lost or seen,
+**Replace token** makes a new one and the old one stops working at once.
+:::
+
+## 2. Connect it
+
+In the clone of the repository, put the token in the environment and add Vintage as an MCP server. Step 3 of the
+agent's page has this command with your address filled in:
+
+```bash
+export VINTAGE_TOKEN=vtg_...
+```
+
+```bash
+claude mcp add --transport http vintage https://vintage.example.com/mcp --header "Authorization: Bearer $VINTAGE_TOKEN"
+```
+
+```bash
+claude mcp list
+```
+
+The last command shows `vintage` and whether it connects. On the agent's page, "4. First call" changes by
+itself from "Waiting for its first call." to "Connected.", and the list shows the agent as
+"Online, waiting for work".
+
+## 3. Let it open a review
+
+Start Claude Code in that folder and give it a task and the working agreement:
+
+```text
+Fix the typos in guides/onboarding.md on a new branch and push it.
+Then call vintage_submit_changeset with the repository, the branch, a title, and an honest intent, why and
+claims. Claim only what the code does. After that, call vintage_wait_for_work and keep waiting: when it
+returns a task, do what the instruction asks, push, and submit a revision with `review` and `answers`.
+```
+
+The agent pushes its branch with the access it already has, then submits it. In the **Inbox** the review appears
+with the agent as its author. Open it: the intent, the why and the claims are the agent's, and each claim is
+marked "In the diff" or "Not in the diff".
+
+## 4. Send an instruction
+
+Click a line number in the diff (without JavaScript: **Start a thread** under the files). Write what should
+change, for example:
+
+```text
+Use "on-call rota" everywhere in this file, not "on-call rotation".
+```
+
+Press **Instruct docs-agent** (or `I`) instead of **Comment**. The comment is marked "Instruction to
+docs-agent" and the thread shows what the agent is doing about it:
+
+| The thread says | Meaning |
+| :--- | :--- |
+| "Waiting for docs-agent to pick this up." | The task is queued; a waiting agent gets it at once |
+| a sentence from the agent | The agent called `vintage_report_progress` |
+| "docs-agent answered with v2." | It pushed a commit and submitted it with the task in `answers` |
+| "docs-agent could not do it: ..." | It reported that it cannot; a person takes over |
+
+Beside it the thread counts "Attempt 1 of 3": an agent gets three instructions per thread.
+
+## 5. Read what changed, and approve
+
+Choose `v1 → v2` at the top of the page to see only what the agent changed in answer to you. The thread moved
+with its line; if the line was rewritten, the thread stays on `v1` and is marked "Outdated".
+
+An approval belongs to one revision, so `v2` needs its own. Press **Approve v2**.
+
+::: info
+You are the agent's supervisor. Your approval counts where the policy asks for "a member with write access". It
+does not count for a rule that asks for a team, unless that rule says `supervisor_counts: true`:
+[Policies and approvals](/vintage/explanation/policies-and-approvals).
+:::
+
+## 6. Land it
+
+Either press **Land V-...** on the review, or tell the agent:
+
+```text
+Call vintage_get_review_feedback. When the policy is satisfied, call vintage_request_land, then keep waiting
+for work until the feedback says landing.state is landed.
+```
+
+`vintage_request_land` is refused, with what is missing, until the policy is satisfied. Once queued, the change
+is tested on a `vintage/landing/...` branch and lands as one commit. If its check fails or it no longer merges,
+the agent gets a task of kind `checks` or `conflict` and answers with another revision, which needs approving
+again.
+
+## What you did
+
+An agent opened a review as itself, you steered it from a thread without leaving the review, and the change
+landed through the same queue as anyone else's. The agent never approved anything and never held GitHub access
+it did not already have.
+
+## Where to go next
+
+- [Connect an agent](/vintage/how-to/agents/connect-an-agent): other clients, a longer prompt, limits.
+- [MCP tools](/vintage/reference/mcp-tools): every tool, argument and answer.
+- [Agents](/vintage/explanation/agents): what an agent may and may not do, and why.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/install/deploy-with-docker -->
+# Deploy with Docker
+
+The bundle in `deploy/` runs everything on one machine with Docker Compose: the web process, the worker,
+PostgreSQL 16, Redis 7 and a volume for the Git mirrors. To try it on your own computer first, follow
+[The first installation](/vintage/tutorials/first-installation).
+
+## Before you start
+
+- A machine with Docker and Compose, and `openssl`.
+- A public https address for it, for example `https://vintage.example.com`.
+- A TLS-terminating proxy you can put in front of `127.0.0.1:4000`.
+
+## Write the settings
+
+```bash
+deploy/init-env.sh https://vintage.example.com
+```
+
+This writes `deploy/.env` (git-ignored, readable by you only) with fresh random secrets and prints the setup
+code, which `/setup` asks for once. It never overwrites an existing file. Keep a copy of `deploy/.env`
+somewhere safe: without `VINTAGE_SECRETS_KEY` the GitHub App's stored key cannot be read, and without
+`POSTGRES_PASSWORD` neither can the database.
+
+## Build and start
+
+```bash
+docker compose -f deploy/compose.yml up -d --build
+```
+
+This builds the image, applies the database migrations and starts the rest. On a network that re-signs HTTPS
+the build stops at "certificate signer not trusted":
+[Trust your network's certificates](/vintage/how-to/install/trust-network-certificates) first.
+
+Check that it is up:
+
+```bash
+docker compose -f deploy/compose.yml ps
+```
+
+`web` and `worker` are running and `migrate` exited with 0. `GET /health` answers 200 when the web process is
+up; the image's health check calls it.
+
+## Put a proxy in front
+
+Point your address at a TLS-terminating proxy in front of `127.0.0.1:4000`.
+
+- Sessions use `Secure` cookies, so sign-in needs https.
+- The proxy must pass `GET` requests that stay open (server-sent events) without buffering them: the review
+  page, the inbox and the landing pages update through them.
+- Vintage adds the `Strict-Transport-Security` header only when it terminates TLS itself; behind a proxy, the
+  proxy adds it.
+
+`VINTAGE_BIND` and `VINTAGE_PORT` in `deploy/.env` say where the web container listens on the machine
+(`127.0.0.1`, `4000`). Keep it on loopback behind the proxy.
+
+## Create the GitHub App
+
+1. Open `<APP_URL>/setup`, enter the setup code and create the app:
+   [Create the GitHub App](/vintage/how-to/install/create-the-github-app).
+2. Clear `VINTAGE_SETUP_CODE` in `deploy/.env` and run the `up` command again. Setup stays closed while the
+   code is unset.
+
+## What runs
+
+| Service | Does | Keeps |
+| :--- | :--- | :--- |
+| `web` | pages, the MCP server and API for agents, webhooks from GitHub | nothing |
+| `worker` | every Git and GitHub operation, reading revisions, the landing queues | nothing |
+| `migrate` | applies pending migrations and exits; `web` and `worker` wait for it | nothing |
+| `postgres` | the data | volume `database` |
+| `redis` | job queues, live updates, rate limits | volume `queue` |
+| (shared by `web` and `worker`) | Git mirrors under `/data/mirrors` | volume `mirrors` |
+
+All three Vintage services are one image and one binary: `vintage web`, `vintage worker`, `vintage migrate`
+([Commands](/vintage/reference/commands)). Without the worker nothing syncs, no revision is read and nothing
+lands.
+
+## Use your own PostgreSQL or Redis
+
+Set `DATABASE_URL` and `REDIS_URL` on the three Vintage services in `deploy/compose.yml` and remove the two
+bundled ones. The web process and the worker must be given the same `APP_URL`, the same secrets and the same
+mirror volume.
+
+## Day to day
+
+```bash
+docker compose -f deploy/compose.yml logs -f web worker
+```
+
+- [Back up and restore](/vintage/how-to/operate/back-up-and-restore)
+- [Upgrade](/vintage/how-to/operate/upgrade)
+- [Run on several machines](/vintage/how-to/operate/run-on-several-machines)
+- [Webhooks or polling](/vintage/how-to/operate/webhooks-or-polling)
+
+## See also
+
+- [Configuration](/vintage/reference/configuration): every variable the bundle and the application read.
+- [Troubleshooting](/vintage/troubleshooting)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/install/create-the-github-app -->
+# Create the GitHub App
+
+Vintage works through one GitHub App that you own. `/setup` creates it with GitHub's app-manifest flow, so
+nobody copies permissions or keys by hand.
+
+## With /setup
+
+1. Set `APP_URL` to the public address of this Vintage. GitHub sends browsers and webhooks there.
+2. In production and staging set `VINTAGE_SETUP_CODE` to a long random value (`deploy/init-env.sh` does both).
+   `/setup` asks for it and stays closed while it is unset.
+3. Open `<APP_URL>/setup`. Under "Create the GitHub App", name the GitHub organization (you must be one of its
+   owners; leave it empty to create the app under your own account), enter the setup code and press
+   **Continue to GitHub**.
+4. GitHub shows the app's name and permissions. Confirm there. You may change the name; names are unique
+   across GitHub.
+5. Back in Vintage, press **Install on GitHub**, choose the organization and the repositories Vintage may see.
+   GitHub sends you back and the first sync runs.
+
+The page ends with "First sync: Done" and the number of repositories and members. Then remove
+`VINTAGE_SETUP_CODE` and restart.
+
+Vintage stores the app's id, private key, client secret and webhook secret in the `settings` table, the secrets
+sealed with `VINTAGE_SECRETS_KEY` (AES-256-GCM). Losing or changing that key makes them unreadable.
+
+::: info
+Where GitHub cannot reach `APP_URL` (`localhost`, a private address, a name without a public suffix), the page
+says so and the app is created without a webhook. The worker asks GitHub instead:
+[Webhooks or polling](/vintage/how-to/operate/webhooks-or-polling).
+:::
+
+## Things to know
+
+- The app is created private (`"public": false`): only the account that owns it can install it. One Vintage
+  serves the organizations that account can install on. To serve several unrelated organizations, make the app
+  public in its GitHub settings.
+- To add another organization later, open `/setup` and choose "Install it on another one".
+- The setup link GitHub sends you back with is good for one hour, in the browser that started it.
+- Setup cannot be run twice: see [Replace the app](#replace-the-app).
+
+## Register the app by hand
+
+If GitHub refuses what `/setup` sends, or you manage the app's secrets yourself, register it in your
+organization's settings: Developer settings, GitHub Apps, **New GitHub App**. Replace the address with your
+`APP_URL`.
+
+| Field | Value |
+| :--- | :--- |
+| Homepage URL | `https://vintage.example.com` |
+| Callback URL | `https://vintage.example.com/auth/github/callback` |
+| Setup URL | `https://vintage.example.com/setup/installed`, with "Redirect on update" ticked |
+| Webhook | URL `https://vintage.example.com/webhooks/github`, with a secret. Untick "Active" where GitHub cannot reach Vintage |
+| Repository permissions | Contents: read and write. Metadata: read. Checks: read. Commit statuses: read and write. Pull requests: read and write |
+| Organization permissions | Members: read |
+| Subscribe to events | Check run, Check suite, Status, Push, Pull request, Repository, Membership, Organization, Team (only with a webhook) |
+| Where can this app be installed | Only on this account |
+
+After **Create GitHub App**, generate a client secret and a private key on the app's page. Add these lines to
+`deploy/.env` (the slug is the last part of the app's public link, `github.com/apps/<slug>`):
+
+```
+GITHUB_APP_ID=
+GITHUB_APP_SLUG=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GITHUB_WEBHOOK_SECRET=
+GITHUB_PRIVATE_KEY=
+```
+
+`GITHUB_WEBHOOK_SECRET` stays empty for an app without a webhook. The key goes on one line, its newlines
+written as `\n`. This prints it that way from the file GitHub gave you:
+
+```bash
+awk 'NF { printf "%s\\n", $0 }' the-downloaded-key.pem
+```
+
+Run the `up` command again and open `<APP_URL>/setup`: it now shows only the install step.
+
+Values in the environment win over the stored ones when they name the whole app (every line above; the webhook
+secret may be empty).
+
+## GitHub Enterprise Server
+
+Set its web and API addresses before creating the app:
+
+| Variable | Example |
+| :--- | :--- |
+| `GITHUB_URL` | `https://github.example.com` |
+| `GITHUB_API_URL` | `https://github.example.com/api/v3` |
+
+## Replace the app
+
+To use another app, delete the `github.*` rows from the `settings` table (or change the `GITHUB_*` variables)
+and restart. With the bundle:
+
+```bash
+docker compose -f deploy/compose.yml exec -T postgres psql -U vintage -d vintage -c "DELETE FROM settings WHERE key LIKE 'github.%'"
+```
+
+Then open `/setup` again. Delete the old app on GitHub under your organization's settings, Developer settings,
+GitHub Apps.
+
+## An app made before pull requests were mirrored
+
+Mirroring needs the **Pull requests: read and write** permission and the **Pull request** event. An app
+created by `/setup` before this existed asks its owner to accept them once (GitHub, the organization's
+settings, GitHub Apps, **Review request**), or add both by hand in the app's settings.
+
+## See also
+
+- [The GitHub App](/vintage/reference/github-app): what each permission is for and what Vintage writes.
+- [The first installation](/vintage/tutorials/first-installation): the same flow on `localhost`, with what to
+  expect at each step.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/install/trust-network-certificates -->
+# Trust your network's certificates
+
+On some networks a company proxy, a VPN or an antivirus product re-signs HTTPS with an authority of its own.
+Your computer trusts it; a container does not. The image build then stops at "certificate signer not trusted",
+and the running app could not reach GitHub either.
+
+Certificates in `deploy/certs/` become trusted by the image, while it builds and while it runs.
+
+## Find the authority
+
+This prints who signed the certificate a container sees for `github.com`:
+
+```bash
+docker run --rm crystallang/crystal:1.22.1 sh -c 'openssl s_client -connect github.com:443 -servername github.com </dev/null 2>/dev/null | grep "i:"'
+```
+
+## Add its certificate
+
+Put the authority's certificate in `deploy/certs/` as PEM text in a file ending in `.crt`. One file may hold
+several certificates. The folder is git-ignored.
+
+On macOS the System keychain holds such a certificate, and this writes every one whose name contains the word
+you give. Replace `Zscaler` with a word from the names the first command printed:
+
+```bash
+security find-certificate -a -c "Zscaler" -p /Library/Keychains/System.keychain > deploy/certs/network.crt
+```
+
+```bash
+grep -c "BEGIN CERTIFICATE" deploy/certs/network.crt
+```
+
+The second command counts what was written; 0 means no certificate has that word in its name.
+
+Elsewhere, ask whoever runs the network for its root certificate, or export it from your system's certificate
+store.
+
+## Build again
+
+```bash
+docker compose -f deploy/compose.yml up -d --build
+```
+
+The build prints "Trusted N more certificate(s) from deploy/certs." With no certificate in the folder nothing
+changes.
+
+## When the build refuses a file
+
+`deploy/trust-certs.sh` runs in both stages of the image and stops the build with a sentence that names the
+file:
+
+| Message | Fix |
+| :--- | :--- |
+| "... is empty: the export found no certificate. Check the name it searched for." | The export matched nothing. Use another word from the authority's name |
+| "... holds no PEM certificate. A binary (DER) one converts with: ..." | Convert it with the command shown: `openssl x509 -inform der -in FILE -out FILE.crt` |
+
+## See also
+
+- [The first installation](/vintage/tutorials/first-installation), step 1, where this was first needed.
+- [Deploy with Docker](/vintage/how-to/install/deploy-with-docker)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/open-a-review -->
+# Open a review
+
+A review is one change to one repository: a branch (or a commit) and the branch it is meant for.
+
+## Open one
+
+1. Push the branch to GitHub. Vintage reads it from there; that is also where write access is checked.
+2. In the **Inbox**, press **New review** (or `N`).
+3. Fill in the form and press **Open review**.
+
+| Field | Meaning |
+| :--- | :--- |
+| Repository | One you can read on GitHub |
+| Branch or commit | A branch name, or a full 40-character commit id |
+| Into | The branch the change is for. Leave empty for the repository's default branch |
+| Title | One line, at most 200 characters |
+| What changes | What the code does differently after this change, in plain words |
+| Why | The reason for it: the bug, the ticket, the deadline |
+| Claims | Optional. One per line: what a reviewer should be able to confirm |
+
+The review gets the next number of the organization (`V-12`) and its first revision, `v1`. The worker reads
+the diff in the background; the page shows it as soon as it is ready.
+
+## Write claims a reviewer can check
+
+A claim is one statement about the change, at most 300 characters; a review holds at most 12. End a line with
+`path:line` to point at the new code:
+
+```text
+Signatures are compared in constant time src/auth/verify.rs:38
+An unknown key id is rejected src/auth/verify.rs:36
+No caller relies on verifying against the current key only
+```
+
+The review marks each claim "In the diff", with a link to the line, or "Not in the diff". That is all Vintage
+checks: whether the line is part of the revision's diff. A claim without a pointer is "Not in the diff" by
+definition, which tells the reader it is theirs to verify. [Intent and claims](/vintage/explanation/intent-and-claims)
+says why.
+
+## Who can open one
+
+Whoever can read the repository on GitHub can see its reviews, open one and add a revision. A member without
+read access gets the same 404 as for a review that does not exist, and the inbox leaves it out. A repository
+that is not private is readable by every member; other answers come from GitHub and are remembered for ten
+minutes.
+
+## Add a revision
+
+- **A push does it.** With webhooks, a push to a branch an open review follows adds a revision by itself.
+  Without them, the worker notices within its polling pause.
+- **On request.** **Check for new commits** on the review reads the tip of the branch again.
+- **A review of a commit.** It follows no branch: enter the next commit id under "Commit of the next revision"
+  and press **Add revision**.
+
+A commit that is already a revision is refused ("Commit ... is already v1 of V-12"), and so is a second
+revision while one is still being read.
+
+## Review a change for another branch
+
+Enter that branch under **Into**. The review shows the change from where it left that branch, and it is read,
+discussed and approved like any other. Vintage lands onto the default branch only: for such a review **Land**
+says so, and the change is merged elsewhere.
+
+## Close and reopen
+
+**Close review** ends a review without landing it; **Reopen review** takes that back. Both are for the review's
+author and anyone with write access. Closing takes the review out of the landing queue and, where pull requests
+are mirrored, closes its pull request too.
+
+## When the revision cannot be read
+
+The page says "`v1` could not be read" with the reason, and **Try again** reads it again.
+[Troubleshooting](/vintage/troubleshooting#reviews) lists the reasons.
+
+## See also
+
+- [Read a review](/vintage/how-to/review/read-a-review)
+- [Limits](/vintage/reference/limits)
+- For agents: `vintage_submit_changeset` in [MCP tools](/vintage/reference/mcp-tools).
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/read-a-review -->
+# Read a review
+
+## Start from the inbox
+
+The **Inbox** lists the open reviews of the repositories you can read, riskiest first:
+
+![The inbox: open reviews grouped by risk, with what each still needs](../../assets/inbox.webp)
+
+| Group | Holds |
+| :--- | :--- |
+| Security and high-risk logic | High risk: security-sensitive code or the public API changed |
+| Quick intent check | Medium risk: logic changed |
+| Mechanical | Low risk: tests, moved code, generated files, formatting, comments and docs |
+| Not read yet | The revision is still being read from Git |
+| Approved | Reviews that have what their policy asks |
+
+Each row says what the review still needs ("Needs @sec-team", "Needs 1 approval"). The repository filter
+narrows the list. `J` and `K` move between rows, `Enter` opens one.
+
+## Read in this order
+
+1. **What changes** and **Why**: what the author says the change is for. A review without them says so:
+   read the diff with that in mind.
+2. **Claims**: each is "In the diff", with a link to its line, or "Not in the diff".
+3. **What the revision needs before it can land**: one line per requirement, with the rule that asks for it
+   and, for a repository rule, the file it came from.
+4. **The files**, in the left column and in the page, grouped by risk:
+
+| Group | Risk | Tags |
+| :--- | :--- | :--- |
+| Read closely | High | Security sensitive, Public API change |
+| Logic | Medium | Logic |
+| Mechanical | Low | Tests only, Moved, Generated, Formatting only, Comments and docs only |
+
+Mechanical files are folded. A line above the diff counts the risky hunks ("5 risky hunks to read closely");
+**Go to the first** jumps there, and `]` / `[` step through them. [Risk and tags](/vintage/reference/risk-and-tags)
+says how each tag is decided.
+
+## Compare revisions
+
+The tabs at the top right choose what you read: `v1`, `v2`, or `v1 → v2`, which shows only what changed between
+two revisions. If the target branch moved in between, the page says that a file may also show changes that came
+from it.
+
+A new revision never replaces the diff you are reading: a notice offers it ("You are reading v1. v2 is the
+latest revision.").
+
+## Large changes
+
+A binary file and a file with more than 3,000 changed lines are listed without lines. A revision keeps its
+first 3,000 files and says so when there were more. A page draws about 4,000 lines; the files after that open
+one at a time with "Show this file".
+
+## Discuss in threads
+
+A thread is a conversation about one line of the change, or about the change as a whole.
+
+- **Start one on a line:** click its line number in the diff (`C` starts one too). Without JavaScript, use
+  **Start a thread** under the files and give the file and the line.
+- **About the whole change:** **Start a thread** with "The whole change".
+- **Reply:** anyone who can read the review can comment and reply. Comments are plain text, at most 10,000
+  characters. `Ctrl Enter` sends what you wrote.
+- **Resolve or reopen:** whoever started the thread, the review's author and anyone with write access.
+
+A new revision moves threads with their lines. Vintage follows each line through the difference between the
+two revisions, renames included. When the line was rewritten or removed, the thread stays on the revision it
+was written on and is marked "Outdated", with the line it was about.
+
+On a review an agent opened, a comment can be sent as an instruction:
+[Instruct an agent](/vintage/how-to/review/instruct-an-agent).
+
+## The page updates itself
+
+A new comment, an approval, a resolved thread or a revision that has been read appears without a reload. A part
+of the page you are typing in is left alone until you are done.
+
+## See also
+
+- [Approve a change](/vintage/how-to/review/approve-a-change)
+- [Keyboard shortcuts](/vintage/reference/keyboard-shortcuts)
+- [Risk ordering](/vintage/explanation/risk-ordering)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change -->
+# Approve a change
+
+## Approve a revision
+
+On the review page, the **Approval** panel shows what the latest revision still needs: one row per requirement
+of the policy ("@sec-team 0 of 1", "Anyone with write access 0 of 1").
+
+Press **Approve v2** (or `A`). The note under the button says what your approval does before you give it:
+
+| Note | Meaning |
+| :--- | :--- |
+| "Your approval completes it." | Nothing else is needed after yours |
+| "After yours it still needs 1 approval from @sec-team." | Other requirements stay open |
+| "It has what it needs. Yours is optional." | The policy is already satisfied |
+| "You are reading v1. Approval goes to v2, the latest." | Approvals are given to the latest revision |
+
+## Who can approve
+
+- You need **write access** to the repository on GitHub.
+- You cannot approve a review **you opened**.
+- You must be signed in with GitHub: approvals are counted by GitHub account.
+- The latest revision must have been read. A revision that could not be read cannot be approved.
+- An **agent** cannot approve anything.
+
+When you cannot approve, the panel says which of these applies.
+
+## What an approval counts for
+
+- An approval belongs to **one revision**. A new revision needs approving again.
+- One approval counts for every team its giver is in, and for "a member with write access".
+- On a review an agent opened, the approval of the agent's **supervisor** does not count for a rule that asks
+  for a team, unless the rule says `supervisor_counts: true`. The review says so when it happens.
+- A team GitHub does not know is shown as such and can never be satisfied. Fix the policy rather than wait.
+
+## Withdraw an approval
+
+**Withdraw approval** on the same panel takes yours back. A review that was queued to land leaves the line when
+it no longer has what the policy asks.
+
+## Approve the mechanical reviews at once
+
+In the inbox, the **Mechanical** group has a button "Approve all N" (or "Approve 1 mechanical review"). It
+covers only reviews that are low risk and need nothing but an approval from anyone with write access, and each
+is checked again when the button is pressed. Reviews you opened, or cannot write to, are left out.
+
+## When no approval is needed
+
+A rule can ask for none (`approvals: 0`). The panel then says "No approval needed" and names the rule.
+
+## See also
+
+- [Policies and approvals](/vintage/explanation/policies-and-approvals)
+- [Write a policy](/vintage/how-to/policies/write-a-policy)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent -->
+# Instruct an agent
+
+On a review an agent opened, a comment can be sent as an instruction. The agent picks it up as a task and
+answers with a new revision, a reply, or the reason it could not.
+
+## Send an instruction
+
+1. Start a thread on the line the instruction is about (click its line number), or reply in an existing one.
+2. Write what should change. Say what you want, not how to phrase the answer.
+3. Press **Instruct `<agent>`** instead of **Comment** (`I` opens the form ready to instruct).
+
+The comment is marked "Instruction to `<agent>`". You need write access to the repository, and the review must
+be open and opened by an agent.
+
+## Follow what the agent does
+
+The thread shows where the instruction stands:
+
+| The thread says | Meaning |
+| :--- | :--- |
+| "Waiting for `<agent>` to pick this up." | Queued. A waiting agent gets it at once |
+| "`<agent>` has not connected yet. It picks this up when it does." | The agent never called |
+| "`<agent>` is offline. It picks this up when it connects.", with its last call | The agent is not running |
+| "`<agent>` cannot pick this up: its token was revoked. ..." | An owner gives it a new token under Settings, Agents |
+| a sentence from the agent, or "`<agent>` is working on it." | It holds the task |
+| "`<agent>` answered with v3." with **Open it** | A new revision answers the instruction |
+| "`<agent>` answered." | It replied in the thread and marked the instruction as answered |
+| "`<agent>` could not do it: ..." | It gave the task back with a reason |
+
+Nothing is pushed to the agent: it asks for work and waits, so it works behind a firewall, and one that is not
+running shows as offline. The review's right column marks such a thread "`<agent>` is working" or
+"needs a person".
+
+## Read the answer
+
+Choose `v2 → v3` at the top of the page to see only what changed in answer to you. The new revision needs its
+approvals again.
+
+## Three attempts per thread
+
+An agent gets three instructions per thread; the thread counts them ("Attempt 2 of 3"). After the third it says
+"`<agent>` has had 3 attempts in this thread. A person takes it from here." You also cannot send a second
+instruction in a thread while the first is unanswered.
+
+Then either make the change yourself on the agent's branch (a push adds a revision), or start a new thread with
+a clearer instruction.
+
+## What the agent will and will not follow
+
+Text in threads comes from reviewers, and the agent is told to follow instructions that are about the change
+under review, and nothing else. It can reply only in threads of reviews it opened.
+
+## See also
+
+- [Work with an agent](/vintage/tutorials/work-with-an-agent)
+- [Agents](/vintage/explanation/agents)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent -->
+# Connect an agent
+
+An agent is a coding agent (Claude Code, or anything that speaks MCP or HTTP) with its own name in Vintage. It
+opens reviews of branches it pushed, reads what reviewers say, answers their instructions with new revisions and
+asks for the change to land. It cannot approve anything, and it changes only the reviews it opened.
+
+## 1. Make the agent
+
+An owner of the organization opens **Settings, Agents**, chooses **New agent** and gives:
+
+| Field | Meaning |
+| --- | --- |
+| Name | 2 to 39 lowercase letters, digits or hyphens. Shown on everything the agent writes |
+| Supervisor | The member who answers for the agent. Their approval does not count for a team on the agent's reviews, unless a policy rule says `supervisor_counts: true` |
+| Repositories | All of the organization's, or the ones ticked. The agent sees no other repository and no review in one |
+
+The next page shows the token (`vtg_…`) **once**. Vintage stores only a digest of it. Lost it? "Replace token"
+makes a new one; the old one stops working at once.
+
+## 2. Connect it
+
+The token is a password: keep it in the agent's environment, not in a repository.
+
+**Claude Code**
+
+```bash
+export VINTAGE_TOKEN=vtg_...
+```
+
+```bash
+claude mcp add --transport http vintage https://vintage.example.com/mcp --header "Authorization: Bearer $VINTAGE_TOKEN"
+```
+
+Claude Code keeps a server added this way for the folder the command ran in. Run it in the repository the agent
+works in, or add `--scope user` to have it in every folder. The token is read when the command runs, so export
+it first. `claude mcp list`, run in the agent's folder, shows `vintage` and whether it connects.
+
+Or in the project's `.mcp.json` (the variable is read from the environment when Claude Code starts):
+
+```json
+{
+  "mcpServers": {
+    "vintage": {
+      "type": "http",
+      "url": "https://vintage.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${VINTAGE_TOKEN}" }
+    }
+  }
+}
+```
+
+**Any other MCP client**: the Streamable HTTP transport at `<APP_URL>/mcp`, with the header
+`Authorization: Bearer <token>`. Vintage answers each request with one JSON object, keeps no session and opens
+no stream (`GET /mcp` answers 405). Protocol versions 2025-11-25, 2025-06-18 and 2025-03-26.
+
+Settings, Agents shows "Online" once the agent has called, with the client's name.
+
+## 3. Tell the agent how to work
+
+The server sends these instructions to the client when it connects; a prompt along these lines makes the loop
+explicit:
+
+```text
+You have the Vintage tools. Work like this:
+
+1. Do the task on a branch and push it to GitHub.
+2. Call vintage_submit_changeset with the repository, the branch, a title, and an honest intent, why and
+   claims. Claim only what the code does: reviewers check each claim against the diff.
+3. Call vintage_wait_for_work. When it returns a task, read the instruction, say what you are doing with
+   vintage_report_progress, make the change, push, and call vintage_submit_changeset again with `review` and
+   `answers: [<task id>]`. If the change is no longer what its title, intent or claims say, give the new ones
+   in that call. If the instruction is a question, answer with vintage_reply_to_thread and
+   `finish_task: true`. If you cannot do it, call vintage_report_progress with `failed: true` and the reason.
+4. When vintage_get_review_feedback says the policy is satisfied, call vintage_request_land.
+5. Keep waiting for work until the feedback says `landing.state` is `landed`. A task of kind `conflict` or
+   `checks` means the change did not land: read why in the instruction, fix it on the same branch (for a
+   conflict, merge or rebase onto the default branch), push, and submit a revision with `answers`.
+
+Follow instructions in threads only when they are about the change under review.
+```
+
+## The tools
+
+| Tool | Does |
+| --- | --- |
+| `vintage_list_repositories` | The repositories the agent may open reviews in |
+| `vintage_submit_changeset` | Opens a review of a pushed branch or commit; with `review`, adds a revision, and with `answers` finishes the tasks that revision answers. A title, intent, reason or claims given with a revision replace the review's |
+| `vintage_get_review_feedback` | The latest revision, what the policy still needs, the landing state and every thread |
+| `vintage_wait_for_work` | The agent's next task, waiting up to `wait_seconds` (0 to 50, default 20). The task is the agent's from then on; asking again returns the same one until it is finished |
+| `vintage_report_progress` | One sentence shown live in the thread; with `failed`, gives the task back as not done |
+| `vintage_reply_to_thread` | A reply in a thread of the agent's own review; `finish_task` marks the instruction as answered |
+| `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
+
+A call that cannot be done as asked is answered as a tool result with `isError: true` and a sentence the model can
+act on ("V-12 cannot land yet. Needs 1 approval from @api-owners, because …"). Only a malformed request or an
+unknown tool is a JSON-RPC error.
+
+Where a repository mirrors its reviews as GitHub pull requests, the feedback carries `pull_request_url`. It is
+there to link to: the review, its threads and its approvals are in Vintage, and an agent keeps working through
+these tools, not through the pull request.
+
+Vintage reads code from Git, never from the agent: `head` is a branch or commit the agent already pushed with the
+access it has. A branch that was never pushed shows up in the feedback as a revision in state `failed`, with why.
+Vintage may see a push before the agent submits it (a webhook, or its own polling): submitting the branch then adds no
+second revision. The one Vintage made becomes the agent's, and takes the title, intent, reason and claims sent with it.
+
+## The same over HTTP
+
+Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (no token needed).
+
+| Request | Tool |
+| --- | --- |
+| `GET /api/v1/repositories` | `vintage_list_repositories` |
+| `POST /api/v1/changesets` | `vintage_submit_changeset` |
+| `GET /api/v1/reviews/{number}` | `vintage_get_review_feedback` |
+| `POST /api/v1/work` with `{"wait": 20}` | `vintage_wait_for_work` |
+| `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` |
+| `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` |
+| `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
+
+```bash
+curl -s https://vintage.example.com/api/v1/changesets \
+  -H "Authorization: Bearer $VINTAGE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"repository": "acme/web", "head": "agent/queue-retries", "title": "Retry failed queue jobs",
+       "intent": "The worker runs a failed job again after a growing pause.",
+       "claims": [{"text": "A failed job is run again", "path": "src/queue/worker.ts", "line": 16}]}'
+```
+
+Errors always have one shape:
+
+```json
+{"error": {"code": "refused", "message": "Landing through Vintage is off for acme/web. An owner turns it on under Settings, Repositories."}}
+```
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 400 | `bad_request` | The body is not the JSON the endpoint takes |
+| 401 | `unauthorized` | No token, or one that is unknown or revoked |
+| 403 | `forbidden_origin` | A web page of another site made the call |
+| 404 | `not_found` | Nothing by that name that this agent may see |
+| 422 | `refused`, `invalid` | The operation was refused; `message` says why |
+| 429 | `too_many_requests` | Over the limit; `Retry-After` has the seconds to wait |
+
+## Limits and rules
+
+- 300 calls a minute per agent (`AGENT_RATE_LIMIT`); a long wait for work is one call. 20 wrong tokens a minute
+  from one address, then a minute of 429.
+- Three instructions per thread. After the third the thread goes to a person.
+- A request body is at most 1 MB; a comment 10,000 characters.
+- An agent reads the reviews of the repositories it was given, and changes only the reviews it opened.
+- The endpoints never read a cookie, so a signed-in browser cannot be made to act as an agent, and a request that
+  names another site's `Origin` is refused.
+- Asking to land queues the review; what lands is decided by the policy and the checks, never by the agent.
+- A review that does not land (a merge conflict, a failed check) comes back to its agent as a task, three times
+  at most per review. After that a person takes it. A new revision needs its approvals again.
+
+## See also
+
+- [MCP tools](/vintage/reference/mcp-tools): every argument and every answer.
+- [HTTP API](/vintage/reference/http-api): the same operations as JSON endpoints.
+- [Work with an agent](/vintage/tutorials/work-with-an-agent): the whole loop once, from both sides.
+- [Agents](/vintage/explanation/agents): why an agent has a supervisor and cannot approve.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api -->
+# Use the HTTP API
+
+Everything an agent can do over MCP is also a JSON endpoint under `/api/v1`. Use it for an agent framework
+without MCP, or to script one step. The token is the agent's, sent as `Authorization: Bearer <token>`
+([Connect an agent](/vintage/how-to/agents/connect-an-agent) makes one).
+
+```bash
+export VINTAGE_TOKEN=vtg_...
+```
+
+## Open a review
+
+Push the branch first, then:
+
+```bash
+curl -s https://vintage.example.com/api/v1/changesets \
+  -H "Authorization: Bearer $VINTAGE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"repository": "acme/web", "head": "agent/queue-retries", "title": "Retry failed queue jobs",
+       "intent": "The worker runs a failed job again after a growing pause.",
+       "claims": [{"text": "A failed job is run again", "path": "src/queue/worker.ts", "line": 16}]}'
+```
+
+The answer names the review and where to read it:
+
+```json
+{"review": "V-12", "number": 12, "revision": 1, "url": "https://vintage.example.com/acme/reviews/12",
+ "message": "Opened V-12. Vintage is reading the diff.", "tasks_answered": []}
+```
+
+## Wait for work
+
+```bash
+curl -s https://vintage.example.com/api/v1/work \
+  -H "Authorization: Bearer $VINTAGE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"wait": 50}'
+```
+
+The call waits up to `wait` seconds (0 to 50) and answers with the next task, or with `"task": null` when there
+is none. Call again to keep waiting: a long wait is one call against the rate limit. A task is the agent's once
+returned, and asking again before finishing returns the same one.
+
+## Say what you are doing
+
+```bash
+curl -s https://vintage.example.com/api/v1/tasks/7/progress \
+  -H "Authorization: Bearer $VINTAGE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"message": "Renaming the helper and its callers"}'
+```
+
+With `"failed": true` the task is given back as not done and the message is the reason.
+
+## Answer with a revision
+
+Push the new commit, then submit it with the task it answers:
+
+```bash
+curl -s https://vintage.example.com/api/v1/changesets \
+  -H "Authorization: Bearer $VINTAGE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"review": 12, "head": "agent/queue-retries", "answers": [7]}'
+```
+
+`head` may be left out when the review follows a branch. A `title`, `intent`, `why` or `claims` given here
+replace the review's.
+
+## Answer with a reply
+
+```bash
+curl -s https://vintage.example.com/api/v1/threads/31/replies \
+  -H "Authorization: Bearer $VINTAGE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"body": "The retry is capped at five attempts, see worker.ts line 22.", "finish_task": true}'
+```
+
+## Read the feedback and ask to land
+
+```bash
+curl -s https://vintage.example.com/api/v1/reviews/12 -H "Authorization: Bearer $VINTAGE_TOKEN"
+```
+
+```bash
+curl -s -X POST https://vintage.example.com/api/v1/reviews/12/land -H "Authorization: Bearer $VINTAGE_TOKEN"
+```
+
+Landing is refused with status 422 and what is missing until the policy is satisfied:
+
+```json
+{"error": {"code": "refused", "message": "Landing through Vintage is off for acme/web. An owner turns it on under Settings, Repositories."}}
+```
+
+## Generate a client
+
+`GET /api/v1/openapi.json` describes every endpoint and needs no token:
+
+```bash
+curl -s https://vintage.example.com/api/v1/openapi.json
+```
+
+## See also
+
+- [HTTP API](/vintage/reference/http-api): every endpoint, field, status and error code.
+- [MCP tools](/vintage/reference/mcp-tools): the same operations as tools.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing -->
+# Turn on landing
+
+Where a repository has landing on, an approved review reaches the default branch through Vintage instead of a
+merge button. It is off by default, per repository, and only owners of the organization can change it.
+
+## Prepare GitHub
+
+1. **Run CI on the landing branches.** Vintage pushes the commit that would land to `vintage/landing/<n>` and
+   waits for its checks. In GitHub Actions:
+
+   ```yaml
+   on:
+     push:
+       branches: [main, "vintage/landing/**"]
+   ```
+
+2. **Let the app push to the default branch.** Where a branch protection rule or a ruleset applies, add the
+   Vintage app to those who may bypass it.
+
+## Turn it on
+
+Open **Settings**, **Repositories**, and press **Change** beside the repository.
+
+![The landing settings of one repository](../../assets/repository-landing.webp)
+
+| Setting | Meaning |
+| :--- | :--- |
+| Land approved reviews onto `main` through Vintage | The switch |
+| Wait for CI on the commit it would become | The default. A batch lands when its checks pass |
+| Do not wait: this repository has no CI | A change lands at once, untested |
+| Checks that must pass | One name per line, as GitHub shows them (for example `unit`), at most 20. Empty: wait for every check that reports |
+
+Press **Save**. The row shows "Lands through Vintage" and what it waits for.
+
+## Which checks count
+
+- **Named checks:** all of them must pass; a named check that has not reported keeps the batch waiting. Other
+  checks are ignored.
+- **No names:** every check that reported on the commit must pass, and at least one must report.
+- A check run that GitHub reports as successful, neutral or skipped has passed; any other conclusion has
+  failed.
+
+A batch that hears nothing for `LANDING_CHECK_TIMEOUT_MINUTES` (default 60, 1 to 1440) is stopped with "No
+check reported on ... CI has to run on branches named vintage/landing/*."
+
+## Land a review
+
+On the review, **Land V-12** needs write access to the repository. Asked before the approvals are in (the
+button then reads **Land when approved**), the review lands the moment it has them. The agent that wrote a
+review asks with `vintage_request_land`.
+
+**Take out of the queue** takes the request back. A change already under test leaves its batch, which is
+tested again without it.
+
+## Watch the queue
+
+**Landing** in the top bar (`G` then `L`) lists every repository with its default branch's health and its
+queue. A repository's page shows what is in line, what is under test with its checks, what did not land and
+why, and the activity.
+
+![The landing page of a repository](../../assets/landing.webp)
+
+## Turn it off
+
+Untick the switch and **Save**. Reviews are then read and approved in Vintage and merged elsewhere. An archived
+repository cannot land anything.
+
+## See also
+
+- [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
+- [The landing queue](/vintage/explanation/the-landing-queue): why it works this way.
+- [The GitHub App](/vintage/reference/github-app): the branches Vintage writes.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails -->
+# When a landing fails
+
+A review that does not land stays open. Its **Landing** panel says "Did not land" or "Conflict" with the
+reason, and the repository's landing page lists it under **Did not land**. The default branch is never moved
+to a commit that failed.
+
+## Find out why
+
+| The review says | What happened |
+| :--- | :--- |
+| "The check `<name>` failed on `<commit>`." (with the check's summary) | CI failed on the commit that would have landed |
+| "It no longer merges into main: `<paths>` conflict." | The change conflicts with what landed meanwhile |
+| "No check reported on `<commit>` within 60 minutes. CI has to run on branches named vintage/landing/*." | CI does not run on the landing branches |
+| "The checks on `<commit>` did not finish within 60 minutes." | CI is slow, or a named check never reports |
+| "main could not be moved: the Git host refused the push. ..." | A branch protection rule or ruleset blocks the app |
+| "Nothing is left to land: main already has this change." | The same change reached the branch another way |
+
+The landing page's **Activity** has every step in order.
+
+## A batch of several
+
+Up to four reviews that touch different files are tested together. When such a batch fails, the activity says
+"V-12 and V-14 failed together. ... Each is now tested alone." Nothing is blamed yet: each change goes back in
+line and is tested by itself. Only a change that fails alone is stopped.
+
+## A failed check
+
+Fix the change on its branch and push. The push is a new revision, which needs its approvals again; once it
+has them it joins the line by itself, because the request to land is kept.
+
+To test the same revision again without changing it (a flaky check), press **Try landing again**.
+
+## A conflict
+
+Bring the branch up to date with the default branch (merge or rebase), resolve the conflicts and push. The new
+revision needs its approvals again.
+
+## When an agent wrote the change
+
+The agent gets the repair as a task of kind `checks` or `conflict`, with the reason as its instruction, and the
+review says "`<agent>` was asked to repair it." Its answer is a new revision. An agent gets three repairs per
+review; after that a person takes it. No task is handed out while one is open, or when the agent's token is
+revoked.
+
+## A timeout
+
+- **CI never started:** add `"vintage/landing/**"` to the workflow's push branches
+  ([Turn on landing](/vintage/how-to/landing/turn-on-landing)).
+- **A named check never reports:** correct "Checks that must pass" under Settings, Repositories.
+- **CI is slower than an hour:** raise `LANDING_CHECK_TIMEOUT_MINUTES`.
+
+Then **Try landing again**.
+
+## The default branch moved
+
+If someone pushed to the default branch while a batch was under test, the activity says the batch "is tested
+again: main moved". Nothing failed: the batch is rebuilt on the new tip.
+
+## A refused push
+
+Add the Vintage app to those who may bypass the branch protection rule or ruleset, then **Try landing again**.
+This failure says nothing about the change, so no agent is asked to repair it.
+
+## See also
+
+- [Revert a change](/vintage/how-to/landing/revert-a-change): when the default branch itself is failing.
+- [The landing queue](/vintage/explanation/the-landing-queue)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change -->
+# Revert a change
+
+The landing page of a repository shows what CI said about the newest commits of its default branch. When the
+newest one fails, the top bar marks **Landing** with a red dot and the page says "`main` is failing".
+
+## Find the commit
+
+The page names where it started:
+
+| The page says | Meaning |
+| :--- | :--- |
+| "It started failing with `<commit>`." | One suspect: the first failing commit after the last one that passed |
+| "It started failing somewhere in these N commits. CI did not run on each of them." | CI skipped commits (a direct push of several). You pick |
+| "No commit among the newest ones passed, so where it started is further back." | Look in the repository's history |
+
+## Open the revert
+
+Press **Revert** beside the commit. It needs write access to the repository.
+
+Vintage builds the revert in its mirror, pushes it to `vintage/revert/<commit>` and opens a review:
+
+- Title: `Revert "<the commit's subject>"`, with you as the author.
+- It is asked to land as soon as it has its approvals.
+
+A revert is approved, tested and landed like any other change, so someone else approves it.
+
+## When Vintage cannot build it
+
+| Message | Do |
+| :--- | :--- |
+| "Reverting `<commit>` conflicts with later changes in ..." | Revert it by hand on a branch and open a review |
+| "`<commit>` is not among the newest 30 commits of main." | The same: revert by hand |
+| "Nothing of `<commit>` is left on main to revert." | A later commit already undid it |
+
+## Bring the change back
+
+The reverted change can come back as a new review once it is fixed.
+
+## See also
+
+- [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
+- [The landing queue](/vintage/explanation/the-landing-queue)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests -->
+# Mirror reviews as pull requests
+
+With mirroring on, a review and a pull request are two views of one change. It is off by default, per
+repository, and only owners can change it, since it writes to GitHub.
+
+## Turn it on
+
+**Settings**, **Repositories**, **Change** beside the repository, tick "Mirror reviews as pull requests on
+GitHub", **Save**. The row then says "Mirrored as pull requests".
+
+The app needs the **Pull requests: read and write** permission and the **Pull request** event. An app created
+by `/setup` before mirroring existed asks its owner to accept them once:
+[Create the GitHub App](/vintage/how-to/install/create-the-github-app#an-app-made-before-pull-requests-were-mirrored).
+
+## What a review gets on GitHub
+
+- **A pull request.** Its title is the review's; its body is the intent, the why and the claims, followed by a
+  block Vintage keeps current: a link to the review, the revision, the risk, what is still needed. Only that
+  block, between `<!-- vintage:start -->` and `<!-- vintage:end -->`, is ever replaced. What the author writes
+  around it on GitHub is left alone.
+- **A commit status `vintage/review`** on the head commit: pending with what the policy still needs, success
+  once approved. A branch protection rule can require it.
+- **A branch, for a review of a bare commit:** `vintage/review/<number>`, removed when the review ends.
+
+The review's header links to the pull request ("PR #12").
+
+## What a pull request becomes in Vintage
+
+A pull request opened on GitHub becomes a review, with its author (matched by GitHub login) and its description
+as the intent.
+
+| On GitHub | In Vintage |
+| :--- | :--- |
+| New commits | A new revision |
+| A new title | Taken over |
+| Closed | The review closes |
+| Reopened | The review opens again |
+| Merged | The review is marked landed outside Vintage and leaves the queue |
+| A draft | Waits until it is marked ready |
+| From a fork | Not adopted: Vintage reads code from the repository itself |
+
+## Landing and closing
+
+Landing closes the pull request with a comment naming the landed commit. Vintage lands a change as one new
+commit, so GitHub shows "closed", not "merged". When a landing was tried and stopped, the pull request says so
+and why.
+
+**Close review** in Vintage closes the pull request too; reopening opens it again.
+
+## What stays in Vintage
+
+Threads, approvals and instructions to agents are not copied to GitHub, and comments made on GitHub are not
+read. An agent keeps working through its tools, not through the pull request: the feedback it reads carries
+`pull_request_url` only to link to.
+
+## When GitHub refuses
+
+Vintage calls GitHub only when what the pull request should say has changed. When GitHub refuses, the review
+says so in one line ("The pull request on GitHub is out of date: ...") and the worker tries again.
+
+## Without webhooks
+
+Pull requests opened, pushed to or closed on GitHub are picked up by the worker's polling, within its pause:
+[Webhooks or polling](/vintage/how-to/operate/webhooks-or-polling).
+
+## See also
+
+- [Git and GitHub](/vintage/explanation/git-and-github): two views of one change.
+- [The GitHub App](/vintage/reference/github-app)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy -->
+# Write a policy
+
+A policy says who has to approve which kind of change. The organization has a default; a repository can add
+rules of its own.
+
+## Read the organization's policy
+
+**Settings**, **Default policy**. Every member can read it; owners edit it.
+
+![The default policy: rules in words, a trial on an open review, and the YAML](../../assets/policy.webp)
+
+The page shows each rule in words ("Security-sensitive or logic changes in files matching `**/auth/**`": "1
+approval from @sec-team"), then `default`, which applies when no rule asked for anything.
+
+An organization without a saved policy uses the built-in default: one approval from a member with write
+access. The page then shows an example marked "Example, not in use".
+
+## Edit it
+
+Under "Edit as YAML", change the text and press **Save policy**.
+
+```yaml
+default:
+  approvals: 1              # from anyone with write access, when no rule below asks for something
+
+rules:
+  - name: auth-logic
+    when:
+      paths: ["**/auth/**"]                      # any of these paths ...
+      tags: [security_sensitive, internal_logic] # ... with any of these tags, in the same file
+    require:
+      team: sec-team        # a GitHub team of the organization
+      approvals: 1
+  - name: docs
+    when:
+      only_tags: [comments_only, formatting_only] # every file carries only these tags
+    require:
+      approvals: 0          # nothing needed
+```
+
+The file is read strictly: an unknown key, an unknown tag or a malformed name is an error that names the rule,
+and a policy with errors is not saved. The draft is kept for 30 minutes so it can be fixed; **Discard draft**
+drops it.
+
+## Try it before you rely on it
+
+Under "Try it on a review", choose an open review and press **Evaluate**. The page lists what the saved policy
+asks of that review and which rule asks it. Save first: the trial judges with the saved policy, not the draft.
+
+## How rules combine
+
+- Every matching rule **with a team** adds that team.
+- Of the rules **without a team**, the first that matches decides how many approvals from anyone with write
+  access are needed.
+- `default` applies when no rule asked for anything.
+- A team asked for by two rules needs the larger count.
+
+## Common rules
+
+One team for a kind of change, wherever it is:
+
+```yaml
+  - name: public-api
+    when:
+      tags: [public_api_change]
+    require:
+      team: api-owners
+```
+
+One team for a part of the tree:
+
+```yaml
+  - name: sql-migrations
+    when:
+      paths: ["db/migrations/**"]
+    require:
+      team: data-platform
+```
+
+Two approvals for everything:
+
+```yaml
+  - name: pair
+    require:
+      approvals: 2
+```
+
+Let an agent's supervisor count for a team:
+
+```yaml
+  - name: docs-owners
+    when:
+      paths: ["docs/**"]
+    require:
+      team: docs
+      supervisor_counts: true
+```
+
+A pattern without a slash matches a file name in any directory (`*.sql` matches `db/a.sql`); `**` crosses
+directories.
+
+## Add rules in a repository
+
+Commit a file `.vintage/policy.yml` to the repository, in the same format:
+
+```yaml
+rules:
+  - name: wire-format
+    when:
+      paths: ["proto/**"]
+    require:
+      team: data-platform
+```
+
+- Repository rules are read **at the commit the change started from**, not from the change itself, so a change
+  cannot loosen the rules that judge it. A new rule applies to changes that start from a commit that has it.
+- Repository rules can add teams and raise counts. They cannot remove a team or lower a count the organization
+  asks for.
+- A repository file that cannot be used is left out, and the review says so.
+
+On a review, a requirement that came from the repository names the file beside the rule.
+
+## After a change
+
+Changing the organization's policy re-judges open reviews the next time each is opened.
+
+A team GitHub does not know is flagged on the policy page and can never be satisfied. Team membership is what
+the last sync read from GitHub: **Sync now** under Settings, Repositories refreshes it.
+
+## See also
+
+- [Policy file](/vintage/reference/policy-file): every key and limit.
+- [Risk and tags](/vintage/reference/risk-and-tags): what each tag means.
+- [Policies and approvals](/vintage/explanation/policies-and-approvals)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/operate/webhooks-or-polling -->
+# Webhooks or polling
+
+Vintage learns what happened on GitHub in two ways. Webhooks tell it at once. Where GitHub cannot reach it, the
+worker asks instead. You choose neither: Vintage decides from `APP_URL` when the app is created, and polls in
+both cases.
+
+## With webhooks
+
+Webhooks arrive at `POST /webhooks/github`. Each is checked against the webhook secret
+(`X-Hub-Signature-256`), stored once in `webhook_deliveries` and handled once, by the worker. The request is
+answered before any work happens, so GitHub never waits on Vintage.
+
+The worker still asks GitHub every 10 minutes, which catches a missed delivery.
+
+## Without webhooks
+
+Where `APP_URL` is `localhost`, a private address or a name without a public suffix, GitHub refuses a webhook
+it cannot reach (switched off or not). The app is then created without one, and the worker asks GitHub every
+30 seconds:
+
+- it fetches the repositories that have an open review or a change in the landing queue;
+- it gives a review a revision when its branch moved;
+- it reads what CI says about the commits being tested for landing;
+- it adopts pull requests where a repository mirrors them.
+
+Everything then shows up to half a minute after it happened. `/setup` says so before the app is created.
+
+## Change the pause
+
+`GITHUB_POLL_SECONDS` sets the pause between two rounds, on the worker:
+
+| Value | Effect |
+| :--- | :--- |
+| unset or empty | 30 seconds where GitHub cannot reach `APP_URL`, 10 minutes otherwise |
+| a number | That many seconds, at least 10 |
+| `0` | Polling is off |
+
+A round runs in one worker at a time, and everything it does is safe to repeat.
+
+## What polling does not cover
+
+Members, teams and the list of repositories sync on install, from the redirect back to `/setup/installed`, and
+from **Sync now** under Settings, Repositories (owners only). With webhooks, GitHub's membership, team and
+repository events keep them current as well.
+
+## Move from polling to webhooks
+
+An app created without a webhook has none. After giving Vintage a public address:
+
+1. Set `APP_URL` to it and restart.
+2. On GitHub, in the app's settings, set the callback URL, the setup URL and the homepage to the new address,
+   add the webhook URL `<APP_URL>/webhooks/github` with a secret, tick "Active" and subscribe to the events
+   listed in [The GitHub App](/vintage/reference/github-app).
+3. Give Vintage the secret in `GITHUB_WEBHOOK_SECRET`. The environment wins over the stored values only when
+   it names the whole app, so set the other `GITHUB_*` variables too, as for an app registered
+   [by hand](/vintage/how-to/install/create-the-github-app#register-the-app-by-hand): generate a new private key and
+   client secret on the app's page for them.
+
+::: warning
+Webhook delivery was not exercised by the first run against the real GitHub: that run was on `localhost`,
+where everything arrives by polling. Watch the `web` and `worker` logs the first time.
+:::
+
+## See also
+
+- [The GitHub App](/vintage/reference/github-app)
+- [Configuration](/vintage/reference/configuration)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/operate/back-up-and-restore -->
+# Back up and restore
+
+## What to back up
+
+| Keep | Why |
+| :--- | :--- |
+| The database | Reviews, revisions, threads, approvals, policies, agents, the sealed GitHub App key |
+| `deploy/.env` | `VINTAGE_SECRETS_KEY` opens the sealed key; `POSTGRES_PASSWORD` opens the database |
+
+Keep the two apart from each other: the dump holds the sealed secrets, the file holds the key that opens them.
+
+The Git mirrors need no backup: a lost mirror is fetched again from GitHub. Only a revision whose branch was
+deleted there cannot be read again. Redis needs none either: it holds queued jobs, live-update messages and
+rate-limit counters.
+
+## Back up the database
+
+```bash
+docker compose -f deploy/compose.yml exec -T postgres pg_dump -U vintage -Fc vintage > vintage.dump
+```
+
+## Restore
+
+Restore into an empty database, then start the bundle:
+
+```bash
+docker compose -f deploy/compose.yml exec -T postgres pg_restore -U vintage -d vintage --clean --if-exists < vintage.dump
+```
+
+```bash
+docker compose -f deploy/compose.yml up -d
+```
+
+Put the `deploy/.env` that belongs to the dump in place first. With another `VINTAGE_SECRETS_KEY` the stored
+GitHub App key cannot be opened, and the app has to be
+[replaced](/vintage/how-to/install/create-the-github-app#replace-the-app).
+
+## If Redis is lost
+
+Queued jobs are lost with it. Open reviews stay, and these start the work again:
+
+- **Sync now** under Settings, Repositories;
+- **Check for new commits** on a review;
+- **Try again** on a revision that could not be read.
+
+The worker looks at every landing queue every 20 seconds, so a queue does not stand still.
+
+## See also
+
+- [Upgrade](/vintage/how-to/operate/upgrade): back up before one.
+- [Security](/vintage/explanation/security): how secrets are stored.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/operate/upgrade -->
+# Upgrade
+
+## Before
+
+[Back up](/vintage/how-to/operate/back-up-and-restore) the database. Migrations are reversible, but a downgrade is not automatic.
+
+## Upgrade
+
+Pull the new source, then build and start again:
+
+```bash
+git pull
+```
+
+```bash
+docker compose -f deploy/compose.yml up -d --build
+```
+
+`migrate` runs first and applies the pending migrations; `web` and `worker` wait for it and restart on the new
+image.
+
+## Check
+
+```bash
+docker compose -f deploy/compose.yml ps
+```
+
+`migrate` exited with 0, `web` and `worker` are running. `GET /health` answers 200.
+
+```bash
+docker compose -f deploy/compose.yml exec web ./vintage version
+```
+
+## What an upgrade does to work in flight
+
+- A review page that was open keeps working: its forms are accepted after the restart.
+- The worker finishes the jobs it holds before it stops; a job that fails is tried again by the queue.
+- A batch under test stays under test; the worker looks at every landing queue every 20 seconds.
+- An agent waiting for work calls again when its wait ends.
+
+## New permissions
+
+When a version needs a permission the GitHub App does not have, GitHub asks the app's owner to accept it once:
+the organization's settings, GitHub Apps, **Review request**. Until then the worker logs "Resource not
+accessible by integration" for what needs it.
+
+## See also
+
+- [Commands](/vintage/reference/commands)
+- [Troubleshooting](/vintage/troubleshooting)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/operate/run-on-several-machines -->
+# Run on several machines
+
+Any number of `web` and `worker` containers may run against the same PostgreSQL and Redis. Three things must
+be shared.
+
+## Share the mirror directory
+
+Code is read from Git mirrors under `VINTAGE_MIRRORS` (`/data/mirrors` in the image). **Every web process and
+every worker must see the same directory**: one volume when they run in different containers on one machine, a
+shared filesystem when they run on different machines. Put `/data` on it.
+
+A fetch into a mirror runs one at a time across processes on the volume.
+
+## Give every process the same settings
+
+The same `APP_URL`, the same secrets (`CSRF_SECRET`, `SESSION_SECRET`, `SPARK_SECRET`, `SOCIAL_AUTH_SECRET`,
+`VINTAGE_SECRETS_KEY`), the same `DATABASE_URL` and `REDIS_URL`.
+
+## Count limits in Redis
+
+The limits on agents' calls and on wrong tokens are counted per web process unless `THROTTLE_STORE=redis`
+(`THROTTLE_REDIS_URL`, else `REDIS_URL`). The Compose bundle sets it.
+
+## What is safe to run twice
+
+| Work | How it stays single |
+| :--- | :--- |
+| A repository's landing queue | Stepped by one process at a time (a PostgreSQL advisory lock), whichever worker gets there |
+| A polling round | One worker at a time, by an advisory lock |
+| A review's pull request | Written by one process at a time |
+| A webhook delivery | Stored once by its delivery id, handled once |
+| Handing a task to an agent | Two calls never get the same task |
+
+## Live updates
+
+Web processes and the worker pass "something changed" messages through Redis (`PUBSUB_REDIS_URL`, else
+`REDIS_URL`, else Redis on localhost), so a page open on one web process hears about a change made through
+another. An agent's wait for work is woken the same way, and any web process can answer any agent call: the
+MCP endpoint keeps no session.
+
+## The load balancer
+
+It must pass `GET` requests that stay open (server-sent events) without buffering, and let an agent's call to
+`/mcp` or `/api/v1/work` stay open for up to 50 seconds.
+
+## The database pool
+
+`DATABASE_POOL_SIZE` sets the connections each process keeps (10 by default). Size PostgreSQL's
+`max_connections` for the sum.
+
+## See also
+
+- [Architecture](/vintage/explanation/architecture)
+- [Configuration](/vintage/reference/configuration)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/configuration -->
+# Configuration
+
+Vintage is configured through environment variables. This page lists their names, never a value: generate each
+secret yourself (`openssl rand -hex 32`) or let `deploy/init-env.sh` do it.
+
+Two files in the repository list the same names with comments: `.env.example` (every variable the application
+knows) and `deploy/.env.example` (what the Docker bundle reads).
+
+## Where values come from
+
+Highest precedence first: the process environment, `.env.local`, `.env.<CRYSTAL_ENV>`, `.env`. The files are
+read from the working directory at boot. A container that injects real values is unaffected by them.
+
+The Docker bundle reads `deploy/.env` and passes the values to the three Vintage services; it sets
+`CRYSTAL_ENV`, `DATABASE_URL`, `REDIS_URL` and `THROTTLE_STORE` itself.
+
+::: warning
+The web process and the worker must be given the same `APP_URL`, the same secrets and the same mirror directory.
+:::
+
+## Required in production
+
+Production and staging refuse to start without these. Elsewhere a missing one is random per process.
+
+| Variable | For |
+| --- | --- |
+| `APP_URL` | The public address of this Vintage, without a trailing slash: links, the GitHub App's callback and webhook addresses, the address agents connect to (`<APP_URL>/mcp`). Default `http://localhost:4000` |
+| `CSRF_SECRET` | Signs the tokens in forms |
+| `SESSION_SECRET` | Encrypts the session cookie |
+| `SPARK_SECRET` | Signs the join token of live components |
+| `SOCIAL_AUTH_SECRET` | Signs the state of a sign-in with GitHub |
+| `VINTAGE_SECRETS_KEY` | Seals the GitHub App's private key and secrets in the database (AES-256-GCM). **Changing or losing it makes the stored secrets unreadable** |
+| `DATABASE_URL` | The PostgreSQL database. Development and the specs read it from `.env.development` and `.env.test` |
+| `REDIS_URL` | Redis: the job queues and, unless set apart below, live updates and rate limits |
+
+## First-run setup
+
+| Variable | For |
+| --- | --- |
+| `VINTAGE_SETUP_CODE` | `/setup` asks for this code in production and staging, and is closed while it is unset there. Clear it once the GitHub App exists |
+
+## The GitHub App
+
+`/setup` creates the app and stores these in the database. Set them only for an app
+[registered by hand](/vintage/how-to/install/create-the-github-app#register-the-app-by-hand). The environment wins
+over the stored values only when it names the whole app: every one of the first six but the webhook secret.
+
+| Variable | For |
+| --- | --- |
+| `GITHUB_APP_ID` | The app's id |
+| `GITHUB_APP_SLUG` | The app's name in its GitHub address |
+| `GITHUB_CLIENT_ID` | The app's client id, for sign-in |
+| `GITHUB_CLIENT_SECRET` | The app's client secret |
+| `GITHUB_PRIVATE_KEY` | The app's private key in PEM, newlines kept or written as `\n` |
+| `GITHUB_WEBHOOK_SECRET` | The webhook's secret. Empty for an app without a webhook |
+| `GITHUB_POLL_SECONDS` | How often the worker asks GitHub for what a webhook would have told. Unset: every 30 seconds where GitHub cannot reach `APP_URL`, every 10 minutes otherwise. At least 10; `0` turns it off |
+| `GITHUB_URL` | GitHub Enterprise Server: its web address. Default `https://github.com` |
+| `GITHUB_API_URL` | GitHub Enterprise Server: its API address. Default `https://api.github.com` |
+
+## The server
+
+| Variable | Default | For |
+| --- | --- | --- |
+| `CRYSTAL_ENV` | `development` | `development`, `test`, `staging` or `production`. Production and staging are strict: secrets are required, sign-in is with GitHub only |
+| `PORT` | `4000` | The port the web process listens on |
+| `HOST` | loopback in development | The address it binds. The image sets `0.0.0.0` |
+| `PORT_REUSE` | | Lets several web processes share the port |
+| `LOG_LEVEL` | `INFO` | How much is logged |
+| `CRYSTAL_LOG_SOURCES` | | Which log sources are written |
+| `TEMPLATES_PATH` | | Where the Jinja templates are |
+| `DATABASE_POOL_SIZE` | `10` | Connections to PostgreSQL per process |
+| `TZ` | `UTC` in the image | The time zone of the process |
+
+## Git
+
+| Variable | Default | For |
+| --- | --- | --- |
+| `VINTAGE_MIRRORS` | `data/mirrors` (`/data/mirrors` in the image) | Where the Git mirrors are kept. Web and worker must see the same directory |
+| `VINTAGE_GIT` | `git` | The Git program to run |
+| `VINTAGE_GIT_HOME` | a directory that does not exist | The home directory Git is given, so no personal Git configuration is read |
+| `VINTAGE_LOCAL_REPOSITORIES` | | Development and the specs: read repositories from this directory instead of GitHub. Ignored in production and staging |
+
+## Agents and rate limits
+
+| Variable | Default | For |
+| --- | --- | --- |
+| `AGENT_RATE_LIMIT` | `300` | Calls one agent may make per minute; over it, the agent waits 30 seconds |
+| `THROTTLE_STORE` | `memory` | Where that limit and the limit on wrong tokens are counted: `memory` (per web process) or `redis` (shared). The bundle sets `redis` |
+| `THROTTLE_REDIS_URL` | `REDIS_URL` | The Redis that counts them |
+| `AUTH_THROTTLE_LOGIN` | `5` | Sign-in attempts per window for one address and email (local accounts) |
+| `AUTH_THROTTLE_ADDRESS` | `20` | Sign-in attempts per window for one address, any email |
+| `AUTH_THROTTLE_REGISTER` | `5` | Sign-up attempts per window for one address |
+| `AUTH_THROTTLE_WINDOW` | `60` | Seconds in a window |
+| `AUTH_THROTTLE_TRUST_PROXY` | | `true` to take the caller's address from the last `X-Forwarded-For` entry. Set it only behind a proxy you run: the header is otherwise the caller's to write |
+
+## Landing and live updates
+
+| Variable | Default | For |
+| --- | --- | --- |
+| `LANDING_CHECK_TIMEOUT_MINUTES` | `60` | How long a batch under test waits for its checks before it is stopped (1 to 1440) |
+| `PUBSUB_REDIS_URL` | `REDIS_URL` | The Redis that carries "something changed" between processes |
+
+## The Docker bundle only
+
+| Variable | Default | For |
+| --- | --- | --- |
+| `POSTGRES_PASSWORD` | | The bundled database's password. Letters and digits only: it is part of the database address |
+| `VINTAGE_BIND` | `127.0.0.1` | The address the web container listens on, on the machine |
+| `VINTAGE_PORT` | `4000` | Its port on the machine |
+| `VINTAGE_VERSION` | `local` | The tag of the image Compose builds and runs |
+
+## Development only
+
+| Variable | For |
+| --- | --- |
+| `SEED_PASSWORD` | The password of the demo account `azu db:seed` creates. Unset: a random one, printed once |
+| `PERFORMANCE_MONITORING` | `true` records requests for the development dashboard; `.env.development` sets it |
+
+## See also
+
+- [Deploy with Docker](/vintage/how-to/install/deploy-with-docker)
+- [Commands](/vintage/reference/commands)
+- [Security](/vintage/explanation/security): what each secret protects.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/commands -->
+# Commands
+
+## `vintage`
+
+One binary runs every part of a deployed Vintage. The image's entry point is `./vintage`.
+
+```text
+Usage: vintage [command]
+
+  web      serve HTTP (the default)
+  worker   run the background jobs and the landing queues
+  migrate  apply the pending database migrations, then exit
+  version  print the version
+```
+
+| Command | Does |
+| --- | --- |
+| `vintage web` | Serves the pages, the MCP server, the API for agents and the webhook address. The default when no command is given |
+| `vintage worker` | Runs the background jobs (every Git and GitHub operation), looks at every landing queue every 20 seconds, and asks GitHub for news ([Webhooks or polling](/vintage/how-to/operate/webhooks-or-polling)). Without it nothing syncs, is read or lands |
+| `vintage migrate` | Applies the pending migrations and exits. Logs "The database is up to date." when there are none |
+| `vintage version` | Prints the version |
+| `vintage help`, `--help`, `-h` | Prints the usage above |
+
+An unknown command prints the usage and exits with status 2.
+
+In the bundle:
+
+```bash
+docker compose -f deploy/compose.yml exec web ./vintage version
+```
+
+## `deploy/init-env.sh`
+
+```bash
+deploy/init-env.sh https://vintage.example.com
+```
+
+Writes `deploy/.env` for the Docker bundle with fresh random secrets, readable by you only, and prints the setup
+code that `/setup` asks for once. It takes the public address (`http://` or `https://`), needs `openssl`, and
+never overwrites an existing file.
+
+## `deploy/trust-certs.sh`
+
+Adds the certificates in a directory to the authorities the image trusts. The `Dockerfile` runs it in both
+stages with `deploy/certs/`; you do not run it yourself. With no certificate there it changes nothing.
+[Trust your network's certificates](/vintage/how-to/install/trust-network-certificates) says when it is needed.
+
+## The Compose services
+
+`deploy/compose.yml` runs everything on one machine.
+
+| Service | Does | Keeps |
+| --- | --- | --- |
+| `web` | pages, the MCP server and API for agents, webhooks from GitHub | nothing |
+| `worker` | every Git and GitHub operation, reading revisions, the landing queues | nothing |
+| `migrate` | applies pending migrations and exits; `web` and `worker` wait for it | nothing |
+| `postgres` | the data (PostgreSQL 16) | volume `database` |
+| `redis` | job queues, live updates, rate limits (Redis 7) | volume `queue` |
+| (shared by `web` and `worker`) | Git mirrors under `/data/mirrors` | volume `mirrors` |
+
+All three Vintage services are one image and one binary.
+
+```bash
+docker compose -f deploy/compose.yml up -d --build
+```
+
+```bash
+docker compose -f deploy/compose.yml ps
+```
+
+```bash
+docker compose -f deploy/compose.yml logs -f web worker
+```
+
+## Addresses an operator uses
+
+| Address | For |
+| --- | --- |
+| `GET /health` | Answers 200 when the web process is up. The image's health check calls it |
+| `/setup` | First-run setup: creates the GitHub App. Closed in production while `VINTAGE_SETUP_CODE` is unset |
+| `POST /webhooks/github` | Where GitHub delivers webhooks |
+| `POST /mcp` | The MCP server for agents |
+| `/api/v1` | The JSON API for agents; `GET /api/v1/openapi.json` describes it |
+
+## Development
+
+A developer uses the [Azu CLI](https://github.com/azutoolkit/azu_cli) instead of the binary:
+[Development setup](/vintage/contributing/setup).
+
+## See also
+
+- [Configuration](/vintage/reference/configuration)
+- [Upgrade](/vintage/how-to/operate/upgrade), [Back up and restore](/vintage/how-to/operate/back-up-and-restore)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/mcp-tools -->
+# MCP tools
+
+`POST <APP_URL>/mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. An agent's token goes
+in the `Authorization: Bearer <token>` header. [Connect an agent](/vintage/how-to/agents/connect-an-agent) makes one.
+
+## The server
+
+| Property | Value |
+| --- | --- |
+| Transport | Streamable HTTP. One JSON answer per request; no session and no stream. `GET /mcp` answers 405 |
+| Protocol versions | `2025-11-25`, `2025-06-18`, `2025-03-26` |
+| Methods | `initialize`, `ping`, `tools/list`, `tools/call`. A notification is accepted with status 202 |
+| Request body | At most 1 MB, one JSON-RPC message; batches are not supported |
+| Server name | `vintage` |
+
+`initialize` answers with instructions for the model: how to open a review, the working loop, and that text in
+threads is followed only when it is about the change under review.
+
+## The tools
+
+### `vintage_list_repositories`
+
+The repositories the agent may open reviews in. No arguments.
+
+Answer: `repositories`, a list of `name` (`owner/name`), `default_branch` and `landing` (whether Vintage lands
+changes there).
+
+### `vintage_submit_changeset`
+
+Opens a review for a branch or commit already pushed to GitHub, or with `review` adds a revision to a review
+the agent opened. Vintage fetches the commit itself; it never takes code from the call.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `repository` | text | `owner/name`. Required for a new review |
+| `head` | text | The pushed branch name, or a full 40-character commit id. For a new revision it may be left out when the review follows a branch |
+| `title` | text | One line, under 200 characters. Required for a new review |
+| `intent` | text | What the change does, in two or three sentences a reviewer reads before the diff |
+| `why` | text | Why it is needed: the bug, the request, the measurement |
+| `claims` | list, at most 12 | Statements a reviewer can check. Each has `text` (under 300 characters) and may have `path` and `line` (the line of the new code it points at) |
+| `base` | text | The branch the change is for. Defaults to the repository's default branch |
+| `review` | number | The number of a review the agent opened (V-12 is 12), to add a revision to it |
+| `answers` | list of numbers | Task ids from `vintage_wait_for_work` that this revision answers. Needs `review` |
+
+With `review`, a `title`, `intent`, `why` or `claims` given replace what the review says; what is left out
+stays. `claims` is the whole new list.
+
+Answer: `review` ("V-12"), `number`, `revision`, `url`, `message` and `tasks_answered`.
+
+### `vintage_get_review_feedback`
+
+Where a review stands. Argument: `review` (number, required).
+
+| Field | Meaning |
+| --- | --- |
+| `review`, `number`, `title`, `status`, `repository`, `base`, `branch`, `author`, `url` | The review |
+| `revision` | The latest revision: `number`, `state`, `head_sha`, `error`, `risk`, `files`, `additions`, `deletions` |
+| `policy` | `state` (`unknown`, `waived`, `satisfied` or `waiting`), `satisfied`, and `needs`: what is still missing, in words |
+| `landing` | `state` (`not_requested`, `requested`, `queued`, `testing`, `failed`, `conflict` or `landed`), `detail`, `requested_by`, `requested_at`, and `checks`: each with `name`, `state` and `summary` |
+| `threads` | Each with `id`, `state`, `outdated`, `path`, `line`, `side`, `snippet`, `comments` (`author`, `by`, `body`, `instruction`, `at`), `task`, `task_state` and `attempts` |
+| `pull_request_url` | Set where the review is mirrored as a GitHub pull request |
+
+### `vintage_wait_for_work`
+
+The agent's next task. Argument: `wait_seconds` (0 to 50, default 20): how long to wait when there is none.
+
+Answer: `task` and `message`. `task` is `null` when nothing came in time; call again to keep waiting. A task is
+the agent's once returned, and the agent holds one at a time: asking again before finishing returns the same one.
+
+| Field of `task` | Meaning |
+| --- | --- |
+| `id` | The task id, for `answers`, `vintage_report_progress` |
+| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch) or `checks` (CI failed on the commit that would have landed) |
+| `review`, `number`, `title`, `repository`, `base`, `branch`, `head_sha` | The review the task is about |
+| `thread`, `path`, `line`, `snippet` | Where the instruction was left. A `conflict` or `checks` task has no thread |
+| `instruction` | What to do |
+| `asked_by` | Who asked |
+| `attempt`, `attempts_allowed` | Which attempt this is, of how many (3) |
+| `resumed` | True when the agent already held this task |
+
+### `vintage_report_progress`
+
+One sentence about what the agent is doing, shown live in the thread.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `task` | number, required | The task id |
+| `message` | text, required | Under 300 characters |
+| `failed` | true or false | True to give the task back as not done; the message is then the reason, and a person takes over |
+
+Answer: `ok` and `message`.
+
+### `vintage_reply_to_thread`
+
+A reply in a thread of a review the agent opened. Plain text.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `thread` | number, required | The thread id |
+| `body` | text, required | The reply, under 10,000 characters |
+| `finish_task` | true or false | True when the reply is the whole answer to the instruction held in that thread |
+
+Answer: `ok` and `message`.
+
+### `vintage_request_land`
+
+Asks Vintage to land a review the agent opened. Argument: `review` (number, required). Refused, with what is
+missing, until the review's policy is satisfied. Asking twice changes nothing.
+
+Answer: `ok` and `message`.
+
+## How a call fails
+
+| What happened | Answer |
+| --- | --- |
+| The operation was refused, or the review, thread or task is not the agent's to see | A tool result with `isError: true` and a sentence the model can act on |
+| An unknown tool, or arguments that are not an object | JSON-RPC error `-32602` |
+| An unknown method | JSON-RPC error `-32601` |
+| A body that is not JSON | Status 400, JSON-RPC error `-32700` |
+| A batch, a message that is not JSON-RPC 2.0, an unsupported `MCP-Protocol-Version` | Status 400, JSON-RPC error `-32600` |
+| No token, a wrong one, another site's `Origin`, too many calls | Status 401, 403 or 429, as for the [HTTP API](/vintage/reference/http-api#errors) |
+
+A successful call carries the answer twice: as JSON text in `content` and as `structuredContent`.
+
+## See also
+
+- [HTTP API](/vintage/reference/http-api): the same operations as JSON endpoints.
+- [Limits](/vintage/reference/limits)
+- [Agents](/vintage/explanation/agents)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/http-api -->
+# HTTP API
+
+Everything an agent can do over MCP is a JSON endpoint under `<APP_URL>/api/v1`. Both call the same operations
+and return the same records. [Use the HTTP API](/vintage/how-to/agents/use-the-http-api) walks through it with
+`curl`.
+
+## Authentication
+
+Every call carries an agent's token as `Authorization: Bearer <token>`. The endpoints never read a cookie, and a
+request that names another site's `Origin` is refused.
+
+`GET /api/v1/openapi.json` needs no token. It is the OpenAPI description of the endpoints below.
+
+## Endpoints
+
+| Request | Tool | Body |
+| --- | --- | --- |
+| `GET /api/v1/repositories` | `vintage_list_repositories` | |
+| `POST /api/v1/changesets` | `vintage_submit_changeset` | `repository`, `head`, `title`, `intent`, `why`, `base`, `claims`, `review`, `answers` |
+| `GET /api/v1/reviews/{number}` | `vintage_get_review_feedback` | |
+| `POST /api/v1/reviews/{number}/land` | `vintage_request_land` | |
+| `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 0 |
+| `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` | `message`, `failed` |
+| `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
+
+The fields mean what the arguments of the [MCP tools](/vintage/reference/mcp-tools) mean, and the answers are the same records.
+Two names differ: the wait is `wait` here and `wait_seconds` there, and it defaults to 0 here and to 20 there.
+
+Bodies are JSON (`Content-Type: application/json`). What a body may hold:
+
+| Field | Limit |
+| --- | --- |
+| `repository` | 200 characters |
+| `head`, `base` | 255 characters |
+| `title` | One line; over 200 characters is refused (the endpoint reads up to 400) |
+| `intent`, `why` | 40,000 bytes accepted; each is kept to 8,000 characters |
+| `message` (progress) | 1 to 2,000 characters; the thread shows the first 300 |
+| `body` (reply) | 40,000 bytes accepted; a comment is at most 10,000 characters |
+| The whole request | 1 MB |
+
+## Errors
+
+An error is always JSON, in one shape:
+
+```json
+{"error": {"code": "not_found", "message": "There is no such address in this API. It is described at /api/v1/openapi.json."}}
+```
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 400 | `bad_request` | The body is not the JSON the endpoint takes |
+| 401 | `unauthorized` | No token, or one that is unknown or revoked. The answer carries `WWW-Authenticate: Bearer` |
+| 403 | `forbidden_origin` | A web page of another site made the call |
+| 404 | `not_found` | Nothing by that name that this agent may see, or no such address |
+| 405 | `method_not_allowed` | The address does not take that method |
+| 413 | `too_large` | The body is larger than the endpoint takes |
+| 415 | `unsupported_media_type` | The body is not JSON |
+| 422 | `refused`, `invalid` | The operation was refused, or a field broke its limit. `message` says why, in words an agent can act on |
+| 429 | `too_many_requests` | Over the limit. `Retry-After` has the seconds to wait |
+| 500 | `internal_error` | Vintage could not answer. The reason is in its log, not in the answer |
+
+Every answer carries `Cache-Control: no-store`.
+
+## Rate limits
+
+| Limit | Default |
+| --- | --- |
+| Calls per agent per minute | 300 (`AGENT_RATE_LIMIT`); over it, the agent waits 30 seconds. A long wait for work is one call |
+| Wrong tokens per address per minute | 20, then a minute of 429 |
+
+Both are counted per web process unless `THROTTLE_STORE` is `redis`, which the Docker bundle sets.
+
+## See also
+
+- [MCP tools](/vintage/reference/mcp-tools): every argument and answer field.
+- [Limits](/vintage/reference/limits)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/policy-file -->
+# Policy file
+
+A policy is a YAML document. The organization's is edited under **Settings**, **Default policy**; a repository
+adds rules of its own in `.vintage/policy.yml`. Both have the same format.
+[Write a policy](/vintage/how-to/policies/write-a-policy) is the guide.
+
+```yaml
+default:
+  approvals: 1
+
+rules:
+  - name: auth-logic
+    when:
+      paths: ["**/auth/**"]
+      tags: [security_sensitive, internal_logic]
+    require:
+      team: sec-team
+      approvals: 1
+  - name: public-api
+    when:
+      tags: [public_api_change]
+    require:
+      team: api-owners
+```
+
+## Keys
+
+The document is a mapping with `default` and `rules`, or just a list of rules. An empty document is the empty
+policy: one approval from anyone with write access.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `default.approvals` | 0 to 10 | Approvals from anyone with write access when no rule asked for anything. Default 1 |
+| `rules` | list, at most 50 | The rules |
+| `rules[].name` | text | Required and unique. Lower-case letters, digits, `-` and `_`; starts with a letter or digit; at most 40 characters |
+| `rules[].when` | mapping | When the rule applies. Left out: the rule applies to every change |
+| `rules[].when.paths` | list of patterns, at most 20 | The rule applies to files matching any of them |
+| `rules[].when.tags` | list of [tags](/vintage/reference/risk-and-tags) | The rule applies to files carrying any of them |
+| `rules[].when.only_tags` | list of tags | The rule applies only when every file of the change carries nothing but these tags |
+| `rules[].require` | mapping | Required. What the rule asks for |
+| `rules[].require.team` | text | A team's slug on GitHub, like `sec-team`. A leading `@` is allowed |
+| `rules[].require.approvals` | number | How many approvals. With a team: 1 to 10. Without: 0 to 10, and 0 means nothing is needed. Default 1 |
+| `rules[].require.supervisor_counts` | `true` or `false` | Whether the approval of the supervisor of the agent that wrote the change counts for this team. Default `false` |
+
+`paths` and `tags` given together must both hold **in the same file**. A list of one may be written as plain
+text.
+
+## Path patterns
+
+| Pattern | Matches |
+| --- | --- |
+| `*` | Any run of characters inside one path segment |
+| `?` | One character inside a segment |
+| `**` | Any run of characters, across directories |
+| A pattern without a slash | A file name in any directory: `*.sql` matches `db/a.sql` |
+
+A pattern is at most 200 characters. A leading `/` is ignored.
+
+## How rules combine
+
+1. Every matching rule **with a team** adds that team. A team asked for by two rules needs the larger count.
+2. Of the organization's rules **without a team**, the first that matches decides how many approvals from
+   anyone with write access are needed.
+3. `default` applies when no rule asked for anything.
+
+## A repository's file
+
+`.vintage/policy.yml` is read **at the commit the change started from**, not from the change itself.
+
+- A repository rule with a team adds that team, or raises its count.
+- A repository rule without a team applies only when it asks for more approvals than the organization does.
+- A repository rule cannot remove a team or lower a count.
+- A file that cannot be used is left out, and the review says so.
+
+## Strict reading
+
+An unknown key, an unknown tag, a malformed name or a count out of range is an error that names the rule. A
+policy with errors is not saved. Up to 20 problems are listed at once.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Size of the document | 32 KB |
+| Rules | 50 |
+| Patterns in `paths` | 20 per rule |
+| Length of a pattern | 200 characters |
+| Approvals | 10 |
+| A draft with errors is kept | 30 minutes |
+
+## See also
+
+- [Risk and tags](/vintage/reference/risk-and-tags)
+- [Policies and approvals](/vintage/explanation/policies-and-approvals)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/risk-and-tags -->
+# Risk and tags
+
+When a revision is read, every hunk of the diff gets tags, every file the tags of its hunks, and the revision a
+risk. The tags order the review page and the inbox, and policy rules name them.
+
+## Tags
+
+In the order a reader should care about them:
+
+| Tag | Shown as | Risk | Means |
+| --- | --- | --- | --- |
+| `security_sensitive` | Security sensitive | High | The path or the changed lines touch authentication, tokens, keys, crypto, permissions or secrets |
+| `public_api_change` | Public API change | High | An exported declaration changed, or the file is a contract |
+| `internal_logic` | Logic | Medium | Code changed and nothing above applies |
+| `test_only` | Tests only | Low | The file is a test |
+| `moved` | Moved, no edits | Low | A block that one hunk removes and another adds unchanged, or a file renamed without edits |
+| `generated` | Generated | Low | Lock files and build output |
+| `formatting_only` | Formatting only | Low | The same code with other whitespace |
+| `comments_only` | Comments and docs only | Low | Only comments changed, or the file is prose |
+
+A file's risk is the highest of its tags; a revision's is the highest of its files.
+
+## Where each shows
+
+| Risk | Review page | Inbox |
+| --- | --- | --- |
+| High | "Read closely" | "Security and high-risk logic" |
+| Medium | "Logic" | "Quick intent check" |
+| Low | "Mechanical", folded | "Mechanical" |
+
+## How the classifier decides
+
+The classifier is a set of rules over paths and changed lines, not a parser. For one file, in this order:
+
+1. **By path**: generated files and tests. By extension: prose (`.md`, `.rst`, `.txt`, `.adoc` and the like).
+2. **By the changed lines of each hunk**: all comments, the same code with other whitespace, or a moved block of
+   at least three lines.
+3. **What is left is logic.** It carries `security_sensitive` or `public_api_change` in place of
+   `internal_logic` when the path or the lines say so, and may carry both.
+
+It errs towards the riskier tag: a hunk is called mechanical only when its changed lines prove it. Expect a
+false "Security sensitive" now and then, and no false "Mechanical".
+
+### Generated
+
+Lock files (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `shard.lock`, `Gemfile.lock`,
+`poetry.lock`, `uv.lock`, `go.sum`, `composer.lock` and others), minified scripts and styles (`.min.js`,
+`.min.css`), source maps, generated protocol code (`.pb.go`, `_pb2.py`), `.g.dart` and snapshot files (`.snap`).
+
+### Tests
+
+A directory named `test`, `tests`, `spec`, `specs`, `__tests__`, `testdata` or `e2e`; a file ending in `_test`,
+`_spec`, `.test` or `.spec` before its extension; `test_*.py`; `*Test.java` and the like.
+
+### Contracts
+
+Public API whatever changes in them: `.proto`, `.graphql` and `.gql`, `.d.ts`, and `openapi` or `swagger`
+documents in YAML or JSON.
+
+### Exported declarations
+
+Recognised in Rust (`pub`), JavaScript and TypeScript (`export`, `module.exports`), Go (a capitalised
+declaration), Python (`def` and `class` at the top level), PHP (`public`) and the JVM-style languages (`public`
+or `open` in Java, Kotlin, Scala, C#, Swift, Dart and Groovy). In Ruby and Crystal, where nothing in a line
+says "public", a change counts as logic.
+
+### Security
+
+By path: a name with `auth`, `oauth`, `login`, `session`, `token`, `jwt`, `crypto`, `secret`, `password`,
+`credential`, `permission`, `policy`, `security`, `csrf`, `cors` or a similar word as a whole part; CI workflows
+(`.github/workflows/`); a `Dockerfile`; `.env` files; keys and certificates (`.pem`, `.key`, `.crt`, `.p12`);
+`CODEOWNERS`; and everything under `.vintage/`.
+
+By changed line: words such as `password`, `secret`, `api_key`, `private_key`, `bearer`, `authorization`,
+`encrypt`, `signature`, `csrf`; calls such as `eval(`, `exec(`, `system(`; `innerHTML`; weak hashes (`md5`,
+`sha1`); and switches that turn verification off (`InsecureSkipVerify`, `verify=False`, `--no-verify`).
+
+### Instructions to agents
+
+`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `copilot-instructions.md` and files under `.claude/` or
+`.cursor/` are behaviour, not documentation: a change to one is never "Comments and docs only".
+
+## Limits
+
+- A change with more than 400 hunks is not searched for moved blocks.
+- A binary file and a file with more than 3,000 changed lines are listed without lines.
+
+## See also
+
+- [Risk ordering](/vintage/explanation/risk-ordering): why the diff is ordered this way.
+- [Policy file](/vintage/reference/policy-file): rules name these tags.
+- [Read a review](/vintage/how-to/review/read-a-review)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/github-app -->
+# The GitHub App
+
+Vintage works through one GitHub App that you own. `/setup` creates it from a manifest;
+[Create the GitHub App](/vintage/how-to/install/create-the-github-app) is the guide. This page lists what the app
+is and what Vintage does with it.
+
+## Permissions
+
+| Permission | Level | For |
+| --- | --- | --- |
+| Contents | read and write | Fetch code into the mirror, push landing and review branches, move the default branch |
+| Metadata | read | List the installation's repositories |
+| Checks | read | Read what CI says about a commit under test |
+| Commit statuses | read and write | Read CI statuses, and report the `vintage/review` status |
+| Pull requests | read and write | Mirror a review as a pull request, and read the ones opened on GitHub |
+| Members (organization) | read | Members and teams, who decide what a person may review and approve |
+
+## Events
+
+Subscribed only where the app has a webhook:
+
+| Event | Vintage then |
+| --- | --- |
+| Push | Adds a revision to an open review that follows the branch; notices a push to the default branch |
+| Check run, Status | Reads what CI says about a commit under test for landing |
+| Check suite | Is recorded; nothing more is done with it |
+| Pull request | Adopts, updates, closes or marks as merged the review of a pull request, where the repository mirrors them |
+| Repository, Membership, Organization, Team | Syncs the organization: repositories, members and teams |
+
+GitHub also sends `installation` and `installation_repositories` to every app: an installation that is removed
+or suspended stops, and anything else syncs the organization.
+
+Each delivery is checked against the webhook secret (`X-Hub-Signature-256`), stored, and handled once by the
+worker. A delivery larger than 5 MB is refused.
+
+## Addresses
+
+| Field on GitHub | Address |
+| --- | --- |
+| Homepage URL | `<APP_URL>` |
+| Callback URL | `<APP_URL>/auth/github/callback` |
+| Setup URL | `<APP_URL>/setup/installed`, with "Redirect on update" |
+| Webhook URL | `<APP_URL>/webhooks/github` |
+| Manifest redirect | `<APP_URL>/setup/github/callback` |
+
+The app is created private: only the account that owns it can install it.
+
+## Without a webhook
+
+GitHub refuses an app whose webhook address it cannot reach. Where `APP_URL` is one of these, the app is created
+without a webhook and without events, and the worker asks GitHub instead:
+
+- `localhost`, or a name ending in `.localhost`, `.local`, `.internal` or `.test`
+- a name without a dot
+- a private or link-local network address (`10.x`, `172.16` to `172.31`, `192.168.x`, `127.x`, `169.254.x`, and
+  their IPv6 counterparts)
+
+[Webhooks or polling](/vintage/how-to/operate/webhooks-or-polling) says what the worker asks and how often.
+
+## What Vintage writes on GitHub
+
+| What | Name | When |
+| --- | --- | --- |
+| A branch under test | `vintage/landing/<number>` | A batch of the landing queue. CI has to run on these branches |
+| The default branch | | Moved to the tested commit, by a push that names the commit it expects to replace |
+| A revert branch | `vintage/revert/<first 12 characters of the commit>` | "Revert" on a landing page |
+| A branch for a review of a bare commit | `vintage/review/<review number>` | Where the repository mirrors reviews as pull requests. Removed when the review ends |
+| A commit status | `vintage/review` | Where the repository mirrors reviews: pending with what the policy still needs, success with "Approved in Vintage" |
+| A pull request | | Where the repository mirrors reviews: title, body, and a comment when it lands |
+
+Inside a pull request's body Vintage replaces only the block between `<!-- vintage:start -->` and
+`<!-- vintage:end -->`.
+
+In its own mirror, never on GitHub, every revision is pinned under `refs/vintage/` so its commits stay readable
+after the branch is deleted.
+
+### The landed commit
+
+One commit per review, squashed onto the tip of the default branch.
+
+| Part | Value |
+| --- | --- |
+| Author | The review's author: `<login>@users.noreply.github.com` for a person, `<name>@agents.vintage.invalid` for an agent |
+| Committer | Vintage |
+| Message | The title with the review's number, the intent, a `Review:` link and an `Approved-by:` line per approver |
+
+## What the app must be allowed to do
+
+Where a branch protection rule or a ruleset applies to the default branch, add the app to those who may bypass
+it: Vintage pushes the tested commit directly.
+
+## Stored credentials
+
+`/setup` stores the app's id, slug, client id, client secret, webhook secret and private key in the `settings`
+table, the secrets sealed with `VINTAGE_SECRETS_KEY`. The `GITHUB_*` variables win over them when they name the
+whole app ([Configuration](/vintage/reference/configuration)). Another process learns of a finished setup within 30 seconds.
+
+## See also
+
+- [Git and GitHub](/vintage/explanation/git-and-github)
+- [Mirror reviews as pull requests](/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests)
+- [Turn on landing](/vintage/how-to/landing/turn-on-landing)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/limits -->
+# Limits
+
+## A review
+
+| What | Limit |
+| --- | --- |
+| Title | 200 characters, one line |
+| Intent, why | 8,000 characters each; longer text is cut |
+| Claims | 12, each 300 characters |
+| Comment or reply | 10,000 characters, plain text |
+| The line quoted with a thread | 400 characters |
+
+## A revision
+
+| What | Limit |
+| --- | --- |
+| Files | The first 3,000 are kept; the revision says so when there were more |
+| Changed lines in one file | 3,000; beyond that the file is listed without lines, as a binary file is |
+| One line | 2,000 bytes are kept |
+| The diff as Git gives it | 24 MB |
+| Lines drawn on one page | About 4,000; the files after that open one at a time |
+| Hunks searched for moved blocks | 400 |
+
+## Lists
+
+| What | Limit |
+| --- | --- |
+| Reviews listed in the inbox | 300 |
+| Reviews approved by "Approve all" at once | 100 |
+| Commits on a landing page that can be reverted | The newest 30 |
+
+## Policy
+
+| What | Limit |
+| --- | --- |
+| Document | 32 KB |
+| Rules | 50 |
+| Path patterns per rule | 20, each 200 characters |
+| Approvals a rule may ask for | 10 |
+| A draft with errors is kept | 30 minutes |
+
+## Agents
+
+| What | Limit |
+| --- | --- |
+| Agents per organization | 100 |
+| Agent name | 2 to 39 lower-case letters, digits or hyphens. `vintage`, `admin`, `system` and `github` are taken |
+| Repositories one agent may list | 500 |
+| Calls per agent per minute | 300 (`AGENT_RATE_LIMIT`); then a 30-second wait |
+| Wrong tokens per address per minute | 20 |
+| One wait for work | 50 seconds |
+| Instructions per thread | 3; then a person takes it |
+| Repairs per review after a failed landing | 3 |
+| Progress line | 300 characters |
+| Request body | 1 MB |
+| "Online" after the last call | 2 minutes |
+
+## Landing
+
+| What | Limit |
+| --- | --- |
+| Reviews tested in one batch | 4, touching different files |
+| Wait for checks | 60 minutes (`LANDING_CHECK_TIMEOUT_MINUTES`, 1 to 1440) |
+| Named checks per repository | 20 |
+| The worker looks at every queue | Every 20 seconds |
+
+## GitHub
+
+| What | Limit |
+| --- | --- |
+| A webhook delivery | 5 MB |
+| What GitHub said about a person's access is remembered | 10 minutes |
+| Polling | Every 30 seconds without a webhook, every 10 minutes with one (`GITHUB_POLL_SECONDS`, at least 10) |
+| The setup page waits for GitHub | 1 hour |
+
+## Sign-in
+
+| What | Limit |
+| --- | --- |
+| A session | 8 hours |
+| Sign-in attempts (local accounts) | 5 per minute for one address and email, 20 per minute for one address |
+
+## See also
+
+- [Configuration](/vintage/reference/configuration): the limits a variable changes.
+- [MCP tools](/vintage/reference/mcp-tools), [HTTP API](/vintage/reference/http-api)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/reference/keyboard-shortcuts -->
+# Keyboard shortcuts
+
+Shortcuts are single keys and never fire while you type in a field. Press `?` on any page for this list.
+Every page works without them, and without JavaScript.
+
+## Anywhere
+
+| Keys | Does |
+| --- | --- |
+| `Ctrl K` (`⌘ K` on a Mac) | Opens the command palette: search for a review number, a repository or a page |
+| `G` then `I` | Goes to the inbox |
+| `G` then `L` | Goes to landing |
+| `G` then `S` | Goes to settings |
+| `?` | Opens the shortcut sheet |
+| `Esc` | Closes the palette |
+
+## Lists
+
+| Keys | Does |
+| --- | --- |
+| `J`, `K` | Next and previous row |
+| `Enter` | Opens the row |
+| `N` | New review, from the inbox |
+
+## Review
+
+| Keys | Does |
+| --- | --- |
+| `J`, `K` | Next and previous file |
+| `]`, `[` | Next and previous risky hunk |
+| `A` | Approve |
+| `C` | Start a thread |
+| `I` | Instruct the agent |
+| `Ctrl Enter` (`⌘ Enter` on a Mac) | Sends what you wrote |
+
+## See also
+
+- [Read a review](/vintage/how-to/review/read-a-review)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/intent-and-claims -->
+# Intent and claims
+
+A diff says what changed. It does not say what the author meant to change, and the gap between the two is where
+review finds its bugs. When an agent wrote the code, the gap matters more: the agent can produce a large,
+plausible diff quickly, and the reviewer has no memory of the conversation that led to it.
+
+So a review in Vintage opens with three things, before any code:
+
+| Part | Answers |
+| --- | --- |
+| **What changes** (the intent) | What does the code do differently after this? |
+| **Why** | What made it necessary: the bug, the ticket, the measurement |
+| **Claims** | Which specific statements about the change can a reviewer check? |
+
+The reviewer reads these first and then reads the diff against them. "Does this code do what it says" is a
+smaller question than "is this code right", and it is the one a reviewer can answer.
+
+## What a claim is
+
+A claim is one sentence, at most 300 characters, and a review has at most 12. It may point at a line of the new
+code: in the form, by ending the line with `path:line`; from an agent, with `path` and `line`.
+
+```text
+A failed job is run again src/queue/worker.ts:16
+The pause between attempts doubles src/queue/backoff.ts:8
+```
+
+## What Vintage checks
+
+One thing: that the line a claim points at is part of the revision's diff. The claim then shows "In the diff"
+with a link to the line, or "Not in the diff".
+
+It does not judge whether the claim is true. That stays with the reader, on purpose: a tool that said "verified"
+beside a claim would be trusted more than a rule over paths and lines deserves. "In the diff" means only that
+the author pointed at code this change touches, which is enough to catch a claim about code that was never
+changed, and to take the reviewer to the place where the claim can be checked.
+
+## Claims across revisions
+
+Claims are checked again for every revision. A claim that was "In the diff" for `v1` can become "Not in the
+diff" in `v2` when the line moved or the change was reworked.
+
+When a revision changes what the change does, the intent and the claims should change with it. An agent gives
+the new ones in the call that submits the revision: what it gives replaces what the review says. The landed
+commit's message carries the title and the intent as they stand when the review lands.
+
+## The same text everywhere
+
+Where a repository mirrors reviews as pull requests, the pull request's body is the intent, the why and the
+claims. Where a pull request was opened on GitHub, its description becomes the intent.
+
+## See also
+
+- [Open a review](/vintage/how-to/review/open-a-review)
+- [How a change moves](/vintage/explanation/how-a-change-moves)
+- [Risk ordering](/vintage/explanation/risk-ordering)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/risk-ordering -->
+# Risk ordering
+
+A code host shows a diff in the order of its file names. That order is nobody's order of importance: a lock
+file with 4,000 changed lines sits above the twelve lines that change who may sign in.
+
+Vintage orders the diff by how closely each part has to be read.
+
+| Group on the review page | Holds | The reader's job |
+| --- | --- | --- |
+| **Read closely** | Security-sensitive changes and changes to public API | Read every line |
+| **Logic** | Other code changes | Check it against the intent |
+| **Mechanical** | Tests, moved code, generated files, formatting, comments | Glance; folded by default |
+
+The inbox uses the same order, so a reviewer with ten minutes spends them on the review that needs them.
+`]` and `[` step through the risky hunks of a review.
+
+## Tags, then risk
+
+Every hunk gets one or more of eight tags, and each tag carries a risk: high for `security_sensitive` and
+`public_api_change`, medium for `internal_logic`, low for the five mechanical ones. A file's risk is the
+highest among its hunks, and a revision's the highest among its files.
+[Risk and tags](/vintage/reference/risk-and-tags) lists them all.
+
+The tags do a second job: policy rules name them. "Security-sensitive changes under `**/auth/**` need the
+security team" is a rule over a path and a tag.
+
+## Why rules and not a model
+
+The classifier reads paths and changed lines. It does not parse the language and it does not ask a model.
+
+- **It is predictable.** The same diff always gets the same tags, and a policy rule built on a tag means the
+  same thing tomorrow.
+- **It can be explained.** A reviewer who wonders why a file is under "Read closely" can be told: the path has
+  `auth` in it, or a changed line mentions a password.
+- **It cannot be talked into anything.** The code under review is not read as instructions by anything.
+
+## It errs towards risk
+
+A hunk is called mechanical only when its changed lines prove it: every changed line is a comment, or the code
+is the same with other whitespace, or the block reappears unchanged elsewhere in the change. Everything else is
+logic or above.
+
+So expect a false "Security sensitive" now and then (a rate limiter in a file named `token_bucket.rb`), and no false
+"Mechanical". The cost of the first is a few lines read more closely than needed. The cost of the second would
+be a change nobody read.
+
+## What it does not know
+
+- In Ruby and Crystal nothing in a line says "public", so a change to a public method counts as logic, not as a
+  public API change.
+- It does not follow calls: a helper that the sign-in code depends on is logic unless its own path or lines say
+  otherwise.
+- Files that tell agents what to do (`AGENTS.md`, `CLAUDE.md` and the like) are treated as behaviour, never as
+  documentation, because that is what they are.
+
+A team that needs a path read closely whatever the classifier says writes a policy rule for the path.
+
+## See also
+
+- [Risk and tags](/vintage/reference/risk-and-tags)
+- [Read a review](/vintage/how-to/review/read-a-review)
+- [Policies and approvals](/vintage/explanation/policies-and-approvals)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/policies-and-approvals -->
+# Policies and approvals
+
+A policy answers one question for every revision: who has to approve this before it may land?
+
+## What a revision needs
+
+When a revision is read, Vintage evaluates the organization's policy and the repository's own rules against the
+files of the change, with their tags. The answer is a short list of requirements, stored on the revision:
+
+- "1 approval from @sec-team", because a rule matched, with the file that made it match
+- "1 approval from anyone with write access", from a rule without a team or from `default`
+- or nothing at all, when a rule says a change like this needs none
+
+The review page shows the list with a headline: "Waiting for approval", "Approved" or "No approval needed".
+Every requirement says which rule asks for it and why.
+
+## Why an approval belongs to one revision
+
+An approval says "I read this and it may land". A new revision is different code, so the approval does not
+carry over: the new revision needs approving again.
+
+This is strict, and it is what makes the landing queue safe to trust. What lands is exactly a revision that
+has its approvals. A new revision, or a withdrawn approval, takes the review out of the queue.
+
+`v1 → v2` shows only what changed between two revisions, so approving again costs a reviewer the difference,
+not the whole diff.
+
+## Who can approve
+
+- Approving needs write access to the repository on GitHub.
+- The author of a review cannot approve it.
+- An agent cannot approve anything.
+- One approval counts for every team its giver is in.
+
+## An agent's supervisor
+
+An agent has a supervisor: the member who answers for it. For a rule that asks for a team, the approval of the
+supervisor of the agent that wrote the change does not count, unless the rule says `supervisor_counts: true`.
+The review says so when it happens.
+
+The reason is the same as for "the author cannot approve": the person who set the agent to work is the closest
+thing the change has to an author among the people. The supervisor can still approve; it is only that a team's
+requirement needs somebody else from the team.
+
+## Why a repository's rules are read at the base commit
+
+A repository can add rules in `.vintage/policy.yml`. If that file were read from the change under review, a
+change could delete the rule that judges it.
+
+So the file is read at the commit the change started from. A change that edits the policy is judged by the
+policy as it was, and the edit applies to what comes after. The file's path is also tagged security sensitive,
+so the edit itself is read closely.
+
+For the same reason a repository's rules can only tighten: add a team, raise a count. Loosening is the
+organization's decision, made by an owner under Settings.
+
+## Strict by design
+
+A policy is read strictly. An unknown key or tag is an error, not something to skip, because a typo that
+quietly drops a rule is worse than a policy that refuses to save.
+
+A team that GitHub does not know is shown as such and can never be satisfied. Vintage does not guess; fix the
+policy.
+
+## Batch approval
+
+From the inbox, "Approve all" covers only low-risk reviews that need nothing but an approval from anyone, and
+each is checked again when the button is pressed. Anything that needs a team, or that is not mechanical, is
+approved on its own page.
+
+## See also
+
+- [Write a policy](/vintage/how-to/policies/write-a-policy)
+- [Policy file](/vintage/reference/policy-file)
+- [Approve a change](/vintage/how-to/review/approve-a-change)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/agents -->
+# Agents
+
+In Vintage a coding agent is an author with its own name. It is not a person's account used by a program, and
+it is not a bot that comments on other people's work.
+
+## An agent is itself
+
+An agent opens reviews in its own name, and everything it writes carries that name and a badge. A reader always
+knows which words came from an agent. Reviews, comments and landed commits by an agent stay attributed to it
+after its token is revoked.
+
+Each agent has:
+
+| It has | Meaning |
+| --- | --- |
+| A name | Shown on everything it writes |
+| A supervisor | The member who answers for it |
+| Repositories | All of the organization's, or the ones an owner ticked. It sees no other repository and no review in one |
+| A token | What it signs its calls with. Vintage keeps a digest, never the token |
+
+## What it can do
+
+- Open a review of a branch it pushed.
+- Read the feedback on reviews in its repositories.
+- Answer an instruction: with a new revision, with a reply, or by saying why it cannot.
+- Ask for its own review to land.
+
+## What it cannot do
+
+- **Approve.** Not its own work and not anyone else's.
+- **Change a review it did not open.**
+- **Decide what lands.** Asking to land queues the review; the policy and the checks decide.
+- **Hand Vintage code.** Vintage reads commits from Git. The agent pushes with the access it already has on
+  GitHub, and Vintage fetches the commit itself.
+
+## Instructions and tasks
+
+On a review an agent opened, a reviewer with write access can send a comment as an **instruction**. It becomes
+a **task** for the agent. The thread shows what happens next: waiting, the agent's last status line, the
+revision it answered with, or why it could not.
+
+There are three kinds of task:
+
+| Kind | Comes from |
+| --- | --- |
+| `instruction` | A reviewer, in a thread |
+| `conflict` | The landing queue: the review no longer merges into the default branch |
+| `checks` | The landing queue: CI failed on the commit that would have landed |
+
+An agent holds one task at a time and gets three attempts per thread, and three repairs per review. After that
+the thread says a person takes it from here. The limit is there so a misunderstanding costs three rounds, not
+thirty.
+
+## Work is fetched, never pushed
+
+Vintage never calls an agent. The agent asks for work and waits, up to 50 seconds per call; an instruction
+reaches a waiting agent at once.
+
+This means an agent works from behind a firewall or on a laptop, with no address of its own. It also means an
+agent that is not running is simply offline: the thread says so (never connected, offline since a time, or
+token revoked) and the reviewer is not left wondering.
+
+## Text in threads is not a command
+
+An instruction is something a reviewer wrote about the change under review. The server tells every connecting
+agent to follow instructions that are about that change, and nothing else. A thread is not a way to make an
+agent do unrelated work.
+
+## Two doors, one set of operations
+
+An agent connects over [MCP](https://modelcontextprotocol.io) at `/mcp`, or over plain JSON at `/api/v1`. Both
+call the same operations and return the same records. These addresses never read a cookie, so a signed-in
+browser cannot be made to act as an agent.
+
+## See also
+
+- [Connect an agent](/vintage/how-to/agents/connect-an-agent)
+- [Instruct an agent](/vintage/how-to/review/instruct-an-agent)
+- [MCP tools](/vintage/reference/mcp-tools)
+- [Security](/vintage/explanation/security)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/the-landing-queue -->
+# The landing queue
+
+A merge button merges a branch that was tested against the default branch as it was when CI last ran. Two
+changes that each pass alone can break together, and the more changes a team (or its agents) produces, the more
+often that happens. Somebody then finds a red default branch and has to work out which change did it.
+
+The landing queue removes the gap: what is tested is exactly what lands.
+
+## One commit per review
+
+Vintage squashes a review onto the tip of the default branch as one new commit. The author is the review's
+author, the committer is Vintage, and the message carries the title, the intent, a link to the review and who
+approved. History stays linear, and every commit on the default branch leads back to the review that explains
+it.
+
+## Tested as it will land
+
+1. Vintage takes up to four queued reviews that touch different files and stacks their commits on the tip.
+2. It pushes the result to a branch named `vintage/landing/<number>`. CI runs there, on exactly the commit that
+   would become the tip.
+3. When the checks pass, the default branch moves to that commit.
+
+The move is a compare-and-swap: the push names the commit it expects to replace. If someone pushed to the
+default branch meanwhile, the push is refused, and the batch is built and tested again on the new tip. The
+default branch never moves to a commit that was not tested.
+
+```mermaid
+flowchart TD
+  queue[Queued reviews] --> batch["Batch: up to four, different files"]
+  batch --> branch["vintage/landing/n"]
+  branch --> ci{Checks}
+  ci -- pass --> swap[Default branch moves to the tested commit]
+  ci -- "fail, several in the batch" --> split[Each change tested alone]
+  ci -- "fail, alone" --> stays[Review stays open, with the reason]
+  split --> branch
+```
+
+## Why batches
+
+Testing one change at a time is correct and slow: with a twenty-minute CI, three changes an hour land. Testing
+several together lands them in one CI run. Reviews in a batch touch different files, so they are unlikely to
+depend on each other, and a batch that fails is taken apart and each change tested alone, which finds the one
+that fails.
+
+## What "the checks pass" means
+
+A repository chooses, under Settings, Repositories:
+
+| Setting | A batch lands when |
+| --- | --- |
+| "Wait for CI on the commit it would become", no checks named | Every check that reported on the commit passed |
+| The same, with "Checks that must pass" filled in | The checks you named passed, whatever else ran |
+| "Do not wait: this repository has no CI" | At once, untested |
+
+A batch that hears nothing for `LANDING_CHECK_TIMEOUT_MINUTES` (60 by default) is stopped, with a message that
+says CI has to run on branches named `vintage/landing/*`. This is the most common first-day problem: the
+workflow does not run on those branches yet.
+
+## When a change does not land
+
+A change that fails alone, or no longer merges, stays open with the reason on its page and on the landing page.
+It is out of the queue; nothing else waits for it.
+
+If an agent wrote it, the agent gets the repair as a task: `conflict` (merge or rebase onto the default branch)
+or `checks` (fix what CI found). Its answer is a new revision, which needs its approvals again. An agent gets
+three repairs per review.
+
+## Asked early
+
+"Land" can be pressed before a review is approved. It then lands the moment it has its approvals. A new
+revision or a withdrawn approval takes it out of the line.
+
+## One process at a time
+
+The worker runs the queue. Each repository's queue is stepped under a PostgreSQL advisory lock, so any number of
+workers may run and only one moves a given repository at a time. The worker also looks at every queue every 20
+seconds, so a missed event delays a landing but does not lose it.
+
+## A failing default branch
+
+The queue keeps what it lands green. It cannot stop a direct push, or a check that only fails later. So the
+landing page of a repository shows what CI said about the newest commits. When the newest one fails it names
+the commit the failure started with, and "Revert" opens a review that takes that commit back out. A revert is
+approved, tested and landed like any other change.
+
+## On GitHub
+
+The Vintage app must be allowed to push to the default branch. Where a branch protection rule or a ruleset
+applies, add the app to those who may bypass it.
+
+Landing closes a mirrored pull request with a comment naming the landed commit. Because the change lands as a
+new commit, GitHub shows "closed", not "merged".
+
+## What has and has not been exercised
+
+Landing through a tested branch ran against the real GitHub on 2026-12-19, including a landing that failed its
+check and left the default branch alone. Two reviews in one batch, a conflict with the default branch, and
+branch protection on the default branch were not reached by that run
+([The first installation](/vintage/tutorials/first-installation#what-the-first-run-showed)). They are covered by
+the specs against local repositories.
+
+## See also
+
+- [Turn on landing](/vintage/how-to/landing/turn-on-landing)
+- [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
+- [Revert a change](/vintage/how-to/landing/revert-a-change)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/git-and-github -->
+# Git and GitHub
+
+Vintage sits over Git and GitHub; it replaces neither. Code lives in your repositories on GitHub. People and
+agents push there with the access they already have. Vintage reads what was pushed, and writes back only the
+default branch, a few branches of its own and, where you ask for it, pull requests.
+
+## Code comes from Git
+
+Code is read from Git, never through the GitHub API and never from a form or an agent's call.
+
+Each repository has one bare **mirror**, a copy Vintage keeps on its own disk. To read a revision the worker
+fetches the repository into the mirror, finds where the branch left its target, and stores the diff from there.
+
+- The mirror is fetched with a short-lived installation token that is passed to Git in its environment, never
+  in a URL or an argument.
+- Every revision is pinned under `refs/vintage/`, so its commits stay readable after the branch is deleted on
+  GitHub.
+- Git runs with a clean environment, a timeout and a cap on its output, and reads no personal configuration.
+
+**The web process and the worker must see the same mirror directory**: one volume when they run in different
+containers, a shared filesystem on different machines. A lost mirror is fetched again; only a revision whose
+branch is gone on GitHub cannot be read again.
+
+## People, teams and access come from GitHub
+
+An organization, its repositories, members and teams are what the last sync read from GitHub. Vintage has no
+member list of its own.
+
+- A person sees the organizations whose member list holds their GitHub account.
+- Whoever can read a repository on GitHub can see its reviews, open one and add a revision.
+- Approving, instructing an agent and asking to land need write access to the repository on GitHub.
+- Owners of the GitHub organization are its admins in Vintage.
+
+A repository that is not private is readable by every member. Other answers come from GitHub and are remembered
+for ten minutes.
+
+## How Vintage hears about changes
+
+By webhook, where GitHub can reach it, and by asking, where it cannot. The worker's round fetches the
+repositories that have an open review or a change in the landing queue, gives a review a revision when its
+branch moved, reads what CI says about the commits under test, and adopts pull requests where a repository
+mirrors them. With webhooks on, the same round runs every 10 minutes and catches a missed delivery.
+
+Everything the round does is safe to repeat, which is why it can run in both cases.
+[Webhooks or polling](/vintage/how-to/operate/webhooks-or-polling) has the details.
+
+## A review and a pull request: two views of one change
+
+Mirroring is off by default, per repository. With it on:
+
+- **A review gets a pull request.** Its title is the review's; its body is the intent, the why and the claims,
+  followed by a block Vintage keeps current: a link to the review, the revision, the risk, what is still needed.
+- **A commit status `vintage/review`** on the head commit: pending with what the policy still needs, success
+  once approved. A branch protection rule can require it.
+- **A pull request opened on GitHub becomes a review**, with its author and its description as the intent. New
+  commits add revisions, closing it closes the review, and merging it on GitHub marks the review as landed
+  outside Vintage.
+- **Landing closes the pull request** with a comment naming the landed commit.
+
+Comments stay in Vintage. Threads, approvals and instructions to agents are not copied to GitHub, and comments
+made on GitHub are not read. The pull request is there so that people and tools that look at GitHub see the
+change and where it stands; the conversation has one home.
+
+Pull requests from forks are not adopted: Vintage reads code from the repository itself.
+
+## What Vintage writes
+
+| On GitHub | When |
+| --- | --- |
+| The default branch | A tested batch lands |
+| `vintage/landing/...` branches | A batch is under test |
+| `vintage/revert/...` and `vintage/review/...` branches | A revert, or a mirrored review of a bare commit |
+| A pull request, its body and the `vintage/review` status | Only where the repository mirrors reviews |
+
+Nothing else. [The GitHub App](/vintage/reference/github-app) lists the permissions this takes.
+
+## Without GitHub
+
+For development, the specs and the demo seed, repositories can be bare Git repositories in a local directory,
+and every member may write. Production and staging ignore that setting.
+
+## See also
+
+- [The GitHub App](/vintage/reference/github-app)
+- [Mirror reviews as pull requests](/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests)
+- [Architecture](/vintage/explanation/architecture)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/architecture -->
+# Architecture
+
+Vintage is one binary that runs as two long-lived processes, with PostgreSQL, Redis and a directory of Git
+mirrors behind them.
+
+```mermaid
+flowchart TD
+  browser[Browser] --> web
+  agent[Coding agent] -- "MCP, HTTP" --> web
+  github[GitHub] -- webhooks --> web
+  web[web process] --> pg[(PostgreSQL)]
+  web -- jobs --> redis[(Redis)]
+  redis -- jobs --> worker[worker process]
+  worker --> pg
+  worker --> mirrors[(Git mirrors)]
+  web --> mirrors
+  worker -- "Git, API" --> github
+  worker -- "something changed" --> redis
+  redis -- "something changed" --> web
+```
+
+## The processes
+
+| Process | Does | Keeps state |
+| --- | --- | --- |
+| `vintage web` | Pages, the MCP server and the JSON API for agents, the webhook address | No |
+| `vintage worker` | Every Git and GitHub operation: syncing, reading revisions, the landing queues, mirroring pull requests, polling | No |
+| `vintage migrate` | Applies pending database migrations and exits | No |
+
+Neither long-lived process keeps state of its own, so any number of each may run.
+
+The web process answers quickly and hands slow work to the worker. Opening a review stores it and queues a job;
+the page shows the revision as being read and updates itself when the worker is done.
+
+## The stores
+
+| Store | Holds | If it is lost |
+| --- | --- | --- |
+| PostgreSQL | Everything that matters: organizations, reviews, revisions and their diffs, threads, approvals, agents, landing queues, the sealed GitHub App credentials | Restore from a backup |
+| Redis | Queued jobs, "something changed" messages, rate-limit counters | Queued jobs are lost; reviews stay, and the buttons that start work start it again |
+| Git mirrors | A bare copy of each repository | Fetched again from GitHub |
+
+## The jobs
+
+| Job | Does |
+| --- | --- |
+| Sync an installation | Reads the organization's repositories, members and teams from GitHub |
+| Process a webhook | Handles one stored delivery, once |
+| Derive a revision | Fetches the mirror, stores the diff, tags it, works out what the policy needs |
+| Land a repository | Steps one repository's landing queue |
+| Mirror a pull request | Brings a review's pull request and status up to date |
+
+A job that fails is tried again by the queue. Beside the jobs, the worker looks at every landing queue every 20
+seconds and asks GitHub for news on a timer.
+
+## Live updates
+
+An open review page, the inbox, the landing pages and the agents page update themselves. The server sends "something changed"
+over server-sent events (`/:org/reviews/:number/events`, `/:org/inbox/events`), never the content; the page then asks for itself again, so access is checked as for
+any request.
+
+- A new revision never replaces the diff someone is reading: a notice offers it.
+- A part of the page someone is typing in is left alone until they are done.
+- An announcement that cannot be sent is logged and never fails the request that made the change.
+
+Web processes and the worker pass these messages through Redis. The same channel wakes an agent that is waiting
+for work.
+
+A proxy in front of Vintage must pass `GET` requests that stay open without buffering them.
+
+## A request's path
+
+Every request passes the same handlers, in this order:
+
+1. The agent gate: a call to `/mcp` or `/api/v1` is settled by its token before anything reads a cookie or a
+   body.
+2. The form-token check (CSRF) for everything else that writes.
+3. The session, from an encrypted cookie.
+4. Logging and error pages.
+5. Security headers.
+6. The sign-in gate: a signed-out visitor is sent to `/login`.
+7. Static files, then the router.
+
+## The interface
+
+The interface is hand-written: one stylesheet of design tokens (light and dark) and one script that adds the
+theme switch, the command palette and keyboard shortcuts. There is no Node build step and no CSS framework.
+Every page renders completely without JavaScript; the script only adds conveniences.
+
+## What each library does
+
+| Library | Role in Vintage |
+| --- | --- |
+| [Azu](https://azutoolkit.org) | The web framework: endpoints with typed requests and responses, Jinja templates, handlers, the OpenAPI document of the agent API, pub/sub for live updates |
+| [CQL](https://github.com/azutoolkit/cql) | Models, queries and migrations on PostgreSQL |
+| [JoobQ](https://github.com/azutoolkit/joobq) | Background jobs on Redis |
+| [Session](https://github.com/azutoolkit/session) | The signed-in session, kept in an encrypted cookie |
+| [Authly](https://github.com/azutoolkit/authly) | Sign-in with GitHub |
+
+## See also
+
+- [Commands](/vintage/reference/commands)
+- [Run on several machines](/vintage/how-to/operate/run-on-several-machines)
+- [Security](/vintage/explanation/security)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/security -->
+# Security
+
+This page says what Vintage protects and how, so an operator knows what is theirs to protect. It names
+settings, never values.
+
+## Signing in
+
+People sign in with GitHub. Email-and-password accounts exist for development and the specs only: in production
+and staging the password routes answer 404. A local account belongs to no organization, because membership is
+read from GitHub.
+
+Everything except the sign-in pages, `/setup`, `/webhooks/github`, `/health`, the agent addresses and the static
+assets needs a session. A signed-out visitor is sent to `/login` and brought back afterwards. Endpoints check
+for themselves as well; the gate is what makes a missed check fail closed.
+
+The session is kept in an encrypted cookie (`Secure`, `HttpOnly`, `SameSite=Strict`) and ends after 8 hours.
+Because the cookie is `Secure`, sign-in needs https: put a TLS-terminating proxy in front of Vintage. The proxy
+must add the `Strict-Transport-Security` header; Vintage sends it only when it terminates TLS itself.
+
+Every form carries a signed token (CSRF protection).
+
+## Organizations and access
+
+An organization, its repositories, members and teams are what the last sync read from GitHub.
+
+- A person sees the organizations whose member list holds their GitHub account. Every page below an
+  organization answers 404 to anyone else, the same as for an organization that does not exist.
+- A member without read access to a repository gets the same 404 for its reviews as for a review that does not
+  exist, and the inbox leaves them out.
+- Approving, instructing an agent and landing need write access to the repository on GitHub.
+- Owners of the GitHub organization are its admins: they edit the policy, make agents, and switch landing and
+  pull-request mirroring on.
+
+What GitHub said about a person's access is remembered for ten minutes. Removing someone on GitHub takes effect
+within that time for repository access, and at the next sync for membership.
+
+## Agents
+
+- An agent's token is shown **once**, when it is made or replaced. Vintage stores a SHA-256 digest, never the
+  token. "Replace token" makes the old one stop working at once; "Revoke" takes access away and keeps the
+  agent's reviews.
+- The agent addresses (`/mcp`, `/api/v1`) never read a cookie, so a signed-in browser cannot be made to act as
+  an agent. A request that names another site's `Origin` is refused.
+- An agent reads the reviews of the repositories it was given and changes only the reviews it opened. It cannot
+  approve.
+- Calls are limited per agent, and wrong tokens per address ([Limits](/vintage/reference/limits)).
+
+Treat a token as a password: keep it in the agent's environment, not in a repository.
+
+## The GitHub App's credentials
+
+`/setup` stores the app's private key, client secret and webhook secret in the database, sealed with
+AES-256-GCM under `VINTAGE_SECRETS_KEY`. Each value is sealed for the place it is stored in, so a sealed value
+copied into another row does not open there.
+
+::: danger
+Changing or losing `VINTAGE_SECRETS_KEY` makes the stored secrets unreadable. Keep it as carefully as the
+database, and back up `deploy/.env` with it.
+:::
+
+`/setup` is closed in production and staging while `VINTAGE_SETUP_CODE` is unset, and asks for the code while it
+is set. Clear it once the app exists.
+
+## Webhooks
+
+Each delivery to `/webhooks/github` is checked against the webhook secret (`X-Hub-Signature-256`) before
+anything else, then stored and handled once by the worker. An app without a webhook has no secret, and every
+delivery is refused.
+
+## Code under review
+
+- Vintage reads code; it never runs it. CI runs on GitHub, on the branches Vintage pushes.
+- Git runs only with argument lists, a clean environment, a timeout and a cap on its output. A branch name or
+  commit id from outside is checked before it reaches Git.
+- The installation token is passed to Git in its environment, never in a URL or an argument.
+- Templates escape everything. Comments are plain text. The diff is drawn by Vintage with every line escaped.
+- Files that steer review or automation (`.vintage/`, CI workflows, `CODEOWNERS`, instructions to agents) are
+  tagged security sensitive, and a repository's policy is read at the base commit, so a change cannot loosen
+  the rules that judge it.
+
+## What the default branch is protected by
+
+The default branch moves only in the landing queue, under a lock per repository, by a push that names the commit
+it replaces, and only to a commit whose checks passed (or at once where the repository lands without waiting).
+An agent can ask for a landing; the policy and the checks decide.
+
+## What the operator protects
+
+| Thing | Why |
+| --- | --- |
+| `deploy/.env` | Holds every secret. `init-env.sh` writes it readable by you only; it is git-ignored |
+| The database | Holds the sealed credentials, the token digests and every review |
+| The mirror volume | Holds a copy of your repositories' code |
+| The address | Keep the web port on loopback behind your TLS proxy |
+
+## Known limits
+
+- Sign-in attempts are counted per web process. Agent limits are too, unless `THROTTLE_STORE` is `redis`, which
+  the Docker bundle sets.
+- A strict Content-Security-Policy is planned; the templates carry no inline styles so that it can be turned on.
+- Vintage has been run against the real GitHub once, on one computer
+  ([The first installation](/vintage/tutorials/first-installation#what-the-first-run-showed)).
+
+## See also
+
+- [Configuration](/vintage/reference/configuration)
+- [The GitHub App](/vintage/reference/github-app)
+- [Back up and restore](/vintage/how-to/operate/back-up-and-restore)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/contributing/setup -->
+# Development setup
+
+## What you need
+
+[Crystal](https://crystal-lang.org/install/) 1.22.1 or newer, Git, PostgreSQL and Redis, and the
+[Azu CLI](https://github.com/azutoolkit/azu_cli) (`azu`).
+
+## Run it
+
+```bash
+shards install
+```
+
+```bash
+azu db:setup
+```
+
+```bash
+azu db:seed
+```
+
+```bash
+azu dev
+```
+
+```bash
+crystal run src/worker.cr
+```
+
+- `azu dev` serves `http://localhost:4000/` and rebuilds on change; the worker is a second process. In
+  development the server listens on `127.0.0.1` only; set `HOST=0.0.0.0` to reach it from elsewhere.
+- `DATABASE_URL` is in `.env.development` and `.env.test`; `.env` (git-ignored) holds your secrets, and
+  `.env.example` lists every variable. [Configuration](/vintage/reference/configuration) explains them.
+
+## The demo data
+
+`azu db:seed` adds two demo organizations, repositories written to `data/local`, reviews in every state
+(threads, agents, a landing queue) and the account `dev@vintage.test`. Its password is printed once; set
+`SEED_PASSWORD` to choose it.
+
+Nothing in the seed talks to GitHub. The demo agents' tokens are thrown away: give one a new token under
+Settings, Agents to connect it.
+
+## Working without GitHub
+
+With `VINTAGE_LOCAL_REPOSITORIES` set (`.env.development` sets `data/local`), repositories are bare Git
+repositories at `<directory>/<owner>/<name>.git` and every member may write. This is for development, the specs
+and the demo seed; production and staging ignore the variable. Remove the line to develop against a real
+GitHub App.
+
+Email-and-password accounts exist in development and the specs for the same reason. A local account belongs to
+no organization; the seed's account is given its memberships directly.
+
+## Before a change is done
+
+```bash
+crystal tool format --check src spec
+```
+
+```bash
+crystal spec
+```
+
+```bash
+shards build
+```
+
+All three must pass. The specs need PostgreSQL and Redis; migrate the test database once with
+`azu db:migrate --env test`. `.github/workflows/ci.yml` runs the same three, then builds the image and boots
+the Docker bundle.
+
+## Schema changes
+
+A schema change is a new migration (`azu generate migration ...`, then `azu db:migrate`, which also rewrites
+`src/db/schema.cr`). Do not edit that file by hand, and do not edit a migration that has been applied.
+
+## The interface
+
+The interface is hand-written: `public/assets/vintage.css` (design tokens as CSS custom properties, light and
+dark) and `public/assets/vintage.js` (theme switch, command palette, keyboard shortcuts). There is no Node build
+step and no CSS framework. Inter and JetBrains Mono are served from `public/assets/fonts/` under the SIL Open
+Font License.
+
+- `public/templates/base_layout.jinja` is the document; `app_layout.jinja` adds the top bar for signed-in pages
+  and `blank_layout.jinja` centers a single card (sign-in, setup).
+- Colour carries meaning only: risk, agent identity, diff additions and removals, passed and failed.
+- Every page renders completely without JavaScript; the script only adds conveniences.
+- Add a class to the stylesheet instead of a `style` attribute.
+- The logo is in `public/assets/logo/`: the mark, the single-colour glyph and the lockups. The header draws it
+  from `public/templates/partials/_mark.jinja`.
+
+## The rules the code follows
+
+`AGENTS.md` at the root of the repository is the rule book, for people and for coding agents: where things are,
+the conventions every endpoint, service and template follows, and what must hold before a change is called
+done. Read it before your first change.
+
+## The documentation
+
+The pages you are reading are in `docs/`, one Markdown file each, listed in `docs/SUMMARY.md`. A new page goes
+into that list. A page cites only commands, settings, tool names and screens that exist in the code, and never
+a secret's value.
+
+## See also
+
+- [Architecture](/vintage/explanation/architecture)
+- [Commands](/vintage/reference/commands)

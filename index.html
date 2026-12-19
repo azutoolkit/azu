@@ -57,6 +57,7 @@
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.500" r="4"/><path d="m11 12.500 8.500-8.500M16 7.500l2.500 2.500M19.500 4l1 1"/></symbol>
     <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M20 12.500A8.500 8.500 0 1 1 11.500 4a3.500 3.500 0 0 0 4 4 3.500 3.500 0 0 0 4.500 4.500z"/><path d="M9 10.500v.01M13.500 13.500v.01M9.500 15.500v.01"/></symbol>
   </g>
+  <symbol id="i-vintage" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><circle cx="12" cy="16" r="3"/><circle cx="20" cy="16" r="3"/><circle cx="16" cy="23" r="3"/></g></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.200a10 10 0 0 0-3.200 19.500c.5.100.700-.200.700-.500v-1.700c-2.800.600-3.400-1.300-3.400-1.300-.500-1.200-1.100-1.500-1.100-1.500-.900-.600.100-.600.100-.600 1 .100 1.500 1 1.500 1 .900 1.500 2.300 1.100 2.900.800.100-.600.300-1.100.600-1.300-2.200-.300-4.600-1.100-4.600-5 0-1.100.400-2 1-2.700-.100-.300-.400-1.300.100-2.700 0 0 .800-.300 2.700 1a9.500 9.500 0 0 1 5 0c1.900-1.300 2.700-1 2.700-1 .500 1.400.200 2.400.100 2.700.600.700 1 1.600 1 2.700 0 3.900-2.400 4.700-4.600 5 .400.300.700.900.700 1.800v2.700c0 .300.200.600.700.500A10 10 0 0 0 12 2.200z"/></symbol>
 </svg>
 <header class="site-header">
@@ -733,6 +734,37 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
         <a class="more" href="./ecosystem/developer-dashboard/">The dashboard <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
     </div>
+    <div class="section-head center reveal built-with">
+      <p class="eyebrow">Built with the toolkit</p>
+      <h3>What it looks like as an application</h3>
+      <p class="lead">An application that uses every piece, with its own documentation in the docs portal.</p>
+    </div>
+    <div class="kit-split kit-even reveal">
+    <article class="kit-card accent-wine">
+      <header class="kit-card-head">
+        <div class="card-icon accent-wine"><svg class="i" aria-hidden="true"><use href="#i-vintage"/></svg></div>
+        <div>
+          <h3><a href="./ecosystem/vintage/">Vintage</a></h3>
+          <p class="kit-card-tagline">Intent-first code review and landing for teams that ship with coding agents.</p>
+        </div>
+      </header>
+      <p>Vintage sits over Git and GitHub. It shows what a change is meant to do before the diff, orders the diff by risk, lets a reviewer hand an instruction to the agent that wrote the change, and lands approved work through a queue that keeps the default branch green.</p>
+      <ul class="kit-card-facts" aria-label="Vintage at a glance"><li class="pill">MIT</li><li class="pill">Crystal 1.22.1+</li><li class="pill">PostgreSQL · Redis</li><li class="pill">MCP and HTTP for agents</li></ul>
+      <p class="kit-card-azu-note"><strong>Built with</strong> Azu serves the pages, the MCP server and the agent API; CQL holds the data; JoobQ runs every Git and GitHub operation; Session and Authly sign people in with GitHub.</p>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="./ecosystem/vintage/">See Vintage <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/vintage" aria-label="Vintage repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://azutoolkit.org/docs/vintage/" aria-label="Vintage: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
+    </article>
+      <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Vintage · a review</span></div>
+    <a class="capture-link" href="./assets/img/shots/vintage-review.webp"><img src="./assets/img/shots/vintage-review.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="A review page in Vintage: the title Pin JWT verification to the key id and add a 30-second replay window, marked high risk; what changes and why; four claims, three marked In the diff and one Not in the diff; what the revision needs before it can land; the files grouped under Read closely, Logic and Mechanical; and panels for approval, threads and revisions."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>A review in Vintage's demo data: the intent and the claims come before the diff, the files are grouped by risk, and the panel on the right says which teams still have to approve.</figcaption>
+</figure>
+    </div>
   </div>
 </section>
 
@@ -812,6 +844,7 @@ response.json[<span class="tok-s">&quot;message&quot;</span>]    <span class="to
         <li><a href="./ecosystem/authly/">Authly</a></li>
         <li><a href="./ecosystem/session/">Session</a></li>
         <li><a href="./ecosystem/cli/">Azu CLI</a></li>
+        <li><a href="./ecosystem/vintage/">Vintage</a></li>
         <li><a href="./ecosystem/developer-dashboard/">Dev dashboard</a></li>
         <li><a href="./ecosystem/ai-agents/">AI agents</a></li>
       </ul>

@@ -1,0 +1,46 @@
+# Vintage 0.1.0
+
+## Vintage
+
+- [Vintage](https://azutoolkit.org/docs/vintage/): Intent-first code review and landing for teams that ship with coding agents, over Git and GitHub.
+- [The first installation, on your own computer](https://azutoolkit.org/docs/vintage/tutorials/first-installation): Run Vintage against the real GitHub on one computer with Docker, from an empty machine to a landed change.
+- [How a change moves](https://azutoolkit.org/docs/vintage/explanation/how-a-change-moves): The path of one change through Vintage, from a pushed branch to a commit on the default branch.
+- [Troubleshooting](https://azutoolkit.org/docs/vintage/troubleshooting): What to look at when Vintage does not do what a guide said it would, by symptom.
+- [Review and land a change](https://azutoolkit.org/docs/vintage/tutorials/review-and-land-a-change): Open a review, read it in the order Vintage suggests, approve it and land it, one screen at a time.
+- [Work with an agent](https://azutoolkit.org/docs/vintage/tutorials/work-with-an-agent): Connect a coding agent, let it open a review, send it an instruction and land its answer.
+- [Deploy with Docker](https://azutoolkit.org/docs/vintage/how-to/install/deploy-with-docker): Run Vintage on one machine with Docker Compose, behind a TLS proxy, with its own PostgreSQL and Redis.
+- [Create the GitHub App](https://azutoolkit.org/docs/vintage/how-to/install/create-the-github-app): Create the GitHub App Vintage works through, with /setup or by hand, on github.com or GitHub Enterprise Server.
+- [Trust your network's certificates](https://azutoolkit.org/docs/vintage/how-to/install/trust-network-certificates): Build and run Vintage on a network that re-signs HTTPS with its own certificate authority.
+- [Open a review](https://azutoolkit.org/docs/vintage/how-to/review/open-a-review): Open a review of a pushed branch or commit, state what it does, and add revisions.
+- [Read a review](https://azutoolkit.org/docs/vintage/how-to/review/read-a-review): Read a change in the order Vintage suggests, compare revisions and discuss lines in threads.
+- [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
+- [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
+- [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
+- [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
+- [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
+- [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
+- [Revert a change](https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change): Take a commit back out of a failing default branch with a revert that is reviewed and landed like any change.
+- [Mirror reviews as pull requests](https://azutoolkit.org/docs/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests): Show every review as a GitHub pull request with a status, and turn pull requests opened on GitHub into reviews.
+- [Write a policy](https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy): Say who has to approve which kind of change, for the organization and for one repository.
+- [Webhooks or polling](https://azutoolkit.org/docs/vintage/how-to/operate/webhooks-or-polling): How Vintage hears about pushes, checks and pull requests, with webhooks or by asking GitHub.
+- [Back up and restore](https://azutoolkit.org/docs/vintage/how-to/operate/back-up-and-restore): What to back up, how to dump and restore the database of the Docker bundle, and what needs no backup.
+- [Upgrade](https://azutoolkit.org/docs/vintage/how-to/operate/upgrade): Move a running Vintage to a newer version with the Docker bundle.
+- [Run on several machines](https://azutoolkit.org/docs/vintage/how-to/operate/run-on-several-machines): Run more than one web process and worker against the same database, Redis and mirror directory.
+- [Configuration](https://azutoolkit.org/docs/vintage/reference/configuration): Every environment variable Vintage reads, what it is for and what it defaults to. Names only.
+- [Commands](https://azutoolkit.org/docs/vintage/reference/commands): The vintage binary's commands, the two scripts in deploy/, the Compose services and the addresses an operator uses.
+- [MCP tools](https://azutoolkit.org/docs/vintage/reference/mcp-tools): The seven tools of Vintage's MCP server, their arguments, their answers and how they fail.
+- [HTTP API](https://azutoolkit.org/docs/vintage/reference/http-api): The JSON API for agents under /api/v1: endpoints, bodies, status codes and the error shape.
+- [Policy file](https://azutoolkit.org/docs/vintage/reference/policy-file): The policy format: every key, the path patterns, how rules combine and what a repository's file may do.
+- [Risk and tags](https://azutoolkit.org/docs/vintage/reference/risk-and-tags): The eight tags Vintage gives a change, the risk each carries and how the classifier decides.
+- [The GitHub App](https://azutoolkit.org/docs/vintage/reference/github-app): What the Vintage GitHub App may do, which events it hears, and every branch, ref, status and comment Vintage writes on GitHub.
+- [Limits](https://azutoolkit.org/docs/vintage/reference/limits): Every size, count and time limit in Vintage, in one place.
+- [Keyboard shortcuts](https://azutoolkit.org/docs/vintage/reference/keyboard-shortcuts): Every keyboard shortcut of the Vintage interface.
+- [Intent and claims](https://azutoolkit.org/docs/vintage/explanation/intent-and-claims): Why a review opens with what the change is meant to do, and what Vintage does and does not check about a claim.
+- [Risk ordering](https://azutoolkit.org/docs/vintage/explanation/risk-ordering): Why Vintage orders a diff by risk instead of by file name, and why the classifier is a set of rules.
+- [Policies and approvals](https://azutoolkit.org/docs/vintage/explanation/policies-and-approvals): How Vintage decides who has to approve a change, and why an approval belongs to one revision.
+- [Agents](https://azutoolkit.org/docs/vintage/explanation/agents): What a coding agent is in Vintage, what it may and may not do, and how work reaches it.
+- [The landing queue](https://azutoolkit.org/docs/vintage/explanation/the-landing-queue): Why approved work lands through a queue, what is tested, and how the default branch stays on tested commits.
+- [Git and GitHub](https://azutoolkit.org/docs/vintage/explanation/git-and-github): What Vintage reads from Git, what it asks GitHub, what it writes there, and how a review and a pull request are two views of one change.
+- [Architecture](https://azutoolkit.org/docs/vintage/explanation/architecture): The processes, stores and libraries Vintage is made of, and how a request, a job and a live update travel between them.
+- [Security](https://azutoolkit.org/docs/vintage/explanation/security): Who can see and do what in Vintage, how secrets and tokens are kept, and what an operator has to protect.
+- [Development setup](https://azutoolkit.org/docs/vintage/contributing/setup): Run Vintage from source, with the demo data, and the checks a change has to pass.
