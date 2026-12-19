@@ -1,3 +1,5 @@
+require "joobq/pro"
+
 include JoobQPro::Workflows::DSL
 
 Checkout = workflow "checkout", timeout: 15.minutes do
