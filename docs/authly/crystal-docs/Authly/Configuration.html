@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_version" content="2.1.0">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::Configuration - authly 2.0.3</title>
+  <title>Authly::Configuration - authly 2.1.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.3
+        2.1.0
       </span>
     </div>
   </div>
@@ -352,6 +352,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/IntrospectionClaims" data-name="authly::introspectionclaims">
+      <a href="../Authly/IntrospectionClaims.html">IntrospectionClaims</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
       <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a>
       
@@ -394,6 +399,11 @@
   
   <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
       <a href="../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MayActRequest" data-name="authly::mayactrequest">
+      <a href="../Authly/MayActRequest.html">MayActRequest</a>
       
     </li>
   
@@ -599,6 +609,11 @@
   
   <li class=" " data-id="authly/Authly/TokenBinder" data-name="authly::tokenbinder">
       <a href="../Authly/TokenBinder.html">TokenBinder</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/TokenExchange" data-name="authly::tokenexchange">
+      <a href="../Authly/TokenExchange.html">TokenExchange</a>
       
     </li>
   
@@ -1107,6 +1122,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method" class="signature"><strong>#may_act</strong> : Proc(MayActRequest, Bool) | Nil</a>
+        
+          <div class="summary"><p>Whether an agent may act for a person, for a subject token without a <code><a href="../Authly/Configuration.html#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#may_act</a></code> claim (RFC 8693 token exchange).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#may_act%3D%28may_act%3AProc%28MayActRequest%2CBool%29%7CNil%29-instance-method" class="signature"><strong>#may_act=</strong>(may_act : Proc(MayActRequest, Bool) | Nil)</a>
+        
+          <div class="summary"><p>Whether an agent may act for a person, for a subject token without a <code><a href="../Authly/Configuration.html#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#may_act</a></code> claim (RFC 8693 token exchange).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#on_social_authenticated%3AProc%28HTTP%3A%3AServer%3A%3AContext%2CSocialProfile%2CString%2CAccessToken%7CNil%2CNil%29%7CNil-instance-method" class="signature"><strong>#on_social_authenticated</strong> : Proc(HTTP::Server::Context, SocialProfile, String, AccessToken | Nil, Nil) | Nil</a>
         
       </li>
@@ -1433,6 +1462,20 @@
         <a href="#token_audience%3AString%7CNil-instance-method" class="signature"><strong>#token_audience</strong> : String | Nil</a>
         
           <div class="summary"><p>Blank counts as unset: with neither an audience nor a <code><a href="../Authly/Configuration.html#base_url%3AString-instance-method">#base_url</a></code>, tokens carry no <code>aud</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#token_exchange_ttl%3ATime%3A%3ASpan-instance-method" class="signature"><strong>#token_exchange_ttl</strong> : Time::Span</a>
+        
+          <div class="summary"><p>The longest a token issued by token exchange (RFC 8693) lives; never past the token it was exchanged for.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#token_exchange_ttl%3D%28token_exchange_ttl%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#token_exchange_ttl=</strong>(token_exchange_ttl : Time::Span)</a>
+        
+          <div class="summary"><p>The longest a token issued by token exchange (RFC 8693) lives; never past the token it was exchanged for.</p></div>
         
       </li>
     
@@ -2604,6 +2647,46 @@ owner back afterwards) instead of answering 401 <code>login_required</code>.</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="may_act:Proc(MayActRequest,Bool)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>may_act</strong> : Proc(<a href="../Authly/MayActRequest.html">MayActRequest</a>, Bool) | Nil
+
+        <a class="method-permalink" href="#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether an agent may act for a person, for a subject token without a <code><a href="../Authly/Configuration.html#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#may_act</a></code> claim (RFC 8693 token
+exchange). Unset, nobody may: a client allowed the grant type still needs this, or <code><a href="../Authly/Configuration.html#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#may_act</a></code> in the token.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="may_act=(may_act:Proc(MayActRequest,Bool)|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>may_act=</strong>(may_act : Proc(<a href="../Authly/MayActRequest.html">MayActRequest</a>, Bool) | Nil)
+
+        <a class="method-permalink" href="#may_act%3D%28may_act%3AProc%28MayActRequest%2CBool%29%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether an agent may act for a person, for a subject token without a <code><a href="../Authly/Configuration.html#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#may_act</a></code> claim (RFC 8693 token
+exchange). Unset, nobody may: a client allowed the grant type still needs this, or <code><a href="../Authly/Configuration.html#may_act%3AProc%28MayActRequest%2CBool%29%7CNil-instance-method">#may_act</a></code> in the token.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="on_social_authenticated:Proc(HTTP::Server::Context,SocialProfile,String,AccessToken|Nil,Nil)|Nil-instance-method">
       <div class="signature">
         
@@ -3522,6 +3605,44 @@ provider controls the account.</p>
         <div class="doc">
           
           <p>Blank counts as unset: with neither an audience nor a <code><a href="../Authly/Configuration.html#base_url%3AString-instance-method">#base_url</a></code>, tokens carry no <code>aud</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="token_exchange_ttl:Time::Span-instance-method">
+      <div class="signature">
+        
+        def <strong>token_exchange_ttl</strong> : Time::Span
+
+        <a class="method-permalink" href="#token_exchange_ttl%3ATime%3A%3ASpan-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The longest a token issued by token exchange (RFC 8693) lives; never past the token it was exchanged for.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="token_exchange_ttl=(token_exchange_ttl:Time::Span)-instance-method">
+      <div class="signature">
+        
+        def <strong>token_exchange_ttl=</strong>(token_exchange_ttl : Time::Span)
+
+        <a class="method-permalink" href="#token_exchange_ttl%3D%28token_exchange_ttl%3ATime%3A%3ASpan%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The longest a token issued by token exchange (RFC 8693) lives; never past the token it was exchanged for.</p>
         </div>
       
       <br/>

@@ -19,6 +19,7 @@
 - [Handle parameters](https://azutoolkit.org/docs/azu/how-to/endpoints/handle-parameters): Extract and work with request parameters.
 - [Return different formats](https://azutoolkit.org/docs/azu/how-to/endpoints/return-different-formats): Return JSON, HTML, text, and other response formats.
 - [Publish your OpenAPI document](https://azutoolkit.org/docs/azu/how-to/api/publish-openapi): Serve your app's OpenAPI document, show it in Swagger UI, keep a copy in git that CI checks, and add what Azu cannot infer.
+- [Work with coding agents](https://azutoolkit.org/docs/azu/how-to/ai/work-with-coding-agents): Set an Azu project up for AI coding agents: AGENTS.md, the Azu MCP server in Claude Code or Cursor, request contracts offered to agents as tools and schemas, and azu verify as the last step.
 - [Validate requests](https://azutoolkit.org/docs/azu/how-to/validation/validate-requests): Add validation to your request contracts.
 - [Handle file uploads](https://azutoolkit.org/docs/azu/how-to/file-handling/handle-file-uploads): Accept and process file uploads in Azu.
 - [Validate file types](https://azutoolkit.org/docs/azu/how-to/file-handling/validate-file-types): Validate uploaded file types for security.

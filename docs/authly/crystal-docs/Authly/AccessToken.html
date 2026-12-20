@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_version" content="2.1.0">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::AccessToken - authly 2.0.3</title>
+  <title>Authly::AccessToken - authly 2.1.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.3
+        2.1.0
       </span>
     </div>
   </div>
@@ -352,6 +352,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/IntrospectionClaims" data-name="authly::introspectionclaims">
+      <a href="../Authly/IntrospectionClaims.html">IntrospectionClaims</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
       <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a>
       
@@ -394,6 +399,11 @@
   
   <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
       <a href="../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MayActRequest" data-name="authly::mayactrequest">
+      <a href="../Authly/MayActRequest.html">MayActRequest</a>
       
     </li>
   
@@ -602,6 +612,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/TokenExchange" data-name="authly::tokenexchange">
+      <a href="../Authly/TokenExchange.html">TokenExchange</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/TokenGenerator" data-name="authly::tokengenerator">
       <a href="../Authly/TokenGenerator.html">TokenGenerator</a>
       
@@ -733,7 +748,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28client_id%3AString%2Cscope%3AString%2Cid_token%3AString%7CNil%3Dnil%2Ccert_thumbprint%3AString%7CNil%3Dnil%2Csubject%3AString%7CNil%3Dnil%2Cfamily%3AString%7CNil%3Dnil%2Crefresh_scope%3AString%7CNil%3Dnil%2Cfamily_expires_at%3ATime%7CNil%3Dnil%2Coptions%3AIssuanceOptions%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(client_id : String, scope : String, id_token : String | Nil = <span class="n">nil</span>, cert_thumbprint : String | Nil = <span class="n">nil</span>, subject : String | Nil = <span class="n">nil</span>, family : String | Nil = <span class="n">nil</span>, refresh_scope : String | Nil = <span class="n">nil</span>, family_expires_at : Time | Nil = <span class="n">nil</span>, options : IssuanceOptions | Nil = <span class="n">nil</span>)</a>
+        <a href="#new%28client_id%3AString%2Cscope%3AString%2Cid_token%3AString%7CNil%3Dnil%2Ccert_thumbprint%3AString%7CNil%3Dnil%2Csubject%3AString%7CNil%3Dnil%2Cfamily%3AString%7CNil%3Dnil%2Crefresh_scope%3AString%7CNil%3Dnil%2Cfamily_expires_at%3ATime%7CNil%3Dnil%2Coptions%3AIssuanceOptions%7CNil%3Dnil%2C%2A%2Cact%3AJSON%3A%3AAny%7CNil%3Dnil%2Cnot_after%3ATime%7CNil%3Dnil%2Crefresh%3ABool%7CNil%3Dnil%2Cissued_token_type%3AString%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(client_id : String, scope : String, id_token : String | Nil = <span class="n">nil</span>, cert_thumbprint : String | Nil = <span class="n">nil</span>, subject : String | Nil = <span class="n">nil</span>, family : String | Nil = <span class="n">nil</span>, refresh_scope : String | Nil = <span class="n">nil</span>, family_expires_at : Time | Nil = <span class="n">nil</span>, options : IssuanceOptions | Nil = <span class="n">nil</span>, *, act : JSON::Any | Nil = <span class="n">nil</span>, not_after : Time | Nil = <span class="n">nil</span>, refresh : Bool | Nil = <span class="n">nil</span>, issued_token_type : String | Nil = <span class="n">nil</span>)</a>
         
           <div class="summary"><p><code>family</code> is the rotation family of the refresh token this one replaces (a new one when nil); <code>refresh_scope</code> is the scope the refresh token keeps granting (<code><a href="../Authly/AccessToken.html#scope%3AString-instance-method">#scope</a></code> when nil), which stays the original one when an access token was narrowed on refresh.</p></div>
         
@@ -790,6 +805,13 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#act%3AJSON%3A%3AAny%7CNil-instance-method" class="signature"><strong>#act</strong> : JSON::Any | Nil</a>
+        
+          <div class="summary"><p>The token's <code><a href="../Authly/AccessToken.html#act%3AJSON%3A%3AAny%7CNil-instance-method">#act</a></code> claim (RFC 8693), when it was issued to an actor for the subject.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#client_id%3AString-instance-method" class="signature"><strong>#client_id</strong> : String</a>
         
       </li>
@@ -810,6 +832,13 @@
     
       <li class="entry-summary">
         <a href="#id_token%3AString%7CNil-instance-method" class="signature"><strong>#id_token</strong> : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#issued_token_type%3AString%7CNil-instance-method" class="signature"><strong>#issued_token_type</strong> : String | Nil</a>
+        
+          <div class="summary"><p>The <code><a href="../Authly/AccessToken.html#issued_token_type%3AString%7CNil-instance-method">#issued_token_type</a></code> of a token exchange (RFC 8693), absent otherwise.</p></div>
         
       </li>
     
@@ -917,12 +946,12 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(client_id:String,scope:String,id_token:String|Nil=nil,cert_thumbprint:String|Nil=nil,subject:String|Nil=nil,family:String|Nil=nil,refresh_scope:String|Nil=nil,family_expires_at:Time|Nil=nil,options:IssuanceOptions|Nil=nil)-class-method">
+    <div class="entry-detail" id="new(client_id:String,scope:String,id_token:String|Nil=nil,cert_thumbprint:String|Nil=nil,subject:String|Nil=nil,family:String|Nil=nil,refresh_scope:String|Nil=nil,family_expires_at:Time|Nil=nil,options:IssuanceOptions|Nil=nil,*,act:JSON::Any|Nil=nil,not_after:Time|Nil=nil,refresh:Bool|Nil=nil,issued_token_type:String|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(client_id : String, scope : String, id_token : String | Nil = <span class="n">nil</span>, cert_thumbprint : String | Nil = <span class="n">nil</span>, subject : String | Nil = <span class="n">nil</span>, family : String | Nil = <span class="n">nil</span>, refresh_scope : String | Nil = <span class="n">nil</span>, family_expires_at : Time | Nil = <span class="n">nil</span>, options : <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a> | Nil = <span class="n">nil</span>)
+        def self.<strong>new</strong>(client_id : String, scope : String, id_token : String | Nil = <span class="n">nil</span>, cert_thumbprint : String | Nil = <span class="n">nil</span>, subject : String | Nil = <span class="n">nil</span>, family : String | Nil = <span class="n">nil</span>, refresh_scope : String | Nil = <span class="n">nil</span>, family_expires_at : Time | Nil = <span class="n">nil</span>, options : <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a> | Nil = <span class="n">nil</span>, *, act : JSON::Any | Nil = <span class="n">nil</span>, not_after : Time | Nil = <span class="n">nil</span>, refresh : Bool | Nil = <span class="n">nil</span>, issued_token_type : String | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28client_id%3AString%2Cscope%3AString%2Cid_token%3AString%7CNil%3Dnil%2Ccert_thumbprint%3AString%7CNil%3Dnil%2Csubject%3AString%7CNil%3Dnil%2Cfamily%3AString%7CNil%3Dnil%2Crefresh_scope%3AString%7CNil%3Dnil%2Cfamily_expires_at%3ATime%7CNil%3Dnil%2Coptions%3AIssuanceOptions%7CNil%3Dnil%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28client_id%3AString%2Cscope%3AString%2Cid_token%3AString%7CNil%3Dnil%2Ccert_thumbprint%3AString%7CNil%3Dnil%2Csubject%3AString%7CNil%3Dnil%2Cfamily%3AString%7CNil%3Dnil%2Crefresh_scope%3AString%7CNil%3Dnil%2Cfamily_expires_at%3ATime%7CNil%3Dnil%2Coptions%3AIssuanceOptions%7CNil%3Dnil%2C%2A%2Cact%3AJSON%3A%3AAny%7CNil%3Dnil%2Cnot_after%3ATime%7CNil%3Dnil%2Crefresh%3ABool%7CNil%3Dnil%2Cissued_token_type%3AString%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
         <div class="doc">
@@ -930,7 +959,9 @@
           <p><code>family</code> is the rotation family of the refresh token this one replaces (a new one when nil);
 <code>refresh_scope</code> is the scope the refresh token keeps granting (<code><a href="../Authly/AccessToken.html#scope%3AString-instance-method">#scope</a></code> when nil), which stays
 the original one when an access token was narrowed on refresh. <code>family_expires_at</code> is the end of that family
-(a new family ends <code>refresh_absolute_ttl</code> from now).</p>
+(a new family ends <code>refresh_absolute_ttl</code> from now).
+<code><a href="../Authly/AccessToken.html#act%3AJSON%3A%3AAny%7CNil-instance-method">#act</a></code> is the token's <code><a href="../Authly/AccessToken.html#act%3AJSON%3A%3AAny%7CNil-instance-method">#act</a></code> claim, <code>not_after</code> the latest it may expire, <code>refresh</code> whether it comes with a
+refresh token (nil: as <code>options</code> or the configuration say) and <code><a href="../Authly/AccessToken.html#issued_token_type%3AString%7CNil-instance-method">#issued_token_type</a></code> what the answer calls it.</p>
         </div>
       
       <br/>
@@ -1021,6 +1052,25 @@ the original one when an access token was narrowed on refresh. <code>family_expi
       </div>
     </div>
   
+    <div class="entry-detail" id="act:JSON::Any|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>act</strong> : JSON::Any | Nil
+
+        <a class="method-permalink" href="#act%3AJSON%3A%3AAny%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The token's <code><a href="../Authly/AccessToken.html#act%3AJSON%3A%3AAny%7CNil-instance-method">#act</a></code> claim (RFC 8693), when it was issued to an actor for the subject.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="client_id:String-instance-method">
       <div class="signature">
         
@@ -1080,6 +1130,25 @@ the original one when an access token was narrowed on refresh. <code>family_expi
 
         <a class="method-permalink" href="#id_token%3AString%7CNil-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="issued_token_type:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>issued_token_type</strong> : String | Nil
+
+        <a class="method-permalink" href="#issued_token_type%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The <code><a href="../Authly/AccessToken.html#issued_token_type%3AString%7CNil-instance-method">#issued_token_type</a></code> of a token exchange (RFC 8693), absent otherwise.</p>
+        </div>
       
       <br/>
       <div>

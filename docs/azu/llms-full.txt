@@ -188,7 +188,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Area | Guides |
 |---|---|
 | Endpoints | [Create an endpoint](/azu/how-to/endpoints/create-endpoint) · [Handle parameters](/azu/how-to/endpoints/handle-parameters) (path, query, form, JSON) · [Return different formats](/azu/how-to/endpoints/return-different-formats) · [Build Inertia pages](/azu/how-to/endpoints/build-inertia-pages) |
-| Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) |
+| Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
 | Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
@@ -765,7 +765,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Deterministic simulation (opt-in: `azu/sim`, built with `-Dazu_sim`).** The whole app runs in seeded universes: virtual time, seeded randomness and fiber order, fault injection, invariants checked after every step. A failure is a seed that replays the same timeline; the binary serves itself to coding agents as MCP tools. [Deterministic simulation](/azu/explanation/simulation), [Simulate your app](/azu/how-to/testing/simulate-your-app), [Simulation](/azu/reference/api/sim).
 - **Flight Recorder (opt-in: `azu/flight_recorder`).** A ring buffer of scrubbed requests and job triggers, written out as a Replay Bundle when a request fails, for the simulator to replay. [Flight Recorder](/azu/reference/api/flight-recorder).
 - **OpenAPI.** An OpenAPI 3.1 document generated from your contracts, served by `Azu::OpenAPI::Handler`, with an optional HTML reference page. [OpenAPI](/azu/reference/api/openapi).
-- **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. [MCP tools](/azu/reference/api/mcp).
+- **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. [MCP tools](/azu/reference/api/mcp), [Work with coding agents](/azu/how-to/ai/work-with-coding-agents).
 - **Agent identity.** An AI agent is a principal of its own, `Azu::Auth::Agent`: with a token the app gave it, checked by `Handler::AgentGate`, or acting for a person with a delegated token (RFC 8693 `act`). `humans_only!` keeps a route for people, and `require_delegation` lets an agent in only for a person who gave it the scopes. The rules apply over HTTP and MCP, and they appear in OpenAPI (`x-agent-access`) and in audit events. [Agents](/azu/reference/api/agents), [Identify AI agents](/azu/how-to/middleware/identify-agents).
 - **Structured input.** `Azu::Structured.parse` reads a model's JSON output into a request contract and checks its rules, and `Azu::Structured.schema` gives the contract as JSON Schema. [Structured input](/azu/reference/api/structured).
 - **`.env` files.** `Azu::Env.load_all` loads `.env`, `.env.<environment>` and `.env.local`, and `Azu::Env` has typed accessors. `require "azu"` already loads `azu/env`, but configuration reads `PORT`, `HOST` and `CRYSTAL_ENV` when `azu` is required, so call it first, as generated apps do: `require "azu/env"`, `Azu::Env.load_all`, then `require "azu"`. [Azu::Env](/azu/reference/configuration/env).
@@ -4986,6 +4986,210 @@ writes the file.
 - [OpenAPI](/azu/reference/api/openapi): what the document contains and what it cannot describe
 - [Built-in handlers](/azu/reference/handlers/built-in): `SecurityHeaders` and `CORS`
 - [Contracts](/azu/explanation/concepts/contracts)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/ai/work-with-coding-agents -->
+# Work with coding agents
+
+This guide sets a project up so a coding agent (Claude Code, Cursor, Codex or another) can find its way
+around, change code and check its own work. It then shows how to offer your app's own contracts to agents.
+
+Before you start: you need the [Azu CLI](https://azutoolkit.org/docs/cli/) (0.1.77 or newer for
+`azu verify`) and Azu 1.7.0 or newer for `azu/mcp` and `Azu::Structured`.
+
+## 1. Give the project a guide for agents
+
+A new project already has one: `azu new` writes `AGENTS.md` and a `CLAUDE.md` that imports it
+(`--no-agents` skips them). For a project that has none:
+
+```bash
+azu agents:init --dry-run   # lists the files, writes nothing
+```
+
+```bash
+azu agents:init --mcp       # AGENTS.md, CLAUDE.md and .mcp.json for the Azu MCP server
+```
+
+Files that exist are kept; `--force` replaces them. `AGENTS.md` tells an agent:
+
+- to start with `azu context --json`, which describes the project from its files (versions, database,
+  models, routes, jobs, the names in `.env.example`) without compiling anything;
+- that every command takes `--json` and answers with one JSON document and an exit code: `0` done, `1` it
+  ran and failed, `2` the call was wrong and nothing changed;
+- where each layer lives, and the rules the code follows;
+- that the documentation of the installed versions is in `lib/azu/docs`, `lib/cql/docs` and
+  `lib/joobq/docs`, to be read there and not answered from memory;
+- to finish with `azu verify`.
+
+`azu doctor` has an `agents` check: it says whether the project has an `AGENTS.md`, and warns when
+`.mcp.json` starts a server that is not installed.
+
+## 2. Connect the Azu MCP server
+
+The Azu Toolkit MCP server (`azu-mcp`, from [azutoolkit/mcp](https://github.com/azutoolkit/mcp)) gives an
+assistant the source and docs of the installed versions, compiler diagnostics, generators as reviewed plans,
+and the telemetry of the running app. It is installed separately from the CLI, runs on your machine over
+stdio, and is in preview.
+
+Name the project in a configuration file you own, outside the project:
+
+```yaml
+# ~/.config/azu-mcp/config.yml
+workspaces:
+  blog:
+    root: /absolute/path/to/blog
+    trusted: true
+```
+
+Trusting a workspace lets the server compile and run that project's code as your user. Trust only projects
+whose macros and initializers you would run yourself.
+
+Check it, then register it with your client:
+
+```bash
+azu mcp check --config ~/.config/azu-mcp/config.yml
+```
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport stdio azu -- /absolute/path/to/azu-mcp serve --config /absolute/path/to/config.yml
+```
+
+**Cursor, and other clients that read an `mcpServers` JSON file:** paste what this prints into the client's
+MCP configuration (for Cursor, `.cursor/mcp.json` in the project):
+
+```bash
+azu mcp setup /absolute/path/to/config.yml
+```
+
+Use absolute paths: a graphical client often has another `PATH` than your terminal. `azu mcp` never edits a
+client's settings itself.
+
+## 3. Offer your contracts to agents
+
+The two steps above are for agents that write your code. This one is for agents that *use your app*. A
+request contract already says what an endpoint accepts, so the same struct can be given to an agent in
+three forms.
+
+**As an MCP tool.** `mcp_tool` on an endpoint makes it a tool; the handler serves it at `/mcp`:
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/mcp"
+
+struct CreatePostRequest
+  include Azu::Request
+
+  getter title : String
+
+  validate title, presence: true, size: 3..80
+
+  def initialize(@title = "")
+  end
+end
+
+struct PostResponse
+  include Azu::Response
+  include JSON::Serializable
+
+  getter title : String
+
+  def initialize(@title : String)
+  end
+
+  def render
+    to_json
+  end
+end
+
+struct CreatePostEndpoint
+  include Azu::Endpoint(CreatePostRequest, PostResponse)
+
+  post "/posts"
+  description "Publish a blog post"
+  mcp_tool "create_post", idempotent: false
+
+  def call : PostResponse
+    content_type "application/json"
+    PostResponse.new(create_post_request.title)
+  end
+end
+```
+
+```crystal
+app = Azu::App.default
+handlers = [Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("blog", "1.0.0"))] of HTTP::Handler
+app.server(app.default_handlers(handlers))
+```
+
+The agent sees the contract as the tool's input schema, with the `validate` rules as keywords:
+
+```json
+{
+  "name": "create_post",
+  "description": "Publish a blog post",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {"type": "string", "minLength": 3, "maxLength": 80}
+    },
+    "required": ["title"],
+    "additionalProperties": false
+  }
+}
+```
+
+A call goes through the router as the caller the `/mcp` request authenticated, so the route's roles, scopes
+and policies apply. A refusal or a validation failure comes back as a tool error with the response body, which
+the agent can read and correct. Add `confirm: true` to a tool whose calls a person should approve first. See
+[MCP tools](/azu/reference/api/mcp).
+
+**As a JSON Schema**, for a model's structured output or any other caller:
+
+```crystal
+Azu::Structured.schema(CreatePostRequest) # the contract as JSON Schema (2020-12)
+```
+
+**As the check on what comes back.** `Azu::Structured.parse` reads JSON into the contract and applies the
+same rules an HTTP request gets:
+
+```crystal
+result = Azu::Structured.parse(CreatePostRequest, %({"title": "Hi"}))
+result.ok?                   # => false
+result.problems.map(&.field) # => ["title"]
+```
+
+`problems` is JSON-serializable, so it can go back to the model as the reason to try again. See
+[Structured input](/azu/reference/api/structured). The OpenAPI document is built from the same
+contracts: [Publish your OpenAPI document](/azu/how-to/api/publish-openapi).
+
+## 4. Finish with one check
+
+```bash
+azu verify --json
+```
+
+It runs the format check, a type check, the linter and the specs in that order, and stops at the first
+failure. The document names the step that failed (`failed_step`) and carries that step's diagnostics: the
+files to format, the compiler's file, line and message, the lint issues or the failing examples. Exit code
+`0` means every step passed.
+
+## Verify
+
+- `azu doctor` reports the `agents` check as ok.
+- Your client lists the `azu` MCP server and its tools.
+- `POST /mcp` with `{"jsonrpc":"2.0","id":1,"method":"tools/list"}` and `Content-Type: application/json`
+  lists `create_post`.
+- `azu verify` exits with `0`.
+
+## See also
+
+- [MCP tools](/azu/reference/api/mcp)
+- [Structured input](/azu/reference/api/structured)
+- [Simulate your app](/azu/how-to/testing/simulate-your-app), whose binary serves its runs to agents with `--mcp`
 
 ---
 

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_version" content="2.1.0">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::GrantStrategy - authly 2.0.3</title>
+  <title>Authly::GrantStrategy - authly 2.1.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.3
+        2.1.0
       </span>
     </div>
   </div>
@@ -352,6 +352,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/IntrospectionClaims" data-name="authly::introspectionclaims">
+      <a href="../Authly/IntrospectionClaims.html">IntrospectionClaims</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
       <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a>
       
@@ -394,6 +399,11 @@
   
   <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
       <a href="../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MayActRequest" data-name="authly::mayactrequest">
+      <a href="../Authly/MayActRequest.html">MayActRequest</a>
       
     </li>
   
@@ -602,6 +612,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/TokenExchange" data-name="authly::tokenexchange">
+      <a href="../Authly/TokenExchange.html">TokenExchange</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/TokenGenerator" data-name="authly::tokengenerator">
       <a href="../Authly/TokenGenerator.html">TokenGenerator</a>
       
@@ -707,6 +722,8 @@
     
       <li class="other-type"><a href="../Authly/SocialGrant.html">Authly::SocialGrant</a></li>
     
+      <li class="other-type"><a href="../Authly/TokenExchange.html">Authly::TokenExchange</a></li>
+    
   </ul>
 
 
@@ -749,6 +766,13 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#actor_claim%3AJSON%3A%3AAny%7CNil-instance-method" class="signature"><strong>#actor_claim</strong> : JSON::Any | Nil</a>
+        
+          <div class="summary"><p>The token's <code>act</code> claim (RFC 8693), when the grant issues one.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#authorized%3F%3ABool-instance-method" class="signature"><strong>#authorized?</strong> : Bool</a>
         
       </li>
@@ -761,9 +785,37 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#id_token%3F%3ABool-instance-method" class="signature"><strong>#id_token?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether the token may come with an ID token (a token exchange issues none: nobody signed in).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#id_token_owner%3AString%7CNil-instance-method" class="signature"><strong>#id_token_owner</strong> : String | Nil</a>
         
           <div class="summary"><p>The name the owner store knows the subject by, when it is not the subject itself (the device code grant: the owner who approved the device).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#issued_token_type%3AString%7CNil-instance-method" class="signature"><strong>#issued_token_type</strong> : String | Nil</a>
+        
+          <div class="summary"><p>The <code><a href="../Authly/GrantStrategy.html#issued_token_type%3AString%7CNil-instance-method">#issued_token_type</a></code> of the answer (RFC 8693), nil for grants that do not exchange tokens.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#issues_refresh%3F%3ABool%7CNil-instance-method" class="signature"><strong>#issues_refresh?</strong> : Bool | Nil</a>
+        
+          <div class="summary"><p>Whether to issue a refresh token, when the grant decides it (nil: the configuration does).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#not_after%3ATime%7CNil-instance-method" class="signature"><strong>#not_after</strong> : Time | Nil</a>
+        
+          <div class="summary"><p>The latest the token may expire, when the grant limits it (a token exchange: never past the subject token).</p></div>
         
       </li>
     
@@ -819,6 +871,25 @@
     Instance Method Detail
   </h2>
   
+    <div class="entry-detail" id="actor_claim:JSON::Any|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>actor_claim</strong> : JSON::Any | Nil
+
+        <a class="method-permalink" href="#actor_claim%3AJSON%3A%3AAny%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The token's <code>act</code> claim (RFC 8693), when the grant issues one.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="authorized?:Bool-instance-method">
       <div class="signature">
         abstract 
@@ -853,6 +924,25 @@ does not know it and <code><a href="../Authly/Grant.html">Grant</a></code> reads
       </div>
     </div>
   
+    <div class="entry-detail" id="id_token?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>id_token?</strong> : Bool
+
+        <a class="method-permalink" href="#id_token%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the token may come with an ID token (a token exchange issues none: nobody signed in).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="id_token_owner:String|Nil-instance-method">
       <div class="signature">
         
@@ -865,6 +955,63 @@ does not know it and <code><a href="../Authly/Grant.html">Grant</a></code> reads
           
           <p>The name the owner store knows the subject by, when it is not the subject itself (the device code grant:
 the owner who approved the device). <code><a href="../Authly/Grant.html">Grant</a></code> asks the owner store for the ID token claims with it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="issued_token_type:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>issued_token_type</strong> : String | Nil
+
+        <a class="method-permalink" href="#issued_token_type%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The <code><a href="../Authly/GrantStrategy.html#issued_token_type%3AString%7CNil-instance-method">#issued_token_type</a></code> of the answer (RFC 8693), nil for grants that do not exchange tokens.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="issues_refresh?:Bool|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>issues_refresh?</strong> : Bool | Nil
+
+        <a class="method-permalink" href="#issues_refresh%3F%3ABool%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether to issue a refresh token, when the grant decides it (nil: the configuration does).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="not_after:Time|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>not_after</strong> : Time | Nil
+
+        <a class="method-permalink" href="#not_after%3ATime%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The latest the token may expire, when the grant limits it (a token exchange: never past the subject token).</p>
         </div>
       
       <br/>

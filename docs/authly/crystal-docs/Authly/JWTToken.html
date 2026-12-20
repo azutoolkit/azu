@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_version" content="2.1.0">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::JWTToken - authly 2.0.3</title>
+  <title>Authly::JWTToken - authly 2.1.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.3
+        2.1.0
       </span>
     </div>
   </div>
@@ -352,6 +352,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/IntrospectionClaims" data-name="authly::introspectionclaims">
+      <a href="../Authly/IntrospectionClaims.html">IntrospectionClaims</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
       <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a>
       
@@ -394,6 +399,11 @@
   
   <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
       <a href="../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MayActRequest" data-name="authly::mayactrequest">
+      <a href="../Authly/MayActRequest.html">MayActRequest</a>
       
     </li>
   
@@ -602,6 +612,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/TokenExchange" data-name="authly::tokenexchange">
+      <a href="../Authly/TokenExchange.html">TokenExchange</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/TokenGenerator" data-name="authly::tokengenerator">
       <a href="../Authly/TokenGenerator.html">TokenGenerator</a>
       
@@ -756,6 +771,13 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#active_claims%28token%3AString%29%3AHash%28String%2CJSON%3A%3AAny%29%7CNil-instance-method" class="signature"><strong>#active_claims</strong>(token : String) : Hash(String, JSON::Any) | Nil</a>
+        
+          <div class="summary"><p>The claims of <code>token</code> when it is an active access token (not a refresh token, not revoked, not expired), nil otherwise.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#introspect%28token%3AString%29-instance-method" class="signature"><strong>#introspect</strong>(token : String)</a>
         
       </li>
@@ -792,6 +814,11 @@
 
   <h3>Instance methods inherited from module <code><a href="../Authly/TokenStrategy.html">Authly::TokenStrategy</a></code></h3>
   
+  
+    <a href="../Authly/TokenStrategy.html#active_claims%28token%3AString%29%3AHash%28String%2CJSON%3A%3AAny%29%7CNil-instance-method" class="tooltip">
+      <span>active_claims(token : String) : Hash(String, JSON::Any) | Nil</span>
+    active_claims</a>, 
+    
   
     <a href="../Authly/TokenStrategy.html#introspect%28token%3AString%29-instance-method" class="tooltip">
       <span>introspect(token : String)</span>
@@ -897,6 +924,31 @@
 </a>
     Instance Method Detail
   </h2>
+  
+    <div class="entry-detail" id="active_claims(token:String):Hash(String,JSON::Any)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>active_claims</strong>(token : String) : Hash(String, JSON::Any) | Nil
+
+        <a class="method-permalink" href="#active_claims%28token%3AString%29%3AHash%28String%2CJSON%3A%3AAny%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Authly/TokenStrategy.html">Authly::TokenStrategy</a>
+            </div>
+          
+          <p>The claims of <code>token</code> when it is an active access token (not a refresh token, not revoked, not expired),
+nil otherwise. Token exchange reads the subject and actor tokens with it. A strategy that does not override
+it knows no active token, so it can exchange none.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="introspect(token:String)-instance-method">
       <div class="signature">

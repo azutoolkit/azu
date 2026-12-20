@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_version" content="2.1.0">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::JWTTokenGenerator - authly 2.0.3</title>
+  <title>Authly::JWTTokenGenerator - authly 2.1.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.3
+        2.1.0
       </span>
     </div>
   </div>
@@ -352,6 +352,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/IntrospectionClaims" data-name="authly::introspectionclaims">
+      <a href="../Authly/IntrospectionClaims.html">IntrospectionClaims</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
       <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a>
       
@@ -394,6 +399,11 @@
   
   <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
       <a href="../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MayActRequest" data-name="authly::mayactrequest">
+      <a href="../Authly/MayActRequest.html">MayActRequest</a>
       
     </li>
   
@@ -602,6 +612,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/TokenExchange" data-name="authly::tokenexchange">
+      <a href="../Authly/TokenExchange.html">TokenExchange</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/TokenGenerator" data-name="authly::tokengenerator">
       <a href="../Authly/TokenGenerator.html">TokenGenerator</a>
       
@@ -756,6 +771,13 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#generate_access_token%28client_id%3AString%2Cscope%3AString%2Csub%3AString%2Cjti%3AString%2Ccert_thumbprint%3AString%7CNil%2Coptions%3AIssuanceOptions%7CNil%2Cissued_at%3ATime%2Cexpires_at%3ATime%2Cact%3AJSON%3A%3AAny%7CNil%29%3AString-instance-method" class="signature"><strong>#generate_access_token</strong>(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil, options : IssuanceOptions | Nil, issued_at : Time, expires_at : Time, act : JSON::Any | Nil) : String</a>
+        
+          <div class="summary"><p>The same, with an <code>act</code> claim (RFC 8693: who acts for the subject).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#generate_access_token%28client_id%3AString%2Cscope%3AString%2Csub%3AString%2Cjti%3AString%2Ccert_thumbprint%3AString%7CNil%2Coptions%3AIssuanceOptions%7CNil%2Cissued_at%3ATime%2Cexpires_at%3ATime%29%3AString-instance-method" class="signature"><strong>#generate_access_token</strong>(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil, options : IssuanceOptions | Nil, issued_at : Time, expires_at : Time) : String</a>
         
       </li>
@@ -807,8 +829,8 @@
   <h3>Instance methods inherited from module <code><a href="../Authly/TokenGenerator.html">Authly::TokenGenerator</a></code></h3>
   
   
-    <a href="../Authly/TokenGenerator.html#generate_access_token%28client_id%3AString%2Cscope%3AString%2Csub%3AString%2Cjti%3AString%2Ccert_thumbprint%3AString%7CNil%2Coptions%3AIssuanceOptions%7CNil%2Cissued_at%3ATime%2Cexpires_at%3ATime%29%3AString-instance-method" class="tooltip">
-      <span>generate_access_token(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil, options : IssuanceOptions | Nil, issued_at : Time, expires_at : Time) : String<br/>generate_access_token(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil = <span class="n">nil</span>) : String</span>
+    <a href="../Authly/TokenGenerator.html#generate_access_token%28client_id%3AString%2Cscope%3AString%2Csub%3AString%2Cjti%3AString%2Ccert_thumbprint%3AString%7CNil%2Coptions%3AIssuanceOptions%7CNil%2Cissued_at%3ATime%2Cexpires_at%3ATime%2Cact%3AJSON%3A%3AAny%7CNil%29%3AString-instance-method" class="tooltip">
+      <span>generate_access_token(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil, options : IssuanceOptions | Nil, issued_at : Time, expires_at : Time, act : JSON::Any | Nil) : String<br/>generate_access_token(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil, options : IssuanceOptions | Nil, issued_at : Time, expires_at : Time) : String<br/>generate_access_token(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil = <span class="n">nil</span>) : String</span>
     generate_access_token</a>, 
     
   
@@ -901,6 +923,30 @@
 </a>
     Instance Method Detail
   </h2>
+  
+    <div class="entry-detail" id="generate_access_token(client_id:String,scope:String,sub:String,jti:String,cert_thumbprint:String|Nil,options:IssuanceOptions|Nil,issued_at:Time,expires_at:Time,act:JSON::Any|Nil):String-instance-method">
+      <div class="signature">
+        
+        def <strong>generate_access_token</strong>(client_id : String, scope : String, sub : String, jti : String, cert_thumbprint : String | Nil, options : <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a> | Nil, issued_at : Time, expires_at : Time, act : JSON::Any | Nil) : String
+
+        <a class="method-permalink" href="#generate_access_token%28client_id%3AString%2Cscope%3AString%2Csub%3AString%2Cjti%3AString%2Ccert_thumbprint%3AString%7CNil%2Coptions%3AIssuanceOptions%7CNil%2Cissued_at%3ATime%2Cexpires_at%3ATime%2Cact%3AJSON%3A%3AAny%7CNil%29%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Authly/TokenGenerator.html">Authly::TokenGenerator</a>
+            </div>
+          
+          <p>The same, with an <code>act</code> claim (RFC 8693: who acts for the subject). A generator that does not override it
+cannot issue a delegated token, and refuses one.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="generate_access_token(client_id:String,scope:String,sub:String,jti:String,cert_thumbprint:String|Nil,options:IssuanceOptions|Nil,issued_at:Time,expires_at:Time):String-instance-method">
       <div class="signature">

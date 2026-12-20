@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.0.3">
+<meta name="crystal_docs.project_version" content="2.1.0">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::AuthorizableClient - authly 2.0.3</title>
+  <title>Authly::AuthorizableClient - authly 2.1.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.0.3
+        2.1.0
       </span>
     </div>
   </div>
@@ -352,6 +352,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/IntrospectionClaims" data-name="authly::introspectionclaims">
+      <a href="../Authly/IntrospectionClaims.html">IntrospectionClaims</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/IssuanceOptions" data-name="authly::issuanceoptions">
       <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a>
       
@@ -394,6 +399,11 @@
   
   <li class=" " data-id="authly/Authly/LoginRedirect" data-name="authly::loginredirect">
       <a href="../Authly/LoginRedirect.html">LoginRedirect</a>
+      
+    </li>
+  
+  <li class=" " data-id="authly/Authly/MayActRequest" data-name="authly::mayactrequest">
+      <a href="../Authly/MayActRequest.html">MayActRequest</a>
       
     </li>
   
@@ -602,6 +612,11 @@
       
     </li>
   
+  <li class=" " data-id="authly/Authly/TokenExchange" data-name="authly::tokenexchange">
+      <a href="../Authly/TokenExchange.html">TokenExchange</a>
+      
+    </li>
+  
   <li class=" " data-id="authly/Authly/TokenGenerator" data-name="authly::tokengenerator">
       <a href="../Authly/TokenGenerator.html">TokenGenerator</a>
       
@@ -737,6 +752,13 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#allowed_grant_type%3F%28client_id%3AString%2Cgrant_type%3AString%29%3ABool-instance-method" class="signature"><strong>#allowed_grant_type?</strong>(client_id : String, grant_type : String) : Bool</a>
+        
+          <div class="summary"><p>Whether the client may use <code>grant_type</code> (every grant asks before it issues a token).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#allowed_scopes%3F%28client_id%3AString%2Cscopes%3AString%29%3ABool-instance-method" class="signature"><strong>#allowed_scopes?</strong>(client_id : String, scopes : String) : Bool</a>
         
       </li>
@@ -811,6 +833,25 @@
 </a>
     Instance Method Detail
   </h2>
+  
+    <div class="entry-detail" id="allowed_grant_type?(client_id:String,grant_type:String):Bool-instance-method">
+      <div class="signature">
+        abstract 
+        def <strong>allowed_grant_type?</strong>(client_id : String, grant_type : String) : Bool
+
+        <a class="method-permalink" href="#allowed_grant_type%3F%28client_id%3AString%2Cgrant_type%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the client may use <code>grant_type</code> (every grant asks before it issues a token).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="allowed_scopes?(client_id:String,scopes:String):Bool-instance-method">
       <div class="signature">
