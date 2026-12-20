@@ -72,5 +72,32 @@
       result.status.should eq "OK"
       result.trace.events.find!(&.kind.==("note")).detail.should eq "late false"
     end
+
+    it "keeps a fiber outside the universe from drawing on its randomness while the outside world is waited on" do
+      stop = false
+      outsider = Channel(Nil).new
+      # Started before the universe, so it sleeps in real time and wakes while a subprocess runs
+      spawn do
+        until stop
+          sleep 1.millisecond
+          rand
+          Random::Secure.hex(4)
+        end
+        outsider.send(nil)
+      end
+      draws = ->(seed : UInt64) do
+        ExternalSpec.run(seed) do |sim|
+          values = (1..3).map do
+            Process.run("sleep", ["0.03"])
+            "#{rand(1_000_000)} #{Random::Secure.hex(4)}"
+          end
+          sim.note values.join(" ")
+        end.trace.events.find!(&.kind.==("note")).detail
+      end
+      first, second = draws.call(9_u64), draws.call(9_u64)
+      stop = true
+      outsider.receive
+      first.should eq second
+    end
   end
 {% end %}

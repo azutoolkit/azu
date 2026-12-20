@@ -48,8 +48,11 @@ module Azu
       getter trace = Trace.new
       getter faults : Faults
       getter failure : Failure?
-      # What the app draws from (`Random::Secure`, `UUID.random`, `rand`).
+      # What the app's tasks draw from through `Random::Secure` and `UUID.random`.
       getter random : ::Random::PCG32
+      # What the app's tasks draw from through `rand`, `Random.rand`, `shuffle` and `sample`: the thread's default
+      # generator, which a fiber outside the universe keeps.
+      getter default_random : ::Random::PCG32
       # What scenarios draw from (`Context#rand`, `#pick`).
       getter scenario_random : ::Random::PCG32
       property max_events : Int32 = 2_000_000
@@ -91,6 +94,7 @@ module Azu
         @scenario_random = ::Random::PCG32.new(@seed, 3_u64)
         @fault_random = ::Random::PCG32.new(@seed, 4_u64)
         @network_random = ::Random::PCG32.new(@seed, 5_u64)
+        @default_random = ::Random::PCG32.new(@seed, 7_u64)
         @simulator = Task.new(0, "simulator")
       end
 
@@ -130,7 +134,6 @@ module Azu
       def run(&scenario : World ->) : Nil
         raise ArgumentError.new("a simulated universe is already running") if Sim.world?
         @driver = Fiber.current
-        reseed_defaults
         Sim.world = self
         begin
           root = current_spawn("scenario") { scenario.call(self) }
@@ -526,11 +529,6 @@ module Azu
         end
         settle
         @leaked = @live
-      end
-
-      # `rand` and `Random.rand` use a generator of the thread: each universe reseeds it.
-      private def reseed_defaults : Nil
-        ::Random.thread_default.new_seed(@seed, 7_u64)
       end
     end
   end

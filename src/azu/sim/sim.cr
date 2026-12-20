@@ -99,6 +99,15 @@ module Azu
       @@real_random > 0
     end
 
+    # :nodoc:
+    #
+    # The universe a draw of randomness comes from: the running one, when a fiber it owns draws outside
+    # `real_random`. Otherwise nil, and the draw is real.
+    def self.drawing_world? : World?
+      world = @@world
+      world if world && !real_random? && world.owns?(Fiber.current)
+    end
+
     @@real_sleep = false
 
     # :nodoc:

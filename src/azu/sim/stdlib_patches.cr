@@ -52,10 +52,12 @@ struct Time
   end
 end
 
-# Behind `Random::Secure`, and so behind `UUID.random`, `Random::Secure.hex` and every token a shard makes.
+# Behind `Random::Secure`, and so behind `UUID.random`, `Random::Secure.hex` and every token a shard makes. A
+# fiber outside the universe (a cache's cleanup loop, a client's reconnect) draws real randomness: it wakes at
+# moments only real time decides, so a draw from the universe would move every draw after it.
 module Crystal::System::Random
   def self.random_bytes(buffer : Bytes) : Nil
-    if (world = Azu::Sim.world?) && !Azu::Sim.real_random?
+    if world = Azu::Sim.drawing_world?
       world.random.random_bytes(buffer)
     else
       previous_def
@@ -63,8 +65,20 @@ module Crystal::System::Random
   end
 
   def self.next_u : UInt8
-    if (world = Azu::Sim.world?) && !Azu::Sim.real_random?
+    if world = Azu::Sim.drawing_world?
       world.random.rand(UInt8)
+    else
+      previous_def
+    end
+  end
+end
+
+# Behind `rand`, `Random.rand`, and `shuffle` and `sample` without a generator (crystal-db names its savepoints
+# with one). The thread's own generator is shared with fibers outside the universe, so a task gets the universe's.
+module Random
+  def self.thread_default : ::Random::PCG32
+    if world = Azu::Sim.drawing_world?
+      world.default_random
     else
       previous_def
     end
