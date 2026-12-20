@@ -1193,6 +1193,47 @@ Authly.configure do |config|
 end
 ```
 
+`IssuanceOptions` wins over everything below: when it names an `audience`, the token is for that one.
+
+---
+
+## 4. Let Clients Ask for a Resource (RFC 8707)
+
+When one authorization server issues tokens for several APIs, a client can say which API a token is for with the
+`resource` parameter, and the token comes back with that API as its `aud`. An API whose verifier sets an
+`audience` (section 1) then refuses tokens meant for the others, so a token that leaks from one API cannot be
+replayed at another.
+
+List, per client, the resources it may ask for:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.resources["web"] = ["https://orders.example.com", "https://files.example.com"]
+  config.resources["release-bot"] = ["https://orders.example.com"]
+end
+```
+
+The client sends `resource` (absolute URIs, repeat the parameter for several) to `/oauth/authorize`, to
+`/oauth/par`, to `/oauth/token`, or to more than one of them:
+
+```http
+POST /oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=release-bot&client_secret=...
+&resource=https%3A%2F%2Forders.example.com
+```
+
+- **One resource** becomes `"aud": "https://orders.example.com"`, several become an array. Without `resource` the
+  token keeps the default audience (`access_token_audience` or `base_url`).
+- **An authorization code or refresh token remembers its resources.** The token request may name fewer, never
+  others: `/oauth/token` with a code issued for orders and files may ask for files alone, and the next refresh
+  may ask for orders again. A refused resource does not use up the code or the refresh token.
+- **Anything else is `invalid_target`:** a resource that is not an absolute URI with a host, one with a fragment,
+  one the client is not listed for, and every resource for a client with no entry. The authorization endpoint
+  redirects back with `error=invalid_target`; the token endpoint answers `400`.
+- Token exchange takes `resource` too. The device flow takes it at the token endpoint only.
+
 ---
 
 <!-- https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security -->
@@ -1903,6 +1944,7 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 | `token_strategy` | `Symbol` | `:jwt` | Token representation strategy: `:jwt` or `:opaque`. |
 | `issue_refresh_tokens` (`issue_refresh_tokens?`) | `Bool` | `true` | Whether `AccessToken` issues a `refresh_token` by default. |
 | `grant_types` | `Array(String)` | `%w[authorization_code client_credentials password refresh_token implicit urn:ietf:params:oauth:grant-type:device_code challenge_response urn:ietf:params:oauth:grant-type:challenge social urn:ietf:params:oauth:grant-type:social urn:ietf:params:oauth:grant-type:token-exchange]` | Enabled OAuth2 grant types. A client still uses only the grants its own list names. |
+| `resources` | `Hash(String, Array(String))` | `{}` | Resource indicators (RFC 8707): the resources (absolute URIs) each client id may ask a token for with `resource`; they become the token's `aud`. A client with no entry may ask for none (`invalid_target`). |
 | `may_act` | `Proc(MayActRequest, Bool)?` | `nil` | Token exchange: whether the actor may act for the subject, for a subject token without a `may_act` claim. Unset, every exchange is refused. See [Delegate to Agents](/authly/how-to/delegate-to-agents). |
 
 ---
@@ -2027,6 +2069,7 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 - `code_challenge_method` (optional): `"S256"` or `"plain"`.
 - `request_uri` (optional, or required when `require_par = true`): PAR URI from `POST /oauth/par`.
 - `response_mode` (optional): `"query"`, `"fragment"`, `"form_post"`, `"query.jwt"`, `"fragment.jwt"`, `"form_post.jwt"`, or `"jwt"`.
+- `resource` (optional, repeatable): RFC 8707 resource indicator, an absolute URI the client is allowed in `config.resources`. Kept in the code; the token is for it (`aud`). Otherwise the endpoint redirects with `error=invalid_target`.
 
 </Tab>
 
@@ -2077,6 +2120,10 @@ Exchanges an authorization grant for an `AccessToken`.
 - For `challenge_response` / `urn:ietf:params:oauth:grant-type:challenge`: `client_id` alone is accepted when authenticating via asymmetric or HMAC challenge response.
 
 ### Parameters by `grant_type`
+
+Every grant also takes `resource` (RFC 8707, repeatable): the token's `aud` becomes the resource, or an array of
+them. A code or refresh token issued for resources may narrow them, never widen them; a resource the client may
+not ask for is `400 invalid_target`. See [Let Clients Ask for a Resource](/authly/how-to/protect-resource-apis#4-let-clients-ask-for-a-resource-rfc-8707).
 
 | `grant_type` | Required Parameters | Optional Parameters |
 | :--- | :--- | :--- |
@@ -2432,6 +2479,30 @@ end
 
 ---
 
+## Resource Indicators (`Authly::Resource`, RFC 8707)
+
+<!-- skip: signatures, not a program -->
+```crystal title="src/authly/resource.cr"
+module Authly::Resource
+  def self.parse(values : Enumerable(String)) : Array(String)  # raises invalid_target
+  def self.valid?(value : String) : Bool                       # absolute URI, a host, no fragment
+  def self.allowed?(client_id : String, resources : Array(String)) : Bool
+  def self.grant(client_id : String, requested : Array(String), bound : Array(String)?) : Array(String)
+  def self.audience(resources : Array(String)) : JSON::Any?    # a string for one, an array for several
+end
+
+module Authly::GrantStrategy
+  def bound_resources : Array(String)?  # the code's or the refresh token's resources (nil)
+  def resources : Array(String)         # checked on first call; grants that use something up ask first
+end
+```
+
+A custom `TokenGenerator` issues tokens for a resource by overriding the `generate_access_token` overload that
+takes `audience : JSON::Any?`, and keeps a refresh token's resources (`res`) by overriding the
+`generate_refresh_token` overload that takes `resources`.
+
+---
+
 ## Cryptographic Challenge Verifier (`Authly::ChallengeVerifier`)
 
 <!-- skip: signatures, not a program -->
@@ -2512,6 +2583,7 @@ All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carry
 | `Error.invalid_grant` | `:invalid_grant` | `400` | `"The authorization code is invalid or expired."` |
 | `Error.unsupported_grant_type` | `:unsupported_grant_type` | `400` | `"Invalid or unknown grant type"` |
 | `Error.invalid_scope` | `:invalid_scope` | `400` | `"Invalid scope value in the request"` |
+| `Error.invalid_target` | `:invalid_target` | `400` | `"The requested resource is invalid, unknown, or not allowed for this client"` (RFC 8707) |
 | `Error.invalid_redirect_uri` | `:invalid_redirect_uri` | `400` | `"Invalid redirect uri"` |
 | `Error.invalid_state` | `:invalid_state` | `400` | `"Invalid state"` |
 | `Error.invalid_response_type` | `:invalid_response_type` | `400` | `"The response type is invalid."` |
