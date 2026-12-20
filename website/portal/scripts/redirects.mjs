@@ -29,5 +29,15 @@ for (const [slug, pages] of Object.entries(MOVED)) {
     writeFileSync(join(dist, slug, `${from}.html`), html)
   }
 }
+// Short addresses: /docs/<name> leads to a page of one space.
+const SHORT = { "ai-ready": "azu/how-to/ai/work-with-coding-agents" }
+for (const [name, to] of Object.entries(SHORT)) {
+  const target = `${ROOT}/${to}`
+  writeFileSync(
+    join(dist, `${name}.html`),
+    `<!doctype html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><link rel="canonical" href="${target}">` +
+      `<meta http-equiv="refresh" content="0; url=${target}"><a href="${target}">Moved here</a>`,
+  )
+}
 writeFileSync(join(dist, "redirects.json"), JSON.stringify(map, null, 2))
 console.log(`redirects: ${Object.keys(map).length} GitBook addresses`)

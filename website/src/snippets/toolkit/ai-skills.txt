@@ -1,0 +1,8 @@
+# inside Claude Code
+/plugin marketplace add azutoolkit/ai-skills
+/plugin install azutoolkit@azutoolkit-ai-skills
+
+# or for every local agent: Claude Code, Codex, Antigravity
+git clone https://github.com/azutoolkit/ai-skills.git
+cd ai-skills
+bash scripts/install.sh --target all

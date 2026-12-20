@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "project": {"name": "blog", "module": "Blog", "type": "web", "entry": "src/blog.cr"},
+  "versions": {"azu": "1.0.7", "cql": "1.0.2", "joobq": "0.5.6"},
+  "database": {"adapter": "sqlite", "schema": "BlogDB", "migrations": [{"version": "20261216162549", "name": "create_posts", "file": "src/db/migrations/20261216162549_create_posts.cr"}]},
+  "models": [{"name": "Post", "table": "posts", "file": "src/models/post.cr"}],
+  "routes": [{"method": "POST", "path": "/posts", "endpoint": "Blog::Posts::CreateEndpoint", "request": "Posts::CreateRequest", "response": "Azu::Response::Empty", "file": "src/endpoints/posts/create_endpoint.cr"}],
+  "jobs": [],
+  "channels": [],
+  "environment": [{"name": "CSRF_SECRET", "set": true}, {"name": "SESSION_SECRET", "set": false}],
+  "agent_files": [],
+  "next": {"discover": "azu commands --json", "routes": "azu routes --json", "migrations": "azu db:status --json", "health": "azu doctor --json", "test": "azu test", "verify": "azu verify --json"}
+}

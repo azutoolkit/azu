@@ -1,27 +1,21 @@
-# Blog: guide for coding agents
+# Working in blog
 
-Read this before changing the project. It says how the code is laid out, which commands check a change, and
-where the documentation of the installed framework versions is.
+`blog` is an Azu web application written in Crystal, created with the Azu CLI (`azu`).
+The module is `Blog` and the entry point is `src/blog.cr`. This file is for AI coding agents and
+for people who are new to the project: it says how to find out what is here, how to run things, and which
+rules the code follows.
 
-## Commands
+## Start here
 
 ```bash
-shards install                 # dependencies (run it first: the docs below live in lib/)
-azu db:setup                   # create the database and run the migrations
-azu dev                        # run the app, rebuilding on change
-crystal spec                   # tests
-crystal tool format --check    # formatting, as CI checks it
-azu routes                     # every route with its request and response types
-azu generate --help            # the generators; prefer them to writing a layer by hand
+azu context --json    # this project: versions, database, models, routes, jobs, env names (reads files only)
+azu commands --json   # every azu command with its options (the CLI described as data)
+azu doctor --json     # is this machine ready: Crystal, shards, database, env, port
 ```
 
-## Documentation for the installed versions
+## Running azu without a terminal
 
-After `shards install` the documentation of each library, at the version this project uses, is on disk.
-Read it there instead of answering from memory: these libraries change between releases.
-
-| Library | Start at | For |
-|---|---|---|
-| Azu | `lib/azu/docs/SUMMARY.md` | endpoints, request contracts, responses, templates, channels, handlers |
-| CQL | `lib/cql/docs/SUMMARY.md` | models, queries, migrations, schema |
-
+- Add `--json` and you get exactly one JSON document on stdout; log lines go to stderr.
+- Exit codes: `0` done, `1` it ran and failed, `2` the call was wrong (unknown option, bad value) and nothing changed.
+- A destructive command (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) asks first. Without a terminal it
+  ends with exit code 2 instead: pass `--yes` when the change is intended, and `--dry-run` first where it exists.

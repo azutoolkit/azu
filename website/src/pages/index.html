@@ -23,6 +23,7 @@ page: home
         <a class="pill" href="{{repo_url}}/releases"><span class="dot" aria-hidden="true"></span> <b>v{{version}}</b> latest release</a>
         <span class="pill">Crystal 1.22.1+</span>
         <span class="pill">MIT</span>
+        <a class="pill" href="{{root}}ecosystem/ai-agents/"><b>AI-ready</b> MCP tools, simulation</a>
       </div>
     </div>
 
@@ -130,6 +131,43 @@ page: home
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section" id="ai">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">AI-ready</p>
+      <h2>Built for agents. Verified by the <span class="stroke amber">compiler<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 80 4, 150 12, 220 7 S 280 6, 296 10"/></svg></span>.</h2>
+      <p class="lead">A coding agent writes plausible code. Crystal refuses the part that is wrong before a request runs, and the toolkit gives the agent the rest as data it can read.</p>
+    </div>
+    <div class="bento reveal">
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
+        <h3>Zero-drift contracts</h3>
+        <p>One <code>Endpoint(Request, Response)</code> gives the validation, the 422 document, the OpenAPI 3.1 schema and, with <code>mcp_tool</code>, the tool an agent calls. They are read from the same lines, so they cannot disagree.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">validate</span> title, size: <span class="tok-n">3</span>..<span class="tok-n">80</span>
+<span class="tok-c">→</span> <span class="tok-v">"minLength"</span>: <span class="tok-n">3</span>, <span class="tok-v">"maxLength"</span>: <span class="tok-n">80</span></pre>
+        <a class="more" href="{{root}}ecosystem/ai-agents/#pillars">Contracts as tools <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+        <h3>MCP, and a CLI that answers in JSON</h3>
+        <p>Every new project has an <code>AGENTS.md</code>. <code>azu context --json</code> describes the project, <code>azu verify --json</code> says whether a change is done, and an MCP server gives an assistant the toolkit's source, docs and telemetry.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">azu</span> verify <span class="tok-y">--json</span>
+<span class="tok-c">→</span> <span class="tok-v">"failed_step"</span>: <span class="tok-s">"compile"</span></pre>
+        <a class="more" href="{{root}}ecosystem/ai-agents/#loop">The verification loop <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
+        <h3>Run it, and prove it</h3>
+        <p>JoobQ workflows wait for a person's signal and survive a deploy. A tool call passes the route's scopes like any request. Azu Sim finds the race in seeded universes and replays it from its seed.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">bin/ledger_sim</span> <span class="tok-y">--seeds</span> 500
+<span class="tok-c">→</span> <span class="tok-v">"repro_cmd"</span>: <span class="tok-s">"--replay 0x1"</span></pre>
+        <a class="more" href="{{root}}ecosystem/ai-agents/#simulation">Deterministic simulation <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+    <p class="reveal" style="margin-top:2rem"><a class="btn btn-primary" href="{{root}}ecosystem/ai-agents/">Azu for AI agents <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
@@ -308,7 +346,7 @@ page: home
         <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A dashboard while you develop.</strong> Routes, configuration, logs and timings at <code>/dev-dashboard</code>, and with CQL every query tied to its request, with N+1 detection. <a href="{{root}}ecosystem/developer-dashboard/">See the dashboard</a>.</span></li>
         <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>An exception page that triages.</strong> The failing line, the likely cause and the request, with internal details kept out of production responses.</span></li>
         <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A CLI that generates working apps.</strong> Projects, scaffolds, models, channels and authentication, plus <code>azu dev</code>, <code>azu routes</code> and <code>azu doctor</code>.</span></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A project coding agents can work in.</strong> Every new project has an <code>AGENTS.md</code>, the docs of the installed versions are on disk, and an MCP server gives an assistant the toolkit. <a href="{{root}}ecosystem/ai-agents/">Azu and AI agents</a>.</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A project coding agents can work in.</strong> Every new project has an <code>AGENTS.md</code>, the docs of the installed versions are on disk, and an MCP server gives an assistant the toolkit. <a href="{{root}}ecosystem/ai-agents/">Azu for AI agents</a>.</span></li>
       </ul>
     </div>
   </div>

@@ -1,0 +1,20 @@
+{
+  "name": "create_post",
+  "description": "Publish a blog post",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {"type": "string", "minLength": 3, "maxLength": 80}
+    },
+    "required": ["title"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {"type": "string"}
+    },
+    "required": ["title"]
+  },
+  "annotations": {"readOnlyHint": false, "idempotentHint": false}
+}

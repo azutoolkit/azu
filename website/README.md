@@ -115,6 +115,15 @@ the grid of modules: it gets a page under `ecosystem/<slug>/` (`showcasePage()`)
 variable) and a footer link. Its mark is `src/assets/img/<slug>-mark.svg` and the `i-<slug>` symbol in
 `src/partials/icons.html`; its accent is a colour pair in `site.css` (`--wine` for Vintage, dark and light).
 
+## The AI agents page
+
+`src/pages/ai-agents.html` (`page: ai`, the "AI-Ready" item of the top navigation) stays at
+`ecosystem/ai-agents/`. The home page has a band for it after the tour, and the toolkit page a banner. Its samples
+are in `src/snippets/toolkit/`: the Crystal and the command output are copied from Azu's docs and from the
+references of azu_cli, joobq, mcp and ai-skills, and `mcp-tool.json` and `scope-refusal.json` are what Azu printed
+for the endpoint beside them. Every capability carries a badge (shipped, preview, in review); move a row of the
+status table only when the release exists.
+
 ## Documentation links
 
 A link to a documentation page is written `{{doc docs/<file>.md}}` (an `#anchor` may follow, in GitHub's form) and
