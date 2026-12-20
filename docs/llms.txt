@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.6.3
+## Azu 1.7.0
 
 - [Azu Web Framework Overview](https://azutoolkit.org/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.org/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
@@ -68,6 +68,8 @@
 - [Response](https://azutoolkit.org/docs/azu/reference/api/response): Response objects define how endpoint results are rendered to clients: built-in types, errors, headers and status.
 - [Content negotiation](https://azutoolkit.org/docs/azu/reference/api/content-negotiation): One response type renders itself as HTML, JSON, XML or plain text, and the request's `Accept` header picks the format.
 - [OpenAPI](https://azutoolkit.org/docs/azu/reference/api/openapi): Generate an OpenAPI 3.1 document from your endpoint contracts, serve it, and know what it cannot describe.
+- [MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp): Azu::MCP: offer endpoints to AI agents as MCP tools, with the request contract as the tool's input schema and the route's access rules applied to every call.
+- [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules.
 - [Breaking changes](https://azutoolkit.org/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.
 - [Authentication and authorization](https://azutoolkit.org/docs/azu/reference/api/auth): `Azu::Auth`, `Azu::Access`, `Azu::RouteOptions`, and `Azu::Handler::Authentication`: principals, authenticators, role hierarchies, permissions, OAuth 2.0 scopes, and check-order guarantees.
 - [Error types](https://azutoolkit.org/docs/azu/reference/errors/error-types): Azu's built-in error types, the status each one answers with, and the body it is written as.
@@ -435,8 +437,10 @@
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
 - [Get notified](https://azutoolkit.org/docs/vintage/how-to/review/get-notified): What Vintage tells you, where you see it, and how to send every event to a Slack channel.
+- [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How long changes take from opened to landed, why landings stop, and which teams are waited on.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
 - [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
+- [Prove a change](https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change): Have an agent's change prove itself with the repository's own CI, as a fix or as a refactor.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
 - [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
 - [Revert a change](https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change): Take a commit back out of a failing default branch with a revert that is reviewed and landed like any change.
@@ -460,6 +464,7 @@
 - [Policies and approvals](https://azutoolkit.org/docs/vintage/explanation/policies-and-approvals): How Vintage decides who has to approve a change, and why an approval belongs to one revision.
 - [Agents](https://azutoolkit.org/docs/vintage/explanation/agents): What a coding agent is in Vintage, what it may and may not do, and how work reaches it.
 - [The landing queue](https://azutoolkit.org/docs/vintage/explanation/the-landing-queue): Why approved work lands through a queue, what is tested, and how the default branch stays on tested commits.
+- [Proofs](https://azutoolkit.org/docs/vintage/explanation/proofs): Why an agent's change can carry a proof, what Vintage builds to check it, and what "proved" does and does not mean.
 - [Git and GitHub](https://azutoolkit.org/docs/vintage/explanation/git-and-github): What Vintage reads from Git, what it asks GitHub, what it writes there, and how a review and a pull request are two views of one change.
 - [Architecture](https://azutoolkit.org/docs/vintage/explanation/architecture): The processes, stores and libraries Vintage is made of, and how a request, a job and a live update travel between them.
 - [Security](https://azutoolkit.org/docs/vintage/explanation/security): Who can see and do what in Vintage, how secrets and tokens are kept, and what an operator has to protect.

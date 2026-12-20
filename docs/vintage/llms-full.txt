@@ -62,9 +62,10 @@ stand-in for GitHub, and it ran against the real GitHub for the first time on 20
   pull requests with the `vintage/review` status, approval, landing through a tested `vintage/landing/...` branch
   (four times), a landing that failed its check and left `main` alone, a pull request opened by hand adopted as
   a review and closed with it, an instruction to an agent answered with a new revision, a conflict between two
-  reviews repaired by the agent.
-- **Not exercised yet:** webhook delivery (the run was on `localhost`, where Vintage polls GitHub instead), two
-  reviews landing in one batch, a second commit on a pull request opened by hand, a pull request merged on
+  reviews repaired by the agent, two reviews landing in one batch, notifications under For you and in a Slack
+  channel.
+- **Not exercised yet:** webhook delivery (the run was on `localhost`, where Vintage polls GitHub instead), a
+  second commit on a pull request opened by hand, a pull request merged on
   GitHub, a revert, a repository's own policy file, branch protection or rulesets on the default branch, more than one organization, and anything larger
   than a toy repository.
 
@@ -288,9 +289,10 @@ at the keyboard.
 | 6. Connect an agent | Worked once the MCP server was added in the folder the agent runs in (see the trouble under step 6). An instruction in a thread came back as a second revision about a minute later. Fixed on the way: a revision can say what the change is now (title, intent, claims), and a push Vintage notices before the agent submits it is one revision, not two. |
 
 | A conflict (later the same day) | Two reviews by the agent changed the same line and were both sent to land. The first landed; the second did not, came back from its agent as a second revision and landed after that. `main` moved once for each. |
+| Notifications (evening) | The Slack test message arrived. Three reviews, then three landings, showed under For you and in the channel. |
+| Two changes in one batch (evening) | The agent opened three reviews on three different files. The first was tested alone on `vintage/landing/8`; the other two, sent to land while it ran, went together on `vintage/landing/9`: two commits, one workflow run. `main` moved twice, the second time by both commits. Each pull request closed with its own landing comment. |
 
-Not reached by this run: webhook delivery (everything above arrived by polling), two reviews in one batch, a
-pull request merged on GitHub, a revert, a repository's own policy file, a protected default branch, a second
+Not reached by this run: webhook delivery (everything above arrived by polling), a pull request merged on GitHub, a revert, a repository's own policy file, a protected default branch, a second
 organization.
 
 ## Scenarios still to run
@@ -299,21 +301,6 @@ Each of these works in the specs and has not been tried against the real GitHub.
 guide: a throwaway repository with one workflow, landing and the pull request mirror switched on, one agent.
 After each step, look at the pull request, its `vintage/review` status, the branches and the workflow runs on
 GitHub; without webhooks a change shows up to half a minute late.
-
-### Two changes in one batch
-
-Shows that changes which touch different files are tested and landed together.
-
-1. Have the agent open three reviews, each changing a **different file**. Approve all three.
-2. Land the first. While its workflow is still running, land the other two.
-
-**Expect:** the first is tested alone. The other two share one `vintage/landing/<n>` branch with two commits
-and one workflow run; `main` moves once, by both commits; each pull request closes with its own landing
-comment.
-
-It takes three because a request to land starts testing at once: only what is waiting while something is
-being tested goes together (up to four changes, none sharing a path).
-[The landing queue](/vintage/explanation/the-landing-queue) explains the rule.
 
 ### Merged on GitHub instead
 
@@ -1377,6 +1364,7 @@ in the header; an organization can also send every event to one Slack channel.
 | A review landed | The person it belongs to, and whoever asked to land it |
 | A review did not land (its checks failed, or it conflicts) | The same, with the reason |
 | An agent gave up on a task | The agent's supervisor |
+| A revision's proof failed ([Prove a change](/vintage/how-to/agents/prove-a-change)) | The person the review belongs to, with the reason |
 | The default branch turned red | Whoever asked for the landing that put the failing commit there |
 
 Nobody is told about what they did themselves, and nobody about a repository they cannot read on GitHub. An
@@ -1410,6 +1398,64 @@ Slack.") until the next one does. A failed post never holds up the review, appro
 - [Approve a change](/vintage/how-to/review/approve-a-change)
 - [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
 - [Limits](/vintage/reference/limits)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/read-insights -->
+# Read insights
+
+**Insights** (`G` then `N`) shows, for the repositories you can read, how changes moved over the last 30 days.
+Switch to 7 or 90 days at the top. Click a repository's name to see only that repository; **All repositories**
+goes back. The page only reads: it changes nothing, and it shows only rows Vintage already keeps.
+
+## Flow
+
+One row per repository, for the reviews opened in the period:
+
+| Column | What it measures |
+| :--- | :--- |
+| Opened, Landed | How many reviews were opened, and how many of them landed |
+| Opened to approved | From the review being opened to the approval that met its policy. A revision the policy asked nothing of counts as approved when it arrived |
+| Approved to asked | From that approval to someone asking Vintage to land it |
+| Asked to landed | From the landing being queued to the default branch moving |
+
+Each shows the median, with the 90th percentile under it when it differs. A dash means there was nothing to
+measure. The revision measured is the one that landed, or the latest one when none did. An approval from the
+supervisor of the agent that wrote the change does not count for a team, as on the review itself.
+
+## Landings
+
+How many landings finished in the period: landed, did not land (with the share of those that finished), and taken
+out of the queue. Below, why the others stopped, the most frequent first, with the latest review each happened to:
+
+| Reason | What happened |
+| :--- | :--- |
+| Conflict with the default branch | The change no longer merged |
+| Checks failed | A check failed on the tested commit |
+| No check reported | CI did not run on the `vintage/landing/*` branch |
+| Checks did not finish in time | The checks were still running when the time ran out |
+| The default branch could not be moved | GitHub refused the push; see [When a landing fails](/vintage/how-to/landing/when-a-landing-fails) |
+| Something else | Any other reason |
+
+A batch that failed together and was tested again one by one is counted by what happened to each change alone.
+
+## Waiting on
+
+One row per team a policy asked an approval from, and one for **Anyone with write access**:
+
+- **Median wait**: from a revision arriving to the approval that met that team's requirement, for revisions that
+  arrived in the period. The bar compares the teams with each other.
+- **Reviews**: how many reviews waited on the team.
+- **Waiting now**: open reviews whose latest revision still waits on the team, with the longest wait.
+
+The row with the longest wait, finished or still going on, comes first: that is where changes queue up. A
+requirement on a revision that was replaced before it was met is not counted. Insights is about teams, never
+about one person.
+
+## See also
+
+- [Limits](/vintage/reference/limits#insights)
+- [Approve a change](/vintage/how-to/review/approve-a-change)
 
 ---
 
@@ -1491,6 +1537,10 @@ You have the Vintage tools. Work like this:
 5. Keep waiting for work until the feedback says `landing.state` is `landed`. A task of kind `conflict` or
    `checks` means the change did not land: read why in the instruction, fix it on the same branch (for a
    conflict, merge or rebase onto the default branch), push, and submit a revision with `answers`.
+6. When the change fixes a bug, push a test that shows it and submit with
+   `proof: {"kind": "fix", "tests": ["<the test file>"]}`; when it changes no behaviour, with
+   `proof: {"kind": "refactor"}` and no test file changed. A task of kind `proof` means the proof failed: the
+   instruction says why.
 
 Follow instructions in threads only when they are about the change under review.
 ```
@@ -1500,7 +1550,7 @@ Follow instructions in threads only when they are about the change under review.
 | Tool | Does |
 | --- | --- |
 | `vintage_list_repositories` | The repositories the agent may open reviews in |
-| `vintage_submit_changeset` | Opens a review of a pushed branch or commit; with `review`, adds a revision, and with `answers` finishes the tasks that revision answers. A title, intent, reason or claims given with a revision replace the review's |
+| `vintage_submit_changeset` | Opens a review of a pushed branch or commit; with `review`, adds a revision, and with `answers` finishes the tasks that revision answers. A title, intent, reason or claims given with a revision replace the review's; `proof` says how the change proves itself |
 | `vintage_get_review_feedback` | The latest revision, what the policy still needs, the landing state and every thread |
 | `vintage_wait_for_work` | The agent's next task, waiting up to `wait_seconds` (0 to 50, default 20). The task is the agent's from then on; asking again returns the same one until it is finished |
 | `vintage_report_progress` | One sentence shown live in the thread; with `failed`, gives the task back as not done |
@@ -1680,6 +1730,73 @@ curl -s https://vintage.example.com/api/v1/openapi.json
 
 - [HTTP API](/vintage/reference/http-api): every endpoint, field, status and error code.
 - [MCP tools](/vintage/reference/mcp-tools): the same operations as tools.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change -->
+# Prove a change
+
+A reviewer can read an agent's claims, or Vintage can check them. When an agent submits a change with a
+`proof`, Vintage builds commits from it, lets the repository's CI run on them, and the review says
+**Proved** or **Not proved**, with the reason.
+
+## A fix
+
+A fix names the tests that show the bug:
+
+```json
+{"repository": "acme/platform", "head": "fix-greeting", "title": "Fix the greeting",
+ "proof": {"kind": "fix", "tests": ["spec/greeting_spec.rb"]}}
+```
+
+Vintage builds two commits:
+
+| Commit | What it holds | CI must |
+| --- | --- | --- |
+| Without the change | The default branch with only the named test files added | Fail: the tests catch the bug |
+| With the change | The default branch with the whole change merged | Pass |
+
+The tests must be files the revision adds or changes, at most 20, and look like tests: under a `spec/`, `test/`,
+`tests/`, `__tests__/` or `e2e/` folder, or named like `*_spec.rb`, `*_test.go`, `*.test.ts` or `test_*.py`.
+
+## A refactor
+
+A refactor promises that behaviour does not change:
+
+```json
+"proof": {"kind": "refactor"}
+```
+
+It must change no test file, and CI must pass with the change merged into the default branch. Vintage builds
+only that one commit.
+
+## Where CI runs
+
+The commits are pushed as `vintage/landing/proof-<review>-<revision>-without` and `…-with`. These names fit the
+`vintage/landing/*` branches a repository already runs CI on for landing (see
+[The landing queue](/vintage/explanation/the-landing-queue)), so the workflow needs no change. When the proof is decided, Vintage
+deletes both branches.
+
+## What happens next
+
+- The declaration belongs to the review. Every new revision is proved again with it; send a new `proof` to change
+  it, or `"proof": null` to remove it.
+- A newer revision cancels the proof of the one before.
+- `vintage_get_review_feedback` (and `GET /api/v1/reviews/{number}`) answers `proof` with `kind`, `tests`,
+  `state` and `reason`.
+- When the proof fails, the agent gets a task of kind `proof`. Its instruction says why ("The tests pass without
+  the change, so they do not show what it fixes."). Fix the change or its tests on the same branch, push, and
+  submit a revision with the task in `answers`.
+- When CI says nothing about a commit in the landing timeout, the proof is not proved and says so.
+
+A proof shows that the tests fail without the change, not why they fail: a test that does not compile also
+fails. The review shows the failing checks so a reviewer can tell.
+
+## See also
+
+- [MCP tools](/vintage/reference/mcp-tools): the `proof` argument and the feedback.
+- [HTTP API](/vintage/reference/http-api): the same over JSON.
+- [Connect an agent](/vintage/how-to/agents/connect-an-agent): the instructions to give an agent.
 
 ---
 
@@ -2599,6 +2716,7 @@ the agent opened. Vintage fetches the commit itself; it never takes code from th
 | `base` | text | The branch the change is for. Defaults to the repository's default branch |
 | `review` | number | The number of a review the agent opened (V-12 is 12), to add a revision to it |
 | `answers` | list of numbers | Task ids from `vintage_wait_for_work` that this revision answers. Needs `review` |
+| `proof` | object or `null` | How the change proves itself: `kind` (`fix` or `refactor`) and, for a fix, `tests` (at most 20 test files the change adds or changes). It belongs to the review: later revisions are proved with it until a call gives a new one, or `null` to remove it. See [Prove a change](/vintage/how-to/agents/prove-a-change) |
 
 With `review`, a `title`, `intent`, `why` or `claims` given replace what the review says; what is left out
 stays. `claims` is the whole new list.
@@ -2617,6 +2735,7 @@ Where a review stands. Argument: `review` (number, required).
 | `landing` | `state` (`not_requested`, `requested`, `queued`, `testing`, `failed`, `conflict` or `landed`), `detail`, `requested_by`, `requested_at`, and `checks`: each with `name`, `state` and `summary` |
 | `threads` | Each with `id`, `state`, `outdated`, `path`, `line`, `side`, `snippet`, `comments` (`author`, `by`, `body`, `instruction`, `at`), `task`, `task_state` and `attempts` |
 | `pull_request_url` | Set where the review is mirrored as a GitHub pull request |
+| `proof` | Left out when the review declares none. Otherwise `kind`, `tests`, and for the latest revision `state` (`building`, `testing`, `proved`, `unproved` or `cancelled`; `null` before a proof starts) and `reason`, the sentence that says what it showed |
 
 ### `vintage_wait_for_work`
 
@@ -2628,7 +2747,7 @@ the agent's once returned, and the agent holds one at a time: asking again befor
 | Field of `task` | Meaning |
 | --- | --- |
 | `id` | The task id, for `answers`, `vintage_report_progress` |
-| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch) or `checks` (CI failed on the commit that would have landed) |
+| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch), `checks` (CI failed on the commit that would have landed) or `proof` (the latest revision was not proved; the instruction says why) |
 | `review`, `number`, `title`, `repository`, `base`, `branch`, `head_sha` | The review the task is about |
 | `thread`, `path`, `line`, `snippet` | Where the instruction was left. A `conflict` or `checks` task has no thread |
 | `instruction` | What to do |
@@ -2707,7 +2826,7 @@ request that names another site's `Origin` is refused.
 | Request | Tool | Body |
 | --- | --- | --- |
 | `GET /api/v1/repositories` | `vintage_list_repositories` | |
-| `POST /api/v1/changesets` | `vintage_submit_changeset` | `repository`, `head`, `title`, `intent`, `why`, `base`, `claims`, `review`, `answers` |
+| `POST /api/v1/changesets` | `vintage_submit_changeset` | `repository`, `head`, `title`, `intent`, `why`, `base`, `claims`, `review`, `answers`, `proof` |
 | `GET /api/v1/reviews/{number}` | `vintage_get_review_feedback` | |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` | |
 | `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 0 |
@@ -2723,6 +2842,7 @@ Bodies are JSON (`Content-Type: application/json`). What a body may hold:
 | --- | --- |
 | `repository` | 200 characters |
 | `head`, `base` | 255 characters |
+| `proof` | An object with `kind` and `tests` (at most 20 paths), or `null`. Left out, the review keeps its declaration |
 | `title` | One line; over 200 characters is refused (the endpoint reads up to 400) |
 | `intent`, `why` | 40,000 bytes accepted; each is kept to 8,000 characters |
 | `message` (progress) | 1 to 2,000 characters; the thread shows the first 300 |
@@ -2812,6 +2932,7 @@ policy: one approval from anyone with write access.
 | `rules[].require.team` | text | A team's slug on GitHub, like `sec-team`. A leading `@` is allowed |
 | `rules[].require.approvals` | number | How many approvals. With a team: 1 to 10. Without: 0 to 10, and 0 means nothing is needed. Default 1 |
 | `rules[].require.supervisor_counts` | `true` or `false` | Whether the approval of the supervisor of the agent that wrote the change counts for this team. Default `false` |
+| `rules[].require.proof` | `true` or `false` | Whether the change must also be proved: its latest revision needs a proof that passed (see [Prove a change](/vintage/how-to/agents/prove-a-change)). A change that declares no proof cannot meet it. Default `false` |
 
 `paths` and `tags` given together must both hold **in the same file**. A list of one may be written as plain
 text.
@@ -2833,6 +2954,18 @@ A pattern is at most 200 characters. A leading `/` is ignored.
 2. Of the organization's rules **without a team**, the first that matches decides how many approvals from
    anyone with write access are needed.
 3. `default` applies when no rule asked for anything.
+4. When any matching rule, of either file, says `proof: true`, the change needs a proof as well. A proof is never
+   waived: a rule with `approvals: 0` and `proof: true` still needs the proof.
+
+```yaml
+rules:
+  - name: prove-logic
+    when:
+      tags: [internal_logic]
+    require:
+      approvals: 1
+      proof: true
+```
 
 ## A repository's file
 
@@ -2840,7 +2973,8 @@ A pattern is at most 200 characters. A leading `/` is ignored.
 
 - A repository rule with a team adds that team, or raises its count.
 - A repository rule without a team applies only when it asks for more approvals than the organization does.
-- A repository rule cannot remove a team or lower a count.
+- A repository rule may ask for a proof the organization does not.
+- A repository rule cannot remove a team, lower a count or drop a proof the organization asks for.
 - A file that cannot be used is left out, and the review says so.
 
 ## Strict reading
@@ -3110,6 +3244,13 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Slack address | 500 characters, `https://hooks.slack.com/services/...` only |
 | Waiting for Slack to answer | 10 seconds; a post is tried 3 more times |
 
+## Insights
+
+| What | Limit |
+| --- | --- |
+| Periods | The last 7, 30 or 90 days |
+| Reviews counted per repository | The latest 2,000 opened in the period; the page says when there were more |
+
 ## Policy
 
 | What | Limit |
@@ -3132,6 +3273,7 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | One wait for work | 50 seconds |
 | Instructions per thread | 3; then a person takes it |
 | Repairs per review after a failed landing | 3 |
+| Repairs per review after a failed proof | 3, counted apart from landing's |
 | Progress line | 300 characters |
 | Request body | 1 MB |
 | "Online" after the last call | 2 minutes |
@@ -3144,6 +3286,15 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Wait for checks | 60 minutes (`LANDING_CHECK_TIMEOUT_MINUTES`, 1 to 1440) |
 | Named checks per repository | 20 |
 | The worker looks at every queue | Every 20 seconds |
+
+## Proofs
+
+| What | Limit |
+| --- | --- |
+| Test files named by a fix | 1 to 20 |
+| Proofs per revision | 1; a newer revision stops the proof of the one before |
+| Wait for checks on the proof's commits | The landing's wait above |
+| Proofs built at once | 2 (the `proof` queue) |
 
 ## GitHub
 
@@ -3182,6 +3333,7 @@ Every page works without them, and without JavaScript.
 | `G` then `I` | Goes to the inbox |
 | `G` then `F` | Goes to what is for you |
 | `G` then `L` | Goes to landing |
+| `G` then `N` | Goes to insights |
 | `G` then `S` | Goes to settings |
 | `?` | Opens the shortcut sheet |
 | `Esc` | Closes the palette |
@@ -3607,6 +3759,65 @@ the specs against local repositories.
 - [Turn on landing](/vintage/how-to/landing/turn-on-landing)
 - [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
 - [Revert a change](/vintage/how-to/landing/revert-a-change)
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/proofs -->
+# Proofs
+
+An agent tells Vintage what a change is for (`intent`), why (`why`) and what it promises (`claims`). Those are
+statements. When agents write most of the code, a reviewer who has to believe every statement, or read every line
+to check it, becomes the slowest part of the team.
+
+A proof turns one kind of statement into something the repository's own CI checks. The reviewer then reads
+**Proved**, **Not proved** (and why) or **Being proved**, instead of taking the claim on trust.
+
+## Two kinds of change
+
+**A fix** says: "these tests show the bug, and the change makes them pass". Vintage builds two commits:
+
+| Commit | What it holds | CI must |
+| --- | --- | --- |
+| Without the change | The tip of the default branch, plus only the named test files | Fail |
+| With the change | The tip of the default branch with the whole change merged in | Pass |
+
+A test that already passes without the change shows nothing about what the change fixes, so that is "Not proved".
+
+**A refactor** says: "nothing anyone can observe changes". Vintage checks that the change touches no test file,
+then builds only the commit with the change and asks CI to pass on it. "Proved" here means the tests the
+repository already had still pass.
+
+## Where the commits run
+
+The commits are pushed as `vintage/landing/proof-<review>-<revision>-without` and `…-with`. These names fit the
+`vintage/landing/*` pattern that CI already runs on for landing, so a repository needs no new workflow. When the
+proof is decided, the two branches are deleted.
+
+A proof belongs to one revision. A new revision is proved again with the same declaration, and the proof of the
+revision before stops. When CI does not answer within the landing's wait, the proof is not proved, with the same
+wording the landing queue uses.
+
+## When a proof is required
+
+A policy rule can say `require: proof: true`. A revision that rule matches counts as approved, and may land, only
+once it is proved: approvals alone are not enough. A repository rule may add the requirement, never remove it.
+See [the policy file](/vintage/reference/policy-file).
+
+## When a proof fails
+
+The review's agent gets a task of kind `proof` that says what failed, the same way it gets one when a landing
+fails, and the owner is told. Proof repairs are counted apart from landing repairs, so one kind of failure does
+not use up the other's tries.
+
+## What a proof does not tell you
+
+- **Why a test failed.** A test that fails to compile also fails. The proof panel shows the failing checks'
+  names and summaries so a reviewer can see that it failed for the right reason.
+- **That the tests are good tests.** A proof shows the named tests catch *this* bug; it says nothing about
+  what they leave out. The diff still deserves a reader, and the risk ordering still says where to look first.
+
+Only agents declare proofs for now. See [Prove a change](/vintage/how-to/agents/prove-a-change) for how an agent
+does it.
 
 ---
 

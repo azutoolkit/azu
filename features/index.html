@@ -94,7 +94,7 @@
 <section class="page-hero">
   <div class="wrap">
     <p class="eyebrow">Everything in the box</p>
-    <h1 class="reveal">63 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <h1 class="reveal">65 features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
     <p class="lead">What Azu ships today, grouped by what you are trying to do. A feature marked <strong>opt-in</strong> needs its own <code>require</code>; <code>require "azu"</code> alone does not load it.</p>
     <nav class="bench-chips" aria-label="Feature groups" style="margin-top:1.75rem"><a class="chip" href="#routing-and-endpoints">Routing and endpoints</a><a class="chip" href="#request-contracts-and-validation">Request contracts and validation</a><a class="chip" href="#responses-and-errors">Responses and errors</a><a class="chip" href="#real-time">Real-time</a><a class="chip" href="#templates-and-helpers">Templates and helpers</a><a class="chip" href="#background-jobs">Background jobs</a><a class="chip" href="#mail">Mail</a><a class="chip" href="#security">Security</a><a class="chip" href="#performance-and-operations">Performance and operations</a><a class="chip" href="#developer-experience">Developer experience</a></nav>
   </div>
@@ -453,7 +453,7 @@
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
           <h2>Developer experience</h2>
-          <p>6 features</p>
+          <p>8 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Project generator</h3>
@@ -479,6 +479,16 @@
           <h3>OpenAPI</h3>
           <p>An OpenAPI 3.1 document generated from your contracts, served by <code>Azu::OpenAPI::Handler</code>, with an optional HTML reference page.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/openapi">OpenAPI</a></p>
+        </li>
+<li>
+          <h3>MCP tools <span class="tag">opt-in: azu/mcp</span></h3>
+          <p><code>mcp_tool</code> offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its <code>validate</code> rules, and each call goes through the router with the caller's permissions. <code>confirm: true</code> asks for a person's approval first.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/mcp">MCP tools</a></p>
+        </li>
+<li>
+          <h3>Structured input</h3>
+          <p><code>Azu::Structured.parse</code> reads a model's JSON output into a request contract and checks its rules, and <code>Azu::Structured.schema</code> gives the contract as JSON Schema.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/structured">Structured input</a></p>
         </li>
 <li>
           <h3><code>.env</code> files</h3>
@@ -553,7 +563,7 @@
     </nav>
   </div>
   <div class="wrap footer-base">
-    <p>Azu 1.6.3 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
+    <p>Azu 1.7.0 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
   </div>
 </footer>
 <script src="../assets/js/site.js" defer onerror="document.documentElement.className = 'no-js'"></script>

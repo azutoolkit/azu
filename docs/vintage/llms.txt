@@ -16,8 +16,10 @@
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
 - [Get notified](https://azutoolkit.org/docs/vintage/how-to/review/get-notified): What Vintage tells you, where you see it, and how to send every event to a Slack channel.
+- [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How long changes take from opened to landed, why landings stop, and which teams are waited on.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
 - [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
+- [Prove a change](https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change): Have an agent's change prove itself with the repository's own CI, as a fix or as a refactor.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
 - [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
 - [Revert a change](https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change): Take a commit back out of a failing default branch with a revert that is reviewed and landed like any change.
@@ -41,6 +43,7 @@
 - [Policies and approvals](https://azutoolkit.org/docs/vintage/explanation/policies-and-approvals): How Vintage decides who has to approve a change, and why an approval belongs to one revision.
 - [Agents](https://azutoolkit.org/docs/vintage/explanation/agents): What a coding agent is in Vintage, what it may and may not do, and how work reaches it.
 - [The landing queue](https://azutoolkit.org/docs/vintage/explanation/the-landing-queue): Why approved work lands through a queue, what is tested, and how the default branch stays on tested commits.
+- [Proofs](https://azutoolkit.org/docs/vintage/explanation/proofs): Why an agent's change can carry a proof, what Vintage builds to check it, and what "proved" does and does not mean.
 - [Git and GitHub](https://azutoolkit.org/docs/vintage/explanation/git-and-github): What Vintage reads from Git, what it asks GitHub, what it writes there, and how a review and a pull request are two views of one change.
 - [Architecture](https://azutoolkit.org/docs/vintage/explanation/architecture): The processes, stores and libraries Vintage is made of, and how a request, a job and a live update travel between them.
 - [Security](https://azutoolkit.org/docs/vintage/explanation/security): Who can see and do what in Vintage, how secrets and tokens are kept, and what an operator has to protect.

@@ -71,6 +71,8 @@
   "https://azutopia.gitbook.io/azu/reference/handler-pipeline": "https://azutoolkit.org/docs/azu/reference/api/handler-pipeline",
   "https://azutopia.gitbook.io/azu/reference/session-adapter": "https://azutoolkit.org/docs/azu/reference/api/session-adapter",
   "https://azutopia.gitbook.io/azu/reference/openapi": "https://azutoolkit.org/docs/azu/reference/api/openapi",
+  "https://azutopia.gitbook.io/azu/reference/mcp": "https://azutoolkit.org/docs/azu/reference/api/mcp",
+  "https://azutopia.gitbook.io/azu/reference/structured": "https://azutoolkit.org/docs/azu/reference/api/structured",
   "https://azutopia.gitbook.io/azu/reference/testing": "https://azutoolkit.org/docs/azu/reference/api/testing",
   "https://azutopia.gitbook.io/azu/reference/channel": "https://azutoolkit.org/docs/azu/reference/api/channel",
   "https://azutopia.gitbook.io/azu/reference/pubsub": "https://azutoolkit.org/docs/azu/reference/api/pubsub",
