@@ -121,7 +121,7 @@ variable) and a footer link. Its mark is `src/assets/img/<slug>-mark.svg` and th
 `ecosystem/ai-agents/`. The home page has a band for it after the tour, and the toolkit page a banner. Its samples
 are in `src/snippets/toolkit/`: the Crystal and the command output are copied from Azu's docs and from the
 references of azu_cli, joobq, mcp and ai-skills, and `mcp-tool.json` and `scope-refusal.json` are what Azu printed
-for the endpoint beside them. Every capability carries a badge (shipped, preview, in review); move a row of the
+for the endpoint beside them. Every capability carries a badge (shipped, preview, coming next); move a row of the
 status table only when the release exists.
 
 The page is the hero with its outline (`.ai-toc`), the four pillars, then three numbered parts, each opened by a

@@ -28,7 +28,7 @@ page: ai
           <li><a href="#setup"><strong>Set up</strong><span><code>AGENTS.md</code>, skills for your agent, the toolkit MCP server</span></a></li>
           <li><a href="#verify"><strong>Verify</strong><span><code>azu verify</code> and deterministic simulation</span></a></li>
           <li><a href="#practice"><strong>In practice</strong><span>Vintage: review and landing for what agents write</span></a></li>
-          <li><a href="#status"><strong>Status</strong><span>What is shipped, in preview, and not released</span></a></li>
+          <li><a href="#status"><strong>Status</strong><span>What is shipped, in preview, and coming next</span></a></li>
         </ol>
       </nav>
     </div>
@@ -111,8 +111,8 @@ page: ai
       <div class="pillar-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0">
         <div class="pillar-text">
           <h3>Scoped identity</h3>
-          <p class="badges"><span class="badge badge-shipped">Scopes: shipped</span> <span class="badge badge-next">Agent principals: merged, not released</span></p>
-          <p>A tool call is not a second way in. It goes through the router as the principal the <code>/mcp</code> request authenticated, so the route's scopes, roles and policies decide, exactly as for HTTP. An agent whose token lacks <code>posts:write</code> gets the 403 as a tool error it can read; a request without credentials gets <code>401</code> and <code>WWW-Authenticate</code>, which tells an MCP client to sign in. Authly issues and verifies the tokens. <a href="{{doc docs/reference/api/auth.md}}">Auth</a> · <a href="{{root}}ecosystem/authly/">Authly</a></p>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
+          <p>A tool call is not a second way in. It goes through the router as the principal the <code>/mcp</code> request authenticated, so the route's scopes, roles and policies decide, exactly as for HTTP. An agent whose token lacks <code>posts:write</code> gets the 403 as a tool error it can read; a request without credentials gets <code>401</code> and <code>WWW-Authenticate</code>, which tells an MCP client to sign in. Authly issues and verifies the tokens. Since Azu 1.10 a caller can also be an agent principal: a route refuses agents with <code>humans_only!</code>, or admits one only on a person's behalf with <code>require_delegation</code>. <a href="{{doc docs/reference/api/auth.md}}">Auth</a> · <a href="{{doc docs/reference/api/agents.md}}">Agents</a> · <a href="{{root}}ecosystem/authly/">Authly</a></p>
         </div>
         <div class="pair">
           <div class="window" data-copy>
@@ -353,9 +353,9 @@ page: ai
           <tr role="row"><th role="rowheader" scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td role="cell">Azu CLI</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ, <code>require "joobq/pro"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu 1.10; <a href="{{doc docs/reference/api/agents.md}}">Agents</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code>, installed separately</td><td role="cell"><span class="badge badge-preview">Preview</span></td></tr>
-          <tr role="row" class="status-next"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu master (<a href="https://github.com/azutoolkit/azu/pull/345">pull request 345</a>); <a href="{{doc docs/reference/api/agents.md}}">Agents</a></td><td role="cell"><span class="badge badge-next">Merged, not released</span></td></tr>
           <tr role="row" class="status-next"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators, DPoP</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Coming next</span></td></tr>
           <tr role="row" class="status-next"><th role="rowheader" scope="row">Contract proofs: checking that a change keeps a published contract</th><td role="cell">Not started</td><td role="cell"><span class="badge badge-next">Idea</span></td></tr>
         </tbody>
