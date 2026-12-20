@@ -235,6 +235,7 @@ Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#c
 
 - [Authenticate and authorize requests](../../how-to/middleware/authenticate-and-authorize.md)
 - [Protect forms and APIs](../../how-to/middleware/protect-forms-and-apis.md)
+- [Agents](agents.md): `Azu::Auth::Agent`, `humans_only!`, `require_delegation`, `Handler::AgentGate`
 - [Endpoint](endpoint.md)
 - [Router](router.md)
 - [Error types](../errors/error-types.md)

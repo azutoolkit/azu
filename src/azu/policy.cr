@@ -41,5 +41,15 @@ module Azu
     private def permission?(permission : Symbol | String) : Bool
       principal.has_permission?(permission)
     end
+
+    # Whether an AI agent asks (`Auth::Agent`), on its own or for a person: `!agent?` keeps a decision for people.
+    private def agent? : Bool
+      principal.agent?
+    end
+
+    # Whether a person asks (anyone who is not an agent).
+    private def human? : Bool
+      principal.human?
+    end
   end
 end

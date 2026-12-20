@@ -104,6 +104,7 @@ docs/reference/configuration/spark.md
 docs/reference/templates/renderable.md
 docs/how-to/errors/debug-exceptions.md
 docs/how-to/middleware/authenticate-and-authorize.md
+docs/how-to/middleware/identify-agents.md
 docs/reference/api/auth.md
 docs/reference/api/mail.md
 docs/how-to/mail/send-email.md
@@ -112,6 +113,7 @@ docs/reference/api/inertia.md
 docs/how-to/endpoints/build-inertia-pages.md
 docs/reference/api/features.md
 docs/reference/api/mcp.md
+docs/reference/api/agents.md
 docs/reference/api/structured.md
 docs/how-to/deployment/use-feature-flags.md
 docs/how-to/migrate-to-1.0.md

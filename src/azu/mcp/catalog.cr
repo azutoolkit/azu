@@ -2,6 +2,9 @@ module Azu::MCP
   # The tools of an app: every route whose endpoint declares `mcp_tool`, mounted apps included. Built from the
   # same contracts as the OpenAPI document, so a tool's arguments are the endpoint's request fields with their
   # `validate` rules as JSON Schema keywords, and its output schema is the response's.
+  #
+  # A route no agent may call is not a tool: one declared `humans_only!`, and under `c.auth.agents = :opt_in` one
+  # that does not opt in (`agents_allowed!` or `require_delegation`).
   class Catalog
     NO_BODY = {Azu::Method::Get, Azu::Method::Delete, Azu::Method::Head, Azu::Method::Options, Azu::Method::Trace}
 
@@ -12,6 +15,7 @@ module Azu::MCP
       @tools = [] of Tool
       @names = Set(String).new
       @mounts_seen = Set(UInt64).new
+      @opt_in = app.config.auth.agents_opt_in?
       collect(app.router)
       @by_name = @tools.to_h { |tool| {tool.name, tool} }
     end
@@ -33,8 +37,17 @@ module Azu::MCP
         end
         next if route.method.web_socket? || route.method.connect? || route.auto_head? || route.method.head?
         next unless options = MCP.declared(route.target.endpoint_class_name)
+        next unless open_to_agents?(route)
         add(route, router.mount_prefix, options)
       end
+    end
+
+    private def open_to_agents?(route : Router::Route) : Bool
+      return true if route.public?
+      requirement = route.requires
+      return false if requirement.try(&.agents) == :forbidden
+      return true unless @opt_in
+      !requirement.nil? && (requirement.agents == :allowed || !requirement.delegation.nil?)
     end
 
     private def add(route : Router::Route, prefix : String, options : ToolOptions) : Nil
