@@ -257,3 +257,82 @@
     end
   end
 {% end %}
+{% if flag?(:azu_sim) %}
+  require "../../../src/azu/sim/joobq"
+
+  struct SimSpecJob
+    include JoobQ::Job
+
+    class_property ran = [] of {String, Time}
+    class_property fail_first = 0
+
+    getter note : String
+
+    def initialize(@note : String = "n")
+      @queue = "sim_spec"
+      @retries = 2
+      @max_retries = 2
+    end
+
+    def perform
+      if SimSpecJob.fail_first > 0
+        SimSpecJob.fail_first -= 1
+        raise "not yet"
+      end
+      SimSpecJob.ran << {note, Time.utc}
+    end
+  end
+
+  JoobQ.configure { queue "sim_spec", 1, SimSpecJob }
+
+  describe Azu::Sim::Jobs do
+    before_each do
+      Azu::Sim.reset
+      SimSpecJob.ran.clear
+      SimSpecJob.fail_first = 0
+    end
+
+    it "runs enqueued and delayed jobs on virtual time" do
+      Azu::Sim.eventually("jobs end", within: 2.days) { Azu::Sim::Jobs.settled? }
+      result = SimSpec.run(4_u64) do |_|
+        SimSpecJob.enqueue(note: "now")
+        SimSpecJob.delay(for: 1.day, note: "tomorrow")
+      end
+
+      result.message.should be_nil
+      SimSpecJob.ran.map(&.[0]).should eq %w[now tomorrow]
+      (SimSpecJob.ran[1][1] - Azu::Sim::World::EPOCH).should be >= 1.day
+      Azu::Sim::Jobs.completed.size.should eq 2
+      result.trace.events.map(&.kind).should contain "job.scheduled"
+    end
+
+    it "retries a failing job with backoff, and lets a job die when its retries are spent" do
+      Azu::Sim.eventually("jobs end", within: 1.day) { Azu::Sim::Jobs.settled? }
+      SimSpecJob.fail_first = 2
+      retried = SimSpec.run(4_u64) { |_| SimSpecJob.enqueue(note: "third time") }
+      retried.message.should be_nil
+      Azu::Sim::Jobs.completed.first.attempts.should eq 3
+      retried.trace.events.count { |event| event.kind == "job.retrying" }.should eq 2
+
+      SimSpecJob.ran.clear
+      SimSpecJob.fail_first = 5
+      SimSpec.run(4_u64) { |_| SimSpecJob.enqueue(note: "never") }
+      Azu::Sim::Jobs.dead.size.should eq 1
+      Azu::Sim::Jobs.dead.first.error.to_s.should contain "not yet"
+      SimSpecJob.ran.should be_empty
+    end
+
+    it "runs a job again when the worker crashes or the job is delivered twice" do
+      Azu::Sim.eventually("jobs end", within: 1.day) { Azu::Sim::Jobs.settled? }
+      faults = Azu::Sim::Faults.parse("job-crash,duplicate", rate: 0.4)
+      results = (1_u64..10_u64).map do |seed|
+        SimSpecJob.ran.clear
+        result = SimSpec.run(seed, faults) { |_| 5.times { |index| SimSpecJob.enqueue(note: "job #{index}") } }
+        result.message.should be_nil
+        SimSpecJob.ran.map(&.[0]).uniq.size.should eq 5 # every job ran at least once
+        SimSpecJob.ran.size
+      end
+      results.max.should be > 5 # and in some universe one ran twice
+    end
+  end
+{% end %}
