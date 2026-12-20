@@ -404,7 +404,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .card:nth-child(3n + 2) .card-icon { background: rgb(255 184 77 / 0.12); color: var(--amber-text); transform: rotate(2deg); }
 .card:nth-child(3n) .card-icon { background: rgb(var(--violet-rgb) / 0.12); color: var(--violet); transform: rotate(-1deg); }
 .card-icon .i { width: 22px; height: 22px; }
-.tag { align-self: flex-start; font: 600 0.68rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-text); border: 1px solid rgb(255 184 77 / 0.4); padding: 0.25rem 0.5rem; border-radius: 6px; }
+.tag { align-self: flex-start; font: 600 0.72rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-text); border: 1px solid rgb(255 184 77 / 0.4); padding: 0.25rem 0.5rem; border-radius: 6px; }
 @media (max-width: 980px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 
@@ -641,7 +641,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 @media (max-width: 620px) { :not(pre) > code { white-space: normal; overflow-wrap: anywhere; } }
 
 /* ---------- AI agents page, and its band on the home page ---------- */
-.badge { display: inline-block; vertical-align: middle; font: 600 0.68rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid; }
+.badge { display: inline-block; vertical-align: middle; font: 600 0.72rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid; }
 .badge-shipped { color: var(--green); border-color: rgb(var(--green-rgb) / 0.45); background: rgb(var(--green-rgb) / 0.08); }
 .badge-preview { color: var(--amber-text); border-color: rgb(255 184 77 / 0.45); background: rgb(255 184 77 / 0.08); }
 .badge-next { color: var(--violet); border-color: rgb(var(--violet-rgb) / 0.45); background: rgb(var(--violet-rgb) / 0.08); }
@@ -695,7 +695,7 @@ table.status tr.status-next:first-of-type > *, table.status tr:not(.status-next)
 
 /* The AI agents page: outline in the hero, numbered parts, and blocks that line up */
 .ai-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-.ai-hero .sim { margin: 0.9rem 0 0; }
+.ai-hero .sim { margin: 0.8rem 0 0; }
 .ai-toc { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 1.25rem 1.25rem 0.75rem; }
 .ai-toc h2 { font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin: 0 0 0.5rem; }
 .ai-toc ol { list-style: none; margin: 0; padding: 0; }
@@ -711,27 +711,57 @@ table.status tr.status-next:first-of-type > *, table.status tr:not(.status-next)
 .part-no { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50% 46% 52% 48%; background: var(--teal); color: var(--teal-ink); font: 700 1.5rem/1 var(--font-display); }
 .part-head h2 { margin: 0 0 0.4rem; }
 .part-head .lead { margin: 0; }
-.kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.1rem; }
 .kicker .eyebrow { margin: 0; }
 .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
 .table-scroll + .fine { margin-top: 1rem; }
 .pair { align-items: stretch; }
 .pair > .window, .stack > .window { display: flex; flex-direction: column; }
 .pair > .window > pre.code, .stack > .window:last-child > pre.code { flex: 1; }
-.pair-tag { font: 600 0.66rem/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.pair-tag { font: 600 0.72rem/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 .stack { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .stack > .capture { margin: 0; }
 .kit-split > .stack > .window { margin-top: 0; }
 .after-pair { margin-top: 2rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.5rem 0 0; }
 .kit-split h3 { margin-bottom: 0.75rem; }
-.loop-example { margin-top: 2.5rem; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
+.loop-example { margin-top: 2.5rem; }
 .loop code { white-space: normal; overflow-wrap: anywhere; }
 ul.hero-meta { list-style: none; padding: 0; }
-#main [id] { scroll-margin-top: 84px; }
 @media (max-width: 980px) { .ai-hero { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 900px) { .loop-example { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .part-no { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; } .pair-tag { display: none; } }
+
+/* Sections inside a numbered part: one heading size below the part's, and closer together */
+.section-head.sub { margin-bottom: 2rem; }
+.section-head.sub h2 { font-size: clamp(1.7rem, 1.8vw + 1rem, 2.4rem); margin-bottom: 0.9rem; }
+.section-head.sub .lead { font-size: 1.05rem; }
+.part + .part-item { padding-top: clamp(2rem, 4vw, 3rem); }
+.part-item + .part-item { padding-top: 0; }
+.pair + .sim, .stack + .sim, .window + .sim { margin-top: 0.8rem; }
+
+/* Site-wide alignment fixes and the spacing utilities that replace inline styles */
+.bento-card .bento-code { margin-top: auto; }
+.bento-card .more { margin-top: 0; }
+.hero-cta.center { justify-content: center; }
+.lead-center { margin: 1.25rem auto 2rem !important; }
+.lead-bridge { margin: 2.5rem auto 1.25rem !important; text-align: center; }
+.mt-0 { margin-top: 0 !important; }
+.mt-s { margin-top: 1rem !important; }
+.mt-m { margin-top: 1.5rem !important; }
+.mt-l { margin-top: 2rem !important; }
+.my-m { margin-block: 1.5rem !important; }
+@media (max-width: 620px) {
+  .feature-list .links { gap: 0 0.9rem; }
+  .feature-list .links a { padding-block: 0.3rem; }
+  /* the status table reads as a list: capability, where, state */
+  table.status, table.status tbody, table.status tr, table.status th, table.status td { display: block; }
+  table.status thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.status tbody tr { padding: 0.9rem 1rem; border-bottom: 1px solid var(--line-soft); }
+  table.status tbody tr:last-child { border-bottom: 0; }
+  table.status tbody th, table.status tbody td { padding: 0; border: 0 !important; }
+  table.status tbody td { margin-top: 0.35rem; font-size: 0.9rem; }
+  table.status tr:not(.status-next) + tr.status-next { border-top: 2px solid var(--line); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
