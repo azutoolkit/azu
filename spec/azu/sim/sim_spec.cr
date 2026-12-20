@@ -336,3 +336,51 @@
     end
   end
 {% end %}
+{% if flag?(:azu_sim) %}
+  describe Azu::Sim::MCPServer do
+    before_each do
+      Azu::Sim.reset
+      Azu::Sim.scenario("counter") do |sim|
+        SimSpec.counter = 0
+        sim.concurrently(sim.clients(5, SimSpec::APP), times: 2) do |client, _|
+          seen = SimSpec.counter
+          client.get("/slow")
+          SimSpec.counter = seen + 1
+        end
+      end
+      Azu::Sim.eventually("all counted", within: 1.second) { SimSpec.counter == 10 }
+    end
+
+    it "speaks MCP over lines: initialize, tools/list, and nothing for a notification" do
+      server = Azu::Sim::MCPServer.new
+      hello = JSON.parse(server.handle(%({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}})).not_nil!)
+      hello["result"]["serverInfo"]["name"].should eq "azu-sim"
+      server.handle(%({"jsonrpc":"2.0","method":"notifications/initialized"})).should be_nil
+      tools = JSON.parse(server.handle(%({"jsonrpc":"2.0","id":2,"method":"tools/list"})).not_nil!)
+      tools["result"]["tools"].as_a.map(&.["name"]).should eq %w[sim_run sim_replay sim_list]
+      JSON.parse(server.handle("{nope").not_nil!)["error"]["code"].should eq -32700
+      JSON.parse(server.handle(%({"jsonrpc":"2.0","id":3,"method":"resources/list"})).not_nil!)["error"]["code"].should eq -32601
+    end
+
+    it "finds a failing seed with sim_run and hands out its timeline with sim_replay" do
+      input = IO::Memory.new(%({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sim_run","arguments":{"seeds":30,"seed":"1"}}}\n))
+      output = IO::Memory.new
+      Azu::Sim::MCPServer.new(input, output).run.should eq 0
+      report = JSON.parse(output.to_s)["result"]["structuredContent"]
+      report["status"].should eq "INVARIANT_VIOLATION"
+
+      server = Azu::Sim::MCPServer.new
+      call = {jsonrpc: "2.0", id: 2, method: "tools/call", params: {name: "sim_replay", arguments: {seed: report["seed"], kinds: ["http.response", "failure"], limit: 3}}}
+      replay = JSON.parse(server.handle(call.to_json).not_nil!)["result"]
+      replay["isError"].should be_false
+      page = replay["structuredContent"]
+      page["report"]["seed"].should eq report["seed"]
+      page["matching_events"].should eq 11
+      page["events"].as_a.map(&.["kind"]).should eq %w[http.response http.response failure]
+      JSON.parse(replay["content"][0]["text"].as_s).should eq page
+
+      bad = JSON.parse(server.handle(%({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"sim_replay","arguments":{"seed":"x"}}})).not_nil!)
+      bad["result"]["isError"].should be_true
+    end
+  end
+{% end %}

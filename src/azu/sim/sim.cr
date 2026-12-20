@@ -14,6 +14,7 @@ require "./stdlib_patches"
 require "./client"
 require "./context"
 require "./runner"
+require "./mcp_server"
 
 module Azu
   # Deterministic simulation testing: an app compiled with `-Dazu_sim` runs inside universes whose time,
@@ -118,6 +119,11 @@ module Azu
     # Parses the command line, runs, and exits: 0 green, 1 a universe failed, 2 the call was wrong.
     def self.main(args : Array(String) = ARGV) : NoReturn
       exit CLI.new(args).run
+    end
+
+    # The one place the simulator reads real entropy: to choose where a run without a seed starts.
+    def self.real_random_seed : UInt64
+      ::Random::Secure.rand(UInt64)
     end
 
     def self.format_seed(seed : UInt64) : String

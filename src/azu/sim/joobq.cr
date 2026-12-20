@@ -98,8 +98,8 @@ module Azu
         track(jid, queue_name, "running", attempt)
         begin
           pipeline.call(job, queue, "sim-worker") { queue.perform(job) }
-        rescue halt : Halt
-          raise halt
+        rescue ex : Halt
+          raise ex
         rescue ex
           return failed(world, queue_name, job, jid, attempt, ex, started)
         end

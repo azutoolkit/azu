@@ -53,6 +53,39 @@ module Azu
       end
     end
 
+    # What a run over many seeds came to.
+    record Exploration, failures : Array(Result), universes : Int32, virtual_ms : Int64, real : ::Time::Span, base : UInt64, faults : Faults do
+      def ok? : Bool
+        failures.empty?
+      end
+
+      # A failing run names the first failing universe; a green one the totals.
+      def to_json(json : JSON::Builder) : Nil
+        json.object do
+          first = failures.first?
+          json.field "status", first.try(&.status) || "OK"
+          if first
+            json.field "seed", first.seed_text
+            json.field "scenario", first.scenario
+            json.field "invariant", first.invariant
+            json.field "message", first.message
+            json.field "virtual_time_ms", first.virtual_time_ms
+            json.field "repro_cmd", first.repro_cmd
+          end
+          json.field "universes", universes
+          json.field "first_seed", Sim.format_seed(base)
+          json.field "faults", faults.kinds.to_a.sort!
+          json.field "total_virtual_time_ms", virtual_ms
+          json.field "real_time_ms", real.total_milliseconds.round.to_i64
+          if failures.size > 1
+            json.field "failures" do
+              json.array { failures.each(&.to_json(json)) }
+            end
+          end
+        end
+      end
+    end
+
     # Runs universes: one seed, or many until one fails.
     class Runner
       property faults : Faults
@@ -86,6 +119,31 @@ module Azu
         failure = world.failure
         Result.new(scenario.name, seed, failure.try(&.status) || "OK", failure.try(&.name), failure.try(&.message),
           world.now_us // 1_000, @faults, world.trace, world.leaked, ::Time.instant - started)
+      end
+
+      # *seeds* universes of each scenario, starting at *base*; stops at the first failure unless *keep_going*.
+      # The block is given each failure as it is found.
+      def explore(scenarios : Array(Scenario), seeds : Int32, base : UInt64, keep_going : Bool = false, & : Result ->) : Exploration
+        started = ::Time.instant
+        failures = [] of Result
+        universes = 0
+        virtual_ms = 0_i64
+        scenarios.each do |scenario|
+          seeds.times do |index|
+            break if !failures.empty? && !keep_going
+            result = run(scenario, Sim.derive_seed(base, index))
+            universes += 1
+            virtual_ms += result.virtual_time_ms
+            next if result.ok?
+            failures << verified(scenario, result)
+            yield failures.last
+          end
+        end
+        Exploration.new(failures, universes, virtual_ms, ::Time.instant - started, base, @faults)
+      end
+
+      def explore(scenarios : Array(Scenario), seeds : Int32, base : UInt64, keep_going : Bool = false) : Exploration
+        explore(scenarios, seeds, base, keep_going) { }
       end
 
       # A failing result is run once more: a seed that does not reproduce is reported as what it is.
@@ -148,6 +206,7 @@ module Azu
       @keep_going = false
       @log : String? = nil
       @list = false
+      @mcp = false
 
       def initialize(@args : Array(String), @out : IO = STDOUT, @err : IO = STDERR)
       end
@@ -156,6 +215,7 @@ module Azu
       def run : Int32
         parse
         return list if @list
+        return MCPServer.new.run if @mcp
         configure_logging
         scenarios = selected
         runner = Runner.new(@chaos ? Faults.all(@rate) : Faults.new(@faults, @rate), @max_events, @check_every)
@@ -186,6 +246,7 @@ module Azu
           parser.on("--check-every N", "Check invariants after every Nth step (default 1)") { |value| @check_every = positive(value, "--check-every") }
           parser.on("--log LEVEL", "Show the app's log from this level (default: off)") { |value| @log = value }
           parser.on("--list", "List scenarios, invariants and faults") { @list = true }
+          parser.on("--mcp", "Serve the simulator to a coding agent as MCP tools over stdin and stdout") { @mcp = true }
           parser.on("-h", "--help", "Show this help") { @out.puts parser; @list = true; @help = true }
           parser.invalid_option { |flag| raise Usage.new("unknown option #{flag} (--help lists them)") }
           parser.missing_option { |flag| raise Usage.new("#{flag} needs a value") }
@@ -249,58 +310,14 @@ module Azu
       end
 
       private def explore(runner : Runner, scenarios : Array(Scenario)) : Int32
-        base = @seed_base || real_random_seed
-        started = ::Time.instant
-        failures = [] of Result
-        universes = 0
-        virtual_ms = 0_i64
-        scenarios.each do |scenario|
-          @seeds.times do |index|
-            break if !failures.empty? && !@keep_going
-            result = runner.run(scenario, Sim.derive_seed(base, index))
-            universes += 1
-            virtual_ms += result.virtual_time_ms
-            next if result.ok?
-            failures << runner.verified(scenario, result)
-            describe(failures.last) unless @json
-          end
-        end
-        real = ::Time.instant - started
+        run = runner.explore(scenarios, @seeds, @seed_base || Sim.real_random_seed, @keep_going) { |failure| describe(failure) unless @json }
         if @json
-          summary(failures, universes, virtual_ms, real, base, runner)
-        elsif failures.empty?
-          @out.puts "OK: #{universes} universes, #{virtual_ms // 1000} s of virtual time in #{real.total_seconds.round(2)} s (first seed #{Sim.format_seed(base)}#{", faults #{runner.faults}" if runner.faults.active?})"
+          run.to_json(@out)
+          @out.puts
+        elsif run.ok?
+          @out.puts "OK: #{run.universes} universes, #{run.virtual_ms // 1000} s of virtual time in #{run.real.total_seconds.round(2)} s (first seed #{Sim.format_seed(run.base)}#{", faults #{runner.faults}" if runner.faults.active?})"
         end
-        failures.empty? ? 0 : 1
-      end
-
-      # A failing run prints the failing universe; a green one the totals.
-      private def summary(failures : Array(Result), universes : Int32, virtual_ms : Int64, real : ::Time::Span, base : UInt64, runner : Runner) : Nil
-        JSON.build(@out) do |json|
-          json.object do
-            first = failures.first?
-            json.field "status", first.try(&.status) || "OK"
-            if first
-              json.field "seed", first.seed_text
-              json.field "scenario", first.scenario
-              json.field "invariant", first.invariant
-              json.field "message", first.message
-              json.field "virtual_time_ms", first.virtual_time_ms
-              json.field "repro_cmd", first.repro_cmd
-            end
-            json.field "universes", universes
-            json.field "first_seed", Sim.format_seed(base)
-            json.field "faults", runner.faults.kinds.to_a.sort!
-            json.field "total_virtual_time_ms", virtual_ms
-            json.field "real_time_ms", real.total_milliseconds.round.to_i64
-            if failures.size > 1
-              json.field "failures" do
-                json.array { failures.each(&.to_json(json)) }
-              end
-            end
-          end
-        end
-        @out.puts
+        run.ok? ? 0 : 1
       end
 
       private def describe(result : Result) : Nil
@@ -312,11 +329,6 @@ module Azu
         @out.puts "  #{result.message}"
         @out.puts "  scenario #{result.scenario}, seed #{result.seed_text}, at #{result.virtual_time_ms} ms of virtual time, #{result.trace.size} events"
         @out.puts "  replay:  #{result.repro_cmd}"
-      end
-
-      # The one place the simulator reads real entropy: to choose where a run without --seed starts.
-      private def real_random_seed : UInt64
-        ::Random::Secure.rand(UInt64)
       end
     end
   end
