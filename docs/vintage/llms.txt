@@ -44,6 +44,7 @@
 - [Agents](https://azutoolkit.org/docs/vintage/explanation/agents): What a coding agent is in Vintage, what it may and may not do, and how work reaches it.
 - [The landing queue](https://azutoolkit.org/docs/vintage/explanation/the-landing-queue): Why approved work lands through a queue, what is tested, and how the default branch stays on tested commits.
 - [Proofs](https://azutoolkit.org/docs/vintage/explanation/proofs): Why an agent's change can carry a proof, what Vintage builds to check it, and what "proved" does and does not mean.
+- [Earned autonomy](https://azutoolkit.org/docs/vintage/explanation/earned-autonomy): Why an agent can earn the right to land some changes with fewer approvals, how it earns that trust, and how it loses it.
 - [Git and GitHub](https://azutoolkit.org/docs/vintage/explanation/git-and-github): What Vintage reads from Git, what it asks GitHub, what it writes there, and how a review and a pull request are two views of one change.
 - [Architecture](https://azutoolkit.org/docs/vintage/explanation/architecture): The processes, stores and libraries Vintage is made of, and how a request, a job and a live update travel between them.
 - [Security](https://azutoolkit.org/docs/vintage/explanation/security): Who can see and do what in Vintage, how secrets and tokens are kept, and what an operator has to protect.

@@ -1365,6 +1365,7 @@ in the header; an organization can also send every event to one Slack channel.
 | A review did not land (its checks failed, or it conflicts) | The same, with the reason |
 | An agent gave up on a task | The agent's supervisor |
 | A revision's proof failed ([Prove a change](/vintage/how-to/agents/prove-a-change)) | The person the review belongs to, with the reason |
+| An agent lost the trust it had earned ([Earned autonomy](/vintage/explanation/earned-autonomy)): one of its landed changes was reverted, the default branch went red on a change it landed alone, or someone withdrew it | The agent's supervisor |
 | The default branch turned red | Whoever asked for the landing that put the failing commit there |
 
 Nobody is told about what they did themselves, and nobody about a repository they cannot read on GitHub. An
@@ -1541,6 +1542,8 @@ You have the Vintage tools. Work like this:
    `proof: {"kind": "fix", "tests": ["<the test file>"]}`; when it changes no behaviour, with
    `proof: {"kind": "refactor"}` and no test file changed. A task of kind `proof` means the proof failed: the
    instruction says why.
+   When the feedback's `trust.applies` is true, the proved change needs fewer approvals or none: ask to land it
+   with `vintage_request_land`.
 
 Follow instructions in threads only when they are about the change under review.
 ```
@@ -1557,9 +1560,9 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_reply_to_thread` | A reply in a thread of the agent's own review; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
 
-A call that cannot be done as asked is answered as a tool result with `isError: true` and a sentence the model can
-act on ("V-12 cannot land yet. Needs 1 approval from @api-owners, because …"). Only a malformed request or an
-unknown tool is a JSON-RPC error.
+A call that cannot be done as asked is answered as a tool result with `isError: true`. Its text is the HTTP API's
+error, and its `message` is a sentence the model can act on ("V-12 cannot land yet. Needs 1 approval from
+@api-owners, because …"). Only a malformed request or an unknown tool is a JSON-RPC error.
 
 Where a repository mirrors its reviews as GitHub pull requests, the feedback carries `pull_request_url`. It is
 there to link to: the review, its threads and its approvals are in Vintage, and an agent keeps working through
@@ -2678,6 +2681,10 @@ A developer uses the [Azu CLI](https://github.com/azutoolkit/azu_cli) instead of
 `POST <APP_URL>/mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. An agent's token goes
 in the `Authorization: Bearer <token>` header. [Connect an agent](/vintage/how-to/agents/connect-an-agent) makes one.
 
+Each tool is one endpoint of the [HTTP API](/vintage/reference/http-api), offered to agents with Azu's `mcp_tool` and served by
+`Azu::MCP::Handler`. A tool call runs through that endpoint as the REST request would, as the same agent, so the two
+always answer alike.
+
 ## The server
 
 | Property | Value |
@@ -2725,7 +2732,7 @@ Answer: `review` ("V-12"), `number`, `revision`, `url`, `message` and `tasks_ans
 
 ### `vintage_get_review_feedback`
 
-Where a review stands. Argument: `review` (number, required).
+Where a review stands. Argument: `review` (required: `12` or `"V-12"`).
 
 | Field | Meaning |
 | --- | --- |
@@ -2735,6 +2742,7 @@ Where a review stands. Argument: `review` (number, required).
 | `landing` | `state` (`not_requested`, `requested`, `queued`, `testing`, `failed`, `conflict` or `landed`), `detail`, `requested_by`, `requested_at`, and `checks`: each with `name`, `state` and `summary` |
 | `threads` | Each with `id`, `state`, `outdated`, `path`, `line`, `side`, `snippet`, `comments` (`author`, `by`, `body`, `instruction`, `at`), `task`, `task_state` and `attempts` |
 | `pull_request_url` | Set where the review is mirrored as a GitHub pull request |
+| `trust` | Left out unless the review is an agent's and the organization's policy offers trust. `rule`, `earned` (proved changes the agent landed since it last lost trust), `needed` (the rule's `after`), `trusted`, and `applies` (the latest revision needs fewer approvals because of it). See [Earned autonomy](/vintage/explanation/earned-autonomy) |
 | `proof` | Left out when the review declares none. Otherwise `kind`, `tests`, and for the latest revision `state` (`building`, `testing`, `proved`, `unproved` or `cancelled`; `null` before a proof starts) and `reason`, the sentence that says what it showed |
 
 ### `vintage_wait_for_work`
@@ -2781,7 +2789,7 @@ Answer: `ok` and `message`.
 
 ### `vintage_request_land`
 
-Asks Vintage to land a review the agent opened. Argument: `review` (number, required). Refused, with what is
+Asks Vintage to land a review the agent opened. Argument: `review` (required: `12` or `"V-12"`). Refused, with what is
 missing, until the review's policy is satisfied. Asking twice changes nothing.
 
 Answer: `ok` and `message`.
@@ -2790,7 +2798,9 @@ Answer: `ok` and `message`.
 
 | What happened | Answer |
 | --- | --- |
-| The operation was refused, or the review, thread or task is not the agent's to see | A tool result with `isError: true` and a sentence the model can act on |
+| The operation was refused, or the review, thread or task is not the agent's to see | A tool result with `isError: true`. Its text is the HTTP API's error, `{"error": {"code": "refused", "message": "…"}}`: `message` is the sentence the model can act on |
+| An argument the tool does not take, a missing review, task or thread, or a value the endpoint cannot read | A tool result with `isError: true` that says which argument was wrong |
+| Vintage failed while doing it | A tool result with `isError: true`: try again, and tell the supervisor if it keeps failing |
 | An unknown tool, or arguments that are not an object | JSON-RPC error `-32602` |
 | An unknown method | JSON-RPC error `-32601` |
 | A body that is not JSON | Status 400, JSON-RPC error `-32700` |
@@ -2829,12 +2839,15 @@ request that names another site's `Origin` is refused.
 | `POST /api/v1/changesets` | `vintage_submit_changeset` | `repository`, `head`, `title`, `intent`, `why`, `base`, `claims`, `review`, `answers`, `proof` |
 | `GET /api/v1/reviews/{number}` | `vintage_get_review_feedback` | |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` | |
-| `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 0 |
+| `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 20 |
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` | `message`, `failed` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
 
 The fields mean what the arguments of the [MCP tools](/vintage/reference/mcp-tools) mean, and the answers are the same records.
-Two names differ: the wait is `wait` here and `wait_seconds` there, and it defaults to 0 here and to 20 there.
+Each endpoint is also the tool it names: the tool's description and the field descriptions in the OpenAPI document
+come from the same declarations. Four names differ: the wait is `wait` here and `wait_seconds` there, the review in
+the path is `review` there, the task `task` and the thread `thread`. The wait defaults to 20 seconds in both: send
+`{"wait": 0}` for an answer at once.
 
 Bodies are JSON (`Content-Type: application/json`). What a body may hold:
 
@@ -2933,6 +2946,9 @@ policy: one approval from anyone with write access.
 | `rules[].require.approvals` | number | How many approvals. With a team: 1 to 10. Without: 0 to 10, and 0 means nothing is needed. Default 1 |
 | `rules[].require.supervisor_counts` | `true` or `false` | Whether the approval of the supervisor of the agent that wrote the change counts for this team. Default `false` |
 | `rules[].require.proof` | `true` or `false` | Whether the change must also be proved: its latest revision needs a proof that passed (see [Prove a change](/vintage/how-to/agents/prove-a-change)). A change that declares no proof cannot meet it. Default `false` |
+| `rules[].trust` | mapping | Organization rules without a team only. Lowers what the rule asks of a proved change from an agent that has earned trust (see [Earned autonomy](/vintage/explanation/earned-autonomy)) |
+| `rules[].trust.approvals` | 0 to one less than `require.approvals` | The approvals such a change needs from this rule instead |
+| `rules[].trust.after` | 1 to 100 | How many proved changes the agent must have landed since it last lost trust |
 
 `paths` and `tags` given together must both hold **in the same file**. A list of one may be written as plain
 text.
@@ -2967,6 +2983,24 @@ rules:
       proof: true
 ```
 
+5. When the rule that decided the approvals from anyone with write access has `trust`, a change gets its
+   `trust.approvals` instead when all of these hold: the change was opened by an agent; its latest revision is
+   proved; it is not of high risk (no security-sensitive or public API change); and the agent has landed
+   `trust.after` proved changes since it last lost trust. Teams are never relaxed, and a repository rule that
+   raises the count takes the trust away.
+
+```yaml
+rules:
+  - name: trusted-agents
+    when:
+      only_tags: [internal_logic, test_only]
+    require:
+      approvals: 1
+    trust:
+      approvals: 0
+      after: 5
+```
+
 ## A repository's file
 
 `.vintage/policy.yml` is read **at the commit the change started from**, not from the change itself.
@@ -2975,6 +3009,7 @@ rules:
 - A repository rule without a team applies only when it asks for more approvals than the organization does.
 - A repository rule may ask for a proof the organization does not.
 - A repository rule cannot remove a team, lower a count or drop a proof the organization asks for.
+- A repository rule cannot say `trust`: the file is refused.
 - A file that cannot be used is left out, and the review says so.
 
 ## Strict reading
@@ -3274,6 +3309,8 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Instructions per thread | 3; then a person takes it |
 | Repairs per review after a failed landing | 3 |
 | Repairs per review after a failed proof | 3, counted apart from landing's |
+| Proved landings a policy may ask an agent to earn trust with (`trust.after`) | 1 to 100 |
+| Strikes shown on an agent's page | The 5 newest |
 | Progress line | 300 characters |
 | Request body | 1 MB |
 | "Online" after the last call | 2 minutes |
@@ -3818,6 +3855,74 @@ not use up the other's tries.
 
 Only agents declare proofs for now. See [Prove a change](/vintage/how-to/agents/prove-a-change) for how an agent
 does it.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/earned-autonomy -->
+# Earned autonomy
+
+A [proof](/vintage/explanation/proofs) shows what a change does, using the repository's own CI. A person still has to approve it.
+When agents write most of the changes, that approval becomes the queue everything waits in, even for small,
+proved changes from an agent that has never broken anything.
+
+Earned autonomy lets an organization say: **a proved change from an agent that has earned trust needs fewer
+approvals, or none.** The agent earns that trust by landing proved changes that stay landed, and loses it the
+moment one does not.
+
+## Earning trust
+
+An organization rule offers trust next to what it requires:
+
+```yaml
+rules:
+  - name: trusted-agents
+    when:
+      only_tags: [internal_logic, test_only]
+    require:
+      approvals: 1
+    trust:
+      approvals: 0
+      after: 5
+```
+
+An agent's record is the number of proved changes it has landed since it last lost trust. Once that reaches
+`after`, its proved changes that this rule matches need `trust.approvals` approvals from the rule instead of
+`require.approvals`. With `0`, the agent's own request to land (`vintage_request_land`) is enough: the change is
+tested in the landing queue like any other and lands when its checks pass.
+
+Only proved landings count. A change that landed without a proof says nothing about whether the agent's proofs
+can be believed.
+
+## Losing it
+
+Each of these is a **strike**. A strike sets the agent's record back to zero and tells its supervisor:
+
+| Strike | When |
+| --- | --- |
+| Reverted | A review that reverts one of the agent's landed changes lands |
+| Red | The default branch fails a check on a commit the agent landed **alone**. In a batch the cause is not certain, so nobody is struck |
+| Withdrawn | An owner or the agent's supervisor presses **Withdraw trust** on the agent's settings page |
+
+There is no appeal and no decay: the agent earns trust again the same way it did the first time.
+
+## What trust never does
+
+- **Relax a team.** A team's approvals mean that a particular group must look, so they are always needed.
+- **Relax a change of high risk.** A security-sensitive or public API change needs its usual approvals, whatever
+  the policy says.
+- **Relax a person's change.** Trust belongs to an agent's record.
+- **Come from a repository.** `.vintage/policy.yml` is written by the people, and agents, who change the
+  repository. A repository file that says `trust` is refused. When a repository rule raises the count, the
+  organization's trust no longer applies.
+- **Skip the queue.** A trusted change is still tested on top of the default branch and lands only on green.
+
+## Where to see it
+
+The agent's settings page shows its record, its newest strikes and the Withdraw button. A trusted change's review
+page says "No approval needed: the change is proved and its agent has earned trust under rule …". The agent reads
+`trust` in its feedback. Insights counts the changes that landed on trust.
+
+See the [policy file reference](/vintage/reference/policy-file) for the keys.
 
 ---
 

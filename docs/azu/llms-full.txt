@@ -197,7 +197,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) |
 | Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Send email](/azu/how-to/mail/send-email) |
-| Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) |
+| Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) |
 | Performance | [Optimize endpoints](/azu/how-to/performance/optimize-endpoints) · [Optimize database queries](/azu/how-to/performance/optimize-database-queries) · [Monitor performance in development](/azu/how-to/performance/monitor-performance) · [Use the dev dashboard](/azu/how-to/performance/use-dev-dashboard) |
 | Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
 | Upgrading | [Migrate to 1.0](/azu/how-to/migrate-to-1.0): from 0.9 to the current release; [Migrate to 0.6](/azu/how-to/migrate-to-0.6): from the global `configure` style to `Azu::App` |
@@ -212,7 +212,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
 | Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Inertia](/azu/reference/api/inertia) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
-| Testing | [Testing](/azu/reference/api/testing) |
+| Testing | [Testing](/azu/reference/api/testing) · [Simulation](/azu/reference/api/sim) · [Flight Recorder](/azu/reference/api/flight-recorder) |
 | Development | [Dev tools](/azu/reference/dev/azu-dev) (`azu/dev`) · [Database dashboard](/azu/reference/database-dashboard) |
 | Releases | [Breaking changes](/azu/reference/breaking-changes): what changed in each version and how to adapt |
 
@@ -222,7 +222,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 |---|---|
 | The whole box | [Everything in the box](/azu/explanation/features) |
 | Architecture | [Architecture overview](/azu/explanation/architecture/overview) · [Apps, configuration and scope](/azu/explanation/architecture/apps-and-scope) · [Request lifecycle](/azu/explanation/architecture/request-lifecycle) · [Type safety](/azu/explanation/architecture/type-safety) · [Performance design](/azu/explanation/architecture/performance-design) · [Request-path performance](/azu/explanation/request-path-performance) |
-| Building blocks | [Endpoints](/azu/explanation/concepts/endpoints) · [Contracts](/azu/explanation/concepts/contracts) · [Middleware](/azu/explanation/concepts/middleware) · [Real-time](/azu/explanation/concepts/real-time) · [Components](/azu/explanation/concepts/components) · [Spark live views](/azu/explanation/spark-live-views) |
+| Building blocks | [Endpoints](/azu/explanation/concepts/endpoints) · [Contracts](/azu/explanation/concepts/contracts) · [Middleware](/azu/explanation/concepts/middleware) · [Real-time](/azu/explanation/concepts/real-time) · [Components](/azu/explanation/concepts/components) · [Spark live views](/azu/explanation/spark-live-views) · [Deterministic simulation](/azu/explanation/simulation) |
 
 ## Contributing
 
@@ -762,6 +762,8 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Dev dashboard (opt-in: `azu/dev`).** Routes, configuration, logs, request timings, cache and component metrics in the browser, in development only. [Getting started](/azu/tutorials/getting-started#5-the-development-dashboard), [Performance design](/azu/explanation/architecture/performance-design).
 - **SQL and N+1 insight (opt-in: `azu/cql`).** Every CQL query is tied to the request that ran it, with slow-query and N+1 detection and a SQL playground in the dashboard. [CQL bridge](/azu/reference/api/cql-bridge), [Database dashboard](/azu/reference/database-dashboard).
 - **Test client (opt-in: `azu/testing`).** Sends requests through the real handler chain and router, without a socket, and drives WebSockets and Spark components. [Testing](/azu/reference/api/testing), [Test endpoints](/azu/how-to/testing/test-endpoints), [Test WebSockets](/azu/how-to/testing/test-websockets).
+- **Deterministic simulation (opt-in: `azu/sim`, built with `-Dazu_sim`).** The whole app runs in seeded universes: virtual time, seeded randomness and fiber order, fault injection, invariants checked after every step. A failure is a seed that replays the same timeline; the binary serves itself to coding agents as MCP tools. [Deterministic simulation](/azu/explanation/simulation), [Simulate your app](/azu/how-to/testing/simulate-your-app), [Simulation](/azu/reference/api/sim).
+- **Flight Recorder (opt-in: `azu/flight_recorder`).** A ring buffer of scrubbed requests and job triggers, written out as a Replay Bundle when a request fails, for the simulator to replay. [Flight Recorder](/azu/reference/api/flight-recorder).
 - **OpenAPI.** An OpenAPI 3.1 document generated from your contracts, served by `Azu::OpenAPI::Handler`, with an optional HTML reference page. [OpenAPI](/azu/reference/api/openapi).
 - **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. [MCP tools](/azu/reference/api/mcp).
 - **Structured input.** `Azu::Structured.parse` reads a model's JSON output into a request contract and checks its rules, and `Azu::Structured.schema` gives the contract as JSON Schema. [Structured input](/azu/reference/api/structured).
@@ -15093,6 +15095,213 @@ configuration, so the spec needs no setup.
 
 ---
 
+<!-- https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app -->
+# Simulate your app
+
+This guide finds a lost update in a small ledger, reads the timeline of the universe where it happens,
+and proves the fix. The whole example is `playground/sim/ledger_sim.cr` in the Azu repository.
+[Deterministic simulation](/azu/explanation/simulation) explains what happens underneath.
+
+Before you start: the simulation is a second program next to your app, compiled with `-Dazu_sim`.
+Put it in `sim/` and never require `azu/sim` from the app itself.
+
+## 1. Write the simulation
+
+The app under test moves money between accounts. Its transfer reads both balances and then writes what
+it computed from them:
+
+<!-- skip -->
+```crystal
+def self.transfer(from : Int64, to : Int64, amount : Int64) : Bool
+  source = DB.with_connection(&.scalar("SELECT balance FROM accounts WHERE id = ?", from).as(Int64))
+  return false if source < amount
+  target = DB.with_connection(&.scalar("SELECT balance FROM accounts WHERE id = ?", to).as(Int64))
+  DB.transaction do |tx|
+    tx.connection.exec("UPDATE accounts SET balance = ? WHERE id = ?", source - amount, from)
+    tx.connection.exec("UPDATE accounts SET balance = ? WHERE id = ?", target + amount, to)
+  end
+  true
+end
+```
+
+The simulation loads the app with the simulated database, seeds it, describes the traffic and states
+what must always be true:
+
+<!-- skip -->
+```crystal
+# sim/ledger_sim.cr
+require "azu/sim/sqlite"
+require "../src/app" # with the schema on Azu::Sim::SQLite.url
+
+Azu::Sim.setup { Ledger.open_accounts } # runs before every universe, on an empty database
+
+Azu::Sim.scenario "transfers" do |sim|
+  sim.concurrently(sim.clients(8, Ledger::APP), times: 10) do |client, _|
+    from = sim.rand(1..5)
+    client.post "/transfers", json: {from: from, to: (from % 5) + 1, amount: sim.rand(1..200)}
+  end
+end
+
+Azu::Sim.invariant "Ledger#zero_leakage" do
+  total = Ledger.total
+  total == 5_000 || "the accounts hold #{total}, not the 5000 they were opened with"
+end
+
+Azu::Sim.main
+```
+
+`sim.clients` are `Azu::Testing::Client`s on the simulated network. `sim.rand` and `sim.pick` draw from
+the seed: use them, not `rand`, for the choices a scenario makes.
+
+## 2. Run seeds
+
+```bash
+crystal build sim/ledger_sim.cr -Dazu_sim -o bin/ledger_sim
+```
+
+```bash
+bin/ledger_sim --seeds 500 --seed 1 --json
+```
+
+```json
+{
+  "status": "INVARIANT_VIOLATION",
+  "seed": "0x1",
+  "scenario": "transfers",
+  "invariant": "Ledger#zero_leakage",
+  "message": "the accounts hold 5115, not the 5000 they were opened with",
+  "virtual_time_ms": 33,
+  "repro_cmd": "bin/ledger_sim --replay 0x1",
+  "universes": 1,
+  "first_seed": "0x1",
+  "faults": [],
+  "total_virtual_time_ms": 33,
+  "real_time_ms": 188
+}
+```
+
+The exit code is 1. Without `--seed` the first seed is random, so each run explores new universes;
+with `--seed 1` a run is the same every time, which is what you want in CI.
+
+## 3. Replay the seed
+
+```bash
+bin/ledger_sim --replay 0x1
+```
+
+The timeline shows every request, statement and lock wait with its virtual time and the task it ran in:
+
+```text
+  26.933 ms  task 9   sql            BEGIN
+  27.535 ms  task 9   sql            UPDATE accounts SET balance = ? WHERE id = ?  [828, 3]
+  28.199 ms  task 3   sql            SELECT balance FROM accounts WHERE id = ?  [3]
+  28.400 ms  task 3   sql            BEGIN
+  28.589 ms  task 9   sql            UPDATE accounts SET balance = ? WHERE id = ?  [1172, 4]
+  29.152 ms  task 9   sql            COMMIT
+  30.160 ms  task 3   sql            UPDATE accounts SET balance = ? WHERE id = ?  [960, 3]
+  32.118 ms  task 3   sql            COMMIT
+  33.574 ms  task 0   failure        INVARIANT_VIOLATION Ledger#zero_leakage: the accounts hold 5115, not the 5000 they were opened with
+```
+
+(Lines of other tasks are left out here.) Task 3 read account 3 while task 9's new balance for it
+was not committed yet, so it saw the old one. It then wrote a balance computed from that old value
+over task 9's result: a lost update.
+`--replay 0x1 --trace-json` gives the same timeline as JSON.
+
+## 4. Fix, and prove it
+
+Let the database do the arithmetic on the row as it is when the statement runs, inside one transaction:
+
+<!-- skip -->
+```crystal
+def self.transfer(from : Int64, to : Int64, amount : Int64) : Bool
+  DB.transaction do |tx|
+    debited = tx.connection.exec("UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance >= ?", amount, from, amount)
+    if debited.rows_affected == 0
+      tx.rollback
+      return false
+    end
+    tx.connection.exec("UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, to)
+  end
+  true
+end
+```
+
+Rebuild, replay the seed, then run fresh seeds with every fault switched on:
+
+```bash
+bin/ledger_sim --replay 0x1
+```
+
+```bash
+bin/ledger_sim --seeds 500 --seed 3 --chaos
+```
+
+```text
+OK: 500 universes, 36208 s of virtual time in 25.96 s (first seed 0x3, faults clock-skew,db-deadlock,db-disconnect,duplicate,job-crash,network)
+```
+
+## Let a coding agent run it
+
+The binary serves itself as MCP tools:
+
+```bash
+claude mcp add azu-sim -- ./bin/ledger_sim --mcp
+```
+
+The agent calls `sim_run` after a change, and when a seed fails it calls `sim_replay` with that seed
+to read the timeline a page at a time. [The reference](/azu/reference/api/sim#mcp-tools) lists the
+tools. An agent without MCP uses `--json`, which prints one document and sets the exit code.
+
+## Replay a production failure
+
+With the [Flight Recorder](/azu/reference/api/flight-recorder) mounted, an unhandled exception in
+production leaves a Replay Bundle. Copy it next to the simulation and tell the replay who sent the
+recorded requests, because a bundle has no cookies:
+
+<!-- skip -->
+```crystal
+Azu::Sim.replay_client do |sim, input|
+  sim.client(Ledger::APP).tap { |client| client.login_with { |session| session["user_id"] = input.principal || "1" } }
+end
+```
+
+```bash
+bin/ledger_sim --replay-bundle tmp/flight/bundle-20261220T101502123-a1b2c3.json
+```
+
+```bash
+bin/ledger_sim --replay-bundle tmp/flight/bundle-20261220T101502123-a1b2c3.json --seeds 500 --chaos
+```
+
+The first command replays the inputs with their recorded timing. The second runs 500 universes that
+move each input by up to 50 milliseconds (`--jitter`) and inject faults; the one that fails prints a
+seed, and that seed replays like any other.
+
+## Jobs
+
+`require "azu/sim/joobq"` makes the simulator the JoobQ worker. State what must happen to jobs:
+
+<!-- skip -->
+```crystal
+require "azu/sim/joobq"
+
+Azu::Sim.eventually("every job ends", within: 1.hour) { Azu::Sim::Jobs.settled? }
+Azu::Sim.invariant("no job dies") { Azu::Sim::Jobs.dead.empty? }
+```
+
+With `--faults job-crash,duplicate` a job can run twice: the way to find a job that is not idempotent.
+
+## In CI
+
+```bash
+bin/ledger_sim --seeds 300 --seed 1 --chaos
+```
+
+A fixed `--seed` makes the run repeatable; a nightly run without it explores new universes.
+
+---
+
 <!-- https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions -->
 # Debug exceptions
 
@@ -18317,6 +18526,279 @@ result.problems.map(&.field)  # => ["severity"]
 - [Request](/azu/reference/api/request)
 - [MCP tools](/azu/reference/api/mcp)
 - [Validate requests](/azu/how-to/validation/validate-requests)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/sim -->
+# Simulation
+
+`Azu::Sim` runs an app inside seeded universes. It is opt-in and needs its own build:
+`require "azu/sim"` compiles only with `-Dazu_sim`, in a program separate from the app's server
+(`App#start` raises in such a build). [Deterministic simulation](/azu/explanation/simulation)
+explains the model; [Simulate your app](/azu/how-to/testing/simulate-your-app) is a walk-through.
+
+| Require | Gives |
+|---|---|
+| `azu/sim` | The simulator, the simulated network, the command line, the MCP tools, bundle replay |
+| `azu/sim/sqlite` | `Azu::Sim::SQLite`: the simulated database (needs the `sqlite3` shard) |
+| `azu/sim/joobq` | `Azu::Sim::Jobs`: the simulator as JoobQ's worker (needs the `joobq` shard) |
+
+## Defining a simulation
+
+| Call | Meaning |
+|---|---|
+| `Azu::Sim.setup { \|sim\| ... }` | Runs at the start of every universe, without interleaving. Seed data here |
+| `Azu::Sim.scenario(name) { \|sim\| ... }` | A flow to run in every universe. Several scenarios are separate universes |
+| `Azu::Sim.invariant(name) { ... }` | Must hold after every step. The block answers `false`, or a sentence saying what is wrong, or raises, when it does not |
+| `Azu::Sim.eventually(name, within: 1.hour) { ... }` | Must become true within that much virtual time after the scenario has finished |
+| `Azu::Sim.replay_client { \|sim, input\| client }` | The client that sends a recorded request of a Replay Bundle |
+| `Azu::Sim.allow_server_errors = true` | Do not fail a universe on a response of 500 or more |
+| `Azu::Sim.point(name)` | A scheduling point in the code under test; does nothing outside a universe |
+| `Azu::Sim.main` | Parses `ARGV`, runs and exits |
+
+Invariants run in the simulator, between steps, and read committed data only.
+
+### The scenario context
+
+The block of `setup` and `scenario` is given an `Azu::Sim::Context`:
+
+| Method | Meaning |
+|---|---|
+| `client(app = Azu::App.default, handlers)` | An `Azu::Sim::Client`: a [`Testing::Client`](/azu/reference/api/testing) on the simulated network |
+| `clients(count, app) { \|client, index\| ... }` | That many clients; the block prepares each |
+| `concurrently(items, times: 1) { \|item, turn\| ... }` | One task per item, each running the block `times` times; waits for all. A request the network lost ends that turn |
+| `concurrently(count) { \|index\| ... }` | The same for a number of tasks |
+| `advance(span)` | Lets virtual time pass; timers, scheduled jobs and expiries inside it happen in order |
+| `rand(range)`, `rand`, `pick(items)`, `chance(probability)` | Choices drawn from the seed |
+| `point(name)` | A named scheduling point |
+| `note(text)` | A line in the timeline |
+
+`Azu::Sim::Client` adds a latency to each request, records `http.request` and `http.response`, and
+raises `Azu::Sim::NetworkError` when the `network` fault loses the request or its answer (after a
+30 second timeout of virtual time).
+
+## Faults
+
+| Name | What happens |
+|---|---|
+| `network` | A request or its response is lost |
+| `duplicate` | A request or a job is delivered twice |
+| `db-deadlock` | A statement inside a transaction raises `Azu::Sim::SQLite::Deadlock` |
+| `db-disconnect` | A statement raises `DB::ConnectionLost` |
+| `clock-skew` | The wall clock steps by up to five seconds either way; the monotonic clock does not |
+| `job-crash` | A worker dies before a job, or after running it and before acknowledging it; the job runs again after `Azu::Sim::Jobs.visibility_timeout` |
+
+Each enabled fault happens with the chance of `--fault-rate` (0.05) at each place it can. A response of
+500 or more in a request that was hit by a fault is not reported as a failure.
+
+## The simulated database
+
+`Azu::Sim::SQLite.url` is the connection URL of a SQLite file in WAL mode (in `/dev/shm` where there
+is one). Give it to your schema in the simulation build; every table is dropped before each universe,
+so create the schema in `setup`.
+
+* Each statement is a `sql` event with its bound values and takes 50 microseconds to 2 milliseconds of
+  virtual time.
+* A write that finds another task's transaction holding the write lock waits (`sql.lock_wait`) and
+  fails after `Azu::Sim::SQLite.lock_timeout` (5 seconds).
+* A transaction that read rows another transaction has changed since fails when it writes
+  (`sql.conflict`).
+
+## Jobs
+
+With `azu/sim/joobq`, `JoobQ.enqueue`, `Job.enqueue` and `Job.delay` hand the job to the simulator,
+which runs it as a task through the app's JoobQ middlewares. A failing job is retried with JoobQ's
+backoff while it has `retries` left, then it is dead.
+
+| Call | Meaning |
+|---|---|
+| `Azu::Sim::Jobs.entries` | Every job seen in this universe: `jid`, `queue`, `state`, `attempts`, `error` |
+| `Azu::Sim::Jobs.pending`, `.completed`, `.dead` | By state |
+| `Azu::Sim::Jobs.settled?` | Whether every job is completed or dead |
+
+Queues are registered as in the app (`JoobQ.configure { queue ... }`).
+
+## Command line
+
+| Option | Meaning |
+|---|---|
+| `--seeds N` | Universes per scenario (100) |
+| `--seed SEED` | First seed, decimal or `0x` hex; the others are derived from it. Default: random |
+| `--replay SEED` | Run exactly this universe and print its timeline |
+| `--scenario NAME` | Only this scenario |
+| `--faults LIST` | Comma-separated faults |
+| `--chaos` | Every fault |
+| `--fault-rate RATE` | Chance of an enabled fault where it can happen (0.05) |
+| `--replay-bundle FILE` | Replay a Flight Recorder bundle; with `--seeds`, in many universes around it |
+| `--jitter MS` | With `--replay-bundle`: move each input by up to this much (50 with `--seeds`, else 0) |
+| `--json` | One JSON document on stdout |
+| `--trace-json` | With `--replay` or `--replay-bundle`: the document carries the whole timeline |
+| `--keep-going` | Do not stop at the first failing seed |
+| `--max-events N` | Fail a universe after this many events (2000000) |
+| `--check-every N` | Check invariants after every Nth step (1) |
+| `--log LEVEL` | Show the app's log, on stderr (off) |
+| `--list` | Scenarios, invariants and faults |
+| `--mcp` | Serve the MCP tools on stdin and stdout |
+
+Exit codes: `0` every universe green, `1` a universe failed, `2` the call was wrong and nothing ran.
+
+### The report
+
+| Field | Meaning |
+|---|---|
+| `status` | `OK`, `INVARIANT_VIOLATION`, `UNHANDLED_EXCEPTION`, `DEADLOCK`, `EVENT_LIMIT` or `NONDETERMINISM` |
+| `seed` | The failing seed, in hex |
+| `scenario`, `invariant`, `message` | What failed. For an exception, `invariant` is its class |
+| `virtual_time_ms` | When, in the universe |
+| `repro_cmd` | The command that runs this universe again, with its faults |
+| `universes`, `first_seed`, `total_virtual_time_ms`, `real_time_ms` | The run |
+
+### Timeline events
+
+Each event has `seq`, `at_us` (virtual microseconds), `task` (0 is the simulator), `kind`, `detail`, and
+where known `request_id` and `cause` (the event it answers).
+
+| Kind | Recorded when |
+|---|---|
+| `task.spawn` | A fiber is spawned |
+| `http.request`, `http.response` | A simulated client sends and receives |
+| `sql`, `sql.lock_wait`, `sql.lock_timeout`, `sql.conflict` | The simulated database |
+| `job.enqueued`, `job.scheduled`, `job.started`, `job.completed`, `job.retrying`, `job.dead` | The simulated worker |
+| `fault` | A fault is injected |
+| `exception` | The app reported an unhandled exception (what a 500 hides) |
+| `point`, `note` | `point` and `note` |
+| `task.error`, `failure` | An exception escaped a task; the universe failed |
+
+## MCP tools
+
+`bin/app_sim --mcp` speaks MCP's stdio transport.
+
+| Tool | Arguments | Answer |
+|---|---|---|
+| `sim_run` | `seeds`, `seed`, `scenario`, `faults`, `chaos`, `fault_rate` | The report |
+| `sim_replay` | `seed` (required), `scenario`, `faults`, `chaos`, `fault_rate`, `offset`, `limit`, `kinds`, `task` | The report and a page of events. The default page is the last 200 |
+| `sim_list` | | Scenarios, invariants and faults |
+
+The binary must be rebuilt after a code change; the server answers for the code it was built from.
+
+## See also
+
+* [Flight Recorder](/azu/reference/api/flight-recorder)
+* [Testing](/azu/reference/api/testing)
+* [Clock](/azu/reference/api/clock)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/flight-recorder -->
+# Flight Recorder
+
+`Azu::FlightRecorder` keeps the last inputs of a running app in memory and writes them to a file when
+a request ends in an unhandled exception. The file is a **Replay Bundle**: what came in, in what order,
+how far apart. [Azu Sim](/azu/reference/api/sim) replays it. It is opt-in: `require "azu/flight_recorder"`.
+
+```crystal
+require "azu"
+require "azu/flight_recorder"
+
+Azu::FlightRecorder.configure do |recorder|
+  recorder.directory = "tmp/flight"
+  recorder.capacity = 500
+  recorder.principal = ->(context : HTTP::Server::Context) { context.request.headers["X-Tenant"]? }
+end
+
+handlers = [
+  Azu::Handler::RequestId.new,
+  Azu::FlightRecorder::Handler.new,
+  Azu::Handler::Rescuer.new,
+] of HTTP::Handler
+```
+
+Mount the handler after `Handler::RequestId`, so each input carries the request id, and before
+`Handler::Rescuer`.
+
+## What is recorded
+
+For each request: the time, verb, target, headers, body, request id, status, and the `principal` when
+you name one. Before anything is stored:
+
+* A header, query parameter or body field whose name looks like a credential
+  (`Azu::Env::SENSITIVE`: password, token, secret, key, cookie, session, authorization and others) has
+  its value replaced by `[FILTERED]`. `scrub` adds your own name patterns.
+* The `Cookie` header is replaced whole.
+* A password inside a URL (`scheme://user:password@host`) is replaced.
+* A body is kept only when it is JSON or a form and no larger than `max_body`. Anything else is
+  recorded as absent, with the reason in `body_omitted`.
+
+::: warning
+Scrubbing goes by name. A secret in a field called `note` is recorded. Name such fields in `scrub`,
+and treat the bundle directory as you treat your logs.
+:::
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `capacity` | `256` | Inputs kept; the oldest is dropped |
+| `max_body` | `16384` | Largest body kept, in bytes |
+| `directory` | `"tmp/flight"` | Where bundles are written (files are created with mode `0600`) |
+| `keep` | `20` | Bundles kept in the directory |
+| `min_interval` | `10.seconds` | At most one bundle per this span |
+| `scrub` | `[]` | More name patterns to replace |
+| `principal` | `nil` | Names the sender of a request. Never return a credential |
+| `enabled?` | `true` | Off: nothing is recorded or written |
+
+## When a bundle is written
+
+* When `Handler::Rescuer` reports an unhandled exception. The bundle's `trigger` is the exception
+  class and `request_id` the failing request.
+* When you call `Azu::FlightRecorder.dump(reason)`, for a failure the app detects itself. It returns
+  the path.
+
+```crystal
+require "azu"
+require "azu/flight_recorder"
+
+path = Azu::FlightRecorder.dump("ledger out of balance")
+```
+
+## Jobs
+
+`require "azu/flight_recorder/joobq"` adds `Azu::FlightRecorder::JobMiddleware`, which records each
+job a worker starts: its class, queue and payload, scrubbed by field name.
+
+<!-- skip -->
+```crystal
+require "azu/flight_recorder/joobq"
+
+JoobQ.config.middlewares << Azu::FlightRecorder::JobMiddleware.new
+```
+
+## The bundle
+
+```json
+{
+  "format": "azu.replay-bundle/1",
+  "azu": "1.7.0",
+  "recorded_at": "2026-12-20T10:15:02Z",
+  "trigger": "DB::Error",
+  "message": "deadlock detected",
+  "request_id": "req_1766225702123_9f2c",
+  "inputs": [
+    {"kind": "http", "at": "2026-12-20T10:15:01Z", "offset_ms": 0, "request_id": "req_...", "method": "POST",
+     "target": "/transfers", "headers": {"Content-Type": "application/json", "Cookie": "[FILTERED]"},
+     "body": "{\"from\":1,\"to\":2,\"amount\":50}", "principal": "acme", "status": 200}
+  ]
+}
+```
+
+A bundle holds inputs, not state: it replays against the data the simulation seeds, and its requests
+have no credentials. [Replay a production failure](/azu/how-to/testing/simulate-your-app#replay-a-production-failure)
+shows how to give them an identity.
+
+## See also
+
+* [Simulation](/azu/reference/api/sim)
+* [Deterministic simulation](/azu/explanation/simulation)
 
 ---
 
@@ -33237,6 +33719,113 @@ field are in [the client reference](/azu/reference/spark-client#events-and-deliv
   `require-trusted-types-for 'script'; trusted-types azu-spark` (see
   [the client reference](/azu/reference/spark-client#content-security-policy-and-trusted-types)). Serve the
   socket over `wss` in production: an unencrypted connection could be rewritten in transit.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/explanation/simulation -->
+# Deterministic simulation
+
+Web applications rarely fail inside one function. They fail between two requests that overlap, between
+a transaction and the job it enqueued, between a retry and the first attempt that did go through.
+Those failures depend on timing, so a spec that passes once says little, and a bug that shows up in
+production cannot be made to show up again.
+
+Azu Sim removes the timing. An app compiled with `-Dazu_sim` runs inside a **universe**: one seed
+decides what time it is, every random value, and the order in which fibers run. The same seed gives
+the same universe every time, down to the SQL statement. A failure is then a number, and the number
+is the bug report.
+
+## What one seed decides
+
+| Source of chance | In a universe |
+|---|---|
+| Wall clock and monotonic clock (`Time.utc`, `Time.instant`, `Azu::Clock`) | A virtual clock that starts on 2026-01-01 and moves only when every task is waiting |
+| `sleep`, `select ... when timeout(...)` | Timers of the virtual clock: thirty days pass in the time it takes to sort them |
+| `Random::Secure`, `UUID.random`, `rand` | Seeded generators: ids, tokens and jitter repeat |
+| Which fiber runs next | The simulator: one task runs at a time and the seed picks the next one at each scheduling point |
+| The network between a client and the app | A simulated hop with a latency, which can lose, delay or duplicate a request |
+| The database | A SQLite file emptied before each universe, where each statement takes a little virtual time |
+| The job worker | The simulator: each job is a task, retried on virtual time |
+
+The first four are done by reopening the Crystal standard library, underneath every shard. CQL, JoobQ,
+the session shard and your own code read `Time.utc` and call `sleep` as they always do; in a universe
+those calls reach the simulator. Nothing in your app changes, and nothing in a production build
+changes either: `require "azu/sim"` refuses to compile without the flag, so the reopenings are never
+in a binary that serves.
+
+## Scheduling points
+
+A task runs until it waits: for time (`sleep`), for a request to cross the simulated network, for a
+SQL statement, for a job, or at an explicit `Azu::Sim.point("name")`. There the simulator takes over.
+Waiting takes **virtual time**: a statement takes between 50 microseconds and 2 milliseconds, a network
+hop between 1 and 50, both drawn from the seed. That is what makes two requests overlap in one
+universe and run one after the other in the next.
+
+When no task can run, the clock jumps to the next timer. When there is no timer either and the
+scenario has not finished, the universe is reported as a deadlock.
+
+## What is checked
+
+After every step the simulator runs your **invariants**: statements about the whole system that must
+never be false, such as "the ledger sums to what it was opened with". After the scenario it runs the
+**eventual** checks: statements that must become true in time, such as "every job has ended". Three
+checks are built in: no response of 500 or more unless an injected fault explains it, no exception
+escaping a task, and no deadlock.
+
+A failing universe is run a second time before it is reported. If the two timelines differ, the
+report says `NONDETERMINISM` and names the first event where they part: the simulator does not hand
+out a seed it cannot reproduce.
+
+## Faults
+
+Faults are drawn from their own random stream, so switching one on does not change the ids the app
+generates. They are the ordinary accidents of production:
+
+* `network`: a request or its response is lost, and the client times out
+* `duplicate`: a request or a job is delivered twice
+* `db-deadlock`: a statement inside a transaction fails as a deadlock victim
+* `db-disconnect`: a statement fails because its connection was lost
+* `clock-skew`: the wall clock steps forwards or backwards while the monotonic clock keeps going
+* `job-crash`: a worker dies before a job or after running it, so the job runs again
+
+## From production back to a universe
+
+The [Flight Recorder](/azu/reference/api/flight-recorder) keeps the last requests and job triggers of
+a running app, scrubbed of credentials. When a request ends in an unhandled exception it writes them
+out as a Replay Bundle. The simulation binary replays a bundle with the recorded timing, or in
+hundreds of universes that move each input a little and inject faults, until one of them fails the
+way production did.
+
+A bundle holds inputs and their timing, not state. It replays against the data your simulation seeds,
+and its requests carry no cookies or tokens: you tell the replay which seeded user a recorded request
+belongs to.
+
+## Limits
+
+::: warning
+A universe is exact for what the simulator owns. Know what it does not own before you trust a green run.
+:::
+
+* **The database is SQLite**, in WAL mode: snapshot isolation with one writer. A transaction that read
+  rows another transaction has changed since fails when it writes, where PostgreSQL's default READ
+  COMMITTED would let it overwrite them. SQL that only PostgreSQL understands (advisory locks,
+  `jsonb` operators) does not run. `CURRENT_TIMESTAMP` inside SQL reads the real clock: bind
+  `Time.utc` instead.
+* **Redis is not simulated.** Cache, throttle, presence, feature flags and pub/sub run on their memory
+  stores. JoobQ's Throttle, Retry and Timeout middlewares, which talk to Redis, are left out; retries
+  follow the job's `retries`.
+* **Real I/O is real.** A socket, a subprocess or a thread is outside the universe. Call other services
+  through a fake in the simulation.
+* **A seed belongs to a binary.** Change the code or the scenario and the same seed is a different
+  universe. Replaying a seed after a fix shows that this timeline is gone, so run fresh seeds too.
+* **The reopenings follow the standard library.** They are written against Crystal 1.22 and pinned by
+  specs that CI also runs on the latest Crystal.
+
+## See also
+
+* [Simulate your app](/azu/how-to/testing/simulate-your-app): a walk through a race, from the seed to the fix
+* [Simulation reference](/azu/reference/api/sim): the API, the command line and the MCP tools
+* [Flight Recorder](/azu/reference/api/flight-recorder)
 
 ---
 
