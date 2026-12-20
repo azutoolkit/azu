@@ -204,7 +204,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Real-time | [Create a WebSocket channel](how-to/real-time/create-websocket-channel.md) · [Broadcast messages](how-to/real-time/broadcast-messages.md) · [Build a live component](how-to/real-time/build-live-component.md) · [Stream server-sent events](how-to/real-time/stream-server-sent-events.md) |
 | Database | [Create models](how-to/database/create-models.md) · [Run migrations](how-to/database/run-migrations.md) · [Query data](how-to/database/query-data.md) · [Handle transactions](how-to/database/handle-transactions.md) |
 | Caching and jobs | [Set up a memory cache](how-to/caching/setup-memory-cache.md) · [Set up a Redis cache](how-to/caching/setup-redis-cache.md) · [Run background jobs](how-to/jobs/background-jobs.md) · [Send email](how-to/mail/send-email.md) |
-| Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) |
+| Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) · [Simulate your app](how-to/testing/simulate-your-app.md) |
 | Performance | [Optimize endpoints](how-to/performance/optimize-endpoints.md) · [Optimize database queries](how-to/performance/optimize-database-queries.md) · [Monitor performance in development](how-to/performance/monitor-performance.md) · [Use the dev dashboard](how-to/performance/use-dev-dashboard.md) |
 | Deployment | [Configure production](how-to/deployment/configure-production.md) · [Deploy with Docker](how-to/deployment/deploy-with-docker.md) · [Scale horizontally](how-to/deployment/scale-horizontally.md) · [Shut down gracefully](how-to/deployment/graceful-shutdown.md) · [Use feature flags](how-to/deployment/use-feature-flags.md) |
 | Upgrading | [Migrate to 1.0](how-to/migrate-to-1.0.md): from 0.9 to the current release; [Migrate to 0.6](how-to/migrate-to-0.6.md): from the global `configure` style to `Azu::App` |
@@ -219,7 +219,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Configuration | [Configuration options](reference/configuration/options.md) · [Spark configuration](reference/configuration/spark.md) · [Environments](reference/configuration/environments.md) · [`Azu::Env`](reference/configuration/env.md) |
 | Templates | [Templates and Renderable](reference/templates/renderable.md) · [Template engine](reference/templates/engine.md) · [Template helpers](reference/templates/helpers.md) · [Vite](reference/templates/vite.md) |
 | Data and caching | [Cache](reference/api/cache.md) · [Redis](reference/api/redis.md) · [Instrumentation](reference/api/instrumentation.md) · [Clock](reference/api/clock.md) · [CQL bridge](reference/api/cql-bridge.md) · [JoobQ bridge](reference/api/joobq-bridge.md) · [Mail](reference/api/mail.md) · [Inertia](reference/api/inertia.md) · [Feature flags](reference/api/features.md) · [Database dashboard](reference/database-dashboard.md) · [CQL API](reference/database/cql-api.md) · [Query methods](reference/database/query-methods.md) · [Validations](reference/database/validations.md) |
-| Testing | [Testing](reference/api/testing.md) |
+| Testing | [Testing](reference/api/testing.md) · [Simulation](reference/api/sim.md) · [Flight Recorder](reference/api/flight-recorder.md) |
 | Development | [Dev tools](reference/dev/azu-dev.md) (`azu/dev`) · [Database dashboard](reference/database-dashboard.md) |
 | Releases | [Breaking changes](reference/breaking-changes.md): what changed in each version and how to adapt |
 
@@ -229,7 +229,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 |---|---|
 | The whole box | [Everything in the box](explanation/features.md) |
 | Architecture | [Architecture overview](explanation/architecture/overview.md) · [Apps, configuration and scope](explanation/architecture/apps-and-scope.md) · [Request lifecycle](explanation/architecture/request-lifecycle.md) · [Type safety](explanation/architecture/type-safety.md) · [Performance design](explanation/architecture/performance-design.md) · [Request-path performance](explanation/request-path-performance.md) |
-| Building blocks | [Endpoints](explanation/concepts/endpoints.md) · [Contracts](explanation/concepts/contracts.md) · [Middleware](explanation/concepts/middleware.md) · [Real-time](explanation/concepts/real-time.md) · [Components](explanation/concepts/components.md) · [Spark live views](explanation/spark-live-views.md) |
+| Building blocks | [Endpoints](explanation/concepts/endpoints.md) · [Contracts](explanation/concepts/contracts.md) · [Middleware](explanation/concepts/middleware.md) · [Real-time](explanation/concepts/real-time.md) · [Components](explanation/concepts/components.md) · [Spark live views](explanation/spark-live-views.md) · [Deterministic simulation](explanation/simulation.md) |
 
 ## Contributing
 

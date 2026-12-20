@@ -20,6 +20,7 @@ crystal build playground/example_app.cr  # Build example app
 crystal spec                # Run all tests
 crystal spec spec/integration/  # Run integration tests only
 crystal spec --tag focus    # Run focused tests
+crystal spec -Dazu_sim spec/azu/sim  # Simulator specs (empty without the flag)
 
 # Lint & Format
 crystal tool format         # Format code
@@ -75,6 +76,8 @@ src/azu/
 ├── features/           # Opt-in feature flags (`require "azu/features"`): `Azu::Features.define/active?/enable/rollout/with`, Registry (`config.features`; order: `FEATURE_<NAME>`, scope switch, global switch, percentage, default), Store::Memory/Redis (cached per ttl), `require_feature` endpoint macro, `feature()` template function; docs/reference/api/features.md
 ├── joobq/              # Opt-in JoobQ bridge (`require "azu/joobq"`, module `Azu::Jobs`): Traced (request id in the job), Middleware, enqueue_later + Handler, Events; docs/reference/api/joobq-bridge.md
 ├── cql/                # Opt-in CQL bridge (`require "azu/cql"`), see docs/reference/database-dashboard.md; driver.cr picks CQL's native engine pool (default for postgres://) or crystal-db (`driver: :db`, `AZU_CQL_DRIVER`)
+├── sim/                # Opt-in deterministic simulation (`require "azu/sim"`, entry point sim/sim.cr; compiles only with `-Dazu_sim`): World (one seed drives the virtual clock, randomness and which fiber runs next), stdlib_patches.cr (reopens Time, Random::Secure, sleep, spawn, Fiber, select timeouts: recheck each one before moving the Crystal floor), Faults, Trace, Client (the in-process "network"), Runner + CLI (`Azu::Sim.main`: --seeds, --replay, --faults/--chaos, --json, --trace-json, --replay-bundle), MCPServer (`--mcp`: sim_run, sim_replay, sim_list over stdio); sqlite.cr (a database per universe, statements as scheduling points) and joobq.cr (jobs on virtual time) are required separately; docs/reference/api/sim.md
+├── flight_recorder/    # Opt-in Flight Recorder (`require "azu/flight_recorder"`, no flag): Handler keeps the last scrubbed requests in a ring and writes a Replay Bundle (`azu.replay-bundle/1`) when a request raises; joobq.cr adds JobMiddleware; the simulator replays a bundle with `--replay-bundle`; docs/reference/api/flight-recorder.md
 ├── testing/            # Opt-in test client (`require "azu/testing"`, entry point testing/testing.cr): Client, WebSocket, Sessions, CookieJar
 ├── dev/                # Opt-in dev tooling (`require "azu/dev"`, entry point dev/dev.cr)
 │   ├── configuration.cr        # Configuration#performance_*, #performance_monitor, #development_tools
@@ -312,6 +315,7 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
 - **Linter:** Ameba (`ameba ~> 1.7.0`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity
   10; `.ameba.yml` excludes, per rule, the files that broke it when the step was added (a baseline to shrink)
 - **Container:** crystallang/crystal:1.22.1
+- **Simulation:** both test jobs run `crystal spec -Dazu_sim spec/azu/sim` and `playground/sim/ledger_sim.cr` (the planted race must be found, the fixed ledger must be green)
 - **Services:** Redis 7 (cache, pub/sub, presence, throttle specs) and PostgreSQL 16 (`AZU_TEST_PG_URL`, the CQL bridge specs; they are skipped without it)
 - **Excluded from complexity:** dev/ (dev_dashboard, performance_monitor, performance_reporter) and helpers/ (asset, date and form helpers, i18n, util): the list in `.ameba.yml`
 - **Releases:** every green push to master that changed code is a release: the `release` job commits the `shard.yml` version
