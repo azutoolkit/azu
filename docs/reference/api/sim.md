@@ -95,8 +95,9 @@ connections in fibers of its own, which would hold a universe up.
 
 ## Waits on the outside world
 
-A read from a socket or a pipe, `Socket#connect` and `Process#wait` are external windows: while one is
-open no other task runs and virtual time does not move; the simulator waits in real time. A subprocess
+A read from a socket or a pipe, `Socket#connect`, `Process#wait` and a blocking system call (`Fiber.syscall`,
+which DNS lookups and `flock` go through) are external windows: while one is open no other task runs and
+virtual time does not move; the simulator waits in real time. A subprocess
 under a `select` timeout therefore sees none of its real duration. Mark anything else that blocks on the
 outside with `Azu::Sim.external { ... }`.
 

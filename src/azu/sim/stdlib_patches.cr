@@ -124,6 +124,14 @@ class Process
   end
 end
 
+class Fiber
+  # A blocking call the scheduler hands its thread over for (getaddrinfo, flock): other fibers, the
+  # simulator's among them, would run while it blocks.
+  def self.syscall(&)
+    Azu::Sim.external { previous_def { yield } }
+  end
+end
+
 class Channel(T)
   # `select ... when timeout(span)`: the wait is a timer of the world, not of the event loop.
   class TimeoutAction

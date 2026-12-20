@@ -71,8 +71,8 @@ module Azu
       @@world || raise "no simulated universe is running"
     end
 
-    # Marks the block as a wait on the outside world (see `World#external`). Reads from sockets and pipes and
-    # `Process#wait` are marked already; use this for anything else that blocks on something outside the
+    # Marks the block as a wait on the outside world (see `World#external`). Reads from sockets and pipes,
+    # `Process#wait` and blocking system calls (`Fiber.syscall`: DNS lookups, `flock`) are marked already; use this for anything else that blocks on something outside the
     # universe. Outside a universe it just runs the block.
     def self.external(&)
       if world = @@world

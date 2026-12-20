@@ -409,7 +409,11 @@ module Azu
           break if @in_window.empty? || @abandoned
           started = waited ||= ::Crystal::System::Time.instant
           spent = ::Crystal::System::Time.instant - started
-          break if spent >= 1.millisecond && only_lock_waits?
+          if (@in_window - @lock_waiting).empty?
+            break if still_waiting_for_locks?
+          elsif spent >= 1.millisecond
+            break if only_lock_waits?
+          end
           break if outside_too_slow?(spent)
           Sim.real_sleep(spent < 1.millisecond ? 20.microseconds : 200.microseconds)
         end
@@ -425,6 +429,14 @@ module Azu
           @trace.add(now_us, task.id, "lock.wait", "waits for a lock another task holds") unless @stopping
         end
         true
+      end
+
+      # Whether the statements parked on a lock all still wait for it. The server grants a lock before the
+      # holder's COMMIT returns, so a waiter it was granted to is about to return: the world waits for it rather
+      # than run another task first, which real timing alone would decide.
+      private def still_waiting_for_locks? : Bool
+        probe = lock_probe || return true
+        probe.call >= @in_window.size
       end
 
       private def outside_too_slow?(spent : ::Time::Span) : Bool
