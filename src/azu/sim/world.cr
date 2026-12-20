@@ -59,6 +59,13 @@ module Azu
       property on_quiescent : Proc(Nil)?
       # Fibers that could not be unwound when the universe ended (blocked on something the world does not own).
       getter leaked = 0
+      # How many backends of the database wait for a lock another task holds (`azu/sim/postgres` sets it). Lets
+      # the world tell a statement that waits for a parked task from one that is still on its way.
+      property lock_probe : Proc(Int32)?
+      # How long, in real time, the world waits for the outside (a statement, a subprocess) before it gives up.
+      property external_limit : ::Time::Span = 60.seconds
+      # Real time spent waiting for the outside. Not part of the trace: it is the only thing that varies.
+      getter external_ns = 0_i64
 
       @driver : Fiber?
       @now_ns = 0_i64
@@ -73,6 +80,10 @@ module Azu
       @live = 0
       @stopping = false
       @checked_at = -1
+      # Tasks waiting on the outside world right now (`#external`), and those of them that wait for a lock.
+      @in_window = Set(Task).new
+      @lock_waiting = Set(Task).new
+      @abandoned = false
 
       def initialize(@seed : UInt64, @faults : Faults = Faults.new)
         @scheduler_random = ::Random::PCG32.new(@seed, 1_u64)
@@ -190,6 +201,38 @@ module Azu
         @timers.reject! { |timer| timer.id == id }
       end
 
+      # Runs the block as a wait on the outside world: a read from a socket or a pipe, a subprocess. While any task
+      # is inside one, no other task runs and virtual time stands still; the simulator waits in real time. What
+      # the universe does next depends only on what the outside answered, so it still replays.
+      #
+      # A wait that the lock probe shows is blocked on another task's lock is the exception: that task counts
+      # as parked, the others go on, and once its lock is granted it becomes ready like any parked task.
+      def external(&)
+        fiber = Fiber.current
+        return yield if fiber.same?(@driver)
+        task = @tasks[fiber]? || return yield
+        @in_window << task
+        started = ::Crystal::System::Time.instant
+        begin
+          yield
+        ensure
+          @in_window.delete(task)
+          @external_ns += (::Crystal::System::Time.instant - started).total_nanoseconds.to_i64
+          if @lock_waiting.delete(task) && !@stopping
+            @trace.add(now_us, task.id, "lock.granted", "")
+            @ready << task
+            park(task)
+          end
+        end
+      end
+
+      # :nodoc:
+      #
+      # Whether *fiber* belongs to this universe (the simulator or one of its tasks).
+      def owns?(fiber : Fiber) : Bool
+        fiber.same?(@driver) || @tasks.has_key?(fiber)
+      end
+
       # Runs the block without scheduling points: `point` and `sleep` return at once. For setup and for checks.
       def atomic(&)
         task = current_task
@@ -303,6 +346,8 @@ module Azu
             break
           elsif !@timers.empty?
             fire_timer
+          elsif !@lock_waiting.empty?
+            break unless await_lock_release
           else
             blocked = @tasks.values.reject(&.done?).map { |task| "#{task.id} #{task.name}" }
             fail("DEADLOCK", "Azu::Sim::Deadlock", "no task can run and no timer is pending; waiting: #{blocked.join(", ")}")
@@ -335,6 +380,8 @@ module Azu
       end
 
       private def resume_one : Nil
+        # Sorted, so the order in which the outside woke tasks up does not matter.
+        @ready.sort_by!(&.id)
         task = @ready.delete_at(@scheduler_random.rand(@ready.size))
         task.fiber?.try(&.enqueue)
       end
@@ -350,12 +397,57 @@ module Azu
 
       # Lets every runnable fiber run until all of them wait for something. The simulator goes to the back of
       # the run queue; when it comes back and nobody was enqueued behind it, the queue is empty.
+      #
+      # A task inside `#external` is not waiting for the world: it is waited for, in real time.
       private def settle : Nil
+        waited = nil
         loop do
           before = Sim.enqueues
           Fiber.current.enqueue
           Fiber.suspend
-          break if Sim.enqueues == before &+ 1
+          next unless Sim.enqueues == before &+ 1
+          break if @in_window.empty? || @abandoned
+          started = waited ||= ::Crystal::System::Time.instant
+          spent = ::Crystal::System::Time.instant - started
+          break if spent >= 1.millisecond && only_lock_waits?
+          break if outside_too_slow?(spent)
+          Sim.real_sleep(spent < 1.millisecond ? 20.microseconds : 200.microseconds)
+        end
+      end
+
+      # Whether every open wait on the outside is a statement blocked on a lock: asks the probe, and marks them.
+      private def only_lock_waits? : Bool
+        return true if (@in_window - @lock_waiting).empty?
+        probe = lock_probe || return false
+        return false if probe.call < @in_window.size
+        (@in_window - @lock_waiting).to_a.sort_by!(&.id).each do |task|
+          @lock_waiting << task
+          @trace.add(now_us, task.id, "lock.wait", "waits for a lock another task holds") unless @stopping
+        end
+        true
+      end
+
+      private def outside_too_slow?(spent : ::Time::Span) : Bool
+        return false if spent < external_limit
+        names = @in_window.map { |task| "#{task.id} #{task.name}" }.sort!.join(", ")
+        fail("EXTERNAL_TIMEOUT", "Azu::Sim::ExternalTimeout", "waited #{external_limit} of real time for the outside world; waiting: #{names}")
+        @abandoned = true
+      end
+
+      # Nothing can run and nothing is due, but statements wait for locks: only the database can move now (it
+      # picks a deadlock victim after its `deadlock_timeout`). False when it did not within `external_limit`.
+      private def await_lock_release : Bool
+        started = ::Crystal::System::Time.instant
+        waiting = @lock_waiting.size
+        loop do
+          Sim.real_sleep(1.millisecond)
+          settle
+          return true if !@ready.empty? || @lock_waiting.size != waiting
+          spent = ::Crystal::System::Time.instant - started
+          next if spent < external_limit
+          names = @lock_waiting.map { |task| "#{task.id} #{task.name}" }.sort!.join(", ")
+          fail("DEADLOCK", "Azu::Sim::Deadlock", "statements wait for locks and nothing else can run; waiting: #{names}")
+          return false
         end
       end
 

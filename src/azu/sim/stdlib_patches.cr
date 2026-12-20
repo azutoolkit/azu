@@ -72,18 +72,53 @@ module Crystal::System::Random
 end
 
 def sleep(time : Time::Span) : Nil
-  if world = Azu::Sim.world?
+  if (world = Azu::Sim.world?) && !(Azu::Sim.real_sleep? && world.driver?)
     world.sleep(time)
   else
     previous_def
   end
 end
 
+# Only a task (or the simulator) spawns tasks. Fibers of the runtime stay outside the universe: the signal
+# loop, which the first subprocess starts from whatever fiber runs it, and the handler it spawns for every
+# SIGCHLD, at a moment only real time decides.
 def spawn(*, name : String? = nil, same_thread = false, &block)
-  if world = Azu::Sim.world?
+  if (world = Azu::Sim.world?) && name != "signal-loop" && world.owns?(Fiber.current)
     world.spawned(name, block)
   else
     previous_def(name: name, &block)
+  end
+end
+
+# Waits on the outside world (a socket, a pipe, a subprocess) are `World#external`: no other task runs and
+# virtual time stands still until they return.
+class IO::FileDescriptor
+  private def unbuffered_read(slice : Bytes) : Int32
+    Azu::Sim.external { previous_def }
+  end
+
+  private def unbuffered_write(slice : Bytes) : Nil
+    Azu::Sim.external { previous_def }
+  end
+end
+
+class Socket
+  private def unbuffered_read(slice : Bytes) : Int32
+    Azu::Sim.external { previous_def }
+  end
+
+  private def unbuffered_write(slice : Bytes) : Nil
+    Azu::Sim.external { previous_def }
+  end
+
+  def connect(addr, timeout = nil, &)
+    Azu::Sim.external { previous_def { |error| yield error } }
+  end
+end
+
+class Process
+  def wait : Process::Status
+    Azu::Sim.external { previous_def }
   end
 end
 
