@@ -1984,9 +1984,23 @@ Vintage builds the revert in its mirror, pushes it to `vintage/revert/<commit>` 
 - Title: `Revert "<the commit's subject>"`, with you as the author.
 - It is asked to land as soon as it has its approvals.
 
-A revert is approved, tested and landed like any other change, so someone else approves it. When the reverted
-change was an agent's, the agent loses the trust it had earned once the revert lands
-([Earned autonomy](/vintage/explanation/earned-autonomy)).
+A revert is approved, tested and landed like any other change, so someone else approves it, unless the policy
+says otherwise (below). When the reverted change was an agent's, the agent loses the trust it had earned once the
+revert lands ([Earned autonomy](/vintage/explanation/earned-autonomy)).
+
+## Land reverts without an approval
+
+An owner can let a revert Vintage built land on its checks alone. This is what a one-person organization needs:
+nobody approves a review they opened. In **Settings → Policy**, add at the top level:
+
+```yaml
+reverts:
+  approvals: 0
+```
+
+The review then says "Vintage built this revert" and lands as soon as CI passes. Teams still apply, so a revert
+that touches files a team rule covers still waits for that team. Once anyone pushes to the revert's branch, it
+is judged like any other change. See [Policy file](/vintage/reference/policy-file).
 
 ## When Vintage cannot build it
 
@@ -2940,13 +2954,14 @@ rules:
 
 ## Keys
 
-The document is a mapping with `default` and `rules`, or just a list of rules. An empty document is the empty
+The document is a mapping with `default`, `rules` and `reverts`, or just a list of rules. An empty document is the empty
 policy: one approval from anyone with write access.
 
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `default.approvals` | 0 to 10 | Approvals from anyone with write access when no rule asked for anything. Default 1 |
 | `rules` | list, at most 50 | The rules |
+| `reverts.approvals` | 0 to 10 | What a revert Vintage built needs from anyone with write access, instead of what the rules ask. Left out: a revert is judged like any change. Teams still apply |
 | `rules[].name` | text | Required and unique. Lower-case letters, digits, `-` and `_`; starts with a letter or digit; at most 40 characters |
 | `rules[].when` | mapping | When the rule applies. Left out: the rule applies to every change |
 | `rules[].when.paths` | list of patterns, at most 20 | The rule applies to files matching any of them |
@@ -3012,6 +3027,20 @@ rules:
       after: 5
 ```
 
+6. With `reverts`, a revert Vintage built (from **Revert** on a landed review or a landing page) needs
+   `reverts.approvals` from anyone with write access instead of what the rules and `default` ask, and no proof.
+   Teams still apply: a revert of a security fix still needs the security team. It counts only while the
+   revert's branch holds the exact commit Vintage built: once anyone pushes to it, or for a branch merely named
+   `vintage/revert/...`, the change is judged like any other.
+
+```yaml
+reverts:
+  approvals: 0
+rules:
+  - name: trusted-agents
+    ...
+```
+
 ## A repository's file
 
 `.vintage/policy.yml` is read **at the commit the change started from**, not from the change itself.
@@ -3021,6 +3050,8 @@ rules:
 - A repository rule may ask for a proof the organization does not.
 - A repository rule cannot remove a team, lower a count or drop a proof the organization asks for.
 - A repository rule cannot say `trust`: the file is refused.
+- A repository's `reverts` only raises the organization's count. Without the organization's `reverts`, it changes
+  nothing.
 - A file that cannot be used is left out, and the review says so.
 
 ## Strict reading
@@ -3321,6 +3352,7 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Repairs per review after a failed landing | 3 |
 | Repairs per review after a failed proof | 3, counted apart from landing's |
 | Proved landings a policy may ask an agent to earn trust with (`trust.after`) | 1 to 100 |
+| Approvals a revert Vintage built may need (`reverts.approvals`) | 0 to 10 |
 | Strikes shown on an agent's page | The 5 newest |
 | Progress line | 300 characters |
 | Request body | 1 MB |
