@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "isError": true,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"type\":\"about:blank\",\"title\":\"Authorization Failed\",\"status\":403,\"detail\":\"Insufficient permissions\",\"errors\":[],\"error_id\":\"684a3812c908d774ac91ae77e45246f3\",\"instance\":\"/posts\"}"
+      }
+    ]
+  }
+}

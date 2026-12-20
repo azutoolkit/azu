@@ -177,7 +177,7 @@ function build() {
       toolkit_showcase: local(toolkit.showcaseGrid()),
       toolkit_footer: local(toolkit.footerLinks()),
     }
-    for (const key of ["home", "start", "features", "performance", "ecosystem"]) {
+    for (const key of ["home", "start", "features", "performance", "ecosystem", "ai"]) {
       vars[`current_${key}`] = meta.page === key ? ' aria-current="page"' : ""
     }
     vars.content = render(body, vars)

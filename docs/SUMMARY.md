@@ -27,6 +27,7 @@
 * [Return different formats](how-to/endpoints/return-different-formats.md)
 * [Build Inertia pages](how-to/endpoints/build-inertia-pages.md)
 * [Publish your OpenAPI document](how-to/api/publish-openapi.md)
+* [Work with coding agents](how-to/ai/work-with-coding-agents.md)
 * [Mount an app under a prefix](how-to/apps/mount-an-app.md)
 * [Run several apps in one process](how-to/apps/run-several-apps.md)
 * [Validate requests](how-to/validation/validate-requests.md)
