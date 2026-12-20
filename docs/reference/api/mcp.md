@@ -129,7 +129,8 @@ A hint that is left out lets the client assume the cautious default.
 - **Calls.** The arguments fill the path's parameters. They become the query string of a GET or the JSON body
   otherwise, and the request goes to the app's router in process. The router's hooks (`requires:`, roles,
   permissions, MFA) and the endpoint (contract validation, `authorize`, before actions) run as for an HTTP
-  request. The caller is the principal that the handlers in front of the MCP handler authenticated. The
+  request. A route declared `humans_only!` is not a tool (see [Agents](agents.md)). The caller is the principal
+  that the handlers in front of the MCP handler authenticated. The
   `Authorization` and `X-Request-ID` headers are passed on.
 - **Errors.** A refusal or failure (status 400 or higher) is a result with `isError: true` and the response
   body as text: the validation problems, or the missing permission. The agent can read it and change the
@@ -155,4 +156,5 @@ A hint that is left out lets the client assume the cautious default.
 - [OpenAPI](openapi.md)
 - [Structured input](structured.md)
 - [Authentication and authorization](auth.md)
+- [Agents](agents.md): `humans_only!` routes are not tools, and `Handler::AgentGate` gives agents tokens of their own
 - [Endpoint](endpoint.md)

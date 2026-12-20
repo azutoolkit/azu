@@ -79,15 +79,7 @@ module Azu::MCP
     end
 
     private def origin_allowed?(request : HTTP::Request) : Bool
-      return true unless origin = request.headers["Origin"]?
-      return true if @allowed_origins.includes?(origin)
-      host = request.headers["Host"]?
-      return false unless host
-      uri = URI.parse(origin)
-      authority = uri.port ? "#{uri.host}:#{uri.port}" : uri.host
-      authority == host
-    rescue URI::Error
-      false
+      Auth::Origin.allowed?(request, @allowed_origins)
     end
 
     private def refuse(context : HTTP::Server::Context, status : Int32, message : String) : Nil

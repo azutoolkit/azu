@@ -23,8 +23,14 @@ module Azu
       getter acr : String?
       getter? social : Bool
       getter auth_providers : Array(String)
+      # What the route says about AI agents (`Auth::Principal#agent?`): `:forbidden` (people only), `:allowed` (agents
+      # may call it, which matters with `c.auth.agents = :opt_in`), or nil (nothing said).
+      getter agents : Symbol?
+      # Non-nil when an agent must act for a person (`Auth::Agent#delegated?`) holding these scopes.
+      getter delegation : Array(String)?
 
-      def_equals_and_hash @roles, @all_permissions, @any_permissions, @mfa, @amr, @acr, @social, @auth_providers
+      def_equals_and_hash @roles, @all_permissions, @any_permissions, @mfa, @amr, @acr, @social, @auth_providers,
+        @agents, @delegation
 
       def initialize(
         role : String? = nil,
@@ -37,9 +43,16 @@ module Azu
         @acr : String? = nil,
         @social : Bool = false,
         @auth_providers : Array(String) = [] of String,
+        @agents : Symbol? = nil,
+        @delegation : Array(String)? = nil,
       )
         @roles = roles || (role ? [role] : [] of String)
+        unless @agents.nil? || AGENT_RULES.includes?(@agents)
+          raise ArgumentError.new("agents: must be :forbidden or :allowed (got #{@agents.inspect})")
+        end
       end
+
+      AGENT_RULES = {:forbidden, :allowed}
 
       # Primary required role (or `nil` when none was set).
       def role : String?
@@ -61,8 +74,35 @@ module Azu
           amr: (@amr + other.amr).uniq,
           acr: other.acr || @acr,
           social: @social || other.social?,
-          auth_providers: (@auth_providers + other.auth_providers).uniq
+          auth_providers: (@auth_providers + other.auth_providers).uniq,
+          agents: combine_agents(@agents, other.agents),
+          delegation: combine_delegation(@delegation, other.delegation)
         )
+      end
+
+      # Why `principal`, an agent, may not use a route with this requirement: `"humans_only"`,
+      # `"delegation_required"` or (with `opt_in`, i.e. `c.auth.agents = :opt_in`) `"agents_not_allowed"`. Nil for a
+      # person, or for an agent the rules let through.
+      def agent_refusal(principal : Auth::Principal, opt_in : Bool = false) : String?
+        return unless principal.agent?
+        return "humans_only" if @agents == :forbidden
+        if scopes = @delegation
+          delegated = principal.as?(Auth::Agent).try(&.delegated?) || false
+          return "delegation_required" unless delegated && scopes.all? { |scope| principal.has_scope?(scope) }
+          return
+        end
+        "agents_not_allowed" if opt_in && @agents != :allowed
+      end
+
+      private def combine_agents(left : Symbol?, right : Symbol?) : Symbol?
+        return :forbidden if left == :forbidden || right == :forbidden
+        left || right
+      end
+
+      private def combine_delegation(left : Array(String)?, right : Array(String)?) : Array(String)?
+        return right unless left
+        return left unless right
+        (left + right).uniq
       end
 
       # True when `principal` satisfies the role, permission, social, and MFA rules of this requirement.
@@ -87,6 +127,7 @@ module Azu
         end
 
         return false unless social_satisfied?(principal)
+        return false if agent_refusal(principal)
 
         true
       end
@@ -113,6 +154,7 @@ module Azu
         parts << "permissions #{@all_permissions.map { |perm| "`#{perm}`" }.join(", ")}" unless @all_permissions.empty?
         parts << "any permission of #{@any_permissions.map { |perm| "`#{perm}`" }.join(", ")}" unless @any_permissions.empty?
         append_mfa_and_social_summary(parts)
+        append_agent_summary(parts)
         parts.empty? ? "authenticated" : parts.join(" and ")
       end
 
@@ -121,6 +163,14 @@ module Azu
           parts << "role `#{@roles.first}`"
         elsif @roles.size > 1
           parts << "role in #{@roles.map { |role_name| "`#{role_name}`" }.join(", ")}"
+        end
+      end
+
+      private def append_agent_summary(parts : Array(String)) : Nil
+        if @agents == :forbidden
+          parts << "people only"
+        elsif scopes = @delegation
+          parts << (scopes.empty? ? "agents acting for a person" : "agents acting for a person with #{scopes.map { |scope| "`#{scope}`" }.join(", ")}")
         end
       end
 
@@ -256,6 +306,27 @@ module Azu
     def self.authenticated : Requirement
       Requirement.new
     end
+
+    # Refuses AI agents (`Auth::Principal#agent?`), whether or not they act for a person: `403 humans_only`.
+    def self.humans_only : Requirement
+      Requirement.new(agents: :forbidden)
+    end
+
+    # Lets agents call the route when `c.auth.agents = :opt_in` (with the default, `:allowed`, they already may).
+    def self.agents_allowed : Requirement
+      Requirement.new(agents: :allowed)
+    end
+
+    # An agent must act for a person (an RFC 8693 `act` token, `Auth::Agent#delegated?`) and hold all `scopes`:
+    # `403 delegation_required` otherwise. A person passes. Counts as opting in under `c.auth.agents = :opt_in`.
+    def self.delegated(*scopes : Symbol | String) : Requirement
+      Requirement.new(delegation: scopes.map(&.to_s).to_a)
+    end
+
+    # `delegated` with an `Enumerable` of scopes.
+    def self.delegated(scopes : Enumerable) : Requirement
+      Requirement.new(delegation: scopes.map(&.to_s).to_a)
+    end
   end
 
   # Composable metadata and security options for a route, scope, or `Azu::Endpoint`.
@@ -301,6 +372,9 @@ module Azu
       acr : (Symbol | String)? = nil,
       challenge_response : Bool? = nil,
       social : (Bool | Symbol | String | Enumerable)? = nil,
+      humans_only : Bool? = nil,
+      agents_allowed : Bool? = nil,
+      delegation : Enumerable? = nil,
     )
       req = combine_requirement(requires, role) { |val| Access.role(val) }
       req = combine_requirement(req, roles) { |val| Access.role(val) }
@@ -309,6 +383,9 @@ module Azu
       req = combine_requirement(req, scopes) { |val| Access.scopes(val) }
       req = combine_requirement(req, any_scope) { |val| Access.any_scope(val) }
       req = combine_mfa_and_social_requirements(req, mfa, amr, acr, challenge_response, social)
+      req = merge_optional_requirement(req, humans_only ? Access.humans_only : nil)
+      req = merge_optional_requirement(req, agents_allowed ? Access.agents_allowed : nil)
+      req = combine_requirement(req, delegation) { |val| Access.delegated(val) }
       @requires = (@public == true) ? nil : req
     end
 
@@ -541,6 +618,30 @@ module Azu
 
       # Optional `WWW-Authenticate` challenge header emitted on `403 mfa_required` responses.
       property mfa_www_authenticate : String = "Bearer error=\"insufficient_user_authentication\", error_description=\"Multi-factor authentication required\""
+
+      # What AI agents (`Principal#agent?`) may call: `:allowed` (default: every route that does not say
+      # `humans_only!`) or `:opt_in` (only routes that say `agents_allowed!` or `require_delegation`; any other
+      # answers `403 agents_not_allowed`).
+      getter agents : Symbol = :allowed
+
+      def agents=(mode : Symbol) : Symbol
+        unless {:allowed, :opt_in}.includes?(mode)
+          raise ArgumentError.new("c.auth.agents must be :allowed or :opt_in (got #{mode.inspect})")
+        end
+        @agents = mode
+      end
+
+      # True when agents may only call routes that opt in (`c.auth.agents = :opt_in`).
+      def agents_opt_in? : Bool
+        @agents == :opt_in
+      end
+
+      # Message emitted with the agent refusals (`humans_only`, `delegation_required`, `agents_not_allowed`).
+      property agent_messages : Hash(String, String) = {
+        "humans_only"         => "Only a person can do this; an agent cannot",
+        "delegation_required" => "An agent may do this only for a person who gave it the scope it needs",
+        "agents_not_allowed"  => "This route is not open to agents",
+      }
 
       # Default error code and message for `401` and `403`.
       property unauthorized_code : String = "unauthorized"

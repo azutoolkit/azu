@@ -175,11 +175,25 @@ module Azu::OpenAPI
       requirement.acr.try { |acr| object["x-required-acr"] = acr }
       object["x-required-social"] = true if requirement.social?
       object["x-required-social-providers"] = requirement.auth_providers.map(&.as(Value)) unless requirement.auth_providers.empty?
+      apply_agent_metadata!(object, requirement)
       return unless config.auth.document_requirements_in_description?
 
       note = "Requires #{requirement.summary}."
       existing = object["description"]?.try(&.as?(String))
       object["description"] = existing ? "#{existing} #{note}" : note
+    end
+
+    # `x-agent-access`: whether AI agents may call the operation (`humans-only`, `delegated`, `allowed`), with the
+    # scopes a delegated agent needs. Left out when the route says nothing about agents.
+    private def apply_agent_metadata!(object : Map, requirement : Access::Requirement) : Nil
+      if requirement.agents == :forbidden
+        object["x-agent-access"] = "humans-only"
+      elsif scopes = requirement.delegation
+        object["x-agent-access"] = "delegated"
+        object["x-required-delegation-scopes"] = scopes.map(&.as(Value)) unless scopes.empty?
+      elsif requirement.agents == :allowed
+        object["x-agent-access"] = "allowed"
+      end
     end
 
     # Query parameters for a method without a body. For the others Azu reads a JSON body, or a form
