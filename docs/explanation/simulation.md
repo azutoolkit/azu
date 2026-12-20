@@ -20,7 +20,7 @@ is the bug report.
 |---|---|
 | Wall clock and monotonic clock (`Time.utc`, `Time.instant`, `Azu::Clock`) | A virtual clock that starts on 2026-01-01 and moves only when every task is waiting |
 | `sleep`, `select ... when timeout(...)` | Timers of the virtual clock: thirty days pass in the time it takes to sort them |
-| `Random::Secure`, `UUID.random`, `rand` | Seeded generators: ids, tokens and jitter repeat |
+| `Random::Secure`, `UUID.random`, `rand`, `shuffle`, `sample` | Seeded generators: ids, tokens and jitter repeat. A fiber started outside the universe (a cache's cleanup loop) keeps real randomness, so its draws, at moments only real time decides, take nothing from the universe's |
 | Which fiber runs next | The simulator: one task runs at a time and the seed picks the next one at each scheduling point |
 | The network between a client and the app | A simulated hop with a latency, which can lose, delay or duplicate a request |
 | The database | A SQLite file emptied before each universe, where each statement takes a little virtual time |
