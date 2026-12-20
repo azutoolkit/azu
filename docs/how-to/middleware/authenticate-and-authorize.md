@@ -162,6 +162,26 @@ MyApp.configure do |config|
 end
 ```
 
+### Bind agent tokens to their key (DPoP)
+
+An agent that asks Authly for a token with a DPoP proof gets a token bound to its key (`cnf.jkt`). Give
+`config.auth.authly` the app's public address, and such a token is taken with `Authorization: DPoP <token>` and a
+proof for that address and the request's path. A key-bound token sent as `Bearer` is refused:
+
+<!-- skip -->
+```crystal
+require "azu"
+require "authly"
+
+MyApp.configure do |config|
+  config.api_defaults!
+  config.auth.authly audience: "https://api.example.com", dpop_url: "https://api.example.com"
+end
+```
+
+A refused proof answers `401` with `code: "invalid_dpop_proof"` and `WWW-Authenticate: DPoP error="invalid_dpop_proof"`.
+Without Authly, pass `dpop_verifier:` to check proofs yourself.
+
 ### MFA via Authly challenge-response and Social Login
 
 Use `require_challenge_response!`, `require_mfa!`, or `require_social!` on endpoints (or `challenge_response: true`, `mfa: true`, `social: :google` on `scope` / route verbs) to enforce step-up MFA or social provider constraints. When a valid token lacks MFA, Azu answers `403 Forbidden` with `code: "mfa_required"` and a `WWW-Authenticate: Bearer error="insufficient_user_authentication"` challenge header so the client knows to initiate `POST /oauth/challenge` and `POST /oauth/token` (`grant_type=challenge_response`):
