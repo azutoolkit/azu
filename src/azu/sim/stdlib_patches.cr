@@ -1,0 +1,129 @@
+# Reopens the Crystal standard library so that, while an `Azu::Sim::World` is running, time, randomness,
+# sleeping and spawning belong to that world. Every shard underneath an app (cql, joobq, session, authly)
+# reads `Time.utc`, `Random::Secure` and `sleep` directly, so this is the one place that reaches all of them.
+#
+# Outside a running world each reopening calls the original. The file is only compiled with `-Dazu_sim`
+# (`sim.cr` refuses otherwise), so a production binary has none of it.
+#
+# Written against Crystal 1.22. `spec/azu/sim/sim_spec.cr` pins each reopening: run it before
+# moving the Crystal floor.
+
+class Fiber
+  # Counted so the simulator can tell when nothing is left to run (`World#settle`).
+  def enqueue : Nil
+    Azu::Sim.enqueues &+= 1
+    previous_def
+  end
+
+  def self.yield : Nil
+    if (world = Azu::Sim.world?) && !world.driver?
+      world.yield_now
+    else
+      previous_def
+    end
+  end
+end
+
+struct Time
+  def self.local(location : Location = Location.local) : Time
+    if world = Azu::Sim.world?
+      seconds, nanoseconds = world.wall_clock
+      new(seconds: seconds, nanoseconds: nanoseconds, location: location)
+    else
+      previous_def
+    end
+  end
+
+  def self.instant : Time::Instant
+    if world = Azu::Sim.world?
+      nanoseconds = world.monotonic_nanoseconds
+      Time::Instant.new(seconds: nanoseconds // 1_000_000_000, nanoseconds: (nanoseconds % 1_000_000_000).to_i32)
+    else
+      previous_def
+    end
+  end
+
+  def self.monotonic : Time::Span
+    if world = Azu::Sim.world?
+      Time::Span.new(nanoseconds: world.monotonic_nanoseconds)
+    else
+      previous_def
+    end
+  end
+end
+
+# Behind `Random::Secure`, and so behind `UUID.random`, `Random::Secure.hex` and every token a shard makes.
+module Crystal::System::Random
+  def self.random_bytes(buffer : Bytes) : Nil
+    if world = Azu::Sim.world?
+      world.random.random_bytes(buffer)
+    else
+      previous_def
+    end
+  end
+
+  def self.next_u : UInt8
+    if world = Azu::Sim.world?
+      world.random.rand(UInt8)
+    else
+      previous_def
+    end
+  end
+end
+
+def sleep(time : Time::Span) : Nil
+  if world = Azu::Sim.world?
+    world.sleep(time)
+  else
+    previous_def
+  end
+end
+
+def spawn(*, name : String? = nil, same_thread = false, &block)
+  if world = Azu::Sim.world?
+    world.spawned(name, block)
+  else
+    previous_def(name: name, &block)
+  end
+end
+
+class Channel(T)
+  # `select ... when timeout(span)`: the wait is a timer of the world, not of the event loop.
+  class TimeoutAction
+    @azu_sim_timer : UInt64?
+
+    def wait(context : SelectContext(Nil)) : Nil
+      if world = Azu::Sim.world?
+        @select_context = context
+        fiber = Fiber.current
+        @azu_sim_timer = world.timer(@timeout) { time_expired(fiber) }
+      else
+        previous_def
+      end
+    end
+
+    def unwait_impl(context : SelectContext(Nil))
+      if id = @azu_sim_timer
+        @azu_sim_timer = nil
+        Azu::Sim.world?.try(&.cancel_timer(id))
+      else
+        previous_def
+      end
+    end
+  end
+end
+
+module Azu::Clock
+  class System < Source
+    {% if flag?(:linux) %}
+      # The coarse clock is read from the kernel directly; in a world it follows the virtual one.
+      def coarse_nanoseconds : Int64
+        if world = Azu::Sim.world?
+          world.monotonic_nanoseconds
+        else
+          previous_def
+        end
+      end
+    {% end %}
+  end
+end

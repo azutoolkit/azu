@@ -158,6 +158,18 @@ jobs:
           crystal spec -Dsession_spec
           crystal build --no-codegen src/app.cr
 
+      # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
+      # (the files are empty without the flag). The ledger example must find its planted race, replay the
+      # seed it reports, and stay green once fixed.
+      - name: Simulation specs and example
+        run: |
+          crystal spec -Dazu_sim $(find spec/azu/sim -name '*_spec.cr' | sort)
+          crystal build -Dazu_sim playground/sim/ledger_sim.cr -o /tmp/ledger_sim
+          if /tmp/ledger_sim --seeds 200 --seed 1 --json > /tmp/ledger.json; then echo "the planted race was not found"; exit 1; fi
+          seed=$(sed -E 's/.*"seed":"([^"]+)".*/\1/' /tmp/ledger.json)
+          if /tmp/ledger_sim --replay "$seed" --json | grep -q '"status":"INVARIANT_VIOLATION"'; then :; else echo "seed $seed did not replay"; exit 1; fi
+          LEDGER_FIXED=1 /tmp/ledger_sim --seeds 200 --seed 1 --chaos
+
   # Documentation examples must compile: the docs are only as good as the code they show. Only the
   # files listed in docs/.checked are enforced; the list grows as the docs are brought up to date. The examples
   # compile against src, so a code change runs this too. One runner (it used to be four shards and an aggregator, each
@@ -287,6 +299,18 @@ jobs:
           shards install --frozen
           crystal spec -Dsession_spec
           crystal build --no-codegen src/app.cr
+
+      # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
+      # (the files are empty without the flag). The ledger example must find its planted race, replay the
+      # seed it reports, and stay green once fixed.
+      - name: Simulation specs and example
+        run: |
+          crystal spec -Dazu_sim $(find spec/azu/sim -name '*_spec.cr' | sort)
+          crystal build -Dazu_sim playground/sim/ledger_sim.cr -o /tmp/ledger_sim
+          if /tmp/ledger_sim --seeds 200 --seed 1 --json > /tmp/ledger.json; then echo "the planted race was not found"; exit 1; fi
+          seed=$(sed -E 's/.*"seed":"([^"]+)".*/\1/' /tmp/ledger.json)
+          if /tmp/ledger_sim --replay "$seed" --json | grep -q '"status":"INVARIANT_VIOLATION"'; then :; else echo "seed $seed did not replay"; exit 1; fi
+          LEDGER_FIXED=1 /tmp/ledger_sim --seeds 200 --seed 1 --chaos
 
   # Exercise both the legacy threaded scheduler and Crystal 1.22's execution contexts.
   # Modern execution contexts start with one worker; the spec flag explicitly resizes them.
