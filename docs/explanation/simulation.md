@@ -85,16 +85,18 @@ belongs to.
 A universe is exact for what the simulator owns. Know what it does not own before you trust a green run.
 {% endhint %}
 
-* **The database is SQLite**, in WAL mode: snapshot isolation with one writer. A transaction that read
-  rows another transaction has changed since fails when it writes, where PostgreSQL's default READ
-  COMMITTED would let it overwrite them. SQL that only PostgreSQL understands (advisory locks,
-  `jsonb` operators) does not run. `CURRENT_TIMESTAMP` inside SQL reads the real clock: bind
-  `Time.utc` instead.
+* **SQLite is not PostgreSQL.** `azu/sim/sqlite` is snapshot isolation with one writer: a transaction
+  that read rows another transaction has changed since fails when it writes, where PostgreSQL's default
+  READ COMMITTED would let it overwrite them. `azu/sim/postgres` runs the real server instead, at the
+  cost of speed: tens of universes a second where SQLite gives hundreds. In both, `CURRENT_TIMESTAMP`
+  and `now()` inside SQL read the real clock: bind `Time.utc` instead.
 * **Redis is not simulated.** Cache, throttle, presence, feature flags and pub/sub run on their memory
   stores. JoobQ's Throttle, Retry and Timeout middlewares, which talk to Redis, are left out; retries
   follow the job's `retries`.
-* **Real I/O is real.** A socket, a subprocess or a thread is outside the universe. Call other services
-  through a fake in the simulation.
+* **Real I/O is waited for, not simulated.** While a task reads a socket or a pipe or waits for a
+  subprocess, the universe stands still, so the answer is deterministic only if the outside is: a
+  database emptied before each universe, a subprocess given the same files and dates. Call services on
+  the network through a fake. A thread is outside the universe altogether.
 * **A seed belongs to a binary.** Change the code or the scenario and the same seed is a different
   universe. Replaying a seed after a fix shows that this timeline is gone, so run fresh seeds too.
 * **The reopenings follow the standard library.** They are written against Crystal 1.22 and pinned by
