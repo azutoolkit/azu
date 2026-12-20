@@ -196,10 +196,10 @@ module Azu
       # The scrubbed body and, when there is none to keep, why.
       private def body_of(request : HTTP::Request) : {String?, String?}
         return {nil, nil} unless io = request.body
-        type = request.headers["Content-Type"]?.try(&.split(';').first.strip.downcase)
-        return {nil, "content type #{type || "unknown"}"} unless type && SCRUBBED_BODY_TYPES.includes?(type)
-        length = request.headers["Content-Length"]?.try(&.to_i64?)
-        return {nil, "#{length} bytes"} if length && length > @max_body
+        type = request.headers["Content-Type"]?.try(&.split(';').first.strip.downcase) || "unknown"
+        return {nil, "content type #{type}"} unless SCRUBBED_BODY_TYPES.includes?(type)
+        length = request.headers["Content-Length"]?.try(&.to_i64?) || 0_i64
+        return {nil, "#{length} bytes"} if length > @max_body
 
         raw = take_body(request, io)
         return {nil, "more than #{@max_body} bytes"} unless raw
