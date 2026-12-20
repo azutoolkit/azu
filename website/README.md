@@ -124,6 +124,11 @@ references of azu_cli, joobq, mcp and ai-skills, and `mcp-tool.json` and `scope-
 for the endpoint beside them. Every capability carries a badge (shipped, preview, in review); move a row of the
 status table only when the release exists.
 
+The page is the hero with its outline (`.ai-toc`), the four pillars, then three numbered parts, each opened by a
+`<section class="part">` header: Set up (`#setup`), Verify (`#verify`) and In practice (`#practice`), then the status
+table. A new section goes inside the part it belongs to, and a new part gets a line in the outline. A badge sits in
+a `.kicker` beside the eyebrow or in a `.badges` line under a pillar's heading, not inside the heading.
+
 ## Documentation links
 
 A link to a documentation page is written `{{doc docs/<file>.md}}` (an `#anchor` may follow, in GitHub's form) and
