@@ -85,6 +85,10 @@ A subclass of `Azu::Auth::Identity`, so roles, scopes, claims and `valid?` behav
 scope, and its delegator is the `Identity` that the rest of the claims describe. The issuer is expected to have
 narrowed the scope to what the person allowed the agent. A token without `act` reads as before.
 
+An agent can also hold its token bound to a key of its own (DPoP, RFC 9449: `cnf.jkt`), so a leaked token is
+useless without the key. `c.auth.authly(verifier, dpop_url: ...)` takes such a token with `Authorization: DPoP` and
+a proof. A key-bound token sent as a bearer token is refused. See [DPoP](auth.md#dpop-rfc-9449).
+
 ### Access rules
 
 | Endpoint macro | `Azu::Access` | Route option | An agent that breaks it gets |
