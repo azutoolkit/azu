@@ -94,7 +94,7 @@ page: ai
 
       <div class="pillar-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0">
         <div class="pillar-text">
-          <h3>Scoped identity <span class="badge badge-shipped">Scopes: shipped</span> <span class="badge badge-next">Agent principals: in review</span></h3>
+          <h3>Scoped identity <span class="badge badge-shipped">Scopes: shipped</span> <span class="badge badge-next">Agent principals: merged, not released</span></h3>
           <p>A tool call is not a second way in. It goes through the router as the principal the <code>/mcp</code> request authenticated, so the route's scopes, roles and policies decide, exactly as for HTTP. An agent whose token lacks <code>posts:write</code> gets the 403 as a tool error it can read; a request without credentials gets <code>401</code> and <code>WWW-Authenticate</code>, which tells an MCP client to sign in. Authly issues and verifies the tokens. <a href="{{doc docs/reference/api/auth.md}}">Auth</a> · <a href="{{root}}ecosystem/authly/">Authly</a></p>
         </div>
         <div class="pair">
@@ -107,7 +107,7 @@ page: ai
 {{code toolkit/scope-refusal.json label="The refusal the agent receives"}}
 </div>
         </div>
-        <p class="sim">The answer Azu {{version}} gave a caller holding only <code>posts:read</code>, in production mode. A principal type for agents themselves (who delegated, and which routes stay for people) is <a href="#status">in review</a>, not released.</p>
+        <p class="sim">The answer Azu {{version}} gave a caller holding only <code>posts:read</code>, in production mode. A principal type for agents themselves (who delegated, and which routes stay for people) is <a href="#status">merged but not in a release yet</a>: <a href="{{doc docs/reference/api/agents.md}}">Agents</a>.</p>
       </div>
     </div>
   </div>
@@ -306,7 +306,7 @@ page: ai
           <tr><th scope="row">Scopes, roles and policies on every call</th><td>Azu, with Authly tokens</td><td><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr><th scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td><code>azutoolkit/ai-skills</code></td><td><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr><th scope="row">Azu Toolkit MCP server</th><td><code>azutoolkit/mcp</code>, installed separately</td><td><span class="badge badge-preview">Preview</span></td></tr>
-          <tr class="status-next"><th scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td>Azu, <a href="https://github.com/azutoolkit/azu/pull/345">pull request 345</a></td><td><span class="badge badge-next">In review</span></td></tr>
+          <tr class="status-next"><th scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td>Azu master (<a href="https://github.com/azutoolkit/azu/pull/345">pull request 345</a>); <a href="{{doc docs/reference/api/agents.md}}">Agents</a></td><td><span class="badge badge-next">Merged, not released</span></td></tr>
           <tr class="status-next"><th scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators, DPoP</th><td>Authly</td><td><span class="badge badge-next">Coming next</span></td></tr>
           <tr class="status-next"><th scope="row">Contract proofs: checking that a change keeps a published contract</th><td>Not started</td><td><span class="badge badge-next">Idea</span></td></tr>
         </tbody>
