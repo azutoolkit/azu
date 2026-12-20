@@ -47,7 +47,7 @@ export const projects = [
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">queries</span></div>
         {{code toolkit/cql-errors.cr}}
       </div>
-      <div class="window" style="margin-top:1rem">
+      <div class="window mt-s">
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">crystal build</span></div>
         {{code toolkit/cql-errors.txt label="Compiler errors"}}
       </div>
@@ -103,7 +103,7 @@ export const projects = [
     </div>
   </div>
   <div class="wrap">
-    <div class="cards reveal" style="margin-top:2rem">
+    <div class="cards reveal mt-l">
       <article class="card"><h3>Steps of four kinds</h3><p>Activities, signals to wait for, timers and child workflows. Steps run in sequence, in <code>parallel</code> blocks, or are skipped by a <code>condition</code>.</p></article>
       <article class="card"><h3>Sagas with compensation</h3><p>Give a step a <code>compensate</code> activity. When the workflow fails, is cancelled or times out, the compensations run newest first.</p></article>
       <article class="card"><h3>Retries and timeouts per step</h3><p>Backoff, errors that are not retried, a timeout, a heartbeat and a limit on time spent queued, each set on the step. A timeout on the definition bounds the whole run.</p></article>
@@ -111,7 +111,7 @@ export const projects = [
       <article class="card"><h3>Find runs by what they are about</h3><p>Typed search attributes, such as a customer or a total, set at the start or from inside an activity, and a filter to list runs by them.</p></article>
       <article class="card"><h3>Controls for operators</h3><p>Cancel a run, which compensates first, terminate it, or retry one failed step. Cancelling and terminating reach child workflows too.</p></article>
     </div>
-    <div class="note reveal" style="margin-top:1.5rem"><strong>What it relies on.</strong> A run can only be rebuilt from history Redis kept, and an activity can run more than once: configure Redis to persist, and make activities idempotent with the key the activity context gives them.</div>
+    <div class="note reveal mt-m"><strong>What it relies on.</strong> A run can only be rebuilt from history Redis kept, and an activity can run more than once: configure Redis to persist, and make activities idempotent with the key the activity context gives them.</div>
   </div>
 </section>
 <section class="section-tight">
@@ -119,7 +119,7 @@ export const projects = [
     <p class="eyebrow">Beyond Crystal</p>
     <h2>SDKs and a console</h2>
     <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it, and under which licence:</p>
-    <div class="table-scroll" style="margin-top:1.5rem" role="region" aria-label="What builds on JoobQ" tabindex="0">
+    <div class="table-scroll mt-m" role="region" aria-label="What builds on JoobQ" tabindex="0">
       <table class="bench-table kit-table">
         <thead><tr><th scope="col">You need</th><th scope="col">Use</th><th scope="col">Licence</th></tr></thead>
         <tbody>
@@ -140,9 +140,9 @@ export const projects = [
       <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, commercial product that you host on your own servers, next to your Redis.</p>
     </div>
     {{shot joobqui-overview}}
-    <div class="kit-split kit-even" style="margin-top:2rem">{{shot joobqui-workflow}}{{shot joobqui-dead-letters}}</div>
-    <div style="margin-top:2rem">{{shot joobqui-queues}}</div>
-    <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <div class="kit-split kit-even mt-l">{{shot joobqui-workflow}}{{shot joobqui-dead-letters}}</div>
+    <div class="mt-l">{{shot joobqui-queues}}</div>
+    <p class="mt-m"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>`,
     azu: {
@@ -248,7 +248,6 @@ export const projects = [
       ["Diagnostics", "<code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment and <code>azu console</code> opens Crystal's interpreter with the app loaded."],
       ["Ready for coding agents", "Every new project has an <code>AGENTS.md</code> with its commands, layout and rules, and <code>azu mcp</code> connects an assistant to the toolkit. <code>azu verify --json</code> checks a change in one run. <a href=\"{{root}}ecosystem/ai-agents/\">Azu and AI agents</a>."],
       ["OpenAPI", "Export a document from the code, or generate code from a document."],
-      ["Ready for coding agents", "Every project gets an <code>AGENTS.md</code> that tells a coding agent how the app is laid out and where the installed shards keep their docs."],
     ],
     install: { file: "cli-install.sh", title: "terminal" },
     start: { file: "cli-quickstart.sh", title: "terminal", caption: "A project, a CRUD scaffold, a database and a running server. Then open <code>http://localhost:4000/posts</code>." },
@@ -453,7 +452,7 @@ ${
 </section>`
 }
 
-<section>
+<section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The rest of the toolkit</p>
     <h2 class="kit-more">Made to fit together</h2>
@@ -601,7 +600,7 @@ ${app.pieces.map(([piece, href, does]) => `          <tr><th scope="row"><a href
   </div>
 </section>
 
-<section>
+<section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The toolkit it is built with</p>
     <h2 class="kit-more">Made to fit together</h2>

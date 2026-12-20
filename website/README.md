@@ -126,7 +126,9 @@ status table only when the release exists.
 
 The page is the hero with its outline (`.ai-toc`), the four pillars, then three numbered parts, each opened by a
 `<section class="part">` header: Set up (`#setup`), Verify (`#verify`) and In practice (`#practice`), then the status
-table. A new section goes inside the part it belongs to, and a new part gets a line in the outline. A badge sits in
+table. A new section goes inside the part it belongs to, and a new part gets a line in the outline. A section inside a part carries
+`part-item` (and `section-head sub` on its heading block), which gives it the smaller heading and the closer spacing; the
+columns are the plain `kit-split`. Spacing comes from classes (`mt-s`, `mt-m`, `mt-l`, `actions`, `stack`), not inline styles. A badge sits in
 a `.kicker` beside the eyebrow or in a `.badges` line under a pillar's heading, not inside the heading.
 
 ## Documentation links
