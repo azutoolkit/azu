@@ -57,7 +57,7 @@ raises `Azu::Sim::NetworkError` when the `network` fault loses the request or it
 | `network` | A request or its response is lost |
 | `duplicate` | A request or a job is delivered twice |
 | `db-deadlock` | A statement inside a transaction raises `Azu::Sim::SQLite::Deadlock` (with `azu/sim/postgres`: a `PQ::PQError` with SQLSTATE `40P01`, before the statement is sent) |
-| `db-disconnect` | A statement raises `DB::ConnectionLost` |
+| `db-disconnect` | A statement raises `DB::ConnectionLost`; with `azu/sim/postgres` the connection is closed for real, so the server releases what its session held (advisory locks included) |
 | `clock-skew` | The wall clock steps by up to five seconds either way; the monotonic clock does not |
 | `job-crash` | A worker dies before a job, or after running it and before acknowledging it; the job runs again after `Azu::Sim::Jobs.visibility_timeout` |
 

@@ -82,6 +82,23 @@ module Azu
       end
     end
 
+    @@real_random = 0
+
+    # Runs the block with the machine's own randomness instead of the universe's. For work whose amount
+    # depends on state kept between universes (opening a pooled connection): drawing from the seeded streams
+    # there would make a seed play differently after other universes than on its own.
+    def self.real_random(&)
+      @@real_random += 1
+      yield
+    ensure
+      @@real_random -= 1
+    end
+
+    # :nodoc:
+    def self.real_random? : Bool
+      @@real_random > 0
+    end
+
     @@real_sleep = false
 
     # :nodoc:

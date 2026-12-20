@@ -37,7 +37,9 @@ module Azu
       private LOCKED           =   6
       private BUSY_SNAPSHOT    = 517
       private ENDS_TRANSACTION = /\A\s*(COMMIT|END)/i
-      private NEVER_FAILED     = /\A\s*(ROLLBACK|RELEASE|SAVEPOINT|PRAGMA)/i
+      # crystal-db names a savepoint after the connection's address, which differs between runs.
+      private SAVEPOINT_ADDRESS = /\bcr_\d+_/
+      private NEVER_FAILED      = /\A\s*(ROLLBACK|RELEASE|SAVEPOINT|PRAGMA)/i
 
       # How long, in virtual time, a statement waits for another task's transaction before it fails.
       class_property lock_timeout : ::Time::Span = 5.seconds
@@ -86,6 +88,7 @@ module Azu
 
       # The statement with its bound values, as the trace shows it (a simulation has no real secrets to hide).
       private def self.describe(sql : String, args : Enumerable) : String
+        sql = sql.gsub(SAVEPOINT_ADDRESS, "cr_")
         text = sql.size > 300 ? "#{sql[0, 300]}..." : sql
         return text if args.empty?
         values = args.map { |arg| arg.is_a?(Bytes) ? "<#{arg.size} bytes>" : arg.inspect }.join(", ")

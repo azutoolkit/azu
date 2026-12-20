@@ -126,5 +126,28 @@
       result.status.should eq "OK"
       raised.should contain "lost"
     end
+
+    it "drops a connection it disconnects, so the server releases what that session held" do
+      next pending!("AZU_TEST_PG_URL is not set") unless PostgresSpec::URL
+
+      key = 7_141_999_i64
+      held = DB.connect(PostgresSpec::URL.not_nil!)
+      held.query_one("SELECT pg_try_advisory_lock($1)", key, as: Bool).should be_true
+      result = PostgresSpec.run(3_u64, Azu::Sim::Faults.new(["db-disconnect"], 1.0)) do |_|
+        held.exec("SELECT 1")
+      rescue DB::ConnectionLost
+      end
+      result.status.should eq "OK"
+      held.closed?.should be_true
+
+      DB.connect(PostgresSpec::URL.not_nil!) do |other|
+        taken = false
+        20.times do # the server ends the session a moment after the socket closes
+          break if taken = other.query_one("SELECT pg_try_advisory_lock($1)", key, as: Bool)
+          sleep 10.milliseconds
+        end
+        taken.should be_true
+      end
+    end
   end
 {% end %}

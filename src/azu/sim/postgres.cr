@@ -30,7 +30,9 @@ module Azu
     # is not aborted, as a real deadlock would abort it); `db-disconnect` drops the connection. Neither hits
     # BEGIN, COMMIT, ROLLBACK, SAVEPOINT, RELEASE or SET.
     module Postgres
-      private NEVER_FAILED = /\A\s*(BEGIN|START|COMMIT|END|ROLLBACK|RELEASE|SAVEPOINT|SET|SHOW|RESET)\b/i
+      # crystal-db names a savepoint after the connection's address, which differs between runs.
+      private SAVEPOINT_ADDRESS = /\bcr_\d+_/
+      private NEVER_FAILED      = /\A\s*(BEGIN|START|COMMIT|END|ROLLBACK|RELEASE|SAVEPOINT|SET|SHOW|RESET)\b/i
 
       # The database the app uses: the probe connects to it to read `pg_locks`. Without it a statement that
       # waits for a lock holds up the universe until `World#external_limit`.
@@ -73,7 +75,12 @@ module Azu
         world.work("sql", describe(sql, args))
         return if sql.matches?(NEVER_FAILED)
         raise deadlock(sql) if world.inject?("db-deadlock", sql[0, 80])
-        raise DB::ConnectionLost.new(statement.connection) if world.inject?("db-disconnect", sql[0, 80])
+        if world.inject?("db-disconnect", sql[0, 80])
+          # Closed for real, as a dropped connection is: the pool discards it and the server ends the session,
+          # releasing its locks. A connection left open would keep them into later steps and universes.
+          statement.connection.close
+          raise DB::ConnectionLost.new(statement.connection)
+        end
       end
 
       # What the server raises for a deadlock victim, as `PQ::PQError` carries it.
@@ -88,6 +95,7 @@ module Azu
 
       # The statement with its bound values, as the trace shows it.
       private def self.describe(sql : String, args : Enumerable) : String
+        sql = sql.gsub(SAVEPOINT_ADDRESS, "cr_")
         text = sql.size > 300 ? "#{sql[0, 300]}..." : sql
         return text if args.empty?
         values = args.map { |arg| arg.is_a?(Bytes) ? "<#{arg.size} bytes>" : arg.inspect }.join(", ")
@@ -96,6 +104,14 @@ module Azu
 
       Sim.on_universe_start { |world| install(world) }
     end
+  end
+end
+
+# A connection is opened when the pool has none to spare, which depends on the universes before: its SCRAM
+# nonce must not come from the universe's random stream.
+class PQ::Connection
+  def connect(*, replication : String? = nil)
+    Azu::Sim.real_random { previous_def }
   end
 end
 

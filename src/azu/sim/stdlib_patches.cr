@@ -55,7 +55,7 @@ end
 # Behind `Random::Secure`, and so behind `UUID.random`, `Random::Secure.hex` and every token a shard makes.
 module Crystal::System::Random
   def self.random_bytes(buffer : Bytes) : Nil
-    if world = Azu::Sim.world?
+    if (world = Azu::Sim.world?) && !Azu::Sim.real_random?
       world.random.random_bytes(buffer)
     else
       previous_def
@@ -63,7 +63,7 @@ module Crystal::System::Random
   end
 
   def self.next_u : UInt8
-    if world = Azu::Sim.world?
+    if (world = Azu::Sim.world?) && !Azu::Sim.real_random?
       world.random.rand(UInt8)
     else
       previous_def
@@ -71,8 +71,10 @@ module Crystal::System::Random
   end
 end
 
+# A fiber the universe does not own (one started before it, like a cache's cleanup loop) sleeps in real time:
+# it is outside the universe, as the signal loop is.
 def sleep(time : Time::Span) : Nil
-  if (world = Azu::Sim.world?) && !(Azu::Sim.real_sleep? && world.driver?)
+  if (world = Azu::Sim.world?) && world.owns?(Fiber.current) && !(Azu::Sim.real_sleep? && world.driver?)
     world.sleep(time)
   else
     previous_def
