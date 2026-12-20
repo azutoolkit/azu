@@ -1,6 +1,17 @@
 require "spec"
 require "../src/azu"
 
+# Crystal links with `-rdynamic`, so every function lands in the dynamic symbol table, and the name of a block or
+# proc ends in `@<file>:<line>`. GNU ld reads that `@` as a symbol version: each block in the specs becomes a version
+# definition. ELF numbers them in 15 bits, so past 32,767 they wrap and the binary will not start ("undefined
+# symbol: xmlFree, version GLIBC_2.14"). The specs export nothing, so they link without the export. (On LibC: Crystal
+# drops the link flags of a lib nothing calls.)
+{% if flag?(:linux) %}
+  @[Link(ldflags: "-Wl,--no-export-dynamic")]
+  lib LibC
+  end
+{% end %}
+
 {% if flag?(:azu_parallel_spec) %}
   Fiber::ExecutionContext.default.resize(Fiber::ExecutionContext.default_workers_count)
 {% end %}
