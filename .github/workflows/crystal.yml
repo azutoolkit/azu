@@ -22,7 +22,9 @@ concurrency:
 jobs:
   # What the push changed. A path is code unless it is known to be documentation or ignorable, so a path nobody
   # classified runs the tests, and a change to a workflow runs everything. A schedule, a manual run, a new or
-  # force-pushed ref and an API error run everything too.
+  # force-pushed ref and an API error run everything too. A push to master also counts as code while code merged
+  # since the latest release is still unreleased: a code push whose release found master moved leaves it to the
+  # next push, and a website- or docs-only one would otherwise release nothing.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -38,14 +40,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
         run: |
           code=false; docs=false; spark=false; files=""
-          if [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
-            files=$(gh api --paginate "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename') || files=""
-          fi
-          if [ -z "$files" ]; then
-            code=true; docs=true; spark=true
-          else
+          # Sets code, docs and spark from a list of changed paths, one per line.
+          classify() {
             while IFS= read -r f; do
               case "$f" in
                 # The website has its own workflow (website.yml), which builds and checks it.
@@ -59,7 +58,30 @@ jobs:
                 *.md) ;;
                 *) code=true ;;
               esac
-            done <<< "$files"
+            done <<< "$1"
+          }
+          if [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
+            files=$(gh api --paginate "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename') || files=""
+          fi
+          if [ -z "$files" ]; then
+            code=true; docs=true; spark=true
+          else
+            classify "$files"
+          fi
+          # Code that no release covers yet makes this push code too, so it is tested and released. Only `code` is
+          # taken from it: docs and the Spark client run for what this push changed. Without a release, or on an
+          # API error, nothing is added.
+          if [ "$code" = false ] && [ "$EVENT" = push ] && [ "$REF" = refs/heads/master ]; then
+            released=$(gh api "repos/$REPO/releases/latest" --jq '.tag_name') || released=""
+            if [ -n "$released" ]; then
+              unreleased=$(gh api --paginate "repos/$REPO/compare/$released...$SHA" --jq '.files[].filename') || unreleased=""
+              if [ -n "$unreleased" ]; then
+                saved_docs=$docs; saved_spark=$spark
+                classify "$unreleased"
+                docs=$saved_docs; spark=$saved_spark
+                [ "$code" = true ] && echo "code merged since $released is not released yet"
+              fi
+            fi
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
