@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.9.0">
+<meta name="crystal_docs.project_version" content="1.10.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Handler::ClientAddress - azu 1.9.0</title>
+  <title>Azu::Handler::ClientAddress - azu 1.10.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.9.0
+        1.10.0
       </span>
     </div>
   </div>
@@ -147,6 +147,16 @@
       
         <ul>
   
+  <li class=" " data-id="azu/Azu/Auth/Agent" data-name="azu::auth::agent">
+      <a href="../../Azu/Auth/Agent.html">Agent</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Auth/AgentToken" data-name="azu::auth::agenttoken">
+      <a href="../../Azu/Auth/AgentToken.html">AgentToken</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Auth/AuditHook" data-name="azu::auth::audithook">
       <a href="../../Azu/Auth/AuditHook.html">AuditHook</a>
       
@@ -194,6 +204,11 @@
   
   <li class=" " data-id="azu/Azu/Auth/JWTAuthenticator" data-name="azu::auth::jwtauthenticator">
       <a href="../../Azu/Auth/JWTAuthenticator.html">JWTAuthenticator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Auth/Origin" data-name="azu::auth::origin">
+      <a href="../../Azu/Auth/Origin.html">Origin</a>
       
     </li>
   
@@ -651,6 +666,26 @@
       <a href="../../Azu/Handler.html">Handler</a>
       
         <ul>
+  
+  <li class="parent " data-id="azu/Azu/Handler/AgentGate" data-name="azu::handler::agentgate">
+      <a href="../../Azu/Handler/AgentGate.html">AgentGate</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Handler/AgentGate/Lookup" data-name="azu::handler::agentgate::lookup">
+      <a href="../../Azu/Handler/AgentGate/Lookup.html">Lookup</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Handler/AgentGate/Seen" data-name="azu::handler::agentgate::seen">
+      <a href="../../Azu/Handler/AgentGate/Seen.html">Seen</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
   
   <li class=" " data-id="azu/Azu/Handler/Authentication" data-name="azu::handler::authentication">
       <a href="../../Azu/Handler/Authentication.html">Authentication</a>
@@ -2314,7 +2349,7 @@ same number, so both spellings are one client.</p>
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L6" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L6" target="_blank">
         azu/handler/client_address.cr
       </a>
     
@@ -2393,6 +2428,13 @@ same number, so both spellings are one client.</p>
       </li>
     
       <li class="entry-summary">
+        <a href="#of%28request%3AHTTP%3A%3ARequest%2Ctrusted%3ANetworks%3DAzu.current_config.trusted_proxy_networks%29%3AString%7CNil-class-method" class="signature"><strong>.of</strong>(request : HTTP::Request, trusted : Networks = <span class="t">Azu</span>.current_config.trusted_proxy_networks) : String | Nil</a>
+        
+          <div class="summary"><p>The client of <code>request</code> as a string (no port): the connection's peer, or the client <code>X-Forwarded-For</code> names when the peer is one of <em>trusted</em> (see <code><a href="../../Azu/Handler/ClientAddress.html#client%28peer%3AUInt128%2Cforwarded_for%3AArray%28String%29%7CNil%2Ctrusted%3ANetworks%29%3AUInt128%7CNil-class-method">.client</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#parse%28text%3AString%29%3AUInt128%7CNil-class-method" class="signature"><strong>.parse</strong>(text : String) : UInt128 | Nil</a>
         
           <div class="summary"><p>Parses an address the way a proxy writes it in <code>X-Forwarded-For</code>: <code>1.2.3.4</code>, <code>1.2.3.4:5678</code>, <code>::1</code>, <code>[::1]</code>, <code>[::1]:5678</code>, <code>::ffff:1.2.3.4</code>.</p></div>
@@ -2451,7 +2493,7 @@ chain with nothing but trusted hops, a chain longer than MAX_HOPS) gives nil: th
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L126" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L136" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2473,7 +2515,7 @@ Share this boundary between templates, CSRF, WebSockets and response security he
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L14" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L14" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2489,7 +2531,7 @@ Share this boundary between templates, CSRF, WebSockets and response security he
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L48" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2511,7 +2553,29 @@ subscriber holds a whole /64 and can change the rest at will.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L63" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L73" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="of(request:HTTP::Request,trusted:Networks=Azu.current_config.trusted_proxy_networks):String|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>of</strong>(request : HTTP::Request, trusted : <a href="../../Azu/Handler/ClientAddress/Networks.html">Networks</a> = <span class="t">Azu</span>.current_config.trusted_proxy_networks) : String | Nil
+
+        <a class="method-permalink" href="#of%28request%3AHTTP%3A%3ARequest%2Ctrusted%3ANetworks%3DAzu.current_config.trusted_proxy_networks%29%3AString%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The client of <code>request</code> as a string (no port): the connection's peer, or the client <code>X-Forwarded-For</code> names
+when the peer is one of <em>trusted</em> (see <code><a href="../../Azu/Handler/ClientAddress.html#client%28peer%3AUInt128%2Cforwarded_for%3AArray%28String%29%7CNil%2Ctrusted%3ANetworks%29%3AUInt128%7CNil-class-method">.client</a></code>). Nil when the request has no peer address.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L24" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2534,7 +2598,7 @@ an octet with a leading zero, whitespace inside) is nil.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L35" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2555,7 +2619,7 @@ an octet with a leading zero, whitespace inside) is nil.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/handler/client_address.cr#L53" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/handler/client_address.cr#L63" target="_blank">View source</a>]
         
       </div>
     </div>

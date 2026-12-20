@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.9.0
+## Azu 1.10.0
 
 - [Azu Web Framework Overview](https://azutoolkit.org/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.org/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.

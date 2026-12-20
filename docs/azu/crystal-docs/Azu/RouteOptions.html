@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.9.0">
+<meta name="crystal_docs.project_version" content="1.10.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::RouteOptions - azu 1.9.0</title>
+  <title>Azu::RouteOptions - azu 1.10.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.9.0
+        1.10.0
       </span>
     </div>
   </div>
@@ -147,6 +147,16 @@
       
         <ul>
   
+  <li class=" " data-id="azu/Azu/Auth/Agent" data-name="azu::auth::agent">
+      <a href="../Azu/Auth/Agent.html">Agent</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Auth/AgentToken" data-name="azu::auth::agenttoken">
+      <a href="../Azu/Auth/AgentToken.html">AgentToken</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Auth/AuditHook" data-name="azu::auth::audithook">
       <a href="../Azu/Auth/AuditHook.html">AuditHook</a>
       
@@ -194,6 +204,11 @@
   
   <li class=" " data-id="azu/Azu/Auth/JWTAuthenticator" data-name="azu::auth::jwtauthenticator">
       <a href="../Azu/Auth/JWTAuthenticator.html">JWTAuthenticator</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Auth/Origin" data-name="azu::auth::origin">
+      <a href="../Azu/Auth/Origin.html">Origin</a>
       
     </li>
   
@@ -651,6 +666,26 @@
       <a href="../Azu/Handler.html">Handler</a>
       
         <ul>
+  
+  <li class="parent " data-id="azu/Azu/Handler/AgentGate" data-name="azu::handler::agentgate">
+      <a href="../Azu/Handler/AgentGate.html">AgentGate</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Handler/AgentGate/Lookup" data-name="azu::handler::agentgate::lookup">
+      <a href="../Azu/Handler/AgentGate/Lookup.html">Lookup</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Handler/AgentGate/Seen" data-name="azu::handler::agentgate::seen">
+      <a href="../Azu/Handler/AgentGate/Seen.html">Seen</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
   
   <li class=" " data-id="azu/Azu/Handler/Authentication" data-name="azu::handler::authentication">
       <a href="../Azu/Handler/Authentication.html">Authentication</a>
@@ -2316,7 +2351,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L265" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L336" target="_blank">
         azu/auth/access.cr
       </a>
     
@@ -2339,7 +2374,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28requires%3AAccess%3A%3ARequirement%7CNil%3Dnil%2Cpublic%3ABool%7CNil%3Dnil%2Cenrolment_exempt%3ABool%7CNil%3Dnil%2Ccsrf_exempt%3ABool%7CNil%3Dnil%2Caudit%3ABool%7CNil%3Dnil%2Caudit_action%3AString%7CNil%3Dnil%2Caudit_critical%3ABool%7CNil%3Dnil%2Csummary%3AString%7CNil%3Dnil%2Cdescription%3AString%7CNil%3Dnil%2Cmax_body_size%3AUInt64%7CNil%3Dnil%2Ccontent_types%3AArray%28String%29%7CNil%3Dnil%2Csuccess_status%3AInt32%7CNil%3Dnil%2C%2A%2Crole%3ASymbol%7CString%7CNil%3Dnil%2Croles%3AEnumerable%7CNil%3Dnil%2Cpermissions%3AEnumerable%7CNil%3Dnil%2Cany_permission%3AEnumerable%7CNil%3Dnil%2Cscopes%3AEnumerable%7CNil%3Dnil%2Cany_scope%3AEnumerable%7CNil%3Dnil%2Cmfa%3ABool%7CNil%3Dnil%2Camr%3AEnumerable%7CNil%3Dnil%2Cacr%3ASymbol%7CString%7CNil%3Dnil%2Cchallenge_response%3ABool%7CNil%3Dnil%2Csocial%3ABool%7CSymbol%7CString%7CEnumerable%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(requires : Access::Requirement | Nil = <span class="n">nil</span>, public : Bool | Nil = <span class="n">nil</span>, enrolment_exempt : Bool | Nil = <span class="n">nil</span>, csrf_exempt : Bool | Nil = <span class="n">nil</span>, audit : Bool | Nil = <span class="n">nil</span>, audit_action : String | Nil = <span class="n">nil</span>, audit_critical : Bool | Nil = <span class="n">nil</span>, summary : String | Nil = <span class="n">nil</span>, description : String | Nil = <span class="n">nil</span>, max_body_size : UInt64 | Nil = <span class="n">nil</span>, content_types : Array(String) | Nil = <span class="n">nil</span>, success_status : Int32 | Nil = <span class="n">nil</span>, *, role : Symbol | String | Nil = <span class="n">nil</span>, roles : Enumerable | Nil = <span class="n">nil</span>, permissions : Enumerable | Nil = <span class="n">nil</span>, any_permission : Enumerable | Nil = <span class="n">nil</span>, scopes : Enumerable | Nil = <span class="n">nil</span>, any_scope : Enumerable | Nil = <span class="n">nil</span>, mfa : Bool | Nil = <span class="n">nil</span>, amr : Enumerable | Nil = <span class="n">nil</span>, acr : Symbol | String | Nil = <span class="n">nil</span>, challenge_response : Bool | Nil = <span class="n">nil</span>, social : Bool | Symbol | String | Enumerable | Nil = <span class="n">nil</span>)</a>
+        <a href="#new%28requires%3AAccess%3A%3ARequirement%7CNil%3Dnil%2Cpublic%3ABool%7CNil%3Dnil%2Cenrolment_exempt%3ABool%7CNil%3Dnil%2Ccsrf_exempt%3ABool%7CNil%3Dnil%2Caudit%3ABool%7CNil%3Dnil%2Caudit_action%3AString%7CNil%3Dnil%2Caudit_critical%3ABool%7CNil%3Dnil%2Csummary%3AString%7CNil%3Dnil%2Cdescription%3AString%7CNil%3Dnil%2Cmax_body_size%3AUInt64%7CNil%3Dnil%2Ccontent_types%3AArray%28String%29%7CNil%3Dnil%2Csuccess_status%3AInt32%7CNil%3Dnil%2C%2A%2Crole%3ASymbol%7CString%7CNil%3Dnil%2Croles%3AEnumerable%7CNil%3Dnil%2Cpermissions%3AEnumerable%7CNil%3Dnil%2Cany_permission%3AEnumerable%7CNil%3Dnil%2Cscopes%3AEnumerable%7CNil%3Dnil%2Cany_scope%3AEnumerable%7CNil%3Dnil%2Cmfa%3ABool%7CNil%3Dnil%2Camr%3AEnumerable%7CNil%3Dnil%2Cacr%3ASymbol%7CString%7CNil%3Dnil%2Cchallenge_response%3ABool%7CNil%3Dnil%2Csocial%3ABool%7CSymbol%7CString%7CEnumerable%7CNil%3Dnil%2Chumans_only%3ABool%7CNil%3Dnil%2Cagents_allowed%3ABool%7CNil%3Dnil%2Cdelegation%3AEnumerable%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(requires : Access::Requirement | Nil = <span class="n">nil</span>, public : Bool | Nil = <span class="n">nil</span>, enrolment_exempt : Bool | Nil = <span class="n">nil</span>, csrf_exempt : Bool | Nil = <span class="n">nil</span>, audit : Bool | Nil = <span class="n">nil</span>, audit_action : String | Nil = <span class="n">nil</span>, audit_critical : Bool | Nil = <span class="n">nil</span>, summary : String | Nil = <span class="n">nil</span>, description : String | Nil = <span class="n">nil</span>, max_body_size : UInt64 | Nil = <span class="n">nil</span>, content_types : Array(String) | Nil = <span class="n">nil</span>, success_status : Int32 | Nil = <span class="n">nil</span>, *, role : Symbol | String | Nil = <span class="n">nil</span>, roles : Enumerable | Nil = <span class="n">nil</span>, permissions : Enumerable | Nil = <span class="n">nil</span>, any_permission : Enumerable | Nil = <span class="n">nil</span>, scopes : Enumerable | Nil = <span class="n">nil</span>, any_scope : Enumerable | Nil = <span class="n">nil</span>, mfa : Bool | Nil = <span class="n">nil</span>, amr : Enumerable | Nil = <span class="n">nil</span>, acr : Symbol | String | Nil = <span class="n">nil</span>, challenge_response : Bool | Nil = <span class="n">nil</span>, social : Bool | Symbol | String | Enumerable | Nil = <span class="n">nil</span>, humans_only : Bool | Nil = <span class="n">nil</span>, agents_allowed : Bool | Nil = <span class="n">nil</span>, delegation : Enumerable | Nil = <span class="n">nil</span>)</a>
         
       </li>
     
@@ -2506,18 +2541,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(requires:Access::Requirement|Nil=nil,public:Bool|Nil=nil,enrolment_exempt:Bool|Nil=nil,csrf_exempt:Bool|Nil=nil,audit:Bool|Nil=nil,audit_action:String|Nil=nil,audit_critical:Bool|Nil=nil,summary:String|Nil=nil,description:String|Nil=nil,max_body_size:UInt64|Nil=nil,content_types:Array(String)|Nil=nil,success_status:Int32|Nil=nil,*,role:Symbol|String|Nil=nil,roles:Enumerable|Nil=nil,permissions:Enumerable|Nil=nil,any_permission:Enumerable|Nil=nil,scopes:Enumerable|Nil=nil,any_scope:Enumerable|Nil=nil,mfa:Bool|Nil=nil,amr:Enumerable|Nil=nil,acr:Symbol|String|Nil=nil,challenge_response:Bool|Nil=nil,social:Bool|Symbol|String|Enumerable|Nil=nil)-class-method">
+    <div class="entry-detail" id="new(requires:Access::Requirement|Nil=nil,public:Bool|Nil=nil,enrolment_exempt:Bool|Nil=nil,csrf_exempt:Bool|Nil=nil,audit:Bool|Nil=nil,audit_action:String|Nil=nil,audit_critical:Bool|Nil=nil,summary:String|Nil=nil,description:String|Nil=nil,max_body_size:UInt64|Nil=nil,content_types:Array(String)|Nil=nil,success_status:Int32|Nil=nil,*,role:Symbol|String|Nil=nil,roles:Enumerable|Nil=nil,permissions:Enumerable|Nil=nil,any_permission:Enumerable|Nil=nil,scopes:Enumerable|Nil=nil,any_scope:Enumerable|Nil=nil,mfa:Bool|Nil=nil,amr:Enumerable|Nil=nil,acr:Symbol|String|Nil=nil,challenge_response:Bool|Nil=nil,social:Bool|Symbol|String|Enumerable|Nil=nil,humans_only:Bool|Nil=nil,agents_allowed:Bool|Nil=nil,delegation:Enumerable|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(requires : <a href="../Azu/Access/Requirement.html">Access::Requirement</a> | Nil = <span class="n">nil</span>, public : Bool | Nil = <span class="n">nil</span>, enrolment_exempt : Bool | Nil = <span class="n">nil</span>, csrf_exempt : Bool | Nil = <span class="n">nil</span>, audit : Bool | Nil = <span class="n">nil</span>, audit_action : String | Nil = <span class="n">nil</span>, audit_critical : Bool | Nil = <span class="n">nil</span>, summary : String | Nil = <span class="n">nil</span>, description : String | Nil = <span class="n">nil</span>, max_body_size : UInt64 | Nil = <span class="n">nil</span>, content_types : Array(String) | Nil = <span class="n">nil</span>, success_status : Int32 | Nil = <span class="n">nil</span>, *, role : Symbol | String | Nil = <span class="n">nil</span>, roles : Enumerable | Nil = <span class="n">nil</span>, permissions : Enumerable | Nil = <span class="n">nil</span>, any_permission : Enumerable | Nil = <span class="n">nil</span>, scopes : Enumerable | Nil = <span class="n">nil</span>, any_scope : Enumerable | Nil = <span class="n">nil</span>, mfa : Bool | Nil = <span class="n">nil</span>, amr : Enumerable | Nil = <span class="n">nil</span>, acr : Symbol | String | Nil = <span class="n">nil</span>, challenge_response : Bool | Nil = <span class="n">nil</span>, social : Bool | Symbol | String | Enumerable | Nil = <span class="n">nil</span>)
+        def self.<strong>new</strong>(requires : <a href="../Azu/Access/Requirement.html">Access::Requirement</a> | Nil = <span class="n">nil</span>, public : Bool | Nil = <span class="n">nil</span>, enrolment_exempt : Bool | Nil = <span class="n">nil</span>, csrf_exempt : Bool | Nil = <span class="n">nil</span>, audit : Bool | Nil = <span class="n">nil</span>, audit_action : String | Nil = <span class="n">nil</span>, audit_critical : Bool | Nil = <span class="n">nil</span>, summary : String | Nil = <span class="n">nil</span>, description : String | Nil = <span class="n">nil</span>, max_body_size : UInt64 | Nil = <span class="n">nil</span>, content_types : Array(String) | Nil = <span class="n">nil</span>, success_status : Int32 | Nil = <span class="n">nil</span>, *, role : Symbol | String | Nil = <span class="n">nil</span>, roles : Enumerable | Nil = <span class="n">nil</span>, permissions : Enumerable | Nil = <span class="n">nil</span>, any_permission : Enumerable | Nil = <span class="n">nil</span>, scopes : Enumerable | Nil = <span class="n">nil</span>, any_scope : Enumerable | Nil = <span class="n">nil</span>, mfa : Bool | Nil = <span class="n">nil</span>, amr : Enumerable | Nil = <span class="n">nil</span>, acr : Symbol | String | Nil = <span class="n">nil</span>, challenge_response : Bool | Nil = <span class="n">nil</span>, social : Bool | Symbol | String | Enumerable | Nil = <span class="n">nil</span>, humans_only : Bool | Nil = <span class="n">nil</span>, agents_allowed : Bool | Nil = <span class="n">nil</span>, delegation : Enumerable | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28requires%3AAccess%3A%3ARequirement%7CNil%3Dnil%2Cpublic%3ABool%7CNil%3Dnil%2Cenrolment_exempt%3ABool%7CNil%3Dnil%2Ccsrf_exempt%3ABool%7CNil%3Dnil%2Caudit%3ABool%7CNil%3Dnil%2Caudit_action%3AString%7CNil%3Dnil%2Caudit_critical%3ABool%7CNil%3Dnil%2Csummary%3AString%7CNil%3Dnil%2Cdescription%3AString%7CNil%3Dnil%2Cmax_body_size%3AUInt64%7CNil%3Dnil%2Ccontent_types%3AArray%28String%29%7CNil%3Dnil%2Csuccess_status%3AInt32%7CNil%3Dnil%2C%2A%2Crole%3ASymbol%7CString%7CNil%3Dnil%2Croles%3AEnumerable%7CNil%3Dnil%2Cpermissions%3AEnumerable%7CNil%3Dnil%2Cany_permission%3AEnumerable%7CNil%3Dnil%2Cscopes%3AEnumerable%7CNil%3Dnil%2Cany_scope%3AEnumerable%7CNil%3Dnil%2Cmfa%3ABool%7CNil%3Dnil%2Camr%3AEnumerable%7CNil%3Dnil%2Cacr%3ASymbol%7CString%7CNil%3Dnil%2Cchallenge_response%3ABool%7CNil%3Dnil%2Csocial%3ABool%7CSymbol%7CString%7CEnumerable%7CNil%3Dnil%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28requires%3AAccess%3A%3ARequirement%7CNil%3Dnil%2Cpublic%3ABool%7CNil%3Dnil%2Cenrolment_exempt%3ABool%7CNil%3Dnil%2Ccsrf_exempt%3ABool%7CNil%3Dnil%2Caudit%3ABool%7CNil%3Dnil%2Caudit_action%3AString%7CNil%3Dnil%2Caudit_critical%3ABool%7CNil%3Dnil%2Csummary%3AString%7CNil%3Dnil%2Cdescription%3AString%7CNil%3Dnil%2Cmax_body_size%3AUInt64%7CNil%3Dnil%2Ccontent_types%3AArray%28String%29%7CNil%3Dnil%2Csuccess_status%3AInt32%7CNil%3Dnil%2C%2A%2Crole%3ASymbol%7CString%7CNil%3Dnil%2Croles%3AEnumerable%7CNil%3Dnil%2Cpermissions%3AEnumerable%7CNil%3Dnil%2Cany_permission%3AEnumerable%7CNil%3Dnil%2Cscopes%3AEnumerable%7CNil%3Dnil%2Cany_scope%3AEnumerable%7CNil%3Dnil%2Cmfa%3ABool%7CNil%3Dnil%2Camr%3AEnumerable%7CNil%3Dnil%2Cacr%3ASymbol%7CString%7CNil%3Dnil%2Cchallenge_response%3ABool%7CNil%3Dnil%2Csocial%3ABool%7CSymbol%7CString%7CEnumerable%7CNil%3Dnil%2Chumans_only%3ABool%7CNil%3Dnil%2Cagents_allowed%3ABool%7CNil%3Dnil%2Cdelegation%3AEnumerable%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L279" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L350" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2549,7 +2584,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L270" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L341" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2565,7 +2600,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L271" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L342" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2581,7 +2616,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L272" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L343" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2597,7 +2632,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L379" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L456" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2613,7 +2648,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L276" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L347" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2634,7 +2669,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L432" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L509" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2650,7 +2685,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L269" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L340" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2666,7 +2701,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L375" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L452" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2682,7 +2717,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L274" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L345" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2698,7 +2733,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L268" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L339" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2714,7 +2749,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L371" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L448" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2730,7 +2765,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L275" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L346" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2753,7 +2788,7 @@ If <code>other</code> sets <code><a href="../Azu/RouteOptions.html#requires%3AAc
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L393" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L470" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2769,7 +2804,7 @@ If <code>other</code> sets <code><a href="../Azu/RouteOptions.html#requires%3AAc
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L267" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L338" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2785,7 +2820,7 @@ If <code>other</code> sets <code><a href="../Azu/RouteOptions.html#requires%3AAc
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L367" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L444" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2801,7 +2836,7 @@ If <code>other</code> sets <code><a href="../Azu/RouteOptions.html#requires%3AAc
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L266" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L337" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2817,7 +2852,7 @@ If <code>other</code> sets <code><a href="../Azu/RouteOptions.html#requires%3AAc
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L277" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L348" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2833,7 +2868,7 @@ If <code>other</code> sets <code><a href="../Azu/RouteOptions.html#requires%3AAc
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L273" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L344" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2855,7 +2890,7 @@ and marks <code><a href="../Azu/RouteOptions.html#public%3ABool%7CNil-instance-m
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.9.0/src/azu/auth/access.cr#L385" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/access.cr#L462" target="_blank">View source</a>]
         
       </div>
     </div>
