@@ -192,7 +192,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
 | Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
-| Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) |
+| Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
 | Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) |
 | Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
@@ -207,7 +207,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Area | Pages |
 |---|---|
 | Core API | [App](/azu/reference/api/app) · [Router](/azu/reference/api/router) · [Handler pipeline](/azu/reference/api/handler-pipeline) · [Session adapter](/azu/reference/api/session-adapter) · [Endpoint](/azu/reference/api/endpoint) · [Authentication and authorization](/azu/reference/api/auth) · [Request](/azu/reference/api/request) · [Response](/azu/reference/api/response) |
-| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Structured input](/azu/reference/api/structured) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
+| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
@@ -766,6 +766,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Flight Recorder (opt-in: `azu/flight_recorder`).** A ring buffer of scrubbed requests and job triggers, written out as a Replay Bundle when a request fails, for the simulator to replay. [Flight Recorder](/azu/reference/api/flight-recorder).
 - **OpenAPI.** An OpenAPI 3.1 document generated from your contracts, served by `Azu::OpenAPI::Handler`, with an optional HTML reference page. [OpenAPI](/azu/reference/api/openapi).
 - **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. [MCP tools](/azu/reference/api/mcp).
+- **Agent identity.** An AI agent is a principal of its own, `Azu::Auth::Agent`: with a token the app gave it, checked by `Handler::AgentGate`, or acting for a person with a delegated token (RFC 8693 `act`). `humans_only!` keeps a route for people, and `require_delegation` lets an agent in only for a person who gave it the scopes. The rules apply over HTTP and MCP, and they appear in OpenAPI (`x-agent-access`) and in audit events. [Agents](/azu/reference/api/agents), [Identify AI agents](/azu/how-to/middleware/identify-agents).
 - **Structured input.** `Azu::Structured.parse` reads a model's JSON output into a request contract and checks its rules, and `Azu::Structured.schema` gives the contract as JSON Schema. [Structured input](/azu/reference/api/structured).
 - **`.env` files.** `Azu::Env.load_all` loads `.env`, `.env.<environment>` and `.env.local`, and `Azu::Env` has typed accessors. `require "azu"` already loads `azu/env`, but configuration reads `PORT`, `HOST` and `CRYSTAL_ENV` when `azu` is required, so call it first, as generated apps do: `require "azu/env"`, `Azu::Env.load_all`, then `require "azu"`. [Azu::Env](/azu/reference/configuration/env).
 
@@ -7594,6 +7595,126 @@ end
 - [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis)
 - [Endpoint](/azu/reference/api/endpoint)
 - [Router](/azu/reference/api/router)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/middleware/identify-agents -->
+# Identify AI agents
+
+AI agents (a coding agent, a support bot, an MCP client) call your app. You want to know which calls come from an
+agent and which person it acts for. You also want some actions kept for people. This guide gives agents tokens of
+their own, guards the paths they use, and marks what they may and may not do. The types and options are in
+[Agents](/azu/reference/api/agents).
+
+<!-- prelude -->
+```crystal
+require "azu"
+
+struct TextResponse
+  include Azu::Response
+
+  def initialize(@text : String)
+  end
+
+  def render
+    @text
+  end
+end
+```
+
+## 1. Give each agent a token
+
+Make the token once, show it once, and keep only its digest. A prefix makes a leaked token easy to recognise:
+
+```crystal
+record AgentRecord, id : String, name : String, supervisor : String, token_digest : String
+
+token = Azu::Auth::AgentToken.generate("app_") # show this to the person who made the agent
+agent = AgentRecord.new("agent:1", "triage", "ada", Azu::Auth::AgentToken.digest(token))
+```
+
+## 2. Guard the paths agents use
+
+`Handler::AgentGate` lets a request to those paths through only with a known token. The agent becomes the request's
+principal. Put it before `Handler::Authentication`, which keeps that principal:
+
+```crystal
+AGENTS = {} of String => Azu::Auth::Agent # token digest => agent, in your database in practice
+
+app = Azu::App.default
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/v1/"], prefix: "app_",
+  public_paths: ["/api/v1/openapi.json"]) do |token, _context|
+  AGENTS[Azu::Auth::AgentToken.digest(token)]?
+end
+app.server(app.default_handlers([gate, Azu::Handler::Authentication.new(app.config)] of HTTP::Handler))
+```
+
+A request without a known token gets `401`, and a page of another site gets `403`. Too many calls get `429`. All
+three answers are JSON.
+
+## 3. Keep decisions for people
+
+Declare `humans_only!` on an endpoint an agent must never call: approving, paying, deleting an account. An agent
+gets `403 humans_only`, whether or not it acts for a person, and the endpoint is not offered as an MCP tool:
+
+```crystal
+struct ApproveEndpoint
+  include Azu::Endpoint(Azu::Request, TextResponse)
+
+  post "/reviews/:id/approve"
+  require_role :member
+  humans_only!
+
+  def call : TextResponse
+    TextResponse.new("approved")
+  end
+end
+```
+
+## 4. Accept agents that act for a person
+
+When a person lets an agent act for them, the authorization server exchanges the person's token for one whose
+`act` claim names the agent (RFC 8693 token exchange). Azu reads that token as an `Azu::Auth::Agent` whose
+`delegator` is the person. `require_delegation` lets an agent call only in that case, with the scopes listed:
+
+```crystal
+struct CommentEndpoint
+  include Azu::Endpoint(Azu::Request, TextResponse)
+
+  post "/reviews/:id/comments"
+  require_role :member
+  require_delegation "reviews:comment"
+
+  def call : TextResponse
+    agent = principal!.as?(Azu::Auth::Agent)
+    TextResponse.new(agent ? "#{agent.agent_id} commented for #{agent.delegator.try(&.id)}" : "commented")
+  end
+end
+```
+
+## 5. Close every other route to agents (optional)
+
+With `c.auth.agents = :opt_in`, an agent reaches only the routes that say `agents_allowed!` or
+`require_delegation`. Any other route answers `403 agents_not_allowed`:
+
+```crystal
+Azu::App.default.config.auth.agents = :opt_in
+```
+
+## 6. Test it
+
+```crystal
+require "azu/testing"
+
+client = Azu::Testing::Client.new(Azu::App.default)
+client.as_agent("app_...").post("/reviews/1/approve") # 403 humans_only
+```
+
+## See also
+
+- [Agents](/azu/reference/api/agents)
+- [MCP tools](/azu/reference/api/mcp)
+- [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize)
 
 ---
 
@@ -18427,7 +18548,8 @@ A hint that is left out lets the client assume the cautious default.
 - **Calls.** The arguments fill the path's parameters. They become the query string of a GET or the JSON body
   otherwise, and the request goes to the app's router in process. The router's hooks (`requires:`, roles,
   permissions, MFA) and the endpoint (contract validation, `authorize`, before actions) run as for an HTTP
-  request. The caller is the principal that the handlers in front of the MCP handler authenticated. The
+  request. A route declared `humans_only!` is not a tool (see [Agents](/azu/reference/api/agents)). The caller is the principal
+  that the handlers in front of the MCP handler authenticated. The
   `Authorization` and `X-Request-ID` headers are passed on.
 - **Errors.** A refusal or failure (status 400 or higher) is a result with `isError: true` and the response
   body as text: the validation problems, or the missing permission. The agent can read it and change the
@@ -18453,7 +18575,216 @@ A hint that is left out lets the client assume the cautious default.
 - [OpenAPI](/azu/reference/api/openapi)
 - [Structured input](/azu/reference/api/structured)
 - [Authentication and authorization](/azu/reference/api/auth)
+- [Agents](/azu/reference/api/agents): `humans_only!` routes are not tools, and `Handler::AgentGate` gives agents tokens of their own
 - [Endpoint](/azu/reference/api/endpoint)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/agents -->
+# Agents
+
+An AI agent that calls your app is a principal of its own kind: `Azu::Auth::Agent`. It is not a person and it
+does not sign in with a cookie. Azu knows when the caller is an agent, and whether it acts for a person. A route
+can refuse agents (`humans_only!`), let them in only for a person (`require_delegation`), or open itself to them
+(`agents_allowed!`). These rules apply to every call, whether over HTTP or as an [MCP tool](/azu/reference/api/mcp). They also
+appear in the [OpenAPI](/azu/reference/api/openapi) document and in audit events.
+
+An agent gets in two ways:
+
+- **With a token your app gave it.** `Handler::AgentGate` checks the bearer token on the paths you open to
+  agents, and makes the agent the request's principal.
+- **With a delegated token.** An authorization server (Authly) issues it by token exchange: the token's `sub` is
+  the person and its `act` claim names the agent. `Identity.from_claims` reads such a token as an `Agent` whose
+  `delegator` is the person, so `c.auth.jwt` and `c.auth.authly` give you agents with no extra code.
+
+<!-- prelude -->
+```crystal
+require "azu"
+
+struct ReviewResponse
+  include Azu::Response
+
+  def initialize(@text : String)
+  end
+
+  def render
+    @text
+  end
+end
+
+struct ApproveReviewEndpoint
+  include Azu::Endpoint(Azu::Request, ReviewResponse)
+
+  post "/reviews/:id/approve"
+  require_role :member
+  humans_only!
+
+  def call : ReviewResponse
+    ReviewResponse.new("approved by #{principal!.id}")
+  end
+end
+
+struct CommentEndpoint
+  include Azu::Endpoint(Azu::Request, ReviewResponse)
+
+  post "/reviews/:id/comments"
+  require_role :member
+  require_delegation "reviews:comment"
+
+  def call : ReviewResponse
+    ReviewResponse.new("commented")
+  end
+end
+```
+
+## API
+
+### `Azu::Auth::Agent`
+
+A subclass of `Azu::Auth::Identity`, so roles, scopes, claims and `valid?` behave as they do for any principal.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Agent.new(id, name = nil, roles = [], permissions = [], *, delegator = nil, supervisor = nil, client = nil, chain = nil, auth_scheme = :agent, metadata = {}, claims = {}, validator = nil)` | `Agent` | |
+| `#agent_id` | `String` | The same as `id` |
+| `#agent?` | `Bool` | Always `true` |
+| `#delegator` | `Principal?` | The person the agent acts for: the token's subject |
+| `#delegated?` | `Bool` | `true` when it has a delegator |
+| `#supervisor` | `String?` | Who answers for the agent, when the app records one |
+| `#client` | `String?` | The OAuth client or program the agent runs as (`act.client_id`, else the token's `cid`) |
+| `#chain` | `Array(String)` | The actors, current first: `act.sub`, then each nested `act.sub` (at most 16) |
+| `#auth_scheme` | `Symbol` | `:agent` by default. Not `:cookie`, so the CSRF header guard does not apply |
+
+`Principal#agent?` is `false` and `Principal#human?` is `true` for every other principal.
+
+### Delegated tokens
+
+`Azu::Auth::Identity.from_claims(payload)` returns an `Agent` when `payload["act"]` is an object with a `sub`
+([RFC 8693, section 4.1](https://www.rfc-editor.org/rfc/rfc8693#section-4.1)). The agent has the token's roles and
+scope, and its delegator is the `Identity` that the rest of the claims describe. The issuer is expected to have
+narrowed the scope to what the person allowed the agent. A token without `act` reads as before.
+
+### Access rules
+
+| Endpoint macro | `Azu::Access` | Route option | An agent that breaks it gets |
+|---|---|---|---|
+| `humans_only!` | `Access.humans_only` | `humans_only: true` | `403 humans_only` |
+| `require_delegation(*scopes)` | `Access.delegated(*scopes)` | `delegation: [...]` | `403 delegation_required` unless it is delegated and holds every scope |
+| `agents_allowed!` | `Access.agents_allowed` | `agents_allowed: true` | (opens the route under `c.auth.agents = :opt_in`) |
+
+A person passes `require_delegation` and `agents_allowed!`. Rules compose with `&`, like roles: `humans_only` wins
+over `agents_allowed`, and the delegation scopes of both sides add up. `Requirement#agent_refusal(principal, opt_in)`
+returns the refusal code, or nil.
+
+### Configuration (`c.auth`)
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `agents` | `Symbol` | `:allowed` | `:allowed`: agents may call every route that does not say `humans_only!`. `:opt_in`: only routes that say `agents_allowed!` or `require_delegation`. Any other route answers `403 agents_not_allowed` |
+| `agent_messages` | `Hash(String, String)` | | The messages sent with `humans_only`, `delegation_required` and `agents_not_allowed` |
+
+### `Azu::Handler::AgentGate`
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `paths` | `Enumerable(String)` | | The paths it guards. One ending in `/` is a prefix (`"/api/v1/"`); the others are exact (`"/mcp"`) |
+| `lookup` (or a block) | `Proc(String, HTTP::Server::Context, Auth::Agent?)` | | The agent a bearer token belongs to, or nil |
+| `prefix` | `String?` | `nil` | With one, a token without this shape (`AgentToken.shaped?`) is refused before `lookup` runs |
+| `public_paths` | `Enumerable(String)` | `[]` | Exact paths inside `paths` that need no token (an OpenAPI document) |
+| `allowed_origins` | `Enumerable(String)` | `[]` | Browser origins allowed besides the request's own host |
+| `rate_limits` | `Throttle::Limits?` | 300 calls a minute, then 30 s | Per agent. `nil` turns it off |
+| `failure_limits` | `Throttle::Limits?` | 20 unknown tokens a minute, then 60 s | Per client address. `nil` turns it off |
+| `store` | `Throttle::Store?` | `Throttle::Store::Memory` | Where the counts are kept: `Throttle::Store.from_env` counts across instances in Redis |
+| `realm` | `String` | `"agents"` | The `WWW-Authenticate` realm |
+| `unauthorized_message` | `String` | | The message of the 401 answer |
+| `on_seen` | `Proc(Auth::Agent, HTTP::Server::Context, Nil)?` | `nil` | Called for every request the gate lets through (record when an agent last called) |
+| `config` | `Configuration?` | the current one | Whose `trusted_proxies` decide the client address |
+
+`#guarded?(path)` says whether a path needs a token, and `#reset` forgets the counts.
+
+### `Azu::Auth::AgentToken`
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `generate(prefix)` | `String` | The prefix followed by 32 random bytes in URL-safe Base64. The prefix is 2 to 8 lowercase letters and `_`; any other raises `ArgumentError` |
+| `digest(token)` | `String` | SHA-256, hex. Store this, never the token |
+| `hint(token)` | `String` | The last four characters |
+| `shaped?(text, prefix)` | `Bool` | Whether `text` can be a token with `prefix` |
+
+### `Azu::Auth::Origin`
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `allowed?(request, allowed = [])` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too |
+
+## Behavior
+
+- **Order.** Put `AgentGate` before `Handler::Authentication`. A principal that an earlier stage set is kept
+  (still subject to `valid?`), so the authenticator only runs for requests the gate does not guard.
+- **Answers.** The gate's own refusals are `{"error": {"code", "message"}}` with `Cache-Control: no-store`:
+  - `401 unauthorized` with `WWW-Authenticate: Bearer realm="agents"`;
+  - `403 forbidden_origin`;
+  - `429 too_many_requests` with `Retry-After`.
+
+  For a request it lets through, the gate sets `Accept: application/json`. The router's and the endpoints' errors
+  then come as JSON too.
+- **Cookies.** The gate never reads one, so a browser signed in to the app cannot act as an agent.
+- **Where the rules are checked.** In `Auth::Authorize`, after routing and before the action, ahead of the role
+  check. `satisfied_by?` and `role_and_permissions_satisfied_by?` also return `false` for an agent the rules
+  refuse, so a `Policy` that asks them agrees.
+- **MCP.** A route declared `humans_only!` is not a tool. Under `c.auth.agents = :opt_in`, neither is one that
+  does not opt in.
+- **OpenAPI.** An operation gets `x-agent-access`:
+  - `"humans-only"`;
+  - `"delegated"`, with `x-required-delegation-scopes`;
+  - `"allowed"`.
+
+  It is left out when the route says nothing about agents.
+- **Audit.** `Instrumentation::AuditEvent#agent_id` and `#delegator_id` name the agent and the person it acted
+  for, read from the event's principal.
+- **Testing.** `Azu::Testing::Client#as_agent(token)` sends the token with every request and drops the client's
+  cookies.
+
+## Example
+
+The prelude's endpoints, with a gate in front of `/api/v1/` and every route closed to agents unless it opts in:
+
+```crystal
+TOKENS = {} of String => Azu::Auth::Agent
+
+app = Azu::App.default
+app.config.auth.roles = [:member]
+app.config.auth.agents = :opt_in
+app.config.auth.authenticate { |_context| nil.as(Azu::Auth::Principal?) }
+
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/v1/"], prefix: "app_") do |token, _context|
+  TOKENS[Azu::Auth::AgentToken.digest(token)]?
+end
+app.server(app.default_handlers([gate, Azu::Handler::Authentication.new(app.config)] of HTTP::Handler))
+```
+
+A policy reads the same principal:
+
+```crystal
+record Review, id : Int64, author_id : String
+
+struct ReviewPolicy
+  include Azu::Policy(Review)
+
+  # A person approves, and never their own review.
+  def approve? : Bool
+    human? && record.author_id != principal.id
+  end
+end
+```
+
+`Azu::Policy` has the private helpers `agent?` and `human?`, which ask the principal.
+
+## See also
+
+- [Identify AI agents](/azu/how-to/middleware/identify-agents)
+- [Authentication and authorization](/azu/reference/api/auth)
+- [MCP tools](/azu/reference/api/mcp)
 
 ---
 
@@ -20496,6 +20827,7 @@ Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#c
 
 - [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize)
 - [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis)
+- [Agents](/azu/reference/api/agents): `Azu::Auth::Agent`, `humans_only!`, `require_delegation`, `Handler::AgentGate`
 - [Endpoint](/azu/reference/api/endpoint)
 - [Router](/azu/reference/api/router)
 - [Error types](/azu/reference/errors/error-types)
@@ -33774,7 +34106,7 @@ is the bug report.
 |---|---|
 | Wall clock and monotonic clock (`Time.utc`, `Time.instant`, `Azu::Clock`) | A virtual clock that starts on 2026-01-01 and moves only when every task is waiting |
 | `sleep`, `select ... when timeout(...)` | Timers of the virtual clock: thirty days pass in the time it takes to sort them |
-| `Random::Secure`, `UUID.random`, `rand` | Seeded generators: ids, tokens and jitter repeat |
+| `Random::Secure`, `UUID.random`, `rand`, `shuffle`, `sample` | Seeded generators: ids, tokens and jitter repeat. A fiber started outside the universe (a cache's cleanup loop) keeps real randomness, so its draws, at moments only real time decides, take nothing from the universe's |
 | Which fiber runs next | The simulator: one task runs at a time and the seed picks the next one at each scheduling point |
 | The network between a client and the app | A simulated hop with a latency, which can lose, delay or duplicate a request |
 | The database | A SQLite file emptied before each universe, where each statement takes a little virtual time |

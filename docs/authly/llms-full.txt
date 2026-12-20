@@ -825,6 +825,13 @@ These guides show you how to solve specific problems in production—such as con
 
 </div>
 
+
+<div class="content-ref">
+
+[delegate-to-agents.md](/authly/how-to/delegate-to-agents)
+
+</div>
+
 ---
 
 <!-- https://azutoolkit.org/docs/authly/how-to/custom-stores-and-models -->
@@ -1707,6 +1714,135 @@ curl -X POST https://auth.example.com/oauth/token \
 
 ---
 
+<!-- https://azutoolkit.org/docs/authly/how-to/delegate-to-agents -->
+# Delegate to Agents with Token Exchange
+
+An agent that works for a person should not hold that person's token, and it should not hold a token of its own
+that hides who it works for. Token exchange (RFC 8693) gives it a third kind: a short-lived token whose `sub` is
+the person and whose `act` claim names the agent. A resource server sees both. Azu, for one, reads such a token as
+an `Azu::Auth::Agent` whose `delegator` is the person.
+
+The agent is an OAuth client. It sends the person's access token (the *subject token*) to the token endpoint with
+the grant type `urn:ietf:params:oauth:grant-type:token-exchange`, and gets back the delegated token.
+
+## 1. Register the agent as a client allowed to exchange
+
+```crystal title="src/auth.cr"
+Authly.clients << Authly::Client.new(
+  "Release bot", "a-long-random-secret", "https://bot.example.com/callback", "release-bot",
+  "repo:read repo:write", "urn:ietf:params:oauth:grant-type:token-exchange")
+```
+
+The grant type is in `Authly.config.grant_types` by default, but a client may use it only when its own list names
+it, as with every other grant.
+
+## 2. Say who may act for whom
+
+A client allowed the grant still cannot exchange anyone's token until you say whose. There are two ways.
+
+**A rule for every exchange.** `may_act` is asked with the person, the actor, the client and the scopes the new
+token would carry:
+
+```crystal title="src/auth.cr"
+Authly.configure do |config|
+  config.may_act = ->(request : Authly::MayActRequest) do
+    # The release bot may act for anyone, and only with the repository scopes.
+    request.client_id == "release-bot" && request.scopes.all?(&.starts_with?("repo:"))
+  end
+end
+```
+
+**A claim in the person's token.** When the token being exchanged has a `may_act` claim, that claim decides and
+the rule is not asked. Issue it with the person's token, naming the actor's `sub`:
+
+```crystal title="src/sign_in.cr"
+options = Authly::IssuanceOptions.new("https://api.example.com", 1.hour.from_now,
+  {"may_act" => "release-bot"} of String => Authly::AdditionalClaim)
+token = Authly::AccessToken.new("web", "repo:read repo:write", subject: "alice", options: options)
+```
+
+Without either, every exchange is refused with `unauthorized_client`.
+
+## 3. Exchange the token
+
+The agent posts the person's token:
+
+```http
+POST /oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&client_id=release-bot&client_secret=a-long-random-secret
+&subject_token=eyJ0eXAiOiJKV1Qi...
+&subject_token_type=urn:ietf:params:oauth:token-type:access_token
+&scope=repo:read
+```
+
+```json
+{
+  "sub": "alice",
+  "access_token": "eyJ0eXAiOiJKV1Qi...",
+  "token_type": "Bearer",
+  "scope": "repo:read",
+  "expires_in": 900,
+  "issued_token_type": "urn:ietf:params:oauth:token-type:access_token"
+}
+```
+
+The new token carries:
+
+```json
+{ "sub": "alice", "cid": "release-bot", "scope": "repo:read",
+  "act": { "sub": "release-bot", "client_id": "release-bot" } }
+```
+
+- **Scope** is what was asked for, and must be inside the subject token's scope (`invalid_scope` otherwise). Asking
+  for none keeps the subject token's.
+- **Lifetime** is `config.token_exchange_ttl` (15 minutes by default) and never past the subject token's `exp`.
+- **No refresh token and no ID token.** The agent exchanges again while the person's token is alive.
+
+## 4. Name a different actor, or chain them
+
+When the client acts on behalf of something else, an agent instance or a worker with its own identity, send that
+one's access token as `actor_token` (with `actor_token_type`). It must be an active token issued to the same
+client, and its `sub` becomes `act.sub`.
+
+A delegated token can itself be exchanged, by another agent the rules allow. The new `act` names the new actor and
+keeps the earlier one inside it, so the chain from the person to the last agent stays readable:
+
+```json
+{ "sub": "alice",
+  "act": { "sub": "reviewer", "client_id": "reviewer",
+           "act": { "sub": "release-bot", "client_id": "release-bot" } } }
+```
+
+A chain longer than `Authly::TokenExchange::MAX_ACTORS` (8) is refused with `invalid_grant`.
+
+## 5. Read it on the resource side
+
+Introspection returns `act` (and `aud`) beside the usual fields, for opaque and JWT tokens alike:
+
+```crystal title="src/api.cr"
+def actor_of(token : String)
+  answer = Authly.introspect(token)
+  answer["act"]? # the agent, when someone acts for answer["sub"]
+end
+```
+
+A JWT resource server reads the `act` claim directly. In Azu, `Azu::Auth::Principal.from_claims` turns it into an
+`Azu::Auth::Agent`, which `humans_only!` refuses and `require_delegation` asks for.
+
+## Errors
+
+| Error | When |
+| :--- | :--- |
+| `unauthorized_client` | Wrong client secret, the client is not allowed the grant type, or `may_act` (claim or rule) says no. |
+| `invalid_grant` | The subject or actor token is not an active access token, the actor token was issued to another client, or the chain is too long. |
+| `invalid_scope` | The scope asked for is not inside the subject token's. |
+| `invalid_request` | A missing `subject_token`, a token type other than `access_token` or `jwt`, or a `requested_token_type` other than `access_token`. |
+
+---
+
 <!-- https://azutoolkit.org/docs/authly/reference/ -->
 # Reference
 
@@ -1766,7 +1902,8 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 | `algorithm` | `JWT::Algorithm` | `JWT::Algorithm::HS256` | JWT signing and verification algorithm. |
 | `token_strategy` | `Symbol` | `:jwt` | Token representation strategy: `:jwt` or `:opaque`. |
 | `issue_refresh_tokens` (`issue_refresh_tokens?`) | `Bool` | `true` | Whether `AccessToken` issues a `refresh_token` by default. |
-| `grant_types` | `Array(String)` | `%w[authorization_code client_credentials password refresh_token implicit urn:ietf:params:oauth:grant-type:device_code challenge_response urn:ietf:params:oauth:grant-type:challenge]` | Enabled OAuth2 grant types. |
+| `grant_types` | `Array(String)` | `%w[authorization_code client_credentials password refresh_token implicit urn:ietf:params:oauth:grant-type:device_code challenge_response urn:ietf:params:oauth:grant-type:challenge social urn:ietf:params:oauth:grant-type:social urn:ietf:params:oauth:grant-type:token-exchange]` | Enabled OAuth2 grant types. A client still uses only the grants its own list names. |
+| `may_act` | `Proc(MayActRequest, Bool)?` | `nil` | Token exchange: whether the actor may act for the subject, for a subject token without a `may_act` claim. Unset, every exchange is refused. See [Delegate to Agents](/authly/how-to/delegate-to-agents). |
 
 ---
 
@@ -1775,6 +1912,7 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `access_ttl` | `Time::Span` | `1.hour` | Access token lifetime (`expires_in`). |
+| `token_exchange_ttl` | `Time::Span` | `15.minutes` | Longest lifetime of a token issued by token exchange; never past the subject token's `exp`. |
 | `refresh_ttl` | `Time::Span` | `1.day` | Individual refresh token lifetime. |
 | `refresh_absolute_ttl` | `Time::Span` | `30.days` | Maximum lifetime of an entire refresh token rotation family (`fexp`). |
 | `code_ttl` | `Time::Span` | `5.minutes` | Authorization code lifetime. |
@@ -1948,6 +2086,7 @@ Exchanges an authorization grant for an `AccessToken`.
 | `refresh_token` | `refresh_token`, `client_id`, `client_secret` | `scope` (may only narrow original scope) |
 | `urn:ietf:params:oauth:grant-type:device_code` | `device_code`, `client_id`, `client_secret` | — |
 | `challenge_response` / `urn:ietf:params:oauth:grant-type:challenge` | `client_id`, `challenge_id`, `response` | `client_secret`, `scope`, `key_id`, `algorithm` |
+| `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693) | `client_id`, `client_secret`, `subject_token`, `subject_token_type` | `scope` (inside the subject token's), `actor_token` + `actor_token_type`, `requested_token_type` (`urn:ietf:params:oauth:token-type:access_token` only) |
 
 ### Success Response (`200 OK`, `Cache-Control: no-store`)
 ```json
@@ -1964,7 +2103,7 @@ Exchanges an authorization grant for an `AccessToken`.
 ```
 
 ::: info
-`refresh_token` and `id_token` are omitted from the JSON payload when `nil`.
+`refresh_token` and `id_token` are omitted from the JSON payload when `nil`. A token exchange answers with neither, and adds `"issued_token_type": "urn:ietf:params:oauth:token-type:access_token"`; its token carries an `act` claim (see [Delegate to Agents](/authly/how-to/delegate-to-agents)).
 :::
 
 ---
@@ -1991,7 +2130,7 @@ Both endpoints require client authentication (`client_secret_basic` or `client_s
 <Tab title="POST /oauth/introspect">
 
 - Form param: `token` (required).
-- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`.
+- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`. An active token's `aud` and `act` (RFC 8693: who acts for `sub`) are added when it has them.
 
 </Tab>
 
@@ -2074,8 +2213,8 @@ module Authly::AuthorizableClient
   abstract def authorized?(client_id : String, client_secret : String)
   abstract def allowed_scopes?(client_id : String, scopes : String) : Bool
 
-  # Not declared, but every grant calls it: a custom client store must define it.
-  def allowed_grant_type?(client_id : String, grant_type : String) : Bool
+  # Every grant asks it before it issues a token.
+  abstract def allowed_grant_type?(client_id : String, grant_type : String) : Bool
 
   def valid_client?(client_id : String) : Bool
   def client_public_key(client_id : String) : String?
@@ -2247,6 +2386,49 @@ end
 
 </Tabs>
 
+
+---
+
+## Token Exchange (`Authly::TokenExchange`, RFC 8693)
+
+The grant `urn:ietf:params:oauth:grant-type:token-exchange` trades a person's access token for a delegated one
+whose `act` claim names the agent acting for them. The recipe is in
+[Delegate to Agents with Token Exchange](/authly/how-to/delegate-to-agents).
+
+<!-- skip: signatures, not a program -->
+```crystal title="src/authly/grants/token_exchange.cr"
+class Authly::TokenExchange
+  include GrantStrategy
+
+  GRANT_TYPE        = "urn:ietf:params:oauth:grant-type:token-exchange"
+  ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token"
+  JWT_TOKEN_TYPE    = "urn:ietf:params:oauth:token-type:jwt"
+  MAX_ACTORS        = 8
+
+  def initialize(client_id : String, client_secret : String, subject_token : String, subject_token_type : String,
+                 actor_token = "", actor_token_type = "", requested_token_type = "", scope = "")
+end
+
+# What `Configuration#may_act` is asked.
+record Authly::MayActRequest, subject : String, actor : String, client_id : String, scopes : Array(String)
+
+module Authly::GrantStrategy
+  # Hooks a grant overrides to shape the token (token exchange does):
+  def actor_claim : JSON::Any?      # the `act` claim (nil)
+  def not_after : Time?             # the latest the token may expire (nil)
+  def issues_refresh? : Bool?       # nil: as the configuration says
+  def issued_token_type : String?   # added to the answer (nil)
+  def id_token? : Bool              # whether an `openid` scope gets an ID token (true)
+end
+
+module Authly::TokenStrategy
+  # The claims of an active access token, nil otherwise. A custom strategy that does not override it can
+  # exchange no token.
+  def active_claims(token : String) : Hash(String, JSON::Any)?
+end
+```
+
+`IssuanceOptions` reserves the `act` claim; `may_act` may be set there, as the `sub` of the one actor allowed.
 
 ---
 

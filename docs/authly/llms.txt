@@ -14,6 +14,7 @@
 - [Configure Asymmetric Keys, Key Rotation & JWKS](https://azutoolkit.org/docs/authly/how-to/key-rotation-and-jwks): Sign tokens with RS256/ES256, rotate signing keys with zero downtime, and publish /.well-known/jwks.json.
 - [Configure Dynamic Client Registration & Device Flow](https://azutoolkit.org/docs/authly/how-to/dynamic-client-registration): Enable RFC 7591 Dynamic Client Registration and RFC 8628 Device Authorization with rate-limiting protection.
 - [Configure Social Sign-In](https://azutoolkit.org/docs/authly/how-to/social-sign-in): Configure Google, GitHub, Apple, Microsoft, Discord, and custom OAuth2/OIDC social sign-in flows.
+- [Delegate to Agents with Token Exchange](https://azutoolkit.org/docs/authly/how-to/delegate-to-agents): Let an AI agent act for a signed-in person with OAuth 2.0 Token Exchange (RFC 8693).
 - [Reference](https://azutoolkit.org/docs/authly/reference/): Exhaustive technical specifications for Authly's configuration, HTTP endpoints, Crystal APIs, and error codes.
 - [`Authly::Configuration`](https://azutoolkit.org/docs/authly/reference/configuration): Complete reference of every setting, store, callback, and TTL on Authly::Configuration.
 - [HTTP Endpoints & Wire Protocol](https://azutoolkit.org/docs/authly/reference/http-endpoints): Complete HTTP wire protocol specification for every endpoint mounted by Authly::Handler.
