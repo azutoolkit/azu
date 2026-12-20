@@ -52,7 +52,9 @@ module Azu
       end
 
       private def verify_requirement!(principal : Principal, route : Router::Route, auth : Configuration) : Nil
-        return unless req = route.effective_requirement(auth)
+        req = route.effective_requirement(auth)
+        verify_agent!(principal, req, auth)
+        return unless req
 
         unless req.role_and_permissions_satisfied_by?(principal, auth.roles)
           raise Response::AuthorizationError.new(
@@ -62,6 +64,18 @@ module Azu
         end
 
         verify_mfa!(principal, route, req, auth) if req.mfa_requirement?
+      end
+
+      # An agent the route's rules (or `c.auth.agents = :opt_in`) keep out: 403 with the rule's own code.
+      private def verify_agent!(principal : Principal, req : Access::Requirement?, auth : Configuration) : Nil
+        return unless principal.agent?
+        code = if req
+                 req.agent_refusal(principal, auth.agents_opt_in?)
+               elsif auth.agents_opt_in?
+                 "agents_not_allowed"
+               end
+        return unless code
+        raise Response::AuthorizationError.new(auth.agent_messages[code]? || auth.forbidden_message, code: code)
       end
 
       private def verify_mfa!(
@@ -351,13 +365,7 @@ module Azu
       # client `X-Forwarded-For` names when the peer is one of `config.trusted_proxies` (see `ClientAddress.client`).
       # The header alone is never believed (the sender writes it), and the port is left out (it changes per connection).
       private def client_ip(context : HTTP::Server::Context) : String?
-        peer = context.request.remote_address
-        return peer.try(&.to_s) unless peer.is_a?(Socket::IPAddress)
-        parsed = Handler::ClientAddress.parse(peer.address) || return peer.address
-
-        trusted = (@config || Azu.current_config).trusted_proxy_networks
-        client = Handler::ClientAddress.client(parsed, context.request.headers.get?("X-Forwarded-For"), trusted)
-        Handler::ClientAddress.to_s(client || parsed)
+        Handler::ClientAddress.of(context.request, (@config || Azu.current_config).trusted_proxy_networks)
       end
     end
   end
@@ -402,15 +410,9 @@ module Azu
         auth = @authenticator || auth_cfg.authenticator
 
         begin
-          unless auth
-            raise Response::AuthenticationError.new(
-              auth_cfg.unauthorized_message,
-              code: auth_cfg.unauthorized_code,
-              www_authenticate: auth_cfg.www_authenticate
-            )
-          end
-
-          principal = auth.authenticate(context)
+          # A principal an earlier stage set (`Handler::AgentGate`) is kept: that stage checked the credentials.
+          # Without one, and without an authenticator, nobody gets in.
+          principal = context.principal? || auth.try(&.authenticate(context))
           unless principal
             raise Response::AuthenticationError.new(
               auth_cfg.unauthorized_message,

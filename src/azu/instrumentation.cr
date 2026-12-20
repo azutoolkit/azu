@@ -72,7 +72,17 @@ module Azu
       error_code : String?,
       duration : Time::Span,
       request_id : String?,
-      client_address : String? = nil
+      client_address : String? = nil do
+      # The agent that made the request, when an agent made it (`Auth::Principal#agent?`).
+      def agent_id : String?
+        principal.as?(Auth::Agent).try(&.agent_id)
+      end
+
+      # The person the agent acted for, when it acted for one (`Auth::Agent#delegator`).
+      def delegator_id : String?
+        principal.as?(Auth::Agent).try(&.delegator).try(&.id)
+      end
+    end
 
     # One delivery attempt of `azu/mail`: who built the message and how it went. No address, subject or body.
     record MailEvent,

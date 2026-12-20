@@ -141,6 +141,14 @@ module Azu
         @headers["X-Request-ID"] = id
       end
 
+      # Calls as an agent from now on: every request carries `Authorization: Bearer <token>` (for
+      # `Handler::AgentGate`, or any bearer authenticator). Clears the client's cookies, since an agent has none.
+      def as_agent(token : String) : self
+        @cookies.clear
+        @headers["Authorization"] = "Bearer #{token}"
+        self
+      end
+
       # Starts (or extends) a session of the in-memory session adapter and logs this client into it.
       def login_with(& : SessionAdapter::Values ->) : self
         sessions = sessions()

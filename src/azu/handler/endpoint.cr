@@ -392,6 +392,23 @@ module Azu
         self.route_options = own_route_options.with_requirement(Azu::Access.social(*providers))
       end
 
+      # Refuses AI agents (`principal.agent?`), delegated or not, with `403 humans_only`: approvals, payments, anything
+      # a person must decide. Also leaves the route out of the MCP tools.
+      def self.humans_only! : Nil
+        self.route_options = own_route_options.with_requirement(Azu::Access.humans_only)
+      end
+
+      # Lets agents call this endpoint when `c.auth.agents = :opt_in` (they already may by default).
+      def self.agents_allowed! : Nil
+        self.route_options = own_route_options.with_requirement(Azu::Access.agents_allowed)
+      end
+
+      # An agent must act for a person (an RFC 8693 `act` token) and hold every one of `scopes`, or it gets
+      # `403 delegation_required`. A person passes.
+      def self.require_delegation(*scopes : Symbol | String) : Nil
+        self.route_options = own_route_options.with_requirement(Azu::Access.delegated(*scopes))
+      end
+
       # Combines an explicit `Azu::Access::Requirement` into this endpoint's route options.
       def self.requires(requirement : Azu::Access::Requirement) : Nil
         self.route_options = own_route_options.with_requirement(requirement)
