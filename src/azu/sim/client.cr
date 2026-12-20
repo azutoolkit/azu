@@ -26,6 +26,7 @@ module Azu
         label = "#{method} #{target}"
         task = world.current_task
         task.faulted = false
+        task.exception = nil
         origin = world.event("http.request", label, request_id: id)
         world.sleep(world.latency)
         lose(world, "request lost: #{label}")
@@ -55,7 +56,7 @@ module Azu
 
       private def server_error(world : World, label : String, response : Testing::Response) : Nil
         return if Sim.allow_server_errors?
-        reason = response.error.try { |ex| "#{ex.class}: #{ex.message}" } || response.body[0, 300]
+        reason = world.current_task.exception || response.error.try { |ex| "#{ex.class}: #{ex.message}" } || response.body[0, 300]
         world.fail("INVARIANT_VIOLATION", "Azu::Sim::NoServerErrors", "#{label} answered #{response.status_code} with no injected fault to explain it: #{reason}")
       end
     end

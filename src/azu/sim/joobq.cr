@@ -232,6 +232,7 @@ module Azu
     end
 
     on_universe_start { Jobs.reset }
+    self.job_replayer = ->(queue : String, payload : String) { ::JoobQ.enqueue(queue, payload); nil }
   end
 end
 

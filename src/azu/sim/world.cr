@@ -35,6 +35,8 @@ module Azu
         property? faulted = false
         property halts = 0
         property atomic = 0
+        # The last unhandled exception a handler reported in this task (what a 500 hides from the client).
+        property exception : String?
 
         def initialize(@id, @name)
         end
@@ -219,6 +221,15 @@ module Azu
         current_task.faulted = true
         event("fault", detail.empty? ? kind : "#{kind}: #{detail}")
         true
+      end
+
+      # :nodoc:
+      #
+      # An unhandled exception the app reported (`Instrumentation.on_exception`), kept for the request's verdict.
+      def exception_seen(text : String) : Nil
+        return if @stopping
+        current_task.exception = text
+        event("exception", text)
       end
 
       # A random span up to *max*, from the fault stream (how long a lost request takes to time out, ...).

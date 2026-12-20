@@ -13,6 +13,7 @@ require "./world"
 require "./stdlib_patches"
 require "./client"
 require "./context"
+require "./bundle"
 require "./runner"
 require "./mcp_server"
 
@@ -133,6 +134,12 @@ module Azu
     def self.parse_seed(text : String) : UInt64?
       text = text.strip.downcase
       text.starts_with?("0x") ? text[2..].to_u64?(16) : text.to_u64?
+    end
+
+    # A 500 tells the client nothing: the report the app's Rescuer made says what was raised, and where.
+    Instrumentation.on_exception(-> { !@@world.nil? }) do |report|
+      where = report.location.try { |frame| " at #{frame.file}:#{frame.line}" }
+      @@world.try(&.exception_seen("#{report.exception_class}: #{report.message}#{where}"))
     end
 
     # Seed number *index* of a run that starts at *base* (SplitMix64), so neighbouring seeds share nothing.

@@ -30,7 +30,8 @@ module Azu
       def repro_cmd : String
         String.build do |io|
           io << Sim.command << " --replay " << seed_text
-          io << " --scenario " << Process.quote(@scenario) if Sim.scenarios.size > 1
+          io << Sim.repro_options
+          io << " --scenario " << Process.quote(@scenario) if Sim.scenarios.size > 1 && Sim.repro_options.empty?
           io << " --faults " << @faults << " --fault-rate " << @faults.rate if @faults.active?
         end
       end
@@ -193,6 +194,9 @@ module Azu
       end
 
       @seeds = 100
+      @seeds_given = false
+      @bundle : String? = nil
+      @jitter : Int32? = nil
       @seed_base : UInt64? = nil
       @replay : UInt64? = nil
       @faults = [] of String
@@ -232,13 +236,15 @@ module Azu
       private def parse : Nil
         OptionParser.parse(@args.dup) do |parser|
           parser.banner = "Usage: #{Sim.command} [options]"
-          parser.on("--seeds N", "Universes to run per scenario (default 100)") { |value| @seeds = positive(value, "--seeds") }
+          parser.on("--seeds N", "Universes to run per scenario (default 100)") { |value| @seeds = positive(value, "--seeds"); @seeds_given = true }
           parser.on("--seed SEED", "First seed; the others follow from it (default: random, printed)") { |value| @seed_base = Sim.parse_seed(value) || raise(Usage.new("--seed takes a number or 0x hex, not #{value.inspect}")) }
           parser.on("--replay SEED", "Run exactly this universe again") { |value| @replay = Sim.parse_seed(value) || raise(Usage.new("--replay takes a number or 0x hex, not #{value.inspect}")) }
           parser.on("--scenario NAME", "Only this scenario") { |value| @scenario = value }
           parser.on("--faults LIST", "Faults to inject: #{Faults::KINDS.keys.join(",")}") { |value| @faults = value.split(',').map(&.strip).reject(&.empty?) }
           parser.on("--chaos", "Inject every kind of fault") { @chaos = true }
           parser.on("--fault-rate RATE", "Chance of an enabled fault where it can happen (default 0.05)") { |value| @rate = value.to_f? || raise(Usage.new("--fault-rate takes a number between 0 and 1")) }
+          parser.on("--replay-bundle FILE", "Replay a Flight Recorder bundle; with --seeds, in many universes around it") { |value| @bundle = value }
+          parser.on("--jitter MS", "With --replay-bundle: move each input by up to this much (default 50 with --seeds, else 0)") { |value| @jitter = value.to_i? || raise(Usage.new("--jitter takes milliseconds")) }
           parser.on("--json", "One JSON document on stdout") { @json = true }
           parser.on("--trace-json", "With --replay: the JSON document carries the whole timeline") { @trace_json = @json = true }
           parser.on("--keep-going", "Do not stop at the first failing seed") { @keep_going = true }
@@ -252,7 +258,9 @@ module Azu
           parser.missing_option { |flag| raise Usage.new("#{flag} needs a value") }
           parser.unknown_args { |rest| raise Usage.new("unexpected argument #{rest.first}") unless rest.empty? }
         end
-        raise Usage.new("--trace-json goes with --replay") if @trace_json && @replay.nil?
+        # A bundle alone is one universe with the recorded timing
+        @replay ||= 0_u64 if @bundle && !@seeds_given
+        raise Usage.new("--trace-json goes with --replay or --replay-bundle") if @trace_json && @replay.nil?
       end
 
       @help = false
@@ -287,6 +295,17 @@ module Azu
       end
 
       private def selected : Array(Scenario)
+        if path = @bundle
+          raise Usage.new("no such bundle: #{path}") unless File.file?(path)
+          bundle = begin
+            FlightRecorder::Bundle.read(path)
+          rescue ex : JSON::ParseException | JSON::SerializableError | ArgumentError
+            raise Usage.new("#{path} is not a replay bundle: #{ex.message}")
+          end
+          jitter = @jitter || (@seeds_given ? 50 : 0)
+          Sim.repro_options = " --replay-bundle #{Process.quote(path)}#{" --jitter #{jitter}" if jitter > 0}"
+          return [BundleReplay.scenario(bundle, jitter.milliseconds)]
+        end
         raise Usage.new("no scenario is defined: call Azu::Sim.scenario before Azu::Sim.main") if Sim.scenarios.empty?
         return Sim.scenarios unless name = @scenario
         found = Sim.scenarios.select { |scenario| scenario.name == name }

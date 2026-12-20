@@ -5,7 +5,7 @@
 # Outside a running world each reopening calls the original. The file is only compiled with `-Dazu_sim`
 # (`sim.cr` refuses otherwise), so a production binary has none of it.
 #
-# Written against Crystal 1.22. `spec/azu/sim/stdlib_patches_spec.cr` pins each reopening: run it before
+# Written against Crystal 1.22. `spec/azu/sim/sim_spec.cr` pins each reopening: run it before
 # moving the Crystal floor.
 
 class Fiber

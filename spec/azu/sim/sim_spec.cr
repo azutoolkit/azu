@@ -384,3 +384,68 @@
     end
   end
 {% end %}
+{% if flag?(:azu_sim) %}
+  module SimSpec
+    struct Stock
+      include Azu::Routable
+
+      class_property left = 1
+
+      # Oversells when two requests check before either has taken the item.
+      def call(context : HTTP::Server::Context)
+        raise "oversold" if Stock.left <= 0 && context.request.query_params["strict"]?
+        available = Stock.left > 0
+        sleep 2.milliseconds
+        Stock.left -= 1 if available
+        raise "stock is negative" if Stock.left < 0
+        context.response << (available ? "yours" : "sold out")
+      end
+    end
+
+    BUNDLE_APP = Azu::App.new.tap do |app|
+      app.config.env = Azu::Environment::Test
+      app.routes { post "/buy", Stock }
+    end
+  end
+
+  describe Azu::Sim::BundleReplay do
+    before_each do
+      Azu::Sim.reset
+      Azu::Sim.setup { SimSpec::Stock.left = 1 }
+      Azu::Sim.replay_client { |sim, _| sim.client(SimSpec::BUNDLE_APP) }
+    end
+
+    it "replays the recorded inputs at their recorded times, and many universes around them" do
+      inputs = [
+        Azu::FlightRecorder::Input.new("http", Time.utc(2026, 5, 1, 9, 0, 0), "POST", "/buy", {"Authorization" => "[FILTERED]", "X-Tenant" => "acme"}, request_id: "req-a"),
+        Azu::FlightRecorder::Input.new("http", Time.utc(2026, 5, 1, 9, 0, 0, nanosecond: 30_000_000), "POST", "/buy", request_id: "req-b"),
+      ]
+      path = File.join(Dir.tempdir, "azu_sim_bundle_#{Process.pid}.json")
+      File.write(path, Azu::FlightRecorder::Bundle.new("RuntimeError", "stock is negative", "req-b", inputs).to_json)
+      begin
+        # As recorded (30 ms apart) the second buyer is told it is sold out
+        exact = IO::Memory.new
+        Azu::Sim::CLI.new(["--replay-bundle", path, "--trace-json"], exact).run.should eq 0
+        trace = JSON.parse(exact.to_s)["trace"].as_a
+        trace.select { |event| event["kind"] == "http.request" }.map(&.["request_id"]).should eq %w[req-a req-b]
+
+        # Moved by up to 40 ms either way, some universe has them overlap: the production failure
+        output = IO::Memory.new
+        Azu::Sim::CLI.new(["--replay-bundle", path, "--seeds", "200", "--seed", "1", "--jitter", "40", "--json"], output).run.should eq 1
+        report = JSON.parse(output.to_s)
+        report["invariant"].should eq "Azu::Sim::NoServerErrors"
+        report["message"].as_s.should contain "stock is negative"
+        report["repro_cmd"].as_s.should contain "--replay #{report["seed"]} --replay-bundle #{path} --jitter 40"
+
+        again = IO::Memory.new
+        Azu::Sim::CLI.new(["--replay", report["seed"].as_s, "--replay-bundle", path, "--jitter", "40", "--json"], again).run.should eq 1
+        JSON.parse(again.to_s)["trace_digest"].should_not be_nil
+
+        Azu::Sim::CLI.new(["--replay-bundle", "/nope.json"], IO::Memory.new, IO::Memory.new).run.should eq 2
+      ensure
+        File.delete?(path)
+        Azu::Sim.repro_options = ""
+      end
+    end
+  end
+{% end %}
