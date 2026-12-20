@@ -14,8 +14,11 @@ module Azu
       getter trace : Trace
       getter leaked : Int32
       getter real : ::Time::Span
+      # Of `real`, the time spent waiting on the outside world (a database server, subprocesses).
+      getter external : ::Time::Span
 
-      def initialize(@scenario, @seed, @status, @invariant, @message, @virtual_time_ms, @faults, @trace, @leaked, @real)
+      def initialize(@scenario, @seed, @status, @invariant, @message, @virtual_time_ms, @faults, @trace, @leaked, @real,
+                     @external = ::Time::Span.zero)
       end
 
       def ok? : Bool
@@ -48,6 +51,7 @@ module Azu
           json.field "faults", @faults.kinds.to_a.sort!
           json.field "trace_digest", @trace.digest
           json.field "leaked_fibers", @leaked if @leaked > 0
+          json.field "external_ms", @external.total_milliseconds.round.to_i64 if @external > ::Time::Span.zero
           json.field "repro_cmd", repro_cmd
           json.field "trace", @trace if trace
         end
@@ -119,7 +123,8 @@ module Azu
         Sim.universe_end_hooks.each(&.call(world))
         failure = world.failure
         Result.new(scenario.name, seed, failure.try(&.status) || "OK", failure.try(&.name), failure.try(&.message),
-          world.now_us // 1_000, @faults, world.trace, world.leaked, ::Time.instant - started)
+          world.now_us // 1_000, @faults, world.trace, world.leaked, ::Time.instant - started,
+          ::Time::Span.new(nanoseconds: world.external_ns))
       end
 
       # *seeds* universes of each scenario, starting at *base*; stops at the first failure unless *keep_going*.
@@ -158,7 +163,7 @@ module Azu
           "two runs of this seed differ from event #{position}: `#{first}` then `#{second}`. Something outside the simulator " \
           "decides the order (real I/O, a thread, state kept between universes); the original failure was " \
           "#{result.status} #{result.invariant}: #{result.message}",
-          result.virtual_time_ms, result.faults, result.trace, result.leaked, result.real)
+          result.virtual_time_ms, result.faults, result.trace, result.leaked, result.real, result.external)
       end
 
       private def check_invariants(world : World) : Nil

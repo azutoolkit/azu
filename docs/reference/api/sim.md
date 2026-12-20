@@ -13,6 +13,7 @@ explains the model; [Simulate your app](../../how-to/testing/simulate-your-app.m
 |---|---|
 | `azu/sim` | The simulator, the simulated network, the command line, the MCP tools, bundle replay |
 | `azu/sim/sqlite` | `Azu::Sim::SQLite`: the simulated database (needs the `sqlite3` shard) |
+| `azu/sim/postgres` | `Azu::Sim::Postgres`: a real PostgreSQL in the universe (needs the `pg` shard) |
 | `azu/sim/joobq` | `Azu::Sim::Jobs`: the simulator as JoobQ's worker (needs the `joobq` shard) |
 
 ## Defining a simulation
@@ -55,8 +56,8 @@ raises `Azu::Sim::NetworkError` when the `network` fault loses the request or it
 |---|---|
 | `network` | A request or its response is lost |
 | `duplicate` | A request or a job is delivered twice |
-| `db-deadlock` | A statement inside a transaction raises `Azu::Sim::SQLite::Deadlock` |
-| `db-disconnect` | A statement raises `DB::ConnectionLost` |
+| `db-deadlock` | A statement inside a transaction raises `Azu::Sim::SQLite::Deadlock` (with `azu/sim/postgres`: a `PQ::PQError` with SQLSTATE `40P01`, before the statement is sent) |
+| `db-disconnect` | A statement raises `DB::ConnectionLost`; with `azu/sim/postgres` the connection is closed for real, so the server releases what its session held (advisory locks included) |
 | `clock-skew` | The wall clock steps by up to five seconds either way; the monotonic clock does not |
 | `job-crash` | A worker dies before a job, or after running it and before acknowledging it; the job runs again after `Azu::Sim::Jobs.visibility_timeout` |
 
@@ -75,6 +76,36 @@ so create the schema in `setup`.
   fails after `Azu::Sim::SQLite.lock_timeout` (5 seconds).
 * A transaction that read rows another transaction has changed since fails when it writes
   (`sql.conflict`).
+
+## A real PostgreSQL
+
+`require "azu/sim/postgres"` before the app, and set `Azu::Sim::Postgres.url` to its database. The
+require selects CQL's crystal-db driver (`AZU_CQL_DRIVER=db`): the native engine reads from its
+connections in fibers of its own, which would hold a universe up.
+
+* Each statement is a `sql` event with its bound values and takes 50 microseconds to 2 milliseconds of
+  virtual time. The round trip is a wait on the outside world (below), so statements reach the server one
+  at a time, in the order the seed chose.
+* Locks are the server's. A statement that waits for a lock another task holds is a `lock.wait` event;
+  the other tasks go on, and the statement continues at `lock.granted`. The world tells such a wait from a
+  slow statement by reading `pg_locks` on a connection of its own.
+* A real deadlock is resolved by the server after its `deadlock_timeout` (one second of real time by
+  default): the victim's statement raises SQLSTATE `40P01`.
+* Empty the tables yourself before each universe, in `Azu::Sim.on_universe_start`.
+
+## Waits on the outside world
+
+A read from a socket or a pipe, `Socket#connect`, `Process#wait` and a blocking system call (`Fiber.syscall`,
+which DNS lookups and `flock` go through) are external windows: while one is open no other task runs and
+virtual time does not move; the simulator waits in real time. A subprocess
+under a `select` timeout therefore sees none of its real duration. Mark anything else that blocks on the
+outside with `Azu::Sim.external { ... }`.
+
+* A universe replays as long as the outside answers the same for the same inputs. The nondeterminism
+  check finds out when it does not.
+* `World#external_limit` (60 seconds of real time) bounds one wait; past it the universe fails with
+  `EXTERNAL_TIMEOUT`.
+* The real time spent waiting is the report's `external_ms`. It is not part of the timeline.
 
 ## Jobs
 
@@ -118,11 +149,12 @@ Exit codes: `0` every universe green, `1` a universe failed, `2` the call was wr
 
 | Field | Meaning |
 |---|---|
-| `status` | `OK`, `INVARIANT_VIOLATION`, `UNHANDLED_EXCEPTION`, `DEADLOCK`, `EVENT_LIMIT` or `NONDETERMINISM` |
+| `status` | `OK`, `INVARIANT_VIOLATION`, `UNHANDLED_EXCEPTION`, `DEADLOCK`, `EVENT_LIMIT`, `EXTERNAL_TIMEOUT` or `NONDETERMINISM` |
 | `seed` | The failing seed, in hex |
 | `scenario`, `invariant`, `message` | What failed. For an exception, `invariant` is its class |
 | `virtual_time_ms` | When, in the universe |
 | `repro_cmd` | The command that runs this universe again, with its faults |
+| `external_ms` | Real time spent waiting on the outside world, with `--replay` (absent when none) |
 | `universes`, `first_seed`, `total_virtual_time_ms`, `real_time_ms` | The run |
 
 ### Timeline events
@@ -135,6 +167,7 @@ where known `request_id` and `cause` (the event it answers).
 | `task.spawn` | A fiber is spawned |
 | `http.request`, `http.response` | A simulated client sends and receives |
 | `sql`, `sql.lock_wait`, `sql.lock_timeout`, `sql.conflict` | The simulated database |
+| `lock.wait`, `lock.granted` | A statement waits for a PostgreSQL lock another task holds, and gets it |
 | `job.enqueued`, `job.scheduled`, `job.started`, `job.completed`, `job.retrying`, `job.dead` | The simulated worker |
 | `fault` | A fault is injected |
 | `exception` | The app reported an unhandled exception (what a 500 hides) |
