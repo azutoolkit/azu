@@ -120,3 +120,5 @@ docs/how-to/migrate-to-1.0.md
 docs/how-to/testing/simulate-your-app.md
 docs/reference/api/flight-recorder.md
 docs/how-to/ai/work-with-coding-agents.md
+docs/reference/api/contracts.md
+docs/how-to/testing/guard-behavior-with-contracts.md

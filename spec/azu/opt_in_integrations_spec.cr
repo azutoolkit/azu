@@ -3,9 +3,9 @@ require "file_utils"
 
 # Azu core must stay usable without the cql and joobq shards: anything that needs one lives in
 # an opt-in directory that src/azu.cr does not glob. `dev` (the dashboard and performance tooling) and
-# `testing` (the in-process test client) are opt-in too, but need no extra shard.
+# `testing` (the in-process test client) and `contract` (runtime contracts) are opt-in too, but need no extra shard.
 describe "opt-in database integrations" do
-  opt_in_dirs = %w(cql dev features flight_recorder inertia joobq mail mcp sim testing vite)
+  opt_in_dirs = %w(contract cql dev features flight_recorder inertia joobq mail mcp sim testing vite)
 
   it "does not glob the whole azu directory" do
     File.read("src/azu.cr").should_not contain(%(require "./azu/**"))
