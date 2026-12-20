@@ -95,25 +95,38 @@
 <section class="page-hero">
   <div class="wrap">
     <p class="crumbs"><a href="../../ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> AI agents</p>
-    <p class="eyebrow">AI-ready</p>
-    <h1 class="reveal">Built for agents. <span class="stroke">Verified<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span> by the compiler.</h1>
-    <p class="lead">An agent writes plausible code quickly. Crystal's compiler refuses the part that is wrong: a field the contract does not have, a response of another type, a <code>nil</code> nobody handled. Around that check the toolkit gives an agent what it needs to work without guessing: endpoints as MCP tools, a CLI that answers in JSON, approval by a person, and a simulator that replays a failure from its seed.</p>
-    <div class="ai-start">
-      <div class="window ai-command" data-copy>
+    <div class="ai-hero">
+      <div>
+      <p class="eyebrow">AI-ready</p>
+      <h1 class="reveal">Built for agents. <span class="stroke">Verified<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span> by the compiler.</h1>
+      <p class="lead">An agent writes plausible code quickly. Crystal's compiler refuses the part that is wrong: a field the contract does not have, a response of another type, a <code>nil</code> nobody handled. Around that check the toolkit gives an agent what it needs to work without guessing: endpoints as MCP tools, a CLI that answers in JSON, approval by a person, and a simulator that replays a failure from its seed.</p>
+      <div class="ai-start">
+        <div class="window ai-command" data-copy>
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">in an existing project</span></div>
 <pre class="code" data-lang="sh" aria-label="The command that sets a project up for agents" tabindex="0"><code><span class="tok-d">azu</span> agents:init <span class="tok-y">--mcp</span></code></pre>
 </div>
-      <a class="btn btn-ghost" href="https://azutoolkit.org/docs/azu/how-to/ai/work-with-coding-agents">Read the guide <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="https://azutoolkit.org/docs/azu/how-to/ai/work-with-coding-agents">Read the guide <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <p class="sim">Writes <code>AGENTS.md</code>, a <code>CLAUDE.md</code> that imports it, and <code>.mcp.json</code>. <code>azu new</code> writes the first two for a new project.</p>
+      </div>
+      <nav class="ai-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#pillars"><strong>The four pillars</strong><span>Contracts, tooling, durable runs, identity: code beside what a machine reads</span></a></li>
+          <li><a href="#setup"><strong>Set up</strong><span><code>AGENTS.md</code>, skills for your agent, the toolkit MCP server</span></a></li>
+          <li><a href="#verify"><strong>Verify</strong><span><code>azu verify</code> and deterministic simulation</span></a></li>
+          <li><a href="#practice"><strong>In practice</strong><span>Vintage: review and landing for what agents write</span></a></li>
+          <li><a href="#status"><strong>Status</strong><span>What is shipped, in preview, and not released</span></a></li>
+        </ol>
+      </nav>
     </div>
-    <p class="sim">Writes <code>AGENTS.md</code>, a <code>CLAUDE.md</code> that imports it, and <code>.mcp.json</code>. <code>azu new</code> writes the first two for a new project.</p>
-    <ul class="hero-meta"><li class="pill"><span class="dot" aria-hidden="true"></span> MCP tools, simulation, <code>azu verify</code>: shipped</li><li class="pill">Toolkit MCP server: preview</li><li class="pill"><a href="#status">What is not shipped yet</a></li></ul>
   </div>
 </section>
 
 <section class="section-tight" id="pillars">
   <div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">Four pillars</p>
+      <p class="eyebrow">The four pillars</p>
       <h2>The code you write, and what a machine reads</h2>
       <p class="lead">On the left, Crystal or a command. On the right, what an agent gets back. Nothing on the right is written by hand: it is derived from the left.</p>
     </div>
@@ -128,12 +141,13 @@
 
       <div class="pillar-panel" role="tabpanel" id="panel-contracts" aria-labelledby="tab-contracts" tabindex="0">
         <div class="pillar-text">
-          <h3>Zero-drift contracts <span class="badge badge-shipped">Shipped</span></h3>
+          <h3>Zero-drift contracts</h3>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
           <p>An endpoint names its request and its response. From that one declaration come the validation, the 422 problem document, the OpenAPI 3.1 schema and, with <code>mcp_tool</code>, the tool an agent calls. The <code>size: 3..80</code> rule is <code>minLength</code> and <code>maxLength</code> in the schema because both are read from the same line. <a href="https://azutoolkit.org/docs/azu/reference/api/mcp">MCP tools</a> · <a href="https://azutoolkit.org/docs/azu/reference/api/structured">Structured input</a> · <a href="https://azutoolkit.org/docs/azu/reference/api/openapi">OpenAPI</a></p>
         </div>
         <div class="pair">
           <div class="window" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">create_post_endpoint.cr</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">create_post_endpoint.cr</span><span class="pair-tag">you write</span></div>
 <pre class="code" data-lang="cr" aria-label="An endpoint offered as an MCP tool" tabindex="0"><code><span class="tok-k">require</span> <span class="tok-s">&quot;azu&quot;</span>
 <span class="tok-k">require</span> <span class="tok-s">&quot;azu/mcp&quot;</span>
 
@@ -162,7 +176,7 @@
 <span class="tok-k">end</span></code></pre>
 </div>
           <div class="window">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">tools/list → create_post</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">tools/list → create_post</span><span class="pair-tag">an agent reads</span></div>
 <pre class="code" data-lang="json" aria-label="The tool definition an agent receives" tabindex="0"><code>{
   <span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;create_post&quot;</span>,
   <span class="tok-v">&quot;description&quot;</span>: <span class="tok-s">&quot;Publish a blog post&quot;</span>,
@@ -190,12 +204,13 @@
 
       <div class="pillar-panel" role="tabpanel" id="panel-tooling" aria-labelledby="tab-tooling" tabindex="0">
         <div class="pillar-text">
-          <h3>A CLI and MCP server for agents <span class="badge badge-shipped">CLI: shipped</span> <span class="badge badge-preview">MCP server: preview</span></h3>
+          <h3>A CLI and MCP server for agents</h3>
+          <p class="badges"><span class="badge badge-shipped">CLI: shipped</span> <span class="badge badge-preview">MCP server: preview</span></p>
           <p>Every <code>azu</code> command that runs to an end takes <code>--json</code>: one document on stdout, log lines on stderr, and an exit code that says whether the call failed or was wrong. <code>azu context</code> reads the project from its files, so an agent learns the routes, models and versions before it compiles anything. The same facts, plus source, docs and telemetry, are MCP tools in the <a href="#mcp">Azu Toolkit MCP server</a>. <a href="https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents">Scripts and AI agents</a></p>
         </div>
         <div class="pair">
           <div class="window" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span><span class="pair-tag">you write</span></div>
 <pre class="code" data-lang="sh" aria-label="Commands an agent starts with" tabindex="0"><code><span class="tok-d">azu</span> context <span class="tok-y">--json</span>    <span class="tok-c"># this project, read from its files: nothing is compiled or run</span>
 <span class="tok-d">azu</span> commands <span class="tok-y">--json</span>   <span class="tok-c"># every command, option and generator: the CLI as data</span>
 <span class="tok-d">azu</span> routes <span class="tok-y">--json</span>     <span class="tok-c"># the routes with their request and response types</span>
@@ -205,7 +220,7 @@
 <span class="tok-d">azu</span> mcp serve <span class="tok-y">--config</span> /absolute/path/to/config.yml</code></pre>
 </div>
           <div class="window">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu context --json</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu context --json</span><span class="pair-tag">an agent reads</span></div>
 <pre class="code" data-lang="json" aria-label="The project described as JSON" tabindex="0"><code>{
   <span class="tok-v">&quot;v&quot;</span>: <span class="tok-n">1</span>,
   <span class="tok-v">&quot;project&quot;</span>: {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;blog&quot;</span>, <span class="tok-v">&quot;module&quot;</span>: <span class="tok-s">&quot;Blog&quot;</span>, <span class="tok-v">&quot;type&quot;</span>: <span class="tok-s">&quot;web&quot;</span>, <span class="tok-v">&quot;entry&quot;</span>: <span class="tok-s">&quot;src/blog.cr&quot;</span>},
@@ -226,12 +241,13 @@
 
       <div class="pillar-panel" role="tabpanel" id="panel-runtime" aria-labelledby="tab-runtime" tabindex="0">
         <div class="pillar-text">
-          <h3>Durable runs, a person decides <span class="badge badge-shipped">Shipped</span></h3>
+          <h3>Durable runs, a person decides</h3>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
           <p>A JoobQ workflow keeps every state change as history in Redis, so a run that waits an hour for a decision survives a deploy. <code>wait_for</code> pauses it without holding a worker; the signal comes from an endpoint you authenticate, after you checked that the caller may approve. For one call rather than a whole run, <code>mcp_tool ..., confirm: true</code> asks the handler's <code>approval</code> before the endpoint runs. <a href="https://azutoolkit.org/docs/joobq/how-to/wait-for-approval">Wait for approval</a> · <a href="../../ecosystem/joobq/#workflows">JoobQ workflows</a></p>
         </div>
         <div class="pair">
           <div class="window" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/workflows/order_review.cr</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/workflows/order_review.cr</span><span class="pair-tag">you write</span></div>
 <pre class="code" data-lang="cr" aria-label="A workflow that waits for approval" tabindex="0"><code><span class="tok-k">require</span> <span class="tok-s">&quot;joobq/pro&quot;</span>
 <span class="tok-k">include</span> <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</span>::<span class="tok-t">DSL</span>
 
@@ -245,7 +261,7 @@
 worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</span>::<span class="tok-t">Worker</span>.new.register(<span class="tok-t">OrderReview</span>).start</code></pre>
 </div>
           <div class="window">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">the decision, from outside the run</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">the decision, from outside the run</span><span class="pair-tag">an agent reads</span></div>
 <pre class="code" data-lang="cr" aria-label="Starting the run, signalling it and reading the decision" tabindex="0"><code><span class="tok-c"># start a run; keep its id with the order</span>
 id = worker.client.start(<span class="tok-s">&quot;order-review&quot;</span>, {order_id: 42_i64})
 
@@ -262,12 +278,13 @@ worker.client.result(id, timeout: <span class="tok-n">10</span>.seconds)[<span c
 
       <div class="pillar-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0">
         <div class="pillar-text">
-          <h3>Scoped identity <span class="badge badge-shipped">Scopes: shipped</span> <span class="badge badge-next">Agent principals: merged, not released</span></h3>
+          <h3>Scoped identity</h3>
+          <p class="badges"><span class="badge badge-shipped">Scopes: shipped</span> <span class="badge badge-next">Agent principals: merged, not released</span></p>
           <p>A tool call is not a second way in. It goes through the router as the principal the <code>/mcp</code> request authenticated, so the route's scopes, roles and policies decide, exactly as for HTTP. An agent whose token lacks <code>posts:write</code> gets the 403 as a tool error it can read; a request without credentials gets <code>401</code> and <code>WWW-Authenticate</code>, which tells an MCP client to sign in. Authly issues and verifies the tokens. <a href="https://azutoolkit.org/docs/azu/reference/api/auth">Auth</a> · <a href="../../ecosystem/authly/">Authly</a></p>
         </div>
         <div class="pair">
           <div class="window" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">publish_endpoint.cr</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">publish_endpoint.cr</span><span class="pair-tag">you write</span></div>
 <pre class="code" data-lang="cr" aria-label="A tool that needs a scope" tabindex="0"><code><span class="tok-k">struct</span> <span class="tok-t">PublishEndpoint</span>
   <span class="tok-k">include</span> <span class="tok-t">Azu</span>::<span class="tok-t">Endpoint</span>(<span class="tok-t">PublishRequest</span>, <span class="tok-t">Published</span>)
 
@@ -289,7 +306,7 @@ handlers = [
 ] of <span class="tok-t">HTTP</span>::<span class="tok-t">Handler</span></code></pre>
 </div>
           <div class="window">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">tools/call, token without posts:write</span></div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">tools/call, token without posts:write</span><span class="pair-tag">an agent reads</span></div>
 <pre class="code" data-lang="json" aria-label="The refusal the agent receives" tabindex="0"><code>{
   <span class="tok-v">&quot;jsonrpc&quot;</span>: <span class="tok-s">&quot;2.0&quot;</span>,
   <span class="tok-v">&quot;id&quot;</span>: <span class="tok-n">1</span>,
@@ -311,136 +328,24 @@ handlers = [
   </div>
 </section>
 
-<section class="section-tight section-alt" id="loop">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow amber">The loop</p>
-      <h2>Discover, generate, verify, run</h2>
-      <p class="lead">Each step ends in something a program can read, so an agent does not have to judge its own work.</p>
+<section class="part section-alt" id="setup">
+  <div class="wrap part-head reveal">
+    <span class="part-no" aria-hidden="true">1</span>
+    <div>
+      <h2>Set up</h2>
+      <p class="lead">What an agent that writes your code starts with: a guide in the project, skills for the agent itself, and the toolkit as tools.</p>
     </div>
-    <ol class="loop reveal">
-      <li>
-        <h3>Discover</h3>
-        <p><code>azu context --json</code> for the project, <code>azu commands --json</code> for the CLI, and the docs of the installed versions in <code>lib/&lt;shard&gt;/docs</code>.</p>
-      </li>
-      <li>
-        <h3>Generate</h3>
-        <p><code>azu generate ... --dry-run --json</code> lists the files first. Typed endpoints, requests and CQL models go where the project already keeps them; <code>azu undo</code> reverts.</p>
-      </li>
-      <li>
-        <h3>Verify</h3>
-        <p><code>azu verify --json</code> runs format, type check, lint and specs, and stops at the first failure with <code>failed_step</code> and its diagnostics.</p>
-      </li>
-      <li>
-        <h3>Run</h3>
-        <p>One binary. JoobQ keeps long work durable, the route's scopes hold for every caller, and Azu Sim replays what went wrong.</p>
-      </li>
-    </ol>
-    <div class="kit-split kit-even reveal" style="margin-top:2rem">
-      <div>
-        <h3>What "not done" looks like</h3>
-        <p class="muted">An agent misspelled a field. The compile step names the file, the line and the method that does not exist, and the two later steps say why they did not run. There is nothing to interpret, and no test had to be written to catch it.</p>
-        <p class="muted">The <code>AGENTS.md</code> of a new project ends with this rule: run <code>azu verify</code> before saying a change is done, and report a failure as it is.</p>
-        <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/cli/command-reference/azu-verify">azu verify <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-      </div>
-      <div class="window">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu verify --json, a type error</span></div>
-<pre class="code" data-lang="json" aria-label="The result of azu verify for a type error" tabindex="0"><code>{
-  <span class="tok-v">&quot;v&quot;</span>: <span class="tok-n">1</span>,
-  <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>,
-  <span class="tok-v">&quot;exit_code&quot;</span>: <span class="tok-n">1</span>,
-  <span class="tok-v">&quot;failed_step&quot;</span>: <span class="tok-s">&quot;compile&quot;</span>,
-  <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">6.12</span>,
-  <span class="tok-v">&quot;steps&quot;</span>: [
-    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;format&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">true</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">0.41</span>},
-    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;compile&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">5.71</span>, <span class="tok-v">&quot;main&quot;</span>: <span class="tok-s">&quot;src/blog.cr&quot;</span>,
-     <span class="tok-v">&quot;diagnostics&quot;</span>: [{<span class="tok-v">&quot;file&quot;</span>: <span class="tok-s">&quot;src/services/posts/create_service.cr&quot;</span>, <span class="tok-v">&quot;line&quot;</span>: <span class="tok-n">9</span>, <span class="tok-v">&quot;column&quot;</span>: <span class="tok-n">7</span>, <span class="tok-v">&quot;size&quot;</span>: <span class="tok-n">5</span>, <span class="tok-v">&quot;message&quot;</span>: <span class="tok-s">&quot;undefined method 'titel' for Blog::Posts::CreateRequest&quot;</span>}],
-     <span class="tok-v">&quot;error&quot;</span>: {<span class="tok-v">&quot;file&quot;</span>: <span class="tok-s">&quot;src/services/posts/create_service.cr&quot;</span>, <span class="tok-v">&quot;line&quot;</span>: <span class="tok-n">9</span>, <span class="tok-v">&quot;column&quot;</span>: <span class="tok-n">7</span>, <span class="tok-v">&quot;size&quot;</span>: <span class="tok-n">5</span>, <span class="tok-v">&quot;message&quot;</span>: <span class="tok-s">&quot;undefined method 'titel' for Blog::Posts::CreateRequest&quot;</span>}},
-    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;lint&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>, <span class="tok-v">&quot;skipped&quot;</span>: <span class="tok-s">&quot;earlier failure&quot;</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">0.0</span>},
-    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;specs&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>, <span class="tok-v">&quot;skipped&quot;</span>: <span class="tok-s">&quot;earlier failure&quot;</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">0.0</span>}
-  ]
-}</code></pre>
-</div>
-    </div>
-  </div>
-</section>
-
-<section class="section-tight" id="simulation">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">Deterministic simulation</p>
-      <h2>A failure is a seed that replays <span class="badge badge-shipped">Shipped in Azu 1.8</span></h2>
-      <p class="lead">Azu Sim runs the whole app in seeded universes: one seed drives the virtual clock, the randomness and which fiber runs next. You state what must always be true, and it looks for the interleaving that breaks it. The same seed gives the same timeline every time, which is what an agent needs to fix a race and prove the fix.</p>
-    </div>
-    <div class="pair reveal">
-      <div class="window" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">sim/ledger_sim.cr</span></div>
-<pre class="code" data-lang="cr" aria-label="A scenario and an invariant" tabindex="0"><code><span class="tok-c"># sim/ledger_sim.cr</span>
-<span class="tok-k">require</span> <span class="tok-s">&quot;azu/sim/sqlite&quot;</span>
-<span class="tok-k">require</span> <span class="tok-s">&quot;../src/app&quot;</span> <span class="tok-c"># with the schema on Azu::Sim::SQLite.url</span>
-
-<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.setup { <span class="tok-t">Ledger</span>.open_accounts } <span class="tok-c"># runs before every universe, on an empty database</span>
-
-<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.scenario <span class="tok-s">&quot;transfers&quot;</span> <span class="tok-k">do</span> |sim|
-  sim.concurrently(sim.clients(<span class="tok-n">8</span>, <span class="tok-t">Ledger</span>::<span class="tok-t">APP</span>), times: <span class="tok-n">10</span>) <span class="tok-k">do</span> |client, _|
-    from = sim.rand(<span class="tok-n">1</span>..<span class="tok-n">5</span>)
-    client.post <span class="tok-s">&quot;/transfers&quot;</span>, json: {from: from, to: (from % <span class="tok-n">5</span>) + <span class="tok-n">1</span>, amount: sim.rand(<span class="tok-n">1</span>..<span class="tok-n">200</span>)}
-  <span class="tok-k">end</span>
-<span class="tok-k">end</span>
-
-<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.invariant <span class="tok-s">&quot;Ledger#zero_leakage&quot;</span> <span class="tok-k">do</span>
-  total = <span class="tok-t">Ledger</span>.total
-  total == <span class="tok-n">5_000</span> || <span class="tok-s">&quot;the accounts hold #{total}, not the 5000 they were opened with&quot;</span>
-<span class="tok-k">end</span>
-
-<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.main</code></pre>
-</div>
-      <div>
-        <div class="window" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
-<pre class="code" data-lang="sh" aria-label="Building and running the simulation" tabindex="0"><code><span class="tok-d">crystal</span> build sim/ledger_sim.cr <span class="tok-y">-Dazu_sim</span> <span class="tok-y">-o</span> bin/ledger_sim
-<span class="tok-d">bin</span>/ledger_sim <span class="tok-y">--seeds</span> 500 <span class="tok-y">--seed</span> 1 <span class="tok-y">--json</span></code></pre>
-</div>
-        <div class="window" style="margin-top:1rem">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">the report, exit code 1</span></div>
-<pre class="code" data-lang="json" aria-label="The simulator's report" tabindex="0"><code>{
-  <span class="tok-v">&quot;status&quot;</span>: <span class="tok-s">&quot;INVARIANT_VIOLATION&quot;</span>,
-  <span class="tok-v">&quot;seed&quot;</span>: <span class="tok-s">&quot;0x1&quot;</span>,
-  <span class="tok-v">&quot;scenario&quot;</span>: <span class="tok-s">&quot;transfers&quot;</span>,
-  <span class="tok-v">&quot;invariant&quot;</span>: <span class="tok-s">&quot;Ledger#zero_leakage&quot;</span>,
-  <span class="tok-v">&quot;message&quot;</span>: <span class="tok-s">&quot;the accounts hold 5115, not the 5000 they were opened with&quot;</span>,
-  <span class="tok-v">&quot;virtual_time_ms&quot;</span>: <span class="tok-n">33</span>,
-  <span class="tok-v">&quot;repro_cmd&quot;</span>: <span class="tok-s">&quot;bin/ledger_sim --replay 0x1&quot;</span>,
-  <span class="tok-v">&quot;universes&quot;</span>: <span class="tok-n">1</span>,
-  <span class="tok-v">&quot;first_seed&quot;</span>: <span class="tok-s">&quot;0x1&quot;</span>,
-  <span class="tok-v">&quot;faults&quot;</span>: [],
-  <span class="tok-v">&quot;total_virtual_time_ms&quot;</span>: <span class="tok-n">33</span>,
-  <span class="tok-v">&quot;real_time_ms&quot;</span>: <span class="tok-n">188</span>
-}</code></pre>
-</div>
-      </div>
-    </div>
-    <p class="sim reveal">The ledger example in the Azu repository (<code>playground/sim/ledger_sim.cr</code>), which CI runs on every push: the planted lost update must be found, and the fixed ledger must pass.</p>
-    <div class="cards reveal" style="margin-top:2rem">
-      <article class="card"><h3>MCP tools in the binary</h3><p><code>bin/app_sim --mcp</code> serves <code>sim_run</code>, <code>sim_replay</code> and <code>sim_list</code> over stdio. An agent runs seeds, then pages through the timeline of the one that failed.</p></article>
-      <article class="card"><h3>Faults on purpose</h3><p><code>--faults</code> and <code>--chaos</code> inject failures from the same seed, so a fault that exposes a bug is replayed with it.</p></article>
-      <article class="card"><h3>A database per universe</h3><p>SQLite with every statement as a scheduling point, or a real PostgreSQL where lock waits are read from <code>pg_locks</code>.</p></article>
-      <article class="card"><h3>Jobs on virtual time</h3><p>JoobQ jobs run inside the universe, so a retry scheduled for an hour from now happens in milliseconds, in order.</p></article>
-      <article class="card"><h3>Flight Recorder</h3><p>In production, a ring of scrubbed requests is written out as a Replay Bundle when a request raises. <code>--replay-bundle</code> replays it, alone or in many universes around it.</p></article>
-      <article class="card"><h3>A second program</h3><p>The simulation compiles only with <code>-Dazu_sim</code> and lives next to the app. The app you ship does not contain it.</p></article>
-    </div>
-    <p class="reveal" style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app">Simulate your app <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/explanation/simulation">How it works <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/api/flight-recorder">Flight Recorder <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
 <section class="section-tight section-alt" id="agents-md">
   <div class="wrap kit-split reveal">
     <div>
-      <p class="eyebrow">In every new project</p>
+      <div class="kicker"><p class="eyebrow">In every new project</p><span class="badge badge-shipped">Shipped</span></div>
       <h2>A guide the agent reads first</h2>
       <p class="lead"><code>azu new</code> writes an <code>AGENTS.md</code> and a <code>CLAUDE.md</code> that imports it: how to discover the project, how to run the CLI without a terminal, where each layer lives, and the rules of the codebase, such as one response type per endpoint, validation in the request contract and secrets from the environment.</p>
       <p>It points at the documentation of the installed versions in <code>lib/</code>, including the MCP and structured-input pages, and tells the agent to read it there, not to answer from memory. <code>azu agents:init</code> writes the same files into a project that has none, and <code>azu doctor</code> says when they are missing.</p>
-      <p><a class="btn btn-ghost btn-small" href="../../ecosystem/cli/">The Azu CLI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="../../ecosystem/cli/">The Azu CLI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div>
       <div class="window" data-copy>
@@ -472,17 +377,17 @@ azu doctor --json     <span class="tok-c"># is this machine ready: Crystal, shar
   </div>
 </section>
 
-<section class="section-tight" id="skills">
+<section class="section-tight section-alt" id="skills">
   <div class="wrap kit-split reveal">
     <div>
-      <p class="eyebrow amber">Works with</p>
+      <div class="kicker"><p class="eyebrow amber">Works with</p><span class="badge badge-shipped">Shipped</span></div>
       <h2>Your agent, and skills that know the toolkit</h2>
       <p class="lead"><code>AGENTS.md</code> is read by any agent that reads files. The MCP servers speak the protocol, so any client that does can connect. For the rest there is <code>ai-skills</code>: fourteen skills that cover each library and the common builds, from a contract-first API to a workflow with a person in the loop.</p>
       <ul class="hero-meta works-with">
         <li class="pill">Claude Code</li><li class="pill">Cursor</li><li class="pill">Windsurf</li><li class="pill">Codex</li><li class="pill">GitHub Copilot</li><li class="pill">VS Code</li><li class="pill">any MCP client</li>
       </ul>
       <p class="fine">Claude Code, Codex and VS Code have setup steps in the MCP server's client guide; Cursor, Windsurf and Copilot read the rules file <code>ai-skills</code> ships. The skills are installed separately: the CLI does not bundle them.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/ai-skills">ai-skills <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp/blob/main/docs/clients.md">Client setup <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/ai-skills">ai-skills <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp/blob/main/docs/clients.md">Client setup <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
     <div>
       <div class="window" data-copy>
@@ -504,13 +409,13 @@ bash scripts/install.sh --target all</code></pre>
 <section class="section-tight section-alt" id="mcp">
   <div class="wrap kit-split reveal">
     <div>
-      <p class="eyebrow">Model Context Protocol</p>
-      <h2>The toolkit as tools for your assistant <span class="badge badge-preview">Preview</span></h2>
+      <div class="kicker"><p class="eyebrow">Model Context Protocol</p><span class="badge badge-preview">Preview</span></div>
+      <h2>The toolkit as tools for your assistant</h2>
       <p class="lead">Azu Toolkit MCP is a server written in Crystal that runs on your machine over stdio, with no hosted service. It covers Azu, the CLI, CQL, JoobQ, JoobQ Pro, Authly, Session and Schema.</p>
       <p><code>azu mcp</code> starts it or prints the configuration for your client; it does not change editor settings. With <code>azu dev --snapshot</code> the assistant reads the same telemetry as the terminal dashboard. It is not the server inside your app: that one is <code>azu/mcp</code>, <a href="#pillars">above</a>.</p>
-      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/cli/command-reference/azu-mcp">azu mcp <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp">Azu Toolkit MCP <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/cli/command-reference/azu-mcp">azu mcp <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp">Azu Toolkit MCP <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
-    <div>
+    <div class="stack">
       <div class="window">
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">config.yml</span></div>
 <pre class="code" data-lang="yml" tabindex="0"><code><span class="tok-c"># ~/.config/azu-mcp/config.yml</span>
@@ -520,7 +425,7 @@ bash scripts/install.sh --target all</code></pre>
     <span class="tok-v">trusted</span>: true
     <span class="tok-v">snapshot</span>: /absolute/private/path/store/snapshot.json</code></pre>
 </div>
-      <div class="window" style="margin-top:1rem" data-copy>
+      <div class="window" data-copy>
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
 <pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">azu</span> mcp setup /absolute/path/to/config.yml    <span class="tok-c"># prints the client configuration</span>
 <span class="tok-d">azu</span> mcp check <span class="tok-y">--config</span> /absolute/path/to/config.yml
@@ -533,7 +438,7 @@ bash scripts/install.sh --target all</code></pre>
     </div>
   </div>
   <div class="wrap">
-    <div class="cards reveal" style="margin-top:2rem">
+    <div class="cards reveal after-pair">
       <article class="card"><h3>Source and docs, version-matched</h3><p>Search the documentation, read source and find symbols of the versions the project has installed.</p></article>
       <article class="card"><h3>Compiler evidence</h3><p>The type at a position, a definition, and the diagnostics of a build, from Crystal's own tools.</p></article>
       <article class="card"><h3>Generators as reviewed plans</h3><p>A generator call returns the exact files with their hashes and a plan that expires. You approve it in your terminal before anything is written.</p></article>
@@ -541,11 +446,153 @@ bash scripts/install.sh --target all</code></pre>
       <article class="card"><h3>The running app</h3><p>Requests, errors, routes, queries, migrations, jobs, workflows, dead letters, sessions, cache, components and mailers, from the telemetry snapshot.</p></article>
       <article class="card"><h3>Operations with approval</h3><p>A change to production needs a named target and a separate approval in the terminal. Where a library lacks the reviewed API, the server refuses.</p></article>
     </div>
-    <div class="note reveal" style="margin-top:1.5rem"><strong>A preview, and not a sandbox.</strong> The server is installed separately from the CLI and is in preview. Trusting a workspace lets it compile and run that project's code as your user, so trust only projects whose macros and initializers you would run yourself.</div>
+    <div class="note reveal"><strong>A preview, and not a sandbox.</strong> The server is installed separately from the CLI and is in preview. Trusting a workspace lets it compile and run that project's code as your user, so trust only projects whose macros and initializers you would run yourself.</div>
   </div>
 </section>
 
-<section class="section-tight" id="vintage">
+<section class="part" id="verify">
+  <div class="wrap part-head reveal">
+    <span class="part-no" aria-hidden="true">2</span>
+    <div>
+      <h2>Verify</h2>
+      <p class="lead">How a change is shown to be done, and how a failure is made to happen again.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="loop">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker"><p class="eyebrow amber">The loop</p><span class="badge badge-shipped">Shipped</span></div>
+      <h2>Discover, generate, verify, run</h2>
+      <p class="lead">Each step ends in something a program can read, so an agent does not have to judge its own work.</p>
+    </div>
+    <ol class="loop reveal">
+      <li>
+        <h3>Discover</h3>
+        <p><code>azu context --json</code> for the project, <code>azu commands --json</code> for the CLI, and the docs of the installed versions in <code>lib/&lt;shard&gt;/docs</code>.</p>
+      </li>
+      <li>
+        <h3>Generate</h3>
+        <p><code>azu generate ... --dry-run --json</code> lists the files first. Typed endpoints, requests and CQL models go where the project already keeps them; <code>azu undo</code> reverts.</p>
+      </li>
+      <li>
+        <h3>Verify</h3>
+        <p><code>azu verify --json</code> runs format, type check, lint and specs, and stops at the first failure with <code>failed_step</code> and its diagnostics.</p>
+      </li>
+      <li>
+        <h3>Run</h3>
+        <p>One binary. JoobQ keeps long work durable, the route's scopes hold for every caller, and Azu Sim replays what went wrong.</p>
+      </li>
+    </ol>
+    <div class="kit-split loop-example reveal">
+      <div>
+        <h3>What "not done" looks like</h3>
+        <p class="muted">An agent misspelled a field. The compile step names the file, the line and the method that does not exist, and the two later steps say why they did not run. There is nothing to interpret, and no test had to be written to catch it.</p>
+        <p class="muted">The <code>AGENTS.md</code> of a new project ends with this rule: run <code>azu verify</code> before saying a change is done, and report a failure as it is.</p>
+        <p class="actions"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/cli/command-reference/azu-verify">azu verify <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+      <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu verify --json, a type error</span></div>
+<pre class="code" data-lang="json" aria-label="The result of azu verify for a type error" tabindex="0"><code>{
+  <span class="tok-v">&quot;v&quot;</span>: <span class="tok-n">1</span>,
+  <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>,
+  <span class="tok-v">&quot;exit_code&quot;</span>: <span class="tok-n">1</span>,
+  <span class="tok-v">&quot;failed_step&quot;</span>: <span class="tok-s">&quot;compile&quot;</span>,
+  <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">6.12</span>,
+  <span class="tok-v">&quot;steps&quot;</span>: [
+    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;format&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">true</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">0.41</span>},
+    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;compile&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">5.71</span>, <span class="tok-v">&quot;main&quot;</span>: <span class="tok-s">&quot;src/blog.cr&quot;</span>,
+     <span class="tok-v">&quot;diagnostics&quot;</span>: [{<span class="tok-v">&quot;file&quot;</span>: <span class="tok-s">&quot;src/services/posts/create_service.cr&quot;</span>, <span class="tok-v">&quot;line&quot;</span>: <span class="tok-n">9</span>, <span class="tok-v">&quot;column&quot;</span>: <span class="tok-n">7</span>, <span class="tok-v">&quot;size&quot;</span>: <span class="tok-n">5</span>, <span class="tok-v">&quot;message&quot;</span>: <span class="tok-s">&quot;undefined method 'titel' for Blog::Posts::CreateRequest&quot;</span>}],
+     <span class="tok-v">&quot;error&quot;</span>: {<span class="tok-v">&quot;file&quot;</span>: <span class="tok-s">&quot;src/services/posts/create_service.cr&quot;</span>, <span class="tok-v">&quot;line&quot;</span>: <span class="tok-n">9</span>, <span class="tok-v">&quot;column&quot;</span>: <span class="tok-n">7</span>, <span class="tok-v">&quot;size&quot;</span>: <span class="tok-n">5</span>, <span class="tok-v">&quot;message&quot;</span>: <span class="tok-s">&quot;undefined method 'titel' for Blog::Posts::CreateRequest&quot;</span>}},
+    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;lint&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>, <span class="tok-v">&quot;skipped&quot;</span>: <span class="tok-s">&quot;earlier failure&quot;</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">0.0</span>},
+    {<span class="tok-v">&quot;name&quot;</span>: <span class="tok-s">&quot;specs&quot;</span>, <span class="tok-v">&quot;ok&quot;</span>: <span class="tok-k">false</span>, <span class="tok-v">&quot;skipped&quot;</span>: <span class="tok-s">&quot;earlier failure&quot;</span>, <span class="tok-v">&quot;duration_seconds&quot;</span>: <span class="tok-n">0.0</span>}
+  ]
+}</code></pre>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="simulation">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker"><p class="eyebrow">Deterministic simulation</p><span class="badge badge-shipped">Shipped in Azu 1.8</span></div>
+      <h2>A failure is a seed that replays</h2>
+      <p class="lead">Azu Sim runs the whole app in seeded universes: one seed drives the virtual clock, the randomness and which fiber runs next. You state what must always be true, and it looks for the interleaving that breaks it. The same seed gives the same timeline every time, which is what an agent needs to fix a race and prove the fix.</p>
+    </div>
+    <div class="pair reveal">
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">sim/ledger_sim.cr</span></div>
+<pre class="code" data-lang="cr" aria-label="A scenario and an invariant" tabindex="0"><code><span class="tok-c"># sim/ledger_sim.cr</span>
+<span class="tok-k">require</span> <span class="tok-s">&quot;azu/sim/sqlite&quot;</span>
+<span class="tok-k">require</span> <span class="tok-s">&quot;../src/app&quot;</span> <span class="tok-c"># with the schema on Azu::Sim::SQLite.url</span>
+
+<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.setup { <span class="tok-t">Ledger</span>.open_accounts } <span class="tok-c"># runs before every universe, on an empty database</span>
+
+<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.scenario <span class="tok-s">&quot;transfers&quot;</span> <span class="tok-k">do</span> |sim|
+  sim.concurrently(sim.clients(<span class="tok-n">8</span>, <span class="tok-t">Ledger</span>::<span class="tok-t">APP</span>), times: <span class="tok-n">10</span>) <span class="tok-k">do</span> |client, _|
+    from = sim.rand(<span class="tok-n">1</span>..<span class="tok-n">5</span>)
+    client.post <span class="tok-s">&quot;/transfers&quot;</span>, json: {from: from, to: (from % <span class="tok-n">5</span>) + <span class="tok-n">1</span>, amount: sim.rand(<span class="tok-n">1</span>..<span class="tok-n">200</span>)}
+  <span class="tok-k">end</span>
+<span class="tok-k">end</span>
+
+<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.invariant <span class="tok-s">&quot;Ledger#zero_leakage&quot;</span> <span class="tok-k">do</span>
+  total = <span class="tok-t">Ledger</span>.total
+  total == <span class="tok-n">5_000</span> || <span class="tok-s">&quot;the accounts hold #{total}, not the 5000 they were opened with&quot;</span>
+<span class="tok-k">end</span>
+
+<span class="tok-t">Azu</span>::<span class="tok-t">Sim</span>.main</code></pre>
+</div>
+      <div class="stack">
+        <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+<pre class="code" data-lang="sh" aria-label="Building and running the simulation" tabindex="0"><code><span class="tok-d">crystal</span> build sim/ledger_sim.cr <span class="tok-y">-Dazu_sim</span> <span class="tok-y">-o</span> bin/ledger_sim
+<span class="tok-d">bin</span>/ledger_sim <span class="tok-y">--seeds</span> 500 <span class="tok-y">--seed</span> 1 <span class="tok-y">--json</span></code></pre>
+</div>
+        <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">the report, exit code 1</span></div>
+<pre class="code" data-lang="json" aria-label="The simulator's report" tabindex="0"><code>{
+  <span class="tok-v">&quot;status&quot;</span>: <span class="tok-s">&quot;INVARIANT_VIOLATION&quot;</span>,
+  <span class="tok-v">&quot;seed&quot;</span>: <span class="tok-s">&quot;0x1&quot;</span>,
+  <span class="tok-v">&quot;scenario&quot;</span>: <span class="tok-s">&quot;transfers&quot;</span>,
+  <span class="tok-v">&quot;invariant&quot;</span>: <span class="tok-s">&quot;Ledger#zero_leakage&quot;</span>,
+  <span class="tok-v">&quot;message&quot;</span>: <span class="tok-s">&quot;the accounts hold 5115, not the 5000 they were opened with&quot;</span>,
+  <span class="tok-v">&quot;virtual_time_ms&quot;</span>: <span class="tok-n">33</span>,
+  <span class="tok-v">&quot;repro_cmd&quot;</span>: <span class="tok-s">&quot;bin/ledger_sim --replay 0x1&quot;</span>,
+  <span class="tok-v">&quot;universes&quot;</span>: <span class="tok-n">1</span>,
+  <span class="tok-v">&quot;first_seed&quot;</span>: <span class="tok-s">&quot;0x1&quot;</span>,
+  <span class="tok-v">&quot;faults&quot;</span>: [],
+  <span class="tok-v">&quot;total_virtual_time_ms&quot;</span>: <span class="tok-n">33</span>,
+  <span class="tok-v">&quot;real_time_ms&quot;</span>: <span class="tok-n">188</span>
+}</code></pre>
+</div>
+      </div>
+    </div>
+    <p class="sim reveal">The ledger example in the Azu repository (<code>playground/sim/ledger_sim.cr</code>), which CI runs on every push: the planted lost update must be found, and the fixed ledger must pass.</p>
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>MCP tools in the binary</h3><p><code>bin/app_sim --mcp</code> serves <code>sim_run</code>, <code>sim_replay</code> and <code>sim_list</code> over stdio. An agent runs seeds, then pages through the timeline of the one that failed.</p></article>
+      <article class="card"><h3>Faults on purpose</h3><p><code>--faults</code> and <code>--chaos</code> inject failures from the same seed, so a fault that exposes a bug is replayed with it.</p></article>
+      <article class="card"><h3>A database per universe</h3><p>SQLite with every statement as a scheduling point, or a real PostgreSQL where lock waits are read from <code>pg_locks</code>.</p></article>
+      <article class="card"><h3>Jobs on virtual time</h3><p>JoobQ jobs run inside the universe, so a retry scheduled for an hour from now happens in milliseconds, in order.</p></article>
+      <article class="card"><h3>Flight Recorder</h3><p>In production, a ring of scrubbed requests is written out as a Replay Bundle when a request raises. <code>--replay-bundle</code> replays it, alone or in many universes around it.</p></article>
+      <article class="card"><h3>A second program</h3><p>The simulation compiles only with <code>-Dazu_sim</code> and lives next to the app. The app you ship does not contain it.</p></article>
+    </div>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app">Simulate your app <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/explanation/simulation">How it works <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/api/flight-recorder">Flight Recorder <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section class="part section-alt" id="practice">
+  <div class="wrap part-head reveal">
+    <span class="part-no" aria-hidden="true">3</span>
+    <div>
+      <h2>In practice</h2>
+      <p class="lead">An application built on the toolkit for the step after generation: review and merge.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight section-alt" id="vintage">
   <div class="wrap">
     <div class="kit-split kit-even reveal">
       <div>
@@ -557,25 +604,27 @@ bash scripts/install.sh --target all</code></pre>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Its MCP server is <code>azu/mcp</code>.</strong> The seven tools an agent has are endpoints with <code>mcp_tool</code>, so the HTTP API and the tools share their contracts and access rules.</span></li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Policy as a strict file.</strong> A rule matches paths and tags and asks for a team or a number of approvals; an unknown key is an error.</span></li>
         </ul>
-        <div class="window" style="margin-top:1.25rem" data-copy>
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">connect Claude Code</span></div>
-<pre class="code" data-lang="sh" aria-label="Connecting an agent to Vintage" tabindex="0"><code><span class="tok-d">export</span> VINTAGE_TOKEN=vtg_...
-<span class="tok-d">claude</span> mcp add <span class="tok-y">--transport</span> http vintage https://vintage.example.com/mcp <span class="tok-y">--header</span> <span class="tok-s">&quot;Authorization: Bearer $VINTAGE_TOKEN&quot;</span></code></pre>
-</div>
-        <p style="margin-top:1.25rem"><a class="btn btn-ghost btn-small" href="../../ecosystem/vintage/">See Vintage <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+        <p class="actions"><a class="btn btn-ghost btn-small" href="../../ecosystem/vintage/">See Vintage <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       </div>
-      <figure class="capture capture-web">
+      <div class="stack">
+        <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Vintage · a review</span></div>
     <a class="capture-link" href="../../assets/img/shots/vintage-review.webp"><img src="../../assets/img/shots/vintage-review.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="A review page in Vintage: the title Pin JWT verification to the key id and add a 30-second replay window, marked high risk; what changes and why; four claims, three marked In the diff and one Not in the diff; what the revision needs before it can land; the files grouped under Read closely, Logic and Mechanical; and panels for approval, threads and revisions."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>A review in Vintage's demo data: the intent and the claims come before the diff, the files are grouped by risk, and the panel on the right says which teams still have to approve.</figcaption>
 </figure>
+        <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">connect Claude Code</span></div>
+<pre class="code" data-lang="sh" aria-label="Connecting an agent to Vintage" tabindex="0"><code><span class="tok-d">export</span> VINTAGE_TOKEN=vtg_...
+<span class="tok-d">claude</span> mcp add <span class="tok-y">--transport</span> http vintage https://vintage.example.com/mcp <span class="tok-y">--header</span> <span class="tok-s">&quot;Authorization: Bearer $VINTAGE_TOKEN&quot;</span></code></pre>
+</div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section-tight section-alt" id="status">
+<section class="section-tight" id="status">
   <div class="wrap">
     <div class="section-head reveal">
       <p class="eyebrow amber">Status</p>
