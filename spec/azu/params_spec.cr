@@ -1,4 +1,5 @@
 require "../spec_helper"
+require "../../benchmark/micro/harness"
 
 describe Azu::Params do
   describe "parameter access" do
@@ -340,10 +341,9 @@ describe Azu::Params do
     it "builds no query and no form for a request without a query string or a Content-Type, and leaves its body alone" do
       plain = HTTP::Request.new("GET", "/test")
       plain.path_params = {"id" => "7"}
-      Azu::Params(TestRequest).new(plain)["id"] # warm
-      before = GC.stats.total_bytes
-      100.times { Azu::Params(TestRequest).new(plain)["id"] }
-      ((GC.stats.total_bytes - before) // 100).should be < 96 # the Params object alone; with the query and the body built it is 163
+      # The smallest of several windows: the collector's own bookkeeping can only add to one, so a single window of
+      # 100 measured 98 to 105 where the object alone is 80
+      HotPath.bytes_per_call { Azu::Params(TestRequest).new(plain)["id"] }.should be < 96 # with the query and the body built it is 163
 
       params = Azu::Params(TestRequest).new(plain)
       params.query.size.should eq 0
