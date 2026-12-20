@@ -693,6 +693,46 @@ table.status tr.status-next:first-of-type > *, table.status tr:not(.status-next)
 @media (max-width: 700px) { .ai-banner { flex-wrap: wrap; } .ai-banner-go { flex-basis: 100%; } }
 @media (max-width: 560px) { .loop { grid-template-columns: minmax(0, 1fr); } .js .pillar-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; } .pillar-tabs .chip { flex: none; } }
 
+/* The AI agents page: outline in the hero, numbered parts, and blocks that line up */
+.ai-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.ai-hero .sim { margin: 0.9rem 0 0; }
+.ai-toc { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 1.25rem 1.25rem 0.75rem; }
+.ai-toc h2 { font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin: 0 0 0.5rem; }
+.ai-toc ol { list-style: none; margin: 0; padding: 0; }
+.ai-toc li + li { border-top: 1px solid var(--line-soft); }
+.ai-toc a { display: grid; gap: 0.15rem; padding: 0.7rem 0.25rem; color: var(--text); text-decoration: none; }
+.ai-toc a strong { font-weight: 600; }
+.ai-toc a span { font-size: 0.86rem; line-height: 1.45; color: var(--muted); }
+.ai-toc a:hover strong { color: var(--teal); }
+.part { padding: clamp(2.5rem, 5vw, 4rem) 0 0; }
+.part.section-alt { background: linear-gradient(180deg, transparent, var(--bg-2)); }
+.part ~ .section-alt:not(.part) { background: var(--bg-2); }
+.part-head { display: flex; align-items: flex-start; gap: 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.part-no { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50% 46% 52% 48%; background: var(--teal); color: var(--teal-ink); font: 700 1.5rem/1 var(--font-display); }
+.part-head h2 { margin: 0 0 0.4rem; }
+.part-head .lead { margin: 0; }
+.kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.kicker .eyebrow { margin: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
+.table-scroll + .fine { margin-top: 1rem; }
+.pair { align-items: stretch; }
+.pair > .window, .stack > .window { display: flex; flex-direction: column; }
+.pair > .window > pre.code, .stack > .window:last-child > pre.code { flex: 1; }
+.pair-tag { font: 600 0.66rem/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.stack { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.stack > .capture { margin: 0; }
+.kit-split > .stack > .window { margin-top: 0; }
+.after-pair { margin-top: 2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.5rem 0 0; }
+.kit-split h3 { margin-bottom: 0.75rem; }
+.loop-example { margin-top: 2.5rem; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
+.loop code { white-space: normal; overflow-wrap: anywhere; }
+ul.hero-meta { list-style: none; padding: 0; }
+#main [id] { scroll-margin-top: 84px; }
+@media (max-width: 980px) { .ai-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .loop-example { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .part-no { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; } .pair-tag { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
