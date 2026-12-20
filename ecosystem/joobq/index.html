@@ -198,7 +198,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
     </div>
   </div>
   <div class="wrap">
-    <div class="cards reveal" style="margin-top:2rem">
+    <div class="cards reveal mt-l">
       <article class="card"><h3>Steps of four kinds</h3><p>Activities, signals to wait for, timers and child workflows. Steps run in sequence, in <code>parallel</code> blocks, or are skipped by a <code>condition</code>.</p></article>
       <article class="card"><h3>Sagas with compensation</h3><p>Give a step a <code>compensate</code> activity. When the workflow fails, is cancelled or times out, the compensations run newest first.</p></article>
       <article class="card"><h3>Retries and timeouts per step</h3><p>Backoff, errors that are not retried, a timeout, a heartbeat and a limit on time spent queued, each set on the step. A timeout on the definition bounds the whole run.</p></article>
@@ -206,7 +206,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
       <article class="card"><h3>Find runs by what they are about</h3><p>Typed search attributes, such as a customer or a total, set at the start or from inside an activity, and a filter to list runs by them.</p></article>
       <article class="card"><h3>Controls for operators</h3><p>Cancel a run, which compensates first, terminate it, or retry one failed step. Cancelling and terminating reach child workflows too.</p></article>
     </div>
-    <div class="note reveal" style="margin-top:1.5rem"><strong>What it relies on.</strong> A run can only be rebuilt from history Redis kept, and an activity can run more than once: configure Redis to persist, and make activities idempotent with the key the activity context gives them.</div>
+    <div class="note reveal mt-m"><strong>What it relies on.</strong> A run can only be rebuilt from history Redis kept, and an activity can run more than once: configure Redis to persist, and make activities idempotent with the key the activity context gives them.</div>
   </div>
 </section>
 <section class="section-tight">
@@ -214,7 +214,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
     <p class="eyebrow">Beyond Crystal</p>
     <h2>SDKs and a console</h2>
     <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it, and under which licence:</p>
-    <div class="table-scroll" style="margin-top:1.5rem" role="region" aria-label="What builds on JoobQ" tabindex="0">
+    <div class="table-scroll mt-m" role="region" aria-label="What builds on JoobQ" tabindex="0">
       <table class="bench-table kit-table">
         <thead><tr><th scope="col">You need</th><th scope="col">Use</th><th scope="col">Licence</th></tr></thead>
         <tbody>
@@ -241,7 +241,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
   </div>
   <figcaption>The console's Overview in its mock mode, which the banner at the top states: the data is synthetic, the pages are the real ones.</figcaption>
 </figure>
-    <div class="kit-split kit-even" style="margin-top:2rem"><figure class="capture capture-web">
+    <div class="kit-split kit-even mt-l"><figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Workflows</span></div>
     <a class="capture-link" href="../../assets/img/shots/joobqui-workflow.webp"><img src="../../assets/img/shots/joobqui-workflow.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="A workflow run in the JoobQUI console in mock mode: its search attributes, a history slider, and a graph where three completed extract steps feed a running transform step, followed by two pending steps."><span class="sr-only"> (opens the full-size image)</span></a>
@@ -254,14 +254,14 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
   </div>
   <figcaption>Dead letters, each with its queue and the error that stopped it.</figcaption>
 </figure></div>
-    <div style="margin-top:2rem"><figure class="capture capture-web">
+    <div class="mt-l"><figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Queues</span></div>
     <a class="capture-link" href="../../assets/img/shots/joobqui-queues.webp"><img src="../../assets/img/shots/joobqui-queues.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.</figcaption>
 </figure></div>
-    <p style="margin-top:1.5rem"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="mt-m"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
@@ -311,7 +311,7 @@ handlers = [
   </div>
 </section>
 
-<section>
+<section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The rest of the toolkit</p>
     <h2 class="kit-more">Made to fit together</h2>

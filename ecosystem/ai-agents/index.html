@@ -338,13 +338,13 @@ handlers = [
   </div>
 </section>
 
-<section class="section-tight section-alt" id="agents-md">
+<section class="section-tight section-alt part-item" id="agents-md">
   <div class="wrap kit-split reveal">
     <div>
       <div class="kicker"><p class="eyebrow">In every new project</p><span class="badge badge-shipped">Shipped</span></div>
       <h2>A guide the agent reads first</h2>
       <p class="lead"><code>azu new</code> writes an <code>AGENTS.md</code> and a <code>CLAUDE.md</code> that imports it: how to discover the project, how to run the CLI without a terminal, where each layer lives, and the rules of the codebase, such as one response type per endpoint, validation in the request contract and secrets from the environment.</p>
-      <p>It points at the documentation of the installed versions in <code>lib/</code>, including the MCP and structured-input pages, and tells the agent to read it there, not to answer from memory. <code>azu agents:init</code> writes the same files into a project that has none, and <code>azu doctor</code> says when they are missing.</p>
+      <p class="lead">It points at the documentation of the installed versions in <code>lib/</code>, including the MCP and structured-input pages, and tells the agent to read it there, not to answer from memory. <code>azu agents:init</code> writes the same files into a project that has none, and <code>azu doctor</code> says when they are missing.</p>
       <p class="actions"><a class="btn btn-ghost btn-small" href="../../ecosystem/cli/">The Azu CLI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div>
@@ -377,7 +377,7 @@ azu doctor --json     <span class="tok-c"># is this machine ready: Crystal, shar
   </div>
 </section>
 
-<section class="section-tight section-alt" id="skills">
+<section class="section-tight section-alt part-item" id="skills">
   <div class="wrap kit-split reveal">
     <div>
       <div class="kicker"><p class="eyebrow amber">Works with</p><span class="badge badge-shipped">Shipped</span></div>
@@ -406,17 +406,17 @@ bash scripts/install.sh --target all</code></pre>
   </div>
 </section>
 
-<section class="section-tight section-alt" id="mcp">
+<section class="section-tight section-alt part-item" id="mcp">
   <div class="wrap kit-split reveal">
     <div>
       <div class="kicker"><p class="eyebrow">Model Context Protocol</p><span class="badge badge-preview">Preview</span></div>
       <h2>The toolkit as tools for your assistant</h2>
       <p class="lead">Azu Toolkit MCP is a server written in Crystal that runs on your machine over stdio, with no hosted service. It covers Azu, the CLI, CQL, JoobQ, JoobQ Pro, Authly, Session and Schema.</p>
-      <p><code>azu mcp</code> starts it or prints the configuration for your client; it does not change editor settings. With <code>azu dev --snapshot</code> the assistant reads the same telemetry as the terminal dashboard. It is not the server inside your app: that one is <code>azu/mcp</code>, <a href="#pillars">above</a>.</p>
+      <p class="lead"><code>azu mcp</code> starts it or prints the configuration for your client; it does not change editor settings. With <code>azu dev --snapshot</code> the assistant reads the same telemetry as the terminal dashboard. It is not the server inside your app: that one is <code>azu/mcp</code>, <a href="#pillars">above</a>.</p>
       <p class="actions"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/cli/command-reference/azu-mcp">azu mcp <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp">Azu Toolkit MCP <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
     <div class="stack">
-      <div class="window">
+      <div class="window" data-copy>
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">config.yml</span></div>
 <pre class="code" data-lang="yml" tabindex="0"><code><span class="tok-c"># ~/.config/azu-mcp/config.yml</span>
 <span class="tok-v">workspaces</span>:
@@ -460,9 +460,9 @@ bash scripts/install.sh --target all</code></pre>
   </div>
 </section>
 
-<section class="section-tight" id="loop">
+<section class="section-tight part-item" id="loop">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head sub reveal">
       <div class="kicker"><p class="eyebrow amber">The loop</p><span class="badge badge-shipped">Shipped</span></div>
       <h2>Discover, generate, verify, run</h2>
       <p class="lead">Each step ends in something a program can read, so an agent does not have to judge its own work.</p>
@@ -514,9 +514,9 @@ bash scripts/install.sh --target all</code></pre>
   </div>
 </section>
 
-<section class="section-tight" id="simulation">
+<section class="section-tight part-item" id="simulation">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head sub reveal">
       <div class="kicker"><p class="eyebrow">Deterministic simulation</p><span class="badge badge-shipped">Shipped in Azu 1.8</span></div>
       <h2>A failure is a seed that replays</h2>
       <p class="lead">Azu Sim runs the whole app in seeded universes: one seed drives the virtual clock, the randomness and which fiber runs next. You state what must always be true, and it looks for the interleaving that breaks it. The same seed gives the same timeline every time, which is what an agent needs to fix a race and prove the fix.</p>
@@ -592,9 +592,9 @@ bash scripts/install.sh --target all</code></pre>
   </div>
 </section>
 
-<section class="section-tight section-alt" id="vintage">
+<section class="section-tight section-alt part-item" id="vintage">
   <div class="wrap">
-    <div class="kit-split kit-even reveal">
+    <div class="kit-split reveal">
       <div>
         <p class="eyebrow">Built with the toolkit</p>
         <h2>Vintage: review and landing for what agents write</h2>
@@ -632,20 +632,20 @@ bash scripts/install.sh --target all</code></pre>
       <p class="lead">Everything above the line is in a release you can install today. What is below it is not, and no example on this page uses it.</p>
     </div>
     <div class="table-scroll reveal">
-      <table class="status">
-        <thead><tr><th scope="col">Capability</th><th scope="col">Where</th><th scope="col">State</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Endpoints as MCP tools, <code>confirm: true</code>, <code>Azu::Structured</code></th><td>Azu 1.7, <code>require "azu/mcp"</code></td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row">OpenAPI 3.1 from the contracts</th><td>Azu</td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td>Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9</td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td>Azu CLI</td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row">Workflows that wait for a signal</th><td>JoobQ, <code>require "joobq/pro"</code></td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row">Scopes, roles and policies on every call</th><td>Azu, with Authly tokens</td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td><code>azutoolkit/ai-skills</code></td><td><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr><th scope="row">Azu Toolkit MCP server</th><td><code>azutoolkit/mcp</code>, installed separately</td><td><span class="badge badge-preview">Preview</span></td></tr>
-          <tr class="status-next"><th scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td>Azu master (<a href="https://github.com/azutoolkit/azu/pull/345">pull request 345</a>); <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a></td><td><span class="badge badge-next">Merged, not released</span></td></tr>
-          <tr class="status-next"><th scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators, DPoP</th><td>Authly</td><td><span class="badge badge-next">Coming next</span></td></tr>
-          <tr class="status-next"><th scope="row">Contract proofs: checking that a change keeps a published contract</th><td>Not started</td><td><span class="badge badge-next">Idea</span></td></tr>
+      <table class="status" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Capability</th><th role="columnheader" scope="col">Where</th><th role="columnheader" scope="col">State</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Endpoints as MCP tools, <code>confirm: true</code>, <code>Azu::Structured</code></th><td role="cell">Azu 1.7, <code>require "azu/mcp"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">OpenAPI 3.1 from the contracts</th><td role="cell">Azu</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td role="cell">Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td role="cell">Azu CLI</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ, <code>require "joobq/pro"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code>, installed separately</td><td role="cell"><span class="badge badge-preview">Preview</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu master (<a href="https://github.com/azutoolkit/azu/pull/345">pull request 345</a>); <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a></td><td role="cell"><span class="badge badge-next">Merged, not released</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators, DPoP</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Coming next</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Contract proofs: checking that a change keeps a published contract</th><td role="cell">Not started</td><td role="cell"><span class="badge badge-next">Idea</span></td></tr>
         </tbody>
       </table>
     </div>

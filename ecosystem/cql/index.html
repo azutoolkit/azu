@@ -209,7 +209,7 @@ ada.posts.create(title: <span class="tok-s">&quot;Notes on the Analytical Engine
         <pre class="code" data-lang="cr" tabindex="0"><code><span class="tok-t">User</span>.where { nmae == <span class="tok-s">&quot;Ada&quot;</span> }  <span class="tok-c"># misspelled column</span>
 <span class="tok-t">User</span>.where { age == <span class="tok-s">&quot;forty&quot;</span> } <span class="tok-c"># a String compared with an Int32 column</span></code></pre>
       </div>
-      <div class="window" style="margin-top:1rem">
+      <div class="window mt-s">
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">crystal build</span></div>
         <pre class="code" data-lang="txt" aria-label="Compiler errors" tabindex="0"><code>Error: undefined local variable or method 'nmae' for User::Columns (with ... yield) and top-level (current scope)
 Error: CQL: cannot compare a Int32 column with String using `==`; use a Int32 value or another Int32 column</code></pre>
@@ -262,7 +262,7 @@ Error: CQL: cannot compare a Int32 column with String using `==`; use a Int32 va
   </div>
 </section>
 
-<section>
+<section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The rest of the toolkit</p>
     <h2 class="kit-more">Made to fit together</h2>

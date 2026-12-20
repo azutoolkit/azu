@@ -49,3 +49,4 @@
 - [Architecture](https://azutoolkit.org/docs/vintage/explanation/architecture): The processes, stores and libraries Vintage is made of, and how a request, a job and a live update travel between them.
 - [Security](https://azutoolkit.org/docs/vintage/explanation/security): Who can see and do what in Vintage, how secrets and tokens are kept, and what an operator has to protect.
 - [Development setup](https://azutoolkit.org/docs/vintage/contributing/setup): Run Vintage from source, with the demo data, and the checks a change has to pass.
+- [Simulate landing](https://azutoolkit.org/docs/vintage/contributing/simulate-landing): Run the landing simulation, read a failing seed, and replay it until the bug is fixed.

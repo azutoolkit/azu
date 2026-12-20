@@ -104,12 +104,12 @@
   <div class="wrap split">
     <div>
       <div class="prose">
-        <h2 id="method" style="margin-top:0">How it was measured</h2>
+        <h2 class="mt-0" id="method">How it was measured</h2>
         <p>Measured on 2026-12-15 (UTC): Azu 1.5.3 at commit <code>8af4666</code> with CQL 1.1.2, Kemal 1.15.0, Lucky 1.5.0, Athena 0.23.0, crystal-sqlite3 0.24.0 and Crystal 1.22.1 (<code>--release</code>). The machine is a 4 vCPU cloud virtual machine with the servers on two CPUs and the load generator on the other two; wrk with 64 connections, median of 5 runs of 10 seconds.</p>
         <p>Each number is requests per second as a percentage of the baseline in the same scenario, a hand-written <code>HTTP::Server</code>. Because server and load generator share one virtual machine, the percentages are the result, not the absolute requests per second.</p>
         <h2 id="sqlite">Results</h2>
       </div>
-      <div class="window bench-box reveal" style="margin:1.5rem 0">
+      <div class="window bench-box reveal my-m">
         <figure class="bench-panel" id="bench-sqlite-plaintext" data-bench-panel>
     <figcaption class="bench-caption"><strong>Plaintext</strong><span>baseline 122,508 req/s = 100</span></figcaption>
     <dl class="bars" aria-label="Plaintext: requests per second as a percentage of a hand-written HTTP::Server" style="--base:0.8333">
@@ -278,7 +278,7 @@
 <tr><th scope="row">20 SQLite rows</th><td data-kind="azu">83</td><td data-kind="azu-min">85</td><td data-kind="other">95</td><td data-kind="other">91</td><td data-kind="other">82</td><td class="num-muted">33,101</td></tr></tbody>
   </table></div>
       <div class="prose">
-        <p class="fine" style="margin-top:1rem">The WebSocket scenario is left out: Lucky and Athena have no WebSocket support, and for the others the load generator was the limit, so it says nothing about who is faster.</p>
+        <p class="fine mt-s">The WebSocket scenario is left out: Lucky and Athena have no WebSocket support, and for the others the load generator was the limit, so it says nothing about who is faster.</p>
         <h2 id="reading">Good to know when you read it</h2>
         <ul>
           <li><strong>Two Azu rows.</strong> The default stack runs <code>RequestId</code>, <code>SecurityHeaders</code> and <code>Static</code> on every request and sends seven more headers. The minimal stack is the router, the endpoint, <code>Rescuer</code> and the small wrapper every <code>Azu::App</code> puts in front of the chain. The gap between the rows is what the default middleware costs.</li>
@@ -290,7 +290,7 @@
         <h2 id="postgres">On PostgreSQL</h2>
         <p>The two database scenarios again, against PostgreSQL 16 instead of SQLite (2026-12-16, Azu 1.5.4 at commit <code>0c89a85</code>, CQL 1.1.2, crystal-pg 0.32.0, same machine and load). The baseline, Kemal, Lucky and Athena use crystal-pg; Azu goes through CQL, which talks to PostgreSQL with its own driver.</p>
       </div>
-      <div class="window bench-box reveal" style="margin:1.5rem 0">
+      <div class="window bench-box reveal my-m">
         <figure class="bench-panel" id="bench-postgres-db_single" data-bench-panel>
     <figcaption class="bench-caption"><strong>One PostgreSQL row</strong><span>baseline 32,144 req/s = 100</span></figcaption>
     <dl class="bars" aria-label="One PostgreSQL row: requests per second as a percentage of a hand-written HTTP::Server" style="--base:0.8333">
@@ -355,7 +355,7 @@
 <tr><th scope="row">20 PostgreSQL rows</th><td data-kind="azu">83</td><td data-kind="azu-min">83</td><td data-kind="other">99</td><td data-kind="other">98</td><td data-kind="other">84*</td><td class="num-muted">25,233</td></tr></tbody>
   </table></div>
       <div class="prose">
-        <ul style="margin-top:1.5rem">
+        <ul class="mt-m">
           <li><strong>The database is most of this measurement.</strong> PostgreSQL ran with its default settings on the same two CPUs as the app, over TCP on localhost without TLS, behind a pool of four connections per app. The frameworks sit closer together than on SQLite because they mostly wait for the same database.</li>
           <li><strong>Above 100 is the driver, not the framework.</strong> crystal-pg sends the statement to be parsed on every execution; CQL's driver prepares it once per connection and reuses it. With CQL on crystal-pg the same Azu app measured 103 %, and with crystal-pg and no ORM 98 to 102 %. Read the one-row numbers as "level with the others, plus what a prepared statement saves".</li>
           <li><strong>20 rows: the ORM path is behind, as on SQLite.</strong> The same Azu app measured 91 % with CQL on crystal-pg and 98 to 100 % with crystal-pg and no ORM.</li>
