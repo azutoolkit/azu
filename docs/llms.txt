@@ -372,7 +372,7 @@
 - [Session API](https://azutoolkit.org/docs/session/api/session)
 - [Exceptions](https://azutoolkit.org/docs/session/api/exceptions)
 
-## CLI 0.1.75
+## CLI 0.1.76
 
 - [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
@@ -417,6 +417,7 @@
 - [azu console](https://azutoolkit.org/docs/cli/command-reference/azu-console): Open Crystal's interpreter with your app loaded, to run code against its models and configuration without starting the server.
 - [azu doctor](https://azutoolkit.org/docs/cli/command-reference/azu-doctor): Check Crystal, shards, dependencies, the database, the environment, secrets and the port before you run the app. Read-only.
 - [azu test](https://azutoolkit.org/docs/cli/command-reference/azu-test): Run the spec suite with crystal spec under the test environment, with a watch mode and name filters.
+- [azu verify](https://azutoolkit.org/docs/cli/command-reference/azu-verify): Check that a change is done in one run - format, compile, lint and specs - with one JSON document for scripts and agents.
 - [Database commands](https://azutoolkit.org/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
 - [Background jobs commands](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
 - [Session commands](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
@@ -447,7 +448,7 @@
 - [Prove a change](https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change): Have an agent's change prove itself with the repository's own CI, as a fix or as a refactor.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
 - [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
-- [Revert a change](https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change): Take a commit back out of a failing default branch with a revert that is reviewed and landed like any change.
+- [Revert a change](https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change): Take a landed change back out of the default branch, failing or not, with a revert that is reviewed and landed like any change.
 - [Mirror reviews as pull requests](https://azutoolkit.org/docs/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests): Show every review as a GitHub pull request with a status, and turn pull requests opened on GitHub into reviews.
 - [Write a policy](https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy): Say who has to approve which kind of change, for the organization and for one repository.
 - [Webhooks or polling](https://azutoolkit.org/docs/vintage/how-to/operate/webhooks-or-polling): How Vintage hears about pushes, checks and pull requests, with webhooks or by asking GitHub.

@@ -1953,10 +1953,18 @@ This failure says nothing about the change, so no agent is asked to repair it.
 <!-- https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change -->
 # Revert a change
 
+There are two ways in:
+
+- **The change landed through Vintage and turned out wrong,** whether or not CI noticed: press **Revert** in
+  the Landing panel of its review. Go to [Open the revert](#open-the-revert).
+- **The default branch is failing:** the landing page helps you find the commit, as below.
+
+## When the default branch is failing
+
 The landing page of a repository shows what CI said about the newest commits of its default branch. When the
 newest one fails, the top bar marks **Landing** with a red dot and the page says "`main` is failing".
 
-## Find the commit
+### Find the commit
 
 The page names where it started:
 
@@ -1968,14 +1976,17 @@ The page names where it started:
 
 ## Open the revert
 
-Press **Revert** beside the commit. It needs write access to the repository.
+Press **Revert** beside the commit on the landing page, or in the Landing panel of the review that landed it.
+It needs write access to the repository.
 
 Vintage builds the revert in its mirror, pushes it to `vintage/revert/<commit>` and opens a review:
 
 - Title: `Revert "<the commit's subject>"`, with you as the author.
 - It is asked to land as soon as it has its approvals.
 
-A revert is approved, tested and landed like any other change, so someone else approves it.
+A revert is approved, tested and landed like any other change, so someone else approves it. When the reverted
+change was an agent's, the agent loses the trust it had earned once the revert lands
+([Earned autonomy](/vintage/explanation/earned-autonomy)).
 
 ## When Vintage cannot build it
 
@@ -3197,7 +3208,7 @@ without a webhook and without events, and the worker asks GitHub instead:
 | --- | --- | --- |
 | A branch under test | `vintage/landing/<number>` | A batch of the landing queue. CI has to run on these branches |
 | The default branch | | Moved to the tested commit, by a push that names the commit it expects to replace |
-| A revert branch | `vintage/revert/<first 12 characters of the commit>` | "Revert" on a landing page |
+| A revert branch | `vintage/revert/<first 12 characters of the commit>` | "Revert" on a landing page or a landed review |
 | A branch for a review of a bare commit | `vintage/review/<review number>` | Where the repository mirrors reviews as pull requests. Removed when the review ends |
 | A commit status | `vintage/review` | Where the repository mirrors reviews: pending with what the policy still needs, success with "Approved in Vintage" |
 | A pull request | | Where the repository mirrors reviews: title, body, and a comment when it lands |
@@ -3899,7 +3910,7 @@ Each of these is a **strike**. A strike sets the agent's record back to zero and
 
 | Strike | When |
 | --- | --- |
-| Reverted | A review that reverts one of the agent's landed changes lands |
+| Reverted | A review that reverts one of the agent's landed changes lands (**Revert** on the landed review, or on the landing page) |
 | Red | The default branch fails a check on a commit the agent landed **alone**. In a batch the cause is not certain, so nobody is struck |
 | Withdrawn | An owner or the agent's supervisor presses **Withdraw trust** on the agent's settings page |
 

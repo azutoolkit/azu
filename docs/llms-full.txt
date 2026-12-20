@@ -71014,6 +71014,7 @@ azu serve
 | `azu console` | Open Crystal's interpreter with the app loaded | [console](/cli/command-reference/azu-console) |
 | `azu doctor` | Check the toolchain, dependencies, database, environment and port | [doctor](/cli/command-reference/azu-doctor) |
 | `azu test` (`t`) | Run the application's tests | [test](/cli/command-reference/azu-test) |
+| `azu verify` | Format, compile, lint and specs in one run; `--json` for an agent | [verify](/cli/command-reference/azu-verify) |
 | `azu db:*` | Create, migrate, roll back, seed and inspect the database | [database](/cli/command-reference/azu-db) |
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
@@ -73003,6 +73004,100 @@ Don't export `DATABASE_URL` in your shell for the tests. It wins over `.env.test
 
 ---
 
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-verify -->
+# azu verify
+
+`azu verify` answers one question: is this change done? It runs the four checks a project's CI runs, in order, and stops at the first one that fails. With `--json` the answer is one document on stdout, so a script or an AI agent reads the result instead of parsing four tools' output.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/19-dev-commands.png" alt="The Commands panel of azu dev, listing the commands it can run"><figcaption><p>The Commands panel of <code>azu dev</code>, which lists <code>verify</code> under App in this release (the screenshot was taken before it was added). <code>azu verify</code> on its own prints plain lines, shown below.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu verify"] --> F["format: crystal tool format --check src spec"]
+  F -->|ok| C["compile: crystal build --no-codegen -f json main"]
+  C -->|ok| L["lint: ameba, when lib/ameba is installed"]
+  L -->|ok| S["specs: crystal spec, CRYSTAL_ENV=test"]
+  S -->|ok| OK["exit 0"]
+  F -->|failed| X["the later steps are skipped, exit 1"]
+  C -->|failed| X
+  L -->|failed| X
+  S -->|failed| X
+```
+
+## Quickstart & command syntax
+
+```bash
+azu verify
+azu verify --json
+azu verify --skip specs
+azu verify --skip lint,specs --json
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--skip STEP` | Leave out a step: `format`, `compile`, `lint`, `specs`. Repeat it, or separate the steps with commas. An unknown step is refused with exit code 2 | none |
+| `--json` | One JSON document on stdout; what the tools print goes to stderr | off |
+
+| Step | Runs | A failed step carries |
+| --- | --- | --- |
+| `format` | `crystal tool format --check` on `src` and `spec` | `files`: the files the formatter would change |
+| `compile` | `crystal build --no-codegen -f json <main>`, where main is the first target in `shard.yml`, else `src/<name>.cr` | `diagnostics`: the compiler's own JSON, and `error`: its last entry, the root cause |
+| `lint` | Ameba (`bin/ameba`, else `lib/ameba`) with `--format json src`. Without Ameba the step is skipped | `issues`: `file`, `line`, `column`, `rule`, `severity`, `message` |
+| `specs` | `crystal spec` with `CRYSTAL_ENV=test`, as `azu test` runs it. Skipped without a `spec` directory | the fields of `azu test --json`: `compiled`, `examples`, `failures`, `failed`, ... |
+
+Exit codes: `0` every step passed or was skipped, `1` a step failed, `2` the call was wrong (an unknown option or step).
+
+## Realistic output
+
+```json [terminal: azu verify --json, a type error]
+{
+  "v": 1,
+  "ok": false,
+  "exit_code": 1,
+  "failed_step": "compile",
+  "duration_seconds": 6.12,
+  "steps": [
+    {"name": "format", "ok": true, "duration_seconds": 0.41},
+    {"name": "compile", "ok": false, "duration_seconds": 5.71, "main": "src/blog.cr",
+     "diagnostics": [{"file": "src/services/posts/create_service.cr", "line": 9, "column": 7, "size": 5, "message": "undefined method 'titel' for Blog::Posts::CreateRequest"}],
+     "error": {"file": "src/services/posts/create_service.cr", "line": 9, "column": 7, "size": 5, "message": "undefined method 'titel' for Blog::Posts::CreateRequest"}},
+    {"name": "lint", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0},
+    {"name": "specs", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0}
+  ]
+}
+```
+
+*`v` is the version of the document's shape; fields are only added within a version. A step that did not run has `skipped` with the reason: `earlier failure`, `--skip`, `ameba is not installed` or `no spec directory`.*
+
+```text [terminal: azu verify]
+ok      format (0.4s)
+FAILED  compile: src/services/posts/create_service.cr:9:7 undefined method 'titel' for Blog::Posts::CreateRequest
+skipped lint: earlier failure
+skipped specs: earlier failure
+```
+
+## Do's and don'ts
+
+::: info
+**Pro tip:** tell an agent to finish with `azu verify --json` and to read `failed_step` and the failing step's fields. `azu new` writes that rule into the project's `AGENTS.md`.
+:::
+
+::: tip
+Fix the step that failed and run `azu verify` again: the steps are ordered from the cheapest to the slowest, so the next failure is found as soon as possible.
+:::
+
+::: warning
+`azu verify` does not build the release binary. Run `shards build` as well before you call a change done.
+:::
+
+::: danger
+Don't `--skip` a step to get a green run. A skipped step is reported as skipped, and the check it stands for has not happened.
+:::
+
+---
+
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-db -->
 # Database commands
 
@@ -73808,6 +73903,7 @@ azu commands --json
 azu db:status --json
 azu routes --json
 azu doctor --json
+azu verify --json
 azu db:rollback --steps 2 --dry-run --json
 azu db:drop --yes --json
 azu generate scaffold Post title:string body:text --dry-run --json
@@ -73821,8 +73917,9 @@ azu agents:init --mcp --dry-run
 | --- | --- |
 | `azu context` | The project, read from its files: name, module, type, locked `azu`/`cql`/`joobq` versions, database adapter, migrations, models, routes as written in `src/endpoints`, jobs, channels and the names in `.env.example` with `set` or not. Nothing is compiled, run or connected to. |
 | `azu commands` | Every command with its aliases, description, options, examples and whether it takes `--json`; the generator types and field types; the exit codes. |
+| `azu verify` | Format, compile, lint and specs, stopping at the first failure: `failed_step` and that step's diagnostics in one document. See [azu verify](/cli/command-reference/azu-verify). |
 | `azu agents:init` | Writes `AGENTS.md` and a `CLAUDE.md` that imports it into an existing project (`azu new` writes them unless `--no-agents`). `--mcp` adds `.mcp.json` for the Azu MCP server, `--dry-run` lists the files, `--force` replaces files that exist. |
-| `--json` | Exactly one JSON document on stdout. Commands with data of their own print it (`routes`, `config`, `doctor`, `db:status`, `version`, `context`, `commands`, `jobs:*`, `generate`, `undo`, `test`); every other command prints `{"ok", "command", "exit_code", "message", "output", "error"}`. |
+| `--json` | Exactly one JSON document on stdout. Commands with data of their own print it (`routes`, `config`, `doctor`, `db:status`, `version`, `context`, `commands`, `jobs:*`, `generate`, `undo`, `test`, `verify`); every other command prints `{"ok", "command", "exit_code", "message", "output", "error"}`. |
 | `--help` | The command's usage, options, notes and examples. It never runs the command. `azu help <command>` prints the same text. |
 | `--yes`, `--force` | Skip the confirmation of a destructive command. Without a terminal and without the flag the command ends with exit code 2: it does not read an answer from stdin. |
 
@@ -73868,7 +73965,7 @@ Commands that stream or need a terminal (`dev`, `serve`, `test`, `console`, `con
   "channels": [],
   "environment": [{"name": "CSRF_SECRET", "set": true}, {"name": "SESSION_SECRET", "set": false}],
   "agent_files": [],
-  "next": {"discover": "azu commands --json", "routes": "azu routes --json", "migrations": "azu db:status --json", "health": "azu doctor --json", "test": "azu test"}
+  "next": {"discover": "azu commands --json", "routes": "azu routes --json", "migrations": "azu db:status --json", "health": "azu doctor --json", "test": "azu test", "verify": "azu verify --json"}
 }
 ```
 
@@ -76015,10 +76112,18 @@ This failure says nothing about the change, so no agent is asked to repair it.
 <!-- https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change -->
 # Revert a change
 
+There are two ways in:
+
+- **The change landed through Vintage and turned out wrong,** whether or not CI noticed: press **Revert** in
+  the Landing panel of its review. Go to [Open the revert](#open-the-revert).
+- **The default branch is failing:** the landing page helps you find the commit, as below.
+
+## When the default branch is failing
+
 The landing page of a repository shows what CI said about the newest commits of its default branch. When the
 newest one fails, the top bar marks **Landing** with a red dot and the page says "`main` is failing".
 
-## Find the commit
+### Find the commit
 
 The page names where it started:
 
@@ -76030,14 +76135,17 @@ The page names where it started:
 
 ## Open the revert
 
-Press **Revert** beside the commit. It needs write access to the repository.
+Press **Revert** beside the commit on the landing page, or in the Landing panel of the review that landed it.
+It needs write access to the repository.
 
 Vintage builds the revert in its mirror, pushes it to `vintage/revert/<commit>` and opens a review:
 
 - Title: `Revert "<the commit's subject>"`, with you as the author.
 - It is asked to land as soon as it has its approvals.
 
-A revert is approved, tested and landed like any other change, so someone else approves it.
+A revert is approved, tested and landed like any other change, so someone else approves it. When the reverted
+change was an agent's, the agent loses the trust it had earned once the revert lands
+([Earned autonomy](/vintage/explanation/earned-autonomy)).
 
 ## When Vintage cannot build it
 
@@ -77259,7 +77367,7 @@ without a webhook and without events, and the worker asks GitHub instead:
 | --- | --- | --- |
 | A branch under test | `vintage/landing/<number>` | A batch of the landing queue. CI has to run on these branches |
 | The default branch | | Moved to the tested commit, by a push that names the commit it expects to replace |
-| A revert branch | `vintage/revert/<first 12 characters of the commit>` | "Revert" on a landing page |
+| A revert branch | `vintage/revert/<first 12 characters of the commit>` | "Revert" on a landing page or a landed review |
 | A branch for a review of a bare commit | `vintage/review/<review number>` | Where the repository mirrors reviews as pull requests. Removed when the review ends |
 | A commit status | `vintage/review` | Where the repository mirrors reviews: pending with what the policy still needs, success with "Approved in Vintage" |
 | A pull request | | Where the repository mirrors reviews: title, body, and a comment when it lands |
@@ -77961,7 +78069,7 @@ Each of these is a **strike**. A strike sets the agent's record back to zero and
 
 | Strike | When |
 | --- | --- |
-| Reverted | A review that reverts one of the agent's landed changes lands |
+| Reverted | A review that reverts one of the agent's landed changes lands (**Revert** on the landed review, or on the landing page) |
 | Red | The default branch fails a check on a commit the agent landed **alone**. In a batch the cause is not certain, so nobody is struck |
 | Withdrawn | An owner or the agent's supervisor presses **Withdraw trust** on the agent's settings page |
 
