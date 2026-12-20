@@ -197,7 +197,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) |
 | Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Send email](/azu/how-to/mail/send-email) |
-| Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) |
+| Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) · [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts) |
 | Performance | [Optimize endpoints](/azu/how-to/performance/optimize-endpoints) · [Optimize database queries](/azu/how-to/performance/optimize-database-queries) · [Monitor performance in development](/azu/how-to/performance/monitor-performance) · [Use the dev dashboard](/azu/how-to/performance/use-dev-dashboard) |
 | Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
 | Upgrading | [Migrate to 1.0](/azu/how-to/migrate-to-1.0): from 0.9 to the current release; [Migrate to 0.6](/azu/how-to/migrate-to-0.6): from the global `configure` style to `Azu::App` |
@@ -207,7 +207,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Area | Pages |
 |---|---|
 | Core API | [App](/azu/reference/api/app) · [Router](/azu/reference/api/router) · [Handler pipeline](/azu/reference/api/handler-pipeline) · [Session adapter](/azu/reference/api/session-adapter) · [Endpoint](/azu/reference/api/endpoint) · [Authentication and authorization](/azu/reference/api/auth) · [Request](/azu/reference/api/request) · [Response](/azu/reference/api/response) |
-| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
+| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Contracts](/azu/reference/api/contracts) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
@@ -7759,6 +7759,26 @@ MyApp.configure do |config|
   config.auth.role_hierarchy :viewer, :operator, :admin
 end
 ```
+
+### Bind agent tokens to their key (DPoP)
+
+An agent that asks Authly for a token with a DPoP proof gets a token bound to its key (`cnf.jkt`). Give
+`config.auth.authly` the app's public address, and such a token is taken with `Authorization: DPoP <token>` and a
+proof for that address and the request's path. A key-bound token sent as `Bearer` is refused:
+
+<!-- skip -->
+```crystal
+require "azu"
+require "authly"
+
+MyApp.configure do |config|
+  config.api_defaults!
+  config.auth.authly audience: "https://api.example.com", dpop_url: "https://api.example.com"
+end
+```
+
+A refused proof answers `401` with `code: "invalid_dpop_proof"` and `WWW-Authenticate: DPoP error="invalid_dpop_proof"`.
+Without Authly, pass `dpop_verifier:` to check proofs yourself.
 
 ### MFA via Authly challenge-response and Social Login
 
@@ -15627,6 +15647,149 @@ A fixed `--seed` makes the run repeatable; a nightly run without it explores new
 
 ---
 
+<!-- https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts -->
+# Guard behavior with contracts
+
+A spec checks the cases someone wrote down. A contract checks every call, in development, in the specs and in
+production, and its text is pinned so that weakening it is a visible change.
+
+<div class="steps">
+
+<div class="step">
+
+#### Load contracts
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/contract"
+```
+
+</div>
+
+
+<div class="step">
+
+#### State what the method expects and ensures
+
+```crystal
+class Wallet
+  include Azu::Contract
+
+  getter cents : Int64
+
+  expects(:pay) { amount > 0 && amount <= cents }
+  ensures(:pay, old: cents) { |left, before| left == before - amount }
+  invariant { cents >= 0 }
+
+  def initialize(@cents : Int64)
+  end
+
+  def pay(amount : Int64) : Int64
+    @cents -= amount
+  end
+end
+```
+
+`expects` reads the arguments by name. `ensures` gets the result and the value of `old:`, taken before the call.
+`invariant` runs after every method that has a contract.
+
+</div>
+
+
+<div class="step">
+
+#### Put the endpoint's promise on `call`
+
+```crystal
+struct RefundRequest
+  include Azu::Request
+
+  getter cents : Int64 = 0
+
+  validate cents, gt: 0
+end
+
+struct RefundResponse
+  include Azu::Response
+
+  def initialize(@cents : Int64)
+  end
+
+  def render
+    {refunded: @cents}.to_json
+  end
+end
+
+struct RefundEndpoint
+  include Azu::Endpoint(RefundRequest, RefundResponse)
+  include Azu::Contract
+
+  post "/refunds"
+
+  expects(:call) { refund_request.cents <= 50_000 }
+
+  def call : RefundResponse
+    RefundResponse.new refund_request.cents
+  end
+end
+```
+
+The request contract refuses bad input with a 422. The `expects` states what the code relies on; when it does not
+hold, the request answers 500 and the log names the contract and the values it saw.
+
+</div>
+
+
+<div class="step">
+
+#### Choose what production does
+
+Contracts are checked everywhere by default. To log a broken contract in production instead of failing the
+request, set `AZU_CONTRACTS=log`, or give one contract its own mode:
+
+```crystal
+class Report
+  include Azu::Contract
+
+  ensures(:rows, mode: :log) { |rows| rows.size <= 10_000 }
+
+  def rows : Array(String)
+    [] of String
+  end
+end
+```
+
+</div>
+
+
+<div class="step">
+
+#### Pin the promises
+
+Write the entries to a file and commit it:
+
+```crystal
+File.write("azu.contracts.lock", Azu::Contract::Lock.to_json)
+```
+
+Each line is one contract, one `validate` rule or the OpenAPI document, with the SHA-256 of its text. When a change
+loosens a rule, the diff of that file shows the line that changed.
+
+</div>
+
+
+</div>
+
+
+## See also
+
+- [Contracts](/azu/reference/api/contracts)
+- [Validate requests](/azu/how-to/validation/validate-requests)
+- [Test endpoints](/azu/how-to/testing/test-endpoints)
+
+---
+
 <!-- https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions -->
 # Debug exceptions
 
@@ -18868,6 +19031,10 @@ A subclass of `Azu::Auth::Identity`, so roles, scopes, claims and `valid?` behav
 scope, and its delegator is the `Identity` that the rest of the claims describe. The issuer is expected to have
 narrowed the scope to what the person allowed the agent. A token without `act` reads as before.
 
+An agent can also hold its token bound to a key of its own (DPoP, RFC 9449: `cnf.jkt`), so a leaked token is
+useless without the key. `c.auth.authly(verifier, dpop_url: ...)` takes such a token with `Authorization: DPoP` and
+a proof. A key-bound token sent as a bearer token is refused. See [DPoP](/azu/reference/api/auth#dpop-rfc-9449).
+
 ### Access rules
 
 | Endpoint macro | `Azu::Access` | Route option | An agent that breaks it gets |
@@ -19061,6 +19228,153 @@ result.problems.map(&.field)  # => ["severity"]
 - [Request](/azu/reference/api/request)
 - [MCP tools](/azu/reference/api/mcp)
 - [Validate requests](/azu/how-to/validation/validate-requests)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/contracts -->
+# Contracts
+
+`require "azu/contract"` lets a type state what its methods promise: `expects` before a call, `ensures` after it,
+and `invariant` after every call that has a contract. A broken promise raises `Azu::Contract::Violation`, a 500
+problem that names the contract. `Azu::Contract::Lock` lists every contract, every request `validate` rule and the
+OpenAPI document with the SHA-256 of its text, so a change to what the code promises shows up as a change to one
+file. It is opt-in (`require "azu"` alone does not load it). It does not prove anything about a method body: a
+contract is checked when the method runs, with the values it runs with.
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/contract"
+
+class Account
+  include Azu::Contract
+
+  getter balance : Int32
+
+  expects(:withdraw) { amount > 0 }
+  ensures(:withdraw, old: balance) { |result, before| result == before - amount }
+  invariant { balance >= 0 }
+
+  def initialize(@balance : Int32 = 10)
+  end
+
+  def withdraw(amount : Int32) : Int32
+    @balance -= amount
+  end
+end
+```
+
+```crystal
+account = Account.new
+account.withdraw(3) # => 7
+account.withdraw(-1) # raises Azu::Contract::Violation: Account#withdraw expects amount > 0 did not hold
+```
+
+## API
+
+### Declaring contracts
+
+These are macros, called in the body of a type that includes `Azu::Contract`. Each names an instance method of
+that type; every overload of the method gets the contract.
+
+| Macro | Block | Notes |
+|---|---|---|
+| `expects(method, mode = nil, &)` | no parameters; reads the method's arguments by name and the instance | Checked before the method runs |
+| `ensures(method, old = nil, mode = nil, &)` | `\|result\|` or `\|result, old\|` | Checked after the method returned. `old:` is an expression evaluated before the call; the block's second parameter is its value |
+| `invariant(*methods, mode = nil, &)` | no parameters | Checked after each of `methods`, or after every method that has an `expects` or `ensures` when none is named |
+
+On an endpoint, the method is `call`: `expects(:call) { create_post_request.title.size < 80 }`. The endpoint's
+`requires` is a different thing: it declares [access rules](/azu/reference/api/auth).
+
+### `Azu::Contract`
+
+| Method | Returns | Notes |
+|---|---|---|
+| `Azu::Contract.mode` | `Mode` | The mode of contracts that name none, in a strict environment. `AZU_CONTRACTS` unless set in code, else `Check` |
+| `Azu::Contract.mode=(mode : Mode?)` | `Mode?` | Sets it; `nil` goes back to `AZU_CONTRACTS` |
+| `Azu::Contract.effective(declared : Mode?)` | `Mode` | The mode a contract runs with: `Check` outside the strict environments, else its own `mode:` or `mode` |
+
+`Azu::Contract::Mode` is `Check`, `Log` or `Off`.
+
+### `Azu::Contract::Violation`
+
+A `Response::Error`.
+
+| Method | Returns | Notes |
+|---|---|---|
+| `#contract` | `String` | The contract that did not hold: `Account#withdraw expects amount > 0` |
+| `#counterexample` | `Hash(String, String)` | The arguments, the instance variables (`@balance`), `result` and `old`, each as `inspect` |
+| `#status` | `HTTP::Status` | `INTERNAL_SERVER_ERROR` |
+| `#code` | `String` | `"contract_violated"` |
+
+### `Azu::Contract::Lock`
+
+| Method | Returns | Notes |
+|---|---|---|
+| `Lock.entries(app = App.default)` | `Array(Entry)` | Every contract, every `validate` rule and the OpenAPI document of `app`, sorted by symbol |
+| `Lock.to_json(app = App.default)` | `String` | `{"v": 1, "entries": [...]}`, one entry per line |
+| `Lock.contracts` | `Array(Entry)` | The contracts only |
+| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request` |
+
+An `Entry` has `symbol`, `kind`, `text` and `sha256`:
+
+| `kind` | `symbol` | `text` |
+|---|---|---|
+| `expects`, `ensures` | `Account#withdraw expects[0]`, numbered per method in declaration order | The block, plus ` (old: balance)` for an `ensures` with a snapshot |
+| `invariant` | `Account invariant[0]` | The block, plus ` on deposit, withdraw` when it names methods |
+| `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}` |
+| `openapi` | `openapi` | The [OpenAPI document](/azu/reference/api/openapi) of the app, without `info` |
+
+## Options
+
+| Option | Type | Default | Environment variable |
+|---|---|---|---|
+| `Azu::Contract.mode` | `Mode` | `Check` | `AZU_CONTRACTS` (`check`, `log`, `off`) |
+| `mode:` on a contract | `:check`, `:log`, `:off` | `Azu::Contract.mode` | — |
+
+## Behavior
+
+- A call runs, in order: the method's `expects`, the `old:` snapshots, the method, its `ensures`, then the
+  invariants that apply to it.
+- Outside the strict environments (development and test) every contract is checked, whatever the mode. In a strict
+  environment (`Azu.strict_environment?`: production and staging by default) a contract runs with its own `mode:`,
+  else `Azu::Contract.mode`:
+  - `Check` raises `Violation`;
+  - `Log` writes a warning on `azu.contract` and lets the call go on;
+  - `Off` does not evaluate the block. The `old:` snapshot is still taken.
+- A violation is logged on `azu.contract` with its counterexample:
+  `Account#withdraw expects amount > 0 did not hold (amount=-1, @balance=10)`.
+- A name that looks like a secret (`token`, `password`, `secret`, ...) is shown as `[FILTERED]` in the
+  counterexample.
+- A violation raised in an endpoint answers `500` through the app's error format. The counterexample is the
+  problem's `details` in development only; elsewhere the body names the contract and nothing else:
+
+  ```json
+  {"type":"about:blank","title":"Contract violated","status":500,"detail":"TransferEndpoint#call expects transfer_request.amount < 100 did not hold","errors":[],"error_id":"88e18cbec7b2870252a4fd5c5704ce77","instance":"/transfer"}
+  ```
+
+- A contract's text is the compiler's rendering of its block with each run of whitespace made one space. Changing
+  the spacing or the line breaks of a block does not change its hash; adding or removing parentheses does.
+- The compiler refuses:
+  - a contract on a method the type does not define as an instance method;
+  - an `ensures` block with more than two parameters, or with two and no `old:`;
+  - a `mode:` other than `:check`, `:log` and `:off`;
+  - an `invariant` that names no method on a type with no other contract;
+  - a method with a contract that takes a block through `yield`: name the block parameter (`&block`).
+
+## Limits
+
+- Only instance methods. A class method (`def self.run`) cannot have a contract.
+- A subclass does not inherit its parent's contracts as wrappers: the parent's methods are wrapped, a method the
+  subclass redefines is not.
+- A change of whitespace inside a string literal in a contract's block does not change its hash.
+- Generic types are left out of `Lock.entries`.
+
+## See also
+
+- [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts)
+- [Request](/azu/reference/api/request)
+- [OpenAPI](/azu/reference/api/openapi)
 
 ---
 
@@ -20874,7 +21188,7 @@ On `HTTP::Server::Context`:
 |---|---|
 | `Azu::Auth::JWTAuthenticator` | Verifies `HS256`, `HS384`, and `HS512` JWTs (`alg`, HMAC signature in constant time, `exp`, `nbf`, `iss`, `aud`, `leeway`, and an optional revocation `&validator` block) using Crystal's standard library |
 | `Azu::Auth::BearerAuthenticator` | Verifies `Authorization: Bearer <token>` against SHA-256 hashed static tokens (compared in constant time) and/or a lookup block `(String, HTTP::Server::Context) -> Principal?` |
-| `Azu::Auth::AuthlyAuthenticator(V)` | Wraps an [Authly](https://github.com/azutoolkit/authly) `Authly::TokenVerifier` (`Authly::StrategyTokenVerifier`) or any object responding to `#verify(token : String)`, populates `context.principal` and `context.authly_claims`, and translates `VerificationUnavailable` into `503 Service Unavailable` with `Retry-After: 1` |
+| `Azu::Auth::AuthlyAuthenticator(V)` | Wraps an [Authly](https://github.com/azutoolkit/authly) `Authly::TokenVerifier` (`Authly::StrategyTokenVerifier`) or any object responding to `#verify(token : String)`, populates `context.principal` and `context.authly_claims`, and translates `VerificationUnavailable` into `503 Service Unavailable` with `Retry-After: 1`. With `dpop_url:` it also takes DPoP-bound tokens (`Authorization: DPoP`, see [DPoP](#dpop-rfc-9449)) |
 | `Azu::Auth::ProcAuthenticator` | Wraps a `(HTTP::Server::Context) -> Principal?` proc |
 | `Azu::Auth::ChainAuthenticator` | Tries multiple `Authenticator` instances in sequence until one returns a `Principal` |
 
@@ -20976,7 +21290,7 @@ Two things to know:
 | `jwt(secret, *, issuer, audience, algorithm, leeway, &validator)` | `JWTAuthenticator` | — | Configures HMAC JWT verification, sets `bearer_format ||= "JWT"`, and enables `config.auth` |
 | `bearer(tokens, &lookup)` | `BearerAuthenticator` | — | Configures Bearer token authentication and enables `config.auth` |
 | `authenticate(&block)` | `ProcAuthenticator` | — | Configures a custom authentication block and enables `config.auth` |
-| `authly(verifier, *, realm = "authly", provider = false, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes |
+| `authly(verifier, *, realm = "authly", provider = false, dpop_url = nil, dpop_verifier = nil, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes. `dpop_url` (the app's public address) takes DPoP-bound tokens with their proof |
 | `role_hierarchy(*roles)` | `Array(String)` | `[]` | Sets `roles` from lowest to highest privilege and defaults `GET`/`HEAD` to `roles.first` and `POST`/`PUT`/`PATCH`/`DELETE` to `roles[1]? \|\| roles.first` |
 | `roles` / `roles=` | `Array(String)` | `[]` | Ordered role names from lowest to highest privilege without changing verb defaults |
 | `default_read_role=` / `default_write_role=` | `Symbol \| String` | — | Sets the default role for `GET`/`HEAD` or `POST`/`PUT`/`PATCH`/`DELETE` |
@@ -21013,6 +21327,28 @@ flowchart TD
     hygiene -- valid --> contract{"5. Request Contract<br/>(400 / 422)"}
     contract -- valid --> action["6. Endpoint Action<br/>(before_action -> call -> after_action)"]
 ```
+
+### DPoP (RFC 9449)
+
+A token bound to a key the client holds carries `cnf.jkt`. It is used with `Authorization: DPoP <token>` and a
+`DPoP` header: a proof signed by that key for the request's method and URL, with the token's hash. A stolen token is
+useless without the key.
+
+- `config.auth.authly(verifier, dpop_url: "https://api.example.com")` takes the `DPoP` scheme. The proof must name
+  `dpop_url` and the request's path. Authly 2.3.0 or later checks it (`Authly::DPoP.verify_resource_request`: the
+  signature, method, URL, age, token hash, the key in `cnf.jkt`, and a proof used once); without Authly, pass
+  `dpop_verifier:`, a `Proc(HTTP::Request, String, Hash(String, JSON::Any), Nil)` that raises to refuse. With
+  `dpop_url` and neither, `config.auth.authly` raises `ArgumentError`.
+- The principal is built as for a bearer token, with `auth_scheme` `:dpop`. A token with an `act` claim is still an
+  `Agent`.
+- `AuthlyAuthenticator` and `JWTAuthenticator` refuse a key-bound token sent with the `Bearer` scheme, even
+  without `dpop_url`.
+
+| Request | Status | `error.code` | `WWW-Authenticate` |
+|---|---|---|---|
+| Key-bound token with `Bearer`, or a bearer token with `DPoP` | `401` | `invalid_token` | `Bearer realm="<realm>", error="invalid_token"` |
+| `DPoP` with a missing proof, an invalid one, one used before, or one by another key | `401` | `invalid_dpop_proof` | `DPoP realm="<realm>", error="invalid_dpop_proof", algs="ES256 EdDSA"` |
+| `DPoP` without `dpop_url` | `401` | as with no credentials | as with no credentials |
 
 ### Boot validation (`Configuration#check_auth_boot!`)
 

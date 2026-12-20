@@ -1,4 +1,4 @@
-# Azu 1.10.0
+# Azu 1.11.0
 
 ## Azu
 
@@ -59,6 +59,7 @@
 - [Test endpoints](https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
 - [Test WebSockets](https://azutoolkit.org/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
 - [Simulate your app](https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app): Find a race condition with Azu Sim: write a scenario and an invariant, run seeds, replay the failing one, fix, and prove the fix.
+- [Guard behavior with contracts](https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts): Write down what a service or endpoint promises, have every call check it, and see in review when a promise changes.
 - [Debug exceptions](https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions): Read Azu's development exception page, open frames in your editor, find every error in the dev dashboard, and add likely causes and signals of your own.
 - [Send email](https://azutoolkit.org/docs/azu/how-to/mail/send-email): Write a mailer, send a message from an endpoint, test it, and deliver over SMTP in production.
 - [Use Vite](https://azutoolkit.org/docs/azu/how-to/templates/use-vite): Build an Azu app's scripts and styles with Vite, with hot module replacement in development and hashed files in production.
@@ -74,6 +75,7 @@
 - [MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp): Azu::MCP: offer endpoints to AI agents as MCP tools, with the request contract as the tool's input schema and the route's access rules applied to every call.
 - [Agents](https://azutoolkit.org/docs/azu/reference/api/agents): Agent identity in Azu: Azu::Auth::Agent, delegated tokens (RFC 8693 act), humans_only! and require_delegation, Handler::AgentGate, agent tokens, and agents in OpenAPI, MCP and audit events.
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules.
+- [Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile.
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary.
 - [Flight Recorder](https://azutoolkit.org/docs/azu/reference/api/flight-recorder): Azu::FlightRecorder: a ring buffer of scrubbed requests and job triggers that is written out as a Replay Bundle when a request fails.
 - [Breaking changes](https://azutoolkit.org/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.

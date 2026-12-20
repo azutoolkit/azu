@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.10.0
+## Azu 1.11.0
 
 - [Azu Web Framework Overview](https://azutoolkit.org/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.org/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
@@ -59,6 +59,7 @@
 - [Test endpoints](https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
 - [Test WebSockets](https://azutoolkit.org/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
 - [Simulate your app](https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app): Find a race condition with Azu Sim: write a scenario and an invariant, run seeds, replay the failing one, fix, and prove the fix.
+- [Guard behavior with contracts](https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts): Write down what a service or endpoint promises, have every call check it, and see in review when a promise changes.
 - [Debug exceptions](https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions): Read Azu's development exception page, open frames in your editor, find every error in the dev dashboard, and add likely causes and signals of your own.
 - [Send email](https://azutoolkit.org/docs/azu/how-to/mail/send-email): Write a mailer, send a message from an endpoint, test it, and deliver over SMTP in production.
 - [Use Vite](https://azutoolkit.org/docs/azu/how-to/templates/use-vite): Build an Azu app's scripts and styles with Vite, with hot module replacement in development and hashed files in production.
@@ -74,6 +75,7 @@
 - [MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp): Azu::MCP: offer endpoints to AI agents as MCP tools, with the request contract as the tool's input schema and the route's access rules applied to every call.
 - [Agents](https://azutoolkit.org/docs/azu/reference/api/agents): Agent identity in Azu: Azu::Auth::Agent, delegated tokens (RFC 8693 act), humans_only! and require_delegation, Handler::AgentGate, agent tokens, and agents in OpenAPI, MCP and audit events.
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules.
+- [Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile.
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary.
 - [Flight Recorder](https://azutoolkit.org/docs/azu/reference/api/flight-recorder): Azu::FlightRecorder: a ring buffer of scrubbed requests and job triggers that is written out as a Replay Bundle when a request fails.
 - [Breaking changes](https://azutoolkit.org/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.
@@ -317,7 +319,7 @@
 - [Documentation validation](https://azutoolkit.org/docs/joobq/validation): Reproduce the documentation checks and understand what they do not establish.
 - [Automatic releases](https://azutoolkit.org/docs/joobq/releasing)
 
-## Authly 2.2.0
+## Authly 2.3.1
 
 - [Welcome to Authly](https://azutoolkit.org/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
 - [Tutorials](https://azutoolkit.org/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
@@ -327,7 +329,7 @@
 - [How-To Guides](https://azutoolkit.org/docs/authly/how-to/): Practical recipes for configuring Authly in production environments.
 - [Implement Custom Clients, Owners & Redis Stores](https://azutoolkit.org/docs/authly/how-to/custom-stores-and-models): Connect Authly to PostgreSQL and Redis by implementing AuthorizableClient, AuthorizableOwner, TokenStore, and ChallengeStore.
 - [Protect Resource APIs & Mount in Azu](https://azutoolkit.org/docs/authly/how-to/protect-resource-apis): Protect HTTP::Server and Azu endpoints with Authly::Handler::Bearer, RequireScope, and audience verification.
-- [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, and mTLS Certificate-Bound Tokens.
+- [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS, DPoP)](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, mTLS Certificate-Bound Tokens, and DPoP.
 - [Configure Asymmetric Keys, Key Rotation & JWKS](https://azutoolkit.org/docs/authly/how-to/key-rotation-and-jwks): Sign tokens with RS256/ES256, rotate signing keys with zero downtime, and publish /.well-known/jwks.json.
 - [Configure Dynamic Client Registration & Device Flow](https://azutoolkit.org/docs/authly/how-to/dynamic-client-registration): Enable RFC 7591 Dynamic Client Registration and RFC 8628 Device Authorization with rate-limiting protection.
 - [Configure Social Sign-In](https://azutoolkit.org/docs/authly/how-to/social-sign-in): Configure Google, GitHub, Apple, Microsoft, Discord, and custom OAuth2/OIDC social sign-in flows.
@@ -445,6 +447,7 @@
 - [Read a review](https://azutoolkit.org/docs/vintage/how-to/review/read-a-review): Read a change in the order Vintage suggests, compare revisions and discuss lines in threads.
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
+- [Ask an agent to review](https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review): Have one connected agent review another agent's change, read what it found, and take the review back.
 - [Get notified](https://azutoolkit.org/docs/vintage/how-to/review/get-notified): What Vintage tells you, where you see it, and how to send every event to a Slack channel.
 - [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How long changes take from opened to landed, why landings stop, and which teams are waited on.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
@@ -475,6 +478,7 @@
 - [The landing queue](https://azutoolkit.org/docs/vintage/explanation/the-landing-queue): Why approved work lands through a queue, what is tested, and how the default branch stays on tested commits.
 - [Proofs](https://azutoolkit.org/docs/vintage/explanation/proofs): Why an agent's change can carry a proof, what Vintage builds to check it, and what "proved" does and does not mean.
 - [Earned autonomy](https://azutoolkit.org/docs/vintage/explanation/earned-autonomy): Why an agent can earn the right to land some changes with fewer approvals, how it earns that trust, and how it loses it.
+- [Agent review](https://azutoolkit.org/docs/vintage/explanation/agent-review): Why one agent may review another's change, and why its approval counts only where an organization says so, and only narrowly.
 - [Git and GitHub](https://azutoolkit.org/docs/vintage/explanation/git-and-github): What Vintage reads from Git, what it asks GitHub, what it writes there, and how a review and a pull request are two views of one change.
 - [Architecture](https://azutoolkit.org/docs/vintage/explanation/architecture): The processes, stores and libraries Vintage is made of, and how a request, a job and a live update travel between them.
 - [Security](https://azutoolkit.org/docs/vintage/explanation/security): Who can see and do what in Vintage, how secrets and tokens are kept, and what an operator has to protect.

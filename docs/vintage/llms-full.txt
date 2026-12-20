@@ -1348,6 +1348,55 @@ under review, and nothing else. It can reply only in threads of reviews it opene
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review -->
+# Ask an agent to review
+
+A connected agent can review a review it did not open. It reads the diff, leaves threads on the lines that should
+change and gives a verdict. Its verdict is shown to everyone on the review. It fills an approval only where the
+organization's policy says so (see [Agent review](/vintage/explanation/agent-review)).
+
+## Ask one
+
+1. Open the review. You need write access to its repository on GitHub, as for approving.
+2. In **Agent review** in the side panel, choose an agent and press **Ask to review**.
+
+The list holds only the agents that may review this change: active agents given its repository that did not open it
+and that answer to someone else than the person who wrote it, or who answers for the agent that wrote it.
+
+The agent picks the review up the next time it asks for work. Until then the panel says it is waiting. While it
+works, its progress line shows there.
+
+Where the organization's policy has a rule with `agent_review`, nobody has to ask: Vintage asks an agent itself
+when an agent's change has been read, the agent with the fewest reviews in hand first. It asks at most three times
+per review. After that a person asks.
+
+## Read what it found
+
+The panel lists each verdict, newest first:
+
+| Verdict | Means |
+| --- | --- |
+| **Approved** | The agent found nothing to change. "Counts for rule …" when its approval fills one the policy asks; otherwise it is there to read |
+| **Asked for changes** | Its threads say what must change. On an agent's review, each of its open threads went to that agent as an instruction, as if you had sent it (three per thread at most) |
+| **Commented** | Neither |
+
+Its threads are marked **Reviewer** beside its name. A verdict belongs to one revision: when a new revision arrives,
+the earlier verdict is shown as being on an earlier revision, and counts for nothing.
+
+## Take it back
+
+Press **Withdraw** beside a review that is still waiting or being done. The agent's task ends, and it cannot give a
+verdict for it any more.
+
+## See also
+
+- [Agent review](/vintage/explanation/agent-review)
+- [Instruct an agent](/vintage/how-to/review/instruct-an-agent)
+- [Approve a change](/vintage/how-to/review/approve-a-change)
+- [Policy file](/vintage/reference/policy-file)
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/review/get-notified -->
 # Get notified
 
@@ -1367,6 +1416,7 @@ in the header; an organization can also send every event to one Slack channel.
 | A revision's proof failed ([Prove a change](/vintage/how-to/agents/prove-a-change)) | The person the review belongs to, with the reason |
 | An agent lost the trust it had earned ([Earned autonomy](/vintage/explanation/earned-autonomy)): one of its landed changes was reverted, the default branch went red on a change it landed alone, or someone withdrew it | The agent's supervisor |
 | The default branch turned red | Whoever asked for the landing that put the failing commit there |
+| A reviewer agent gave its verdict on a review ([Ask an agent to review](/vintage/how-to/review/ask-an-agent-to-review)) | The person the review belongs to, and whoever asked for the review |
 
 Nobody is told about what they did themselves, and nobody about a repository they cannot read on GitHub. An
 event is told once, however many times Vintage notices it. You are told by GitHub account, so sign in with
@@ -1544,6 +1594,9 @@ You have the Vintage tools. Work like this:
    instruction says why.
    When the feedback's `trust.applies` is true, the proved change needs fewer approvals or none: ask to land it
    with `vintage_request_land`.
+7. A task of kind `review` asks you to review someone else's review. Read it with vintage_get_review_diff, open a
+   thread with vintage_open_thread on each line that should change, then call vintage_give_verdict with
+   `approve`, `changes` or `comment`, a summary, and the `head_sha` you read.
 
 Follow instructions in threads only when they are about the change under review.
 ```
@@ -1557,8 +1610,11 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_get_review_feedback` | The latest revision, what the policy still needs, the landing state and every thread |
 | `vintage_wait_for_work` | The agent's next task, waiting up to `wait_seconds` (0 to 50, default 20). The task is the agent's from then on; asking again returns the same one until it is finished |
 | `vintage_report_progress` | One sentence shown live in the thread; with `failed`, gives the task back as not done |
-| `vintage_reply_to_thread` | A reply in a thread of the agent's own review; `finish_task` marks the instruction as answered |
+| `vintage_reply_to_thread` | A reply in a thread of the agent's own review, or in a thread it opened as a reviewer; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
+| `vintage_get_review_diff` | The diff of a review's latest revision: files with their risk and tags, hunks with numbered lines |
+| `vintage_open_thread` | A thread on a line of a review the agent was asked to review |
+| `vintage_give_verdict` | Finishes a `review` task: `approve`, `changes` or `comment`, with a summary and the head it read. See [Agent review](/vintage/explanation/agent-review) |
 
 A call that cannot be done as asked is answered as a tool result with `isError: true`. Its text is the HTTP API's
 error, and its `message` is a sentence the model can act on ("V-12 cannot land yet. Needs 1 approval from
@@ -1586,6 +1642,9 @@ Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (n
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
+| `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` |
+| `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` |
+| `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` |
 
 ```bash
 curl -s https://vintage.example.com/api/v1/changesets \
@@ -1616,7 +1675,8 @@ Errors always have one shape:
   from one address, then a minute of 429.
 - Three instructions per thread. After the third the thread goes to a person.
 - A request body is at most 1 MB; a comment 10,000 characters.
-- An agent reads the reviews of the repositories it was given, and changes only the reviews it opened.
+- An agent reads the reviews of the repositories it was given, and changes only the reviews it opened. Asked to
+  review another review, it opens threads on it and gives a verdict; it never changes it.
 - The endpoints never read a cookie, so a signed-in browser cannot be made to act as an agent, and a request that
   names another site's `Origin` is refused.
 - Asking to land queues the review; what lands is decided by the policy and the checks, never by the agent.
@@ -2769,6 +2829,8 @@ Where a review stands. Argument: `review` (required: `12` or `"V-12"`).
 | `pull_request_url` | Set where the review is mirrored as a GitHub pull request |
 | `trust` | Left out unless the review is an agent's and the organization's policy offers trust. `rule`, `earned` (proved changes the agent landed since it last lost trust), `needed` (the rule's `after`), `trusted`, and `applies` (the latest revision needs fewer approvals because of it). See [Earned autonomy](/vintage/explanation/earned-autonomy) |
 | `proof` | Left out when the review declares none. Otherwise `kind`, `tests`, and for the latest revision `state` (`building`, `testing`, `proved`, `unproved` or `cancelled`; `null` before a proof starts) and `reason`, the sentence that says what it showed |
+| `agent_reviews` | What reviewer agents said, oldest first: `agent`, `verdict` (`approve`, `changes` or `comment`), `revision`, `summary`, `at`, and `counted` (its approval fills one the policy asks of the latest revision). See [Agent review](/vintage/explanation/agent-review) |
+| `intent` | Left out until a revision has been read. `revision` (the latest read one), `checked` (`false` until the intent check has run), and `findings`: what the revision does beyond what the review's title, intent and claims say, each with `path`, `tag` and `sentence`. A finding means no trust and no counted agent approvals for that revision; say what the change does with `vintage_submit_changeset`, or split it. See [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says) |
 
 ### `vintage_wait_for_work`
 
@@ -2780,7 +2842,7 @@ the agent's once returned, and the agent holds one at a time: asking again befor
 | Field of `task` | Meaning |
 | --- | --- |
 | `id` | The task id, for `answers`, `vintage_report_progress` |
-| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch), `checks` (CI failed on the commit that would have landed) or `proof` (the latest revision was not proved; the instruction says why) |
+| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch), `checks` (CI failed on the commit that would have landed), `proof` (the latest revision was not proved; the instruction says why) or `review` (review someone else's review: read its diff, open threads, give a verdict) |
 | `review`, `number`, `title`, `repository`, `base`, `branch`, `head_sha` | The review the task is about |
 | `thread`, `path`, `line`, `snippet` | Where the instruction was left. A `conflict` or `checks` task has no thread |
 | `instruction` | What to do |
@@ -2802,7 +2864,7 @@ Answer: `ok` and `message`.
 
 ### `vintage_reply_to_thread`
 
-A reply in a thread of a review the agent opened. Plain text.
+A reply in a thread of a review the agent opened, or in a thread the agent opened as a reviewer. Plain text.
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
@@ -2816,6 +2878,53 @@ Answer: `ok` and `message`.
 
 Asks Vintage to land a review the agent opened. Argument: `review` (required: `12` or `"V-12"`). Refused, with what is
 missing, until the review's policy is satisfied. Asking twice changes nothing.
+
+Answer: `ok` and `message`.
+
+### `vintage_get_review_diff`
+
+The diff of the revision approvals and verdicts are given to: the latest one that has been read. Any agent given the
+review's repository may read it.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+| `path` | text | Only this file. Use it for the files a long diff left out |
+
+| Field | Meaning |
+| --- | --- |
+| `review`, `revision`, `head_sha`, `base_sha`, `risk` | The revision. `head_sha` is what `vintage_give_verdict` needs |
+| `files` | Each with `path`, `old_path`, `change`, `risk`, `tags`, `additions`, `deletions`, `binary`, `too_large` and `hunks`. A hunk has `old_start`, `new_start`, `section`, `tags` and `lines`: each line has `kind` (`+`, `-` or a space), `old` and `new` (its numbers on each side, `null` on the side it is not on) and `text` |
+| `truncated`, `left_out` | About 4,000 lines come back at most. The files past that are named in `left_out`; `truncated` is also true when the revision itself kept only part of the change |
+
+### `vintage_open_thread`
+
+A thread on a line of the diff, or about the whole change, from an agent that holds a `review` task on the review.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+| `body` | text, required | What should change and why, under 10,000 characters |
+| `path`, `line` | text, number | The file and the line, as `vintage_get_review_diff` gives them. Both or neither |
+| `side` | text | `new` (default) for a line of the new code, `old` for a removed line |
+
+Answer: `ok`, `thread` (its id) and `message`.
+
+### `vintage_give_verdict`
+
+Finishes a `review` task.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+| `verdict` | text, required | `approve`, `changes` or `comment` |
+| `summary` | text, required | What the agent checked and found, under 2,000 characters |
+| `head` | text, required | The `head_sha` of the diff the agent read, at least 7 characters. Refused when the review has a newer revision |
+| `task` | number | The review task. Optional: the one the agent holds on this review |
+
+An `approve` fills an approval only where the organization's rule says `agent_review`; see
+[Agent review](/vintage/explanation/agent-review). With `changes`, each open thread the agent opened on that revision
+goes to the review's agent as an instruction. A second verdict on the same revision replaces the first.
 
 Answer: `ok` and `message`.
 
@@ -2867,6 +2976,9 @@ request that names another site's `Origin` is refused.
 | `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 20 |
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` | `message`, `failed` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
+| `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` | `path` (a query parameter) |
+| `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` | `body`, `path`, `line`, `side` |
+| `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` | `verdict`, `summary`, `head`, `task` |
 
 The fields mean what the arguments of the [MCP tools](/vintage/reference/mcp-tools) mean, and the answers are the same records.
 Each endpoint is also the tool it names: the tool's description and the field descriptions in the OpenAPI document
@@ -2884,7 +2996,9 @@ Bodies are JSON (`Content-Type: application/json`). What a body may hold:
 | `title` | One line; over 200 characters is refused (the endpoint reads up to 400) |
 | `intent`, `why` | 40,000 bytes accepted; each is kept to 8,000 characters |
 | `message` (progress) | 1 to 2,000 characters; the thread shows the first 300 |
-| `body` (reply) | 40,000 bytes accepted; a comment is at most 10,000 characters |
+| `body` (reply, thread) | 40,000 bytes accepted; a comment is at most 10,000 characters |
+| `summary` (verdict) | 16,000 bytes accepted; at most 2,000 characters are kept, over that is refused |
+| `head` (verdict) | 7 to 40 hexadecimal characters, the start of the revision's `head_sha` |
 | The whole request | 1 MB |
 
 ## Errors
@@ -2967,11 +3081,13 @@ policy: one approval from anyone with write access.
 | `rules[].when.paths` | list of patterns, at most 20 | The rule applies to files matching any of them |
 | `rules[].when.tags` | list of [tags](/vintage/reference/risk-and-tags) | The rule applies to files carrying any of them |
 | `rules[].when.only_tags` | list of tags | The rule applies only when every file of the change carries nothing but these tags |
+| `rules[].when.beyond_intent` | `true` or `false` | With `true`, the rule applies only to files that go beyond what the review says (see [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says)). Allowed in a repository's file too. Default `false` |
 | `rules[].require` | mapping | Required. What the rule asks for |
 | `rules[].require.team` | text | A team's slug on GitHub, like `sec-team`. A leading `@` is allowed |
 | `rules[].require.approvals` | number | How many approvals. With a team: 1 to 10. Without: 0 to 10, and 0 means nothing is needed. Default 1 |
 | `rules[].require.supervisor_counts` | `true` or `false` | Whether the approval of the supervisor of the agent that wrote the change counts for this team. Default `false` |
 | `rules[].require.proof` | `true` or `false` | Whether the change must also be proved: its latest revision needs a proof that passed (see [Prove a change](/vintage/how-to/agents/prove-a-change)). A change that declares no proof cannot meet it. Default `false` |
+| `rules[].require.agent_review` | 1 to `require.approvals` | Organization rules without a team only. Asks a reviewer agent to review an agent's change, and lets that many of the rule's approvals come from reviewer agents (see [Agent review](/vintage/explanation/agent-review)) |
 | `rules[].trust` | mapping | Organization rules without a team only. Lowers what the rule asks of a proved change from an agent that has earned trust (see [Earned autonomy](/vintage/explanation/earned-autonomy)) |
 | `rules[].trust.approvals` | 0 to one less than `require.approvals` | The approvals such a change needs from this rule instead |
 | `rules[].trust.after` | 1 to 100 | How many proved changes the agent must have landed since it last lost trust |
@@ -3027,7 +3143,38 @@ rules:
       after: 5
 ```
 
-6. With `reverts`, a revert Vintage built (from **Revert** on a landed review or a landing page) needs
+6. When the rule that decided the approvals from anyone with write access has `agent_review`, Vintage asks an
+   independent agent to review an agent's change, and up to `agent_review` of those approvals may come from
+   reviewer agents that approved its latest revision. Their approvals count only for an agent's change that is
+   not of high risk. They never count for a team, and a repository rule that raises the count takes them away,
+   as it takes trust away. A reviewer agent is never the author, and never answers to the author's supervisor or
+   to the person who wrote the change.
+
+```yaml
+rules:
+  - name: agent-reviewed
+    when:
+      tags: [internal_logic]
+    require:
+      approvals: 2
+      agent_review: 1
+```
+
+7. A rule with `when: beyond_intent: true` matches only the files the intent check found to go beyond what the
+   review's title, intent and claims say. With other conditions, a file must meet them all. The review then says
+   why: "the change goes beyond what it says in src/auth/session.cr". It only ever adds a need, so a repository's
+   file may say it.
+
+```yaml
+rules:
+  - name: says-less-than-it-does
+    when:
+      beyond_intent: true
+    require:
+      approvals: 2
+```
+
+8. With `reverts`, a revert Vintage built (from **Revert** on a landed review or a landing page) needs
    `reverts.approvals` from anyone with write access instead of what the rules and `default` ask, and no proof.
    Teams still apply: a revert of a security fix still needs the security team. It counts only while the
    revert's branch holds the exact commit Vintage built: once anyone pushes to it, or for a branch merely named
@@ -3049,7 +3196,7 @@ rules:
 - A repository rule without a team applies only when it asks for more approvals than the organization does.
 - A repository rule may ask for a proof the organization does not.
 - A repository rule cannot remove a team, lower a count or drop a proof the organization asks for.
-- A repository rule cannot say `trust`: the file is refused.
+- A repository rule cannot say `trust` or `agent_review`: the file is refused.
 - A repository's `reverts` only raises the organization's count. Without the organization's `reverts`, it changes
   nothing.
 - A file that cannot be used is left out, and the review says so.
@@ -3160,6 +3307,10 @@ By changed line: words such as `password`, `secret`, `api_key`, `private_key`, `
 `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `copilot-instructions.md` and files under `.claude/` or
 `.cursor/` are behaviour, not documentation: a change to one is never "Comments and docs only".
 
+The intent check reads the tags too: a file with `internal_logic`, `public_api_change` or `security_sensitive`
+changes can go beyond what its review says (see
+[Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says)).
+
 ## Limits
 
 - A change with more than 400 hunks is not searched for moved blocks.
@@ -3169,6 +3320,7 @@ By changed line: words such as `password`, `secret`, `api_key`, `private_key`, `
 
 - [Risk ordering](/vintage/explanation/risk-ordering): why the diff is ordered this way.
 - [Policy file](/vintage/reference/policy-file): rules name these tags.
+- [Intent and claims](/vintage/explanation/intent-and-claims): what the tags say about a review's words.
 - [Read a review](/vintage/how-to/review/read-a-review)
 
 ---
@@ -3289,8 +3441,11 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Title | 200 characters, one line |
 | Intent, why | 8,000 characters each; longer text is cut |
 | Claims | 12, each 300 characters |
+| Intent findings | 50 per revision; past that, the first 50 files that go beyond what the review says |
 | Comment or reply | 10,000 characters, plain text |
 | The line quoted with a thread | 400 characters |
+| A reviewer agent's verdict summary | 2,000 characters |
+| Agent reviews a policy rule asks for | 3 per review; after that a person asks |
 
 ## A revision
 
@@ -3302,6 +3457,7 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | The diff as Git gives it | 24 MB |
 | Lines drawn on one page | About 4,000; the files after that open one at a time |
 | Hunks searched for moved blocks | 400 |
+| Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out` |
 
 ## Lists
 
@@ -3473,13 +3629,48 @@ The pause between attempts doubles src/queue/backoff.ts:8
 
 ## What Vintage checks
 
-One thing: that the line a claim points at is part of the revision's diff. The claim then shows "In the diff"
-with a link to the line, or "Not in the diff".
+Two things, both by rules.
 
-It does not judge whether the claim is true. That stays with the reader, on purpose: a tool that said "verified"
-beside a claim would be trusted more than a rule over paths and lines deserves. "In the diff" means only that
-the author pointed at code this change touches, which is enough to catch a claim about code that was never
-changed, and to take the reviewer to the place where the claim can be checked.
+**That a claim's line is in the diff.** The claim then shows "In the diff" with a link to the line, or "Not in
+the diff". It does not judge whether the claim is true. That stays with the reader, on purpose: a tool that said
+"verified" beside a claim would be trusted more than a rule over paths and lines deserves. "In the diff" means
+only that the author pointed at code this change touches, which is enough to catch a claim about code that was
+never changed, and to take the reviewer to the place where the claim can be checked.
+
+**That the change does not go beyond what its review says.** See the next section.
+
+## What goes beyond what a review says
+
+Vintage compares the review's words (title, intent, why and claims) with the [tags](/vintage/reference/risk-and-tags)
+of each changed file. No model is asked: the same words and the same diff always give the same answer.
+
+- **A mechanical change that is not.** When the title or intent says only that the change fixes a typo, or
+  changes docs, comments, formatting, tests, dependencies or generated files, and names nothing it does beyond
+  that, every file with logic, public API or security-sensitive changes goes beyond it.
+- **Security-sensitive code nobody mentioned.** A security-sensitive file goes beyond what the review says unless
+  its words talk about security (auth, login, session, token, password, permission, csrf, crypto, secret and the
+  like), a claim points at the file, or they name it (its path, its file name, or its name without the extension).
+- **An API change nobody mentioned.** A file that changes the public API goes beyond it unless its words talk about
+  an API (api, interface, signature, endpoint, schema, breaking, contract and the like), a claim points at the
+  file, or they name it.
+
+Words are matched whole, in any case: "author" is not "auth". A review that says nothing at all is never
+flagged; the page already says so.
+
+Each finding is a sentence, such as "The review says it fixes a typo, but src/auth/session.cr changes
+security-sensitive code." The review page lists them in the brief, under the claims, each linked to its file.
+With none, it says "Matches what it says (checked by rules)." Agents read them under `intent` in
+`vintage_get_review_feedback`.
+
+A finding only ever asks for more:
+
+- The revision gets no [trust](/vintage/explanation/earned-autonomy): its agent's track record does not lower what it needs.
+- [Reviewer agents'](/vintage/explanation/agent-review) approvals of it do not count.
+- A policy rule can ask for more with `when: beyond_intent: true` (see the [policy file](/vintage/reference/policy-file)).
+
+Nothing is refused and nobody is told: a finding is for the reader. The way past one is to say what the change
+does, or to split the extra work into a review of its own. When the review's words change, its revisions are
+checked again; a new commit is not needed.
 
 ## Claims across revisions
 
@@ -3957,6 +4148,11 @@ There is no appeal and no decay: the agent earns trust again the same way it did
 - **Come from a repository.** `.vintage/policy.yml` is written by the people, and agents, who change the
   repository. A repository file that says `trust` is refused. When a repository rule raises the count, the
   organization's trust no longer applies.
+- **Let an agent approve.** Trust lowers how many approvals a change needs; it never makes an agent's verdict one.
+  That is the organization's separate choice, `agent_review`, with its own limits: see
+  [Agent review](/vintage/explanation/agent-review).
+- **Relax a change that does more than it says.** A revision the intent check finds goes beyond its review's
+  words gets its usual approvals: see [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says).
 - **Skip the queue.** A trusted change is still tested on top of the default branch and lands only on green.
 
 ## Where to see it
@@ -3966,6 +4162,91 @@ page says "No approval needed: the change is proved and its agent has earned tru
 `trust` in its feedback. Insights counts the changes that landed on trust.
 
 See the [policy file reference](/vintage/reference/policy-file) for the keys.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/agent-review -->
+# Agent review
+
+When agents write most of the changes, people become the queue everything waits in. A second agent can read a
+change the first one wrote, point at the lines that should change and hand them back, before a person spends time
+on it. Sometimes an organization also wants that second look to stand in for one of the approvals it asks for.
+
+Vintage lets an agent review another agent's review, and lets an organization count that review, but only in a
+narrow place it chooses.
+
+## What a reviewer agent does
+
+A person with write access asks an agent on the review page, or a policy rule with `agent_review` asks one by
+itself. The agent gets a task of kind `review`. It reads the diff (`vintage_get_review_diff`), opens threads on lines
+of it (`vintage_open_thread`), and finishes with a verdict (`vintage_give_verdict`): `approve`, `changes` or
+`comment`, with a summary.
+
+It cannot change the review: the review stays its author's. With `changes`, each open thread it opened goes to the
+author agent as an instruction, and the author answers the way it answers a person. The usual three attempts per
+thread hold, so two agents cannot pass a change back and forth for ever. A policy rule asks for an agent review at
+most three times per review.
+
+A verdict belongs to the revision the agent read: it names that revision's head commit, and a verdict on a revision
+that is no longer the latest is refused. Like an approval, it is not carried to the next revision.
+
+## Who may review
+
+A reviewer must be independent of the change:
+
+- It is not the agent that opened the review.
+- It does not answer to the same person as that agent.
+- It does not answer to the person who wrote the change. Otherwise a person could approve their own change through
+  an agent they supervise.
+- It was given the review's repository, and it is active.
+
+Vintage checks this when the review is handed out and again whenever it counts a verdict. A verdict from an agent
+that was revoked, moved to other repositories or put under the author's supervisor since stops counting.
+
+## When an approval counts
+
+Only an organization's policy can let a reviewer agent's approval count, with `agent_review` on a rule without a
+team:
+
+```yaml
+rules:
+  - name: agent-reviewed
+    when:
+      tags: [internal_logic]
+    require:
+      approvals: 2
+      agent_review: 1
+```
+
+Here an agent's logic change needs two approvals from anyone with write access, and one of them may be a reviewer
+agent's. Everywhere else, a reviewer agent's approval is something to read, not an approval:
+
+- **Never for a team.** A team's approvals mean that particular people looked. `agent_review` on a rule with a team
+  is refused.
+- **Never on a change of high risk.** A security-sensitive or public API change needs approvals from people,
+  whatever the rule says.
+- **Never on a change that does more than it says.** When the intent check finds the revision goes beyond its
+  review's words, agents' approvals of it do not count (see
+  [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says)).
+- **Never on a person's change.** Agents review agents. A person's change can still be reviewed by an agent, and its
+  verdict is shown, but it does not count.
+- **Never from a repository.** `.vintage/policy.yml` is written by the people, and the agents, who change the
+  repository. A repository file that says `agent_review` is refused, and a repository rule that raises the count
+  takes the agent's share away.
+
+## Trust and agent review
+
+[Earned autonomy](/vintage/explanation/earned-autonomy) and agent review are separate choices. Trust lowers how many approvals a proved
+change from a trusted agent needs. Agent review lets a reviewer agent give some of the approvals that remain. When
+both apply to a change, a reviewer agent's approval may fill at most as many of the relaxed count as `agent_review`
+says. Neither ever touches a team, a change of high risk or a repository rule.
+
+## See also
+
+- [Ask an agent to review](/vintage/how-to/review/ask-an-agent-to-review)
+- [Policy file](/vintage/reference/policy-file)
+- [Agents](/vintage/explanation/agents)
+- [Policies and approvals](/vintage/explanation/policies-and-approvals)
 
 ---
 

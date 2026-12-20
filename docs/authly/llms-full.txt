@@ -1237,7 +1237,7 @@ grant_type=client_credentials&client_id=release-bot&client_secret=...
 ---
 
 <!-- https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security -->
-# Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)
+# Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS, DPoP)
 
 This guide shows how to configure Authly's **Financial-grade API (FAPI)** and **OAuth 2.0 Security Best Current Practice** features.
 
@@ -1365,6 +1365,56 @@ server {
 
 
 </Tabs>
+
+
+---
+
+## 5. Bind Tokens to a Client Key (DPoP / RFC 9449)
+
+DPoP binds a token to a key the client holds, without TLS client certificates: a stolen token is useless without
+the private key. It suits clients that cannot keep a secret or a certificate, such as agents, CLIs and browser apps.
+
+The client makes a key pair (ES256 or EdDSA by default) and, with every request, sends a short JWT signed by it in the
+`DPoP` header: `typ` `dpop+jwt`, the public key as `jwk`, and the claims `jti` (unique), `htm` (the method), `htu`
+(the URL, without query) and `iat`. To a resource server it adds `ath`, the base64url SHA-256 of the access token.
+
+At the token endpoint nothing needs configuring: a request with a proof gets `"token_type": "DPoP"`, an access token
+with `cnf.jkt` (the key's thumbprint) and a refresh token that only a proof by the same key redeems. To refuse
+bearer tokens altogether:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.base_url = "https://auth.example.com" # proofs name https://auth.example.com/oauth/token
+  config.require_dpop = true                    # a token request without a proof is invalid_dpop_proof
+  config.dpop_proof_ttl = 2.minutes
+end
+```
+
+Each proof is accepted once (`dpop_replay_limiter`). With several nodes, give it a shared `AttemptLimiter`.
+
+On the resource server, give `Handler::Bearer` the server's public address. It then accepts
+`Authorization: DPoP <token>` with a proof for that address and the request's path, and it refuses a key-bound token
+sent as a plain bearer token:
+
+```crystal title="src/api.cr"
+verifier = Authly::StrategyTokenVerifier.new(audience: "https://api.example.com")
+bearer = Authly::Handler::Bearer.new(verifier, realm: "api", dpop_url: "https://api.example.com")
+```
+
+A server with its own token check calls `Authly::DPoP.verify_resource_request` after verifying the token:
+
+```crystal title="src/api/dpop_check.cr"
+def dpop_proof_ok?(request : HTTP::Request, token : String, claims : Hash(String, JSON::Any)) : Bool
+  return true unless Authly::DPoP.bound_key(claims) # a bearer token: no proof needed
+  url = Authly::DPoP.request_url(request, "https://api.example.com")
+  Authly::DPoP.verify_resource_request(request, token, claims, url)
+  true
+rescue Authly::DPoP::InvalidProof
+  false # answer 401 with WWW-Authenticate: DPoP error="invalid_dpop_proof"
+end
+```
+
+Server-provided nonces (`DPoP-Nonce`) and binding an authorization code to a key (`dpop_jkt`) are not supported yet.
 
 ---
 
@@ -2008,6 +2058,10 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 | `device_attempt_window` | `Time::Span` | `15.minutes` | Rate-limit window for `/device` lookups. |
 | `require_certificate_bound_tokens` (`require_certificate_bound_tokens?`) | `Bool` | `false` | Bind access tokens to client mTLS certificate thumbprints (`cnf.x5t#S256`). |
 | `trusted_ca_certificates` | `Array(String)` | `[] of String` | Trusted CA PEMs for mTLS client certificate verification. |
+| `dpop_signing_algorithms` | `Array(String)` | `%w[ES256 EdDSA]` | DPoP (RFC 9449): the algorithms a proof may be signed with, any of `ES256`, `ES384`, `ES512`, `EdDSA`, `RS256`, `PS256`. Announced as `dpop_signing_alg_values_supported`. |
+| `dpop_proof_ttl` | `Time::Span` | `5.minutes` | How far a DPoP proof's `iat` may be from now, either way. |
+| `require_dpop` (`require_dpop?`) | `Bool` | `false` | Refuse a token request without a DPoP proof (`400 invalid_dpop_proof`), so every token is bound to a key. |
+| `dpop_replay_limiter` | `Authly::AttemptLimiter` | `Authly::InMemoryAttemptLimiter.new` | Counts the `jti` of DPoP proofs, so each is accepted once. Share it between nodes, as for `attempt_limiter`. |
 | `allow_dynamic_registration` (`allow_dynamic_registration?`) | `Bool` | `false` | Enable `POST /oauth/register`. |
 | `registration_access_token` | `String?` | `nil` | Bearer token required at `POST /oauth/register` (unless `authenticate_registration` is set). |
 | `registration_grant_types` | `Array(String)` | `["authorization_code", "refresh_token"]` | Allowed `grant_types` in dynamic client registration. |
@@ -2119,6 +2173,14 @@ Exchanges an authorization grant for an `AccessToken`.
 - `client_secret_post` (`client_id` and `client_secret` in form body)
 - For `challenge_response` / `urn:ietf:params:oauth:grant-type:challenge`: `client_id` alone is accepted when authenticating via asymmetric or HMAC challenge response.
 
+### DPoP (RFC 9449)
+
+A request with a `DPoP` header (a proof for `POST` and `<base_url>/oauth/token`) gets tokens bound to the proof's
+key: the access token carries `cnf.jkt` and the answer says `"token_type": "DPoP"`, and the refresh token carries
+`jkt`, so redeeming it takes a proof by the same key. A proof that fails a check is `400 invalid_dpop_proof`, and so
+is a request without one when `config.require_dpop` is set. See
+[Bind Tokens to a Client Key](/authly/how-to/fapi-and-advanced-security#5-bind-tokens-to-a-client-key-dpop--rfc-9449).
+
 ### Parameters by `grant_type`
 
 Every grant also takes `resource` (RFC 8707, repeatable): the token's `aud` becomes the resource, or an array of
@@ -2177,7 +2239,7 @@ Both endpoints require client authentication (`client_secret_basic` or `client_s
 <Tab title="POST /oauth/introspect">
 
 - Form param: `token` (required).
-- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`. An active token's `aud` and `act` (RFC 8693: who acts for `sub`) are added when it has them.
+- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`. An active token's `aud`, `act` (RFC 8693: who acts for `sub`) and `cnf` (the key or certificate it is bound to) are added when it has them, and `"token_type": "DPoP"` for a token bound to a DPoP key.
 
 </Tab>
 
@@ -2197,7 +2259,7 @@ Both endpoints require client authentication (`client_secret_basic` or `client_s
 
 ## 6. `GET /oauth/userinfo`
 
-Requires `Authorization: Bearer <access_token>`. Returns claims filtered by the access token's granted scopes (`openid`, `profile`, `email`, `address`, `phone`).
+Requires `Authorization: Bearer <access_token>`, or for a token bound to a DPoP key `Authorization: DPoP <access_token>` with a `DPoP` proof for `GET <base_url>/oauth/userinfo` (`401 invalid_dpop_proof` otherwise; such a token sent as `Bearer` is `401 invalid_token`). Returns claims filtered by the access token's granted scopes (`openid`, `profile`, `email`, `address`, `phone`).
 
 ---
 
@@ -2503,6 +2565,36 @@ takes `audience : JSON::Any?`, and keeps a refresh token's resources (`res`) by 
 
 ---
 
+## DPoP (`Authly::DPoP`, RFC 9449)
+
+<!-- skip: signatures, not a program -->
+```crystal title="src/authly/dpop.cr"
+module Authly::DPoP
+  record Proof, jkt : String, jti : String, htm : String, htu : String, iat : Time, ath : String?
+
+  # Raises InvalidProof; with access_token the proof must carry its hash (ath).
+  def self.verify_proof(proof : String, method : String, url : String, access_token : String? = nil,
+                        configuration = Authly.config, now = Time.utc) : Proof
+  # A resource request: one DPoP header, for its method and url, with the token's hash, by the key in cnf.jkt.
+  def self.verify_resource_request(request : HTTP::Request, token : String, claims : Hash(String, JSON::Any),
+                                   url : String, configuration = Authly.config) : Proof
+  def self.bound_key(claims : Hash(String, JSON::Any)) : String?   # cnf.jkt
+  def self.request_url(request : HTTP::Request, base_url : String) : String
+  def self.thumbprint(jwk : Hash(String, JSON::Any)) : String     # RFC 7638, SHA-256
+  def self.ath(access_token : String) : String
+end
+
+module Authly::GrantStrategy
+  def presented_jkt=(jkt : String?)  # the key of the token request's proof, set before authorized?
+end
+```
+
+A custom `TokenGenerator` binds tokens to a key by overriding the `generate_access_token` overload that takes
+`dpop_jkt : String?` (it becomes `cnf.jkt`) and the `generate_refresh_token` overload that takes `jkt`. A generator
+that does not refuses a request with a proof (`unsupported_token_type`) rather than issue an unbound token.
+
+---
+
 ## Cryptographic Challenge Verifier (`Authly::ChallengeVerifier`)
 
 <!-- skip: signatures, not a program -->
@@ -2547,8 +2639,12 @@ Authly::Handler::Bearer.new(
   except : Array(String) = [] of String,
   except_exact : Array(String) = [] of String,
   pass_preflight : Bool = false,
+  dpop_url : String? = nil,  # the server's public address: accept `Authorization: DPoP` with a proof
 )
 ```
+
+A token bound to a DPoP key is refused with the `Bearer` scheme. With `dpop_url` the `DPoP` scheme is accepted,
+and its proof checked with `DPoP.verify_resource_request` (for `dpop_url` + the request's path).
 
 ### `Authly::Handler::RequireScope`
 <!-- skip: signatures, not a program -->
@@ -2584,6 +2680,7 @@ All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carry
 | `Error.unsupported_grant_type` | `:unsupported_grant_type` | `400` | `"Invalid or unknown grant type"` |
 | `Error.invalid_scope` | `:invalid_scope` | `400` | `"Invalid scope value in the request"` |
 | `Error.invalid_target` | `:invalid_target` | `400` | `"The requested resource is invalid, unknown, or not allowed for this client"` (RFC 8707) |
+| `Error.invalid_dpop_proof` | `:invalid_dpop_proof` | `400` | `"The DPoP proof is missing, invalid or was used before"` (RFC 9449) |
 | `Error.invalid_redirect_uri` | `:invalid_redirect_uri` | `400` | `"Invalid redirect uri"` |
 | `Error.invalid_state` | `:invalid_state` | `400` | `"Invalid state"` |
 | `Error.invalid_response_type` | `:invalid_response_type` | `400` | `"The response type is invalid."` |
@@ -2609,6 +2706,8 @@ All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carry
 | Missing `Authorization` header or non-Bearer scheme | `401` | `Bearer realm="<realm>"` | `{}` |
 | Malformed header, multiple token sources, or empty token | `400` | `Bearer realm="<realm>", error="invalid_request"` | `{"error":"invalid_request","error_description":"The request is malformed"}` |
 | Invalid signature, expired, revoked, wrong `aud`/`iss`, or refresh token | `401` | `Bearer realm="<realm>", error="invalid_token"` | `{"error":"invalid_token","error_description":"The access token is invalid, expired or revoked"}` |
+| DPoP-bound token (`cnf.jkt`) sent with the `Bearer` scheme, or a bearer token with the `DPoP` scheme | `401` | `Bearer realm="<realm>", error="invalid_token"` | `{"error":"invalid_token","error_description":"The access token is invalid, expired or revoked"}` |
+| `DPoP` scheme (with `dpop_url:`) and a proof that is missing, invalid, used before, or by another key | `401` | `DPoP realm="<realm>", error="invalid_dpop_proof", algs="ES256 EdDSA"` | `{"error":"invalid_dpop_proof","error_description":"The DPoP proof is missing, invalid or was used before"}` |
 | Token lacks required scope | `403` | `Bearer realm="<realm>", error="insufficient_scope", scope="<scopes>"` | `{"error":"insufficient_scope","error_description":"The access token does not grant the required scope"}` |
 | `TokenStore` raises `Authly::StoreUnavailable` or `IO::Error` | `503` | *(none; `Retry-After: 1`)* | `{"error":"temporarily_unavailable","error_description":"The token store is unavailable"}` |
 

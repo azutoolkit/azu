@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.10.0">
+<meta name="crystal_docs.project_version" content="1.11.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Auth::AuthlyAuthenticator(V) - azu 1.10.0</title>
+  <title>Azu::Auth::AuthlyAuthenticator(V) - azu 1.11.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.10.0
+        1.11.0
       </span>
     </div>
   </div>
@@ -194,6 +194,21 @@
   
   <li class=" " data-id="azu/Azu/Auth/Configuration" data-name="azu::auth::configuration">
       <a href="../../Azu/Auth/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/Auth/DPoP" data-name="azu::auth::dpop">
+      <a href="../../Azu/Auth/DPoP.html">DPoP</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Auth/DPoP/Verifier" data-name="azu::auth::dpop::verifier">
+      <a href="../../Azu/Auth/DPoP/Verifier.html">Verifier</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2330,6 +2345,10 @@ space-delimited <code>scope</code> -&gt; <code>permissions</code>/<code>scopes</
 <li>Populates <code>context.authly_claims</code> when <code>Authly</code> is loaded so downstream Authly helpers continue to work.</li>
 <li>Translates <code>Authly::VerificationUnavailable</code> (or <code><a href="../../Azu/Auth/VerificationUnavailable.html">Azu::Auth::VerificationUnavailable</a></code>) into a <code>503</code>
 with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentication.html">Azu::Handler::Authentication</a></code>.</li>
+<li>DPoP (RFC 9449, see <code><a href="../../Azu/Auth/DPoP.html">Auth::DPoP</a></code>): a token bound to a key (<code>cnf.jkt</code>) is refused as a bearer token. With
+<code><a href="../../Azu/Auth/AuthlyAuthenticator.html#dpop_url%3AString%7CNil-instance-method">#dpop_url</a></code> (the app's public address) <code>Authorization: <a href="../../Azu/Auth/DPoP.html">DPoP</a> &lt;token&gt;</code> is taken too, and its proof checked by
+<code>dpop_verifier</code> (Authly's <code>Authly::DPoP.verify_resource_request</code> by default); a refused proof is 401
+<code>invalid_dpop_proof</code> with a <code><a href="../../Azu/Auth/DPoP.html">DPoP</a></code> challenge. The identity's <code>auth_scheme</code> is then <code>:dpop</code>.</li>
 </ul>
 
 
@@ -2357,7 +2376,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L344" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L358" target="_blank">
         azu/auth/authenticator.cr
       </a>
     
@@ -2380,12 +2399,12 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cvalidator%3AProc%28Identity%2CHTTP%3A%3AServer%3A%3AContext%2CBool%29%7CNil%3Dnil%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%29-class-method" class="signature"><strong>.new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, validator : Proc(Identity, HTTP::Server::Context, Bool) | Nil = <span class="n">nil</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>)</a>
+        <a href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cvalidator%3AProc%28Identity%2CHTTP%3A%3AServer%3A%3AContext%2CBool%29%7CNil%3Dnil%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%2Cdpop_url%3AString%7CNil%3Dnil%2Cdpop_verifier%3ADPoP%3A%3AVerifier%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, validator : Proc(Identity, HTTP::Server::Context, Bool) | Nil = <span class="n">nil</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>, dpop_url : String | Nil = <span class="n">nil</span>, dpop_verifier : DPoP::Verifier | Nil = <span class="n">nil</span>)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%2C%26validator%3AIdentity%2CHTTP%3A%3AServer%3A%3AContext-%3EBool%29%3Aself-class-method" class="signature"><strong>.new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>, &validator : Identity, HTTP::Server::Context -> Bool) : <span class="k">self</span></a>
+        <a href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%2Cdpop_url%3AString%7CNil%3Dnil%2Cdpop_verifier%3ADPoP%3A%3AVerifier%7CNil%3Dnil%2C%26validator%3AIdentity%2CHTTP%3A%3AServer%3A%3AContext-%3EBool%29%3Aself-class-method" class="signature"><strong>.new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>, dpop_url : String | Nil = <span class="n">nil</span>, dpop_verifier : DPoP::Verifier | Nil = <span class="n">nil</span>, &validator : Identity, HTTP::Server::Context -> Bool) : <span class="k">self</span></a>
         
       </li>
     
@@ -2409,6 +2428,11 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
     
       <li class="entry-summary">
         <a href="#authenticate%28context%3AHTTP%3A%3AServer%3A%3AContext%29%3APrincipal%7CNil-instance-method" class="signature"><strong>#authenticate</strong>(context : HTTP::Server::Context) : Principal | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dpop_url%3AString%7CNil-instance-method" class="signature"><strong>#dpop_url</strong> : String | Nil</a>
         
       </li>
     
@@ -2508,34 +2532,34 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(verifier:V,*,realm:String=&quot;authly&quot;,validator:Proc(Identity,HTTP::Server::Context,Bool)|Nil=nil,invalid_code:String=&quot;invalid_token&quot;,invalid_message:String=&quot;Invalidorexpiredaccesstoken&quot;)-class-method">
+    <div class="entry-detail" id="new(verifier:V,*,realm:String=&quot;authly&quot;,validator:Proc(Identity,HTTP::Server::Context,Bool)|Nil=nil,invalid_code:String=&quot;invalid_token&quot;,invalid_message:String=&quot;Invalidorexpiredaccesstoken&quot;,dpop_url:String|Nil=nil,dpop_verifier:DPoP::Verifier|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, validator : Proc(<a href="../../Azu/Auth/Identity.html">Identity</a>, <a href="../../HTTP/Server/Context.html">HTTP::Server::Context</a>, Bool) | Nil = <span class="n">nil</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>)
+        def self.<strong>new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, validator : Proc(<a href="../../Azu/Auth/Identity.html">Identity</a>, <a href="../../HTTP/Server/Context.html">HTTP::Server::Context</a>, Bool) | Nil = <span class="n">nil</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>, dpop_url : String | Nil = <span class="n">nil</span>, dpop_verifier : <a href="../../Azu/Auth/DPoP/Verifier.html">DPoP::Verifier</a> | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cvalidator%3AProc%28Identity%2CHTTP%3A%3AServer%3A%3AContext%2CBool%29%7CNil%3Dnil%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cvalidator%3AProc%28Identity%2CHTTP%3A%3AServer%3A%3AContext%2CBool%29%7CNil%3Dnil%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%2Cdpop_url%3AString%7CNil%3Dnil%2Cdpop_verifier%3ADPoP%3A%3AVerifier%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L351" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L367" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="new(verifier:V,*,realm:String=&quot;authly&quot;,invalid_code:String=&quot;invalid_token&quot;,invalid_message:String=&quot;Invalidorexpiredaccesstoken&quot;,&amp;validator:Identity,HTTP::Server::Context-&gt;Bool):self-class-method">
+    <div class="entry-detail" id="new(verifier:V,*,realm:String=&quot;authly&quot;,invalid_code:String=&quot;invalid_token&quot;,invalid_message:String=&quot;Invalidorexpiredaccesstoken&quot;,dpop_url:String|Nil=nil,dpop_verifier:DPoP::Verifier|Nil=nil,&amp;validator:Identity,HTTP::Server::Context-&gt;Bool):self-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>, &validator : <a href="../../Azu/Auth/Identity.html">Identity</a>, <a href="../../HTTP/Server/Context.html">HTTP::Server::Context</a> -> Bool) : <span class="k">self</span>
+        def self.<strong>new</strong>(verifier : V, *, realm : String = <span class="s">&quot;authly&quot;</span>, invalid_code : String = <span class="s">&quot;invalid_token&quot;</span>, invalid_message : String = <span class="s">&quot;Invalid or expired access token&quot;</span>, dpop_url : String | Nil = <span class="n">nil</span>, dpop_verifier : <a href="../../Azu/Auth/DPoP/Verifier.html">DPoP::Verifier</a> | Nil = <span class="n">nil</span>, &validator : <a href="../../Azu/Auth/Identity.html">Identity</a>, <a href="../../HTTP/Server/Context.html">HTTP::Server::Context</a> -> Bool) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%2C%26validator%3AIdentity%2CHTTP%3A%3AServer%3A%3AContext-%3EBool%29%3Aself-class-method">#</a>
+        <a class="method-permalink" href="#new%28verifier%3AV%2C%2A%2Crealm%3AString%3D%22authly%22%2Cinvalid_code%3AString%3D%22invalid_token%22%2Cinvalid_message%3AString%3D%22Invalidorexpiredaccesstoken%22%2Cdpop_url%3AString%7CNil%3Dnil%2Cdpop_verifier%3ADPoP%3A%3AVerifier%7CNil%3Dnil%2C%26validator%3AIdentity%2CHTTP%3A%3AServer%3A%3AContext-%3EBool%29%3Aself-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L361" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L380" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2567,7 +2591,23 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L378" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L401" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dpop_url:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>dpop_url</strong> : String | Nil
+
+        <a class="method-permalink" href="#dpop_url%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L361" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2583,7 +2623,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L347" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L362" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2599,7 +2639,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L347" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L362" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2615,7 +2655,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L348" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L363" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2631,7 +2671,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L348" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L363" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2647,7 +2687,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L346" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L360" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2663,7 +2703,7 @@ with <code>Retry-After: 1</code> via <code><a href="../../Azu/Handler/Authentica
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.10.0/src/azu/auth/authenticator.cr#L345" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.11.0/src/azu/auth/authenticator.cr#L359" target="_blank">View source</a>]
         
       </div>
     </div>

@@ -197,7 +197,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) |
 | Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Send email](/azu/how-to/mail/send-email) |
-| Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) |
+| Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) · [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts) |
 | Performance | [Optimize endpoints](/azu/how-to/performance/optimize-endpoints) · [Optimize database queries](/azu/how-to/performance/optimize-database-queries) · [Monitor performance in development](/azu/how-to/performance/monitor-performance) · [Use the dev dashboard](/azu/how-to/performance/use-dev-dashboard) |
 | Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
 | Upgrading | [Migrate to 1.0](/azu/how-to/migrate-to-1.0): from 0.9 to the current release; [Migrate to 0.6](/azu/how-to/migrate-to-0.6): from the global `configure` style to `Azu::App` |
@@ -207,7 +207,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Area | Pages |
 |---|---|
 | Core API | [App](/azu/reference/api/app) · [Router](/azu/reference/api/router) · [Handler pipeline](/azu/reference/api/handler-pipeline) · [Session adapter](/azu/reference/api/session-adapter) · [Endpoint](/azu/reference/api/endpoint) · [Authentication and authorization](/azu/reference/api/auth) · [Request](/azu/reference/api/request) · [Response](/azu/reference/api/response) |
-| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
+| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Contracts](/azu/reference/api/contracts) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
@@ -7759,6 +7759,26 @@ MyApp.configure do |config|
   config.auth.role_hierarchy :viewer, :operator, :admin
 end
 ```
+
+### Bind agent tokens to their key (DPoP)
+
+An agent that asks Authly for a token with a DPoP proof gets a token bound to its key (`cnf.jkt`). Give
+`config.auth.authly` the app's public address, and such a token is taken with `Authorization: DPoP <token>` and a
+proof for that address and the request's path. A key-bound token sent as `Bearer` is refused:
+
+<!-- skip -->
+```crystal
+require "azu"
+require "authly"
+
+MyApp.configure do |config|
+  config.api_defaults!
+  config.auth.authly audience: "https://api.example.com", dpop_url: "https://api.example.com"
+end
+```
+
+A refused proof answers `401` with `code: "invalid_dpop_proof"` and `WWW-Authenticate: DPoP error="invalid_dpop_proof"`.
+Without Authly, pass `dpop_verifier:` to check proofs yourself.
 
 ### MFA via Authly challenge-response and Social Login
 
@@ -15627,6 +15647,149 @@ A fixed `--seed` makes the run repeatable; a nightly run without it explores new
 
 ---
 
+<!-- https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts -->
+# Guard behavior with contracts
+
+A spec checks the cases someone wrote down. A contract checks every call, in development, in the specs and in
+production, and its text is pinned so that weakening it is a visible change.
+
+<div class="steps">
+
+<div class="step">
+
+#### Load contracts
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/contract"
+```
+
+</div>
+
+
+<div class="step">
+
+#### State what the method expects and ensures
+
+```crystal
+class Wallet
+  include Azu::Contract
+
+  getter cents : Int64
+
+  expects(:pay) { amount > 0 && amount <= cents }
+  ensures(:pay, old: cents) { |left, before| left == before - amount }
+  invariant { cents >= 0 }
+
+  def initialize(@cents : Int64)
+  end
+
+  def pay(amount : Int64) : Int64
+    @cents -= amount
+  end
+end
+```
+
+`expects` reads the arguments by name. `ensures` gets the result and the value of `old:`, taken before the call.
+`invariant` runs after every method that has a contract.
+
+</div>
+
+
+<div class="step">
+
+#### Put the endpoint's promise on `call`
+
+```crystal
+struct RefundRequest
+  include Azu::Request
+
+  getter cents : Int64 = 0
+
+  validate cents, gt: 0
+end
+
+struct RefundResponse
+  include Azu::Response
+
+  def initialize(@cents : Int64)
+  end
+
+  def render
+    {refunded: @cents}.to_json
+  end
+end
+
+struct RefundEndpoint
+  include Azu::Endpoint(RefundRequest, RefundResponse)
+  include Azu::Contract
+
+  post "/refunds"
+
+  expects(:call) { refund_request.cents <= 50_000 }
+
+  def call : RefundResponse
+    RefundResponse.new refund_request.cents
+  end
+end
+```
+
+The request contract refuses bad input with a 422. The `expects` states what the code relies on; when it does not
+hold, the request answers 500 and the log names the contract and the values it saw.
+
+</div>
+
+
+<div class="step">
+
+#### Choose what production does
+
+Contracts are checked everywhere by default. To log a broken contract in production instead of failing the
+request, set `AZU_CONTRACTS=log`, or give one contract its own mode:
+
+```crystal
+class Report
+  include Azu::Contract
+
+  ensures(:rows, mode: :log) { |rows| rows.size <= 10_000 }
+
+  def rows : Array(String)
+    [] of String
+  end
+end
+```
+
+</div>
+
+
+<div class="step">
+
+#### Pin the promises
+
+Write the entries to a file and commit it:
+
+```crystal
+File.write("azu.contracts.lock", Azu::Contract::Lock.to_json)
+```
+
+Each line is one contract, one `validate` rule or the OpenAPI document, with the SHA-256 of its text. When a change
+loosens a rule, the diff of that file shows the line that changed.
+
+</div>
+
+
+</div>
+
+
+## See also
+
+- [Contracts](/azu/reference/api/contracts)
+- [Validate requests](/azu/how-to/validation/validate-requests)
+- [Test endpoints](/azu/how-to/testing/test-endpoints)
+
+---
+
 <!-- https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions -->
 # Debug exceptions
 
@@ -18868,6 +19031,10 @@ A subclass of `Azu::Auth::Identity`, so roles, scopes, claims and `valid?` behav
 scope, and its delegator is the `Identity` that the rest of the claims describe. The issuer is expected to have
 narrowed the scope to what the person allowed the agent. A token without `act` reads as before.
 
+An agent can also hold its token bound to a key of its own (DPoP, RFC 9449: `cnf.jkt`), so a leaked token is
+useless without the key. `c.auth.authly(verifier, dpop_url: ...)` takes such a token with `Authorization: DPoP` and
+a proof. A key-bound token sent as a bearer token is refused. See [DPoP](/azu/reference/api/auth#dpop-rfc-9449).
+
 ### Access rules
 
 | Endpoint macro | `Azu::Access` | Route option | An agent that breaks it gets |
@@ -19061,6 +19228,153 @@ result.problems.map(&.field)  # => ["severity"]
 - [Request](/azu/reference/api/request)
 - [MCP tools](/azu/reference/api/mcp)
 - [Validate requests](/azu/how-to/validation/validate-requests)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/contracts -->
+# Contracts
+
+`require "azu/contract"` lets a type state what its methods promise: `expects` before a call, `ensures` after it,
+and `invariant` after every call that has a contract. A broken promise raises `Azu::Contract::Violation`, a 500
+problem that names the contract. `Azu::Contract::Lock` lists every contract, every request `validate` rule and the
+OpenAPI document with the SHA-256 of its text, so a change to what the code promises shows up as a change to one
+file. It is opt-in (`require "azu"` alone does not load it). It does not prove anything about a method body: a
+contract is checked when the method runs, with the values it runs with.
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/contract"
+
+class Account
+  include Azu::Contract
+
+  getter balance : Int32
+
+  expects(:withdraw) { amount > 0 }
+  ensures(:withdraw, old: balance) { |result, before| result == before - amount }
+  invariant { balance >= 0 }
+
+  def initialize(@balance : Int32 = 10)
+  end
+
+  def withdraw(amount : Int32) : Int32
+    @balance -= amount
+  end
+end
+```
+
+```crystal
+account = Account.new
+account.withdraw(3) # => 7
+account.withdraw(-1) # raises Azu::Contract::Violation: Account#withdraw expects amount > 0 did not hold
+```
+
+## API
+
+### Declaring contracts
+
+These are macros, called in the body of a type that includes `Azu::Contract`. Each names an instance method of
+that type; every overload of the method gets the contract.
+
+| Macro | Block | Notes |
+|---|---|---|
+| `expects(method, mode = nil, &)` | no parameters; reads the method's arguments by name and the instance | Checked before the method runs |
+| `ensures(method, old = nil, mode = nil, &)` | `\|result\|` or `\|result, old\|` | Checked after the method returned. `old:` is an expression evaluated before the call; the block's second parameter is its value |
+| `invariant(*methods, mode = nil, &)` | no parameters | Checked after each of `methods`, or after every method that has an `expects` or `ensures` when none is named |
+
+On an endpoint, the method is `call`: `expects(:call) { create_post_request.title.size < 80 }`. The endpoint's
+`requires` is a different thing: it declares [access rules](/azu/reference/api/auth).
+
+### `Azu::Contract`
+
+| Method | Returns | Notes |
+|---|---|---|
+| `Azu::Contract.mode` | `Mode` | The mode of contracts that name none, in a strict environment. `AZU_CONTRACTS` unless set in code, else `Check` |
+| `Azu::Contract.mode=(mode : Mode?)` | `Mode?` | Sets it; `nil` goes back to `AZU_CONTRACTS` |
+| `Azu::Contract.effective(declared : Mode?)` | `Mode` | The mode a contract runs with: `Check` outside the strict environments, else its own `mode:` or `mode` |
+
+`Azu::Contract::Mode` is `Check`, `Log` or `Off`.
+
+### `Azu::Contract::Violation`
+
+A `Response::Error`.
+
+| Method | Returns | Notes |
+|---|---|---|
+| `#contract` | `String` | The contract that did not hold: `Account#withdraw expects amount > 0` |
+| `#counterexample` | `Hash(String, String)` | The arguments, the instance variables (`@balance`), `result` and `old`, each as `inspect` |
+| `#status` | `HTTP::Status` | `INTERNAL_SERVER_ERROR` |
+| `#code` | `String` | `"contract_violated"` |
+
+### `Azu::Contract::Lock`
+
+| Method | Returns | Notes |
+|---|---|---|
+| `Lock.entries(app = App.default)` | `Array(Entry)` | Every contract, every `validate` rule and the OpenAPI document of `app`, sorted by symbol |
+| `Lock.to_json(app = App.default)` | `String` | `{"v": 1, "entries": [...]}`, one entry per line |
+| `Lock.contracts` | `Array(Entry)` | The contracts only |
+| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request` |
+
+An `Entry` has `symbol`, `kind`, `text` and `sha256`:
+
+| `kind` | `symbol` | `text` |
+|---|---|---|
+| `expects`, `ensures` | `Account#withdraw expects[0]`, numbered per method in declaration order | The block, plus ` (old: balance)` for an `ensures` with a snapshot |
+| `invariant` | `Account invariant[0]` | The block, plus ` on deposit, withdraw` when it names methods |
+| `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}` |
+| `openapi` | `openapi` | The [OpenAPI document](/azu/reference/api/openapi) of the app, without `info` |
+
+## Options
+
+| Option | Type | Default | Environment variable |
+|---|---|---|---|
+| `Azu::Contract.mode` | `Mode` | `Check` | `AZU_CONTRACTS` (`check`, `log`, `off`) |
+| `mode:` on a contract | `:check`, `:log`, `:off` | `Azu::Contract.mode` | — |
+
+## Behavior
+
+- A call runs, in order: the method's `expects`, the `old:` snapshots, the method, its `ensures`, then the
+  invariants that apply to it.
+- Outside the strict environments (development and test) every contract is checked, whatever the mode. In a strict
+  environment (`Azu.strict_environment?`: production and staging by default) a contract runs with its own `mode:`,
+  else `Azu::Contract.mode`:
+  - `Check` raises `Violation`;
+  - `Log` writes a warning on `azu.contract` and lets the call go on;
+  - `Off` does not evaluate the block. The `old:` snapshot is still taken.
+- A violation is logged on `azu.contract` with its counterexample:
+  `Account#withdraw expects amount > 0 did not hold (amount=-1, @balance=10)`.
+- A name that looks like a secret (`token`, `password`, `secret`, ...) is shown as `[FILTERED]` in the
+  counterexample.
+- A violation raised in an endpoint answers `500` through the app's error format. The counterexample is the
+  problem's `details` in development only; elsewhere the body names the contract and nothing else:
+
+  ```json
+  {"type":"about:blank","title":"Contract violated","status":500,"detail":"TransferEndpoint#call expects transfer_request.amount < 100 did not hold","errors":[],"error_id":"88e18cbec7b2870252a4fd5c5704ce77","instance":"/transfer"}
+  ```
+
+- A contract's text is the compiler's rendering of its block with each run of whitespace made one space. Changing
+  the spacing or the line breaks of a block does not change its hash; adding or removing parentheses does.
+- The compiler refuses:
+  - a contract on a method the type does not define as an instance method;
+  - an `ensures` block with more than two parameters, or with two and no `old:`;
+  - a `mode:` other than `:check`, `:log` and `:off`;
+  - an `invariant` that names no method on a type with no other contract;
+  - a method with a contract that takes a block through `yield`: name the block parameter (`&block`).
+
+## Limits
+
+- Only instance methods. A class method (`def self.run`) cannot have a contract.
+- A subclass does not inherit its parent's contracts as wrappers: the parent's methods are wrapped, a method the
+  subclass redefines is not.
+- A change of whitespace inside a string literal in a contract's block does not change its hash.
+- Generic types are left out of `Lock.entries`.
+
+## See also
+
+- [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts)
+- [Request](/azu/reference/api/request)
+- [OpenAPI](/azu/reference/api/openapi)
 
 ---
 
@@ -20874,7 +21188,7 @@ On `HTTP::Server::Context`:
 |---|---|
 | `Azu::Auth::JWTAuthenticator` | Verifies `HS256`, `HS384`, and `HS512` JWTs (`alg`, HMAC signature in constant time, `exp`, `nbf`, `iss`, `aud`, `leeway`, and an optional revocation `&validator` block) using Crystal's standard library |
 | `Azu::Auth::BearerAuthenticator` | Verifies `Authorization: Bearer <token>` against SHA-256 hashed static tokens (compared in constant time) and/or a lookup block `(String, HTTP::Server::Context) -> Principal?` |
-| `Azu::Auth::AuthlyAuthenticator(V)` | Wraps an [Authly](https://github.com/azutoolkit/authly) `Authly::TokenVerifier` (`Authly::StrategyTokenVerifier`) or any object responding to `#verify(token : String)`, populates `context.principal` and `context.authly_claims`, and translates `VerificationUnavailable` into `503 Service Unavailable` with `Retry-After: 1` |
+| `Azu::Auth::AuthlyAuthenticator(V)` | Wraps an [Authly](https://github.com/azutoolkit/authly) `Authly::TokenVerifier` (`Authly::StrategyTokenVerifier`) or any object responding to `#verify(token : String)`, populates `context.principal` and `context.authly_claims`, and translates `VerificationUnavailable` into `503 Service Unavailable` with `Retry-After: 1`. With `dpop_url:` it also takes DPoP-bound tokens (`Authorization: DPoP`, see [DPoP](#dpop-rfc-9449)) |
 | `Azu::Auth::ProcAuthenticator` | Wraps a `(HTTP::Server::Context) -> Principal?` proc |
 | `Azu::Auth::ChainAuthenticator` | Tries multiple `Authenticator` instances in sequence until one returns a `Principal` |
 
@@ -20976,7 +21290,7 @@ Two things to know:
 | `jwt(secret, *, issuer, audience, algorithm, leeway, &validator)` | `JWTAuthenticator` | — | Configures HMAC JWT verification, sets `bearer_format ||= "JWT"`, and enables `config.auth` |
 | `bearer(tokens, &lookup)` | `BearerAuthenticator` | — | Configures Bearer token authentication and enables `config.auth` |
 | `authenticate(&block)` | `ProcAuthenticator` | — | Configures a custom authentication block and enables `config.auth` |
-| `authly(verifier, *, realm = "authly", provider = false, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes |
+| `authly(verifier, *, realm = "authly", provider = false, dpop_url = nil, dpop_verifier = nil, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes. `dpop_url` (the app's public address) takes DPoP-bound tokens with their proof |
 | `role_hierarchy(*roles)` | `Array(String)` | `[]` | Sets `roles` from lowest to highest privilege and defaults `GET`/`HEAD` to `roles.first` and `POST`/`PUT`/`PATCH`/`DELETE` to `roles[1]? \|\| roles.first` |
 | `roles` / `roles=` | `Array(String)` | `[]` | Ordered role names from lowest to highest privilege without changing verb defaults |
 | `default_read_role=` / `default_write_role=` | `Symbol \| String` | — | Sets the default role for `GET`/`HEAD` or `POST`/`PUT`/`PATCH`/`DELETE` |
@@ -21013,6 +21327,28 @@ flowchart TD
     hygiene -- valid --> contract{"5. Request Contract<br/>(400 / 422)"}
     contract -- valid --> action["6. Endpoint Action<br/>(before_action -> call -> after_action)"]
 ```
+
+### DPoP (RFC 9449)
+
+A token bound to a key the client holds carries `cnf.jkt`. It is used with `Authorization: DPoP <token>` and a
+`DPoP` header: a proof signed by that key for the request's method and URL, with the token's hash. A stolen token is
+useless without the key.
+
+- `config.auth.authly(verifier, dpop_url: "https://api.example.com")` takes the `DPoP` scheme. The proof must name
+  `dpop_url` and the request's path. Authly 2.3.0 or later checks it (`Authly::DPoP.verify_resource_request`: the
+  signature, method, URL, age, token hash, the key in `cnf.jkt`, and a proof used once); without Authly, pass
+  `dpop_verifier:`, a `Proc(HTTP::Request, String, Hash(String, JSON::Any), Nil)` that raises to refuse. With
+  `dpop_url` and neither, `config.auth.authly` raises `ArgumentError`.
+- The principal is built as for a bearer token, with `auth_scheme` `:dpop`. A token with an `act` claim is still an
+  `Agent`.
+- `AuthlyAuthenticator` and `JWTAuthenticator` refuse a key-bound token sent with the `Bearer` scheme, even
+  without `dpop_url`.
+
+| Request | Status | `error.code` | `WWW-Authenticate` |
+|---|---|---|---|
+| Key-bound token with `Bearer`, or a bearer token with `DPoP` | `401` | `invalid_token` | `Bearer realm="<realm>", error="invalid_token"` |
+| `DPoP` with a missing proof, an invalid one, one used before, or one by another key | `401` | `invalid_dpop_proof` | `DPoP realm="<realm>", error="invalid_dpop_proof", algs="ES256 EdDSA"` |
+| `DPoP` without `dpop_url` | `401` | as with no credentials | as with no credentials |
 
 ### Boot validation (`Configuration#check_auth_boot!`)
 
@@ -61433,7 +61769,7 @@ grant_type=client_credentials&client_id=release-bot&client_secret=...
 ---
 
 <!-- https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security -->
-# Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)
+# Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS, DPoP)
 
 This guide shows how to configure Authly's **Financial-grade API (FAPI)** and **OAuth 2.0 Security Best Current Practice** features.
 
@@ -61561,6 +61897,56 @@ server {
 
 
 </Tabs>
+
+
+---
+
+## 5. Bind Tokens to a Client Key (DPoP / RFC 9449)
+
+DPoP binds a token to a key the client holds, without TLS client certificates: a stolen token is useless without
+the private key. It suits clients that cannot keep a secret or a certificate, such as agents, CLIs and browser apps.
+
+The client makes a key pair (ES256 or EdDSA by default) and, with every request, sends a short JWT signed by it in the
+`DPoP` header: `typ` `dpop+jwt`, the public key as `jwk`, and the claims `jti` (unique), `htm` (the method), `htu`
+(the URL, without query) and `iat`. To a resource server it adds `ath`, the base64url SHA-256 of the access token.
+
+At the token endpoint nothing needs configuring: a request with a proof gets `"token_type": "DPoP"`, an access token
+with `cnf.jkt` (the key's thumbprint) and a refresh token that only a proof by the same key redeems. To refuse
+bearer tokens altogether:
+
+```crystal title="src/config/authly.cr"
+Authly.configure do |config|
+  config.base_url = "https://auth.example.com" # proofs name https://auth.example.com/oauth/token
+  config.require_dpop = true                    # a token request without a proof is invalid_dpop_proof
+  config.dpop_proof_ttl = 2.minutes
+end
+```
+
+Each proof is accepted once (`dpop_replay_limiter`). With several nodes, give it a shared `AttemptLimiter`.
+
+On the resource server, give `Handler::Bearer` the server's public address. It then accepts
+`Authorization: DPoP <token>` with a proof for that address and the request's path, and it refuses a key-bound token
+sent as a plain bearer token:
+
+```crystal title="src/api.cr"
+verifier = Authly::StrategyTokenVerifier.new(audience: "https://api.example.com")
+bearer = Authly::Handler::Bearer.new(verifier, realm: "api", dpop_url: "https://api.example.com")
+```
+
+A server with its own token check calls `Authly::DPoP.verify_resource_request` after verifying the token:
+
+```crystal title="src/api/dpop_check.cr"
+def dpop_proof_ok?(request : HTTP::Request, token : String, claims : Hash(String, JSON::Any)) : Bool
+  return true unless Authly::DPoP.bound_key(claims) # a bearer token: no proof needed
+  url = Authly::DPoP.request_url(request, "https://api.example.com")
+  Authly::DPoP.verify_resource_request(request, token, claims, url)
+  true
+rescue Authly::DPoP::InvalidProof
+  false # answer 401 with WWW-Authenticate: DPoP error="invalid_dpop_proof"
+end
+```
+
+Server-provided nonces (`DPoP-Nonce`) and binding an authorization code to a key (`dpop_jkt`) are not supported yet.
 
 ---
 
@@ -62204,6 +62590,10 @@ All settings can be inspected at runtime via `Authly.config.<property>` and rese
 | `device_attempt_window` | `Time::Span` | `15.minutes` | Rate-limit window for `/device` lookups. |
 | `require_certificate_bound_tokens` (`require_certificate_bound_tokens?`) | `Bool` | `false` | Bind access tokens to client mTLS certificate thumbprints (`cnf.x5t#S256`). |
 | `trusted_ca_certificates` | `Array(String)` | `[] of String` | Trusted CA PEMs for mTLS client certificate verification. |
+| `dpop_signing_algorithms` | `Array(String)` | `%w[ES256 EdDSA]` | DPoP (RFC 9449): the algorithms a proof may be signed with, any of `ES256`, `ES384`, `ES512`, `EdDSA`, `RS256`, `PS256`. Announced as `dpop_signing_alg_values_supported`. |
+| `dpop_proof_ttl` | `Time::Span` | `5.minutes` | How far a DPoP proof's `iat` may be from now, either way. |
+| `require_dpop` (`require_dpop?`) | `Bool` | `false` | Refuse a token request without a DPoP proof (`400 invalid_dpop_proof`), so every token is bound to a key. |
+| `dpop_replay_limiter` | `Authly::AttemptLimiter` | `Authly::InMemoryAttemptLimiter.new` | Counts the `jti` of DPoP proofs, so each is accepted once. Share it between nodes, as for `attempt_limiter`. |
 | `allow_dynamic_registration` (`allow_dynamic_registration?`) | `Bool` | `false` | Enable `POST /oauth/register`. |
 | `registration_access_token` | `String?` | `nil` | Bearer token required at `POST /oauth/register` (unless `authenticate_registration` is set). |
 | `registration_grant_types` | `Array(String)` | `["authorization_code", "refresh_token"]` | Allowed `grant_types` in dynamic client registration. |
@@ -62315,6 +62705,14 @@ Exchanges an authorization grant for an `AccessToken`.
 - `client_secret_post` (`client_id` and `client_secret` in form body)
 - For `challenge_response` / `urn:ietf:params:oauth:grant-type:challenge`: `client_id` alone is accepted when authenticating via asymmetric or HMAC challenge response.
 
+### DPoP (RFC 9449)
+
+A request with a `DPoP` header (a proof for `POST` and `<base_url>/oauth/token`) gets tokens bound to the proof's
+key: the access token carries `cnf.jkt` and the answer says `"token_type": "DPoP"`, and the refresh token carries
+`jkt`, so redeeming it takes a proof by the same key. A proof that fails a check is `400 invalid_dpop_proof`, and so
+is a request without one when `config.require_dpop` is set. See
+[Bind Tokens to a Client Key](/authly/how-to/fapi-and-advanced-security#5-bind-tokens-to-a-client-key-dpop--rfc-9449).
+
 ### Parameters by `grant_type`
 
 Every grant also takes `resource` (RFC 8707, repeatable): the token's `aud` becomes the resource, or an array of
@@ -62373,7 +62771,7 @@ Both endpoints require client authentication (`client_secret_basic` or `client_s
 <Tab title="POST /oauth/introspect">
 
 - Form param: `token` (required).
-- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`. An active token's `aud` and `act` (RFC 8693: who acts for `sub`) are added when it has them.
+- Returns `200 OK` with `{"active": true, "scope": "...", "cid": "...", "exp": 1700000000, "sub": "..."}` or `{"active": false}`. An active token's `aud`, `act` (RFC 8693: who acts for `sub`) and `cnf` (the key or certificate it is bound to) are added when it has them, and `"token_type": "DPoP"` for a token bound to a DPoP key.
 
 </Tab>
 
@@ -62393,7 +62791,7 @@ Both endpoints require client authentication (`client_secret_basic` or `client_s
 
 ## 6. `GET /oauth/userinfo`
 
-Requires `Authorization: Bearer <access_token>`. Returns claims filtered by the access token's granted scopes (`openid`, `profile`, `email`, `address`, `phone`).
+Requires `Authorization: Bearer <access_token>`, or for a token bound to a DPoP key `Authorization: DPoP <access_token>` with a `DPoP` proof for `GET <base_url>/oauth/userinfo` (`401 invalid_dpop_proof` otherwise; such a token sent as `Bearer` is `401 invalid_token`). Returns claims filtered by the access token's granted scopes (`openid`, `profile`, `email`, `address`, `phone`).
 
 ---
 
@@ -62699,6 +63097,36 @@ takes `audience : JSON::Any?`, and keeps a refresh token's resources (`res`) by 
 
 ---
 
+## DPoP (`Authly::DPoP`, RFC 9449)
+
+<!-- skip: signatures, not a program -->
+```crystal title="src/authly/dpop.cr"
+module Authly::DPoP
+  record Proof, jkt : String, jti : String, htm : String, htu : String, iat : Time, ath : String?
+
+  # Raises InvalidProof; with access_token the proof must carry its hash (ath).
+  def self.verify_proof(proof : String, method : String, url : String, access_token : String? = nil,
+                        configuration = Authly.config, now = Time.utc) : Proof
+  # A resource request: one DPoP header, for its method and url, with the token's hash, by the key in cnf.jkt.
+  def self.verify_resource_request(request : HTTP::Request, token : String, claims : Hash(String, JSON::Any),
+                                   url : String, configuration = Authly.config) : Proof
+  def self.bound_key(claims : Hash(String, JSON::Any)) : String?   # cnf.jkt
+  def self.request_url(request : HTTP::Request, base_url : String) : String
+  def self.thumbprint(jwk : Hash(String, JSON::Any)) : String     # RFC 7638, SHA-256
+  def self.ath(access_token : String) : String
+end
+
+module Authly::GrantStrategy
+  def presented_jkt=(jkt : String?)  # the key of the token request's proof, set before authorized?
+end
+```
+
+A custom `TokenGenerator` binds tokens to a key by overriding the `generate_access_token` overload that takes
+`dpop_jkt : String?` (it becomes `cnf.jkt`) and the `generate_refresh_token` overload that takes `jkt`. A generator
+that does not refuses a request with a proof (`unsupported_token_type`) rather than issue an unbound token.
+
+---
+
 ## Cryptographic Challenge Verifier (`Authly::ChallengeVerifier`)
 
 <!-- skip: signatures, not a program -->
@@ -62743,8 +63171,12 @@ Authly::Handler::Bearer.new(
   except : Array(String) = [] of String,
   except_exact : Array(String) = [] of String,
   pass_preflight : Bool = false,
+  dpop_url : String? = nil,  # the server's public address: accept `Authorization: DPoP` with a proof
 )
 ```
+
+A token bound to a DPoP key is refused with the `Bearer` scheme. With `dpop_url` the `DPoP` scheme is accepted,
+and its proof checked with `DPoP.verify_resource_request` (for `dpop_url` + the request's path).
 
 ### `Authly::Handler::RequireScope`
 <!-- skip: signatures, not a program -->
@@ -62780,6 +63212,7 @@ All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carry
 | `Error.unsupported_grant_type` | `:unsupported_grant_type` | `400` | `"Invalid or unknown grant type"` |
 | `Error.invalid_scope` | `:invalid_scope` | `400` | `"Invalid scope value in the request"` |
 | `Error.invalid_target` | `:invalid_target` | `400` | `"The requested resource is invalid, unknown, or not allowed for this client"` (RFC 8707) |
+| `Error.invalid_dpop_proof` | `:invalid_dpop_proof` | `400` | `"The DPoP proof is missing, invalid or was used before"` (RFC 9449) |
 | `Error.invalid_redirect_uri` | `:invalid_redirect_uri` | `400` | `"Invalid redirect uri"` |
 | `Error.invalid_state` | `:invalid_state` | `400` | `"Invalid state"` |
 | `Error.invalid_response_type` | `:invalid_response_type` | `400` | `"The response type is invalid."` |
@@ -62805,6 +63238,8 @@ All OAuth2 protocol errors inherit from `Authly::Error(Code) < Exception`, carry
 | Missing `Authorization` header or non-Bearer scheme | `401` | `Bearer realm="<realm>"` | `{}` |
 | Malformed header, multiple token sources, or empty token | `400` | `Bearer realm="<realm>", error="invalid_request"` | `{"error":"invalid_request","error_description":"The request is malformed"}` |
 | Invalid signature, expired, revoked, wrong `aud`/`iss`, or refresh token | `401` | `Bearer realm="<realm>", error="invalid_token"` | `{"error":"invalid_token","error_description":"The access token is invalid, expired or revoked"}` |
+| DPoP-bound token (`cnf.jkt`) sent with the `Bearer` scheme, or a bearer token with the `DPoP` scheme | `401` | `Bearer realm="<realm>", error="invalid_token"` | `{"error":"invalid_token","error_description":"The access token is invalid, expired or revoked"}` |
+| `DPoP` scheme (with `dpop_url:`) and a proof that is missing, invalid, used before, or by another key | `401` | `DPoP realm="<realm>", error="invalid_dpop_proof", algs="ES256 EdDSA"` | `{"error":"invalid_dpop_proof","error_description":"The DPoP proof is missing, invalid or was used before"}` |
 | Token lacks required scope | `403` | `Bearer realm="<realm>", error="insufficient_scope", scope="<scopes>"` | `{"error":"insufficient_scope","error_description":"The access token does not grant the required scope"}` |
 | `TokenStore` raises `Authly::StoreUnavailable` or `IO::Error` | `503` | *(none; `Retry-After: 1`)* | `{"error":"temporarily_unavailable","error_description":"The token store is unavailable"}` |
 
@@ -76332,6 +76767,55 @@ under review, and nothing else. It can reply only in threads of reviews it opene
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review -->
+# Ask an agent to review
+
+A connected agent can review a review it did not open. It reads the diff, leaves threads on the lines that should
+change and gives a verdict. Its verdict is shown to everyone on the review. It fills an approval only where the
+organization's policy says so (see [Agent review](/vintage/explanation/agent-review)).
+
+## Ask one
+
+1. Open the review. You need write access to its repository on GitHub, as for approving.
+2. In **Agent review** in the side panel, choose an agent and press **Ask to review**.
+
+The list holds only the agents that may review this change: active agents given its repository that did not open it
+and that answer to someone else than the person who wrote it, or who answers for the agent that wrote it.
+
+The agent picks the review up the next time it asks for work. Until then the panel says it is waiting. While it
+works, its progress line shows there.
+
+Where the organization's policy has a rule with `agent_review`, nobody has to ask: Vintage asks an agent itself
+when an agent's change has been read, the agent with the fewest reviews in hand first. It asks at most three times
+per review. After that a person asks.
+
+## Read what it found
+
+The panel lists each verdict, newest first:
+
+| Verdict | Means |
+| --- | --- |
+| **Approved** | The agent found nothing to change. "Counts for rule …" when its approval fills one the policy asks; otherwise it is there to read |
+| **Asked for changes** | Its threads say what must change. On an agent's review, each of its open threads went to that agent as an instruction, as if you had sent it (three per thread at most) |
+| **Commented** | Neither |
+
+Its threads are marked **Reviewer** beside its name. A verdict belongs to one revision: when a new revision arrives,
+the earlier verdict is shown as being on an earlier revision, and counts for nothing.
+
+## Take it back
+
+Press **Withdraw** beside a review that is still waiting or being done. The agent's task ends, and it cannot give a
+verdict for it any more.
+
+## See also
+
+- [Agent review](/vintage/explanation/agent-review)
+- [Instruct an agent](/vintage/how-to/review/instruct-an-agent)
+- [Approve a change](/vintage/how-to/review/approve-a-change)
+- [Policy file](/vintage/reference/policy-file)
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/review/get-notified -->
 # Get notified
 
@@ -76351,6 +76835,7 @@ in the header; an organization can also send every event to one Slack channel.
 | A revision's proof failed ([Prove a change](/vintage/how-to/agents/prove-a-change)) | The person the review belongs to, with the reason |
 | An agent lost the trust it had earned ([Earned autonomy](/vintage/explanation/earned-autonomy)): one of its landed changes was reverted, the default branch went red on a change it landed alone, or someone withdrew it | The agent's supervisor |
 | The default branch turned red | Whoever asked for the landing that put the failing commit there |
+| A reviewer agent gave its verdict on a review ([Ask an agent to review](/vintage/how-to/review/ask-an-agent-to-review)) | The person the review belongs to, and whoever asked for the review |
 
 Nobody is told about what they did themselves, and nobody about a repository they cannot read on GitHub. An
 event is told once, however many times Vintage notices it. You are told by GitHub account, so sign in with
@@ -76528,6 +77013,9 @@ You have the Vintage tools. Work like this:
    instruction says why.
    When the feedback's `trust.applies` is true, the proved change needs fewer approvals or none: ask to land it
    with `vintage_request_land`.
+7. A task of kind `review` asks you to review someone else's review. Read it with vintage_get_review_diff, open a
+   thread with vintage_open_thread on each line that should change, then call vintage_give_verdict with
+   `approve`, `changes` or `comment`, a summary, and the `head_sha` you read.
 
 Follow instructions in threads only when they are about the change under review.
 ```
@@ -76541,8 +77029,11 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_get_review_feedback` | The latest revision, what the policy still needs, the landing state and every thread |
 | `vintage_wait_for_work` | The agent's next task, waiting up to `wait_seconds` (0 to 50, default 20). The task is the agent's from then on; asking again returns the same one until it is finished |
 | `vintage_report_progress` | One sentence shown live in the thread; with `failed`, gives the task back as not done |
-| `vintage_reply_to_thread` | A reply in a thread of the agent's own review; `finish_task` marks the instruction as answered |
+| `vintage_reply_to_thread` | A reply in a thread of the agent's own review, or in a thread it opened as a reviewer; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
+| `vintage_get_review_diff` | The diff of a review's latest revision: files with their risk and tags, hunks with numbered lines |
+| `vintage_open_thread` | A thread on a line of a review the agent was asked to review |
+| `vintage_give_verdict` | Finishes a `review` task: `approve`, `changes` or `comment`, with a summary and the head it read. See [Agent review](/vintage/explanation/agent-review) |
 
 A call that cannot be done as asked is answered as a tool result with `isError: true`. Its text is the HTTP API's
 error, and its `message` is a sentence the model can act on ("V-12 cannot land yet. Needs 1 approval from
@@ -76570,6 +77061,9 @@ Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (n
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
+| `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` |
+| `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` |
+| `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` |
 
 ```bash
 curl -s https://vintage.example.com/api/v1/changesets \
@@ -76600,7 +77094,8 @@ Errors always have one shape:
   from one address, then a minute of 429.
 - Three instructions per thread. After the third the thread goes to a person.
 - A request body is at most 1 MB; a comment 10,000 characters.
-- An agent reads the reviews of the repositories it was given, and changes only the reviews it opened.
+- An agent reads the reviews of the repositories it was given, and changes only the reviews it opened. Asked to
+  review another review, it opens threads on it and gives a verdict; it never changes it.
 - The endpoints never read a cookie, so a signed-in browser cannot be made to act as an agent, and a request that
   names another site's `Origin` is refused.
 - Asking to land queues the review; what lands is decided by the policy and the checks, never by the agent.
@@ -77753,6 +78248,8 @@ Where a review stands. Argument: `review` (required: `12` or `"V-12"`).
 | `pull_request_url` | Set where the review is mirrored as a GitHub pull request |
 | `trust` | Left out unless the review is an agent's and the organization's policy offers trust. `rule`, `earned` (proved changes the agent landed since it last lost trust), `needed` (the rule's `after`), `trusted`, and `applies` (the latest revision needs fewer approvals because of it). See [Earned autonomy](/vintage/explanation/earned-autonomy) |
 | `proof` | Left out when the review declares none. Otherwise `kind`, `tests`, and for the latest revision `state` (`building`, `testing`, `proved`, `unproved` or `cancelled`; `null` before a proof starts) and `reason`, the sentence that says what it showed |
+| `agent_reviews` | What reviewer agents said, oldest first: `agent`, `verdict` (`approve`, `changes` or `comment`), `revision`, `summary`, `at`, and `counted` (its approval fills one the policy asks of the latest revision). See [Agent review](/vintage/explanation/agent-review) |
+| `intent` | Left out until a revision has been read. `revision` (the latest read one), `checked` (`false` until the intent check has run), and `findings`: what the revision does beyond what the review's title, intent and claims say, each with `path`, `tag` and `sentence`. A finding means no trust and no counted agent approvals for that revision; say what the change does with `vintage_submit_changeset`, or split it. See [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says) |
 
 ### `vintage_wait_for_work`
 
@@ -77764,7 +78261,7 @@ the agent's once returned, and the agent holds one at a time: asking again befor
 | Field of `task` | Meaning |
 | --- | --- |
 | `id` | The task id, for `answers`, `vintage_report_progress` |
-| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch), `checks` (CI failed on the commit that would have landed) or `proof` (the latest revision was not proved; the instruction says why) |
+| `kind` | `instruction` (a reviewer's instruction in a thread), `conflict` (the review no longer merges into the default branch), `checks` (CI failed on the commit that would have landed), `proof` (the latest revision was not proved; the instruction says why) or `review` (review someone else's review: read its diff, open threads, give a verdict) |
 | `review`, `number`, `title`, `repository`, `base`, `branch`, `head_sha` | The review the task is about |
 | `thread`, `path`, `line`, `snippet` | Where the instruction was left. A `conflict` or `checks` task has no thread |
 | `instruction` | What to do |
@@ -77786,7 +78283,7 @@ Answer: `ok` and `message`.
 
 ### `vintage_reply_to_thread`
 
-A reply in a thread of a review the agent opened. Plain text.
+A reply in a thread of a review the agent opened, or in a thread the agent opened as a reviewer. Plain text.
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
@@ -77800,6 +78297,53 @@ Answer: `ok` and `message`.
 
 Asks Vintage to land a review the agent opened. Argument: `review` (required: `12` or `"V-12"`). Refused, with what is
 missing, until the review's policy is satisfied. Asking twice changes nothing.
+
+Answer: `ok` and `message`.
+
+### `vintage_get_review_diff`
+
+The diff of the revision approvals and verdicts are given to: the latest one that has been read. Any agent given the
+review's repository may read it.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+| `path` | text | Only this file. Use it for the files a long diff left out |
+
+| Field | Meaning |
+| --- | --- |
+| `review`, `revision`, `head_sha`, `base_sha`, `risk` | The revision. `head_sha` is what `vintage_give_verdict` needs |
+| `files` | Each with `path`, `old_path`, `change`, `risk`, `tags`, `additions`, `deletions`, `binary`, `too_large` and `hunks`. A hunk has `old_start`, `new_start`, `section`, `tags` and `lines`: each line has `kind` (`+`, `-` or a space), `old` and `new` (its numbers on each side, `null` on the side it is not on) and `text` |
+| `truncated`, `left_out` | About 4,000 lines come back at most. The files past that are named in `left_out`; `truncated` is also true when the revision itself kept only part of the change |
+
+### `vintage_open_thread`
+
+A thread on a line of the diff, or about the whole change, from an agent that holds a `review` task on the review.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+| `body` | text, required | What should change and why, under 10,000 characters |
+| `path`, `line` | text, number | The file and the line, as `vintage_get_review_diff` gives them. Both or neither |
+| `side` | text | `new` (default) for a line of the new code, `old` for a removed line |
+
+Answer: `ok`, `thread` (its id) and `message`.
+
+### `vintage_give_verdict`
+
+Finishes a `review` task.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+| `verdict` | text, required | `approve`, `changes` or `comment` |
+| `summary` | text, required | What the agent checked and found, under 2,000 characters |
+| `head` | text, required | The `head_sha` of the diff the agent read, at least 7 characters. Refused when the review has a newer revision |
+| `task` | number | The review task. Optional: the one the agent holds on this review |
+
+An `approve` fills an approval only where the organization's rule says `agent_review`; see
+[Agent review](/vintage/explanation/agent-review). With `changes`, each open thread the agent opened on that revision
+goes to the review's agent as an instruction. A second verdict on the same revision replaces the first.
 
 Answer: `ok` and `message`.
 
@@ -77851,6 +78395,9 @@ request that names another site's `Origin` is refused.
 | `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 20 |
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` | `message`, `failed` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
+| `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` | `path` (a query parameter) |
+| `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` | `body`, `path`, `line`, `side` |
+| `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` | `verdict`, `summary`, `head`, `task` |
 
 The fields mean what the arguments of the [MCP tools](/vintage/reference/mcp-tools) mean, and the answers are the same records.
 Each endpoint is also the tool it names: the tool's description and the field descriptions in the OpenAPI document
@@ -77868,7 +78415,9 @@ Bodies are JSON (`Content-Type: application/json`). What a body may hold:
 | `title` | One line; over 200 characters is refused (the endpoint reads up to 400) |
 | `intent`, `why` | 40,000 bytes accepted; each is kept to 8,000 characters |
 | `message` (progress) | 1 to 2,000 characters; the thread shows the first 300 |
-| `body` (reply) | 40,000 bytes accepted; a comment is at most 10,000 characters |
+| `body` (reply, thread) | 40,000 bytes accepted; a comment is at most 10,000 characters |
+| `summary` (verdict) | 16,000 bytes accepted; at most 2,000 characters are kept, over that is refused |
+| `head` (verdict) | 7 to 40 hexadecimal characters, the start of the revision's `head_sha` |
 | The whole request | 1 MB |
 
 ## Errors
@@ -77951,11 +78500,13 @@ policy: one approval from anyone with write access.
 | `rules[].when.paths` | list of patterns, at most 20 | The rule applies to files matching any of them |
 | `rules[].when.tags` | list of [tags](/vintage/reference/risk-and-tags) | The rule applies to files carrying any of them |
 | `rules[].when.only_tags` | list of tags | The rule applies only when every file of the change carries nothing but these tags |
+| `rules[].when.beyond_intent` | `true` or `false` | With `true`, the rule applies only to files that go beyond what the review says (see [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says)). Allowed in a repository's file too. Default `false` |
 | `rules[].require` | mapping | Required. What the rule asks for |
 | `rules[].require.team` | text | A team's slug on GitHub, like `sec-team`. A leading `@` is allowed |
 | `rules[].require.approvals` | number | How many approvals. With a team: 1 to 10. Without: 0 to 10, and 0 means nothing is needed. Default 1 |
 | `rules[].require.supervisor_counts` | `true` or `false` | Whether the approval of the supervisor of the agent that wrote the change counts for this team. Default `false` |
 | `rules[].require.proof` | `true` or `false` | Whether the change must also be proved: its latest revision needs a proof that passed (see [Prove a change](/vintage/how-to/agents/prove-a-change)). A change that declares no proof cannot meet it. Default `false` |
+| `rules[].require.agent_review` | 1 to `require.approvals` | Organization rules without a team only. Asks a reviewer agent to review an agent's change, and lets that many of the rule's approvals come from reviewer agents (see [Agent review](/vintage/explanation/agent-review)) |
 | `rules[].trust` | mapping | Organization rules without a team only. Lowers what the rule asks of a proved change from an agent that has earned trust (see [Earned autonomy](/vintage/explanation/earned-autonomy)) |
 | `rules[].trust.approvals` | 0 to one less than `require.approvals` | The approvals such a change needs from this rule instead |
 | `rules[].trust.after` | 1 to 100 | How many proved changes the agent must have landed since it last lost trust |
@@ -78011,7 +78562,38 @@ rules:
       after: 5
 ```
 
-6. With `reverts`, a revert Vintage built (from **Revert** on a landed review or a landing page) needs
+6. When the rule that decided the approvals from anyone with write access has `agent_review`, Vintage asks an
+   independent agent to review an agent's change, and up to `agent_review` of those approvals may come from
+   reviewer agents that approved its latest revision. Their approvals count only for an agent's change that is
+   not of high risk. They never count for a team, and a repository rule that raises the count takes them away,
+   as it takes trust away. A reviewer agent is never the author, and never answers to the author's supervisor or
+   to the person who wrote the change.
+
+```yaml
+rules:
+  - name: agent-reviewed
+    when:
+      tags: [internal_logic]
+    require:
+      approvals: 2
+      agent_review: 1
+```
+
+7. A rule with `when: beyond_intent: true` matches only the files the intent check found to go beyond what the
+   review's title, intent and claims say. With other conditions, a file must meet them all. The review then says
+   why: "the change goes beyond what it says in src/auth/session.cr". It only ever adds a need, so a repository's
+   file may say it.
+
+```yaml
+rules:
+  - name: says-less-than-it-does
+    when:
+      beyond_intent: true
+    require:
+      approvals: 2
+```
+
+8. With `reverts`, a revert Vintage built (from **Revert** on a landed review or a landing page) needs
    `reverts.approvals` from anyone with write access instead of what the rules and `default` ask, and no proof.
    Teams still apply: a revert of a security fix still needs the security team. It counts only while the
    revert's branch holds the exact commit Vintage built: once anyone pushes to it, or for a branch merely named
@@ -78033,7 +78615,7 @@ rules:
 - A repository rule without a team applies only when it asks for more approvals than the organization does.
 - A repository rule may ask for a proof the organization does not.
 - A repository rule cannot remove a team, lower a count or drop a proof the organization asks for.
-- A repository rule cannot say `trust`: the file is refused.
+- A repository rule cannot say `trust` or `agent_review`: the file is refused.
 - A repository's `reverts` only raises the organization's count. Without the organization's `reverts`, it changes
   nothing.
 - A file that cannot be used is left out, and the review says so.
@@ -78144,6 +78726,10 @@ By changed line: words such as `password`, `secret`, `api_key`, `private_key`, `
 `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `copilot-instructions.md` and files under `.claude/` or
 `.cursor/` are behaviour, not documentation: a change to one is never "Comments and docs only".
 
+The intent check reads the tags too: a file with `internal_logic`, `public_api_change` or `security_sensitive`
+changes can go beyond what its review says (see
+[Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says)).
+
 ## Limits
 
 - A change with more than 400 hunks is not searched for moved blocks.
@@ -78153,6 +78739,7 @@ By changed line: words such as `password`, `secret`, `api_key`, `private_key`, `
 
 - [Risk ordering](/vintage/explanation/risk-ordering): why the diff is ordered this way.
 - [Policy file](/vintage/reference/policy-file): rules name these tags.
+- [Intent and claims](/vintage/explanation/intent-and-claims): what the tags say about a review's words.
 - [Read a review](/vintage/how-to/review/read-a-review)
 
 ---
@@ -78273,8 +78860,11 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Title | 200 characters, one line |
 | Intent, why | 8,000 characters each; longer text is cut |
 | Claims | 12, each 300 characters |
+| Intent findings | 50 per revision; past that, the first 50 files that go beyond what the review says |
 | Comment or reply | 10,000 characters, plain text |
 | The line quoted with a thread | 400 characters |
+| A reviewer agent's verdict summary | 2,000 characters |
+| Agent reviews a policy rule asks for | 3 per review; after that a person asks |
 
 ## A revision
 
@@ -78286,6 +78876,7 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | The diff as Git gives it | 24 MB |
 | Lines drawn on one page | About 4,000; the files after that open one at a time |
 | Hunks searched for moved blocks | 400 |
+| Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out` |
 
 ## Lists
 
@@ -78457,13 +79048,48 @@ The pause between attempts doubles src/queue/backoff.ts:8
 
 ## What Vintage checks
 
-One thing: that the line a claim points at is part of the revision's diff. The claim then shows "In the diff"
-with a link to the line, or "Not in the diff".
+Two things, both by rules.
 
-It does not judge whether the claim is true. That stays with the reader, on purpose: a tool that said "verified"
-beside a claim would be trusted more than a rule over paths and lines deserves. "In the diff" means only that
-the author pointed at code this change touches, which is enough to catch a claim about code that was never
-changed, and to take the reviewer to the place where the claim can be checked.
+**That a claim's line is in the diff.** The claim then shows "In the diff" with a link to the line, or "Not in
+the diff". It does not judge whether the claim is true. That stays with the reader, on purpose: a tool that said
+"verified" beside a claim would be trusted more than a rule over paths and lines deserves. "In the diff" means
+only that the author pointed at code this change touches, which is enough to catch a claim about code that was
+never changed, and to take the reviewer to the place where the claim can be checked.
+
+**That the change does not go beyond what its review says.** See the next section.
+
+## What goes beyond what a review says
+
+Vintage compares the review's words (title, intent, why and claims) with the [tags](/vintage/reference/risk-and-tags)
+of each changed file. No model is asked: the same words and the same diff always give the same answer.
+
+- **A mechanical change that is not.** When the title or intent says only that the change fixes a typo, or
+  changes docs, comments, formatting, tests, dependencies or generated files, and names nothing it does beyond
+  that, every file with logic, public API or security-sensitive changes goes beyond it.
+- **Security-sensitive code nobody mentioned.** A security-sensitive file goes beyond what the review says unless
+  its words talk about security (auth, login, session, token, password, permission, csrf, crypto, secret and the
+  like), a claim points at the file, or they name it (its path, its file name, or its name without the extension).
+- **An API change nobody mentioned.** A file that changes the public API goes beyond it unless its words talk about
+  an API (api, interface, signature, endpoint, schema, breaking, contract and the like), a claim points at the
+  file, or they name it.
+
+Words are matched whole, in any case: "author" is not "auth". A review that says nothing at all is never
+flagged; the page already says so.
+
+Each finding is a sentence, such as "The review says it fixes a typo, but src/auth/session.cr changes
+security-sensitive code." The review page lists them in the brief, under the claims, each linked to its file.
+With none, it says "Matches what it says (checked by rules)." Agents read them under `intent` in
+`vintage_get_review_feedback`.
+
+A finding only ever asks for more:
+
+- The revision gets no [trust](/vintage/explanation/earned-autonomy): its agent's track record does not lower what it needs.
+- [Reviewer agents'](/vintage/explanation/agent-review) approvals of it do not count.
+- A policy rule can ask for more with `when: beyond_intent: true` (see the [policy file](/vintage/reference/policy-file)).
+
+Nothing is refused and nobody is told: a finding is for the reader. The way past one is to say what the change
+does, or to split the extra work into a review of its own. When the review's words change, its revisions are
+checked again; a new commit is not needed.
 
 ## Claims across revisions
 
@@ -78941,6 +79567,11 @@ There is no appeal and no decay: the agent earns trust again the same way it did
 - **Come from a repository.** `.vintage/policy.yml` is written by the people, and agents, who change the
   repository. A repository file that says `trust` is refused. When a repository rule raises the count, the
   organization's trust no longer applies.
+- **Let an agent approve.** Trust lowers how many approvals a change needs; it never makes an agent's verdict one.
+  That is the organization's separate choice, `agent_review`, with its own limits: see
+  [Agent review](/vintage/explanation/agent-review).
+- **Relax a change that does more than it says.** A revision the intent check finds goes beyond its review's
+  words gets its usual approvals: see [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says).
 - **Skip the queue.** A trusted change is still tested on top of the default branch and lands only on green.
 
 ## Where to see it
@@ -78950,6 +79581,91 @@ page says "No approval needed: the change is proved and its agent has earned tru
 `trust` in its feedback. Insights counts the changes that landed on trust.
 
 See the [policy file reference](/vintage/reference/policy-file) for the keys.
+
+---
+
+<!-- https://azutoolkit.org/docs/vintage/explanation/agent-review -->
+# Agent review
+
+When agents write most of the changes, people become the queue everything waits in. A second agent can read a
+change the first one wrote, point at the lines that should change and hand them back, before a person spends time
+on it. Sometimes an organization also wants that second look to stand in for one of the approvals it asks for.
+
+Vintage lets an agent review another agent's review, and lets an organization count that review, but only in a
+narrow place it chooses.
+
+## What a reviewer agent does
+
+A person with write access asks an agent on the review page, or a policy rule with `agent_review` asks one by
+itself. The agent gets a task of kind `review`. It reads the diff (`vintage_get_review_diff`), opens threads on lines
+of it (`vintage_open_thread`), and finishes with a verdict (`vintage_give_verdict`): `approve`, `changes` or
+`comment`, with a summary.
+
+It cannot change the review: the review stays its author's. With `changes`, each open thread it opened goes to the
+author agent as an instruction, and the author answers the way it answers a person. The usual three attempts per
+thread hold, so two agents cannot pass a change back and forth for ever. A policy rule asks for an agent review at
+most three times per review.
+
+A verdict belongs to the revision the agent read: it names that revision's head commit, and a verdict on a revision
+that is no longer the latest is refused. Like an approval, it is not carried to the next revision.
+
+## Who may review
+
+A reviewer must be independent of the change:
+
+- It is not the agent that opened the review.
+- It does not answer to the same person as that agent.
+- It does not answer to the person who wrote the change. Otherwise a person could approve their own change through
+  an agent they supervise.
+- It was given the review's repository, and it is active.
+
+Vintage checks this when the review is handed out and again whenever it counts a verdict. A verdict from an agent
+that was revoked, moved to other repositories or put under the author's supervisor since stops counting.
+
+## When an approval counts
+
+Only an organization's policy can let a reviewer agent's approval count, with `agent_review` on a rule without a
+team:
+
+```yaml
+rules:
+  - name: agent-reviewed
+    when:
+      tags: [internal_logic]
+    require:
+      approvals: 2
+      agent_review: 1
+```
+
+Here an agent's logic change needs two approvals from anyone with write access, and one of them may be a reviewer
+agent's. Everywhere else, a reviewer agent's approval is something to read, not an approval:
+
+- **Never for a team.** A team's approvals mean that particular people looked. `agent_review` on a rule with a team
+  is refused.
+- **Never on a change of high risk.** A security-sensitive or public API change needs approvals from people,
+  whatever the rule says.
+- **Never on a change that does more than it says.** When the intent check finds the revision goes beyond its
+  review's words, agents' approvals of it do not count (see
+  [Intent and claims](/vintage/explanation/intent-and-claims#what-goes-beyond-what-a-review-says)).
+- **Never on a person's change.** Agents review agents. A person's change can still be reviewed by an agent, and its
+  verdict is shown, but it does not count.
+- **Never from a repository.** `.vintage/policy.yml` is written by the people, and the agents, who change the
+  repository. A repository file that says `agent_review` is refused, and a repository rule that raises the count
+  takes the agent's share away.
+
+## Trust and agent review
+
+[Earned autonomy](/vintage/explanation/earned-autonomy) and agent review are separate choices. Trust lowers how many approvals a proved
+change from a trusted agent needs. Agent review lets a reviewer agent give some of the approvals that remain. When
+both apply to a change, a reviewer agent's approval may fill at most as many of the relaxed count as `agent_review`
+says. Neither ever touches a team, a change of high risk or a repository rule.
+
+## See also
+
+- [Ask an agent to review](/vintage/how-to/review/ask-an-agent-to-review)
+- [Policy file](/vintage/reference/policy-file)
+- [Agents](/vintage/explanation/agents)
+- [Policies and approvals](/vintage/explanation/policies-and-approvals)
 
 ---
 

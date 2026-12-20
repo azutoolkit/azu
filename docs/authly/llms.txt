@@ -1,4 +1,4 @@
-# Authly 2.2.0
+# Authly 2.3.1
 
 ## Authly
 
@@ -10,7 +10,7 @@
 - [How-To Guides](https://azutoolkit.org/docs/authly/how-to/): Practical recipes for configuring Authly in production environments.
 - [Implement Custom Clients, Owners & Redis Stores](https://azutoolkit.org/docs/authly/how-to/custom-stores-and-models): Connect Authly to PostgreSQL and Redis by implementing AuthorizableClient, AuthorizableOwner, TokenStore, and ChallengeStore.
 - [Protect Resource APIs & Mount in Azu](https://azutoolkit.org/docs/authly/how-to/protect-resource-apis): Protect HTTP::Server and Azu endpoints with Authly::Handler::Bearer, RequireScope, and audience verification.
-- [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, and mTLS Certificate-Bound Tokens.
+- [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS, DPoP)](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, mTLS Certificate-Bound Tokens, and DPoP.
 - [Configure Asymmetric Keys, Key Rotation & JWKS](https://azutoolkit.org/docs/authly/how-to/key-rotation-and-jwks): Sign tokens with RS256/ES256, rotate signing keys with zero downtime, and publish /.well-known/jwks.json.
 - [Configure Dynamic Client Registration & Device Flow](https://azutoolkit.org/docs/authly/how-to/dynamic-client-registration): Enable RFC 7591 Dynamic Client Registration and RFC 8628 Device Authorization with rate-limiting protection.
 - [Configure Social Sign-In](https://azutoolkit.org/docs/authly/how-to/social-sign-in): Configure Google, GitHub, Apple, Microsoft, Discord, and custom OAuth2/OIDC social sign-in flows.
