@@ -116,7 +116,7 @@
           <li><a href="#setup"><strong>Set up</strong><span><code>AGENTS.md</code>, skills for your agent, the toolkit MCP server</span></a></li>
           <li><a href="#verify"><strong>Verify</strong><span><code>azu verify</code> and deterministic simulation</span></a></li>
           <li><a href="#practice"><strong>In practice</strong><span>Vintage: review and landing for what agents write</span></a></li>
-          <li><a href="#status"><strong>Status</strong><span>What is shipped, in preview, and not released</span></a></li>
+          <li><a href="#status"><strong>Status</strong><span>What is shipped, in which release, and what is in preview</span></a></li>
         </ol>
       </nav>
     </div>
@@ -279,7 +279,7 @@ worker.client.result(id, timeout: <span class="tok-n">10</span>.seconds)[<span c
       <div class="pillar-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0">
         <div class="pillar-text">
           <h3>Scoped identity</h3>
-          <p class="badges"><span class="badge badge-shipped">Scopes: shipped</span> <span class="badge badge-next">Agent principals: merged, not released</span></p>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
           <p>A tool call is not a second way in. It goes through the router as the principal the <code>/mcp</code> request authenticated, so the route's scopes, roles and policies decide, exactly as for HTTP. An agent whose token lacks <code>posts:write</code> gets the 403 as a tool error it can read; a request without credentials gets <code>401</code> and <code>WWW-Authenticate</code>, which tells an MCP client to sign in. Authly issues and verifies the tokens. <a href="https://azutoolkit.org/docs/azu/reference/api/auth">Auth</a> · <a href="../../ecosystem/authly/">Authly</a></p>
         </div>
         <div class="pair">
@@ -322,7 +322,7 @@ handlers = [
 }</code></pre>
 </div>
         </div>
-        <p class="sim">The answer Azu 1.13.1 gave a caller holding only <code>posts:read</code>, in production mode. A principal type for agents themselves (who delegated, and which routes stay for people) is <a href="#status">merged but not in a release yet</a>: <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a>.</p>
+        <p class="sim">The answer Azu 1.13.1 gave a caller holding only <code>posts:read</code>, in production mode. An agent is a principal of its own since Azu 1.10 (who delegated, and which routes stay for people): <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a>.</p>
       </div>
     </div>
   </div>
@@ -628,28 +628,31 @@ bash scripts/install.sh --target all</code></pre>
   <div class="wrap">
     <div class="section-head reveal">
       <p class="eyebrow amber">Status</p>
-      <h2>What is shipped, and what is not</h2>
-      <p class="lead">Everything above the line is in a release you can install today. What is below it is not, and no example on this page uses it.</p>
+      <h2>What is shipped, and where</h2>
+      <p class="lead">Every row marked Shipped is in a release you can install today, and the table names the release. The one row marked Preview works but may still change.</p>
     </div>
     <div class="table-scroll reveal">
       <table class="status" role="table">
         <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Capability</th><th role="columnheader" scope="col">Where</th><th role="columnheader" scope="col">State</th></tr></thead>
         <tbody role="rowgroup">
-          <tr role="row"><th role="rowheader" scope="row">Endpoints as MCP tools, <code>confirm: true</code>, <code>Azu::Structured</code></th><td role="cell">Azu 1.7, <code>require "azu/mcp"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr role="row"><th role="rowheader" scope="row">OpenAPI 3.1 from the contracts</th><td role="cell">Azu</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr role="row"><th role="rowheader" scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td role="cell">Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Endpoints as MCP tools, <code>confirm: true</code>, <code>Azu::Structured</code></th><td role="cell">Azu 1.7, <code>require "azu/mcp"</code>; <a href="https://azutoolkit.org/docs/azu/reference/api/mcp">MCP tools</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">MCP tasks: a long tool call runs as a durable run the caller polls</th><td role="cell">Azu 1.13, <code>require "azu/mcp/tasks"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">OpenAPI 3.1 from the contracts</th><td role="cell">Azu; <a href="https://azutoolkit.org/docs/azu/reference/api/openapi">OpenAPI</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Runtime contracts: <code>expects</code>, <code>ensures</code>, <code>invariant</code>, and their lock entries</th><td role="cell">Azu 1.11, <code>require "azu/contract"</code>; <a href="https://azutoolkit.org/docs/azu/reference/api/contracts">Contracts</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Contract proofs: <code>azu verify</code> fails when a change alters a promise pinned in <code>azu.contracts.lock</code>; a person accepts it with <code>azu contracts:accept</code></th><td role="cell">Azu CLI, with Azu 1.11 or later; <a href="https://azutoolkit.org/docs/cli/command-reference/azu-verify">azu verify</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td role="cell">Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9; <a href="https://azutoolkit.org/docs/azu/reference/api/sim">Simulation</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td role="cell">Azu CLI</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ, <code>require "joobq/pro"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Durable runs with approvals: <code>Azu::Runs</code>, where an agent never approves</th><td role="cell">Azu 1.12, <code>require "azu/runs"</code>; <a href="https://azutoolkit.org/docs/azu/reference/api/runs">Runs</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens; <a href="https://azutoolkit.org/docs/azu/reference/api/auth">Authentication and authorization</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu 1.10; <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators (RFC 8707), DPoP (RFC 9449)</th><td role="cell">Authly 2.3; Azu 1.11 takes DPoP-bound tokens on the resource side</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code>, installed separately</td><td role="cell"><span class="badge badge-preview">Preview</span></td></tr>
-          <tr role="row" class="status-next"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu master (<a href="https://github.com/azutoolkit/azu/pull/345">pull request 345</a>); <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a></td><td role="cell"><span class="badge badge-next">Merged, not released</span></td></tr>
-          <tr role="row" class="status-next"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators, DPoP</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Coming next</span></td></tr>
-          <tr role="row" class="status-next"><th role="rowheader" scope="row">Contract proofs: checking that a change keeps a published contract</th><td role="cell">Not started</td><td role="cell"><span class="badge badge-next">Idea</span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="fine reveal">Have a case one of the unshipped rows should cover? <a href="https://github.com/azutoolkit/azu/issues">Open an issue</a> or ask on <a href="https://discord.gg/Br2GMGpnbH">Discord</a>.</p>
+    <p class="fine reveal">Have a case none of these rows covers? <a href="https://github.com/azutoolkit/azu/issues">Open an issue</a> or ask on <a href="https://discord.gg/Br2GMGpnbH">Discord</a>.</p>
   </div>
 </section>
 

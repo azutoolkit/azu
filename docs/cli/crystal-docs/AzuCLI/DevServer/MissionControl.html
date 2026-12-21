@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.1.78">
+<meta name="crystal_docs.project_version" content="0.1.79">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::DevServer::MissionControl - azu_cli 0.1.78</title>
+  <title>AzuCLI::DevServer::MissionControl - azu_cli 0.1.79</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.1.78
+        0.1.79
       </span>
     </div>
   </div>
@@ -474,6 +474,31 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/Routes" data-name="azucli::commands::routes">
       <a href="../../AzuCLI/Commands/Routes.html">Routes</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/RunsApprove" data-name="azucli::commands::runsapprove">
+      <a href="../../AzuCLI/Commands/RunsApprove.html">RunsApprove</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/RunsCancel" data-name="azucli::commands::runscancel">
+      <a href="../../AzuCLI/Commands/RunsCancel.html">RunsCancel</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/RunsCommand" data-name="azucli::commands::runscommand">
+      <a href="../../AzuCLI/Commands/RunsCommand.html">RunsCommand</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/RunsList" data-name="azucli::commands::runslist">
+      <a href="../../AzuCLI/Commands/RunsList.html">RunsList</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/RunsShow" data-name="azucli::commands::runsshow">
+      <a href="../../AzuCLI/Commands/RunsShow.html">RunsShow</a>
       
     </li>
   
@@ -1054,6 +1079,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/RunsTab" data-name="azucli::devserver::runstab">
+      <a href="../../AzuCLI/DevServer/RunsTab.html">RunsTab</a>
       
     </li>
   
@@ -1757,6 +1787,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Runs" data-name="azucli::runs">
+      <a href="../../AzuCLI/Runs.html">Runs</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Runs/Error" data-name="azucli::runs::error">
+      <a href="../../AzuCLI/Runs/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Runs/Refused" data-name="azucli::runs::refused">
+      <a href="../../AzuCLI/Runs/Refused.html">Refused</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Runs/Runner" data-name="azucli::runs::runner">
+      <a href="../../AzuCLI/Runs/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/ScratchFile" data-name="azucli::scratchfile">
       <a href="../../AzuCLI/ScratchFile.html">ScratchFile</a>
       
@@ -2261,7 +2316,7 @@ terminal IO. Small terminals retain the same routes and keyboard controls.</p>
       
     
       <dt class="entry-const" id="NAVIGATION">
-        <strong>NAVIGATION</strong> = <code>{<span class="t">Tab</span><span class="t">::</span><span class="t">Dashboard</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Errors</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Tracing</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Logs</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Profiler</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Auth</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Database</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Cache</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">JoobQ</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Jobs</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Commands</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Console</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Build</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Config</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Generators</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Serve</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Server</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Pipeline</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Doctor</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Components</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Mailers</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Features</span>}</code>
+        <strong>NAVIGATION</strong> = <code>{<span class="t">Tab</span><span class="t">::</span><span class="t">Dashboard</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Errors</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Tracing</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Logs</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Profiler</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Auth</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Database</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Cache</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">JoobQ</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Jobs</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Runs</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Commands</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Console</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Build</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Config</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Generators</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Serve</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Server</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Pipeline</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Doctor</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Components</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Mailers</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Features</span>}</code>
       </dt>
       
       <dd class="entry-const-doc">
@@ -2270,7 +2325,7 @@ terminal IO. Small terminals retain the same routes and keyboard controls.</p>
       
     
       <dt class="entry-const" id="SHORTCUTS">
-        <strong>SHORTCUTS</strong> = <code>{<span class="t">Tab</span><span class="t">::</span><span class="t">Dashboard</span> <span class="o">=&gt;</span> <span class="s">&#39;1&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Errors</span> <span class="o">=&gt;</span> <span class="s">&#39;2&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Tracing</span> <span class="o">=&gt;</span> <span class="s">&#39;3&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Logs</span> <span class="o">=&gt;</span> <span class="s">&#39;4&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Profiler</span> <span class="o">=&gt;</span> <span class="s">&#39;5&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Auth</span> <span class="o">=&gt;</span> <span class="s">&#39;6&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Database</span> <span class="o">=&gt;</span> <span class="s">&#39;7&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Cache</span> <span class="o">=&gt;</span> <span class="s">&#39;8&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">JoobQ</span> <span class="o">=&gt;</span> <span class="s">&#39;9&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Jobs</span> <span class="o">=&gt;</span> <span class="s">&#39;0&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Components</span> <span class="o">=&gt;</span> <span class="s">&#39;c&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Mailers</span> <span class="o">=&gt;</span> <span class="s">&#39;m&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Features</span> <span class="o">=&gt;</span> <span class="s">&#39;F&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Generators</span> <span class="o">=&gt;</span> <span class="s">&#39;g&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Serve</span> <span class="o">=&gt;</span> <span class="s">&#39;S&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Doctor</span> <span class="o">=&gt;</span> <span class="s">&#39;D&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">SQL</span> <span class="o">=&gt;</span> <span class="s">&#39;s&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">DB</span> <span class="o">=&gt;</span> <span class="s">&#39;u&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Migrations</span> <span class="o">=&gt;</span> <span class="s">&#39;i&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Console</span> <span class="o">=&gt;</span> <span class="s">&#39;`&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Build</span> <span class="o">=&gt;</span> <span class="s">&#39;d&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Commands</span> <span class="o">=&gt;</span> <span class="s">&#39;x&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Config</span> <span class="o">=&gt;</span> <span class="s">&#39;v&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Server</span> <span class="o">=&gt;</span> <span class="s">&#39;a&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Runtime</span> <span class="o">=&gt;</span> <span class="s">&#39;w&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Pipeline</span> <span class="o">=&gt;</span> <span class="s">&#39;p&#39;</span>}</code>
+        <strong>SHORTCUTS</strong> = <code>{<span class="t">Tab</span><span class="t">::</span><span class="t">Dashboard</span> <span class="o">=&gt;</span> <span class="s">&#39;1&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Errors</span> <span class="o">=&gt;</span> <span class="s">&#39;2&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Tracing</span> <span class="o">=&gt;</span> <span class="s">&#39;3&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Logs</span> <span class="o">=&gt;</span> <span class="s">&#39;4&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Profiler</span> <span class="o">=&gt;</span> <span class="s">&#39;5&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Auth</span> <span class="o">=&gt;</span> <span class="s">&#39;6&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Database</span> <span class="o">=&gt;</span> <span class="s">&#39;7&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Cache</span> <span class="o">=&gt;</span> <span class="s">&#39;8&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">JoobQ</span> <span class="o">=&gt;</span> <span class="s">&#39;9&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Jobs</span> <span class="o">=&gt;</span> <span class="s">&#39;0&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Components</span> <span class="o">=&gt;</span> <span class="s">&#39;c&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Mailers</span> <span class="o">=&gt;</span> <span class="s">&#39;m&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Features</span> <span class="o">=&gt;</span> <span class="s">&#39;F&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Runs</span> <span class="o">=&gt;</span> <span class="s">&#39;R&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Generators</span> <span class="o">=&gt;</span> <span class="s">&#39;g&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Serve</span> <span class="o">=&gt;</span> <span class="s">&#39;S&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Doctor</span> <span class="o">=&gt;</span> <span class="s">&#39;D&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">SQL</span> <span class="o">=&gt;</span> <span class="s">&#39;s&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">DB</span> <span class="o">=&gt;</span> <span class="s">&#39;u&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Migrations</span> <span class="o">=&gt;</span> <span class="s">&#39;i&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Console</span> <span class="o">=&gt;</span> <span class="s">&#39;`&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Build</span> <span class="o">=&gt;</span> <span class="s">&#39;d&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Commands</span> <span class="o">=&gt;</span> <span class="s">&#39;x&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Config</span> <span class="o">=&gt;</span> <span class="s">&#39;v&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Server</span> <span class="o">=&gt;</span> <span class="s">&#39;a&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Runtime</span> <span class="o">=&gt;</span> <span class="s">&#39;w&#39;</span>, <span class="t">Tab</span><span class="t">::</span><span class="t">Pipeline</span> <span class="o">=&gt;</span> <span class="s">&#39;p&#39;</span>}</code>
       </dt>
       
     
