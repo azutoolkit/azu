@@ -4,6 +4,7 @@ require "../auth/access"
 require "../request_context"
 require "../job_store"
 require "../clock"
+require "../instrumentation"
 require "./actor"
 require "./context"
 require "./approval"
@@ -217,5 +218,22 @@ module Azu
       return unless JoobQPro::Workflows::Definition.valid_id?(id)
       store.load(id).try(&.first)
     end
+
+    # How many runs the development tools are shown.
+    FEED = 50
+
+    # The newest runs for the development tools (`Instrumentation.runs`), whoever started them: a development
+    # dashboard is the operator's. An unreachable Redis gives none rather than failing the dashboard.
+    def self.feed(limit : Int32 = FEED) : Array(Instrumentation::RunRow)
+      client.list(nil, 0, limit).map do |state|
+        status = Status.of(state)
+        Instrumentation::RunRow.new(status.id, status.name, status.status, status.actor.try(&.id),
+          status.actor.try(&.agent?) || false, status.waiting.try(&.step), status.error, state.started_at)
+      end
+    rescue IO::Error | ::Redis::Error
+      [] of Instrumentation::RunRow
+    end
   end
+
+  Instrumentation.runs = -> { Runs.feed }
 end

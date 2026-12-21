@@ -222,4 +222,21 @@ describe Azu::Runs do
       end
     end
   end
+
+  it "feeds the development tools the newest runs: names, states and who started them, never the input" do
+    with_worker do
+      id = Azu::Runs.start("spec-deploy", {n: 7}, principal: agent("agent-3", for: ada))
+      waiting_on(id, "ship", ada)
+
+      Azu::Instrumentation.runs.should_not be_nil
+      row = Azu::Instrumentation.runs.not_nil!.call.find!(&.id.== id)
+      row.name.should eq "spec-deploy"
+      row.status.should eq "running"
+      row.actor.should eq "agent-3"
+      row.agent.should be_true
+      row.waiting.should eq "ship"
+      row.started_at.should_not be_nil
+      Azu::Runs.cancel(id, principal: ada)
+    end
+  end
 end

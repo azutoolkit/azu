@@ -15,16 +15,19 @@ module Azu::Dev
       extensions = IntegrationEvents.snapshot
       mail = MailStore.instance.deliveries
       flags = Instrumentation.feature_flags.try(&.call)
+      runs = Instrumentation.runs.try(&.call)
       {
         sessions: extensions[:sessions],
         mailers:  mail_section(mail, extensions[:mailers]),
         flags:    flag_section(flags),
+        runs:     run_section(runs),
         process:  {name: ENV["AZU_APP_NAME"]?.try(&.[0, 256]), pid: rt.pid, port: config.port, started_at: start_time.to_rfc3339,
                   uptime_seconds: uptime.total_seconds, crystal: rt.crystal, environment: rt.environment,
                   rss_bytes: rss_bytes, heap_bytes: rt.heap},
         features: {sessions: extensions[:sessions][:backend] ? "enabled" : "unavailable",
                    mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty?),
                    flags: availability(!flags.nil?),
+                   runs: availability(!runs.nil?),
                    requests: config.performance_enabled? ? "enabled" : "disabled",
                    cache: config.cache_config.enabled? ? "enabled" : "disabled",
                    database: database.active ? "enabled" : "unavailable",
@@ -66,6 +69,19 @@ module Azu::Dev
 
     private def flag_section(flags : Array(Instrumentation::FeatureFlag)?)
       flags.try { |list| {total: list.size, on: list.count(&.active), list: flag_rows(list)} }
+    end
+
+    # `azu/runs`: the newest runs, how many wait for a person and how many failed. Names, states and errors only.
+    private def run_section(runs : Array(Instrumentation::RunRow)?)
+      runs.try do |list|
+        {total: list.size, waiting: list.count(&.waiting), failed: list.count { |run| run.status == "failed" },
+         list: list.first(EXPORTED_ROWS).map { |run| run_row(run) }}
+      end
+    end
+
+    private def run_row(run : Instrumentation::RunRow)
+      {id: run.id[0, 256], name: run.name[0, 256], status: run.status, actor: run.actor.try(&.[0, 256]),
+       agent: run.agent, waiting: run.waiting, error: run.error.try(&.[0, 512]), started_at: run.started_at}
     end
 
     private def availability(present : Bool) : String

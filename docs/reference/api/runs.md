@@ -179,6 +179,16 @@ states and errors:
 | `waiting` | The `approval` step the run waits on (`step`, `since`), or nil |
 | `error` | Why the run failed |
 
+## Seen in azu dev
+
+When the app loads `azu/runs`, `Instrumentation.runs` returns the 50 newest runs, whoever started them, as
+`Instrumentation::RunRow` values: `id`, `name`, `status`, `actor` (the actor's id), `agent`, `waiting` (the
+approval step it waits on), `error` and `started_at` (unix milliseconds). Like `Status`, a row carries no input or
+output. With `azu/dev` the telemetry `azu dev` reads has a `runs` section (`total`, `waiting`, `failed` and the
+rows), and `features.runs` reads `enabled`, or `unavailable` when the app does not load `azu/runs`. A Redis that
+cannot be reached gives no rows; the dashboard keeps running. The feed only reads: approving and cancelling stay
+with `Runs.approve` and `Runs.cancel`.
+
 ## What it does not do
 
 - **The simulator:** it does not run runs. JoobQ's workflow store is Redis with Lua scripts, which `azu/sim` does
