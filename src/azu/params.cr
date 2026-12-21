@@ -45,7 +45,7 @@ module Azu
 
     # Deletes the temp files of the uploads: the endpoint does it when the request is done, so nothing outlives it.
     def cleanup_files : Nil
-      @body.try { |parsed| parsed[1].each_value(&.cleanup) }
+      @body.try(&.[1].each_value(&.cleanup))
     end
 
     # A parameter is looked up in the path, then the query string, then the body: what the URL addresses cannot be
