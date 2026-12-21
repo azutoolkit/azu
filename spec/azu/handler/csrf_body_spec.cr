@@ -691,9 +691,12 @@ describe Azu::Handler::CSRF::ReplayedBody do
   end
 
   it "parses an upload about as fast as the body it replays" do
-    direct = Time.measure { parse.call(IO::Memory.new(body), 10_000_000_u64) }
-    replayed, _ = replay.call(4096)
-    through_csrf = Time.measure { parse.call(replayed, 10_000_000_u64) }
+    # The fastest of five runs each: one run of either can be slowed by a busy CI machine or a collection.
+    direct = (1..5).min_of { Time.measure { parse.call(IO::Memory.new(body), 10_000_000_u64) } }
+    through_csrf = (1..5).min_of do
+      replayed, _ = replay.call(4096)
+      Time.measure { parse.call(replayed, 10_000_000_u64) }
+    end
     (through_csrf / direct).should be < 5.0 # a byte at a time was about 90 times slower
   end
 

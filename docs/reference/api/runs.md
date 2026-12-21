@@ -129,6 +129,26 @@ Each attempt runs in an `Azu::RequestContext` with the run's request id, so SQL 
 tagged with the request that started the run. Each attempt is also recorded in `Azu::JobStore` under the queue
 `runs`, with the class `<run>/<step>`.
 
+## Who a step acts as
+
+A step that acts for its caller in a worker that never saw the request (an [MCP task](mcp.md#tasks) calling its
+tool) needs the caller's principal, and the token that proved it is not stored. `Runs::Snapshot.of(principal)`
+records what the principal could do (id, name, roles, permissions and scopes, MFA, `amr`, `acr`, and for an agent
+its delegator, supervisor, client and chain) without its claims or any credential, and `Snapshot#principal`
+rebuilds an `Auth::Identity` or `Auth::Agent` from it.
+
+`Runs.principal_for(actor, snapshot)` is what such a step calls. By default it rebuilds the snapshot's principal.
+Set `config.principal` to load the caller again instead: for your own principal class, or to stop the work of an
+agent revoked since the call (return nil, and the step fails without a retry).
+
+```crystal
+Azu::Runs.configure do |config|
+  config.principal = ->(actor : Azu::Runs::Actor, snapshot : Azu::Runs::Snapshot) {
+    actor.id == "revoked-agent" ? nil : snapshot.principal.as(Azu::Auth::Principal?)
+  }
+end
+```
+
 ## Configuration
 
 ```crystal
@@ -137,6 +157,8 @@ Azu::Runs.configure do |config|
   config.actor_check = ->(actor : Azu::Runs::Actor) { actor.id != "revoked-agent" }
   # Lets an operator read, list and cancel runs it did not start.
   config.visible = ->(principal : Azu::Auth::Principal, actor : Azu::Runs::Actor?) { principal.has_role?("ops") }
+  # The principal a step that acts for its caller runs as (see above); nil (the default) rebuilds the snapshot.
+  config.principal = nil
 end
 ```
 

@@ -106,6 +106,15 @@ has already been decided.
 {% endstep %}
 {% endstepper %}
 
+## Offer it to agents as an MCP task
+
+When the work is one endpoint, an agent can start it itself as an [MCP task](../../reference/api/mcp.md#tasks).
+With `require "azu/mcp/tasks"` in both processes, `mcp_tool ..., task: true, confirm: true` makes each call a run
+that waits for a person at the step `confirm`. The agent gets a `taskId` at once and polls `tasks/get`. Your page
+decides with `Azu::Runs.approve(task_id, "confirm", principal: person)`, and the agent reads the endpoint's answer
+with `tasks/result`. The worker runs the call as the agent: the route's access rules apply, from a snapshot of the
+agent's roles and permissions, never its token.
+
 ## Verify
 
 Start a run and stop the worker while the run waits on `confirm`. Start the worker again, approve, and
@@ -115,4 +124,5 @@ Start a run and stop the worker while the run waits on `confirm`. Start the work
 ## See also
 
 - [Runs reference](../../reference/api/runs.md)
+- [MCP tasks](../../reference/api/mcp.md#tasks)
 - [Run background jobs](background-jobs.md)

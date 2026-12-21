@@ -13,29 +13,40 @@ module Azu::MCP
     end
 
     def self.call(app : App, tool : Tool, given : Hash(String, JSON::Any), outer : HTTP::Server::Context) : OpenAPI::Map
+      headers = HTTP::Headers{"Host" => outer.request.headers["Host"]? || "localhost"}
+      outer.request.headers["Authorization"]?.try { |value| headers["Authorization"] = value }
+      outer.request.headers["X-Request-ID"]?.try { |value| headers["X-Request-ID"] = value }
+      call(app, tool, given, principal: outer.principal?, headers: headers, remote_address: outer.request.remote_address)
+    end
+
+    # The call made for `principal` without a request to `/mcp` (an MCP task, run by a worker): `headers` are the
+    # ones the route sees (`Host`, `X-Request-ID`), never a credential.
+    def self.call(app : App, tool : Tool, given : Hash(String, JSON::Any), *, principal : Auth::Principal?,
+                  headers : HTTP::Headers, remote_address : Socket::Address? = nil) : OpenAPI::Map
       refuse_unknown(tool, given)
       arguments = tool.route_arguments(given)
       target = target_for(tool, arguments)
-      headers = HTTP::Headers{"Host" => outer.request.headers["Host"]? || "localhost", "Accept" => "application/json"}
-      outer.request.headers["Authorization"]?.try { |value| headers["Authorization"] = value }
-      outer.request.headers["X-Request-ID"]?.try { |value| headers["X-Request-ID"] = value }
+      headers = headers.dup
+      headers["Host"] ||= "localhost"
+      headers["Accept"] = "application/json"
       body = nil
       unless Catalog::NO_BODY.includes?(tool.method)
         headers["Content-Type"] = "application/json"
         body = arguments.to_json
       end
-      response = dispatch(app, tool.method.to_s.upcase, target, headers, body, outer)
+      response = dispatch(app, tool.method.to_s.upcase, target, headers, body, principal, remote_address)
       result(tool, response)
     rescue ex : ArgumentProblem
       Result.error(ex.message || "Invalid arguments")
     end
 
-    private def self.dispatch(app : App, method : String, target : String, headers : HTTP::Headers, body : String?, outer : HTTP::Server::Context) : HTTP::Client::Response
+    private def self.dispatch(app : App, method : String, target : String, headers : HTTP::Headers, body : String?,
+                              principal : Auth::Principal?, remote_address : Socket::Address?) : HTTP::Client::Response
       request = HTTP::Request.new(method, target, headers, body)
-      request.remote_address = outer.request.remote_address
+      request.remote_address = remote_address
       io = IO::Memory.new
       inner = HTTP::Server::Context.new(request, HTTP::Server::Response.new(io))
-      inner.principal = outer.principal?
+      inner.principal = principal
       begin
         app.router.process(inner)
       rescue ex
