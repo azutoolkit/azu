@@ -127,6 +127,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      # Link with lld, as the Dockerfile and CI that `azu new` writes do. Crystal exports every symbol (-rdynamic)
+      # and its names hold `@`, which binutils 2.46's ld (this image, Ubuntu 26.04) reads as symbol versions: past
+      # 32767 of them the binary dies at start ("undefined symbol: environ, version ..."). The spec binaries are
+      # the largest programs here. `-Wl,--no-export-dynamic` does not avoid it; lld does.
+      CC: cc -fuse-ld=lld
       # The Azu::CQL engine path needs a real PostgreSQL: specs fail (not pend) in CI without it.
       AZU_TEST_PG_URL: postgres://postgres:postgres@postgres:5432/azu_test
       # Specs that may be skipped in CI: none. The engine specs need CQL v1 (shard.yml) and the service above.
@@ -150,7 +155,7 @@ jobs:
             ${{ runner.os }}-shards-
 
       - name: Install system dependencies
-        run: apt-get update && apt-get install -y libsqlite3-dev
+        run: apt-get update && apt-get install -y libsqlite3-dev lld
 
       - name: Install dependencies
         run: shards install
@@ -289,6 +294,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      # Link with lld, as the Dockerfile and CI that `azu new` writes do. Crystal exports every symbol (-rdynamic)
+      # and its names hold `@`, which binutils 2.46's ld (this image, Ubuntu 26.04) reads as symbol versions: past
+      # 32767 of them the binary dies at start ("undefined symbol: environ, version ..."). The spec binaries are
+      # the largest programs here. `-Wl,--no-export-dynamic` does not avoid it; lld does.
+      CC: cc -fuse-ld=lld
       # The Azu::CQL engine path needs a real PostgreSQL: specs fail (not pend) in CI without it.
       AZU_TEST_PG_URL: postgres://postgres:postgres@postgres:5432/azu_test
       # Specs that may be skipped in CI: none. The engine specs need CQL v1 (shard.yml) and the service above.
@@ -304,7 +314,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install system dependencies
-        run: apt-get update && apt-get install -y libsqlite3-dev
+        run: apt-get update && apt-get install -y libsqlite3-dev lld
 
       - name: Install dependencies
         run: shards install
@@ -349,6 +359,11 @@ jobs:
     container:
       image: crystallang/crystal:1.22.1
     env:
+      # Link with lld, as the Dockerfile and CI that `azu new` writes do. Crystal exports every symbol (-rdynamic)
+      # and its names hold `@`, which binutils 2.46's ld (this image, Ubuntu 26.04) reads as symbol versions: past
+      # 32767 of them the binary dies at start ("undefined symbol: environ, version ..."). The spec binaries are
+      # the largest programs here. `-Wl,--no-export-dynamic` does not avoid it; lld does.
+      CC: cc -fuse-ld=lld
       CRYSTAL_ENV: pipeline
       CRYSTAL_WORKERS: "16"
       CONCURRENCY_SPECS: spec/azu/mt_stress_spec.cr spec/azu/app_scope_spec.cr spec/azu/graceful_shutdown_spec.cr spec/azu/performance_scope_spec.cr spec/azu/json_response_spec.cr spec/azu/template_body_limit_spec.cr spec/azu/channel_outbox_spec.cr spec/azu/helpers/template_helper_fixes_spec.cr
@@ -356,7 +371,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install system dependencies
-        run: apt-get update && apt-get install -y libsqlite3-dev
+        run: apt-get update && apt-get install -y libsqlite3-dev lld
 
       - name: Install dependencies
         run: shards install
