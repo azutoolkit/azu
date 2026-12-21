@@ -102,7 +102,7 @@ An application created with `azu new my_app --docker` already has a `Dockerfile`
 
 {% code title="Dockerfile" %}
 ```dockerfile
-FROM crystallang/crystal:1.22.1 AS build
+FROM crystallang/crystal:1.22.3 AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev lld libsqlite3-dev \
  && rm -rf /var/lib/apt/lists/*
