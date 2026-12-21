@@ -1,5 +1,5 @@
 ---
-description: The rules every page under docs/ follows, and which GitBook block to use for what.
+description: The rules every page under docs/ follows, and which block to use for what.
 ---
 
 # Documentation style
@@ -88,9 +88,9 @@ A fact is written on one page, and other pages link to that page instead of rest
 example, the default handler stack lives on [App](../reference/api/app.md), error bodies and statuses on
 [Error types](../reference/errors/error-types.md), and the test client on [Testing](../reference/api/testing.md).
 
-## GitBook blocks
+## Blocks
 
-Pages use GitBook's blocks where a block reads better than plain Markdown. The
+Pages use the portal's block tags where a block reads better than plain Markdown. The
 [docs portal](https://azutoolkit.org/docs/) (`website/portal`) converts them when it builds: hint to a
 callout, tabs to tabs, stepper to numbered steps, code title to a titled fence, page link to a link card. GitHub
 shows the block tags as text; the portal is the target. Use each block for its one job:
@@ -107,7 +107,7 @@ shows the block tags as text; the portal is the target. Use each block for its o
 | Page link | A tutorial's `## Next steps` | `## See also`, which stays a short list |
 | Mermaid | Flows, sequences and topologies (GitHub renders these too) | Tables or lists drawn as boxes |
 
-The exact syntax, as GitBook writes it:
+The exact syntax:
 
 ````markdown
 ---

@@ -10,7 +10,7 @@ require "file_utils"
 # the list over n runners; the shards together cover every file exactly once.
 #
 # A block that is only a fragment (it needs a type another block defines, or a shard Azu does not
-# depend on) opts out with `<!-- skip -->` on the line before its fence (GitBook tags such as
+# depend on) opts out with `<!-- skip -->` on the line before its fence (block tags such as
 # `{% code title="…" %}` or `{% step %}` may sit between the two). A block marked
 # `<!-- prelude -->` instead is compiled like any other and then prepended to every later block of the
 # same page, so a page defines its schema, model or channel once and the blocks after it stay short.
@@ -31,7 +31,7 @@ module DocsCheck
   FENCE_OPEN   = /\A```crystal\s*\z/
   SKIP_MARK    = "<!-- skip -->"
   PRELUDE_MARK = "<!-- prelude -->"
-  GITBOOK_TAG  = /\A\{%.*%\}\z/
+  BLOCK_TAG  = /\A\{%.*%\}\z/
   WORKERS      = 4
 
   # The heredoc is raw on purpose: it holds regex escapes for the macro, and its body is Crystal code.
@@ -81,11 +81,11 @@ module DocsCheck
     end
   CR
 
-  # The marker line above the fence at *fence*, looking past GitBook block tags (`{% code title="…" %}`,
+  # The marker line above the fence at *fence*, looking past block tags (`{% code title="…" %}`,
   # `{% step %}`, `{% tab title="…" %}`) so a marked block can sit inside one.
   def self.mark_before(lines : Array(String), fence : Int32) : String
     index = fence - 1
-    while index >= 0 && lines[index].strip.matches?(GITBOOK_TAG)
+    while index >= 0 && lines[index].strip.matches?(BLOCK_TAG)
       index -= 1
     end
     index >= 0 ? lines[index].strip : ""

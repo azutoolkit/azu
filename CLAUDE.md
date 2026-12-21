@@ -116,7 +116,7 @@ spec/
 └── azu/dev/            # azu/dev specs (they require "../../../src/azu/dev/dev")
 
 website/                # The marketing site: src/ (pages, partials, snippets, assets), lib/toolkit.mjs (one page per toolkit project: CQL, JoobQ, Authly, Session, CLI; `showcase` holds the applications built with the toolkit: Vintage, with its own page and a "Built with the toolkit" section), build.mjs (no dependencies; charts from benchmark/snapshots, features page from docs/explanation/features.md, version from shard.yml), check.mjs, deploy.sh
-website/portal/         # The docs portal (VitePress, dev-only node): one space per toolkit repo and one for Vintage (`azutoolkit/vintage`: `branch: "main"`, `api: false` in projects.mjs), built from each repo's docs/ + SUMMARY.md (scripts/sync.mjs, convert.mjs turns GitBook blocks into VitePress); check.mjs, llms.mjs, redirects.mjs (GitBook address map), lighthouse.mjs, api-docs.sh (crystal docs per release tag)
+website/portal/         # The docs portal (VitePress, dev-only node): one space per toolkit repo and one for Vintage (`azutoolkit/vintage`: `branch: "main"`, `api: false` in projects.mjs), built from each repo's docs/ + SUMMARY.md (scripts/sync.mjs, convert.mjs turns the docs' block tags into VitePress); check.mjs, llms.mjs, redirects.mjs (forwards moved pages), lighthouse.mjs, api-docs.sh (crystal docs per release tag)
 js/                     # Spark client source (azu-spark.js), build.mjs, typings, node tests (dev-only node)
 playground/             # Example application
 docs/                   # Comprehensive documentation
