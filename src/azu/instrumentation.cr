@@ -93,6 +93,21 @@ module Azu
       error : String?,
       duration : Time::Span
 
+    # One model call made through `Azu::LLM.call`: the model, the SHA-256 of the prompt (never its text), the tokens
+    # in and out when the call reported them, how long it took and how it ended (`outcome`: "ok", "error", or
+    # "replayed" when a retried run step got the answer it recorded the first time). No prompt, no answer.
+    record LLMEvent,
+      model : String,
+      prompt_sha256 : String,
+      tokens_in : Int64?,
+      tokens_out : Int64?,
+      duration : Time::Span,
+      outcome : String,
+      error : String?,
+      request_id : String?,
+      run_id : String?,
+      step : String?
+
     # One feature flag as a development tool shows it: its definition, what decides it right now (`source`:
     # "environment", "switch", "rollout" or "default"), whether it is on for a request without a scope, and how
     # many scopes have a switch of their own. No scope ids.
@@ -134,6 +149,7 @@ module Azu
     @@response_subscriptions = [] of Subscription(RequestEvent)
     @@audit_subscriptions = [] of Subscription(AuditEvent)
     @@mail_subscriptions = [] of Subscription(MailEvent)
+    @@llm_subscriptions = [] of Subscription(LLMEvent)
     @@prepare_hooks = [] of Hook
     @@finalize_hooks = [] of Hook
 
@@ -222,6 +238,21 @@ module Azu
       notify(@@mail_subscriptions, event)
     end
 
+    # Listens to model calls (`LLMEvent`, reported by `Azu::LLM.call`); see `on_cache` for `enabled`.
+    def self.on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->) : Nil
+      @@llm_subscriptions << Subscription(LLMEvent).new(enabled, ->(event : LLMEvent) { block.call(event); nil })
+    end
+
+    # Whether any model-call subscriber is enabled.
+    def self.llm? : Bool
+      active?(@@llm_subscriptions)
+    end
+
+    # Reports a model call to the enabled subscribers.
+    def self.report_llm(event : LLMEvent) : Nil
+      notify(@@llm_subscriptions, event)
+    end
+
     # Runs when `Configuration#prepare` starts what an app needs to run.
     def self.on_prepare(&hook : Hook) : Nil
       @@prepare_hooks << hook
@@ -252,6 +283,7 @@ module Azu
         @@prepare_hooks,
         @@finalize_hooks,
         @@mail_subscriptions,
+        @@llm_subscriptions,
       }
       @@cache_subscriptions = [] of Subscription(CacheOperation)
       @@component_subscriptions = [] of Subscription(ComponentEvent)
@@ -260,12 +292,13 @@ module Azu
       @@response_subscriptions = [] of Subscription(RequestEvent)
       @@audit_subscriptions = [] of Subscription(AuditEvent)
       @@mail_subscriptions = [] of Subscription(MailEvent)
+      @@llm_subscriptions = [] of Subscription(LLMEvent)
       @@prepare_hooks = [] of Hook
       @@finalize_hooks = [] of Hook
       begin
         yield
       ensure
-        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions = saved
+        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@llm_subscriptions = saved
       end
     end
 

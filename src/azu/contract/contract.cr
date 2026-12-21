@@ -10,6 +10,7 @@ require "../../azu"
 require "./violation"
 require "./lock"
 require "./dsl"
+require "./properties"
 
 module Azu
   module Contract
