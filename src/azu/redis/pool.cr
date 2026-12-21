@@ -39,7 +39,7 @@ module Azu
       # the connection is then unknown.
       def run(strict : Bool = false, & : T -> R) : R forall R
         connection = checkout
-        keep = false # ameba:disable Lint/UselessAssign
+        keep = false
         begin
           result = yield connection
           keep = true

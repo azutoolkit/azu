@@ -308,7 +308,7 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
 
 ## CI/CD Notes
 
-- **Triggers:** pushes to master, `workflow_dispatch` and a nightly run (the `latest` Crystal leg floats); no `pull_request`.
+- **Triggers:** pushes to master and to `vintage/landing/**` (the commit Vintage would land; it waits for the `ci-passed` job, which needs every other job but `release`: add a new job to its `needs`), `workflow_dispatch` and a nightly run (the `latest` Crystal leg floats); no `pull_request`.
   A `changes` job in `crystal.yml` classifies the push by its git diff (a path is code unless known to be docs, so a new
   path runs the tests): docs-only pushes run only the docs jobs, `js/**` only the Spark client job, and the release needs
   a push that changed code. A push to master also counts as code while code merged since the latest release is
