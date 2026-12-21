@@ -35,7 +35,7 @@
 - [Run on several machines](https://azutoolkit.org/docs/vintage/how-to/operate/run-on-several-machines): Run more than one web process and worker against the same database, Redis and mirror directory.
 - [Configuration](https://azutoolkit.org/docs/vintage/reference/configuration): Every environment variable Vintage reads, what it is for and what it defaults to. Names only.
 - [Commands](https://azutoolkit.org/docs/vintage/reference/commands): The vintage binary's commands, the two scripts in deploy/, the Compose services and the addresses an operator uses.
-- [MCP tools](https://azutoolkit.org/docs/vintage/reference/mcp-tools): The seven tools of Vintage's MCP server, their arguments, their answers and how they fail.
+- [MCP tools](https://azutoolkit.org/docs/vintage/reference/mcp-tools): The tools of Vintage's MCP server, their arguments, their answers and how they fail.
 - [HTTP API](https://azutoolkit.org/docs/vintage/reference/http-api): The JSON API for agents under /api/v1: endpoints, bodies, status codes and the error shape.
 - [Policy file](https://azutoolkit.org/docs/vintage/reference/policy-file): The policy format: every key, the path patterns, how rules combine and what a repository's file may do.
 - [Risk and tags](https://azutoolkit.org/docs/vintage/reference/risk-and-tags): The ten tags Vintage gives a change, the risk each carries and how the classifier decides.
