@@ -168,7 +168,9 @@ jobs:
 
       # The scripts require ../../src/azu and find their shards in the root lib/, so they type-check from here.
       - name: Check the playground examples compile
-        run: for f in playground/examples/*.cr; do crystal build --no-codegen "$f" || exit 1; done
+        run: |
+          for f in playground/examples/*.cr; do crystal build --no-codegen "$f" || exit 1; done
+          crystal build --no-codegen playground/agentic_app/app.cr
 
       # website/ holds README excerpts and other projects' samples: fragments, not files to format.
       - name: Check code style
@@ -192,7 +194,7 @@ jobs:
 
       # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
       # (the files are empty without the flag). The ledger example must find its planted race, replay the
-      # seed it reports, and stay green once fixed.
+      # seed it reports, and stay green once fixed; so must the expense approvals example (playground/agentic_app).
       - name: Simulation specs and example
         run: |
           crystal spec -Dazu_sim $(find spec/azu/sim -name '*_spec.cr' | sort)
@@ -201,6 +203,9 @@ jobs:
           seed=$(sed -E 's/.*"seed":"([^"]+)".*/\1/' /tmp/ledger.json)
           if /tmp/ledger_sim --replay "$seed" --json | grep -q '"status":"INVARIANT_VIOLATION"'; then :; else echo "seed $seed did not replay"; exit 1; fi
           LEDGER_FIXED=1 /tmp/ledger_sim --seeds 200 --seed 1 --chaos
+          crystal build -Dazu_sim playground/agentic_app/sim.cr -o /tmp/expenses_sim
+          if EXPENSES_RACY=1 /tmp/expenses_sim --seeds 200 --seed 1 --json > /tmp/expenses.json; then echo "the planted expenses race was not found"; exit 1; fi
+          /tmp/expenses_sim --seeds 200 --seed 1 --chaos
 
   # Documentation examples must compile: the docs are only as good as the code they show. Only the
   # files listed in docs/.checked are enforced; the list grows as the docs are brought up to date. The examples
@@ -339,7 +344,7 @@ jobs:
 
       # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
       # (the files are empty without the flag). The ledger example must find its planted race, replay the
-      # seed it reports, and stay green once fixed.
+      # seed it reports, and stay green once fixed; so must the expense approvals example (playground/agentic_app).
       - name: Simulation specs and example
         run: |
           crystal spec -Dazu_sim $(find spec/azu/sim -name '*_spec.cr' | sort)
@@ -348,6 +353,9 @@ jobs:
           seed=$(sed -E 's/.*"seed":"([^"]+)".*/\1/' /tmp/ledger.json)
           if /tmp/ledger_sim --replay "$seed" --json | grep -q '"status":"INVARIANT_VIOLATION"'; then :; else echo "seed $seed did not replay"; exit 1; fi
           LEDGER_FIXED=1 /tmp/ledger_sim --seeds 200 --seed 1 --chaos
+          crystal build -Dazu_sim playground/agentic_app/sim.cr -o /tmp/expenses_sim
+          if EXPENSES_RACY=1 /tmp/expenses_sim --seeds 200 --seed 1 --json > /tmp/expenses.json; then echo "the planted expenses race was not found"; exit 1; fi
+          /tmp/expenses_sim --seeds 200 --seed 1 --chaos
 
   # Exercise both the legacy threaded scheduler and Crystal 1.22's execution contexts.
   # Modern execution contexts start with one worker; the spec flag explicitly resizes them.

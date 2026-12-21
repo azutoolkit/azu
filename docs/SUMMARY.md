@@ -19,6 +19,7 @@
 * [Building live components](tutorials/building-live-components.md)
 * [Testing your app](tutorials/testing-your-app.md)
 * [Deploying to production](tutorials/deploying-to-production.md)
+* [Build an agentic app](tutorials/build-an-agentic-app.md)
 
 ## How-to guides
 

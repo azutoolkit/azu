@@ -1,4 +1,5 @@
 require "./error_store"
+require "./llm_store"
 require "./dev_dashboard/data_provider"
 
 module Azu
@@ -23,7 +24,27 @@ module Azu
         endpoint_history(report, stats, hints)
         occurrences(report, store, stats)
         process(stats, hints)
-        [Panel.new("Performance context", "tracing", stats, hints: hints)]
+        panels = [Panel.new("Performance context", "tracing", stats, hints: hints)]
+        model_calls(report).try { |panel| panels << panel }
+        panels
+      end
+
+      # The model calls (`Azu::LLM.call`) the failing request made, from `LLMStore`: by the prompt's digest, never its
+      # text. None, no panel.
+      def model_calls(report : ExceptionPage::Report, store : LLMStore = LLMStore.instance) : Panel?
+        id = report.request.id || return
+        calls = store.calls.select { |entry| entry.event.request_id == id }
+        return if calls.empty?
+        rows = calls.map do |entry|
+          event = entry.event
+          tokens = event.tokens_in ? "#{event.tokens_in} in, #{event.tokens_out} out" : ""
+          [event.model, event.prompt_sha256[0, 12], tokens, Format.ms(event.duration.total_milliseconds),
+           event.error ? "#{event.outcome}: #{event.error}" : event.outcome]
+        end
+        failed = calls.count { |entry| entry.event.outcome == "error" }
+        Panel.new("Model calls", "tracing", [Stat.new("Calls", calls.size.to_s), Stat.new("Failed", failed.to_s, failed.zero? ? Tone::Good : Tone::Warn)],
+          ["Model", "Prompt (SHA-256)", "Tokens", "Time", "Outcome"], rows,
+          note: "Prompts are shown by their digest: Azu::LLM.call never records their text.")
       end
 
       private def endpoint_history(report : ExceptionPage::Report, stats : Array(Stat), hints : Array(Hint)) : Nil

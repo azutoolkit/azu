@@ -13,6 +13,8 @@ module Azu
         {% end %}
       end
 
+      # Defined once the whole program is read (`macro finished`), so `azu/runs` may be required after `azu/verify`.
+      macro finished
       {% if Azu.has_constant?("Runs") %}
         # What the checks find in `definitions`.
         def self.findings(definitions : Array(JoobQPro::Workflows::Definition)) : Array(Finding)
@@ -113,6 +115,7 @@ module Azu
           end
         end
       {% end %}
+      end
     end
   end
 end
