@@ -77183,8 +77183,27 @@ answers with a new revision, a reply, or the reason it could not.
 2. Write what should change. Say what you want, not how to phrase the answer.
 3. Press **Instruct `<agent>`** instead of **Comment** (`I` opens the form ready to instruct).
 
-The comment is marked "Instruction to `<agent>`". You need write access to the repository, and the review must
-be open and opened by an agent.
+The comment is marked "Instruction to `<agent>`", and the page confirms it: "Sent to `<agent>`." followed by
+where the agent stands. You need write access to the repository, and the review must be open and opened by an
+agent. An instruction with the same words as one the agent has not answered yet is refused.
+
+## Send several comments together
+
+When you have more than one thing to say, collect the comments and send them in one go. The agent then gets
+them as one piece of work and answers with one revision, not one per comment.
+
+1. Write a comment as usual and press **Add to batch**. It is kept as a pending comment at its line, marked
+   "Pending". Only you see it. **Edit** and **Discard** are on each one.
+2. Open **`N` comments pending** at the top of the review (or scroll to the Threads section).
+3. Optionally write a **Summary**: what you think of the change as a whole. It is posted as the first thread.
+4. Press **Send to `<agent>`**, or **Post comments** to post them without instructing anyone. **Discard all**
+   throws the pending comments away.
+
+Each pending comment becomes a thread; the threads are grouped under "Review by `<you>`". People are told once
+("`<you>` left 4 comments on V-14"), not once per comment. A batch holds at most 50 comments. A pending comment
+written on an earlier revision is posted on that revision.
+
+On a person's review there is no agent to send to; **Post comments** works the same.
 
 ## Follow what the agent does
 
@@ -77193,17 +77212,38 @@ The thread shows where the instruction stands:
 | The thread says | Meaning |
 | :--- | :--- |
 | "Waiting for `<agent>` to pick this up." | Queued. A waiting agent gets it at once |
-| "`<agent>` has not connected yet. It picks this up when it does." | The agent never called |
-| "`<agent>` is offline. It picks this up when it connects.", with its last call | The agent is not running |
+| "`<agent>` has not connected yet. It picks this up when it connects: an agent gets its work when it calls vintage_wait_for_work." | The agent never called |
+| "`<agent>` is offline. It picks this up when it connects: ...", with its last call | The agent is not running, or is not asking for work |
 | "`<agent>` cannot pick this up: its token was revoked. ..." | An owner gives it a new token under Settings, Agents |
 | a sentence from the agent, or "`<agent>` is working on it." | It holds the task |
 | "`<agent>` answered with v3." with **Open it** | A new revision answers the instruction |
 | "`<agent>` answered." | It replied in the thread and marked the instruction as answered |
 | "`<agent>` could not do it: ..." | It gave the task back with a reason |
+| "Withdrawn by @`<you>`." | The instruction's comment was deleted before the agent answered |
 
 Nothing is pushed to the agent: it asks for work and waits, so it works behind a firewall, and one that is not
-running shows as offline. The review's right column marks such a thread "`<agent>` is working" or
-"needs a person".
+running shows as offline. A folded thread says the same in its row: "`<agent>` is working", "waiting for
+`<agent>`", "answered" or "needs a person".
+
+### Nothing happens after I send
+
+Sending worked if the page said "Sent to `<agent>`." and the thread shows the instruction. If the thread then
+says the agent is offline, the agent is not asking for work: start it, or have it call `vintage_wait_for_work`
+again. The instruction waits; do not send it a second time.
+
+## Fold threads
+
+Every thread folds to one row: where it points, who started it, its first line, the number of replies and how
+it stands. Open threads start open; resolved and outdated ones start folded. **Collapse all** and
+**Expand all** are at the top of the Threads section and in the command palette. A link to a thread opens it.
+What you folded is remembered for the review while the browser tab is open.
+
+## Delete a comment
+
+**Delete** under a comment you wrote asks once, then erases it. An owner of the organization can delete anyone's
+comment. Alone in its thread, the thread goes with it. With replies after it, the thread keeps the line
+"Deleted by `<you>`"; the text itself is gone. Deleting an instruction the agent has not answered withdraws it;
+one already answered can be deleted, and the revision it produced stays.
 
 ## Read the answer
 
@@ -77492,8 +77532,9 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_list_repositories` | The repositories the agent may open reviews in |
 | `vintage_submit_changeset` | Opens a review of a pushed branch or commit; with `review`, adds a revision, and with `answers` finishes the tasks that revision answers. A title, intent, reason or claims given with a revision replace the review's; `proof` says how the change proves itself |
 | `vintage_get_review_feedback` | The latest revision, what the policy still needs, the landing state and every thread |
-| `vintage_wait_for_work` | The agent's next task, waiting up to `wait_seconds` (0 to 50, default 20). The task is the agent's from then on; asking again returns the same one until it is finished |
+| `vintage_wait_for_work` | The agent's next task, waiting up to `wait_seconds` (0 to 50, default 20). The task is the agent's from then on; asking again returns the same one until it is finished. Comments a reviewer sent together arrive as one `batch`, answered with one revision |
 | `vintage_report_progress` | One sentence shown live in the thread; with `failed`, gives the task back as not done |
+| `vintage_delete_comment` | Deletes a comment the agent wrote |
 | `vintage_reply_to_thread` | A reply in a thread of the agent's own review, or in a thread it opened as a reviewer; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
 | `vintage_get_review_diff` | The diff of a review's latest revision: files with their risk and tags, hunks with numbered lines |
@@ -77525,6 +77566,7 @@ Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (n
 | `POST /api/v1/work` with `{"wait": 20}` | `vintage_wait_for_work` |
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` |
+| `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` |
@@ -78788,6 +78830,7 @@ the agent opened. Vintage fetches the commit itself; it never takes code from th
 | `base` | text | The branch the change is for. Defaults to the repository's default branch |
 | `review` | number | The number of a review the agent opened (V-12 is 12), to add a revision to it |
 | `answers` | list of numbers | Task ids from `vintage_wait_for_work` that this revision answers. Needs `review` |
+| `batch` | number | The id of a batch from `vintage_wait_for_work`: this revision answers every comment of it. Needs `review` |
 | `proof` | object or `null` | How the change proves itself: `kind` (`fix` or `refactor`) and, for a fix, `tests` (at most 20 test files the change adds or changes). It belongs to the review: later revisions are proved with it until a call gives a new one, or `null` to remove it. See [Prove a change](/vintage/how-to/agents/prove-a-change) |
 
 With `review`, a `title`, `intent`, `why` or `claims` given replace what the review says; what is left out
@@ -78816,8 +78859,26 @@ Where a review stands. Argument: `review` (required: `12` or `"V-12"`).
 
 The agent's next task. Argument: `wait_seconds` (0 to 50, default 20): how long to wait when there is none.
 
-Answer: `task` and `message`. `task` is `null` when nothing came in time; call again to keep waiting. A task is
-the agent's once returned, and the agent holds one at a time: asking again before finishing returns the same one.
+Answer: `task`, `message` and, for comments a reviewer sent together, `batch`. `task` is `null` when nothing came
+in time; call again to keep waiting. A task is the agent's once returned, and the agent holds one piece of work
+at a time: asking again before finishing returns the same one.
+
+A `batch` is several instructions to answer with ONE revision (`vintage_submit_changeset` with `batch`). `task`
+is then its first task.
+
+| Field of `batch` | Meaning |
+| --- | --- |
+| `id` | For `batch` in `vintage_submit_changeset` |
+| `review`, `number`, `repository`, `branch`, `head_sha` | The review, said once for all comments |
+| `asked_by`, `summary` | Who sent it, and what they said about the change as a whole (may be `null`) |
+| `tasks` | Every task id of the batch |
+| `files` | In path order: `path` and `comments`, each with `task`, `thread`, `line`, `side`, `body` and `context` |
+| `general` | Comments about the whole change: `task`, `thread`, `body`. The summary is one of them |
+
+`context` is the commented line with up to three diff lines either side, one per line as sign (`+`, `-` or a
+space), line number, two spaces and the text. It is empty when the line is no longer in the diff.
+`vintage_report_progress` on any task of a batch shows on all its threads; with `failed` it gives back only
+that task.
 
 | Field of `task` | Meaning |
 | --- | --- |
@@ -78841,6 +78902,12 @@ One sentence about what the agent is doing, shown live in the thread.
 | `failed` | true or false | True to give the task back as not done; the message is then the reason, and a person takes over |
 
 Answer: `ok` and `message`.
+
+### `vintage_delete_comment`
+
+Deletes a comment the agent wrote. Argument: `comment` (required: its `id` in the `comments` of
+`vintage_get_review_feedback`). The text is erased. Alone in its thread, the thread goes too; with replies after
+it the thread keeps a line saying it was deleted (`deleted` is then true and `body` empty).
 
 ### `vintage_reply_to_thread`
 
@@ -78951,12 +79018,13 @@ request that names another site's `Origin` is refused.
 | Request | Tool | Body |
 | --- | --- | --- |
 | `GET /api/v1/repositories` | `vintage_list_repositories` | |
-| `POST /api/v1/changesets` | `vintage_submit_changeset` | `repository`, `head`, `title`, `intent`, `why`, `base`, `claims`, `review`, `answers`, `proof` |
+| `POST /api/v1/changesets` | `vintage_submit_changeset` | `repository`, `head`, `title`, `intent`, `why`, `base`, `claims`, `review`, `answers`, `batch`, `proof` |
 | `GET /api/v1/reviews/{number}` | `vintage_get_review_feedback` | |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` | |
 | `POST /api/v1/work` | `vintage_wait_for_work` | `wait`: seconds, 0 to 50. Default 20 |
 | `POST /api/v1/tasks/{id}/progress` | `vintage_report_progress` | `message`, `failed` |
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
+| `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` | none |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` | `path` (a query parameter) |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` | `body`, `path`, `line`, `side` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` | `verdict`, `summary`, `head`, `task` |
@@ -79543,6 +79611,8 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Wrong tokens per address per minute | 20 |
 | One wait for work | 50 seconds |
 | Instructions per thread | 3; then a person takes it |
+| Pending comments per person per review | 50 |
+| Diff lines of context with a batch comment | 3 either side |
 | Repairs per review after a failed landing | 3 |
 | Repairs per review after a failed proof | 3, counted apart from landing's |
 | Proved landings a policy may ask an agent to earn trust with (`trust.after`) | 1 to 100 |
