@@ -54,6 +54,27 @@ Azu::Runs.define "spec-flaky", timeout: 1.minute do
   step :flaky, AzuSpecRunFlaky, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
 end
 
+# Asks a fake model, then fails once after the answer came back: the retry must not ask again.
+class AzuSpecRunAsk
+  class_property model_calls = 0
+  class_property attempts = 0
+
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : String
+    self.class.attempts += 1
+    answer = Azu::LLM.call(model: "fake-1", prompt: "classify the ticket") do |call|
+      self.class.model_calls += 1
+      call.tokens(10, 2)
+      "billing"
+    end
+    raise "the post after the call failed" if self.class.attempts == 1
+    answer
+  end
+end
+
+Azu::Runs.define "spec-ask", timeout: 1.minute do
+  step :ask, AzuSpecRunAsk, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
+end
+
 Azu::Runs.define "spec-broken", timeout: 1.minute do
   step :broken, AzuSpecRunBroken, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
 end
@@ -120,6 +141,45 @@ describe Azu::Runs do
       output["release"][1].should eq "ada"
       output["release"][2].as_s.should_not be_empty
     end
+  end
+
+  it "replays a step's model answer on a retry instead of calling again" do
+    events = [] of Azu::Instrumentation::LLMEvent
+    listening = true
+    Azu::Instrumentation.on_llm(-> { listening }) { |event| events << event }
+    begin
+      with_worker do
+        id = Azu::Runs.start("spec-ask", nil, principal: ada)
+        Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+        Azu::Runs.output(id, principal: ada).not_nil!["ask"].should eq "billing"
+        AzuSpecRunAsk.attempts.should eq 2
+        AzuSpecRunAsk.model_calls.should eq 1
+        events.map(&.outcome).should eq ["ok", "replayed"]
+        events.map(&.run_id).uniq.should eq [id]
+        events.last.tokens_in.should eq 10
+        Azu::Runs.store.redis.ttl(Azu::Runs.memo_key(id)).should be > 0
+      end
+    ensure
+      listening = false
+    end
+  end
+
+  it "memoizes by step and key, and only inside a step" do
+    Azu::Runs.memo("outside") { 1 }.should eq 1
+    Azu::Runs.memo("outside") { 2 }.should eq 2
+
+    run = "memo-#{Random.rand(1_000_000)}"
+    calls = 0
+    answer = ->(step : String, attempt : Int32, key : String) do
+      activity = JoobQPro::Workflows::ActivityContext.new(run, step, attempt, nil, store: Azu::Runs.store, namespace: NAMESPACE)
+      context = Azu::Runs::Context.new(run, step, attempt, nil, activity)
+      Azu::Runs.perform("memo", context) { JSON::Any.new(Azu::Runs.memo(key) { calls += 1; {n: calls} }.to_json) }
+    end
+    answer.call("a", 1, "k").should eq answer.call("a", 2, "k")
+    calls.should eq 1
+    answer.call("b", 1, "k")
+    answer.call("a", 1, "other")
+    calls.should eq 3
   end
 
   it "never lets an agent decide an approval" do

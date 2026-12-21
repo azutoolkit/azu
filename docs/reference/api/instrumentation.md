@@ -27,6 +27,7 @@ end
 | `on_cache(enabled : Proc(Bool) = -> { true }, &block : CacheOperation ->)` | Called after each operation of an `Azu::Cache::Manager` (`Azu.cache`) |
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
+| `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](llm.md), with the prompt's digest and never its text |
 | `on_prepare(&hook : Configuration ->)` | Runs when `Configuration#prepare` starts what an app needs (`App#start` calls it) |
 | `on_finalize(&hook : Configuration ->)` | Runs when a `Configuration` is garbage collected |
 | `prepare(config : Configuration)` | Runs the `on_prepare` hooks; `Configuration#prepare` calls it |

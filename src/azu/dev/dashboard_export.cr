@@ -1,6 +1,7 @@
 require "./dashboard_snapshot"
 require "./integration_events"
 require "./mail_store"
+require "./llm_store"
 
 module Azu::Dev
   class DashboardSnapshot
@@ -16,11 +17,13 @@ module Azu::Dev
       mail = MailStore.instance.deliveries
       flags = Instrumentation.feature_flags.try(&.call)
       runs = Instrumentation.runs.try(&.call)
+      llm = LLMStore.instance.calls
       {
         sessions: extensions[:sessions],
         mailers:  mail_section(mail, extensions[:mailers]),
         flags:    flag_section(flags),
         runs:     run_section(runs),
+        llm:      llm_section(llm),
         process:  {name: ENV["AZU_APP_NAME"]?.try(&.[0, 256]), pid: rt.pid, port: config.port, started_at: start_time.to_rfc3339,
                   uptime_seconds: uptime.total_seconds, crystal: rt.crystal, environment: rt.environment,
                   rss_bytes: rss_bytes, heap_bytes: rt.heap},
@@ -28,6 +31,7 @@ module Azu::Dev
                    mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty?),
                    flags: availability(!flags.nil?),
                    runs: availability(!runs.nil?),
+                   llm: availability(!llm.empty?),
                    requests: config.performance_enabled? ? "enabled" : "disabled",
                    cache: config.cache_config.enabled? ? "enabled" : "disabled",
                    database: database.active ? "enabled" : "unavailable",
@@ -59,6 +63,25 @@ module Azu::Dev
     end
 
     EXPORTED_ROWS = 100
+
+    # Model calls (`Azu::LLM.call`, kept by `LLMStore`): counts, tokens paid for (a replayed call costs none) and the
+    # newest calls. Digests, never prompts.
+    private def llm_section(calls : Array(LLMStore::Entry))
+      paid = calls.select { |entry| entry.event.outcome == "ok" }
+      {calls: calls.size, replayed: calls.count { |entry| entry.event.outcome == "replayed" },
+       errors: calls.count { |entry| entry.event.outcome == "error" },
+       tokens_in: paid.sum { |entry| entry.event.tokens_in || 0_i64 },
+       tokens_out: paid.sum { |entry| entry.event.tokens_out || 0_i64 },
+       recent: calls.last(EXPORTED_ROWS).reverse.map { |entry| llm_row(entry) }}
+    end
+
+    private def llm_row(entry : LLMStore::Entry)
+      event = entry.event
+      {at: entry.at.to_rfc3339, model: event.model[0, 256], prompt_sha256: event.prompt_sha256,
+       tokens_in: event.tokens_in, tokens_out: event.tokens_out, ms: event.duration.total_milliseconds,
+       outcome: event.outcome, error: event.error.try(&.[0, 256]), run: event.run_id.try(&.[0, 256]),
+       step: event.step.try(&.[0, 256])}
+    end
 
     # `azu/mail` deliveries (`MailStore`) and the ones an app reported by hand (`IntegrationEvents.delivery`),
     # newest first. Metadata only: who built the message, the transport, how many recipients and how it went.

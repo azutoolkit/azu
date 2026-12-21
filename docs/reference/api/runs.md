@@ -149,6 +149,31 @@ Azu::Runs.configure do |config|
 end
 ```
 
+## Memoized answers: `Runs.memo`
+
+Inside a step, `Runs.memo(key) { ... }` runs the block on the first attempt and stores its answer as JSON. The answer
+is kept in the runs store, under the run, the step and `key`. A retried attempt gets the stored answer back and does
+not run the block. Use it around a call that costs money or must not happen twice, such as a model call or a
+charge. [`Azu::LLM.call`](llm.md) uses it.
+
+<!-- skip -->
+```crystal
+class Summarize
+  def perform(input : Ticket, context : JoobQPro::Workflows::ActivityContext) : String
+    summary = Azu::Runs.memo("summary") { model.summarize(input.body) }
+    post(summary) # if this raises, the retry posts the same summary without asking the model again
+    summary
+  end
+end
+```
+
+- Outside a step the block just runs, every time.
+- The answer's type must round-trip through JSON.
+- An exception is not stored: the next attempt runs the block again.
+- Two calls with the same key in one step share one answer.
+- The answers of a run are one Redis hash (`Runs.memo_key(run_id)`). It expires `config.memo_ttl` (30 days) after
+  the last write. A run deleted by retention keeps its hash until then.
+
 ## Configuration
 
 ```crystal
@@ -159,6 +184,8 @@ Azu::Runs.configure do |config|
   config.visible = ->(principal : Azu::Auth::Principal, actor : Azu::Runs::Actor?) { principal.has_role?("ops") }
   # The principal a step that acts for its caller runs as (see above); nil (the default) rebuilds the snapshot.
   config.principal = nil
+  # How long a run's memoized answers are kept after the last one (`Runs.memo`).
+  config.memo_ttl = 30.days
 end
 ```
 
