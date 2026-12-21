@@ -108,6 +108,21 @@ module Azu
     # Set by `azu/features`; nil while the app does not load it.
     class_property feature_flags : Proc(Array(FeatureFlag))? = nil
 
+    # One durable run as a development tool shows it (`azu/runs`): its definition, its state, who started it and the
+    # approval step it waits on. Names, states and errors only: never a run's input or output.
+    record RunRow,
+      id : String,
+      name : String,
+      status : String,
+      actor : String?,
+      agent : Bool,
+      waiting : String?,
+      error : String?,
+      started_at : Int64?
+
+    # Set by `azu/runs`: the newest runs, newest first. Nil while the app does not load it.
+    class_property runs : Proc(Array(RunRow))? = nil
+
     alias Hook = Configuration ->
 
     private record Subscription(T), enabled : Proc(Bool), callback : Proc(T, Nil)

@@ -23,6 +23,14 @@ ensure
   Azu::Instrumentation.feature_flags = saved
 end
 
+private def with_runs(source : Proc(Array(Azu::Instrumentation::RunRow))?, &)
+  saved = Azu::Instrumentation.runs
+  Azu::Instrumentation.runs = source
+  yield
+ensure
+  Azu::Instrumentation.runs = saved
+end
+
 describe Azu::Dev::MailStore do
   it "keeps the latest deliveries up to its capacity and counts the failed ones" do
     store = Azu::Dev::MailStore.new(2)
@@ -168,6 +176,33 @@ describe "Dashboard telemetry for azu dev" do
       data = JSON.parse(snapshot.telemetry(config).to_json)
       data["flags"].raw.should be_nil
       data["features"]["flags"].as_s.should eq("unavailable")
+    end
+  end
+
+  it "exports the runs, how many wait for a person and how many failed, and says so when azu/runs is not loaded" do
+    config = Azu.current_config
+    metrics = Azu::PerformanceMetrics.new
+    snapshot = Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log)
+    runs = [Azu::Instrumentation::RunRow.new("run-2", "deploy", "running", "agent-1", true, "ship", nil, 2_000_i64),
+            Azu::Instrumentation::RunRow.new("run-1", "deploy", "failed", "ada", false, nil, "the input is wrong", 1_000_i64)]
+
+    with_runs(-> { runs }) do
+      data = JSON.parse(snapshot.telemetry(config).to_json)
+      data["runs"]["total"].as_i.should eq(2)
+      data["runs"]["waiting"].as_i.should eq(1)
+      data["runs"]["failed"].as_i.should eq(1)
+      first = data["runs"]["list"][0]
+      first["id"].as_s.should eq("run-2")
+      first["actor"].as_s.should eq("agent-1")
+      first["agent"].as_bool.should be_true
+      first["waiting"].as_s.should eq("ship")
+      data["runs"]["list"][1]["error"].as_s.should eq("the input is wrong")
+      data["features"]["runs"].as_s.should eq("enabled")
+    end
+    with_runs(nil) do
+      data = JSON.parse(snapshot.telemetry(config).to_json)
+      data["runs"].raw.should be_nil
+      data["features"]["runs"].as_s.should eq("unavailable")
     end
   end
 end
