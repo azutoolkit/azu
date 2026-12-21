@@ -1,0 +1,225 @@
+require "../../spec_helper"
+require "../../../src/azu/runs/runs"
+
+# Runs in a namespace of their own, so nothing else on the spec Redis is touched or seen, over a Redis pool of their
+# own: other specs kill the connections of JoobQ's shared pool (pub_sub_spec kills every client that last published).
+private NAMESPACE = "azuspec#{Random.rand(1_000_000)}"
+private TRANSPORT = JoobQ::RedisStore.new(pool_size: 20)
+
+struct AzuSpecRunNumber
+  include JSON::Serializable
+  getter n : Int32
+
+  def initialize(@n : Int32)
+  end
+end
+
+class AzuSpecRunDouble
+  def perform(input : AzuSpecRunNumber, context : JoobQPro::Workflows::ActivityContext) : Int32
+    input.n * 2
+  end
+end
+
+# Who the step runs for, and with which request id.
+class AzuSpecRunWhoami
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : Array(String?)
+    run = Azu::Runs.current
+    [run.actor.try(&.id), run.actor.try(&.delegator), Azu::RequestContext.current_id]
+  end
+end
+
+class AzuSpecRunFlaky
+  class_property calls = 0
+
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : Int32
+    self.class.calls += 1
+    raise "not yet" if self.class.calls < 2
+    self.class.calls
+  end
+end
+
+class AzuSpecRunBroken
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : Int32
+    raise JoobQPro::Workflows::NonRetryableError.new("the input is wrong")
+  end
+end
+
+Azu::Runs.define "spec-deploy", timeout: 1.minute do
+  step :double, AzuSpecRunDouble
+  approval :ship, timeout: 2.seconds
+  step :release, AzuSpecRunWhoami
+end
+
+Azu::Runs.define "spec-flaky", timeout: 1.minute do
+  step :flaky, AzuSpecRunFlaky, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
+end
+
+Azu::Runs.define "spec-broken", timeout: 1.minute do
+  step :broken, AzuSpecRunBroken, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
+end
+
+Azu::Runs.define "spec-gated", timeout: 1.minute do
+  approval :ship, by: Azu::Access.role("deployer"), timeout: 30.seconds
+end
+
+private def person(id : String, roles = [] of String) : Azu::Auth::Identity
+  Azu::Auth::Identity.new(id, roles: roles)
+end
+
+private def agent(id : String, for delegator : Azu::Auth::Principal? = nil) : Azu::Auth::Agent
+  Azu::Auth::Agent.new(id, delegator: delegator)
+end
+
+private def with_worker(&)
+  worker = Azu::Runs.worker(activity_workers: 2, orchestrators: 1, scheduler: false, transport: TRANSPORT)
+  worker.start
+  begin
+    yield worker
+  ensure
+    worker.stop
+  end
+end
+
+# Waits until the run's step `step` is waiting for its signal.
+private def waiting_on(id : String, step : String, principal : Azu::Auth::Principal) : Azu::Runs::Status
+  deadline = Time.instant + 10.seconds
+  loop do
+    status = Azu::Runs.status(id, principal: principal).not_nil!
+    return status if status.waiting.try(&.step) == step
+    raise "#{id} never waited on #{step}: #{status.to_json}" if Time.instant > deadline || status.done?
+    sleep 20.milliseconds
+  end
+end
+
+describe Azu::Runs do
+  before_each do
+    Azu::Runs.store = JoobQPro::Workflows::Store.new(TRANSPORT.redis, namespace: NAMESPACE)
+  end
+
+  ada = person("ada")
+  bob = person("bob")
+
+  it "runs the steps for the principal that started it, and waits for a person's approval" do
+    with_worker do
+      helper = agent("agent-7", for: ada)
+      id = Azu::Runs.start("spec-deploy", {n: 21}, principal: helper)
+      status = waiting_on(id, "ship", ada)
+      status.actor.not_nil!.id.should eq "agent-7"
+      status.actor.not_nil!.agent?.should be_true
+      status.steps.find! { |step| step.id == "double" }.state.should eq "completed"
+
+      decision = Azu::Runs.approve(id, "ship", principal: bob, note: "looks fine")
+      decision.by.should eq "bob"
+
+      done = Azu::Runs.wait(id, principal: helper, timeout: 10.seconds)
+      done.status.should eq "completed"
+      output = Azu::Runs.output(id, principal: ada).not_nil!
+      output["double"].should eq 42
+      output["ship"]["by"].should eq "bob"
+      output["release"][0].should eq "agent-7"
+      output["release"][1].should eq "ada"
+      output["release"][2].as_s.should_not be_empty
+    end
+  end
+
+  it "never lets an agent decide an approval" do
+    with_worker do
+      id = Azu::Runs.start("spec-deploy", {n: 1}, principal: ada)
+      waiting_on(id, "ship", ada)
+      expect_raises(Azu::Runs::Refused, /agent/) do
+        Azu::Runs.approve(id, "ship", principal: agent("agent-7", for: ada))
+      end
+      Azu::Runs.cancel(id, principal: ada).should be_true
+    end
+  end
+
+  it "fails the run when the approval is declined, or not given in time" do
+    with_worker do
+      declined = Azu::Runs.start("spec-deploy", {n: 1}, principal: ada)
+      waiting_on(declined, "ship", ada)
+      Azu::Runs.approve(declined, "ship", principal: bob, approve: false, note: "not today")
+      status = Azu::Runs.wait(declined, principal: ada, timeout: 10.seconds)
+      status.status.should eq "failed"
+      status.error.should eq "declined by bob: not today"
+
+      quiet = Azu::Runs.start("spec-deploy", {n: 1}, principal: ada)
+      status = Azu::Runs.wait(quiet, principal: ada, timeout: 15.seconds)
+      status.status.should eq "failed"
+      status.steps.find! { |step| step.id == "ship" }.state.should eq "failed"
+    end
+  end
+
+  it "asks the approval step's requirement of the approver, and refuses a step that is not waiting" do
+    with_worker do
+      id = Azu::Runs.start("spec-gated", nil, principal: ada)
+      waiting_on(id, "ship", ada)
+      expect_raises(Azu::Runs::Refused, /may not decide/) { Azu::Runs.approve(id, "ship", principal: bob) }
+      expect_raises(Azu::Runs::Refused, /no approval step/) { Azu::Runs.approve(id, "nope", principal: bob) }
+      Azu::Runs.approve(id, "ship", principal: person("cy", ["deployer"]))
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      expect_raises(Azu::Runs::Refused, /not waiting/) { Azu::Runs.approve(id, "ship", principal: person("cy", ["deployer"])) }
+    end
+  end
+
+  it "retries a step that failed, and fails the run on an error that says not to" do
+    with_worker do
+      AzuSpecRunFlaky.calls = 0
+      flaky = Azu::Runs.start("spec-flaky", nil, principal: ada)
+      status = Azu::Runs.wait(flaky, principal: ada, timeout: 10.seconds)
+      status.status.should eq "completed"
+      status.steps.first.attempts.should eq 2
+
+      broken = Azu::Runs.start("spec-broken", nil, principal: ada)
+      status = Azu::Runs.wait(broken, principal: ada, timeout: 10.seconds)
+      status.status.should eq "failed"
+      status.steps.first.attempts.should eq 1
+      status.error.should eq "the input is wrong"
+    end
+  end
+
+  it "picks a run up in a new worker after the one that ran it stopped" do
+    id = with_worker do
+      Azu::Runs.start("spec-deploy", {n: 5}, principal: ada).tap { |started| waiting_on(started, "ship", ada) }
+    end
+    Azu::Runs.approve(id, "ship", principal: bob)
+    with_worker do
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      Azu::Runs.output(id, principal: ada).not_nil!["double"].should eq 10
+    end
+  end
+
+  it "shows a run only to who started it, the person an agent acts for, and whom config.visible lets" do
+    with_worker do
+      id = Azu::Runs.start("spec-gated", nil, principal: agent("agent-9", for: ada))
+      waiting_on(id, "ship", ada)
+      Azu::Runs.status(id, principal: bob).should be_nil
+      Azu::Runs.list(principal: bob).map(&.id).should_not contain id
+      Azu::Runs.list(principal: ada).map(&.id).should contain id
+      Azu::Runs.status(id, principal: agent("agent-3", for: ada)).should be_nil
+      expect_raises(Azu::Runs::NotFound) { Azu::Runs.cancel(id, principal: bob) }
+
+      Azu::Runs.config.visible = ->(principal : Azu::Auth::Principal, _actor : Azu::Runs::Actor?) { principal.has_role?("ops") }
+      begin
+        Azu::Runs.status(id, principal: person("oz", ["ops"])).should_not be_nil
+      ensure
+        Azu::Runs.config.visible = nil
+      end
+      Azu::Runs.cancel(id, principal: ada).should be_true
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "cancelled"
+    end
+  end
+
+  it "stops a run whose actor config.actor_check refuses" do
+    with_worker do
+      Azu::Runs.config.actor_check = ->(actor : Azu::Runs::Actor) { actor.id != "revoked" }
+      begin
+        id = Azu::Runs.start("spec-flaky", nil, principal: person("revoked"))
+        status = Azu::Runs.wait(id, principal: person("revoked"), timeout: 10.seconds)
+        status.status.should eq "failed"
+        status.error.not_nil!.should contain "may no longer act"
+      ensure
+        Azu::Runs.config.actor_check = nil
+      end
+    end
+  end
+end
