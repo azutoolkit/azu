@@ -10,7 +10,8 @@ module Azu::MCP
     idempotent : Bool? = nil,
     open_world : Bool? = nil,
     confirm : Bool = false,
-    arguments : Hash(String, String)? = nil
+    arguments : Hash(String, String)? = nil,
+    task : String? = nil
 
   # One tool: the route it calls and the definition `tools/list` gives for it.
   class Tool
@@ -39,7 +40,23 @@ module Azu::MCP
       @aliases : Hash(String, String) = {} of String => String,
     )
       raise ArgumentError.new("MCP tool name #{@name.inspect} must be 1-128 letters, digits, '_', '-' or '.'") unless @name.matches?(NAME)
+      if (task = @options.task) && !TASK_SUPPORT.includes?(task)
+        raise ArgumentError.new("MCP tool #{@name}: task must be true or :required, not #{task.inspect}")
+      end
       @path_parameters = @path.scan(/\/[:*](\w+)/).map(&.[1])
+    end
+
+    # `execution.taskSupport` values a tool may declare (`mcp_tool task: true` is "optional").
+    TASK_SUPPORT = %w[optional required]
+
+    # Whether a call may run as an MCP task (`mcp_tool task: true` or `task: :required`).
+    def task? : Bool
+      !@options.task.nil?
+    end
+
+    # Whether a call must run as an MCP task (`mcp_tool task: :required`).
+    def task_required? : Bool
+      @options.task == "required"
     end
 
     # The names of the arguments the tool takes, as the agent writes them.
@@ -70,6 +87,7 @@ module Azu::MCP
       @options.title.try { |title| tool["title"] = title }
       @output_schema.try { |schema| tool["outputSchema"] = schema }
       tool["annotations"] = annotations
+      @options.task.try { |support| tool["execution"] = OpenAPI::Map{"taskSupport" => support} }
       tool
     end
 

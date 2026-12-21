@@ -8,6 +8,7 @@ require "./actor"
 require "./context"
 require "./approval"
 require "./status"
+require "./snapshot"
 
 module Azu
   # Durable runs: work of several steps that survives restarts, retries its steps, and can wait for a person's
@@ -45,6 +46,11 @@ module Azu
       # Asked when a principal reads, lists or cancels a run it did not start (and whose starter does not act for
       # it): true lets it, for an operator or an administrator. Nil (the default) lets no one.
       property visible : Proc(Auth::Principal, Actor?, Bool)? = nil
+      # Gives a step that acts for its caller (an MCP task's tool call) the principal to act as, from the run's
+      # actor and the snapshot taken when the work was handed over; nil stops the run (non-retryable). Nil (the
+      # default) rebuilds the principal from the snapshot (`Snapshot#principal`). Set it to load the caller again
+      # from your own records: an application principal class, or an agent revoked since.
+      property principal : Proc(Actor, Snapshot, Auth::Principal?)? = nil
     end
 
     class_getter config : Configuration = Configuration.new
@@ -191,12 +197,23 @@ module Azu
       config.visible.try(&.call(principal, actor)) || false
     end
 
+    # The principal a step acts as for `actor`, from `snapshot` (see `Configuration#principal`); nil when the
+    # application refuses it.
+    def self.principal_for(actor : Actor, snapshot : Snapshot) : Auth::Principal?
+      if hook = config.principal
+        hook.call(actor, snapshot)
+      else
+        snapshot.principal
+      end
+    end
+
     # :nodoc:
     def self.actor_of(id : String) : Actor?
       state(id).try { |found| Actor.from(found.search_attributes) }
     end
 
-    private def self.state(id : String) : JoobQPro::Workflows::State?
+    # :nodoc: The run's stored state, with no check of who asks: for code that decides that itself (MCP tasks).
+    def self.state(id : String) : JoobQPro::Workflows::State?
       return unless JoobQPro::Workflows::Definition.valid_id?(id)
       store.load(id).try(&.first)
     end

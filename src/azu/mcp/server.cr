@@ -12,6 +12,34 @@ module Azu::MCP
   # Called on every `initialize`, with the client and the request: to record which program an agent uses.
   alias OnInitialize = Proc(Client, HTTP::Server::Context, Nil)
 
+  # How tasks answer: the `pollInterval` they suggest and how long `tasks/result` waits for a task to finish.
+  record TaskSettings, poll_interval : Time::Span = 2.seconds, wait : Time::Span = 30.seconds
+
+  # A task method's answer that is a JSON-RPC error.
+  class TaskError < Exception
+    getter code : Int32
+
+    def initialize(@code : Int32, message : String)
+      super(message)
+    end
+  end
+
+  # What runs MCP tasks (`require "azu/mcp/tasks"` sets `MCP.tasks` to azu/runs' one). Without one the server
+  # declares no `tasks` capability and a task-augmented call is answered as the spec says.
+  abstract class TaskBackend
+    # Called by the handler that serves `app`: the app whose router the tasks' calls go to.
+    def attach(app : App) : Nil
+    end
+
+    # Starts the call of `tool` as a task and answers the `CreateTaskResult`.
+    abstract def start(tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context,
+                       settings : TaskSettings) : OpenAPI::Map
+
+    # Answers `tasks/get`, `tasks/result`, `tasks/cancel` and `tasks/list`; raises `TaskError`.
+    abstract def handle(method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context,
+                        settings : TaskSettings) : OpenAPI::Map
+  end
+
   # The JSON-RPC side of the server: one message in, one response out (`nil` for a notification). Stateless: no
   # session is kept between requests, so any node of a cluster can answer any of them.
   class Server
@@ -20,11 +48,15 @@ module Azu::MCP
     INVALID_REQUEST  = -32600
     METHOD_NOT_FOUND = -32601
     INVALID_PARAMS   = -32602
+    INTERNAL_ERROR   = -32603
+
+    TASK_METHODS = %w[tasks/get tasks/result tasks/cancel tasks/list]
 
     getter catalog : Catalog
 
     def initialize(@app : App, @info : Info, @catalog : Catalog, @instructions : String? = nil, @approval : Approval? = nil,
-                   @on_initialize : OnInitialize? = nil)
+                   @on_initialize : OnInitialize? = nil, @tasks : TaskBackend? = MCP.tasks,
+                   @task_settings : TaskSettings = TaskSettings.new)
     end
 
     def handle(message : JSON::Any, context : HTTP::Server::Context) : OpenAPI::Map?
@@ -45,10 +77,19 @@ module Azu::MCP
         announce(params, context)
         success(id, initialize_result(params))
       when "ping"       then success(id, OpenAPI::Map.new)
-      when "tools/list" then success(id, OpenAPI::Map{"tools" => @catalog.tools.map(&.definition.as(OpenAPI::Value))})
+      when "tools/list" then success(id, OpenAPI::Map{"tools" => @catalog.tools.map { |tool| listed(tool).as(OpenAPI::Value) }})
       when "tools/call" then call_tool(id, params, context)
-      else                   failure(id, METHOD_NOT_FOUND, "Method not found: #{method}")
+      when .in?(TASK_METHODS)
+        task_method(id, method, params, context)
+      else failure(id, METHOD_NOT_FOUND, "Method not found: #{method}")
       end
+    end
+
+    private def task_method(id : OpenAPI::Value, method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context) : OpenAPI::Map
+      tasks = @tasks || return failure(id, METHOD_NOT_FOUND, "Method not found: #{method} (this server runs no tasks)")
+      success(id, tasks.handle(method, params, context, @task_settings))
+    rescue ex : TaskError
+      failure(id, ex.code, ex.message || "Task error")
     end
 
     private def announce(params : Hash(String, JSON::Any), context : HTTP::Server::Context) : Nil
@@ -64,11 +105,31 @@ module Azu::MCP
       @info.title.try { |title| server["title"] = title }
       result = OpenAPI::Map{
         "protocolVersion" => version,
-        "capabilities"    => OpenAPI::Map{"tools" => OpenAPI::Map{"listChanged" => false}},
+        "capabilities"    => capabilities,
         "serverInfo"      => server,
       }
       @instructions.try { |text| result["instructions"] = text }
       result
+    end
+
+    # A tool's definition; without tasks, the server says nothing about them (`execution` is left out).
+    private def listed(tool : Tool) : OpenAPI::Map
+      definition = tool.definition
+      definition.delete("execution") unless @tasks
+      definition
+    end
+
+    private def capabilities : OpenAPI::Map
+      capabilities = OpenAPI::Map{"tools" => OpenAPI::Map{"listChanged" => false}}
+      if @tasks
+        call = OpenAPI::Map{"call" => OpenAPI::Map.new}
+        capabilities["tasks"] = OpenAPI::Map{
+          "list"     => OpenAPI::Map.new,
+          "cancel"   => OpenAPI::Map.new,
+          "requests" => OpenAPI::Map{"tools" => call},
+        }
+      end
+      capabilities
     end
 
     private def call_tool(id : OpenAPI::Value, params : Hash(String, JSON::Any), context : HTTP::Server::Context) : OpenAPI::Map
@@ -79,11 +140,31 @@ module Azu::MCP
       arguments = raw.nil? || raw.raw.nil? ? {} of String => JSON::Any : raw.as_h?
       return failure(id, INVALID_PARAMS, "The arguments of #{name} must be an object") unless arguments
 
+      return task_call(id, tool, arguments, context) if params.has_key?("task")
+      call_now(id, tool, arguments, context)
+    end
+
+    # A `tools/call` answered when the tool has run.
+    private def call_now(id : OpenAPI::Value, tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context) : OpenAPI::Map
+      if tool.task_required? && @tasks
+        return failure(id, METHOD_NOT_FOUND, "#{tool.name} runs only as a task: call it with params.task")
+      end
       if tool.confirm? && !approved?(tool, arguments, context)
         return success(id, Result.error("#{tool.name} needs a person's approval before it runs, and none was given. " \
                                         "Do not retry it: ask the user to approve or run it themselves."))
       end
       success(id, Invocation.call(@app, tool, arguments, context))
+    end
+
+    # A task-augmented `tools/call`: answered at once with the task, run by a worker.
+    private def task_call(id : OpenAPI::Value, tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context) : OpenAPI::Map
+      tasks = @tasks
+      unless tasks && tool.task?
+        return failure(id, METHOD_NOT_FOUND, "#{tool.name} does not run as a task: call it without params.task")
+      end
+      success(id, tasks.start(tool, arguments, context, @task_settings))
+    rescue ex : TaskError
+      failure(id, ex.code, ex.message || "Task error")
     end
 
     private def approved?(tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context) : Bool

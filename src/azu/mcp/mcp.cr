@@ -18,6 +18,9 @@ module Azu
     # when it is one of them, and with the newest otherwise.
     PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
 
+    # What runs MCP tasks; `require "azu/mcp/tasks"` sets it. Nil: the server runs no tasks.
+    class_property tasks : TaskBackend? = nil
+
     @@declared = {} of String => ToolOptions
     @@mutex = Mutex.new
 

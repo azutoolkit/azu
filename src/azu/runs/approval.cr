@@ -57,12 +57,13 @@ module JoobQPro::Workflows
   abstract class FlowBuilder
     # Waits for a person's decision (`Azu::Runs.approve`), for at most `timeout`. The decision is the step's output
     # (`Azu::Runs::Decision`: `approve`, `by`, `note`, `at`); a no, or no answer in time, fails the run. `by` is
-    # what the approver must satisfy (any person by default; an agent never approves).
+    # what the approver must satisfy (any person by default; an agent never approves). With `only_if` the step,
+    # and its decision, run only when the condition holds.
     def approval(id : String | Symbol, timeout : Time::Span? = nil, after = [] of String,
                  by : Azu::Access::Requirement? = nil, only_if : Reference | String? = nil) : Nil
       gate = Azu::Runs.gate(@draft.name, id.to_s, by)
       wait_for(id, signal: gate.signal, after: after, timeout: timeout, only_if: only_if)
-      step Azu::Runs.decision_step(id.to_s), Azu::Runs::Decide, input: output(id), after: [id.to_s]
+      step Azu::Runs.decision_step(id.to_s), Azu::Runs::Decide, input: output(id), after: [id.to_s], only_if: only_if
     end
   end
 end

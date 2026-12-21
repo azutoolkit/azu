@@ -29,6 +29,7 @@ module Azu::MCP
       @instructions : String? = nil,
       @approval : Approval? = nil,
       @on_initialize : OnInitialize? = nil,
+      @task_settings : TaskSettings = TaskSettings.new,
     )
       @path = path.rstrip('/')
       @path = "/" if @path.empty?
@@ -98,7 +99,11 @@ module Azu::MCP
 
     private def server : Server
       @lock.synchronize do
-        @server ||= Server.new(@app, @info, Catalog.new(@app), @instructions, @approval, @on_initialize)
+        @server ||= begin
+          tasks = MCP.tasks
+          tasks.try(&.attach(@app))
+          Server.new(@app, @info, Catalog.new(@app), @instructions, @approval, @on_initialize, tasks, @task_settings)
+        end
       end
     end
   end
