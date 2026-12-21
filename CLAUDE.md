@@ -319,7 +319,10 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
   in `website/src/snippets/` is no longer README code, so change both together
 - **Linter:** Ameba (`ameba ~> 1.7.0`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity
   10; `.ameba.yml` excludes, per rule, the files that broke it when the step was added (a baseline to shrink)
-- **Container:** crystallang/crystal:1.22.1
+- **Container:** crystallang/crystal:1.22.1. The test jobs install `lld` and set `CC: cc -fuse-ld=lld`: the image's
+  binutils 2.46 `ld` reads the `@` in Crystal's symbol names as symbol versions, and a binary exporting more than
+  32767 of them dies at start (`undefined symbol: environ`); `-Wl,--no-export-dynamic` does not help. Locally in that
+  image: `apt-get install lld` and `export CC="cc -fuse-ld=lld"`
 - **Simulation:** both test jobs run `crystal spec -Dazu_sim spec/azu/sim` and `playground/sim/ledger_sim.cr` (the planted race must be found, the fixed ledger must be green)
 - **Services:** Redis 7 (cache, pub/sub, presence, throttle specs) and PostgreSQL 16 (`AZU_TEST_PG_URL`, the CQL bridge specs; they are skipped without it)
 - **Excluded from complexity:** dev/ (dev_dashboard, performance_monitor, performance_reporter) and helpers/ (asset, date and form helpers, i18n, util): the list in `.ameba.yml`

@@ -104,8 +104,9 @@ An application created with `azu new my_app --docker` already has a `Dockerfile`
 ```dockerfile
 FROM crystallang/crystal:1.22.1 AS build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libsqlite3-dev libssl-dev \
+ && apt-get install -y --no-install-recommends libsqlite3-dev libssl-dev lld \
  && rm -rf /var/lib/apt/lists/*
+ENV CC="cc -fuse-ld=lld"
 WORKDIR /app
 COPY shard.yml shard.lock* ./
 RUN shards install
@@ -132,7 +133,9 @@ CMD ["./user_api"]
 
 The secrets are deliberately not part of the image: pass them with `docker run -e` or your orchestrator. The
 packages in the runtime stage depend on the libraries your binary links (`ldd bin/user_api` lists them); let `azu new
---docker` pick them for you. See [Deploy with Docker](../how-to/deployment/deploy-with-docker.md).
+--docker` pick them for you. The build stage links with lld (`ENV CC`): the image's `ld` (binutils 2.46) writes one
+symbol version per exported Crystal symbol, and past 32767 of them the binary stops at start with `symbol lookup
+error: undefined symbol: environ`. See [Deploy with Docker](../how-to/deployment/deploy-with-docker.md).
 
 Build and run it:
 
