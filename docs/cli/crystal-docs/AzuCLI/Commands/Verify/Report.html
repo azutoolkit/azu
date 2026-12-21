@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.1.77">
+<meta name="crystal_docs.project_version" content="0.1.78">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Verify::Report - azu_cli 0.1.77</title>
+  <title>AzuCLI::Commands::Verify::Report - azu_cli 0.1.78</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.1.77
+        0.1.78
       </span>
     </div>
   </div>
@@ -179,6 +179,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/Context" data-name="azucli::commands::context">
       <a href="../../../AzuCLI/Commands/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/ContractsAccept" data-name="azucli::commands::contractsaccept">
+      <a href="../../../AzuCLI/Commands/ContractsAccept.html">ContractsAccept</a>
       
     </li>
   
@@ -624,6 +629,36 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Config/TemplateEngines" data-name="azucli::config::templateengines">
       <a href="../../../AzuCLI/Config/TemplateEngines.html">TemplateEngines</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Contracts" data-name="azucli::contracts">
+      <a href="../../../AzuCLI/Contracts.html">Contracts</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Contracts/Change" data-name="azucli::contracts::change">
+      <a href="../../../AzuCLI/Contracts/Change.html">Change</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Contracts/Entry" data-name="azucli::contracts::entry">
+      <a href="../../../AzuCLI/Contracts/Entry.html">Entry</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Contracts/Error" data-name="azucli::contracts::error">
+      <a href="../../../AzuCLI/Contracts/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Contracts/Runner" data-name="azucli::contracts::runner">
+      <a href="../../../AzuCLI/Contracts/Runner.html">Runner</a>
       
     </li>
   
@@ -2194,6 +2229,13 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#contracts%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method" class="signature"><strong>.contracts</strong>(fields : Hash(String, JSON::Any)) : String</a>
+        
+          <div class="summary"><p>The contracts line, and a <code>-</code>/<code>+</code> line per changed promise.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#diagnostics%28output%3AString%2Croot%3AString%3DDir.current%29%3AArray%28JSON%3A%3AAny%29-class-method" class="signature"><strong>.diagnostics</strong>(output : String, root : String = <span class="t">Dir</span>.current) : Array(JSON::Any)</a>
         
           <div class="summary"><p>The compiler's <code>-f json</code> diagnostics: an array of {file, line, column, size, message}, the root cause last.</p></div>
@@ -2251,6 +2293,25 @@
 </a>
     Class Method Detail
   </h2>
+  
+    <div class="entry-detail" id="contracts(fields:Hash(String,JSON::Any)):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>contracts</strong>(fields : Hash(String, JSON::Any)) : String
+
+        <a class="method-permalink" href="#contracts%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The contracts line, and a <code>-</code>/<code>+</code> line per changed promise.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="diagnostics(output:String,root:String=Dir.current):Array(JSON::Any)-class-method">
       <div class="signature">

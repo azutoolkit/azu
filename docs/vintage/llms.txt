@@ -23,6 +23,7 @@
 - [Prove a change](https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change): Have an agent's change prove itself with the repository's own CI, as a fix or as a refactor.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
 - [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
+- [Find the failing commit](https://azutoolkit.org/docs/vintage/how-to/landing/find-the-failing-commit): What Vintage does by itself when a default branch starts failing — it finds the commit by bisect and opens its revert — and how to turn that off.
 - [Revert a change](https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change): Take a landed change back out of the default branch, failing or not, with a revert that is reviewed and landed like any change.
 - [Mirror reviews as pull requests](https://azutoolkit.org/docs/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests): Show every review as a GitHub pull request with a status, and turn pull requests opened on GitHub into reviews.
 - [Write a policy](https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy): Say who has to approve which kind of change, for the organization and for one repository.
@@ -35,7 +36,7 @@
 - [MCP tools](https://azutoolkit.org/docs/vintage/reference/mcp-tools): The seven tools of Vintage's MCP server, their arguments, their answers and how they fail.
 - [HTTP API](https://azutoolkit.org/docs/vintage/reference/http-api): The JSON API for agents under /api/v1: endpoints, bodies, status codes and the error shape.
 - [Policy file](https://azutoolkit.org/docs/vintage/reference/policy-file): The policy format: every key, the path patterns, how rules combine and what a repository's file may do.
-- [Risk and tags](https://azutoolkit.org/docs/vintage/reference/risk-and-tags): The eight tags Vintage gives a change, the risk each carries and how the classifier decides.
+- [Risk and tags](https://azutoolkit.org/docs/vintage/reference/risk-and-tags): The ten tags Vintage gives a change, the risk each carries and how the classifier decides.
 - [The GitHub App](https://azutoolkit.org/docs/vintage/reference/github-app): What the Vintage GitHub App may do, which events it hears, and every branch, ref, status and comment Vintage writes on GitHub.
 - [Limits](https://azutoolkit.org/docs/vintage/reference/limits): Every size, count and time limit in Vintage, in one place.
 - [Keyboard shortcuts](https://azutoolkit.org/docs/vintage/reference/keyboard-shortcuts): Every keyboard shortcut of the Vintage interface.

@@ -1,4 +1,4 @@
-# Azu 1.11.0
+# Azu 1.12.0
 
 ## Azu
 
@@ -46,6 +46,7 @@
 - [Set up a memory cache](https://azutoolkit.org/docs/azu/how-to/caching/setup-memory-cache): The memory store is the default: with no configuration `Azu.cache` already stores up to 1000 entries for an hour each, evicting the least recently used.
 - [Set up a Redis cache](https://azutoolkit.org/docs/azu/how-to/caching/setup-redis-cache): Make `Azu.cache` use Redis, so several processes or servers share one cache that survives restarts.
 - [Run background jobs](https://azutoolkit.org/docs/azu/how-to/jobs/background-jobs): Enqueue work from an endpoint and process it in a separate worker process.
+- [Run agent work durably](https://azutoolkit.org/docs/azu/how-to/jobs/run-agent-work-durably): Run an agent's multi-step work so it survives restarts, retries its steps, and waits for a person before it does anything that cannot be undone.
 - [Optimize database queries](https://azutoolkit.org/docs/azu/how-to/performance/optimize-database-queries): Improve database performance in an Azu application that uses CQL.
 - [Mount an app under a prefix](https://azutoolkit.org/docs/azu/how-to/apps/mount-an-app): Serve a second Azu::App below a path of your app, link into it, guard it with middleware and test it.
 - [Run several apps in one process](https://azutoolkit.org/docs/azu/how-to/apps/run-several-apps): Serve two Azu::App values on two ports from one program, stop one of them, and combine them with the include Azu facade.
@@ -76,6 +77,7 @@
 - [Agents](https://azutoolkit.org/docs/azu/reference/api/agents): Agent identity in Azu: Azu::Auth::Agent, delegated tokens (RFC 8693 act), humans_only! and require_delegation, Handler::AgentGate, agent tokens, and agents in OpenAPI, MCP and audit events.
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules.
 - [Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile.
+- [Runs](https://azutoolkit.org/docs/azu/reference/api/runs): Azu::Runs: durable work of several steps on JoobQ workflows, with the principal that started it, a person's approval, and who may see it.
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary.
 - [Flight Recorder](https://azutoolkit.org/docs/azu/reference/api/flight-recorder): Azu::FlightRecorder: a ring buffer of scrubbed requests and job triggers that is written out as a Replay Bundle when a request fails.
 - [Breaking changes](https://azutoolkit.org/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.

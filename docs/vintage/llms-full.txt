@@ -390,8 +390,9 @@ pending revision refreshes itself.
 
 ## 4. People read it
 
-The review page shows the intent first, then the claims ("In the diff" or "Not in the diff"), then what the
-policy still needs, then the files in three groups: **Read closely**, **Logic** and **Mechanical**. A
+The review page shows the intent first (and above it, a mismatch between the intent and the diff, when the
+rules find one), then the claims by where they point (at lines the revision changes, or outside the diff), then
+what the policy still needs, then the files in three groups: **Read closely**, **Logic** and **Mechanical**. A
 **thread** is a conversation about one line or about the whole change.
 
 ## 5. The change is revised
@@ -422,6 +423,14 @@ repository's **landing queue**:
 
 A batch that fails is taken apart and each change tested alone. A change that fails alone, or no longer merges,
 stays open with the reason on its page. If an agent wrote it, the agent gets the repair as a task.
+
+## When the default branch goes red
+
+The queue tests what it lands, but a direct push or a check that fails later can still break the branch. Vintage
+then finds the commit it started with: at once when CI says so, and otherwise by bisect, asking CI about the
+commits it did not run on until one is left. It opens that commit's revert as a review, and tells whoever landed
+it. The revert moves through steps 3 to 7 like any other change
+([Find the failing commit](/vintage/how-to/landing/find-the-failing-commit)).
 
 ## The states you will see
 
@@ -603,8 +612,8 @@ Press **Open review**. The page says "Reading v1 from Git" for a moment, then sh
 The review page puts things in the order worth reading:
 
 1. **What changes** and **Why**, as the author wrote them.
-2. **Claims**, each marked "In the diff" (with a link to the line) or "Not in the diff". Vintage checks only
-   that the line is part of the diff; whether the claim is true is yours to judge.
+2. **Claims**, grouped by where they point: at lines this revision changes (with a link to the line), outside
+   the diff, or at no line. Vintage checks only where the line is; whether the claim is true is yours to judge.
 3. **What v1 needs before it can land**: one line per requirement of the policy, with the rule that asks for it.
 4. The files, grouped as **Read closely**, **Logic** and **Mechanical**. This change touches only a Markdown
    file, so it is "Low risk" and tagged "Comments and docs only".
@@ -717,7 +726,7 @@ returns a task, do what the instruction asks, push, and submit a revision with `
 
 The agent pushes its branch with the access it already has, then submits it. In the **Inbox** the review appears
 with the agent as its author. Open it: the intent, the why and the claims are the agent's, and each claim is
-marked "In the diff" or "Not in the diff".
+listed by where it points: at lines the revision changes, or outside the diff.
 
 ## 4. Send an instruction
 
@@ -1098,9 +1107,10 @@ An unknown key id is rejected src/auth/verify.rs:36
 No caller relies on verifying against the current key only
 ```
 
-The review marks each claim "In the diff", with a link to the line, or "Not in the diff". That is all Vintage
-checks: whether the line is part of the revision's diff. A claim without a pointer is "Not in the diff" by
-definition, which tells the reader it is theirs to verify. [Intent and claims](/vintage/explanation/intent-and-claims)
+The review lists each claim by where it points: at a line the revision changes (with a link to the line),
+outside the diff (with the lines it names, read from Git), or at no line. That is all Vintage checks: where the
+line is. A claim without a pointer is listed as pointing at no line, which tells the reader it is theirs to
+verify. [Intent and claims](/vintage/explanation/intent-and-claims)
 says why.
 
 ## Who can open one
@@ -1157,7 +1167,7 @@ The **Inbox** lists the open reviews of the repositories you can read, riskiest 
 
 | Group | Holds |
 | :--- | :--- |
-| Security and high-risk logic | High risk: security-sensitive code or the public API changed |
+| Security and high-risk logic | High risk: security-sensitive code, a contract or the public API changed, or tests were weakened |
 | Quick intent check | Medium risk: logic changed |
 | Mechanical | Low risk: tests, moved code, generated files, formatting, comments and docs |
 | Not read yet | The revision is still being read from Git |
@@ -1168,12 +1178,20 @@ narrows the list. `J` and `K` move between rows, `Enter` opens one.
 
 ## Read in this order
 
-1. **What changes** and **Why**: what the author says the change is for. A review without them says so:
+1. **Intent mismatch**, when there is one: a banner at the top says what the revision does beyond what the
+   review says, file by file. On an agent's review its button hands the agent the instruction to fix the
+   description or the diff.
+2. **What changes** and **Why**: what the author says the change is for. A review without them says so:
    read the diff with that in mind.
-2. **Claims**: each is "In the diff", with a link to its line, or "Not in the diff".
-3. **What the revision needs before it can land**: one line per requirement, with the rule that asks for it
+3. **Claims**, in up to three groups: **At lines this revision changes** (each links to its line),
+   **Outside the diff** (the author points at a line the revision does not change; the link opens those lines,
+   read from Git, under the file) and **Pointing at no line**. Vintage never marks a claim as true.
+4. **What the revision needs before it can land**: one line per requirement, with the rule that asks for it
    and, for a repository rule, the file it came from.
-4. **The files**, in the left column and in the page, grouped by risk:
+5. **Required carefulness**, when there is a mismatch or a claim outside the diff: what to check before
+   approving, each with a link to the place. The ticks are yours, kept in your browser; they are a reading aid.
+6. **The files**, in the left column and in the page, grouped by risk. A file the mismatch is about, or one with
+   lines the author points at outside the diff, says so under its name:
 
 | Group | Risk | Tags |
 | :--- | :--- | :--- |
@@ -1184,6 +1202,14 @@ narrows the list. `J` and `K` move between rows, `Enter` opens one.
 Mechanical files are folded. A line above the diff counts the risky hunks ("5 risky hunks to read closely");
 **Go to the first** jumps there, and `]` / `[` step through them. [Risk and tags](/vintage/reference/risk-and-tags)
 says how each tag is decided.
+
+## Approve a change that does more than it says
+
+When the intent check found something, the approval button reads **Approve despite mismatch** and asks you to
+tick "I have read what v1 does beyond its description" first. Vintage refuses the approval without it, and
+leaves such a review out of **Approve all** in the inbox. Until the revision has its approvals, **Land when
+approved** is held: asking ahead is for changes that are what they say. The better way out is usually the
+banner's: have the description say what the change does, or have the change do only what it says.
 
 ## Compare revisions
 
@@ -1416,6 +1442,7 @@ in the header; an organization can also send every event to one Slack channel.
 | A revision's proof failed ([Prove a change](/vintage/how-to/agents/prove-a-change)) | The person the review belongs to, with the reason |
 | An agent lost the trust it had earned ([Earned autonomy](/vintage/explanation/earned-autonomy)): one of its landed changes was reverted, the default branch went red on a change it landed alone, or someone withdrew it | The agent's supervisor |
 | The default branch turned red | Whoever asked for the landing that put the failing commit there |
+| The commit it started failing with was found, and its revert opened ([Find the failing commit](/vintage/how-to/landing/find-the-failing-commit)) | Whoever asked for the landing of that commit, and the supervisor of the agent that wrote it |
 | A reviewer agent gave its verdict on a review ([Ask an agent to review](/vintage/how-to/review/ask-an-agent-to-review)) | The person the review belongs to, and whoever asked for the review |
 
 Nobody is told about what they did themselves, and nobody about a repository they cannot read on GitHub. An
@@ -1895,6 +1922,7 @@ Open **Settings**, **Repositories**, and press **Change** beside the repository.
 | Wait for CI on the commit it would become | The default. A batch lands when its checks pass |
 | Do not wait: this repository has no CI | A change lands at once, untested |
 | Checks that must pass | One name per line, as GitHub shows them (for example `unit`), at most 20. Empty: wait for every check that reports |
+| When `main` starts failing, find the commit and open its revert | On by default. See [Find the failing commit](/vintage/how-to/landing/find-the-failing-commit) |
 
 Press **Save**. The row shows "Lands through Vintage" and what it waits for.
 
@@ -2010,6 +2038,84 @@ This failure says nothing about the change, so no agent is asked to repair it.
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/landing/find-the-failing-commit -->
+# Find the failing commit
+
+When the newest commit of a default branch fails a check, somebody has to work out which commit it started
+with. Vintage does that by itself, and opens the revert of the commit it finds.
+
+It needs a repository that lands through Vintage and waits for CI, and a CI workflow that runs on
+`vintage/landing/**` ([Turn on landing](/vintage/how-to/landing/turn-on-landing)).
+
+## What Vintage does
+
+1. It takes the commits since the last one that passed. These are the suspects.
+2. **One suspect:** CI already said which commit it was. Vintage opens its revert at once.
+3. **Several suspects:** CI did not run on each of them (a direct push of several commits, or a batch that
+   landed more than one change). Vintage pushes the middle commit, unchanged, to
+   `vintage/landing/bisect-<n>-<commit>`, and your CI runs on it.
+4. When CI answers, Vintage keeps the half the failure is in and asks about the middle of that. Seven suspects
+   take at most three questions.
+5. One commit is left. Vintage opens its revert as a review and removes the branches it pushed.
+
+The landing page of the repository shows each step under "`main` is failing", and the feed keeps the lines.
+
+| The page says | Meaning |
+| :--- | :--- |
+| "Bisect is asking CI about `<commit>`, commit 2 of this search. 3 of 7 commits can still be the one." | CI is running on that commit |
+| "Bisect found it: `main` started failing with `<commit>`. V-12 takes it back out." | The revert is open: follow the link |
+| "Bisect found it: … Its revert was not opened: …" | Vintage could not build the revert, for example because later commits changed the same lines. Revert by hand |
+| "Bisect could not tell which commit it was. … Pick the commit to revert below." | CI did not answer in time. The **Revert** buttons are still there |
+| "Bisect stopped: `main` passes again." | A newer commit fixed it |
+
+## The revert it opens
+
+The review is titled `Revert "<the commit's subject>"`, its author is `vintage`, and it says that nobody asked for
+it. It is a review like any other: it needs its approvals and its checks, and it lands as soon as it has them.
+
+- Anyone with write access can approve it, since no person wrote it.
+- With `reverts: {approvals: 0}` in the organization's policy it lands on its checks alone
+  ([Revert a change](/vintage/how-to/landing/revert-a-change#land-reverts-without-an-approval)). The branch then heals without anyone
+  doing anything.
+- If you do not want the revert, close the review. The commit stays, and Vintage does not open it again.
+
+## Who is told
+
+Whoever asked for the landing that put the commit on the branch, and, when an agent wrote the change, the person
+who answers for that agent. The message links to the revert. An agent whose change is found this way loses the
+trust it had earned ([Earned autonomy](/vintage/explanation/earned-autonomy)).
+
+A commit that was pushed straight to the branch has nobody to tell: the landing page and the feed say it.
+
+## When it stops by itself
+
+| It stops when | Then |
+| :--- | :--- |
+| The newest commit of the branch passes | Nothing is left to find |
+| CI does not report on a commit within `LANDING_CHECK_TIMEOUT_MINUTES` (60 by default) | Pick the commit on the landing page |
+| The failing commit is no longer among the newest 30 of the branch | Look in the repository's history |
+
+One search runs per repository at a time, and one per failing commit: a failure it gave up on is not searched
+again.
+
+## What it costs
+
+Each question is one run of your CI on one commit. A search over N suspects asks at most ⌈log₂ N⌉ times, one
+commit at a time, so 30 suspects are five runs.
+
+## Turn it off
+
+In **Settings → Repositories**, press **Change** on the repository's row and untick "When `main` starts failing,
+find the commit and open its revert". The landing page then names the suspects, and a person presses **Revert**.
+A search that is running stops.
+
+## See also
+
+- [Revert a change](/vintage/how-to/landing/revert-a-change)
+- [The landing queue](/vintage/explanation/the-landing-queue#a-failing-default-branch)
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/landing/revert-a-change -->
 # Revert a change
 
@@ -2017,7 +2123,9 @@ There are two ways in:
 
 - **The change landed through Vintage and turned out wrong,** whether or not CI noticed: press **Revert** in
   the Landing panel of its review. Go to [Open the revert](#open-the-revert).
-- **The default branch is failing:** the landing page helps you find the commit, as below.
+- **The default branch is failing:** Vintage looks for the commit and opens its revert by itself
+  ([Find the failing commit](/vintage/how-to/landing/find-the-failing-commit)). Where that is turned off, or it could not tell, the
+  landing page helps you find the commit, as below.
 
 ## When the default branch is failing
 
@@ -2031,7 +2139,7 @@ The page names where it started:
 | The page says | Meaning |
 | :--- | :--- |
 | "It started failing with `<commit>`." | One suspect: the first failing commit after the last one that passed |
-| "It started failing somewhere in these N commits. CI did not run on each of them." | CI skipped commits (a direct push of several). You pick |
+| "It started failing somewhere in these N commits. CI did not run on each of them." | CI skipped commits (a direct push of several). Bisect asks CI about them; you pick when it is off or gave up |
 | "No commit among the newest ones passed, so where it started is further back." | Look in the repository's history |
 
 ## Open the revert
@@ -2076,6 +2184,7 @@ The reverted change can come back as a new review once it is fixed.
 
 ## See also
 
+- [Find the failing commit](/vintage/how-to/landing/find-the-failing-commit)
 - [When a landing fails](/vintage/how-to/landing/when-a-landing-fails)
 - [The landing queue](/vintage/explanation/the-landing-queue)
 
@@ -2283,6 +2392,20 @@ Changing the organization's policy re-judges open reviews the next time each is 
 
 A team GitHub does not know is flagged on the policy page and can never be satisfied. Team membership is what
 the last sync read from GitHub: **Sync now** under Settings, Repositories refreshes it.
+
+## Keep some paths for some teams
+
+Only an owner can do this, in the organization's policy:
+
+```yaml
+visibility:
+  - paths: ["infra/secrets/**"]
+    teams: [security]
+```
+
+Everyone outside `@security` then reads reviews without those files, and cannot approve a revision that changes
+one. It hides the files inside Vintage only, not from a clone:
+[Hidden paths](/vintage/reference/policy-file#hidden-paths) says exactly what is and is not hidden.
 
 ## See also
 
@@ -2896,6 +3019,7 @@ review's repository may read it.
 | `review`, `revision`, `head_sha`, `base_sha`, `risk` | The revision. `head_sha` is what `vintage_give_verdict` needs |
 | `files` | Each with `path`, `old_path`, `change`, `risk`, `tags`, `additions`, `deletions`, `binary`, `too_large` and `hunks`. A hunk has `old_start`, `new_start`, `section`, `tags` and `lines`: each line has `kind` (`+`, `-` or a space), `old` and `new` (its numbers on each side, `null` on the side it is not on) and `text` |
 | `truncated`, `left_out` | About 4,000 lines come back at most. The files past that are named in `left_out`; `truncated` is also true when the revision itself kept only part of the change |
+| `hidden` | How many files the organization's rules keep from you ([Hidden paths](/vintage/reference/policy-file#hidden-paths)). They are not in `files`; a review with any is not yours to judge |
 
 ### `vintage_open_thread`
 
@@ -3068,7 +3192,7 @@ rules:
 
 ## Keys
 
-The document is a mapping with `default`, `rules` and `reverts`, or just a list of rules. An empty document is the empty
+The document is a mapping with `default`, `rules`, `reverts` and `visibility`, or just a list of rules. An empty document is the empty
 policy: one approval from anyone with write access.
 
 | Key | Type | Meaning |
@@ -3076,6 +3200,10 @@ policy: one approval from anyone with write access.
 | `default.approvals` | 0 to 10 | Approvals from anyone with write access when no rule asked for anything. Default 1 |
 | `rules` | list, at most 50 | The rules |
 | `reverts.approvals` | 0 to 10 | What a revert Vintage built needs from anyone with write access, instead of what the rules ask. Left out: a revert is judged like any change. Teams still apply |
+| `visibility` | list, at most 50 | Organization only. Files shown inside Vintage only to some teams: see [Hidden paths](#hidden-paths) |
+| `visibility[].paths` | list of patterns, at most 20 | Required. The files the entry hides |
+| `visibility[].teams` | list of team slugs, at most 20 | Required. Who still sees them, besides the organization's owners |
+| `visibility[].repositories` | list of repository names | The repositories the entry covers, without the owner. Left out: every repository |
 | `rules[].name` | text | Required and unique. Lower-case letters, digits, `-` and `_`; starts with a letter or digit; at most 40 characters |
 | `rules[].when` | mapping | When the rule applies. Left out: the rule applies to every change |
 | `rules[].when.paths` | list of patterns, at most 20 | The rule applies to files matching any of them |
@@ -3188,6 +3316,36 @@ rules:
     ...
 ```
 
+## Hidden paths
+
+```yaml
+visibility:
+  - paths: ["infra/secrets/**", "billing/**"]
+    teams: [security]
+```
+
+A file is hidden from you when an entry matches it and you are in none of that entry's teams. Owners of the
+organization see everything, and whoever opened a review sees all of their own change. An agent sees what the
+person who answers for it sees.
+
+For someone a file is hidden from:
+
+- the review page, `vintage_get_review_diff` and `vintage_get_review_feedback` leave out the file, its diff, the
+  threads on it, the claims and intent findings that point at it, and they say how many files are hidden;
+- a sentence Vintage wrote that names the file (why an approval is needed, why a landing stopped, a notification)
+  says “a hidden file” instead, and the risk's reason is left out;
+- they cannot approve a revision that changes it, alone or in a batch, and the inbox does not list it under
+  **Needs me**. A reviewer agent whose person cannot see every file is not asked, and its approval does not count.
+
+The Slack channel gets what someone in no team may see.
+
+::: warning
+This hides files **inside Vintage only**. It does not stop a clone: whoever can read the repository on GitHub can
+fetch every file, and a mirrored pull request shows the whole diff there. The review's title, intent and comments
+on the change as a whole are shown to everyone who can read the repository, and so are the subjects of commits on
+the landing page. Keep what must stay secret in a repository of its own.
+:::
+
 ## A repository's file
 
 `.vintage/policy.yml` is read **at the commit the change started from**, not from the change itself.
@@ -3197,6 +3355,7 @@ rules:
 - A repository rule may ask for a proof the organization does not.
 - A repository rule cannot remove a team, lower a count or drop a proof the organization asks for.
 - A repository rule cannot say `trust` or `agent_review`: the file is refused.
+- A repository's file cannot say `visibility`: the file is refused.
 - A repository's `reverts` only raises the organization's count. Without the organization's `reverts`, it changes
   nothing.
 - A file that cannot be used is left out, and the review says so.
@@ -3212,7 +3371,8 @@ policy with errors is not saved. Up to 20 problems are listed at once.
 | --- | --- |
 | Size of the document | 32 KB |
 | Rules | 50 |
-| Patterns in `paths` | 20 per rule |
+| Patterns in `paths` | 20 per rule or `visibility` entry |
+| `visibility` entries | 50, with 20 teams each |
 | Length of a pattern | 200 characters |
 | Approvals | 10 |
 | A draft with errors is kept | 30 minutes |
@@ -3237,6 +3397,8 @@ In the order a reader should care about them:
 | Tag | Shown as | Risk | Means |
 | --- | --- | --- | --- |
 | `security_sensitive` | Security sensitive | High | The path or the changed lines touch authentication, tokens, keys, crypto, permissions or secrets |
+| `contract_change` | Contract changed | High | What the code promises changed: Azu's `azu.contracts.lock`, or a line of Crystal that declares a `validate` rule or an `expects`, `ensures` or `invariant` contract |
+| `test_weakened` | Tests weakened | High | A hunk of a test that checks less than before: it skips or focuses an example, or removes examples or assertions the file does not add back |
 | `public_api_change` | Public API change | High | An exported declaration changed, or the file is a contract |
 | `internal_logic` | Logic | Medium | Code changed and nothing above applies |
 | `test_only` | Tests only | Low | The file is a test |
@@ -3259,7 +3421,7 @@ A file's risk is the highest of its tags; a revision's is the highest of its fil
 
 The classifier is a set of rules over paths and changed lines, not a parser. For one file, in this order:
 
-1. **By path**: generated files and tests. By extension: prose (`.md`, `.rst`, `.txt`, `.adoc` and the like).
+1. **By path**: `azu.contracts.lock`, generated files and tests. By extension: prose (`.md`, `.rst`, `.txt`, `.adoc` and the like).
 2. **By the changed lines of each hunk**: all comments, the same code with other whitespace, or a moved block of
    at least three lines.
 3. **What is left is logic.** It carries `security_sensitive` or `public_api_change` in place of
@@ -3267,6 +3429,25 @@ The classifier is a set of rules over paths and changed lines, not a parser. For
 
 It errs towards the riskier tag: a hunk is called mechanical only when its changed lines prove it. Expect a
 false "Security sensitive" now and then, and no false "Mechanical".
+
+### Contracts changed
+
+The file `azu.contracts.lock`, in any directory, is a contract change as a whole. In a `.cr` file, a hunk is one
+when a changed line starts with `validate`, `expects`, `ensures` or `invariant`. A hunk that only reformats such a
+line is formatting.
+
+### Tests weakened
+
+A hunk of a test is `test_weakened` instead of `test_only` when:
+
+- it adds a line that skips or focuses examples: `pending`, `skip`, `xit`, `fit`, `focus: true`, `.only(`,
+  `.skip(`, `@pytest.mark.skip`, `@Disabled`, `t.Skip(`, `#[ignore]` and the like;
+- it removes an example (`it`, `describe`, `context`, `test`, `def test_`, `func Test…`, `@Test`), and the file has
+  fewer examples than before;
+- it removes an assertion (`should`, `expect(`, `assert…`, `t.Error(`), and the file has fewer assertions than
+  before.
+
+Examples and assertions are counted over the whole file, so one moved from one hunk to another weakens nothing.
 
 ### Generated
 
@@ -3631,11 +3812,16 @@ The pause between attempts doubles src/queue/backoff.ts:8
 
 Two things, both by rules.
 
-**That a claim's line is in the diff.** The claim then shows "In the diff" with a link to the line, or "Not in
-the diff". It does not judge whether the claim is true. That stays with the reader, on purpose: a tool that said
-"verified" beside a claim would be trusted more than a rule over paths and lines deserves. "In the diff" means
-only that the author pointed at code this change touches, which is enough to catch a claim about code that was
-never changed, and to take the reviewer to the place where the claim can be checked.
+**Where a claim's line is.** The claim is listed under "At lines this revision changes", with a link to the
+line, under "Outside the diff", or under "Pointing at no line". It does not judge whether the claim is true. That
+stays with the reader, on purpose: a tool that said "verified" beside a claim would be trusted more than a rule
+over paths and lines deserves, which is also why no group carries a green tick. "At lines this revision changes"
+means only that the author pointed at code this change touches, which is enough to take the reviewer to the place
+where the claim can be checked.
+
+A claim "Outside the diff" is the author saying that code the change does not touch is affected by it: callers of
+a function whose behaviour changed, for example. Vintage does not look for callers itself. It shows the lines the
+claim names, read from Git at the revision's commit, so the reviewer can check them without leaving the page.
 
 **That the change does not go beyond what its review says.** See the next section.
 
@@ -3674,7 +3860,7 @@ checked again; a new commit is not needed.
 
 ## Claims across revisions
 
-Claims are checked again for every revision. A claim that was "In the diff" for `v1` can become "Not in the
+Claims are checked again for every revision. A claim that was at a changed line for `v1` can be "Outside the
 diff" in `v2` when the line moved or the change was reworked.
 
 When a revision changes what the change does, the intent and the claims should change with it. An agent gives
@@ -3713,8 +3899,8 @@ The inbox uses the same order, so a reviewer with ten minutes spends them on the
 
 ## Tags, then risk
 
-Every hunk gets one or more of eight tags, and each tag carries a risk: high for `security_sensitive` and
-`public_api_change`, medium for `internal_logic`, low for the five mechanical ones. A file's risk is the
+Every hunk gets one or more of ten tags, and each tag carries a risk: high for `security_sensitive`,
+`contract_change`, `test_weakened` and `public_api_change`, medium for `internal_logic`, low for the five mechanical ones. A file's risk is the
 highest among its hunks, and a revision's the highest among its files.
 [Risk and tags](/vintage/reference/risk-and-tags) lists them all.
 
@@ -4008,6 +4194,12 @@ The queue keeps what it lands green. It cannot stop a direct push, or a check th
 landing page of a repository shows what CI said about the newest commits. When the newest one fails it names
 the commit the failure started with, and "Revert" opens a review that takes that commit back out. A revert is
 approved, tested and landed like any other change.
+
+When CI did not run on every commit since the last one that passed, Vintage finds the commit by bisect: it
+pushes the middle one to a `vintage/landing/bisect-...` branch, lets CI run on it, and halves the range until one
+commit is left. It then opens that commit's revert itself. Nothing is taken out of the branch without a review:
+the revert waits for its approvals and its checks like any change, unless the organization's policy lets reverts
+land on their checks alone ([Find the failing commit](/vintage/how-to/landing/find-the-failing-commit)).
 
 ## On GitHub
 
@@ -4482,6 +4674,10 @@ An organization, its repositories, members and teams are what the last sync read
 - Owners of the GitHub organization are its admins: they edit the policy, make agents, and switch landing and
   pull-request mirroring on.
 
+An organization's policy may also keep some paths for some teams (`visibility`). Vintage then leaves those files
+out of what it shows everyone else and lets only people who see a whole revision approve it. That is a rule about
+Vintage's pages and tools, not about the code: see [Hidden paths](/vintage/reference/policy-file#hidden-paths).
+
 What GitHub said about a person's access is remembered for ten minutes. Removing someone on GitHub takes effect
 within that time for repository access, and at the next sync for membership.
 
@@ -4556,6 +4752,8 @@ An agent can ask for a landing; the policy and the checks decide.
 
 - Sign-in attempts are counted per web process. Agent limits are too, unless `THROTTLE_STORE` is `redis`, which
   the Docker bundle sets.
+- Hidden paths (`visibility`) hide files inside Vintage only. Anyone who can read the repository on GitHub can
+  still clone it, and titles, intents and commit subjects are not hidden.
 - A strict Content-Security-Policy is planned; the templates carry no inline styles so that it can be turned on.
 - Vintage has been run against the real GitHub once, on one computer
   ([The first installation](/vintage/tutorials/first-installation#what-the-first-run-showed)).
