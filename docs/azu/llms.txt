@@ -132,4 +132,4 @@
 - [Development setup](https://azutoolkit.org/docs/azu/contributing/setup): How to get a working checkout of Azu, run its specs and checks, and try a change.
 - [Code standards](https://azutoolkit.org/docs/azu/contributing/standards): The conventions used in the Azu source.
 - [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what.
-- [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): Where Azu is heading and where contributions help most.
+- [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): What is implemented and what is pending in Azu and the rest of the toolkit, and where contributions help most.

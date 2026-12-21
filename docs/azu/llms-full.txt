@@ -36442,8 +36442,9 @@ publishes `docs/` only. To link a file elsewhere in the repository, use its GitH
 <!-- https://azutoolkit.org/docs/azu/contributing/roadmap -->
 # Development roadmap
 
-This page lists directions, not promises: there are
-no dates, and no API on this page exists unless the [API reference](/azu/reference/api/app) documents it.
+This page says what is implemented and what is pending, for Azu and for the projects around it. The pending
+items are directions, not promises: there are no dates, and no API on this page exists unless the project's
+reference documents it.
 
 ## Where Azu stands
 
@@ -36510,20 +36511,117 @@ Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 - The website and a docs portal for the whole toolkit at [azutoolkit.org](https://azutoolkit.org/).
 - Every green push to `master` that changed code is a release (see [Release process](#release-process)).
 
+## Across the toolkit
+
+Azu is one of several projects, and each keeps its own record of what it has. This section sums them up: what is
+implemented, what is pending, and the page in each project that holds the detail. Pending means the project
+says so itself and its code agrees.
+
+### CQL
+
+- **Implemented:** a native PostgreSQL driver (pool, statement cache, pipelining, `COPY`, `LISTEN`/`NOTIFY`);
+  SQLite, PostgreSQL, MySQL and CockroachDB dialects; transactions with savepoints and isolation levels;
+  read and write roles (`connected_to`); sharding; reversible migrations; composite primary keys; associations
+  with `through`, autosave and preloading; bulk writes; caching and query telemetry.
+- **Pending:** more validations and callbacks (`validates_associated`, `save(validate: false)`,
+  `after_initialize`); raw SQL helpers (`find_by_sql`, `sanitize_sql`); `destroy!` and `delegated_type`;
+  balancing across several replicas and failover; resharding; attribute encryption; record `lock!` and
+  `with_lock`; fixtures.
+- **Detail:** [ActiveRecord parity](https://azutoolkit.org/docs/cql/reference/parity), feature by feature.
+
+### JoobQ
+
+- **Implemented:** typed jobs, retries, dead letters and redrive, delayed and cron schedules, the management
+  API and sealed fields. With `require "joobq/pro"`: workflows with signals, timers, child workflows and sagas,
+  schedules with backfill, build ids, a cross-process rate limiter, metrics with alert rules, and workflow
+  namespaces.
+- **Preview** (shipped, may still change): the Delivery runtime, durable batches and unique jobs, the typed
+  workflow DSL, and lifecycle controls.
+- **Pending:** dynamic fan-out (`for_each`), rate limits on workflows and activities, an HTTP route for
+  Prometheus (the renderer exists), webhook delivery for alerts (the handler only logs), and job priorities.
+- **Detail:** [Feature matrix](https://azutoolkit.org/docs/joobq/reference/feature-matrix).
+
+### Authly
+
+- **Implemented:** the OAuth 2.0 and OpenID Connect grants with PKCE, pushed authorization requests, mutual
+  TLS and DPoP; resource indicators; token exchange for delegation to agents; dynamic client registration and
+  the device flow; social sign-in; key rotation and JWKS.
+- **Pending:** server-provided DPoP nonces, and binding an authorization code to a key (`dpop_jkt`).
+- **Detail:** [FAPI and advanced security](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security).
+
+### Session
+
+- **Implemented:** cookie, memory, Redis and clustered stores; encryption and signing; a circuit breaker and
+  retries; compression; binding a session to its client.
+- **Pending:** stores backed by a SQL database, and audit logging.
+
+### Azu CLI
+
+- **Implemented:** `azu new`, the generators with preview and `azu undo`, `azu dev` and its terminal dashboard,
+  the database, jobs and session commands, `azu verify` with the contract lock, `azu runs:*`, `azu context`
+  and `azu agents:init`, and `--json` on every command that runs to an end.
+- **Pending:** in the `azu dev` dashboard, a Spark tab, opening a file in the editor, an SVG snapshot and a
+  command palette.
+- **Detail:** the [command reference](https://azutoolkit.org/docs/cli/) and the
+  [terminal UI design](https://github.com/azutoolkit/azu_cli/blob/master/design/terminal-ui.md).
+
+### Azu Toolkit MCP server
+
+- **Implemented:** forty tools over stdio: version-matched docs and source, compiler evidence, generators as
+  reviewed plans, builds and tests, telemetry of the running app, and operations that need approval. The APIs
+  it needs in CQL and JoobQ are released.
+- **Pending:** a tagged release (it is a preview, installed from source); validation against the current Azu
+  and CQL releases, in editor clients and on production infrastructure; reviewed migrations for MySQL and
+  CockroachDB.
+- **Detail:** [Validation and limitations](https://github.com/azutoolkit/mcp/blob/main/docs/validation.md).
+
+### AI skills
+
+- **Implemented:** fourteen skills, with installers for Claude Code, Codex, Cursor, Windsurf and Copilot.
+- **Pending:** the skills and their documentation indexes predate agent identity, contracts, durable runs, MCP
+  tasks and simulation, and do not cover them yet.
+
+### Vintage
+
+Vintage is an application built with the toolkit, not a library.
+
+- **Implemented:** risk tags per change, organization and repository policies, the landing queue, pull
+  requests kept in step with reviews, eleven agent tools over `azu/mcp`, proof-carrying changes and the landing
+  simulation.
+- **Pending:** a strict Content-Security-Policy; proofs declared by people (only agents declare them); sign-in
+  attempts counted across processes; MCP batch requests.
+- **Detail:** [Security](https://azutoolkit.org/docs/vintage/explanation/security).
+
 ## Directions
 
-These are areas where work is wanted. Open an issue before starting anything large.
+These are areas where work is wanted. Open an issue in the project's repository before starting anything large.
 
-### Correctness and performance
+### Azu
 
 - Resolve template paths relative to the application, not the working directory.
+- Better compile-time error messages from the endpoint and contract macros.
 - Measure before optimizing: [Performance Design](/azu/explanation/architecture/performance-design) explains
   how the numbers on that page were taken.
 
-### Developer experience
+### The rest of the toolkit
 
-- Better compile-time error messages from the endpoint and contract macros.
-- More generator support in the [Azu CLI](https://github.com/azutoolkit/azu_cli).
+The pending items under [Across the toolkit](#across-the-toolkit) are the directions for each project. The ones
+that most affect an Azu application:
+
+- CQL: the validation and callback gaps, which a generated model meets first.
+- JoobQ: settling the preview features, since `azu/runs` builds on its workflows.
+- The MCP server: a first tagged release.
+- AI skills: covering what Azu has added for agents.
+
+### Suggestions
+
+Nobody has decided these; they are gaps noticed while comparing the projects:
+
+- CLI generators for an endpoint that is an MCP tool, for a durable run and for a policy.
+- Schema declares Crystal 0.35 as its floor, while the rest of the toolkit starts at 1.22.1.
+- Session has no changelog.
+- CQL's parity page names roadmap phases that no page defines.
+- Vintage could move its long agent work onto `azu/runs`.
 
 ### Possible additions
 

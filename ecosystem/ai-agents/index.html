@@ -116,7 +116,7 @@
           <li><a href="#setup"><strong>Set up</strong><span><code>AGENTS.md</code>, skills for your agent, the toolkit MCP server</span></a></li>
           <li><a href="#verify"><strong>Verify</strong><span><code>azu verify</code> and deterministic simulation</span></a></li>
           <li><a href="#practice"><strong>In practice</strong><span>Vintage: review and landing for what agents write</span></a></li>
-          <li><a href="#status"><strong>Status</strong><span>What is shipped, in which release, and what is in preview</span></a></li>
+          <li><a href="#status"><strong>Status</strong><span>What is shipped, in which release, and what is pending</span></a></li>
         </ol>
       </nav>
     </div>
@@ -601,7 +601,7 @@ bash scripts/install.sh --target all</code></pre>
         <p class="lead">Generated code still has to be reviewed and merged. Vintage is an application on Azu, CQL, JoobQ, Session and Authly that sits over Git and GitHub: it shows what a change is meant to do before the diff, orders the diff by risk, and lands approved work through a queue that keeps the default branch green.</p>
         <ul class="ticks">
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Agents as authors.</strong> An agent opens a review in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve.</span></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Its MCP server is <code>azu/mcp</code>.</strong> The seven tools an agent has are endpoints with <code>mcp_tool</code>, so the HTTP API and the tools share their contracts and access rules.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Its MCP server is <code>azu/mcp</code>.</strong> The eleven tools an agent has are endpoints with <code>mcp_tool</code>, so the HTTP API and the tools share their contracts and access rules.</span></li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Policy as a strict file.</strong> A rule matches paths and tags and asks for a team or a number of approvals; an unknown key is an error.</span></li>
         </ul>
         <p class="actions"><a class="btn btn-ghost btn-small" href="../../ecosystem/vintage/">See Vintage <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
@@ -628,8 +628,8 @@ bash scripts/install.sh --target all</code></pre>
   <div class="wrap">
     <div class="section-head reveal">
       <p class="eyebrow amber">Status</p>
-      <h2>What is shipped, and where</h2>
-      <p class="lead">Every row marked Shipped is in a release you can install today, and the table names the release. The one row marked Preview works but may still change.</p>
+      <h2>What is shipped, and what is not</h2>
+      <p class="lead">Everything above the line is in a release you can install today, or in preview where the row says so. What is below it is not, and no example on this page uses it.</p>
     </div>
     <div class="table-scroll reveal">
       <table class="status" role="table">
@@ -649,10 +649,14 @@ bash scripts/install.sh --target all</code></pre>
           <tr role="row"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators (RFC 8707), DPoP (RFC 9449)</th><td role="cell">Authly 2.3; Azu 1.11 takes DPoP-bound tokens on the resource side</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code>, installed separately</td><td role="cell"><span class="badge badge-preview">Preview</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Server-provided DPoP nonces; binding an authorization code to a key (<code>dpop_jkt</code>)</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Rate limits on workflows and activities; dynamic fan-out (<code>for_each</code>)</th><td role="cell">JoobQ</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">A tagged release of the Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code></td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Skills that cover agent identity, contracts, durable runs and simulation</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="fine reveal">Have a case none of these rows covers? <a href="https://github.com/azutoolkit/azu/issues">Open an issue</a> or ask on <a href="https://discord.gg/Br2GMGpnbH">Discord</a>.</p>
+    <p class="fine reveal">Have a case one of the pending rows should cover? <a href="https://github.com/azutoolkit/azu/issues">Open an issue</a> or ask on <a href="https://discord.gg/Br2GMGpnbH">Discord</a>.</p>
   </div>
 </section>
 

@@ -36442,8 +36442,9 @@ publishes `docs/` only. To link a file elsewhere in the repository, use its GitH
 <!-- https://azutoolkit.org/docs/azu/contributing/roadmap -->
 # Development roadmap
 
-This page lists directions, not promises: there are
-no dates, and no API on this page exists unless the [API reference](/azu/reference/api/app) documents it.
+This page says what is implemented and what is pending, for Azu and for the projects around it. The pending
+items are directions, not promises: there are no dates, and no API on this page exists unless the project's
+reference documents it.
 
 ## Where Azu stands
 
@@ -36510,20 +36511,117 @@ Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 - The website and a docs portal for the whole toolkit at [azutoolkit.org](https://azutoolkit.org/).
 - Every green push to `master` that changed code is a release (see [Release process](#release-process)).
 
+## Across the toolkit
+
+Azu is one of several projects, and each keeps its own record of what it has. This section sums them up: what is
+implemented, what is pending, and the page in each project that holds the detail. Pending means the project
+says so itself and its code agrees.
+
+### CQL
+
+- **Implemented:** a native PostgreSQL driver (pool, statement cache, pipelining, `COPY`, `LISTEN`/`NOTIFY`);
+  SQLite, PostgreSQL, MySQL and CockroachDB dialects; transactions with savepoints and isolation levels;
+  read and write roles (`connected_to`); sharding; reversible migrations; composite primary keys; associations
+  with `through`, autosave and preloading; bulk writes; caching and query telemetry.
+- **Pending:** more validations and callbacks (`validates_associated`, `save(validate: false)`,
+  `after_initialize`); raw SQL helpers (`find_by_sql`, `sanitize_sql`); `destroy!` and `delegated_type`;
+  balancing across several replicas and failover; resharding; attribute encryption; record `lock!` and
+  `with_lock`; fixtures.
+- **Detail:** [ActiveRecord parity](https://azutoolkit.org/docs/cql/reference/parity), feature by feature.
+
+### JoobQ
+
+- **Implemented:** typed jobs, retries, dead letters and redrive, delayed and cron schedules, the management
+  API and sealed fields. With `require "joobq/pro"`: workflows with signals, timers, child workflows and sagas,
+  schedules with backfill, build ids, a cross-process rate limiter, metrics with alert rules, and workflow
+  namespaces.
+- **Preview** (shipped, may still change): the Delivery runtime, durable batches and unique jobs, the typed
+  workflow DSL, and lifecycle controls.
+- **Pending:** dynamic fan-out (`for_each`), rate limits on workflows and activities, an HTTP route for
+  Prometheus (the renderer exists), webhook delivery for alerts (the handler only logs), and job priorities.
+- **Detail:** [Feature matrix](https://azutoolkit.org/docs/joobq/reference/feature-matrix).
+
+### Authly
+
+- **Implemented:** the OAuth 2.0 and OpenID Connect grants with PKCE, pushed authorization requests, mutual
+  TLS and DPoP; resource indicators; token exchange for delegation to agents; dynamic client registration and
+  the device flow; social sign-in; key rotation and JWKS.
+- **Pending:** server-provided DPoP nonces, and binding an authorization code to a key (`dpop_jkt`).
+- **Detail:** [FAPI and advanced security](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security).
+
+### Session
+
+- **Implemented:** cookie, memory, Redis and clustered stores; encryption and signing; a circuit breaker and
+  retries; compression; binding a session to its client.
+- **Pending:** stores backed by a SQL database, and audit logging.
+
+### Azu CLI
+
+- **Implemented:** `azu new`, the generators with preview and `azu undo`, `azu dev` and its terminal dashboard,
+  the database, jobs and session commands, `azu verify` with the contract lock, `azu runs:*`, `azu context`
+  and `azu agents:init`, and `--json` on every command that runs to an end.
+- **Pending:** in the `azu dev` dashboard, a Spark tab, opening a file in the editor, an SVG snapshot and a
+  command palette.
+- **Detail:** the [command reference](https://azutoolkit.org/docs/cli/) and the
+  [terminal UI design](https://github.com/azutoolkit/azu_cli/blob/master/design/terminal-ui.md).
+
+### Azu Toolkit MCP server
+
+- **Implemented:** forty tools over stdio: version-matched docs and source, compiler evidence, generators as
+  reviewed plans, builds and tests, telemetry of the running app, and operations that need approval. The APIs
+  it needs in CQL and JoobQ are released.
+- **Pending:** a tagged release (it is a preview, installed from source); validation against the current Azu
+  and CQL releases, in editor clients and on production infrastructure; reviewed migrations for MySQL and
+  CockroachDB.
+- **Detail:** [Validation and limitations](https://github.com/azutoolkit/mcp/blob/main/docs/validation.md).
+
+### AI skills
+
+- **Implemented:** fourteen skills, with installers for Claude Code, Codex, Cursor, Windsurf and Copilot.
+- **Pending:** the skills and their documentation indexes predate agent identity, contracts, durable runs, MCP
+  tasks and simulation, and do not cover them yet.
+
+### Vintage
+
+Vintage is an application built with the toolkit, not a library.
+
+- **Implemented:** risk tags per change, organization and repository policies, the landing queue, pull
+  requests kept in step with reviews, eleven agent tools over `azu/mcp`, proof-carrying changes and the landing
+  simulation.
+- **Pending:** a strict Content-Security-Policy; proofs declared by people (only agents declare them); sign-in
+  attempts counted across processes; MCP batch requests.
+- **Detail:** [Security](https://azutoolkit.org/docs/vintage/explanation/security).
+
 ## Directions
 
-These are areas where work is wanted. Open an issue before starting anything large.
+These are areas where work is wanted. Open an issue in the project's repository before starting anything large.
 
-### Correctness and performance
+### Azu
 
 - Resolve template paths relative to the application, not the working directory.
+- Better compile-time error messages from the endpoint and contract macros.
 - Measure before optimizing: [Performance Design](/azu/explanation/architecture/performance-design) explains
   how the numbers on that page were taken.
 
-### Developer experience
+### The rest of the toolkit
 
-- Better compile-time error messages from the endpoint and contract macros.
-- More generator support in the [Azu CLI](https://github.com/azutoolkit/azu_cli).
+The pending items under [Across the toolkit](#across-the-toolkit) are the directions for each project. The ones
+that most affect an Azu application:
+
+- CQL: the validation and callback gaps, which a generated model meets first.
+- JoobQ: settling the preview features, since `azu/runs` builds on its workflows.
+- The MCP server: a first tagged release.
+- AI skills: covering what Azu has added for agents.
+
+### Suggestions
+
+Nobody has decided these; they are gaps noticed while comparing the projects:
+
+- CLI generators for an endpoint that is an MCP tool, for a durable run and for a policy.
+- Schema declares Crystal 0.35 as its floor, while the rest of the toolkit starts at 1.22.1.
+- Session has no changelog.
+- CQL's parity page names roadmap phases that no page defines.
+- Vintage could move its long agent work onto `azu/runs`.
 
 ### Possible additions
 
@@ -77312,6 +77410,58 @@ Agents have no blame tool.
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/search-code -->
+# Search code
+
+Vintage keeps a copy of each repository, so it can tell you where something is used without leaving the review.
+
+## Search
+
+Select **Search** in the header, or press `g` then `c`. From anywhere, open the palette (`Ctrl K`), type the
+text and choose **Search code for ...**.
+
+Results are grouped by repository, then by file. Each matching line is shown with its number and the line
+before and after it, the match marked. For a repository on GitHub, a file name or line number opens that file
+on GitHub at the commit that was searched.
+
+| Field | What it does |
+| :--- | :--- |
+| Repository | One repository, or all you can read |
+| Path | Only files whose path matches a glob: `src/**/*.rb`, `**/*.md` |
+| Match case | Off by default: `delay` also finds `Delay` |
+| Whole word | `delay` no longer finds `delay_for` |
+| Regular expression | Reads the text as an extended regular expression: `retry(Policy\|Delay)` |
+
+Without **Regular expression** the text is found exactly as you typed it, brackets and dots included.
+
+## What is searched
+
+- The **default branch** of each repository, at the commit Vintage last fetched. The result names that commit
+  and how long ago it was fetched. A copy older than ten minutes is fetched again first, for up to three
+  repositories a search.
+- Only repositories you can read. Files your organization's policy hides from you
+  ([visibility](/vintage/reference/policy-file)) are left out, and their matches are not counted.
+- Text files. Binary files are skipped.
+
+## Search a change
+
+On a review page, **Search this code** (above the files) searches that review's repository **as the change
+leaves it**: the head of its latest revision that has been read. Use it to find the callers of a function the
+change renames, including ones the diff does not touch.
+
+## Limits
+
+A search covers 20 repositories; pick one in **Repository** to search another. A repository answers with at
+most 200 matching lines, 50 from one file, and says when there were more. Add a path filter or search for
+something longer to narrow it. The full list is in [Limits](/vintage/reference/limits).
+
+## Agents
+
+A connected agent has the same search as the tool
+[`vintage_search_code`](/vintage/reference/mcp-tools#vintage_search_code), over the repositories it was given.
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change -->
 # Approve a change
 
@@ -77736,6 +77886,7 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_reply_to_thread` | A reply in a thread of the agent's own review, or in a thread it opened as a reviewer; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
 | `vintage_get_review_diff` | The diff of a review's latest revision: files with their risk and tags, hunks with numbered lines |
+| `vintage_search_code` | Finds text in the code of the agent's repositories, or in a review's code as its latest revision leaves it |
 | `vintage_open_thread` | A thread on a line of a review the agent was asked to review |
 | `vintage_give_verdict` | Finishes a `review` task: `approve`, `changes` or `comment`, with a summary and the head it read. See [Agent review](/vintage/explanation/agent-review) |
 
@@ -77767,6 +77918,7 @@ Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (n
 | `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` |
+| `GET /api/v1/search` | `vintage_search_code` |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` |
 
@@ -78837,6 +78989,7 @@ over the stored values only when it names the whole app: every one of the first 
 
 | Variable | Default | For |
 | --- | --- | --- |
+| `SEARCH_RATE_LIMIT` | `30` | Code searches one person or agent may make per minute |
 | `AGENT_RATE_LIMIT` | `300` | Calls one agent may make per minute; over it, the agent waits 30 seconds |
 | `THROTTLE_STORE` | `memory` | Where that limit and the limit on wrong tokens are counted: `memory` (per web process) or `redis` (shared). The bundle sets `redis` |
 | `THROTTLE_REDIS_URL` | `REDIS_URL` | The Redis that counts them |
@@ -79126,6 +79279,30 @@ missing, until the review's policy is satisfied. Asking twice changes nothing.
 
 Answer: `ok` and `message`.
 
+### `vintage_search_code`
+
+Finds text in the code of the agent's repositories. Read-only.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `query` | text, required | What to find: 2 to 200 characters on one line. Found as written unless `regex` is true |
+| `repository` | text | `owner/name`: only this repository. Left out, every repository the agent was given |
+| `path` | text | A glob that keeps the search to matching paths: `src/**/*.rb` |
+| `review` | number | Search that review's repository as its latest read revision leaves it, not the default branch |
+| `regex` | true or false | Read `query` as an extended regular expression |
+| `match_case` | true or false | Match case exactly. Off, case is ignored |
+| `word` | true or false | Whole words only |
+
+| Field | Meaning |
+| --- | --- |
+| `matches` | Matching lines in all repositories |
+| `repositories` | One entry per repository searched: `repository`, `commit` (what was searched), `matches`, `cut` (more lines match than are listed), `problem` (why it has no answer, else null) and `files` |
+| `files[].lines` | `line`, `text` and `match`: false for the line before or after a matching one |
+| `not_searched` | Repositories past the 20 a search covers |
+
+A file the organization hides from the agent's supervisor is left out and not counted. Binary files are skipped.
+Limits are in [Limits](/vintage/reference/limits).
+
 ### `vintage_get_review_diff`
 
 The diff of the revision approvals and verdicts are given to: the latest one that has been read. Any agent given the
@@ -79224,6 +79401,7 @@ request that names another site's `Origin` is refused.
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
 | `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` | none |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` | `path` (a query parameter) |
+| `GET /api/v1/search` | `vintage_search_code` | `query`, `repository`, `path`, `review`, `regex`, `match_case`, `word` (query parameters) |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` | `body`, `path`, `line`, `side` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` | `verdict`, `summary`, `head`, `task` |
 
@@ -79761,6 +79939,7 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | The diff as Git gives it | 24 MB |
 | Lines drawn on one page | About 4,000; the files after that open one at a time |
 | Hunks searched for moved blocks | 400 |
+| Code search | A query of 2 to 200 characters; 20 repositories a search; 200 matching lines a repository and 50 a file; a line is cut at 400 characters; 5 seconds and 1 MB a repository; 30 searches a minute for one person or agent (`SEARCH_RATE_LIMIT`) |
 | Blame | One file at a time, for at most 2,000 earlier lines; past that the page says so |
 | Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out` |
 
