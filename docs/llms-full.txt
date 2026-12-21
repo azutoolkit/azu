@@ -12329,6 +12329,15 @@ has already been decided.
 </div>
 
 
+## Offer it to agents as an MCP task
+
+When the work is one endpoint, an agent can start it itself as an [MCP task](/azu/reference/api/mcp#tasks).
+With `require "azu/mcp/tasks"` in both processes, `mcp_tool ..., task: true, confirm: true` makes each call a run
+that waits for a person at the step `confirm`. The agent gets a `taskId` at once and polls `tasks/get`. Your page
+decides with `Azu::Runs.approve(task_id, "confirm", principal: person)`, and the agent reads the endpoint's answer
+with `tasks/result`. The worker runs the call as the agent: the route's access rules apply, from a snapshot of the
+agent's roles and permissions, never its token.
+
 ## Verify
 
 Start a run and stop the worker while the run waits on `confirm`. Start the worker again, approve, and
@@ -12338,6 +12347,7 @@ Start a run and stop the worker while the run waits on `confirm`. Start the work
 ## See also
 
 - [Runs reference](/azu/reference/api/runs)
+- [MCP tasks](/azu/reference/api/mcp#tasks)
 - [Run background jobs](/azu/how-to/jobs/background-jobs)
 
 ---
@@ -18997,6 +19007,7 @@ app.server(app.default_handlers(handlers))
 | `open_world` | `Bool?` | left out | `openWorldHint` |
 | `confirm` | `Bool` | `false` | Every call asks the handler's `approval` first |
 | `arguments` | `Hash` or `NamedTuple` | `nil` | Other names for arguments: `{review: "number"}` lets the agent write `review` for the route's `:number` (a path parameter or a field of the request) |
+| `task` | `Bool` or `:required` | `nil` | The call may (`true`) or must (`:required`) run as an MCP task; see [Tasks](#tasks) |
 
 A hint that is left out lets the client assume the cautious default.
 
@@ -19011,6 +19022,7 @@ A hint that is left out lets the client assume the cautious default.
 | `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` answer |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
 | `on_initialize` | `Azu::MCP::OnInitialize?` | `nil` | `Proc(Client, HTTP::Server::Context, Nil)`, called on every `initialize` with `Client#name` and `Client#version` from the client's `clientInfo` |
+| `task_settings` | `Azu::MCP::TaskSettings` | `TaskSettings.new` | `poll_interval` (2 s), the `pollInterval` tasks suggest, and `wait` (30 s), how long `tasks/result` waits |
 
 ### `Azu::MCP`
 
@@ -19022,7 +19034,8 @@ A hint that is left out lets the client assume the cautious default.
 
 ## Behavior
 
-- **Methods.** `initialize`, `ping`, `tools/list` and `tools/call`. Any other method is answered with
+- **Methods.** `initialize`, `ping`, `tools/list`, `tools/call`, and with `azu/mcp/tasks` the
+  [task methods](#tasks). Any other method is answered with
   JSON-RPC error `-32601`. A notification (`notifications/initialized`) gets `202` and no body. A batch
   (a JSON array) is refused with `-32600`.
 - **Versions.** `initialize` answers with the client's `protocolVersion` when it is one of `PROTOCOL_VERSIONS`,
@@ -19062,10 +19075,80 @@ A hint that is left out lets the client assume the cautious default.
   is refused with a message that asks the agent to have a person run it.
 - **Catalog.** The tool list is built by the first request and kept: routes added later do not appear.
 
+## Tasks
+
+A tool that takes long, or that a person must allow, can run as an MCP task (protocol `2025-11-25`). The call is
+answered at once, a worker makes it as a durable [run](/azu/reference/api/runs), and the agent asks how it is going. Tasks need
+`require "azu/mcp/tasks"`, which loads `azu/runs` (joobq `~> 0.9` and Redis), and a worker process that runs
+`Azu::Runs.worker`.
+
+```crystal
+require "azu/mcp/tasks"
+
+struct ImportRequest
+  include Azu::Request
+
+  getter url : String
+
+  def initialize(@url = "")
+  end
+end
+
+struct ImportEndpoint
+  include Azu::Endpoint(ImportRequest, PostResponse)
+
+  post "/imports"
+  require_permissions :posts_write
+  mcp_tool "import_posts", task: true, confirm: true
+
+  def call : PostResponse
+    content_type "application/json"
+    PostResponse.new(import_request.url)
+  end
+end
+
+# Who may allow a confirm: true task (any person by default; an agent never does).
+Azu::MCP::Tasks.approve_by = Azu::Access.role("editor")
+```
+
+- **Declared.** `initialize` answers the `tasks` capability (`list`, `cancel`, `requests.tools.call`), and
+  `tools/list` gives a task tool `execution.taskSupport`: `optional` for `task: true`, `required` for
+  `task: :required`. Without `azu/mcp/tasks` neither is sent and every call runs at once.
+- **Starting.** A `tools/call` with `params.task` answers a `CreateTaskResult`: `taskId`, `status: "working"`,
+  `createdAt`, `lastUpdatedAt`, `ttl: null` and `pollInterval`. `params.task` on a tool without `task:`, and a
+  `task: :required` tool called without it, get `-32601`. A task needs a signed-in caller: without a principal
+  the call gets `-32600`.
+- **Who the call runs as.** The worker never saw the request, and the token is not stored. The run keeps a
+  `Runs::Snapshot` of the caller: id, roles, permissions and scopes, MFA, and for an agent its delegator. The
+  worker rebuilds the principal from it, so the route's `requires:`, roles and `authorize` decide as they would
+  have. `Runs.config.principal` replaces that with your own lookup (see [Runs](/azu/reference/api/runs#who-a-step-acts-as)).
+- **`tasks/get`.** The task, with `status` `working`, `completed`, `failed` or `cancelled`. A task waiting for
+  approval is `working` with `statusMessage` "waiting for a person's approval". A call whose result has
+  `isError` is `failed`, with the error's text as `statusMessage`.
+- **`tasks/result`.** The call's `CallToolResult`, exactly as a call without a task would have answered it, with
+  `_meta["io.modelcontextprotocol/related-task"]`. A task that never made the call (declined, no answer within a
+  day, cancelled, a caller who may no longer act) answers a result with `isError` that says why. It waits up to
+  `task_settings.wait` for a working task; after that it answers `-32603` "still working", and the agent polls
+  `tasks/get` and asks again.
+- **`tasks/cancel`.** Cancels a task that has not finished and answers it as `cancelled`. A finished task gets
+  `-32602`.
+- **`tasks/list`.** The caller's tasks, newest first, 50 a page, with an opaque `nextCursor`.
+- **Isolation.** A task belongs to the principal that called: anyone else, and an unknown `taskId`, get `-32602`
+  `No task <id>` on `tasks/get`, `tasks/result` and `tasks/cancel`, and do not see it in `tasks/list`.
+- **Approval.** With `task: true`, `confirm: true` does not refuse: the task waits at the step `confirm` until a
+  person calls `Azu::Runs.approve(task_id, "confirm", principal: person)` (from your own page, or `azu
+  runs:approve`). A decline fails the task with the note. The handler's `approval` proc still decides calls made
+  without a task.
+- **Retention.** Finished tasks stay until JoobQ's `Retention` removes them, so `ttl` is `null`.
+
 ## Limits
 
 - Tools only: there are no resources, prompts, sampling, elicitation or `listChanged` notifications, and no
-  server-sent event stream.
+  server-sent event stream (so no `notifications/tasks/status`: agents poll `tasks/get`).
+- `tasks/result` waits at most `task_settings.wait`, not until the task ends: an HTTP request without a stream
+  cannot be held open for hours.
+- A worker that stops during a task's call may make the call again on another worker: a tool that runs as a task
+  should be safe to repeat.
 - `tools/list` is not paginated.
 - WebSocket routes, channels and hand-written routables cannot be tools.
 - Handlers in the chain (CSRF, throttle, logging) run once for the request to `/mcp`, not once per tool call.
@@ -19639,6 +19722,26 @@ Each attempt runs in an `Azu::RequestContext` with the run's request id, so SQL 
 tagged with the request that started the run. Each attempt is also recorded in `Azu::JobStore` under the queue
 `runs`, with the class `<run>/<step>`.
 
+## Who a step acts as
+
+A step that acts for its caller in a worker that never saw the request (an [MCP task](/azu/reference/api/mcp#tasks) calling its
+tool) needs the caller's principal, and the token that proved it is not stored. `Runs::Snapshot.of(principal)`
+records what the principal could do (id, name, roles, permissions and scopes, MFA, `amr`, `acr`, and for an agent
+its delegator, supervisor, client and chain) without its claims or any credential, and `Snapshot#principal`
+rebuilds an `Auth::Identity` or `Auth::Agent` from it.
+
+`Runs.principal_for(actor, snapshot)` is what such a step calls. By default it rebuilds the snapshot's principal.
+Set `config.principal` to load the caller again instead: for your own principal class, or to stop the work of an
+agent revoked since the call (return nil, and the step fails without a retry).
+
+```crystal
+Azu::Runs.configure do |config|
+  config.principal = ->(actor : Azu::Runs::Actor, snapshot : Azu::Runs::Snapshot) {
+    actor.id == "revoked-agent" ? nil : snapshot.principal.as(Azu::Auth::Principal?)
+  }
+end
+```
+
 ## Configuration
 
 ```crystal
@@ -19647,6 +19750,8 @@ Azu::Runs.configure do |config|
   config.actor_check = ->(actor : Azu::Runs::Actor) { actor.id != "revoked-agent" }
   # Lets an operator read, list and cancel runs it did not start.
   config.visible = ->(principal : Azu::Auth::Principal, actor : Azu::Runs::Actor?) { principal.has_role?("ops") }
+  # The principal a step that acts for its caller runs as (see above); nil (the default) rebuilds the snapshot.
+  config.principal = nil
 end
 ```
 
