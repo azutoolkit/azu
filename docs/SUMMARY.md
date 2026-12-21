@@ -94,7 +94,6 @@
 * [Structured input](reference/api/structured.md)
 * [Contracts](reference/api/contracts.md)
 * [Runs](reference/api/runs.md)
-* [Verify](reference/api/verify.md)
 * [Testing](reference/api/testing.md)
 * [Simulation](reference/api/sim.md)
 * [Flight Recorder](reference/api/flight-recorder.md)
