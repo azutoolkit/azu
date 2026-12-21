@@ -16,6 +16,13 @@ const GITBOOK_KEYS = new Set(["layout", "icon", "cover", "coverY", "hidden"])
 const attr = (tag, name) => (tag.match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`)) || [])[1]
 const escapeAttr = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
 
+// A one-line value YAML cannot read as plain text (it holds ": " or " #", as a description in prose does), quoted.
+function readable(line) {
+  const pair = line.match(/^([A-Za-z_][\w-]*): (.+)$/)
+  if (!pair || /^["'>|\[{&*!]/.test(pair[2]) || !/: |:$| #/.test(pair[2])) return line
+  return `${pair[1]}: ${JSON.stringify(pair[2])}`
+}
+
 // Front matter without GitBook's own keys (a GitBook `layout:` object would break VitePress' `layout`).
 function frontMatter(text) {
   const match = text.match(/^---\n([\s\S]*?)\n---\n/)
@@ -26,7 +33,7 @@ function frontMatter(text) {
     const key = line.match(/^([A-Za-z_][\w-]*):/)
     if (key) skipping = GITBOOK_KEYS.has(key[1])
     else if (!/^\s/.test(line)) skipping = false
-    if (!skipping) kept.push(line)
+    if (!skipping) kept.push(readable(line))
   }
   const head = kept.some(line => line.trim()) ? `---\n${kept.join("\n")}\n---\n` : ""
   return { head, body: text.slice(match[0].length) }

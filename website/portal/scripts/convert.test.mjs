@@ -40,6 +40,12 @@ test("GitBook front matter keys are dropped", () => {
   assert.equal(run("---\ndescription: D\nlayout:\n  title:\n    visible: false\n---\n# T"), "---\ndescription: D\n---\n# T")
 })
 
+test("a front matter value YAML cannot read as plain text is quoted", () => {
+  assert.equal(run("---\ndescription: Run it: one service # here\ntitle: T\n---\n# T"), '---\ndescription: "Run it: one service # here"\ntitle: T\n---\n# T')
+  assert.equal(run('---\ndescription: "A: b"\n---\n# T'), '---\ndescription: "A: b"\n---\n# T')
+  assert.equal(run("---\ndescription: >-\n  A: b\n---\n# T"), "---\ndescription: >-\n  A: b\n---\n# T")
+})
+
 test("unknown blocks are reported", () => {
   assert.deepEqual(convert("{% swagger %}").warnings, ["line 1: unknown GitBook block {% swagger %}"])
 })
