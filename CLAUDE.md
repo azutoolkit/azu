@@ -317,7 +317,7 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
   each deploy replaces the whole branch), on a push that changes `website/**` and after each Crystal CI run on master.
   The classifier ignores `website/*`: a site-only push tests and releases nothing. `website/check.mjs` fails when a snippet
   in `website/src/snippets/` is no longer README code, so change both together
-- **Linter:** Ameba (`ameba ~> 1.7.0`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity
+- **Linter:** Ameba (`ameba ~> 1.7.1`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity
   10; `.ameba.yml` excludes, per rule, the files that broke it when the step was added (a baseline to shrink)
 - **Container:** crystallang/crystal:1.22.1
 - **Simulation:** both test jobs run `crystal spec -Dazu_sim spec/azu/sim` and `playground/sim/ledger_sim.cr` (the planted race must be found, the fixed ledger must be green)
