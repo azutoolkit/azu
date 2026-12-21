@@ -9,13 +9,68 @@ no dates, and no API on this page exists unless the [API reference](../reference
 
 ## Where Azu stands
 
-The changes since 0.5.48 are listed per release in [Breaking changes](../reference/breaking-changes.md):
+Azu is at 1.x. [Everything in the box](../explanation/features.md) describes each part, and
+[Breaking changes](../reference/breaking-changes.md) lists what changed in each release. What has shipped:
 
-- `Azu::App` is an application as a value (configuration plus router), with `routes` and `mount`.
+### Core
+
+- `Azu::App` is an application as a value (configuration plus router), with `routes` and `mount`; `include Azu`
+  is the single-app facade over it. See [App](../reference/api/app.md).
+- Routing runs on an in-house segment tree that `App#start` freezes. See [Router](../reference/api/router.md).
 - An endpoint answers `422` itself when its request contract fails validation, before `call` runs.
-- A default handler stack, graceful shutdown (`config.shutdown_timeout`) and an opt-in dev dashboard
-  (`require "azu/dev"`).
-- `require "azu"` starts nothing; `Azu.setup_logging` is explicit.
+- Content negotiation, streaming responses and server-sent events. See
+  [Content negotiation](../reference/api/content-negotiation.md) and [Streaming](../reference/api/streaming.md).
+- A default handler stack (`RequestId`, `Logger`, `Rescuer`, `SecurityHeaders`, `Static`), graceful shutdown
+  (`config.shutdown_timeout`) and boot checks that stop a misconfigured app before it binds.
+- `require "azu"` starts nothing; `Azu.setup_logging` is explicit. [Azu::Env](../reference/configuration/env.md)
+  loads `.env` files and reads secrets.
+- An OpenAPI 3.1 document generated from the endpoint contracts. See [OpenAPI](../reference/api/openapi.md).
+- Templates are preloaded outside development, and a syntax error fails the boot.
+
+### Real-time
+
+- WebSocket channels with one writer per connection and typed messages. See [Channel](../reference/api/channel.md).
+- [Presence](../reference/api/presence.md) across nodes, and one Redis pool shared by cache, pub/sub and
+  presence ([Redis](../reference/api/redis.md)).
+- Spark live components. See [Spark live views](../explanation/spark-live-views.md).
+
+### Security and identity
+
+- Principals, access requirements (roles, scopes, MFA), policies and DPoP-bound tokens. See
+  [Authentication and authorization](../reference/api/auth.md).
+- CSRF by `Origin`/`Referer`, `config.trusted_proxies`, and throttling with memory and Redis stores.
+
+### AI agents
+
+- Agent identity: `Azu::Auth::Agent`, `humans_only!`, `require_delegation` and `Handler::AgentGate`. See
+  [Agents](../reference/api/agents.md).
+- Endpoints as MCP tools (`mcp_tool`), with long calls as tasks. See [MCP tools](../reference/api/mcp.md).
+- `Azu::Structured` reads model output and webhooks into a request contract. See
+  [Structured input](../reference/api/structured.md).
+- Durable runs on JoobQ workflows, with approvals. See [Runs](../reference/api/runs.md).
+
+### Opt-in subsystems
+
+Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
+
+- [Mail](../reference/api/mail.md), [Vite](../reference/templates/vite.md), [Inertia](../reference/api/inertia.md)
+  and [Feature flags](../reference/api/features.md).
+- The [CQL bridge](../reference/api/cql-bridge.md) and the [JoobQ bridge](../reference/api/joobq-bridge.md).
+- Runtime [Contracts](../reference/api/contracts.md) (`expects`, `ensures`, `invariant`) and their lock file.
+
+### Testing and debugging
+
+- A test client for endpoints, sessions and WebSockets. See [Testing](../reference/api/testing.md).
+- Deterministic simulation: one seed drives the clock, randomness and scheduling, with SQLite, PostgreSQL and
+  JoobQ support. See [Simulation](../reference/api/sim.md).
+- The [Flight Recorder](../reference/api/flight-recorder.md) writes a replay bundle when a request raises.
+- The dev dashboard (errors, database, jobs, mail, features and the handler pipeline) and a development
+  exception page. See [Dev tools](../reference/dev/azu-dev.md).
+
+### Project
+
+- The website and a docs portal for the whole toolkit at [azutoolkit.org](https://azutoolkit.org/).
+- Every green push to `master` that changed code is a release (see [Release process](#release-process)).
 
 ## Directions
 
