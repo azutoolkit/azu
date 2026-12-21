@@ -213,7 +213,7 @@ function overview(list) {
   const cards = list.map(p => `  <a class="kit-card" href="${p.slug}/"><strong>${p.name}</strong> <span class="kit-version">v${p.version}</span><span>${p.tagline}</span></a>`).join("\n")
   return `---
 title: Azu Toolkit documentation
-description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI and Vintage.
+description: Documentation for Azu, CQL, JoobQ, JoobQUI, Authly, Session, the Azu CLI and Vintage.
 layout: doc
 aside: false
 prev: false
