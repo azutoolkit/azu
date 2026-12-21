@@ -5,7 +5,8 @@ name: Crystal CI
 # the documentation checks and nothing else, and releases nothing.
 on:
   push:
-    branches: [master]
+    # vintage/landing/**: the commit Vintage would land, pushed there to be tested first. Nothing is released from it.
+    branches: [master, "vintage/landing/**"]
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
@@ -60,9 +61,13 @@ jobs:
               esac
             done <<< "$1"
           }
+          # A landing branch is new, so it has no `before`: what it changes is its difference from master.
+          case "$REF" in refs/heads/vintage/landing/*) BEFORE=master ;; esac
           if [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
             files=$(gh api --paginate "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename') || files=""
           fi
+          # GitHub lists at most 300 files of a comparison: a longer list is incomplete, so everything runs.
+          [ "$(grep -c . <<< "$files")" -ge 300 ] && files=""
           if [ -z "$files" ]; then
             code=true; docs=true; spark=true
           else
@@ -362,6 +367,21 @@ jobs:
       - name: Run the concurrency specs with execution contexts (-Dazu_parallel_spec)
         if: ${{ !cancelled() }}
         run: crystal spec -Dazu_parallel_spec $CONCURRENCY_SPECS
+
+  # The one check Vintage waits for before it lands a change ("Checks that must pass" in the repository's settings).
+  # It ends last, so a change cannot land after the quick jobs have passed and before the slow ones have reported.
+  # A job the diff skipped does not hold it back.
+  ci-passed:
+    name: ci-passed
+    needs: [changes, spark-client, test, test-latest, test-mt, docs, docs-diagrams]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
 
   # Every push to master that changed code and passes every job (the oldest and the newest Crystal, the threaded specs
   # and the documentation checks; jobs the diff skipped do not block it) is a release: the job writes the version into shard.yml,
