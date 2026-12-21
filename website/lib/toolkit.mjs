@@ -571,7 +571,7 @@ ${bar("terminal")}
     <div>
       <p class="eyebrow amber">Connect an agent</p>
       <h2>Claude Code, or anything that speaks MCP</h2>
-      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has seven tools: open a review, read the feedback, wait for work, report progress, reply, and ask to land.</p>
+      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has eleven tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
       <div class="window" data-copy>
 ${bar("terminal")}
 {{code toolkit/vintage-agent.sh}}
