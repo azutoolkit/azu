@@ -20,7 +20,7 @@ development_dependencies:
     version: ~> 1.0
   joobq:
     github: azutoolkit/joobq
-    version: ~> 0.8.2
+    version: ~> 0.9
   sqlite3:
     github: crystal-lang/crystal-sqlite3
     version: ~> 0.21.0

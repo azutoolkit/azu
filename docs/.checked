@@ -122,3 +122,5 @@ docs/reference/api/flight-recorder.md
 docs/how-to/ai/work-with-coding-agents.md
 docs/reference/api/contracts.md
 docs/how-to/testing/guard-behavior-with-contracts.md
+docs/reference/api/runs.md
+docs/how-to/jobs/run-agent-work-durably.md
