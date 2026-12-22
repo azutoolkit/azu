@@ -14894,7 +14894,7 @@ clients that do not ask for it.
 dependencies:
   http2:
     github: azutoolkit/http2
-    version: ~> 0.1.0
+    version: ~> 0.1.1
 ```
 
 ```bash
@@ -14959,6 +14959,7 @@ module MyApp
     config.http2.max_header_list_size = 16_384 # bytes of request headers
     config.http2.idle_timeout = 60.seconds     # a connection with no request in flight
     config.http2.stall_timeout = 30.seconds    # a client that stops reading a response, or goes silent mid-request
+    config.http2.min_transfer_rate = 1024      # bytes a second a client must send or take (SERVER_MIN_BODY_RATE)
     config.http2.drain_timeout = 30.seconds    # requests in flight when the server shuts down
   end
 end
@@ -14967,11 +14968,39 @@ end
 `SERVER_MAX_CONNECTIONS` counts HTTP/2 connections too. The other `SERVER_*` timeouts describe one HTTP/1 request on
 a connection and do not apply to HTTP/2 connections, which use the timeouts above.
 
+`min_transfer_rate` stops a client that sends a request body, or takes a response, a byte at a time to keep a handler
+busy: the time the server waits for it is paid for by its bytes, with `stall_timeout` of credit. A quiet event stream is not
+affected. Set it to 0 for request bodies that are meant to trickle in.
+
 A client that floods a connection (requests cancelled as soon as they are opened, endless header blocks, pings,
 settings, empty frames) is disconnected; `reset_burst`, `reset_rate`, `control_burst` and `control_rate` set how much
 is tolerated.
 
 To keep a build that requires `azu/http2` on HTTP/1.1, set `HTTP2_ENABLED=false`.
+
+## Make pages load faster
+
+- **Order.** Browsers say what they need first (the `Priority` header, RFC 9218), and responses are sent in that order.
+  In HTML, `fetchpriority="high"` on the main image is enough to use it.
+- **Early hints.** An endpoint that needs time can tell the browser what to load meanwhile (103 Early Hints):
+
+  ```crystal
+  def call : DashboardPage
+    early_hints "</app.css>; rel=preload; as=style"
+    DashboardPage.new(Reports.slow_query)
+  end
+  ```
+
+  Over HTTP/1.1 only the response carries the links.
+- **Compression.** `Static` compresses text files; add
+  [`Handler::Compression`](/azu/reference/handlers/built-in#handlercompression) for pages and JSON.
+- **Undo HTTP/1.1 workarounds.** One connection carries all requests, so spreading assets over several host names, or
+  packing small images into one, now costs more than it saves.
+
+### Behind a reverse proxy or CDN
+
+Browsers negotiate HTTP/2 with the proxy, not with the application, so the proxy decides about priorities and whether it
+passes 103 on. Turn off its response buffering for [event streams](/azu/reference/api/streaming).
 
 ## What stays on HTTP/1.1
 
@@ -18204,6 +18233,28 @@ end
 - `to : String` - Redirect URL
 - `status : Int32 = 303` - HTTP status code
 
+### early_hints
+
+Tell the browser what to load while the endpoint works (103 Early Hints). The links are also sent with the response.
+
+```crystal
+struct ReportEndpoint
+  include Azu::Endpoint(Azu::Request, Azu::Response::Empty)
+
+  get "/report"
+
+  def call : Azu::Response::Empty
+    early_hints "</app.css>; rel=preload; as=style"
+    Azu::Response::Empty.new
+  end
+end
+```
+
+**Parameters:**
+- `*links : String` - values of `Link` headers
+
+It returns whether the hints were sent: only over [HTTP/2](/azu/how-to/deployment/enable-http2).
+
 ### Path parameters
 
 ```crystal
@@ -20866,7 +20917,15 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
-No breaking change is waiting for a release.
+**`Handler::Compression` compresses text only.** Images, archives, `woff2` fonts, `206` answers, `Cache-Control:
+no-transform` and bodies known to be shorter than 860 bytes are sent as they are. `Static` no longer compresses `.woff` and `.woff2`.
+
+**`Static` sends other `ETag`s.** They hold the file's time and size, so browsers fetch each file once more. A `304` no longer has a
+`Content-Length`.
+
+**`azu/http2` needs `http2` 0.1.1 for its new limits**, and ends request bodies and responses that move below
+`SERVER_MIN_BODY_RATE` (1024 bytes a second), as HTTP/1.1 request bodies did. See
+[Enable HTTP/2](/azu/how-to/deployment/enable-http2#limits).
 
 ## 1.2.0 to 1.6.0
 
@@ -23154,7 +23213,7 @@ are refused too. Only the root `/.well-known/` counts, whatever the case it is w
 an app that needs JSON names the file `.json` or answers from a route.
 
 Files that are compressed on the fly (when the client accepts it and the file is over 860 bytes) are the text types:
-`.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2`,
+`.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf`,
 matched without regard to the case of the extension.
 
 To serve a type of your own, list it. The extension is lower-cased and gets its leading dot; it is exact (no wildcard), and
@@ -23169,6 +23228,8 @@ Other behavior:
 - A file whose name carries a content hash (`app-3f2a9c1b.css`) is sent with
   `public, max-age=31536000, immutable`; every other file with `cache_control` (`public, no-cache` by default).
 - Responses carry a weak `ETag` and `Vary: Accept-Encoding`; a matching `If-None-Match` answers `304`.
+  The tag is made of the file's modification time and size. A build that gives every file the same time can still ship a
+  change of equal size under the same tag: give such files names with a content hash.
 - `Range: bytes=0-4` answers `206` with `Content-Range`; a range past the end answers `416`.
 - `GET /` serves `index.html` of the directory.
 - Text files (the extensions listed under "Which files are served") larger than 860 bytes are gzip or deflate compressed
@@ -23196,8 +23257,10 @@ Azu::Handler::Compression.new
 ```
 
 The standard library's `HTTP::CompressHandler`: gzip or deflate for clients that send `Accept-Encoding`, with
-`Vary: Accept-Encoding` on every response it decides on, so a cache never serves one client's body to another; an
-event stream (`text/event-stream`) is left alone. It is not in the default stack. `Static` already compresses and sets
+`Vary: Accept-Encoding` on every response it decides on, so a cache never serves one client's body to another. It
+compresses text, JSON, XML, JavaScript, SVG, WebAssembly and uncompressed fonts, and answers without a `Content-Type`. Left alone:
+other types (images, archives, `woff2`), event streams, parts of a file (`206`), `Cache-Control: no-transform`,
+and bodies whose `Content-Length` is below 860 bytes. It is not in the default stack. `Static` already compresses and sets
 its own length, so place `Compression` after `Static`.
 
 ::: warning
@@ -36237,7 +36300,7 @@ JSON String. It is opt-in because a large response can commit headers before ser
 
 An endpoint returns an object whose `render` produces the body; it is written to the connection by `<<`. Small
 bodies are buffered by the standard library and written when the endpoint returns, large ones leave while they are
-written. `Static` sends files with a weak `ETag` derived from the file's modification time, answers `304` to a matching
+written. `Static` sends files with a weak `ETag` derived from the file's modification time and size, answers `304` to a matching
 `If-None-Match`, serves byte ranges, and gzips or deflates compressible types larger than 860 bytes when the client
 accepts it. `Compression` gives other responses the
 standard library's gzip.
@@ -57713,7 +57776,7 @@ JoobQ.forge
 crystal run src/worker.cr
 ```
    In an Azu application, `azu jobs:worker` is the CLI's own entry point; run your file directly if it starts more services.
-3. To list the process on JoobQUI's Workers page, call `JoobQ::WorkerRegistry.new.start` before `forge`.
+3. The process shows on JoobQUI's Workers page within seconds: `forge` starts its heartbeat. With JoobQ 0.9.0 or earlier, call `JoobQ::WorkerRegistry.new.start` before `forge` yourself; it stays correct on later versions.
 
 ## Start Pro workflow workers
 
@@ -59017,7 +59080,7 @@ Next compare producer and worker Redis host, port, database, and TLS configurati
 
 Use `azu jobs:status --json` from the application directory. Confirm the initializer is loadable and workers are registered/alive. Very short jobs may finish between polls; inspect completion history or logs rather than expecting a permanent processing count.
 
-The released `forge` does not automatically start `WorkerRegistry`. An empty worker list is therefore possible even while jobs complete; see [release-specific notes](/joobq/reference/compatibility).
+`forge` in JoobQ 0.9.0 and earlier does not start `WorkerRegistry`, so the worker list can be empty while jobs complete. Update JoobQ, or call `JoobQ::WorkerRegistry.new.start` before `forge`; see [release-specific notes](/joobq/reference/compatibility).
 
 The legacy queue view does not automatically include Delivery receipts or Pro workflow history. Use the matching integration and [management guide](/joobq/reference/azu-cli-and-terminal). An unavailable provider is different from zero work.
 
@@ -59472,7 +59535,7 @@ A stored job carries its format version as `"v"`. See [Recover and migrate](/joo
 
 | Class | Use |
 | --- | --- |
-| `JoobQ::WorkerRegistry.new.start` | Heartbeat every 10 s to `joobq:v1:worker:<id>` (TTL 30 s), indexed in `joobq:v1:workers` |
+| `JoobQ::WorkerRegistry.new.start` | Started by `forge` unless one runs already. Heartbeat every 10 s to `joobq:v1:worker:<id>` (TTL 30 s), indexed in `joobq:v1:workers` |
 | `JoobQ::Events.subscribe(JoobQ::RedisEventSink.new)` | Writes this process's lifecycle events to `joobq:v1:events` and publishes them on `joobq:v1:events:live` |
 | `JoobQ::JSONLogFormatter` | `Log::Formatter` for NDJSON log records |
 | `JoobQ::ManagementPolicy.from_env` | Reads `JOOBQ_API_READER_TOKEN`, `JOOBQ_API_OPERATOR_TOKEN`, `JOOBQ_API_ADMIN_TOKEN` |
@@ -60666,7 +60729,7 @@ A job put back at shutdown runs again from the start on the next worker. Its `pe
 :::
 
 ::: info
-**JoobQUI.** The Workers page shows each worker process that runs `JoobQ::WorkerRegistry.new.start`, with its heartbeat and the CPU and memory (RSS) it reports. Changing a queue's concurrency from the console stores the new count in Redis (`joobq:v1:config:<name>`).
+**JoobQUI.** The Workers page shows each worker process with a running `JoobQ::WorkerRegistry` (`forge` starts it; up to 0.9.0 the application must), with its heartbeat and the CPU and memory (RSS) it reports. Changing a queue's concurrency from the console stores the new count in Redis (`joobq:v1:config:<name>`); the heartbeat applies it in each process within 10 seconds.
 :::
 
 ## Next steps
@@ -61553,7 +61616,7 @@ Drained cleanly: true
 
 *Explanation · Core · Pro · JoobQUI*
 
-Core records what happens in Redis: a latency histogram and counters always, and lifecycle events and worker heartbeats once your worker process turns them on. Pro adds in-process metrics, percentiles and alerts, and JoobQUI turns the Redis data into a live console and a Prometheus `/metrics` endpoint.
+Core records what happens in Redis: a latency histogram and counters always, worker heartbeats from every process that runs `forge`, and lifecycle events once your process turns them on. Pro adds in-process metrics, percentiles and alerts, and JoobQUI turns the Redis data into a live console and a Prometheus `/metrics` endpoint.
 
 ## When to use it
 
@@ -61575,7 +61638,7 @@ flowchart LR
   P[Pro metrics middleware] --> J[/joobq/metrics, /joobq/percentiles JSON/]
 ```
 
-Core emits lifecycle events (`job.enqueued`, `job.started`, `job.completed`, `job.retrying`, `job.dead`, `queue.paused`, ...); with `JoobQ::Events.subscribe(JoobQ::RedisEventSink.new)` in a process, its events go to a capped Redis stream and a live channel. Heartbeats need `JoobQ::WorkerRegistry.new.start` in the worker process; `forge` starts neither. Neither Core nor Pro serves Prometheus over HTTP; JoobQUI does, from what Core stores in Redis. Pro's metrics middleware adds JSON routes to Core's management API.
+Core emits lifecycle events (`job.enqueued`, `job.started`, `job.completed`, `job.retrying`, `job.dead`, `queue.paused`, ...); with `JoobQ::Events.subscribe(JoobQ::RedisEventSink.new)` in a process, its events go to a capped Redis stream and a live channel. `forge` does not subscribe that sink for you. It does start the worker heartbeat (after 0.9.0; before that, call `JoobQ::WorkerRegistry.new.start` yourself). Neither Core nor Pro serves Prometheus over HTTP; JoobQUI does, from what Core stores in Redis. Pro's metrics middleware adds JSON routes to Core's management API.
 
 ## Example
 
@@ -63257,6 +63320,7 @@ the proxy's address, so the server must be told which header carries the real on
 ```sh
 JOOBQUI_CLIENT_IP_HEADER=X-Real-IP        # Caddy and nginx, when configured to set it
 JOOBQUI_CLIENT_IP_HEADER=Fly-Client-IP    # Fly
+JOOBQUI_CLIENT_IP_HEADER=CF-Connecting-IP # Cloudflare, and Render, which sits behind it
 ```
 
 It is also a setting on the console's **Settings** page, and it applies within seconds.
@@ -63271,7 +63335,9 @@ passes on a header the caller sent, the caller chooses the address its rate limi
 in, and make it replace the header on every request.
 :::
 
-Without it a production server warns at start and counts every visitor as one client.
+Without it a production server warns at start and counts every visitor as one client. It does not believe the proxy's
+`X-Forwarded-Proto` either, so every worker that joins with a token (**Settings → Workers**) is refused with
+`403 https_required`, also when it calls the `https://` address.
 
 With no proxy at all, leave it unset (in the Compose file: `JOOBQUI_CLIENT_IP_HEADER=` in `deploy/.env`).
 
@@ -71241,6 +71307,8 @@ A worker that does not show up, work that is not picked up, and calls the server
 | `503 sdk_token_not_configured` | The server has no SDK token | Save one in **Settings → Security** |
 | `401 sdk_token_required` | The worker sends no token, or another one | Give it the same value, without a trailing newline |
 | A certificate error | The worker does not trust the server's certificate | Use a certificate from a public CA, or add yours to the worker's trust store |
+| `403 https_required`, or `refused to serve the join bundle` | A `--worker` with a join token calls a server behind a proxy that ends TLS, and the server does not know the proxy | Set [the client address header](/joobqui/operate/deploy/proxy#the-client-address) on the server |
+| Nothing: a Crystal worker runs jobs and is not listed | `JoobQ.forge` up to 0.9.0 does not register the process | Call `JoobQ::WorkerRegistry.new.start` before `JoobQ.forge`. Joining with a token does not register it |
 | Nothing, and the worker exited | It failed at start | Read the worker's own log |
 
 A worker retries quietly while the server cannot be reached (250 ms, doubling up to 5 seconds), so a wrong address
@@ -73835,7 +73903,7 @@ A worker sent a join token that is unknown, revoked or expired.
 
 A worker sent its join token over plain HTTP from another host.
 
-- **What to do:** Point JOOBQUI_URL at the server's HTTPS address.
+- **What to do:** Point JOOBQUI_URL at the server's HTTPS address. If a proxy ends TLS in front of the server, set JOOBQUI_CLIENT_IP_HEADER on the server (Settings, Access, Client address header).
 - **API code:** `https_required`
 - **Since:** 0.7.2
 
@@ -91936,6 +92004,9 @@ on.
 ::: warning
 Turning this on sends the diff of each new revision, the review's title and description, and `INVARIANTS.md`
 to the provider you chose, under your key and your agreement with them. You pay the provider for what is read.
+
+It also lets someone with write access ask for a [resolution of a review's conflicts](/vintage/how-to/review/resolve-conflicts#ask-a-model).
+That sends the conflicting lines of the change **and of the target branch**, and only when someone presses the button.
 :::
 
 ## What a review shows
@@ -92033,6 +92104,20 @@ Vintage fills in an answer, with its reason, when the lines alone suggest one:
 - one side already has all the lines the other added, and more.
 
 It still counts as undecided until you press **Preview**.
+
+### Ask a model
+
+Where an owner switched the [model check](/vintage/how-to/review/check-against-invariants) on for the repository, the page has a button
+**Suggest a resolution**. Vintage first keeps the choices you made, then asks your organization's model. Its lines appear
+above the choices of each conflict, with one sentence saying why. Choose **Use the model's lines** to take them; the
+preview then puts them in the editor, where you can change them.
+
+- Nothing is chosen for you, and a conflict the model cannot settle gets no proposal. Check the lines as you would a
+  colleague's: a model can be wrong, and the code it reads can try to mislead it.
+- Lines from a model count as lines you wrote, unless they are what one side has, or both.
+- The question is asked once for the same two commits, and again on request when it failed.
+- What is sent: the conflicting lines of both sides, up to 8 lines around each, and what this review and those behind the
+  other side say. A file hidden from anyone is never sent.
 
 ### Who approves afterwards
 
@@ -92499,6 +92584,7 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_reply_to_thread` | A reply in a thread of the agent's own review, or in a thread it opened as a reviewer; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
 | `vintage_get_review_diff` | The diff of a review's latest revision: files with their risk and tags, hunks with numbered lines |
+| `vintage_get_conflicts` | Both sides of each conflict between a review and its target branch, and the reviews that wrote the other side |
 | `vintage_search_code` | Finds text in the code of the agent's repositories, or in a review's code as its latest revision leaves it |
 | `vintage_open_thread` | A thread on a line of a review the agent was asked to review |
 | `vintage_give_verdict` | Finishes a `review` task: `approve`, `changes` or `comment`, with a summary and the head it read. See [Agent review](/vintage/explanation/agent-review) |
@@ -92531,6 +92617,7 @@ Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (n
 | `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` |
+| `GET /api/v1/reviews/{number}/conflicts` | `vintage_get_conflicts` |
 | `GET /api/v1/search` | `vintage_search_code` |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` |
@@ -94049,6 +94136,7 @@ certificate is always checked.
 | `vintage submit` | Opens a review for a pushed branch, or adds a revision to one | `POST /changesets` |
 | `vintage review NUMBER` | A review's state, policy, landing, model check and threads | `GET /reviews/{number}` |
 | `vintage diff NUMBER` | The diff of the review's latest read revision | `GET /reviews/{number}/diff` |
+| `vintage conflicts NUMBER` | What keeps the review from merging: both sides of each conflict | `GET /reviews/{number}/conflicts` |
 | `vintage land NUMBER` | Asks for the review to be landed | `POST /reviews/{number}/land` |
 | `vintage work` | Waits for the agent's next task | `POST /work` |
 | `vintage progress TASK MESSAGE` | Says what the agent is doing on a task | `POST /tasks/{id}/progress` |
@@ -94337,6 +94425,24 @@ review's repository may read it.
 | `truncated`, `left_out` | About 4,000 lines come back at most. The files past that are named in `left_out`; `truncated` is also true when the revision itself kept only part of the change |
 | `hidden` | How many files the organization's rules keep from you ([Hidden paths](/vintage/reference/policy-file#hidden-paths)). They are not in `files`; a review with any is not yours to judge |
 
+### `vintage_get_conflicts`
+
+What keeps a review from merging into its target branch. Any agent given the review's repository may read it. It changes
+nothing: an agent resolves a conflict on its own branch and submits a revision.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+
+| Field | Meaning |
+| --- | --- |
+| `review`, `base`, `merges` | The review, its target branch, and whether it merges. `files` is empty when it does |
+| `head_sha`, `target_sha` | The two commits that were merged |
+| `files` | Each with `path`, `problem` (why it has no lines to read: deleted on one side, not text, too large; else null) and `conflicts` |
+| `files[].conflicts` | `before` (the lines both sides started from), `target` and `change` (what each side has now), `target_line` and `change_line`, `sources`, `exact` and `hint` (what the texts alone suggest, or null) |
+| `sources` | Up to 3 commits that wrote the target branch's side: `commit`, `author`, `title` and, where Vintage landed it, `review`, `intent` and `why`. With `exact` false the lines are gone, and these are the commits that changed the file |
+| `left_out`, `hidden` | Files left out to keep the answer small, and how many the organization's rules keep from you |
+
 ### `vintage_open_thread`
 
 A thread on a line of the diff, or about the whole change, from an agent that holds a `review` task on the review.
@@ -94418,6 +94524,7 @@ request that names another site's `Origin` is refused.
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
 | `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` | none |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` | `path` (a query parameter) |
+| `GET /api/v1/reviews/{number}/conflicts` | `vintage_get_conflicts` | |
 | `GET /api/v1/search` | `vintage_search_code` | `query`, `repository`, `path`, `review`, `regex`, `match_case`, `word` (query parameters) |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` | `body`, `path`, `line`, `side` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` | `verdict`, `summary`, `head`, `task` |
@@ -94975,8 +95082,10 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Hunks searched for moved blocks | 400 |
 | Code search | A query of 2 to 200 characters; 20 repositories a search; 200 matching lines a repository and 50 a file; a line is cut at 400 characters; 5 seconds and 1 MB a repository; 30 searches a minute for one person or agent (`SEARCH_RATE_LIMIT`) |
 | Model check | `INVARIANTS.md` up to 64 KB and a diff up to 400 KB, else nothing is sent; at most 20 findings a revision; a summary of 1,500 characters and a finding of 500; one check a revision; a busy provider is asked 3 times; an answer is waited for 5 minutes |
+| Model suggestion for conflicts | 200,000 characters of conflicts, else nothing is sent; 50,000 characters of lines a conflict; asked once for the same two commits |
+| Conflicts on one page | 100; a file past that is only named |
 | Blame | One file at a time, for at most 2,000 earlier lines; past that the page says so |
-| Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out` |
+| Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out`. The same for `vintage_get_conflicts` |
 
 ## Lists
 

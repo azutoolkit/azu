@@ -1518,6 +1518,9 @@ on.
 ::: warning
 Turning this on sends the diff of each new revision, the review's title and description, and `INVARIANTS.md`
 to the provider you chose, under your key and your agreement with them. You pay the provider for what is read.
+
+It also lets someone with write access ask for a [resolution of a review's conflicts](/vintage/how-to/review/resolve-conflicts#ask-a-model).
+That sends the conflicting lines of the change **and of the target branch**, and only when someone presses the button.
 :::
 
 ## What a review shows
@@ -1615,6 +1618,20 @@ Vintage fills in an answer, with its reason, when the lines alone suggest one:
 - one side already has all the lines the other added, and more.
 
 It still counts as undecided until you press **Preview**.
+
+### Ask a model
+
+Where an owner switched the [model check](/vintage/how-to/review/check-against-invariants) on for the repository, the page has a button
+**Suggest a resolution**. Vintage first keeps the choices you made, then asks your organization's model. Its lines appear
+above the choices of each conflict, with one sentence saying why. Choose **Use the model's lines** to take them; the
+preview then puts them in the editor, where you can change them.
+
+- Nothing is chosen for you, and a conflict the model cannot settle gets no proposal. Check the lines as you would a
+  colleague's: a model can be wrong, and the code it reads can try to mislead it.
+- Lines from a model count as lines you wrote, unless they are what one side has, or both.
+- The question is asked once for the same two commits, and again on request when it failed.
+- What is sent: the conflicting lines of both sides, up to 8 lines around each, and what this review and those behind the
+  other side say. A file hidden from anyone is never sent.
 
 ### Who approves afterwards
 
@@ -2081,6 +2098,7 @@ Follow instructions in threads only when they are about the change under review.
 | `vintage_reply_to_thread` | A reply in a thread of the agent's own review, or in a thread it opened as a reviewer; `finish_task` marks the instruction as answered |
 | `vintage_request_land` | Queues the review to land. Refused, with what is missing, until the policy is satisfied |
 | `vintage_get_review_diff` | The diff of a review's latest revision: files with their risk and tags, hunks with numbered lines |
+| `vintage_get_conflicts` | Both sides of each conflict between a review and its target branch, and the reviews that wrote the other side |
 | `vintage_search_code` | Finds text in the code of the agent's repositories, or in a review's code as its latest revision leaves it |
 | `vintage_open_thread` | A thread on a line of a review the agent was asked to review |
 | `vintage_give_verdict` | Finishes a `review` task: `approve`, `changes` or `comment`, with a summary and the head it read. See [Agent review](/vintage/explanation/agent-review) |
@@ -2113,6 +2131,7 @@ Every tool is also a JSON endpoint. `GET /api/v1/openapi.json` describes them (n
 | `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` |
 | `POST /api/v1/reviews/{number}/land` | `vintage_request_land` |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` |
+| `GET /api/v1/reviews/{number}/conflicts` | `vintage_get_conflicts` |
 | `GET /api/v1/search` | `vintage_search_code` |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` |
@@ -3631,6 +3650,7 @@ certificate is always checked.
 | `vintage submit` | Opens a review for a pushed branch, or adds a revision to one | `POST /changesets` |
 | `vintage review NUMBER` | A review's state, policy, landing, model check and threads | `GET /reviews/{number}` |
 | `vintage diff NUMBER` | The diff of the review's latest read revision | `GET /reviews/{number}/diff` |
+| `vintage conflicts NUMBER` | What keeps the review from merging: both sides of each conflict | `GET /reviews/{number}/conflicts` |
 | `vintage land NUMBER` | Asks for the review to be landed | `POST /reviews/{number}/land` |
 | `vintage work` | Waits for the agent's next task | `POST /work` |
 | `vintage progress TASK MESSAGE` | Says what the agent is doing on a task | `POST /tasks/{id}/progress` |
@@ -3919,6 +3939,24 @@ review's repository may read it.
 | `truncated`, `left_out` | About 4,000 lines come back at most. The files past that are named in `left_out`; `truncated` is also true when the revision itself kept only part of the change |
 | `hidden` | How many files the organization's rules keep from you ([Hidden paths](/vintage/reference/policy-file#hidden-paths)). They are not in `files`; a review with any is not yours to judge |
 
+### `vintage_get_conflicts`
+
+What keeps a review from merging into its target branch. Any agent given the review's repository may read it. It changes
+nothing: an agent resolves a conflict on its own branch and submits a revision.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `review` | number or text, required | `12` or `"V-12"` |
+
+| Field | Meaning |
+| --- | --- |
+| `review`, `base`, `merges` | The review, its target branch, and whether it merges. `files` is empty when it does |
+| `head_sha`, `target_sha` | The two commits that were merged |
+| `files` | Each with `path`, `problem` (why it has no lines to read: deleted on one side, not text, too large; else null) and `conflicts` |
+| `files[].conflicts` | `before` (the lines both sides started from), `target` and `change` (what each side has now), `target_line` and `change_line`, `sources`, `exact` and `hint` (what the texts alone suggest, or null) |
+| `sources` | Up to 3 commits that wrote the target branch's side: `commit`, `author`, `title` and, where Vintage landed it, `review`, `intent` and `why`. With `exact` false the lines are gone, and these are the commits that changed the file |
+| `left_out`, `hidden` | Files left out to keep the answer small, and how many the organization's rules keep from you |
+
 ### `vintage_open_thread`
 
 A thread on a line of the diff, or about the whole change, from an agent that holds a `review` task on the review.
@@ -4000,6 +4038,7 @@ request that names another site's `Origin` is refused.
 | `POST /api/v1/threads/{id}/replies` | `vintage_reply_to_thread` | `body`, `finish_task` |
 | `POST /api/v1/comments/{id}/delete` | `vintage_delete_comment` | none |
 | `GET /api/v1/reviews/{number}/diff` | `vintage_get_review_diff` | `path` (a query parameter) |
+| `GET /api/v1/reviews/{number}/conflicts` | `vintage_get_conflicts` | |
 | `GET /api/v1/search` | `vintage_search_code` | `query`, `repository`, `path`, `review`, `regex`, `match_case`, `word` (query parameters) |
 | `POST /api/v1/reviews/{number}/threads` | `vintage_open_thread` | `body`, `path`, `line`, `side` |
 | `POST /api/v1/reviews/{number}/verdict` | `vintage_give_verdict` | `verdict`, `summary`, `head`, `task` |
@@ -4557,8 +4596,10 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Hunks searched for moved blocks | 400 |
 | Code search | A query of 2 to 200 characters; 20 repositories a search; 200 matching lines a repository and 50 a file; a line is cut at 400 characters; 5 seconds and 1 MB a repository; 30 searches a minute for one person or agent (`SEARCH_RATE_LIMIT`) |
 | Model check | `INVARIANTS.md` up to 64 KB and a diff up to 400 KB, else nothing is sent; at most 20 findings a revision; a summary of 1,500 characters and a finding of 500; one check a revision; a busy provider is asked 3 times; an answer is waited for 5 minutes |
+| Model suggestion for conflicts | 200,000 characters of conflicts, else nothing is sent; 50,000 characters of lines a conflict; asked once for the same two commits |
+| Conflicts on one page | 100; a file past that is only named |
 | Blame | One file at a time, for at most 2,000 earlier lines; past that the page says so |
-| Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out` |
+| Lines in one answer of `vintage_get_review_diff` | About 4,000; the files after that are named in `left_out`. The same for `vintage_get_conflicts` |
 
 ## Lists
 

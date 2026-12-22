@@ -986,7 +986,7 @@ JoobQ.forge
 crystal run src/worker.cr
 ```
    In an Azu application, `azu jobs:worker` is the CLI's own entry point; run your file directly if it starts more services.
-3. To list the process on JoobQUI's Workers page, call `JoobQ::WorkerRegistry.new.start` before `forge`.
+3. The process shows on JoobQUI's Workers page within seconds: `forge` starts its heartbeat. With JoobQ 0.9.0 or earlier, call `JoobQ::WorkerRegistry.new.start` before `forge` yourself; it stays correct on later versions.
 
 ## Start Pro workflow workers
 
@@ -2290,7 +2290,7 @@ Next compare producer and worker Redis host, port, database, and TLS configurati
 
 Use `azu jobs:status --json` from the application directory. Confirm the initializer is loadable and workers are registered/alive. Very short jobs may finish between polls; inspect completion history or logs rather than expecting a permanent processing count.
 
-The released `forge` does not automatically start `WorkerRegistry`. An empty worker list is therefore possible even while jobs complete; see [release-specific notes](/joobq/reference/compatibility).
+`forge` in JoobQ 0.9.0 and earlier does not start `WorkerRegistry`, so the worker list can be empty while jobs complete. Update JoobQ, or call `JoobQ::WorkerRegistry.new.start` before `forge`; see [release-specific notes](/joobq/reference/compatibility).
 
 The legacy queue view does not automatically include Delivery receipts or Pro workflow history. Use the matching integration and [management guide](/joobq/reference/azu-cli-and-terminal). An unavailable provider is different from zero work.
 
@@ -2745,7 +2745,7 @@ A stored job carries its format version as `"v"`. See [Recover and migrate](/joo
 
 | Class | Use |
 | --- | --- |
-| `JoobQ::WorkerRegistry.new.start` | Heartbeat every 10 s to `joobq:v1:worker:<id>` (TTL 30 s), indexed in `joobq:v1:workers` |
+| `JoobQ::WorkerRegistry.new.start` | Started by `forge` unless one runs already. Heartbeat every 10 s to `joobq:v1:worker:<id>` (TTL 30 s), indexed in `joobq:v1:workers` |
 | `JoobQ::Events.subscribe(JoobQ::RedisEventSink.new)` | Writes this process's lifecycle events to `joobq:v1:events` and publishes them on `joobq:v1:events:live` |
 | `JoobQ::JSONLogFormatter` | `Log::Formatter` for NDJSON log records |
 | `JoobQ::ManagementPolicy.from_env` | Reads `JOOBQ_API_READER_TOKEN`, `JOOBQ_API_OPERATOR_TOKEN`, `JOOBQ_API_ADMIN_TOKEN` |
@@ -3939,7 +3939,7 @@ A job put back at shutdown runs again from the start on the next worker. Its `pe
 :::
 
 ::: info
-**JoobQUI.** The Workers page shows each worker process that runs `JoobQ::WorkerRegistry.new.start`, with its heartbeat and the CPU and memory (RSS) it reports. Changing a queue's concurrency from the console stores the new count in Redis (`joobq:v1:config:<name>`).
+**JoobQUI.** The Workers page shows each worker process with a running `JoobQ::WorkerRegistry` (`forge` starts it; up to 0.9.0 the application must), with its heartbeat and the CPU and memory (RSS) it reports. Changing a queue's concurrency from the console stores the new count in Redis (`joobq:v1:config:<name>`); the heartbeat applies it in each process within 10 seconds.
 :::
 
 ## Next steps
@@ -4826,7 +4826,7 @@ Drained cleanly: true
 
 *Explanation · Core · Pro · JoobQUI*
 
-Core records what happens in Redis: a latency histogram and counters always, and lifecycle events and worker heartbeats once your worker process turns them on. Pro adds in-process metrics, percentiles and alerts, and JoobQUI turns the Redis data into a live console and a Prometheus `/metrics` endpoint.
+Core records what happens in Redis: a latency histogram and counters always, worker heartbeats from every process that runs `forge`, and lifecycle events once your process turns them on. Pro adds in-process metrics, percentiles and alerts, and JoobQUI turns the Redis data into a live console and a Prometheus `/metrics` endpoint.
 
 ## When to use it
 
@@ -4848,7 +4848,7 @@ flowchart LR
   P[Pro metrics middleware] --> J[/joobq/metrics, /joobq/percentiles JSON/]
 ```
 
-Core emits lifecycle events (`job.enqueued`, `job.started`, `job.completed`, `job.retrying`, `job.dead`, `queue.paused`, ...); with `JoobQ::Events.subscribe(JoobQ::RedisEventSink.new)` in a process, its events go to a capped Redis stream and a live channel. Heartbeats need `JoobQ::WorkerRegistry.new.start` in the worker process; `forge` starts neither. Neither Core nor Pro serves Prometheus over HTTP; JoobQUI does, from what Core stores in Redis. Pro's metrics middleware adds JSON routes to Core's management API.
+Core emits lifecycle events (`job.enqueued`, `job.started`, `job.completed`, `job.retrying`, `job.dead`, `queue.paused`, ...); with `JoobQ::Events.subscribe(JoobQ::RedisEventSink.new)` in a process, its events go to a capped Redis stream and a live channel. `forge` does not subscribe that sink for you. It does start the worker heartbeat (after 0.9.0; before that, call `JoobQ::WorkerRegistry.new.start` yourself). Neither Core nor Pro serves Prometheus over HTTP; JoobQUI does, from what Core stores in Redis. Pro's metrics middleware adds JSON routes to Core's management API.
 
 ## Example
 

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.9.0">
+<meta name="crystal_docs.project_version" content="0.9.1">
 <meta name="crystal_docs.project_name" content="joobq">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="joobq">
-  <title>joobq 0.9.0</title>
+  <title>joobq 0.9.1</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.9.0
+        0.9.1
       </span>
     </div>
   </div>
@@ -2040,10 +2040,10 @@
 <a href="https://github.com/azutoolkit/joobq/tags"><img src="https://img.shields.io/github/v/tag/azutoolkit/joobq?label=version&amp;sort=semver" alt="Version" /></a>
 <a href="docs/reference/compatibility.md"><img src="https://img.shields.io/badge/crystal-%3E=%201.22.0-black" alt="Crystal" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a></p>
-<p><a href="#quickstart">Quickstart</a> • <a href="https://azutoolkit.github.io/azu/docs/joobq/">Documentation</a> • <a href="#beyond-crystal-sdks-workflows-and-a-console">Other languages, workflows, console</a> • <a href="https://www.joobq.io">joobq.io</a></p>
+<p><a href="#quickstart">Quickstart</a> • <a href="https://azutoolkit.org/docs/joobq/">Documentation</a> • <a href="#beyond-crystal-sdks-workflows-and-a-console">Other languages, workflows, console</a></p>
 </div>
 <hr />
-<p>JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. This shard runs jobs in any Crystal program, straight on
+<p>This shard runs jobs in any Crystal program, straight on
 your Redis, with no server and no licence key. Durable workflows ship in the same shard (<code>require &quot;joobq/pro&quot;</code>); worker
 SDKs for nine more languages and an operator console build on it: see <a href="#beyond-crystal-sdks-workflows-and-a-console">Beyond Crystal</a>.</p>
 <h2><a id="quickstart" class="anchor" href="#quickstart">
@@ -2096,10 +2096,10 @@ SDKs for nine more languages and an operator console build on it: see <a href="#
 <p>| You need | Use | Licence |
 | --- | --- | --- |
 | Jobs, retries, dead letters and cron in a Crystal application | This shard | MIT, free |
-| Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares | The <a href="https://www.joobq.io/languages">JoobQ SDKs</a> | SDKs are MIT; they connect to a JoobQUI server |
+| Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares | The <a href="https://azutoolkit.org/docs/joobqui/develop/">JoobQ SDKs</a> | SDKs are MIT; they connect to a JoobQUI server |
 | Durable workflows, sagas with compensation, batches, unique jobs, rate limits | <a href="docs/explanation/pro-features.md">JoobQ Pro</a>, in this shard: <code>require &quot;joobq/pro&quot;</code> | MIT, free |
-| A console for operators: live queues, dead-letter triage, roles, audit log | <a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers | Commercial, 14-day trial without a card |</p>
-<p><a href="https://www.joobq.io/console"><img src="./joobqui-console.webp" alt="The JoobQUI console: live throughput, latency percentiles, queues and dead letters" /></a></p>
+| A console for operators: live queues, dead-letter triage, roles, audit log | <a href="https://azutoolkit.org/docs/joobqui/">JoobQUI</a>, self-hosted on your servers | MIT, free |</p>
+<p><a href="https://azutoolkit.org/docs/joobqui/"><img src="./joobqui-console.webp" alt="The JoobQUI console: live throughput, latency percentiles, queues and dead letters" /></a></p>
 <p><em>The JoobQUI console, shown with synthetic data.</em></p>
 <p>SDK workers long-poll the gateway of a JoobQUI server that you host; they never hold Redis credentials. Six SDKs
 install from their registries:</p>
@@ -2109,11 +2109,9 @@ gem install joobq                             # Ruby
 go get github.com/azutoolkit/joobq-sdk-go     # Go
 cargo add joobq                               # Rust
 composer require azutoolkit/joobq             # PHP</code></pre>
-<p>Java, .NET and Elixir are in the <a href="https://www.joobq.io/docs/develop/">SDK install guide</a>.</p>
+<p>Java, .NET and Elixir are in the <a href="https://azutoolkit.org/docs/joobqui/develop/">SDK install guide</a>.</p>
 <ul>
-<li><a href="https://www.joobq.io/docs/quickstart.html">Start a server and run your first worker</a></li>
-<li><a href="https://www.joobq.io/comparison">What is open source and what a licence adds</a></li>
-<li><a href="https://www.joobq.io/pricing">Pricing</a>: one flat price per deployment; workers, accounts and jobs are not counted</li>
+<li><a href="https://azutoolkit.org/docs/joobqui/quickstart">Start a server and run your first worker</a></li>
 </ul>
 <h2><a id="overview" class="anchor" href="#overview">
   <svg class="octicon-link" aria-hidden="true">
@@ -2121,7 +2119,7 @@ composer require azutoolkit/joobq             # PHP</code></pre>
   </svg>
 </a>Overview</h2>
 <p>Start with the <strong><a href="docs/README.md">unified JoobQ and JoobQ Pro documentation</a></strong>: released-version quick starts, Core concepts, Pro workflows, configuration, and recovery guides. <a href="docs/how-to/add-pro.md">Adding Pro</a> explains repository access, the compatible dependency pair, and feature setup.</p>
-<p>For workflows, follow the <a href="docs/tutorials/first-pro-workflow.md">typed DSL quick start</a>, available since <strong>JoobQ Pro v0.2.2</strong>, then explore <a href="docs/tutorials/parallel-workflow-dsl.md">sequential and parallel flows</a>. The authoring API remains a preview; existing constructors remain supported.</p>
+<p>For workflows, follow the <a href="docs/tutorials/first-pro-workflow.md">typed DSL quick start</a>, part of the <code>joobq</code> shard since <strong>0.9.0</strong> (<code>require &quot;joobq/pro&quot;</code>), then explore <a href="docs/tutorials/parallel-workflow-dsl.md">sequential and parallel flows</a>. The authoring API remains a preview; existing constructors remain supported.</p>
 <p>Explore task-based <a href="docs/how-to/README.md">Guides</a>, reusable <a href="docs/explanation/application-architecture.md">Design Patterns</a>, <a href="docs/explanation/application-architecture.md">Production Deployment</a>, and <a href="docs/how-to/prepare-a-cloud-deployment.md">preparing a cloud deployment</a> on your own infrastructure.</p>
 <blockquote>
 <p>Enterprise v1 remains under review. The opt-in <a href="design/durable-runtime-guide.md">leased runtime and migration guide</a> describes the new delivery API, management authentication and compatibility changes. See <a href="design/implementation-validation.md">validation and open release gates</a> before deployment.</p>
@@ -2265,7 +2263,7 @@ composer require azutoolkit/joobq             # PHP</code></pre>
 </a>Prerequisites</h3>
 <p>Before you begin, ensure you have the following installed:</p>
 <ul>
-<li><strong>Crystal</strong> 1.22.0 or newer (CI tests 1.22.0, 1.22.1 and, reported but not gating, the latest release)</li>
+<li><strong>Crystal</strong> 1.22.0 or newer (CI tests 1.22.0, 1.22.3 and, reported but not gating, the latest release)</li>
 <li><strong>Redis</strong> 6.2 or newer (workers claim jobs with <code>BLMOVE</code>/<code>LMOVE</code>; CI tests 6.2, 7.4 and 8.0, on Linux x86-64 with musl, see <a href="docs/reference/compatibility.md">Compatibility</a>)</li>
 </ul>
 <h3><a id="quick-installation" class="anchor" href="#quick-installation">
@@ -2699,7 +2697,7 @@ has no effect. <code>data</code> that does not fit the job class answers <code>4
 <p>JoobQ has a REST management API under <code>/joobq/*</code> for job management, monitoring, and debugging. It is off by default: set <code>config.rest_api_enabled = true</code> and <code>JoobQ.forge</code> serves it on <code>127.0.0.1:8080</code>.</p>
 <p>Every route except the <code>/healthz</code> and <code>/readyz</code> probes needs an <code>Authorization: Bearer &lt;token&gt;</code> header. The tokens are read from <code>JOOBQ_API_READER_TOKEN</code>, <code>JOOBQ_API_OPERATOR_TOKEN</code> and <code>JOOBQ_API_ADMIN_TOKEN</code> (at least 32 bytes each). <code>GET</code> and <code>HEAD</code> requests need a reader. Of the others, <code>DELETE</code> and any path containing <code>/reset</code> or <code>/config</code> need an admin, and the rest need an operator. A higher role may do what a lower one may.</p>
 <p>This shard ships no OpenAPI document, and its server does not serve one. The <a href="docs/reference/core-api.md#http-management-api">Core API reference</a> lists every route with the role it needs, and <a href="docs/how-to/secure-management-access.md">Secure management access</a> shows how to turn the API on.</p>
-<p>OpenAPI is a feature of <a href="https://www.joobq.io/console">JoobQUI</a>, the self-hosted console, not of this shard: the console describes its own <code>/api/v1</code> API in OpenAPI 3.1 at <code>/api/v1/openapi.json</code>. That document covers the console's <code>/api/v1</code> routes, not the <code>/joobq/*</code> routes of this shard.</p>
+<p>OpenAPI is a feature of <a href="https://azutoolkit.org/docs/joobqui/">JoobQUI</a>, the self-hosted console, not of this shard: the console describes its own <code>/api/v1</code> API in OpenAPI 3.1 at <code>/api/v1/openapi.json</code>. That document covers the console's <code>/api/v1</code> routes, not the <code>/joobq/*</code> routes of this shard.</p>
 <h3><a id="api-endpoints" class="anchor" href="#api-endpoints">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -2834,13 +2832,13 @@ up Redis.</p>
 <p><a href="https://github.com/eliasjpr/">Elias J. Perez</a> - creator and maintainer
 <a href="https://crystal-lang.org/">Crystal Language</a>
 <a href="https://redis.io/">Redis</a></p>
-<h3><a id="enterprise-hardening-branch" class="anchor" href="#enterprise-hardening-branch">
+<h3><a id="enterprise-hardening" class="anchor" href="#enterprise-hardening">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
-</a>Enterprise hardening branch</h3>
+</a>Enterprise hardening</h3>
 <p>The delivery/storage migration is tracked in <a href="design/implementation-status.md">the implementation status</a>.
-The experimental <a href="design/delivery-prototype.md">delivery ledger</a> provides explicit admission outcomes,
+The Preview <a href="design/delivery-prototype.md">delivery ledger</a> provides explicit admission outcomes,
 claim tokens and index repair in a separate versioned namespace. Existing queues still use the legacy
 protocol; this is not a production cutover or an enterprise-v1 release declaration.</p>
 <p>Run integration specs with <code>python3 scripts/run_integration.py</code> (or add <code>--url</code>). It starts isolated

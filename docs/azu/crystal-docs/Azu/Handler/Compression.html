@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.16.0">
+<meta name="crystal_docs.project_version" content="1.17.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Handler::Compression - azu 1.16.0</title>
+  <title>Azu::Handler::Compression - azu 1.17.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.16.0
+        1.17.0
       </span>
     </div>
   </div>
@@ -2385,7 +2385,10 @@
   <p>Compresses responses with gzip or deflate when the client accepts it: the standard library's
 <code>HTTP::CompressHandler</code>, except that an event stream (<code>text/event-stream</code>) is left alone (compression
 buffers, so the client would see events late or in batches) and that every response it decides on carries
-<code><a href="../../Azu/Vary.html">Vary</a>: Accept-Encoding</code>.</p>
+<code><a href="../../Azu/Vary.html">Vary</a>: Accept-Encoding</code>. It decides on text (<code><a href="../../Azu/Handler/Compression.html#COMPRESSIBLE">COMPRESSIBLE</a></code>, and answers without a type): images, archives and
+<code>woff2</code> fonts are compressed already, and would only cost time. A part of a file (206) and an answer
+marked <code><a href="../../Azu/Cache.html">Cache</a>-Control: no-transform</code> must reach the client as they are; one known to be shorter than
+<code><a href="../../Azu/Handler/Compression.html#MINIMUM_SIZE">MINIMUM_SIZE</a></code> would hardly get smaller.</p>
 <p>A compressed page that mixes a secret (a CSRF token, a session id) with text an attacker chooses is open to
 BREACH: the size of the body leaks the secret byte by byte. Azu's CSRF tokens are random per page (the signed
 token changes with every issue), which is the usual mitigation; leave the handler out for pages where it is not enough.</p>
@@ -2415,7 +2418,7 @@ token changes with every issue), which is the usual mitigation; leave the handle
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.16.0/src/azu/handler/compression.cr#L15" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.17.0/src/azu/handler/compression.cr#L18" target="_blank">
         azu/handler/compression.cr
       </a>
     
@@ -2423,6 +2426,30 @@ token changes with every issue), which is the usual mitigation; leave the handle
   
 
 
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="COMPRESSIBLE">
+        <strong>COMPRESSIBLE</strong> = <code><span class="s">/\A\s*(text\/|[^;]*[\/+](json|xml|javascript|ecmascript|wasm|manifest|x-ndjson|x-www-form-urlencoded|vnd\.ms-fontobject)\s*(;|\z)|font\/(ttf|otf|sfnt)|image\/bmp)/</span>i</code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="MINIMUM_SIZE">
+        <strong>MINIMUM_SIZE</strong> = <code><span class="n">860</span></code>
+      </dt>
+      
+    
+  </dl>
 
 
 
@@ -2567,7 +2594,7 @@ token changes with every issue), which is the usual mitigation; leave the handle
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.16.0/src/azu/handler/compression.cr#L16" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.17.0/src/azu/handler/compression.cr#L22" target="_blank">View source</a>]
         
       </div>
     </div>
