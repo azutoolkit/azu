@@ -15032,6 +15032,14 @@ it see no difference.
 * A program linked to **OpenSSL 3.5 or newer**: QUIC's handshake needs it. With an older one the application refuses
   to start while HTTP/3 is on, and says why.
 * The UDP port open in the firewall and the load balancer, next to the TCP port.
+* Room for UDP in the kernel. All HTTP/3 clients share one socket, and what does not fit its buffer is lost. Linux
+  allows about 200 KB by default, and the application logs a warning when it gets less than 7.5 MB:
+
+  ```bash
+  sysctl -w net.core.rmem_max=7500000 net.core.wmem_max=7500000
+  ```
+
+  Put both in `/etc/sysctl.d/` to keep them. Containers share the host's values: set them on the host.
 
 ## Add the shard
 
@@ -15039,7 +15047,7 @@ it see no difference.
 dependencies:
   http3:
     github: azutoolkit/http3
-    version: ~> 0.1.0
+    version: ~> 0.1.1
 ```
 
 ```bash
@@ -15083,6 +15091,14 @@ HTTP/3 port, and the browser uses HTTP/3 for its next connections:
 Alt-Svc: h3=":4000"; ma=86400
 ```
 
+So a first visit never uses HTTP/3, unless DNS says the origin speaks it, with an `HTTPS` record (RFC 9460):
+
+```
+example.com. 3600 IN HTTPS 1 . alpn="h3,h2"
+```
+
+If the UDP listener fails, the header becomes `Alt-Svc: clear` and the log says why: clients go back to TCP.
+
 Behind a port mapping, say which port clients must use:
 
 ```bash
@@ -15103,6 +15119,7 @@ module MyApp
     config.http3.port = 4000                     # the UDP port, when it is not the TCP port (HTTP3_PORT)
     config.http3.max_connections = 10_000        # QUIC connections at once (HTTP3_MAX_CONNECTIONS)
     config.http3.max_field_section_size = 16_384 # bytes of request headers
+    config.http3.min_transfer_rate = 1024        # bytes a second a client must send or take (SERVER_MIN_BODY_RATE)
     config.http3.header_timeout = 10.seconds     # time a client has to send the headers of a request
     config.http3.quic.max_streams_bidi = 100_u64 # requests at once on one connection
     config.http3.quic.max_idle_timeout = 30.seconds
@@ -15111,8 +15128,11 @@ module MyApp
 end
 ```
 
-The `SERVER_*` limits describe TCP connections and HTTP/1 requests; they do not apply to HTTP/3, which uses the
-settings above.
+The other `SERVER_*` limits describe TCP connections and HTTP/1 requests; they do not apply to HTTP/3, which uses
+the settings above.
+
+`min_transfer_rate` stops a client that sends a request body, or takes a response, a byte at a time to keep a handler
+busy. It counts once `read_timeout` or `write_timeout` is used up; `0` turns it off.
 
 A client that floods a connection (frames and streams that carry no request, malformed requests, requests cancelled
 as soon as they are sent) is disconnected; `control_burst` and `control_rate` set how much is tolerated.
@@ -15129,9 +15149,21 @@ A client whose packets reach another instance, or an instance that restarted, is
 connection is gone, and opens a new one. The load balancer must send the UDP packets of one client address to one
 instance.
 
+## Check the network
+
+```bash
+curl -sI https://example.com/ | grep -i alt-svc   # the header clients find HTTP/3 by
+dig +short HTTPS example.com                      # the DNS record
+ss -u -a -m                                       # the UDP socket: rb is its receive buffer, d counts what it lost
+nstat -az UdpRcvbufErrors                         # packets lost because the buffer was full
+```
+
+If `curl --http3-only` times out while HTTPS works, UDP is blocked on the way.
+
 ## What is not there
 
-* Connection migration: a client whose address changes opens a new connection.
+* Deliberate connection migration (from Wi-Fi to mobile data): the client opens a new connection. One whose port or
+  address is changed by a NAT is followed.
 * 0-RTT (requests sent with the first packet of a resumed connection): never accepted, as they can be replayed.
 * QPACK's dynamic table: headers are compressed with the static table and Huffman coding only.
 * Server push, and WebSockets over HTTP/3: channels and Spark live views stay on HTTP/1.1, on a connection of
@@ -20916,6 +20948,11 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**`azu/http3` needs `http3` 0.1.1**, and ends request bodies and responses that move below `SERVER_MIN_BODY_RATE` (1024
+bytes a second), as HTTP/1.1 and HTTP/2 do. See [Enable HTTP/3](/azu/how-to/deployment/enable-http3#settings).
+
+## 1.17.0
 
 **`Handler::Compression` compresses text only.** Images, archives, `woff2` fonts, `206` answers, `Cache-Control:
 no-transform` and bodies known to be shorter than 860 bytes are sent as they are. `Static` no longer compresses `.woff` and `.woff2`.
@@ -91432,6 +91469,21 @@ Copy `VINTAGE_SECRETS_KEY` from the Environment page to somewhere safe, apart fr
 Without it the GitHub App's stored key cannot be read, and the app has to be
 [replaced](/vintage/how-to/install/create-the-github-app#replace-the-app).
 
+## Deploy without compiling
+
+Optional, for a service that follows `main` of `azutoolkit/vintage`. Render compiles Vintage on each deploy, which
+takes about ten minutes. CI has already built and tested an image of the same commit and published it as
+`ghcr.io/azutoolkit/vintage:sha-<commit>`; `Dockerfile.render` makes Render download that one.
+
+1. On the service's **Settings** page, set **Dockerfile Path** to `./Dockerfile.render` and save.
+2. Keep deploying after CI passes (`autoDeployTrigger: checksPass`, as the Blueprint sets it): the image exists by then.
+
+- **A commit without an image** (from before CI published them, or one CI did not finish) cannot be deployed this
+  way: the build fails with "not found" and the running version stays. Set the path back to `./Dockerfile` to compile it.
+- **A fork** has no such images. It compiles, or changes the image's name in `Dockerfile.render` and in `ci.yml`.
+- **A Blueprint that syncs by itself** may set the path back to the one in its file. Turn its auto-sync off, or add
+  `dockerfilePath: ./Dockerfile.render` to your copy of `render.yaml`.
+
 ## What the Blueprint keeps private
 
 `render.yaml` is in a public repository and is the same for everyone: it names no account and holds no secret.
@@ -93647,6 +93699,10 @@ Vintage asks again every minute. When the console gives another connection, or r
 expired), the container ends within about a minute and a half and Render starts it again; with a refused token
 it does not start until the variable holds a working one, or both variables are removed.
 
+A console that is down, or refuses the connection, does not keep Vintage from starting while `REDIS_URL` is set on
+its service: the log says `Could not join the JoobQUI server`, and Vintage runs on that Redis. Without a `REDIS_URL`
+of its own it cannot start until the console answers.
+
 ## Things to know
 
 - **It deploys when you ask.** The service does not follow JoobQUI's every push: use **Manual Deploy** on its
@@ -93889,8 +93945,10 @@ and the job payload keys before they start, and fill what the environment leaves
 | `JOOBQUI_URL` | The JoobQUI server's address: `https://`, without a path (`http://` only to this host) |
 | `JOOBQUI_JOIN_TOKEN` | A join token from its Settings → Workers (`jq_join_...`). A secret: it gives the Redis connection and the payload keys |
 
-Neither is passed on to the processes `vintage-server all` starts. With only one of them, a token of another shape, a
-refused token or a server that does not answer within a minute, the process exits with status 1 and says why.
+Neither is passed on to the processes `vintage-server all` starts. With only one of them, a token of another shape or a
+refused token, the process exits with status 1 and says why. It does the same when the server refuses the connection
+or does not answer within a minute, unless `REDIS_URL` or `REDIS_HOST` is set here: then it logs an error, starts with
+that Redis and goes on asking.
 When the server later changes what it gives, or refuses the token, three answers in a row, the process exits
 with status 1 so that its host starts it again.
 

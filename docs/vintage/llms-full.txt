@@ -946,6 +946,21 @@ Copy `VINTAGE_SECRETS_KEY` from the Environment page to somewhere safe, apart fr
 Without it the GitHub App's stored key cannot be read, and the app has to be
 [replaced](/vintage/how-to/install/create-the-github-app#replace-the-app).
 
+## Deploy without compiling
+
+Optional, for a service that follows `main` of `azutoolkit/vintage`. Render compiles Vintage on each deploy, which
+takes about ten minutes. CI has already built and tested an image of the same commit and published it as
+`ghcr.io/azutoolkit/vintage:sha-<commit>`; `Dockerfile.render` makes Render download that one.
+
+1. On the service's **Settings** page, set **Dockerfile Path** to `./Dockerfile.render` and save.
+2. Keep deploying after CI passes (`autoDeployTrigger: checksPass`, as the Blueprint sets it): the image exists by then.
+
+- **A commit without an image** (from before CI published them, or one CI did not finish) cannot be deployed this
+  way: the build fails with "not found" and the running version stays. Set the path back to `./Dockerfile` to compile it.
+- **A fork** has no such images. It compiles, or changes the image's name in `Dockerfile.render` and in `ci.yml`.
+- **A Blueprint that syncs by itself** may set the path back to the one in its file. Turn its auto-sync off, or add
+  `dockerfilePath: ./Dockerfile.render` to your copy of `render.yaml`.
+
 ## What the Blueprint keeps private
 
 `render.yaml` is in a public repository and is the same for everyone: it names no account and holds no secret.
@@ -3161,6 +3176,10 @@ Vintage asks again every minute. When the console gives another connection, or r
 expired), the container ends within about a minute and a half and Render starts it again; with a refused token
 it does not start until the variable holds a working one, or both variables are removed.
 
+A console that is down, or refuses the connection, does not keep Vintage from starting while `REDIS_URL` is set on
+its service: the log says `Could not join the JoobQUI server`, and Vintage runs on that Redis. Without a `REDIS_URL`
+of its own it cannot start until the console answers.
+
 ## Things to know
 
 - **It deploys when you ask.** The service does not follow JoobQUI's every push: use **Manual Deploy** on its
@@ -3403,8 +3422,10 @@ and the job payload keys before they start, and fill what the environment leaves
 | `JOOBQUI_URL` | The JoobQUI server's address: `https://`, without a path (`http://` only to this host) |
 | `JOOBQUI_JOIN_TOKEN` | A join token from its Settings → Workers (`jq_join_...`). A secret: it gives the Redis connection and the payload keys |
 
-Neither is passed on to the processes `vintage-server all` starts. With only one of them, a token of another shape, a
-refused token or a server that does not answer within a minute, the process exits with status 1 and says why.
+Neither is passed on to the processes `vintage-server all` starts. With only one of them, a token of another shape or a
+refused token, the process exits with status 1 and says why. It does the same when the server refuses the connection
+or does not answer within a minute, unless `REDIS_URL` or `REDIS_HOST` is set here: then it logs an error, starts with
+that Redis and goes on asking.
 When the server later changes what it gives, or refuses the token, three answers in a row, the process exits
 with status 1 so that its host starts it again.
 
