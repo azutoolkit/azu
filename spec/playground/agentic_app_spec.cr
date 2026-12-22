@@ -125,6 +125,8 @@ describe "the expense approvals example" do
       Expenses.ledger_down = true
       ExpensesSpec.decide(id, true)
       ExpensesSpec.until("the compensations") { Expenses.book.find(id).not_nil!.state.refunded? && Expenses.book.find(id).not_nil!.category.nil? }
+      # The run is marked failed only once its compensations have returned: their effects show a moment earlier.
+      ExpensesSpec.until("the run's end") { ExpensesSpec.status(id).done? }
 
       ExpensesSpec.status(id).status.should eq "failed"
       Expenses.book.payments.sent.should_not contain id
