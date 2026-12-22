@@ -17,6 +17,30 @@ module HTTP2Spec
     end
   end
 
+  struct NoInput
+    include Azu::Request
+  end
+
+  struct Said
+    include Azu::Response
+
+    def initialize(@text : String)
+    end
+
+    def render
+      @text
+    end
+  end
+
+  struct Hinting
+    include Azu::Endpoint(NoInput, Said)
+
+    def call : Said
+      sent = early_hints("</app.css>; rel=preload; as=style", "<https://cdn.example.com>; rel=preconnect")
+      Said.new("hints sent: #{sent}")
+    end
+  end
+
   ENTERED = ::Channel(Nil).new(4)
   GATE    = ::Channel(Nil).new
 
@@ -86,6 +110,8 @@ module HTTP2Spec
       property status = ""
       getter headers = HTTP::Headers.new
       getter body = IO::Memory.new
+      # Status and links of the 1xx answers that came first.
+      getter interim = [] of {String, Array(String)}
       property? ended = false
     end
 
@@ -121,6 +147,10 @@ module HTTP2Spec
       {answer.status, answer.headers, answer.body.to_s}
     end
 
+    def interim(id : UInt32) : Array({String, Array(String)})
+      @answers[id].interim
+    end
+
     def get(path : String) : {String, HTTP::Headers, String}
       response(request("GET", path))
     end
@@ -154,6 +184,11 @@ module HTTP2Spec
       when Frame::Type::SETTINGS, Frame::Type::PING
         acknowledge(header, payload) if header.flags & Frame::Flag::ACK == 0
       when Frame::Type::HEADERS
+        answer = @answers[header.stream_id]
+        if answer.status.starts_with?('1')
+          answer.interim << {answer.status, answer.headers.get("link")}
+          answer.headers.clear
+        end
         @decoder.decode(payload).fields.each do |name, value|
           name == ":status" ? (@answers[header.stream_id].status = value) : @answers[header.stream_id].headers.add(name, value)
         end
@@ -234,6 +269,39 @@ describe "azu/http2" do
       socket.try(&.close) rescue nil
       HTTP2Spec.stop(app, finished)
     end
+  end
+
+  it "sends early hints over HTTP/2, and only the links with the response over HTTP/1.1" do
+    app = HTTP2Spec.app
+    app.router.get "/hints", HTTP2Spec::Hinting.new
+    finished = HTTP2Spec.boot(app)
+    links = ["</app.css>; rel=preload; as=style", "<https://cdn.example.com>; rel=preconnect"]
+    begin
+      client = HTTP2Spec.h2(app)
+      stream = client.request("GET", "/hints")
+      status, headers, body = client.response(stream)
+      client.interim(stream).should eq([{"103", links}])
+      {status, headers.get("link"), body}.should eq({"200", links, "hints sent: true"})
+
+      socket = HTTP2Spec.tls(app, "http/1.1")
+      socket << "GET /hints HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+      socket.flush
+      answer = socket.gets_to_end
+      answer.should start_with("HTTP/1.1 200")
+      answer.should contain("Link: </app.css>; rel=preload; as=style")
+      answer.should end_with("hints sent: false")
+    ensure
+      client.try(&.close)
+      HTTP2Spec.stop(app, finished)
+    end
+  end
+
+  it "holds HTTP/2 clients to the pace of SERVER_MIN_BODY_RATE" do
+    Azu::HTTP2::Configuration.new.min_transfer_rate.should eq(1024)
+    ENV["SERVER_MIN_BODY_RATE"] = "0"
+    Azu::HTTP2::Configuration.new.min_transfer_rate.should eq(0)
+  ensure
+    ENV.delete("SERVER_MIN_BODY_RATE")
   end
 
   it "applies the HTTP/2 timeouts, not the HTTP/1 request clock, to an HTTP/2 connection" do

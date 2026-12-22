@@ -262,7 +262,32 @@ describe Azu::Handler::Static do
         handler.call(context2)
 
         context2.response.status_code.should eq(304)
-        context2.response.headers["Content-Length"]?.should eq("0")
+        # it would be the length of the file, which a 304 does not send
+        context2.response.headers["Content-Length"]?.should be_nil
+      end
+    end
+
+    it "tells versions apart that have the same time" do
+      with_temp_file("content", "test.txt") do |dir, path|
+        handler = Azu::Handler::Static.new(dir)
+        time = Time.utc(2020, 1, 1)
+        etags = {"content", "new content"}.map do |content|
+          File.write(path, content)
+          File.touch(path, time)
+          context, _ = create_context("GET", "/test.txt")
+          handler.call(context)
+          context.response.headers["ETag"]
+        end
+        etags[0].should_not eq(etags[1])
+
+        # any of a list, weak or not, and nothing else
+        strong = etags[1].lchop("W/")
+        list = %("a", #{etags[1]})
+        {list => 304, strong => 304, "*" => 304, %(W/"a", "b") => 200, etags[0] => 200, "" => 200}.each do |tags, status|
+          context, _ = create_context("GET", "/test.txt", HTTP::Headers{"If-None-Match" => tags})
+          handler.call(context)
+          context.response.status_code.should eq(status)
+        end
       end
     end
 

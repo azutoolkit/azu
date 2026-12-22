@@ -369,6 +369,28 @@ end
 - `to : String` - Redirect URL
 - `status : Int32 = 303` - HTTP status code
 
+### early_hints
+
+Tell the browser what to load while the endpoint works (103 Early Hints). The links are also sent with the response.
+
+```crystal
+struct ReportEndpoint
+  include Azu::Endpoint(Azu::Request, Azu::Response::Empty)
+
+  get "/report"
+
+  def call : Azu::Response::Empty
+    early_hints "</app.css>; rel=preload; as=style"
+    Azu::Response::Empty.new
+  end
+end
+```
+
+**Parameters:**
+- `*links : String` - values of `Link` headers
+
+It returns whether the hints were sent: only over [HTTP/2](../../how-to/deployment/enable-http2.md).
+
 ### Path parameters
 
 ```crystal

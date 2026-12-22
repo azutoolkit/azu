@@ -154,7 +154,7 @@ describe "Static Files Integration" do
         request_id.call(context2)
 
         context2.response.status_code.should eq(304)
-        context2.response.headers["Content-Length"]?.should eq("0")
+        context2.response.headers["Content-Length"]?.should be_nil
       end
     end
   end

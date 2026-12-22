@@ -14,7 +14,15 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
-No breaking change is waiting for a release.
+**`Handler::Compression` compresses text only.** Images, archives, `woff2` fonts, `206` answers, `Cache-Control:
+no-transform` and bodies known to be shorter than 860 bytes are sent as they are. `Static` no longer compresses `.woff` and `.woff2`.
+
+**`Static` sends other `ETag`s.** They hold the file's time and size, so browsers fetch each file once more. A `304` no longer has a
+`Content-Length`.
+
+**`azu/http2` needs `http2` 0.1.1 for its new limits**, and ends request bodies and responses that move below
+`SERVER_MIN_BODY_RATE` (1024 bytes a second), as HTTP/1.1 request bodies did. See
+[Enable HTTP/2](../how-to/deployment/enable-http2.md#limits).
 
 ## 1.2.0 to 1.6.0
 

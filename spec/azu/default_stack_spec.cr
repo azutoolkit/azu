@@ -268,4 +268,36 @@ describe Azu::Handler::Compression do
       plain.headers["Vary"].should eq "Accept-Encoding"
     end
   end
+
+  it "leaves alone what is compressed already, is a part, is short or must not change" do
+    {
+      {"Content-Type" => "text/html; charset=utf-8"} => true,
+      {"Content-Type" => "application/json"} => true,
+      {"Content-Type" => "application/problem+json; charset=utf-8"} => true,
+      {"Content-Type" => "image/svg+xml"} => true,
+      {"Content-Type" => "font/ttf"} => true,
+      {} of String => String => true,
+      {"Content-Type" => "text/plain", "Content-Length" => "5000"} => true,
+      {"Content-Type" => "text/plain", "Content-Length" => "20"} => false,
+      {"Content-Type" => "image/png"} => false,
+      {"Content-Type" => "font/woff2"} => false,
+      {"Content-Type" => "application/zip"} => false,
+      {"Content-Type" => "application/octet-stream"} => false,
+      {"Content-Type" => "video/mp4; note=text/plain"} => false,
+      {"Content-Type" => "text/event-stream"} => false,
+      {"Content-Type" => "text/plain", "Content-Range" => "bytes 0-9/20"} => false,
+      {"Content-Type" => "text/plain", "Cache-Control" => "public, No-Transform"} => false,
+      {"Content-Type" => "text/plain", "Content-Encoding" => "br"} => false,
+    }.each do |headers, compressed|
+      handler = Azu::Handler::Compression.new
+      handler.next = ->(context : HTTP::Server::Context) do
+        headers.each { |name, value| context.response.headers[name] = value }
+        context.response.print("a body")
+      end
+      request = HTTP::Request.new("GET", "/", HTTP::Headers{"Accept-Encoding" => "gzip"})
+      context = HTTP::Server::Context.new(request, HTTP::Server::Response.new(IO::Memory.new))
+      handler.call(context)
+      (context.response.headers["Content-Encoding"]? == "gzip").should(eq(compressed), headers.to_s)
+    end
+  end
 end

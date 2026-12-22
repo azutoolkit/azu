@@ -291,7 +291,7 @@ are refused too. Only the root `/.well-known/` counts, whatever the case it is w
 an app that needs JSON names the file `.json` or answers from a route.
 
 Files that are compressed on the fly (when the client accepts it and the file is over 860 bytes) are the text types:
-`.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2`,
+`.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf`,
 matched without regard to the case of the extension.
 
 To serve a type of your own, list it. The extension is lower-cased and gets its leading dot; it is exact (no wildcard), and
@@ -306,6 +306,8 @@ Other behavior:
 - A file whose name carries a content hash (`app-3f2a9c1b.css`) is sent with
   `public, max-age=31536000, immutable`; every other file with `cache_control` (`public, no-cache` by default).
 - Responses carry a weak `ETag` and `Vary: Accept-Encoding`; a matching `If-None-Match` answers `304`.
+  The tag is made of the file's modification time and size. A build that gives every file the same time can still ship a
+  change of equal size under the same tag: give such files names with a content hash.
 - `Range: bytes=0-4` answers `206` with `Content-Range`; a range past the end answers `416`.
 - `GET /` serves `index.html` of the directory.
 - Text files (the extensions listed under "Which files are served") larger than 860 bytes are gzip or deflate compressed
@@ -333,8 +335,10 @@ Azu::Handler::Compression.new
 ```
 
 The standard library's `HTTP::CompressHandler`: gzip or deflate for clients that send `Accept-Encoding`, with
-`Vary: Accept-Encoding` on every response it decides on, so a cache never serves one client's body to another; an
-event stream (`text/event-stream`) is left alone. It is not in the default stack. `Static` already compresses and sets
+`Vary: Accept-Encoding` on every response it decides on, so a cache never serves one client's body to another. It
+compresses text, JSON, XML, JavaScript, SVG, WebAssembly and uncompressed fonts, and answers without a `Content-Type`. Left alone:
+other types (images, archives, `woff2`), event streams, parts of a file (`206`), `Cache-Control: no-transform`,
+and bodies whose `Content-Length` is below 860 bytes. It is not in the default stack. `Static` already compresses and sets
 its own length, so place `Compression` after `Static`.
 
 {% hint style="warning" %}
