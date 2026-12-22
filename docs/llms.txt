@@ -15,6 +15,7 @@
 - [Building live components](https://azutoolkit.org/docs/azu/tutorials/building-live-components): Create real-time, interactive UI with Azu's live components, called Spark components.
 - [Testing your app](https://azutoolkit.org/docs/azu/tutorials/testing-your-app): Write tests for an Azu application: endpoints, request contracts, WebSocket channels and live components.
 - [Deploying to production](https://azutoolkit.org/docs/azu/tutorials/deploying-to-production): Deploy an Azu application to a production environment.
+- [Build an agentic app](https://azutoolkit.org/docs/azu/tutorials/build-an-agentic-app): Build an app that AI agents use safely: MCP tools behind an agent gate, a durable approval run with a model step and compensations, a live status page, property checks, model checks and a simulation.
 - [Create an endpoint](https://azutoolkit.org/docs/azu/how-to/endpoints/create-endpoint): Create type-safe HTTP endpoints in Azu.
 - [Handle parameters](https://azutoolkit.org/docs/azu/how-to/endpoints/handle-parameters): Extract and work with request parameters.
 - [Return different formats](https://azutoolkit.org/docs/azu/how-to/endpoints/return-different-formats): Return JSON, HTML, text, and other response formats.
