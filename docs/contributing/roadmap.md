@@ -48,7 +48,14 @@ Azu is at 1.x. [Everything in the box](../explanation/features.md) describes eac
 - Endpoints as MCP tools (`mcp_tool`), with long calls as tasks. See [MCP tools](../reference/api/mcp.md).
 - `Azu::Structured` reads model output and webhooks into a request contract. See
   [Structured input](../reference/api/structured.md).
-- Durable runs on JoobQ workflows, with approvals. See [Runs](../reference/api/runs.md).
+- Durable runs on JoobQ workflows, with approvals; `Runs.memo` keeps a step's answer for its retries. See
+  [Runs](../reference/api/runs.md).
+- `Azu::LLM.call` accounts for each model call by the prompt's digest, never its text, and replays its answer in a
+  retried step. See [LLM calls](../reference/api/llm.md).
+- Model checks that read the durable runs and the routes' access rules without running them: a wait with no
+  timeout, a missing compensation, a write an agent can make for no person. See [Verify](../reference/api/verify.md).
+- A reference app, expense approvals, walked through in
+  [Build an agentic app](../tutorials/build-an-agentic-app.md).
 
 ### Opt-in subsystems
 
@@ -57,7 +64,8 @@ Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 - [Mail](../reference/api/mail.md), [Vite](../reference/templates/vite.md), [Inertia](../reference/api/inertia.md)
   and [Feature flags](../reference/api/features.md).
 - The [CQL bridge](../reference/api/cql-bridge.md) and the [JoobQ bridge](../reference/api/joobq-bridge.md).
-- Runtime [Contracts](../reference/api/contracts.md) (`expects`, `ensures`, `invariant`) and their lock file.
+- Runtime [Contracts](../reference/api/contracts.md) (`expects`, `ensures`, `invariant`), their lock file, and
+  property cases built from a request contract's `validate` rules (`Contract.check`).
 
 ### Testing and debugging
 
@@ -139,9 +147,9 @@ says so itself and its code agrees.
 
 ### AI skills
 
-- **Implemented:** fourteen skills, with installers for Claude Code, Codex, Cursor, Windsurf and Copilot.
-- **Pending:** the skills and their documentation indexes predate agent identity, contracts, durable runs, MCP
-  tasks and simulation, and do not cover them yet.
+- **Implemented:** fifteen skills, with installers for Claude Code, Codex, Cursor, Windsurf and Copilot. They
+  cover agent identity, contracts, durable runs, MCP tasks, model checks and simulation, and one of them builds an
+  agentic app.
 
 ### Vintage
 
@@ -173,7 +181,6 @@ that most affect an Azu application:
 - CQL: the validation and callback gaps, which a generated model meets first.
 - JoobQ: settling the preview features, since `azu/runs` builds on its workflows.
 - The MCP server: a first tagged release.
-- AI skills: covering what Azu has added for agents.
 
 ### Suggestions
 
