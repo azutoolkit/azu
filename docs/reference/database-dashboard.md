@@ -26,11 +26,11 @@ end
 
 Azu::CQL.attach { AppDB }            # the dashboard resolves AppDB the first time it needs it
 
-# src/db/schema.cr
-AppDB = Azu::CQL.schema :app do      # URL, adapter and pool come from CQL.config
+# src/db/schema.cr, written by azu db:migrate from the migrations
+AppDB = Azu::CQL.schema :app_db do   # URL, adapter and pool come from CQL.config
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 end
 
@@ -326,9 +326,9 @@ unless you mean to show the values.
 ### CQL on PostgreSQL: things to know
 
 * Use `Model(Int64)` with `primary :id, Int64`, and `class` for models.
-* Indexes declared in `schema.table` (`index [...]`, a column's `index: true`) are created with the table.
-* `CQL::Migrator` writes the database URI into `src/schemas/app_schema.cr` while `auto_sync` is on; pass
-  `MigratorConfig.new(auto_sync: false)`. Its tracking table is `cql_schema_migrations`.
+* Indexes come from migrations (`add_index`, `references`, a column's `index: true` in `create_table`), and
+  `azu db:migrate` writes them into `src/db/schema.cr` with the tables. The migrator's tracking table is
+  `cql_schema_migrations`.
 * Pass association foreign keys explicitly: `has_many :posts, Post, foreign_key: :user_id`.
   `delete!` applies `dependent:`, and `preload` works for `has_many`, `has_one` and `belongs_to`.
 * `CRYSTAL_ENV` must be set before CQL's configuration is first created: its environment defaults (pool sizes, SSL) are applied

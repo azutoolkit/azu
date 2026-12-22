@@ -2,7 +2,7 @@
 
 A reproducible suite that measures Azu next to other Crystal web frameworks on the same machine, with the
 same responses, the same compiler and the same load. It exists so that any statement about Azu's speed has a
-source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (One run is committed as a snapshot under `benchmark/snapshots/`, and the repository README quotes it. That run (Azu 0.5.123, Crystal 1.22.1) used an uncommitted bump of the `azu` app to CQL 0.0.808 on a dirty working tree; the committed app pins CQL 0.0.541, so the snapshot is not reproducible from a commit. It did not include Athena. That is older than the current release (0.9.x). It predates the near-zero default middleware (#229), the segment-tree router (#234) and the server limits (#256, #258), so the default-stack column and the middleware gap may not describe the current release; a re-run on 0.9.x is pending.) Numbers
+source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (Two runs are committed as snapshots under `benchmark/snapshots/`, and the repository README quotes them: one of the database scenarios on PostgreSQL (see [PostgreSQL](#postgresql)), and the main one: Azu 1.5.3 with CQL 1.1.2 on Crystal 1.22.1, from a clean tree at the commit the snapshot names, so `scripts/bench.sh` at that commit builds the same apps. The older snapshot beside it, Azu 0.5.123, is kept for the record and is not reproducible from a commit.) Numbers
 belong to a result file (`benchmark/results/`, git-ignored) and to the machine that produced it. The suite
 does not declare winners: it reports medians with their spread, and says when a run was too noisy to quote.
 
@@ -52,7 +52,7 @@ One program per framework in `benchmark/apps/<name>/src/app.cr`, built with `cry
 |---|---|---|
 | `baseline` | `HTTP::Server`, a hand-written `case` on the path, ECR, crystal-sqlite3, `HTTP::WebSocketHandler` | the ceiling for this stack with no framework; its "router" is not a router |
 | `azu` | `Azu::App`, default handler stack minus the request logger (`RequestId`, `Rescuer`, `SecurityHeaders`, `Static`), Crinja, CQL on SQLite, `Azu::Channel` | the only app whose DB scenarios go through an ORM; see "How to read the Azu rows" |
-| `kemal` 1.9.0 | default handlers, logging off, ECR, crystal-sqlite3, `ws` | |
+| `kemal` 1.15.0 | default handlers, logging off, ECR, crystal-sqlite3, `ws` | allows any WebSocket origin: the load generator sends none, and Kemal 1.15 refuses that by default |
 | `athena` 0.23.0 | default listeners, annotation routing, ECR, crystal-sqlite3 | has no WebSocket support, so `websocket` is skipped |
 | `lucky` 1.5.0 | `ErrorHandler`, `RouteHandler`, `RouteNotFoundHandler`, `HTMLPage`, crystal-sqlite3 | Avram is PostgreSQL-only, so raw SQLite; no WebSocket support |
 | `azu-min` (opt-in) | `azu` with `Handler::Rescuer` only, plus the `App::Scope` wrapper that every `Azu::App` puts in front of the chain (in-flight counter under a mutex, current app and config) | router + endpoint + Scope + Rescuer: separates the default middleware from the rest. It is not "nothing" |
@@ -104,7 +104,7 @@ skipped and said so in the result (`--require-all` turns that into a failure).
 5. **Same database access budget.** One SQLite file, pool of 4 connections (`BENCH_DB_POOL`) opened at boot for
    every app. With SQLite on a single-threaded runtime the pool size changes little: queries do not overlap.
    WAL mode is persistent in the file (`seed.sh`). The apps pass the same URI options and issue no pragma of their
-   own; a search of the CQL sources finds `PRAGMA` only in its schema dump, but what CQL 0.0.541 sends at runtime
+   own; a search of the CQL sources finds `PRAGMA` only in its schema dump, but what CQL 1.1.2 sends at runtime
    was not traced.
 6. **Same sockets.** Plain HTTP connections keep the socket defaults in every app. `TCP_NODELAY` is set on
    upgraded (WebSocket) sockets only, because without it a small frame waits about 40 ms for a delayed ACK. Azu does
@@ -172,6 +172,33 @@ scripts/bench.sh --apps azu,azu-min,azu-rawdb,baseline --scenarios plaintext,db_
 ```
 
 `.github/workflows/bench.yml` runs the same thing on demand (`workflow_dispatch`) and uploads the result files.
+
+### PostgreSQL
+
+`scripts/bench.sh --postgres` measures `db_single` and `db_multi` against PostgreSQL. It seeds the same 1000 rows
+(`benchmark/db/seed_pg.sh`) into the database at `BENCH_PG_URL` (default
+`postgres://bench:bench@127.0.0.1:5432/bench`) and uses the `-pg` apps of the manifest: each app built with
+`-Dbench_pg`, which changes the driver and the placeholders (`?` to `$1`) and nothing else. It needs a
+running PostgreSQL server, the `bench` role and database, and `psql`.
+
+- `baseline-pg`, `kemal-pg`, `lucky-pg`, `athena-pg`, `azu-rawdb-pg`, `azu-min-rawdb-pg`: crystal-pg through
+  crystal-db's pool.
+- `azu-pg`, `azu-min-pg`: CQL with no driver shard loaded, so CQL's own PostgreSQL driver, through crystal-db's
+  pool. This is what `CQL::Schema.define` gives an app that does not require `pg`.
+- `azu-crystalpg-pg`: CQL on crystal-pg, to tell the ORM's cost from its driver's.
+
+The pool is the same four connections for every app, and each driver handles statements as it does by default,
+which is not the same thing: crystal-pg sends a statement to be parsed on every execution, CQL's driver prepares
+it once per connection and reuses it. That difference is part of what the `azu-pg` rows measure. Lucky's app
+does not use Avram here either: every app but the CQL ones runs the same two raw queries.
+
+An `items` table that is already seeded is kept (`--reseed` recreates it), and one that is not the benchmark's
+is refused. PostgreSQL apps and SQLite apps cannot share a run. The CI workflow (`bench.yml`) has no PostgreSQL
+service and does not run this mode. The server is not started or pinned by the script: where it runs decides the result. For the committed
+snapshot it ran on the apps' two CPUs (`taskset -c 0,1 pg_ctlcluster 16 main start`) with default settings and
+`ssl = off`, so that no driver paid for TLS; the result records the server version, `shared_buffers`,
+`max_connections` and `ssl`. A database on the same CPUs takes most of them, so this run says less about the
+frameworks than the SQLite one does.
 
 ## Reading results
 

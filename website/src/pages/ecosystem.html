@@ -1,0 +1,68 @@
+<!--
+title: The Azu Toolkit: web, ORM, jobs and auth for Crystal
+description: The Azu Toolkit: Azu for the web, CQL for the database, JoobQ for background jobs, Authly for OAuth 2.0, Session, and a CLI that generates working apps.
+out: ecosystem/index.html
+page: ecosystem
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">The toolkit</p>
+    <h1 class="reveal">Made to fit <span class="stroke">together<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">Azu is the web framework of the Azu Toolkit. Each piece is its own shard, open source and useful on its own; Azu has a bridge for each, so together they feel like one framework.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <h2 class="sr-only">The projects</h2>
+    <div class="kit-grid reveal">
+{{toolkit_grid}}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="ai">
+  <div class="wrap">
+    <a class="ai-banner reveal" href="{{root}}ecosystem/ai-agents/">
+      <span class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span>
+      <span class="ai-banner-text"><strong>Built for agents. Verified by the compiler.</strong><span>Endpoints as MCP tools, a CLI that answers in JSON, approvals by a person, deterministic simulation, and skills for Claude Code, Cursor and Codex.</span></span>
+      <span class="ai-banner-go">Azu for AI agents <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    </a>
+  </div>
+</section>
+
+<section class="section-tight" id="modules">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">Inside Azu</p>
+      <h2>Modules you opt into</h2>
+      <p class="lead">These ship in the Azu shard itself, each behind one <code>require</code>. An app that does not ask for one pays nothing for it.</p>
+    </div>
+    <div class="kit-grid reveal">
+{{toolkit_modules}}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="built-with">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Built with the toolkit</p>
+      <h2>What it looks like as an application</h2>
+      <p class="lead">An application that uses every piece: the framework, the database layer, background jobs, sessions and sign-in. It has its own documentation in the docs portal.</p>
+    </div>
+{{toolkit_showcase}}
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
+  <div class="wrap reveal">
+    <h2>Start with all of it</h2>
+    <p class="lead"><code>azu new</code> generates a project with Azu, CQL and JoobQ already wired together.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="https://github.com/azutoolkit">The Azu Toolkit on GitHub</a>
+    </div>
+  </div>
+</section>

@@ -6,6 +6,7 @@
 # dependencies:
 #   http3:
 #     github: azutoolkit/http3
+#     version: ~> 0.1.0
 # ```
 #
 # and turn it on: `HTTP3_ENABLED=true`, or `config.http3.enabled = true`. The app then also listens on UDP, on the

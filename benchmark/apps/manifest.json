@@ -3,14 +3,23 @@
   "apps": [
     { "name": "baseline", "dir": "baseline", "flags": [], "websocket": true, "default": true, "stack": "HTTP::Server, hand-written dispatch, ECR, crystal-sqlite3, HTTP::WebSocketHandler" },
     { "name": "azu", "dir": "azu", "flags": [], "websocket": true, "default": true, "stack": "Azu::App, default handlers without the request logger, Crinja, CQL (SQLite), Azu::Channel" },
-    { "name": "kemal", "dir": "kemal", "flags": [], "websocket": true, "default": true, "stack": "Kemal 1.9.0 default handlers, logging off, ECR, crystal-sqlite3, Kemal ws" },
+    { "name": "kemal", "dir": "kemal", "flags": [], "websocket": true, "default": true, "stack": "Kemal 1.15.0 default handlers, logging off, ECR, crystal-sqlite3, Kemal ws" },
     { "name": "athena", "dir": "athena", "flags": [], "websocket": false, "default": true, "stack": "Athena 0.23.0 default listeners, ECR, crystal-sqlite3; no WebSocket support" },
     { "name": "lucky", "dir": "lucky", "flags": [], "websocket": false, "default": true, "stack": "Lucky 1.5.0 ErrorHandler/RouteHandler, HTMLPage, crystal-sqlite3; no WebSocket support" },
     { "name": "azu-min", "dir": "azu", "flags": ["-Dbench_minimal_handlers"], "websocket": true, "default": false, "stack": "azu with Handler::Rescuer only, plus the App::Scope wrapper every Azu::App adds (in-flight counter, current app/config): router + endpoint + Scope + Rescuer, without RequestId, SecurityHeaders and Static" },
     { "name": "azu-ecr", "dir": "azu", "flags": ["-Dbench_ecr"], "websocket": true, "default": false, "stack": "azu default handlers without the request logger, using the shared compiled ECR template instead of Crinja" },
     { "name": "azu-min-ecr", "dir": "azu", "flags": ["-Dbench_minimal_handlers", "-Dbench_ecr"], "websocket": true, "default": false, "stack": "azu-min using the shared compiled ECR template instead of Crinja: App::Scope, router, endpoint and Rescuer" },
     { "name": "azu-min-rawdb", "dir": "azu", "flags": ["-Dbench_minimal_handlers", "-Dbench_raw_db"], "websocket": true, "default": false, "stack": "azu-min with crystal-sqlite3 instead of CQL: the closest Azu gets to the baseline, for the DB scenarios" },
-    { "name": "azu-rawdb", "dir": "azu", "flags": ["-Dbench_raw_db"], "websocket": true, "default": false, "stack": "azu with crystal-sqlite3 instead of CQL: isolates the ORM cost in the DB scenarios" }
+    { "name": "azu-rawdb", "dir": "azu", "flags": ["-Dbench_raw_db"], "websocket": true, "default": false, "stack": "azu with crystal-sqlite3 instead of CQL: isolates the ORM cost in the DB scenarios" },
+    { "name": "baseline-pg", "dir": "baseline", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "baseline": true, "stack": "baseline on PostgreSQL through crystal-pg" },
+    { "name": "azu-pg", "dir": "azu", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "stack": "azu on PostgreSQL through CQL and CQL's own PostgreSQL driver (no crystal-pg), crystal-db pool" },
+    { "name": "azu-min-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_minimal_handlers"], "websocket": true, "default": false, "postgres": true, "stack": "azu-min on PostgreSQL through CQL and CQL's own PostgreSQL driver" },
+    { "name": "azu-crystalpg-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_cql_crystal_pg"], "websocket": true, "default": false, "postgres": true, "stack": "azu on PostgreSQL through CQL on crystal-pg instead of CQL's own driver: tells the ORM cost from the driver's" },
+    { "name": "azu-rawdb-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_raw_db"], "websocket": true, "default": false, "postgres": true, "stack": "azu on PostgreSQL through crystal-pg instead of CQL: isolates the ORM and driver cost" },
+    { "name": "azu-min-rawdb-pg", "dir": "azu", "flags": ["-Dbench_pg", "-Dbench_minimal_handlers", "-Dbench_raw_db"], "websocket": true, "default": false, "postgres": true, "stack": "azu-min on PostgreSQL through crystal-pg instead of CQL" },
+    { "name": "kemal-pg", "dir": "kemal", "flags": ["-Dbench_pg"], "websocket": true, "default": false, "postgres": true, "stack": "kemal on PostgreSQL through crystal-pg" },
+    { "name": "athena-pg", "dir": "athena", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "athena on PostgreSQL through crystal-pg" },
+    { "name": "lucky-pg", "dir": "lucky", "flags": ["-Dbench_pg"], "websocket": false, "default": false, "postgres": true, "stack": "lucky on PostgreSQL through crystal-pg" }
   ],
   "scenarios": [
     { "name": "plaintext", "kind": "http", "path": "/plaintext" },

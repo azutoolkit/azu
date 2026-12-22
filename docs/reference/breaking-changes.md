@@ -5,13 +5,27 @@ description: The breaking changes between Azu versions, and how to migrate acros
 # Breaking changes
 
 Every change merged to `master` is released: as a patch version by default, as a minor one when its commit message
-carries `(MINOR)` (0.6.0, 0.7.0, 0.8.0 and 0.9.0 did), so each change is listed under the first release that shipped it,
+carries `(MINOR)` (0.6.0 to 0.9.0 and 1.1.0 to 1.6.0 did) and a major one when it carries `(MAJOR)` (1.0.0), so each change is listed under the first release that shipped it,
 newest first; a release that shipped a breaking change as a patch says so in its entry. Changes that are merged but not
-released yet are under [Next release](#next-release). [Migrate to 0.6](../how-to/migrate-to-0.6.md) walks an application
+released yet are under [Next release](#next-release). [Migrate to 1.0](../how-to/migrate-to-1.0.md) takes an
+application from 0.9 to the current release; [Migrate to 0.6](../how-to/migrate-to-0.6.md) walks an application
 from an early 0.5 release to the current API, with old and new code side by side; every release is tagged on
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+No breaking change is waiting for a release.
+
+## 1.2.0 to 1.6.0
+
+None except [1.5.1](#151).
+
+## 1.5.1
+
+**`truncate_html` keeps the markup.** Tags are kept and closed at the cut; only visible characters count.
+See [truncate_html](templates/helpers.md#truncate_html).
+
+## 1.1.0
 
 **Template helpers render nothing for a value that is not there.** A date filter given `nil` or text it could
 not read (`date_format`, `time_ago`, `relative_time`, `l`, `time_tag`, `distance_of_time_between`) rendered the
@@ -143,11 +157,15 @@ those letters, `/apiary/delete` included. An entry now skips itself and the path
 is the connection's peer, without its port, or the client a proxy in `config.trusted_proxies` reported. A
 deployment behind a proxy that is not listed there now records the proxy's address: list it.
 
+## 1.0.6
+
 **Path parameters are percent-decoded.** `params["id"]` for `/users/a%20b` is now `a b` (it was `a%20b`), and an
 encoded slash (`%2F`) stays inside its segment, so `/users/a%2Fb` reads `a/b` without becoming two segments. A
 sequence that is not valid percent-encoding (`100%`) is left as written. Code that decoded a parameter itself must
 stop doing so, or a value that contains a literal `%` is decoded twice. Routing is unchanged: the path is matched as
 sent.
+
+## 1.0.0
 
 **Request-cache diagnostics require CQL's per-fiber tracker.** `Middleware.new(query_cache: true)`
 now refuses older process-wide trackers at construction. Upgrade CQL to 0.0.925 or newer, or disable

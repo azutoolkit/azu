@@ -4,18 +4,32 @@ description: Create CQL models that map to your database tables.
 
 # Create models
 
-A model is a class that includes `CQL::ActiveRecord::Model(PrimaryKeyType)` and points at a table of the
-[schema](define-schema.md) with `db_context`.
+A model is a class that includes `CQL::ActiveRecord::Model(PrimaryKeyType)` and binds to a table with `db_context`.
+You generate the model and the migration that creates its table. `azu db:migrate` then creates the table and writes it
+into `src/db/schema.cr`.
 
-Before you start: a project made by `azu new`, which configures CQL in `src/initializers/cql_config.cr` and declares
-the tables in `src/db/schema.cr`. `azu generate model User name:string email:string:unique 'age:int32?'` writes
-`src/models/user.cr`, adds the `users` table to the schema and writes the migration that creates it
-(see [Run migrations](run-migrations.md)).
+Before you start, you need a project made by `azu new`.
 
-## The model
+## Generate a model
 
-The examples on this page use this setup, laid out in the files `azu new` and `azu generate model` write. Each later
-example reopens a class to add to it:
+```bash
+azu generate model User name:string email:string:unique 'age:int32?' 'password_hash:string?'
+azu generate model Post title:string published:bool user_id:int64:ref:users
+azu db:migrate
+```
+
+Each `generate model` writes two files:
+
+- the model, such as `src/models/user.cr`;
+- the migration that creates its table, such as `src/db/migrations/20261218200442_create_users.cr`.
+
+The type after a name is the column's: `string`, `text`, `int32`, `int64`, `float64`, `bool`, `time` or `uuid`.
+`?` makes the column nullable, `:unique` makes it unique, and `:ref:<table>` adds a foreign key. `azu db:migrate`
+runs the pending migrations, then regenerates `src/db/schema.cr` from the database. To change a table afterwards,
+write a migration (see [Run migrations](run-migrations.md)). Never edit the schema file: the next migrate rewrites it.
+
+The examples on this page use the files those commands write, plus migrations for profiles, tags and the posts' tags.
+After `azu db:migrate`, `src/db/schema.cr` holds every table. Each later example reopens a class to add to it:
 
 <!-- prelude -->
 ```crystal
@@ -24,28 +38,28 @@ require "sqlite3"
 require "azu/cql"
 
 Azu::CQL.configure do |c|
-  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme.db"
+  c.db = ENV["DATABASE_URL"]? || "sqlite3://./db/acme_#{ENV["CRYSTAL_ENV"]? || "development"}.db"
 end
 
 # src/db/schema.cr
-AcmeDB = Azu::CQL.schema :acme do
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
+AcmeDB = Azu::CQL.schema :acme_db do
   table :users do
     primary :id, Int64
     text :name
     text :email, unique: true
-    column :age, Int32, null: true
+    integer :age, null: true
     text :password_hash, null: true
     timestamps
   end
 
   table :posts do
     primary :id, Int64
-    bigint :user_id
     text :title
-    boolean :published, default: false
+    boolean :published, default: "0"
+    bigint :user_id
     timestamps
-
-    foreign_key :user_id, references: :users, on_delete: :cascade
+    foreign_key [:user_id], references: :users, references_columns: [:id]
   end
 
   table :profiles do
@@ -87,16 +101,18 @@ class Post
   include CQL::ActiveRecord::Model(Int64)
   db_context AcmeDB, :posts
 
-  property user_id : Int64
   property title : String
   property published : Bool = false
+  property user_id : Int64
   property created_at : Time?
   property updated_at : Time?
 
-  def initialize(@user_id : Int64, @title : String)
+  def initialize(@title : String, @user_id : Int64)
   end
 end
 ```
+
+## The model
 
 Declare one property per column. `DB::Serializable` fills the properties from the result set, so names and types must
 match the table; nullable columns are `T?`. The primary key (`id`) and `persisted?`/`new_record?` come from the
@@ -216,9 +232,9 @@ Post.find!(1_i64).user               # => User? (belongs_to is optional unless y
 
 Pass `foreign_key:` on `has_many` and `has_one`: without it CQL guesses `<model_name>_id` from the class name.
 `dependent:` (`:destroy`, `:delete_all`, `:nullify`, `:restrict_with_error` for `has_many`; `:destroy`, `:delete`,
-`:nullify` for `has_one`) is applied by `delete!`, in the same transaction as the parent's own delete. An
-`on_delete: :cascade` foreign key in the [schema](define-schema.md) also covers rows deleted with plain SQL; SQLite
-enforces it because `Azu::CQL.schema` opens SQLite connections with `foreign_keys` on. `preload` works for
+`:nullify` for `has_one`) is applied by `delete!`, in the same transaction as the parent's own delete. A
+foreign key created with `references :user, on_delete: :cascade` in a migration (see
+[Run migrations](run-migrations.md#create-a-table)) also covers rows deleted with plain SQL. `preload` works for
 `has_many`, `has_one` and `belongs_to`.
 
 ### Many to many
@@ -366,9 +382,32 @@ User.new("Alice", "alice@example.com").to_json
 response object built from the model instead; `Azu::CQL::FromModel` builds it from the model's fields (see
 [CQL bridge](../../reference/api/cql-bridge.md#model-to-response)).
 
+## Database connection
+
+`azu new` writes the connection to `src/initializers/cql_config.cr`. The URL's scheme picks the adapter, and the
+pool connects on the first query, so the app boots without a database. For development and test, `azu new` also
+writes `DATABASE_URL` to `.env.development` and `.env.test`, which the app loads at boot (see
+[Azu::Env](../../reference/configuration/env.md)). A `DATABASE_URL` set in the process environment wins over both:
+
+{% tabs %}
+{% tab title="SQLite" %}
+`require "sqlite3"` and the `sqlite3` shard: `sqlite3://./db/acme_development.db`.
+{% endtab %}
+
+{% tab title="PostgreSQL" %}
+`postgres://localhost/acme_development` runs on CQL's own PostgreSQL engine, so it needs no driver shard.
+`Azu::CQL.schema(:acme_db, driver: :db)` or `AZU_CQL_DRIVER=db` uses crystal-db's pool and the `pg` shard instead; see
+[Database dashboard](../../reference/database-dashboard.md) for the pool settings.
+{% endtab %}
+
+{% tab title="MySQL" %}
+`require "mysql"` and the `mysql` shard: `mysql://root@localhost/acme_development`.
+{% endtab %}
+{% endtabs %}
+
 ## See also
 
-- [Define a schema](define-schema.md)
+- [Run migrations](run-migrations.md)
 - [Query data](query-data.md)
 - [Database validations](../../reference/database/validations.md)
 - [CQL bridge](../../reference/api/cql-bridge.md)

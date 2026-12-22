@@ -138,6 +138,42 @@ module Azu
       context
     end
 
+    # Asks *policy* (an `Azu::Policy`) whether the caller may do *action* with *record*, and answers the record.
+    # Without a principal the request is refused `401`, before *record* is looked at; a record that is `nil` is a
+    # `404`; when the policy says no, `403` with the configured `config.auth.forbidden_code` and message. With
+    # `hide: true` a no is a `404` instead, for a record whose existence the caller should not learn.
+    #
+    # ```
+    # post = authorize Post.find?(id), PostPolicy, :update? # a Post, never nil
+    # ```
+    #
+    # *action* is a symbol naming a method of the policy; the compiler checks that it exists.
+    macro authorize(record, policy, action, hide = false)
+      {% action.raise "authorize takes the policy's question as a symbol, such as :update?" unless action.is_a?(SymbolLiteral) %}
+      begin
+        %principal = principal!
+        %record = {{ record }}
+        not_found! if %record.nil?
+        policy_refused({{ hide }}) unless {{ policy }}.new(%principal, %record).{{ action.id }}
+        %record
+      end
+    end
+
+    # Whether *policy* lets the caller do *action* with *record*; false when nobody is signed in or *record* is
+    # `nil`. Raises nothing of its own.
+    macro allowed?(record, policy, action)
+      {% action.raise "allowed? takes the policy's question as a symbol, such as :update?" unless action.is_a?(SymbolLiteral) %}
+      begin
+        %record = {{ record }}
+        %principal = principal?
+        if %principal.nil? || %record.nil?
+          false
+        else
+          {{ policy }}.new(%principal, %record).{{ action.id }} ? true : false
+        end
+      end
+    end
+
     # Registers one or more methods on this endpoint to run before `#call`.
     macro before_action(*names)
       {% for name in names %}
@@ -354,6 +390,23 @@ module Azu
       # Requires the authenticated principal to have authenticated via one of the listed social `providers`.
       def self.require_social!(*providers : Symbol | String) : Nil
         self.route_options = own_route_options.with_requirement(Azu::Access.social(*providers))
+      end
+
+      # Refuses AI agents (`principal.agent?`), delegated or not, with `403 humans_only`: approvals, payments, anything
+      # a person must decide. Also leaves the route out of the MCP tools.
+      def self.humans_only! : Nil
+        self.route_options = own_route_options.with_requirement(Azu::Access.humans_only)
+      end
+
+      # Lets agents call this endpoint when `c.auth.agents = :opt_in` (they already may by default).
+      def self.agents_allowed! : Nil
+        self.route_options = own_route_options.with_requirement(Azu::Access.agents_allowed)
+      end
+
+      # An agent must act for a person (an RFC 8693 `act` token) and hold every one of `scopes`, or it gets
+      # `403 delegation_required`. A person passes.
+      def self.require_delegation(*scopes : Symbol | String) : Nil
+        self.route_options = own_route_options.with_requirement(Azu::Access.delegated(*scopes))
       end
 
       # Combines an explicit `Azu::Access::Requirement` into this endpoint's route options.
@@ -795,6 +848,11 @@ module Azu
           www_authenticate: auth.www_authenticate
         )
       end
+    end
+
+    # A policy said no (see `authorize`).
+    private def policy_refused(hide : Bool) : NoReturn
+      hide ? not_found! : forbidden!
     end
 
     private def current_user : Auth::Principal?

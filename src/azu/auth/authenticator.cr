@@ -6,6 +6,7 @@ require "json"
 require "openssl/hmac"
 require "./principal"
 require "./access"
+require "./dpop"
 require "../response"
 
 module Azu
@@ -33,14 +34,21 @@ module Azu
       # Extracts a bearer token from the `Authorization: Bearer <token>` header,
       # returning `nil` when no Bearer header is present.
       protected def extract_bearer_token(context : HTTP::Server::Context) : String?
+        extract_token(context, "Bearer")
+      end
+
+      # Extracts the token of an `Authorization: <scheme> <token>` header (scheme case-insensitive), `nil` when
+      # the header is missing or names another scheme.
+      protected def extract_token(context : HTTP::Server::Context, scheme : String) : String?
         header = context.request.headers["Authorization"]?
         return unless header
 
         stripped = header.strip
-        return unless stripped.size >= 6 && stripped[0, 6].compare("Bearer", case_insensitive: true) == 0
-        return if stripped.size > 6 && !stripped[6].ascii_whitespace?
+        size = scheme.size
+        return unless stripped.size >= size && stripped[0, size].compare(scheme, case_insensitive: true) == 0
+        return if stripped.size > size && !stripped[size].ascii_whitespace?
 
-        token = stripped[6..].strip
+        token = stripped[size..].strip
         token.empty? ? nil : token
       end
     end
@@ -254,6 +262,8 @@ module Azu
 
         payload = decode_json_object(payload_b64)
         verify_claims!(payload)
+        # A token bound to a DPoP key is never a bearer token (RFC 9449 section 7.2); c.auth.authly(dpop_url:) takes it.
+        reject!(@invalid_message, @invalid_code) if DPoP.bound_key(payload)
 
         identity = Identity.from_claims(payload, auth_scheme: :jwt)
         if (check = @validator) && !check.call(identity, context)
@@ -341,12 +351,18 @@ module Azu
     # - Populates `context.authly_claims` when `Authly` is loaded so downstream Authly helpers continue to work.
     # - Translates `Authly::VerificationUnavailable` (or `Azu::Auth::VerificationUnavailable`) into a `503`
     #   with `Retry-After: 1` via `Azu::Handler::Authentication`.
+    # - DPoP (RFC 9449, see `Auth::DPoP`): a token bound to a key (`cnf.jkt`) is refused as a bearer token. With
+    #   `dpop_url` (the app's public address) `Authorization: DPoP <token>` is taken too, and its proof checked by
+    #   `dpop_verifier` (Authly's `Authly::DPoP.verify_resource_request` by default); a refused proof is 401
+    #   `invalid_dpop_proof` with a `DPoP` challenge. The identity's `auth_scheme` is then `:dpop`.
     class AuthlyAuthenticator(V) < Authenticator
       getter verifier : V
       getter realm : String
+      getter dpop_url : String?
       property invalid_code : String
       property invalid_message : String
       @validator : Proc(Identity, HTTP::Server::Context, Bool)?
+      @dpop_verifier : DPoP::Verifier?
 
       def initialize(
         @verifier : V,
@@ -355,7 +371,10 @@ module Azu
         @validator : Proc(Identity, HTTP::Server::Context, Bool)? = nil,
         @invalid_code : String = "invalid_token",
         @invalid_message : String = "Invalid or expired access token",
+        @dpop_url : String? = nil,
+        dpop_verifier : DPoP::Verifier? = nil,
       )
+        @dpop_verifier = dpop_verifier || @dpop_url.try { |url| DPoP.authly_verifier(url) }
       end
 
       def self.new(
@@ -364,6 +383,8 @@ module Azu
         realm : String = "authly",
         invalid_code : String = "invalid_token",
         invalid_message : String = "Invalid or expired access token",
+        dpop_url : String? = nil,
+        dpop_verifier : DPoP::Verifier? = nil,
         &validator : Identity, HTTP::Server::Context -> Bool
       ) : self
         new(
@@ -371,12 +392,14 @@ module Azu
           realm: realm,
           validator: validator,
           invalid_code: invalid_code,
-          invalid_message: invalid_message
+          invalid_message: invalid_message,
+          dpop_url: dpop_url,
+          dpop_verifier: dpop_verifier
         )
       end
 
       def authenticate(context : HTTP::Server::Context) : Principal?
-        token = extract_bearer_token(context)
+        token, dpop = credential(context)
         return unless token
         reject! if token.bytesize > MAX_TOKEN_BYTES
 
@@ -392,6 +415,7 @@ module Azu
         end
 
         reject! unless verified
+        check_binding!(context, token, payload_of(verified), dpop)
 
         {% if @top_level.has_constant?("Authly") %}
           if verified.is_a?(Authly::Claims)
@@ -399,20 +423,63 @@ module Azu
           end
         {% end %}
 
-        identity = to_identity(verified)
+        identity = to_identity(verified, dpop ? :dpop : :bearer)
         if (check = @validator) && !check.call(identity, context)
           reject!("Token is revoked or no longer valid")
         end
         identity
       end
 
-      private def to_identity(verified) : Identity
+      # The token and whether it came with the DPoP scheme (taken only with a `dpop_verifier`).
+      private def credential(context : HTTP::Server::Context) : {String?, Bool}
+        if token = extract_bearer_token(context)
+          return {token, false}
+        end
+        return {nil, false} unless @dpop_verifier
+
+        token = extract_token(context, DPoP::SCHEME)
+        {token, !token.nil?}
+      end
+
+      # A key-bound token comes with the DPoP scheme and a proof by its key, a bearer token with the Bearer scheme.
+      private def check_binding!(context : HTTP::Server::Context, token : String, claims : Hash(String, JSON::Any), dpop : Bool) : Nil
+        bound = !DPoP.bound_key(claims).nil?
+        reject! unless bound == dpop
+        return unless dpop
+
+        verifier = @dpop_verifier || reject!
+        begin
+          verifier.call(context.request, token, claims)
+        rescue ex : VerificationUnavailable
+          raise ex
+        rescue
+          raise Response::AuthenticationError.new(
+            "Invalid DPoP proof",
+            code: "invalid_dpop_proof",
+            www_authenticate: DPoP.challenge(@realm)
+          )
+        end
+      end
+
+      private def payload_of(verified) : Hash(String, JSON::Any)
+        if verified.is_a?(Identity)
+          verified.claims
+        elsif verified.responds_to?(:payload)
+          verified.payload
+        elsif verified.is_a?(Hash(String, JSON::Any))
+          verified
+        else
+          {} of String => JSON::Any
+        end
+      end
+
+      private def to_identity(verified, scheme : Symbol) : Identity
         if verified.is_a?(Identity)
           verified
         elsif verified.responds_to?(:payload)
-          Identity.from_claims(verified.payload, auth_scheme: :bearer)
+          Identity.from_claims(verified.payload, auth_scheme: scheme)
         elsif verified.is_a?(Hash(String, JSON::Any))
-          Identity.from_claims(verified, auth_scheme: :bearer)
+          Identity.from_claims(verified, auth_scheme: scheme)
         else
           raise ArgumentError.new("Unsupported verifier return type #{verified.class}")
         end
@@ -504,18 +571,23 @@ module Azu
 
       # Configures Authly (`azutoolkit/authly`) or custom `TokenVerifier` authentication by convention,
       # enabling `c.auth` and optionally mounting Authly's OAuth 2.0 / OIDC provider endpoints (`provider: true`).
+      #
+      # `dpop_url:` (the app's public address) also takes DPoP-bound tokens with their proof (RFC 9449, see
+      # `Auth::DPoP`), checked by Authly 2.3.0 or later unless `dpop_verifier:` is given.
       def authly(
         verifier,
         *,
         realm : String = "authly",
         provider : Bool = false,
+        dpop_url : String? = nil,
+        dpop_verifier : DPoP::Verifier? = nil,
       )
         @bearer_format ||= "JWT"
         if provider
           @oauth_provider = true
           configure_authly_issuance_claims!
         end
-        auth = AuthlyAuthenticator.new(verifier, realm: realm)
+        auth = AuthlyAuthenticator.new(verifier, realm: realm, dpop_url: dpop_url, dpop_verifier: dpop_verifier)
         self.authenticator = auth
         enable_by_convention!
         auth
@@ -527,6 +599,8 @@ module Azu
         *,
         realm : String = "authly",
         provider : Bool = false,
+        dpop_url : String? = nil,
+        dpop_verifier : DPoP::Verifier? = nil,
         &validator : Identity, HTTP::Server::Context -> Bool
       )
         @bearer_format ||= "JWT"
@@ -534,7 +608,7 @@ module Azu
           @oauth_provider = true
           configure_authly_issuance_claims!
         end
-        auth = AuthlyAuthenticator.new(verifier, realm: realm, &validator)
+        auth = AuthlyAuthenticator.new(verifier, realm: realm, dpop_url: dpop_url, dpop_verifier: dpop_verifier, &validator)
         self.authenticator = auth
         enable_by_convention!
         auth
@@ -548,10 +622,11 @@ module Azu
         legacy_tokens : Bool = false,
         realm : String = "authly",
         provider : Bool = false,
+        dpop_url : String? = nil,
       )
         {% if @top_level.has_constant?("Authly") %}
           verifier = Authly::StrategyTokenVerifier.new(audience: audience, legacy_tokens: legacy_tokens)
-          authly(verifier, realm: realm, provider: provider)
+          authly(verifier, realm: realm, provider: provider, dpop_url: dpop_url)
         {% else %}
           raise ArgumentError.new("c.auth.authly without a verifier requires `require \"authly\"` (azutoolkit/authly), or pass a verifier responding to `#verify(token : String)`")
         {% end %}

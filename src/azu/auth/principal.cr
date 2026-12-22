@@ -57,6 +57,16 @@ module Azu
         true
       end
 
+      # True when the caller is an AI agent (`Azu::Auth::Agent`), acting on its own or for a person.
+      def agent? : Bool
+        false
+      end
+
+      # True when the caller is not an agent: a person, or a program that signed in as one.
+      def human? : Bool
+        !agent?
+      end
+
       # True when `roles` contains `role` (exact match; ordered hierarchy checks use `Access::Requirement`).
       def has_role?(role : String | Symbol) : Bool
         target = role.to_s
@@ -205,7 +215,20 @@ module Azu
       # - `"enrolment_pending"` -> `enrolment_pending?`
       # - `"mfa"` / `"mfa_verified"` / `"challenge_verified"`, `"amr"`, `"acr"` -> `mfa_verified?`, `amr`, `acr`
       # - `"provider"` / `"idp"` / `"cid": "social:<provider>"`, `"social_uid"`, `"email"`, `"email_verified"` -> social fields
+      #
+      # A token with an RFC 8693 `act` claim was issued to an agent acting for the subject: the result is then an
+      # `Agent` whose id is `act.sub`, with the subject as its `delegator` and the token's roles and scope.
       def self.from_claims(
+        payload : Hash(String, JSON::Any),
+        *,
+        auth_scheme : Symbol = :bearer,
+        validator : Proc(HTTP::Server::Context, Bool)? = nil,
+      ) : Identity
+        person = subject_from_claims(payload, auth_scheme: auth_scheme, validator: validator)
+        Agent.from_act(payload, person, auth_scheme: auth_scheme, validator: validator) || person
+      end
+
+      private def self.subject_from_claims(
         payload : Hash(String, JSON::Any),
         *,
         auth_scheme : Symbol = :bearer,
@@ -398,3 +421,5 @@ class HTTP::Server::Context
     @principal = user
   end
 end
+
+require "./agent"

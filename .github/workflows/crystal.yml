@@ -5,7 +5,8 @@ name: Crystal CI
 # the documentation checks and nothing else, and releases nothing.
 on:
   push:
-    branches: [master]
+    # vintage/landing/**: the commit Vintage would land, pushed there to be tested first. Nothing is released from it.
+    branches: [master, "vintage/landing/**"]
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
@@ -22,7 +23,9 @@ concurrency:
 jobs:
   # What the push changed. A path is code unless it is known to be documentation or ignorable, so a path nobody
   # classified runs the tests, and a change to a workflow runs everything. A schedule, a manual run, a new or
-  # force-pushed ref and an API error run everything too.
+  # force-pushed ref and an API error run everything too. A push to master also counts as code while code merged
+  # since the latest release is still unreleased: a code push whose release found master moved leaves it to the
+  # next push, and a website- or docs-only one would otherwise release nothing.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -38,16 +41,15 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
         run: |
           code=false; docs=false; spark=false; files=""
-          if [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
-            files=$(gh api --paginate "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename') || files=""
-          fi
-          if [ -z "$files" ]; then
-            code=true; docs=true; spark=true
-          else
+          # Sets code, docs and spark from a list of changed paths, one per line.
+          classify() {
             while IFS= read -r f; do
               case "$f" in
+                # The website has its own workflow (website.yml), which builds and checks it.
+                website/*|.github/workflows/website.yml) ;;
                 .github/workflows/*) code=true; docs=true; spark=true ;;
                 docs/*|README.md|scripts/check_doc*|scripts/mermaid/*) docs=true ;;
                 js/*) spark=true ;;
@@ -57,7 +59,34 @@ jobs:
                 *.md) ;;
                 *) code=true ;;
               esac
-            done <<< "$files"
+            done <<< "$1"
+          }
+          # A landing branch is new, so it has no `before`: what it changes is its difference from master.
+          case "$REF" in refs/heads/vintage/landing/*) BEFORE=master ;; esac
+          if [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
+            files=$(gh api --paginate "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename') || files=""
+          fi
+          # GitHub lists at most 300 files of a comparison: a longer list is incomplete, so everything runs.
+          [ "$(grep -c . <<< "$files")" -ge 300 ] && files=""
+          if [ -z "$files" ]; then
+            code=true; docs=true; spark=true
+          else
+            classify "$files"
+          fi
+          # Code that no release covers yet makes this push code too, so it is tested and released. Only `code` is
+          # taken from it: docs and the Spark client run for what this push changed. Without a release, or on an
+          # API error, nothing is added.
+          if [ "$code" = false ] && [ "$EVENT" = push ] && [ "$REF" = refs/heads/master ]; then
+            released=$(gh api "repos/$REPO/releases/latest" --jq '.tag_name') || released=""
+            if [ -n "$released" ]; then
+              unreleased=$(gh api --paginate "repos/$REPO/compare/$released...$SHA" --jq '.files[].filename') || unreleased=""
+              if [ -n "$unreleased" ]; then
+                saved_docs=$docs; saved_spark=$spark
+                classify "$unreleased"
+                docs=$saved_docs; spark=$saved_spark
+                [ "$code" = true ] && echo "code merged since $released is not released yet"
+              fi
+            fi
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
@@ -98,6 +127,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      # Link with lld, as the Dockerfile and CI that `azu new` writes do. Crystal exports every symbol (-rdynamic)
+      # and its names hold `@`, which binutils 2.46's ld (this image, Ubuntu 26.04) reads as symbol versions: past
+      # 32767 of them the binary dies at start ("undefined symbol: environ, version ..."). The spec binaries are
+      # the largest programs here. `-Wl,--no-export-dynamic` does not avoid it; lld does.
+      CC: cc -fuse-ld=lld
       # The Azu::CQL engine path needs a real PostgreSQL: specs fail (not pend) in CI without it.
       AZU_TEST_PG_URL: postgres://postgres:postgres@postgres:5432/azu_test
       # Specs that may be skipped in CI: none. The engine specs need CQL v1 (shard.yml) and the service above.
@@ -121,7 +155,7 @@ jobs:
             ${{ runner.os }}-shards-
 
       - name: Install system dependencies
-        run: apt-get update && apt-get install -y libsqlite3-dev
+        run: apt-get update && apt-get install -y libsqlite3-dev lld
 
       - name: Install dependencies
         run: shards install
@@ -134,10 +168,13 @@ jobs:
 
       # The scripts require ../../src/azu and find their shards in the root lib/, so they type-check from here.
       - name: Check the playground examples compile
-        run: for f in playground/examples/*.cr; do crystal build --no-codegen "$f" || exit 1; done
+        run: |
+          for f in playground/examples/*.cr; do crystal build --no-codegen "$f" || exit 1; done
+          crystal build --no-codegen playground/agentic_app/app.cr
 
+      # website/ holds README excerpts and other projects' samples: fragments, not files to format.
       - name: Check code style
-        run: crystal tool format --check --exclude lib --exclude playground/lib
+        run: crystal tool format --check --exclude lib --exclude playground/lib --exclude website
 
       # .ameba.yml records the findings that predate this step; new code passes every rule.
       - name: Lint
@@ -154,6 +191,21 @@ jobs:
           shards install --frozen
           crystal spec -Dsession_spec
           crystal build --no-codegen src/app.cr
+
+      # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
+      # (the files are empty without the flag). The ledger example must find its planted race, replay the
+      # seed it reports, and stay green once fixed; so must the expense approvals example (playground/agentic_app).
+      - name: Simulation specs and example
+        run: |
+          crystal spec -Dazu_sim $(find spec/azu/sim -name '*_spec.cr' | sort)
+          crystal build -Dazu_sim playground/sim/ledger_sim.cr -o /tmp/ledger_sim
+          if /tmp/ledger_sim --seeds 200 --seed 1 --json > /tmp/ledger.json; then echo "the planted race was not found"; exit 1; fi
+          seed=$(sed -E 's/.*"seed":"([^"]+)".*/\1/' /tmp/ledger.json)
+          if /tmp/ledger_sim --replay "$seed" --json | grep -q '"status":"INVARIANT_VIOLATION"'; then :; else echo "seed $seed did not replay"; exit 1; fi
+          LEDGER_FIXED=1 /tmp/ledger_sim --seeds 200 --seed 1 --chaos
+          crystal build -Dazu_sim playground/agentic_app/sim.cr -o /tmp/expenses_sim
+          if EXPENSES_RACY=1 /tmp/expenses_sim --seeds 200 --seed 1 --json > /tmp/expenses.json; then echo "the planted expenses race was not found"; exit 1; fi
+          /tmp/expenses_sim --seeds 200 --seed 1 --chaos
 
   # Documentation examples must compile: the docs are only as good as the code they show. Only the
   # files listed in docs/.checked are enforced; the list grows as the docs are brought up to date. The examples
@@ -180,6 +232,9 @@ jobs:
       - name: Install dependencies
         run: shards install
 
+      - name: The docs pin the version in shard.yml
+        run: crystal run scripts/check_versions.cr
+
       - name: Every page with crystal blocks is listed in docs/.checked
         run: crystal run scripts/check_docs_listed.cr
 
@@ -189,7 +244,7 @@ jobs:
       - name: Compile the documented examples
         run: crystal run scripts/check_docs.cr -- $(grep -v '^#' docs/.checked)
 
-  # Every mermaid block of the docs, through Mermaid's own parser: GitBook shows a block that does not parse as
+  # Every mermaid block of the docs, through Mermaid's own parser: the docs portal shows a block that does not parse as
   # an error box, which no other check notices.
   docs-diagrams:
     needs: changes
@@ -210,6 +265,11 @@ jobs:
 
       - name: Parse every diagram
         run: node scripts/mermaid/parse.mjs $(git ls-files 'docs/*.md' 'docs/**/*.md')
+
+      # The website takes its code samples from the README and its features page from docs/explanation/features.md:
+      # a docs edit that breaks it should fail here, not later in the Website workflow.
+      - name: The website still builds from the README and the docs
+        run: node website/build.mjs && node website/check.mjs
 
   # The same suite on the newest Crystal, so a release of the language never breaks the framework
   # unnoticed. It gates a release together with the job above (the oldest supported version).
@@ -239,6 +299,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      # Link with lld, as the Dockerfile and CI that `azu new` writes do. Crystal exports every symbol (-rdynamic)
+      # and its names hold `@`, which binutils 2.46's ld (this image, Ubuntu 26.04) reads as symbol versions: past
+      # 32767 of them the binary dies at start ("undefined symbol: environ, version ..."). The spec binaries are
+      # the largest programs here. `-Wl,--no-export-dynamic` does not avoid it; lld does.
+      CC: cc -fuse-ld=lld
       # The Azu::CQL engine path needs a real PostgreSQL: specs fail (not pend) in CI without it.
       AZU_TEST_PG_URL: postgres://postgres:postgres@postgres:5432/azu_test
       # Specs that may be skipped in CI: none. The engine specs need CQL v1 (shard.yml) and the service above.
@@ -254,7 +319,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install system dependencies
-        run: apt-get update && apt-get install -y libsqlite3-dev
+        run: apt-get update && apt-get install -y libsqlite3-dev lld
 
       - name: Install dependencies
         run: shards install
@@ -277,6 +342,21 @@ jobs:
           crystal spec -Dsession_spec
           crystal build --no-codegen src/app.cr
 
+      # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
+      # (the files are empty without the flag). The ledger example must find its planted race, replay the
+      # seed it reports, and stay green once fixed; so must the expense approvals example (playground/agentic_app).
+      - name: Simulation specs and example
+        run: |
+          crystal spec -Dazu_sim $(find spec/azu/sim -name '*_spec.cr' | sort)
+          crystal build -Dazu_sim playground/sim/ledger_sim.cr -o /tmp/ledger_sim
+          if /tmp/ledger_sim --seeds 200 --seed 1 --json > /tmp/ledger.json; then echo "the planted race was not found"; exit 1; fi
+          seed=$(sed -E 's/.*"seed":"([^"]+)".*/\1/' /tmp/ledger.json)
+          if /tmp/ledger_sim --replay "$seed" --json | grep -q '"status":"INVARIANT_VIOLATION"'; then :; else echo "seed $seed did not replay"; exit 1; fi
+          LEDGER_FIXED=1 /tmp/ledger_sim --seeds 200 --seed 1 --chaos
+          crystal build -Dazu_sim playground/agentic_app/sim.cr -o /tmp/expenses_sim
+          if EXPENSES_RACY=1 /tmp/expenses_sim --seeds 200 --seed 1 --json > /tmp/expenses.json; then echo "the planted expenses race was not found"; exit 1; fi
+          /tmp/expenses_sim --seeds 200 --seed 1 --chaos
+
   # Exercise both the legacy threaded scheduler and Crystal 1.22's execution contexts.
   # Modern execution contexts start with one worker; the spec flag explicitly resizes them.
   test-mt:
@@ -287,6 +367,11 @@ jobs:
     container:
       image: crystallang/crystal:1.22.1
     env:
+      # Link with lld, as the Dockerfile and CI that `azu new` writes do. Crystal exports every symbol (-rdynamic)
+      # and its names hold `@`, which binutils 2.46's ld (this image, Ubuntu 26.04) reads as symbol versions: past
+      # 32767 of them the binary dies at start ("undefined symbol: environ, version ..."). The spec binaries are
+      # the largest programs here. `-Wl,--no-export-dynamic` does not avoid it; lld does.
+      CC: cc -fuse-ld=lld
       CRYSTAL_ENV: pipeline
       CRYSTAL_WORKERS: "16"
       CONCURRENCY_SPECS: spec/azu/mt_stress_spec.cr spec/azu/app_scope_spec.cr spec/azu/graceful_shutdown_spec.cr spec/azu/performance_scope_spec.cr spec/azu/json_response_spec.cr spec/azu/template_body_limit_spec.cr spec/azu/channel_outbox_spec.cr spec/azu/helpers/template_helper_fixes_spec.cr
@@ -294,7 +379,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install system dependencies
-        run: apt-get update && apt-get install -y libsqlite3-dev
+        run: apt-get update && apt-get install -y libsqlite3-dev lld
 
       - name: Install dependencies
         run: shards install
@@ -305,6 +390,21 @@ jobs:
       - name: Run the concurrency specs with execution contexts (-Dazu_parallel_spec)
         if: ${{ !cancelled() }}
         run: crystal spec -Dazu_parallel_spec $CONCURRENCY_SPECS
+
+  # The one check Vintage waits for before it lands a change ("Checks that must pass" in the repository's settings).
+  # It ends last, so a change cannot land after the quick jobs have passed and before the slow ones have reported.
+  # A job the diff skipped does not hold it back.
+  ci-passed:
+    name: ci-passed
+    needs: [changes, spark-client, test, test-latest, test-mt, docs, docs-diagrams]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
 
   # Every push to master that changed code and passes every job (the oldest and the newest Crystal, the threaded specs
   # and the documentation checks; jobs the diff skipped do not block it) is a release: the job writes the version into shard.yml,

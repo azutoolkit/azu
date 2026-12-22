@@ -181,15 +181,15 @@ Azu::CONFIG.log = Log.for("my_app")
 |---|---|---|---|
 | `template_hot_reload?` | `Bool` | `true` for `development`, `test` and `pipeline`, else `false` | `TEMPLATE_HOT_RELOAD` |
 | `template_autoescape?` | `Bool` | `true` | `TEMPLATE_AUTOESCAPE` (`false` turns it off; a value other than `true` keeps it on and `App#start` logs a warning) |
-| `template_compile_ignore` | `Array(String)` | `[]` | `TEMPLATE_COMPILE_IGNORE` (comma separated globs) |
+| `template_preload_ignore` | `Array(String)` | `[]` | `TEMPLATE_PRELOAD_IGNORE` (comma separated globs) |
 | `templates.path` | `Array(String)` | the working directory's `../../templates` | `TEMPLATES_PATH` (comma separated) |
 | `templates.error_path` | `String` | the error templates inside the azu source (compile-time path) | `ERROR_TEMPLATE` |
 
 `templates` is the configuration's `Azu::Templates`, built on first use from these options. `templates.path = "..."`
-**adds** a directory to the list. Assigning `template_hot_reload`, `template_autoescape` or `template_compile_ignore`
+**adds** a directory to the list. Assigning `template_hot_reload`, `template_autoescape` or `template_preload_ignore`
 also changes templates that were built already; the default of `template_hot_reload` is read from `CRYSTAL_ENV` when
 the configuration is built, so assigning `config.env` afterwards does not change it. What each option does
-(reloading, compiling at boot, escaping) is on [Templates and Renderable](../templates/renderable.md).
+(reloading, preloading at boot, escaping) is on [Templates and Renderable](../templates/renderable.md).
 `template_autoescape` makes `.jinja`, `.j2` and string templates escape `{{ }}` output like `.html` (Crinja alone only
 escapes `html`, `htm` and `xml`). Templates of other formats (`*.txt`, `*.json.jinja`, `*.md.jinja`, ... see [breaking changes](../breaking-changes.md)) are not
 escaped. `App#start` logs a warning while `template_autoescape` is off. Turn it off
@@ -377,7 +377,7 @@ Only the instrumentation of `azu/cql` is configured here; the connection is CQL'
 
 | Option | Type | Default | Environment |
 |---|---|---|---|
-| `database.uri` | `String?` | `nil` | `DATABASE_URL` |
+| `database.uri` | `String?` | `nil` | `DATABASE_URL`. Deprecated: a fallback for `Azu::CQL.schema` when CQL has no URL; set it with `Azu::CQL.configure { \|c\| c.db = ... }` |
 | `database.lazy_connect?` | `Bool` | `true` | `AZU_DB_LAZY` |
 | `database.driver` | `String?` | `nil` (engine for `postgres://`) | `AZU_CQL_DRIVER` (`engine` or `db`) |
 | `database.instrument?` | `Bool` | `true` in development, test and pipeline, else `false` | `AZU_DB_INSTRUMENT` |
@@ -482,8 +482,7 @@ module MyApp
     case config.env
     when .production?
       config.template_hot_reload = false
-      config.cache_config.store = "redis"
-      config.cache_config.redis_url = ENV["CACHE_REDIS_URL"]
+      config.cache_config.store = "redis" # on CACHE_REDIS_URL
     when .test?
       config.port = 4001
     else

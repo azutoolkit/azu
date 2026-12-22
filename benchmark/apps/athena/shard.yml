@@ -7,4 +7,7 @@ dependencies:
     version: 0.23.0
   sqlite3:
     github: crystal-lang/crystal-sqlite3
-    version: 0.21.0
+    version: 0.24.0
+  pg:
+    github: will/crystal-pg
+    version: 0.32.0

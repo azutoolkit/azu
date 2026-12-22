@@ -20,8 +20,7 @@ module MyApp
   include Azu
 
   configure do |config|
-    config.cache_config.store = "redis"
-    config.cache_config.redis_url = ENV["CACHE_REDIS_URL"]
+    config.cache_config.store = "redis" # the URL is read from CACHE_REDIS_URL
   end
 end
 ```

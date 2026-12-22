@@ -94,12 +94,7 @@ A `load_path` none of whose directories exists at that moment is ignored, and tr
 Add `Azu::Handler::Locale` to the handlers:
 
 ```crystal
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  Azu::Handler::Locale.new,
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Locale.new] of HTTP::Handler, defaults: true
 ```
 
 A browser that sends `Accept-Language: es-MX,es;q=0.9,en;q=0.8` is served in `es`, and one that asks only for

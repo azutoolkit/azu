@@ -232,9 +232,7 @@ end
 ```
 
 ```crystal
-ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(
-  interval: 60, duration: 900, threshold: 5, blacklist: [] of String, whitelist: [] of String,
-))
+ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(interval: 60, threshold: 5))
 ```
 
 Five attempts a minute pass. The sixth is answered `429` with `Retry-After: 900` and the error body your client
@@ -281,9 +279,7 @@ MyApp.start [
     headers: %w(Content-Type Authorization),
     max_age: 600,
   ),
-  ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(
-    interval: 60, duration: 900, threshold: 5, blacklist: [] of String, whitelist: [] of String,
-  )),
+  ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(interval: 60, threshold: 5)),
   Azu::Handler::CSRF.new(skip_routes: ["/webhooks/", "/api/"]),
 ] of HTTP::Handler
 ```
@@ -306,9 +302,7 @@ def protected_handlers : Array(HTTP::Handler)
   [
     Azu::Handler::RequestId.new,
     Azu::Handler::Rescuer.new,
-    ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(
-      interval: 60, duration: 900, threshold: 5, blacklist: [] of String, whitelist: [] of String,
-    )),
+    ThrottlePaths.new(["/login"], Azu::Handler::Throttle.new(interval: 60, threshold: 5)),
     Azu::Handler::CSRF.new(skip_routes: ["/webhooks/", "/api/"]),
   ] of HTTP::Handler
 end

@@ -96,6 +96,8 @@ A room is just a topic name:
 
 ```crystal
 class RoomChannel < Azu::Channel
+  ws "/rooms/:room"
+
   def on_connect
     subscribe "room:#{context.request.path_params["room"]}"
   end
@@ -116,8 +118,6 @@ class RoomChannel < Azu::Channel
   def on_close(code : HTTP::WebSocket::CloseCode?, message : String?)
   end
 end
-
-Azu::CONFIG.router.ws "/rooms/:room", RoomChannel
 ```
 
 ### Messages to one user
@@ -201,30 +201,31 @@ servers, give every node `Azu::Presence::Store::Redis` and the Redis PubSub back
 
 ## Message protocol
 
-A channel moves strings (and bytes). Most applications send JSON with a `type` field and parse it into
-a `JSON::Serializable` type so that bad input fails in one place:
+A channel moves strings (and bytes). `Azu::Channel::Messages` adds a JSON protocol on top: each frame is
+`{type, payload, ref}`, each `type` has an `Azu::Request` contract, and its handler gets the parsed, validated
+payload, so bad input fails in one place and is answered with an error frame:
 
 ```crystal
-struct Incoming
-  include JSON::Serializable
-
-  getter type : String
-  getter body : String?
-end
-
 class JsonChannel < Azu::Channel
-  def on_connect
+  include Azu::Channel::Messages
+
+  struct Say
+    include Azu::Request
+
+    getter body : String
+
+    validate body, presence: true
   end
 
-  def on_message(message : String)
-    incoming = Incoming.from_json(message)
-    case incoming.type
-    when "ping" then send({type: "pong"}.to_json)
-    when "say"  then broadcast "chat", {type: "say", body: incoming.body}.to_json
-    else             send({type: "error", code: "UNKNOWN_TYPE"}.to_json)
-    end
-  rescue JSON::ParseException | JSON::SerializableError
-    send({type: "error", code: "INVALID_JSON"}.to_json)
+  message "say", Say
+
+  def on_connect
+    subscribe "chat"
+  end
+
+  def on_say(message : Say)
+    broadcast "chat", Azu::Channel::Messages.frame("said", {body: message.body})
+    reply "ok"
   end
 
   def on_binary(binary : Bytes)
@@ -246,13 +247,15 @@ The browser side:
 ```javascript
 const ws = new WebSocket("ws://localhost:4000/chat");
 
-ws.onopen = () => ws.send(JSON.stringify({ type: "say", body: "hello" }));
+ws.onopen = () => ws.send(JSON.stringify({ type: "say", payload: { body: "hello" }, ref: 1 }));
 ws.onmessage = (event) => handle(JSON.parse(event.data));
 ```
 
+A frame that is not JSON, has an unknown `type` or fails its contract gets an error frame and the connection stays
+open; the codes are in the [Channel reference](../../reference/api/channel.md#handling-typed-messages).
+
 {% hint style="warning" %}
-An exception that escapes a callback ends that connection, so rescue what you can recover from and
-answer with an error message as above.
+An exception that escapes a callback ends that connection, so rescue what you can recover from.
 {% endhint %}
 
 ## Authentication
@@ -288,7 +291,7 @@ class AccountChannel < Azu::Channel
 
   # Replace with your own verification (a signed token, a session lookup, ...).
   private def authenticate(token : String?) : String?
-    expected = ENV["CHANNEL_TOKEN"]?.presence
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
     return unless expected && token # refuse every connection while CHANNEL_TOKEN is unset
     "alice" if Crypto::Subtle.constant_time_compare(token, expected)
   end
@@ -305,7 +308,7 @@ servers, select the Redis backend once at boot, and every `broadcast` reaches th
 process:
 
 ```crystal
-Azu::PubSub.backend = Azu::PubSub::Redis.new(ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
+Azu::PubSub.backend = Azu::PubSub::Redis.new # PUBSUB_REDIS_URL, then REDIS_URL
 ```
 
 Channels and Spark components need no change. What stays per process is whatever you keep in your own

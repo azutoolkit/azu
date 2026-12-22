@@ -6,7 +6,7 @@ shards:
 
   db:
     git: https://github.com/crystal-lang/crystal-db.git
-    version: 0.13.1
+    version: 0.15.0
 
   exception_page:
     git: https://github.com/crystal-loot/exception_page.git
@@ -14,7 +14,11 @@ shards:
 
   kemal:
     git: https://github.com/kemalcr/kemal.git
-    version: 1.9.0
+    version: 1.15.0
+
+  pg:
+    git: https://github.com/will/crystal-pg.git
+    version: 0.32.0
 
   radix:
     git: https://github.com/luislavena/radix.git
@@ -22,5 +26,5 @@ shards:
 
   sqlite3:
     git: https://github.com/crystal-lang/crystal-sqlite3.git
-    version: 0.21.0
+    version: 0.24.0
 

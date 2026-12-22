@@ -303,7 +303,7 @@ MyApp.start [
   Azu::Handler::SecurityHeaders.new,
   Azu::Handler::CORS.new(origins: ["https://app.example.com"] of (String | Regex)),
   Azu::Handler::Static.new(fallthrough: true),
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
+  Azu::Handler::Throttle.new,
 ] of HTTP::Handler
 ```
 

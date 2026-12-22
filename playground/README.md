@@ -11,6 +11,12 @@ start them from there. They need Crystal 1.22.1 or newer and the SQLite library 
 | Azu + CQL on SQLite: the dashboard's Database tab | `crystal run playground/azu_cql_demo.cr` | <http://127.0.0.1:4000/__dev> |
 | Azu + CQL on PostgreSQL | `DATABASE_URL=postgres://... crystal run playground/azu_cql_postgres/app.cr` | <http://127.0.0.1:4000/__dev> |
 | Spark live components | `crystal run playground/spark_demo/app.cr` | <http://127.0.0.1:3000> |
+| Expense approvals: an agent over MCP, a durable approval run, a model step, compensations (needs Redis) | `crystal run playground/agentic_app/app.cr` | MCP at <http://127.0.0.1:4000/mcp> |
+
+`agentic_app/sim.cr` is the simulation of the expense app's pay-or-withdraw race:
+`crystal build -Dazu_sim playground/agentic_app/sim.cr -o bin/expenses_sim`, then `EXPENSES_RACY=1 bin/expenses_sim --seeds 200`
+finds it and `bin/expenses_sim --seeds 200 --chaos` stays green. The tutorial
+[Build an agentic app](../docs/tutorials/build-an-agentic-app.md) walks through the app.
 
 `examples/` holds single-file scripts (`crystal run playground/examples/direct_log_test.cr`). Every one of them
 compiles and runs to completion (CI type-checks them); `server_exception_test.cr` listens on `PORT`, or on a free port

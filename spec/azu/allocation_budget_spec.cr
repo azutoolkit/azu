@@ -2,14 +2,14 @@ require "../spec_helper"
 require "../../benchmark/micro/harness"
 
 # Bytes per request over the baseline handler. Each budget is the whole-suite `crystal spec` measurement plus ~10%,
-# rounded up to a multiple of 8 (measured 447 / 236 / 949 / 734 with the segment tree, in the order below; 784 / 575 /
+# rounded up to a multiple of 8 (measured 128 / 77 / 388 / 333, in the order below; 447 / 236 / 949 / 734 before response headers were written without an array each and params and the implicit request id were built on first read; 784 / 575 /
 # 1328 / 1119 with radix). Re-measure and lower them when a slice saves bytes or a new Crystal shifts stdlib
 # allocations. Per-request bytes can depend on the compiled program, so a single-file run may measure less: the
 # budgets are calibrated on the whole-suite file list.
-PLAINTEXT_AZU_BUDGET     =  496
-PLAINTEXT_AZU_MIN_BUDGET =  264
-RESOURCE_AZU_BUDGET      = 1048
-RESOURCE_AZU_MIN_BUDGET  =  808
+PLAINTEXT_AZU_BUDGET     = 144
+PLAINTEXT_AZU_MIN_BUDGET =  88
+RESOURCE_AZU_BUDGET      = 432
+RESOURCE_AZU_MIN_BUDGET  = 368
 
 private def bytes_over_baseline(stack : HotPath::Stack, path : String) : Float64
   HotPath.measure(stack, path).bytes - HotPath.measure(HotPath::Stack::Baseline, path).bytes
@@ -236,8 +236,9 @@ describe "allocation budget" do
 end
 
 # One render of benchmark/apps/common/template.jinja on the default stack, over the baseline's ECR render, calibrated
-# like the budgets above (whole-suite measurement plus ~10%, rounded up to a multiple of 8; measured 77922).
-TEMPLATE_AZU_BUDGET = 85720
+# like the budgets above (whole-suite measurement plus ~10%, rounded up to a multiple of 8; measured 14078; 77922 before the
+# allocation patches in src/azu/templates/crinja_patches.cr).
+TEMPLATE_AZU_BUDGET = 15488
 
 describe "allocation budget of a template render" do
   it "answers /template with the bench app's HTML on every stack it measures" do
@@ -264,8 +265,9 @@ describe "allocation budget of a template render" do
 end
 
 # What rendering the same page with its request adds on the default stack: the request variables (the template reads
-# one), the CSRF token and its cookie. Calibrated like the budgets above (measured 2506).
-REQUEST_TEMPLATE_AZU_BUDGET = 2760
+# one), the CSRF token and its cookie. Measured 46 (2506 before the allocation patches: the lookups of the variable
+# were most of it); the budget leaves room for the byte counter's granularity on a 27 kB request.
+REQUEST_TEMPLATE_AZU_BUDGET = 128
 
 describe "allocation budget of a template render with its request" do
   it "answers /template/request with the page, the request variable it reads and the CSRF cookie" do

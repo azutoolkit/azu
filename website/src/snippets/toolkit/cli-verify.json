@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "ok": false,
+  "exit_code": 1,
+  "failed_step": "compile",
+  "duration_seconds": 6.12,
+  "steps": [
+    {"name": "format", "ok": true, "duration_seconds": 0.41},
+    {"name": "compile", "ok": false, "duration_seconds": 5.71, "main": "src/blog.cr",
+     "diagnostics": [{"file": "src/services/posts/create_service.cr", "line": 9, "column": 7, "size": 5, "message": "undefined method 'titel' for Blog::Posts::CreateRequest"}],
+     "error": {"file": "src/services/posts/create_service.cr", "line": 9, "column": 7, "size": 5, "message": "undefined method 'titel' for Blog::Posts::CreateRequest"}},
+    {"name": "lint", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0},
+    {"name": "specs", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0}
+  ]
+}

@@ -8,50 +8,28 @@ To see what your app actually runs, `require "azu/cql"`: the dev dashboard's Dat
 with its request, flags slow queries and detects N+1 patterns (see
 [Database dashboard](../../reference/database-dashboard.md)).
 
-Every example is self-contained: it defines the schema and models it needs.
+Every example is self-contained: it shows the part of `src/db/schema.cr` it needs, as the migrations generate
+it, and the models.
 
 ## Use indexes
 
-Add indexes for columns you filter, join and sort on. Indexes declared inside a `table` block (`index [...]`,
-`index: true`) are created with the table by `build` and `create!` (see
-[Define a schema](../database/define-schema.md#indexes)). To add them to tables that already exist, use a
-[migration](../database/run-migrations.md) (or `schema.alter`):
+Add indexes for columns you filter, join and sort on, with a migration (see
+[Run migrations](../database/run-migrations.md#change-a-table)). `azu db:migrate` creates them and adds them to
+`src/db/schema.cr`, and `azu db:rollback` drops them:
 
 ```crystal
 require "cql"
 
-class AddQueryIndexes < CQL::Migration(20240201090000_i64)
-  def up
-    schema.alter :users do
-      create_index :index_users_on_email, [:email], unique: true
-    end
-
-    schema.alter :posts do
-      create_index :index_posts_on_user_id, [:user_id]
-      create_index :index_posts_on_user_id_and_created_at, [:user_id, :created_at]
-    end
-
-    schema.alter :orders do
-      create_index :index_orders_on_status, [:status]
-    end
-  end
-
-  def down
-    schema.alter :users do
-      drop_index :index_users_on_email
-    end
-
-    schema.alter :posts do
-      drop_index :index_posts_on_user_id
-      drop_index :index_posts_on_user_id_and_created_at
-    end
-
-    schema.alter :orders do
-      drop_index :index_orders_on_status
-    end
+class AddQueryIndexes < CQL::Migration(20260201090000_i64)
+  def change
+    add_index :posts, [:user_id, :created_at]
+    add_index :orders, :status
   end
 end
 ```
+
+`references :user` in a `create_table` already indexes `user_id`, and a `unique: true` column is indexed by its
+constraint.
 
 ## Analyze query plans
 
@@ -59,9 +37,10 @@ Ask the database how it runs a statement. `EXPLAIN` is a SQL statement like any 
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :users do
     primary :id, Int64
     column :email, String
@@ -85,19 +64,20 @@ browser. To see the SQL a CQL query will run, call `to_sql_with_params` on it.
 Reading an association inside a loop runs one query per record:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
+    bigint :user_id
+    text :title
   end
 end
 
@@ -138,19 +118,20 @@ end
 are more ids than the database accepts as parameters). It works for `has_many`, `has_one` and `belongs_to`:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
+    bigint :user_id
+    text :title
   end
 end
 
@@ -227,14 +208,15 @@ It stores no rows and speeds nothing up, and requests served at the same time sh
 `select` with symbols loads only those columns, which matters for wide rows and large text or blob columns:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :posts do
     primary :id, Int64
-    column :title, String
-    column :body, String
+    text :title
+    text :body
     timestamps
   end
 end
@@ -267,13 +249,14 @@ titles = Post.pluck(:title, as: {String})
 Process large tables in batches instead of loading them whole:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :email, String
+    text :email
   end
 end
 
@@ -306,15 +289,16 @@ end
 ## Count and check existence in the database
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :orders do
     primary :id, Int64
-    column :user_id, Int64
-    column :status, String
-    column :total, Float64
+    bigint :user_id
+    text :status
+    double :total
   end
 end
 
@@ -353,13 +337,14 @@ largest = Order.maximum(:total)
 ## Limit result sets
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :posts do
     primary :id, Int64
-    column :title, String
+    text :title
     timestamps
   end
 end
@@ -388,15 +373,16 @@ Single statements beat loops of single-row statements. `update_by` updates all m
 `schema.insert` takes an array of rows for one multi-row `INSERT`. Neither runs validations or callbacks:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :active, Bool, default: true
+    text :name
+    text :email
+    boolean :active, default: true
   end
 end
 
@@ -447,10 +433,11 @@ and parameters already in the URL win (see [Configure production](../deployment/
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-pool_size = ENV.fetch("DB_POOL_SIZE", "20").to_i
-base = ENV["DATABASE_URL"]
+pool_size = Azu::Env.int("DB_POOL_SIZE", 20)
+base = Azu::Env.fetch("DATABASE_URL")
 
 AcmeDB = CQL::Schema.define(
   :acme,
@@ -475,18 +462,19 @@ Cache the result of expensive queries with Azu's cache, which stores strings (se
 
 ```crystal
 require "azu"
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :active, Bool, default: true
+    boolean :active, default: true
   end
 
   table :orders do
     primary :id, Int64
-    column :total, Float64
+    double :total
   end
 end
 
@@ -531,16 +519,17 @@ writes keep going through the primary models:
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :reports do
     primary :id, Int64
     column :title, String
   end
 end
 
-ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_REPLICA_URL"]) do
+ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_REPLICA_URL")) do
   table :reports do
     primary :id, Int64
     column :title, String
@@ -583,13 +572,14 @@ Large `OFFSET` values scan and discard every skipped row. Use keyset pagination:
 key, `paginate_by` on another column:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AcmeDB = CQL::Schema.define(:acme, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/acme.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AcmeDB = Azu::CQL.schema :acme do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 end
 

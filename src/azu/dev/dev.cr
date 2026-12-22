@@ -8,6 +8,8 @@ require "../../azu"
 require "./configuration"
 require "./performance_reporter"
 require "./error_store"
+require "./mail_store"
+require "./llm_store"
 require "./exception_signals"
 require "./dev_dashboard_component"
 require "./dev_dashboard"
@@ -45,6 +47,18 @@ module Azu
   end
 
   ExceptionPage.on_panels { |report| Dev::ExceptionSignals.panels(report) }
+
+  # `azu/mail` deliveries, for the dashboard's Mail tab and the telemetry `azu dev` reads: who built the message and
+  # the outcome, never the message.
+  Instrumentation.on_mail(-> { Azu.current_config.env.development? }) do |event|
+    Dev::MailStore.instance.record(event)
+  end
+
+  # Model calls (`Azu::LLM.call`), for the telemetry `azu dev` reads: the model, the prompt's digest, tokens and the
+  # outcome, never the prompt or the answer.
+  Instrumentation.on_llm(-> { Azu.current_config.env.development? }) do |event|
+    Dev::LLMStore.instance.record(event)
+  end
 
   Instrumentation.on_prepare do |config|
     config.development_tools.profiler.enabled = true if config.performance_profiling_enabled?

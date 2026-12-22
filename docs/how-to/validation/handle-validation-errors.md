@@ -199,13 +199,7 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  ValidationErrorHandler.new,
-  # ... other handlers
-] of HTTP::Handler
+MyApp.start [ValidationErrorHandler.new] of HTTP::Handler, defaults: true
 ```
 
 With it, `POST /register` with `email=ada@example.com` gets

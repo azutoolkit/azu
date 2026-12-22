@@ -1,0 +1,14 @@
+{
+  "status": "INVARIANT_VIOLATION",
+  "seed": "0x1",
+  "scenario": "transfers",
+  "invariant": "Ledger#zero_leakage",
+  "message": "the accounts hold 5115, not the 5000 they were opened with",
+  "virtual_time_ms": 33,
+  "repro_cmd": "bin/ledger_sim --replay 0x1",
+  "universes": 1,
+  "first_seed": "0x1",
+  "faults": [],
+  "total_virtual_time_ms": 33,
+  "real_time_ms": 188
+}

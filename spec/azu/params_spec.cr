@@ -1,4 +1,5 @@
 require "../spec_helper"
+require "../../benchmark/micro/harness"
 
 describe Azu::Params do
   describe "parameter access" do
@@ -335,6 +336,26 @@ describe Azu::Params do
       ensure
         Azu::CONFIG.upload.max_params = original
       end
+    end
+
+    it "builds no query and no form for a request without a query string or a Content-Type, and leaves its body alone" do
+      plain = HTTP::Request.new("GET", "/test")
+      plain.path_params = {"id" => "7"}
+      # The smallest of several windows: the collector's own bookkeeping can only add to one, so a single window of
+      # 100 measured 98 to 105 where the object alone is 80
+      HotPath.bytes_per_call { Azu::Params(TestRequest).new(plain)["id"] }.should be < 96 # with the query and the body built it is 163
+
+      params = Azu::Params(TestRequest).new(plain)
+      params.query.size.should eq 0
+      params.form.size.should eq 0
+      params.files.should be_empty
+      params.json.should be_nil
+      params["missing"]?.should be_nil
+
+      raw = HTTP::Request.new("POST", "/test", body: "untouched")
+      untyped = Azu::Params(TestRequest).new(raw)
+      untyped.form.size.should eq 0
+      raw.body.try(&.gets_to_end).should eq "untouched"
     end
 
     it "refuses a query string or a form body with more pairs than upload.max_params, and takes one at the limit" do

@@ -1,0 +1,5 @@
+dependencies:
+  cql:
+    github: azutoolkit/cql
+  sqlite3: # for SQLite; PostgreSQL needs no driver shard
+    github: crystal-lang/crystal-sqlite3

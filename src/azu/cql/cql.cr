@@ -30,11 +30,11 @@ require "./request_cache"
 require "./middleware"
 
 # The dashboard is fed through CQL's event framework. `Telemetry.subscribe_transactions` and `Schema#pool_stats`
-# first shipped in CQL 0.0.541 (0.0.539 and older lack them), so that is the hard floor; `shard.yml` asks for 0.0.925,
+# first shipped in CQL 0.0.541 (0.0.539 and older lack them), so that is the hard floor; `shard.yml` asks for `~> 1.0`,
 # which also provides the per-fiber request tracker required by query_cache: true. Newer
 # fields are used when present: `QueryEvent#pool_wait` (0.0.798) and nested transactions as savepoints (0.0.626).
 {% unless ::CQL.has_constant?("Telemetry") && ::CQL::Telemetry.class.has_method?("subscribe_transactions") && ::CQL::Schema.has_method?("pool_stats") %}
-  {% raise "azu/cql needs CQL 0.0.541 or newer (CQL::Telemetry.subscribe_transactions and CQL::Schema#pool_stats); Azu's shard.yml asks for 0.0.925. Update the cql shard." %}
+  {% raise "azu/cql needs CQL 0.0.541 or newer (CQL::Telemetry.subscribe_transactions and CQL::Schema#pool_stats); Azu's shard.yml asks for ~> 1.0. Update the cql shard." %}
 {% end %}
 
 module Azu
@@ -365,8 +365,8 @@ module Azu
     # Apps usually `include Azu`, which makes this module visible as `CQL` inside
     # their namespace, and CQL's own macros expand unqualified `CQL::...` there.
     # Mirror public ORM types so `CQL::ActiveRecord::Model` keeps resolving.
-    # Private implementation types (e.g. CQL v1 MigrationLock) cannot be aliased
-    # outside CQL and must not become part of the bridge API.
+    # Private implementation types cannot be aliased outside CQL and must not
+    # become part of the bridge API.
     {% for name in ::CQL.constants %}
       {% type = ::CQL.constant(name) %}
       {% if type.is_a?(TypeNode) && type.public? && !Azu::CQL.has_constant?(name) %}

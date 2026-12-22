@@ -26,7 +26,7 @@ app.routes { get "/hello", HelloEndpoint }
 
 pipeline = Azu::HandlerPipeline.new
   .use(Azu::Handler::RequestId.new)
-  .use_if(ENV["ENABLE_CORS"]? == "true", Azu::Handler::CORS.new(origins: ["https://app.example.com"] of String | Regex))
+  .use_if(Azu::Env.bool("ENABLE_CORS", false), Azu::Handler::CORS.new(origins: ["https://app.example.com"] of String | Regex))
   .use { |context| context.response.headers["X-Served-By"] = "pipeline" }
   .use(app.dispatcher([Azu::Handler::Rescuer.new] of HTTP::Handler))
 

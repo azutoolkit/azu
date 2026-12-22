@@ -20,6 +20,7 @@ crystal build playground/example_app.cr  # Build example app
 crystal spec                # Run all tests
 crystal spec spec/integration/  # Run integration tests only
 crystal spec --tag focus    # Run focused tests
+crystal spec -Dazu_sim spec/azu/sim  # Simulator specs (empty without the flag)
 
 # Lint & Format
 crystal tool format         # Format code
@@ -42,15 +43,23 @@ src/azu/
 ├── env.cr              # Azu::Env: `.env` loading, typed ENV accessors, `secret` (random outside the strict environments, error inside: production and staging by default, `AZU_STRICT_ENVS`), `require_at_boot` (names `App#start` checks before binding); standalone (`require "azu/env"`), no work at require time (`.env` files skip the CLI's denylist, i.e. LD_*/PATH/HOME/CRYSTAL_*/GIT_*/compiler and *FLAGS/proxy/cert/locale/TZ names, ... unless `unsafe: true`; `secret` warns once on the random fallback). Inside the app the rule is `Azu.strict_environment?` (CRYSTAL_ENV or `config.env`)
 ├── clock.cr            # Azu::Clock: the time source for TTLs, windows and token lifetimes; Clock::Fake + `with_fake_clock` in specs
 ├── app.cr              # Azu::App: an app as a value (config + router + #start/#stop lifecycle), App.default wraps the global CONFIG; `include Azu` is the supported single-app facade over it. `start` runs `Configuration#check_boot` first (CRYSTAL_ENV unset on a public host, SSL_CERT xor SSL_KEY, WebSocket limits, `Env.required_at_boot`: BootError / MissingError before anything binds)
+├── llm.cr              # Azu::LLM.call(model:, prompt:) { |call| }: runs the app's own model client, reports `Instrumentation::LLMEvent` (`on_llm`: model, prompt SHA-256 never its text, tokens, outcome ok/error/replayed; an error by class name only); inside a run step it goes through `Runs.memo`; docs/reference/api/llm.md
+├── policy.cr           # Azu::Policy(Record): what a principal may do with one record; endpoints ask with the `authorize` / `allowed?` macros (handler/endpoint.cr); `agent?` / `human?` helpers
+├── auth/               # Principal/Identity (from_claims), Agent (an AI agent; an RFC 8693 `act` claim makes one, `delegator` is the person), AgentToken (prefixed tokens, SHA-256 digests), Origin (shared by AgentGate and MCP::Handler), Access::Requirement (roles, scopes, MFA, `agents`/`delegation`: `humans_only!`, `require_delegation`, `agents_allowed!`, `c.auth.agents = :opt_in`), authenticators, DPoP (dpop.cr: `c.auth.authly(dpop_url:)` takes `Authorization: DPoP` with a proof, checked by Authly >= 2.3 or a `dpop_verifier`; a key-bound `cnf.jkt` token is never a bearer token). handler/agent_gate.cr guards the paths agents call (bearer token, Origin, per-agent and failed-token limits, JSON errors); docs/reference/api/agents.md
 ├── routable.cr         # Azu::Routable: what the router dispatches to (endpoints, upgraders, plain handlers)
 ├── router.cr + router/ # Routing on an in-house segment tree (router/tree.cr); `App#start` freezes the routers
+├── structured.cr       # Azu::Structured: JSON from outside (model output, webhooks) read into an Azu::Request and checked by its `validate` rules; `Structured.schema(T)` is its JSON Schema (OpenAPI.standalone, $defs)
+├── contract/           # Opt-in runtime contracts (`require "azu/contract"`, entry point contract/contract.cr): `include Azu::Contract`, `expects`/`ensures(old:)`/`invariant` macros wrap each overload of the named instance method (`previous_def`; endpoints use `expects(:call)`: `requires` is the endpoint's access rule), Violation (500 `contract_violated`, counterexample in development and the log only), modes (`AZU_CONTRACTS`; `log`/`off` only in strict environments), Lock (entries for contracts, `validate` rules and the OpenAPI document, SHA-256 of the whitespace-collapsed text: what `azu.contracts.lock` holds), properties.cr (`Contract.properties(T, seed:)`: cases at the edges of a request's `validate` rules, labelled by `Structured.parse`), check.cr (`require "azu/contract/check"`, loads azu/testing: `Contract.check` sends them through the test client, an accepted case must not answer 5xx, a refused one must answer 400/422, failures shrunk); docs/reference/api/contracts.md
+├── verify/             # Opt-in finite-model checks (`require "azu/verify"`, entry point verify/verify.cr; the annotations `Azu::Verified` and `Azu::Verify::Exempt` are core, in verified.cr): runs.ends/waits/compensation read `Runs.blueprints` definitions, access.admin_mfa/agent_writes/public_writes read each route's effective requirement; `Verify.exempt`, `Verify.rule`, `Verify.print` (the `AZU_VERIFY_JSON:` line azu verify's `models` step reads); nothing runs; docs/reference/api/verify.md
+├── runs/               # Opt-in durable runs (`require "azu/runs"`, entry point runs/runs.cr; needs joobq ~> 0.9 and Redis): JoobQ Pro workflows (`require "joobq/pro"`) with `Runs.define` (the workflow DSL plus `approval`, approval.cr: a `wait_for` on `approval-<step>` and a `<step>-decision` step that fails the run on a no), Actor (who started it: search attributes `azu_actor`/`azu_agent`/`azu_delegator`/`azu_request`), Context (`Runs.current` in an activity; each attempt in a RequestContext and JobStore queue `runs`), `start`/`approve` (an agent never approves; `by:` is an Access::Requirement)/`status`/`list`/`cancel`/`wait`/`output` (visible to the actor, its delegator, `config.visible`), `worker`, Status (names, states, errors: no values), memo.cr (`Runs.memo(key) { }`: a step's answer kept per run, step and key in a Redis hash (`config.memo_ttl`), replayed on a retry); `Instrumentation.runs` (the 50 newest as `RunRow`s, the `runs` section of `azu dev`'s telemetry); not simulated; docs/reference/api/runs.md
+├── mcp/                # Opt-in MCP tools (`require "azu/mcp"`, entry point mcp/mcp.cr): `mcp_tool` endpoint macro, Catalog (tools from routes, input/output schema from the OpenAPI contracts), Server (JSON-RPC: initialize, ping, tools/list, tools/call), Invocation (a call dispatched through the router with the caller's principal), Handler (Streamable HTTP POST, Origin check, `approval` for `confirm: true`), tasks.cr (`require "azu/mcp/tasks"`: `mcp_tool task: true` calls run as the azu/runs run `azu-mcp-call`, as a `Runs::Snapshot` of the caller, never its token; `tasks/get|result|cancel|list` bound to the caller; `confirm: true` waits at the approval `confirm`); docs/reference/api/mcp.md
 ├── openapi/            # Azu::OpenAPI: OpenAPI 3.1 document from Endpoint contracts + Handler (docs/reference/api/openapi.md)
 ├── endpoint.cr         # Type-safe request handlers
 ├── request.cr          # Request contracts with validation
 ├── response.cr         # Response objects & error classes
 ├── response/           # Negotiable (Accept), Stream, EventStream (SSE), NotAcceptable
 ├── negotiation.cr      # Accept parsing & format selection
-├── channel.cr          # WebSocket channel handlers; `send` queues into channel/outbox.cr (one writer fiber per connection, `websocket.outbox_capacity`)
+├── channel.cr          # WebSocket channel handlers; `send` queues into channel/outbox.cr (one writer fiber per connection, `websocket.outbox_capacity`); `Channel::Messages` (channel/messages.cr) is the opt-in typed layer: `message "say", Say` reads `{type, payload, ref}` frames as `Azu::Request` contracts
 ├── presence.cr + presence/  # Azu::Presence: who is in a topic across nodes (Tracker, Store::Memory/Redis, Tracked channel module)
 ├── spark.cr            # Real-time component system
 ├── spark/client/azu_spark.js  # GENERATED minified Spark client; edit js/azu-spark.js, then `npm run build` in js/
@@ -60,14 +69,22 @@ src/azu/
 ├── params.cr           # Parameter extraction & uploads
 ├── handler/            # Middleware handlers; throttle/ holds Throttle::Store (Memory, Redis). Default stack: RequestId, Logger, Rescuer, SecurityHeaders (hsts :auto), Static; `start(handlers, defaults: true)` composes. CSRF checks Origin/Referer (CORS marks allowed origins on the request: `cors_allowed?`); `config.trusted_proxies` decides whose X-Forwarded-* are believed (TemplateContext, Throttle)
 ├── templates.cr        # Crinja template engine
-├── instrumentation.cr  # The seam optional subsystems plug into: cache/component/exception hooks, prepare/finalize hooks
+├── instrumentation.cr  # The seam optional subsystems plug into: cache/component/exception hooks, prepare/finalize hooks, `on_mail`
 ├── exception_page.cr + exception_page/  # Development exception page: Report (frames, redacted request), triage hints (`ExceptionPage.hint`), panels (`ExceptionPage.on_panels`, core Database panel), page.cr/css/js; production uses templates/error.html
 ├── ui/                 # Markup widgets, status/format vocabulary, dashboard.css, theme_boot.js, icons.svg: shared by the dev dashboard and the exception page
 ├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard)
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
+├── job_store.cr        # Azu::JobStore: recent background jobs (fed by azu/joobq, read by the exception page's Jobs panel, the dev dashboard's Jobs tab and Dev::Telemetry)
+├── mail/               # Opt-in mail (`require "azu/mail"`): `Azu::Mailer` (Jinja bodies), Mail::Message (MIME, header-injection checks), Transport::Smtp/Log/Memory from `MAIL_URL`, `config.mail` (strict environments refuse a transport that only records), `Azu::Mail.deliveries` in specs; mail/joobq.cr adds `deliver_later` + DeliveryJob; docs/reference/api/mail.md
+├── vite/               # Opt-in Vite (`require "azu/vite"`): `vite_tags`/`vite_react_refresh` template functions, Manifest (build manifest → tags), `config.vite` (hot file ignored in strict environments; boot check for declared `entrypoints` only); docs/reference/templates/vite.md
+├── inertia/            # Opt-in Inertia (`require "azu/inertia"`): `Inertia::Response(Props)` (page JSON or root template with `data-page`), `Inertia::Handler` (409 on stale version, 302→303), Page (shared props, partial reloads, `errors`), Flash::Cookie (`INERTIA_SECRET`); reopens `Response::ValidationError#to_s(context)` so an Inertia request is redirected back with errors; inertia/testing.cr adds `response.inertia`; docs/reference/api/inertia.md
+├── features/           # Opt-in feature flags (`require "azu/features"`): `Azu::Features.define/active?/enable/rollout/with`, Registry (`config.features`; order: `FEATURE_<NAME>`, scope switch, global switch, percentage, default), Store::Memory/Redis (cached per ttl), `require_feature` endpoint macro, `feature()` template function; docs/reference/api/features.md
+├── joobq/              # Opt-in JoobQ bridge (`require "azu/joobq"`, module `Azu::Jobs`): Traced (request id in the job), Middleware, enqueue_later + Handler, Events; docs/reference/api/joobq-bridge.md
 ├── cql/                # Opt-in CQL bridge (`require "azu/cql"`), see docs/reference/database-dashboard.md; driver.cr picks CQL's native engine pool (default for postgres://) or crystal-db (`driver: :db`, `AZU_CQL_DRIVER`)
 ├── http2/              # Opt-in HTTP/2 (`require "azu/http2"`, needs the azutoolkit/http2 shard): ALPN `h2` on the TLS listener, `config.http2` (limits, `cleartext`), connections handed to `HTTP2::Server` with the HTTP/1 request clock released; docs/how-to/deployment/enable-http2.md
 ├── http3/              # Opt-in, experimental HTTP/3 (`require "azu/http3"`, needs the azutoolkit/http3 shard and OpenSSL >= 3.5): off unless `HTTP3_ENABLED=true`; `App#start` also binds UDP on the TLS port and serves the same handler chain, `Alt-Svc` on HTTP/1.1 and HTTP/2 responses, `config.http3`, BootError without TLS or with an older OpenSSL; docs/how-to/deployment/enable-http3.md
+├── sim/                # Opt-in deterministic simulation (`require "azu/sim"`, entry point sim/sim.cr; compiles only with `-Dazu_sim`): World (one seed drives the virtual clock, randomness and which fiber runs next), stdlib_patches.cr (reopens Time, Random::Secure, `Random.thread_default` (rand), sleep, spawn, Fiber, select timeouts: recheck each one before moving the Crystal floor), Faults, Trace, Client (the in-process "network"), Runner + CLI (`Azu::Sim.main`: --seeds, --replay, --faults/--chaos, --json, --trace-json, --replay-bundle), MCPServer (`--mcp`: sim_run, sim_replay, sim_list over stdio); sqlite.cr (a database per universe, statements as scheduling points), postgres.cr (a real server: crystal-db driver, lock waits read from `pg_locks`) and joobq.cr (jobs on virtual time) are required separately. Socket/pipe reads, `Socket#connect`, `Process#wait` and `Fiber.syscall` (DNS lookups) are external windows (`World#external`): no task runs and virtual time stands still until they return; docs/reference/api/sim.md
+├── flight_recorder/    # Opt-in Flight Recorder (`require "azu/flight_recorder"`, no flag): Handler keeps the last scrubbed requests in a ring and writes a Replay Bundle (`azu.replay-bundle/1`) when a request raises; joobq.cr adds JobMiddleware; the simulator replays a bundle with `--replay-bundle`; docs/reference/api/flight-recorder.md
 ├── testing/            # Opt-in test client (`require "azu/testing"`, entry point testing/testing.cr): Client, WebSocket, Sessions, CookieJar
 ├── dev/                # Opt-in dev tooling (`require "azu/dev"`, entry point dev/dev.cr)
 │   ├── configuration.cr        # Configuration#performance_*, #performance_monitor, #development_tools
@@ -75,9 +92,11 @@ src/azu/
 │   ├── performance_monitor.cr  # Handler::PerformanceMonitor
 │   ├── performance_reporter.cr # Log/JSON reporters
 │   ├── development_tools.cr    # Profiler, memory leak detector
-│   ├── telemetry.cr            # Dev::Telemetry: 1 Hz JSON snapshots to azu dev's dashboard over AZU_TELEMETRY_SOCKET
+│   ├── telemetry.cr            # Dev::Telemetry: 1 Hz JSON snapshots to azu dev's dashboard over AZU_TELEMETRY_SOCKET (`dashboard_export.cr` is its `dashboard` section: mail deliveries from `MailStore` under `mailers`, the flags under `flags`, the handler chain with a note per Azu handler under `pipeline`: `DashboardSnapshot::PIPELINE_NOTES`, which the Routes tab's flowchart draws too: `pipeline_mermaid` is its Mermaid source, drawn by `drawPipeline` in dashboard.js with `dev_dashboard/vendor/mermaid.min.js` (MIT, 3.5 MB, served by the handler at `<path>/mermaid.js`; replace the file to update it))
 │   ├── dev_dashboard.cr        # Handler::DevDashboard (also /errors/<id>, errors.json)
 │   ├── error_store.cr          # ErrorStore: server errors kept for the Errors tab (fed by Instrumentation.on_exception)
+│   ├── llm_store.cr            # Dev::LLMStore: recent `Azu::LLM.call` events for the telemetry's `llm` section (counts, tokens paid for, digests only)
+│   ├── mail_store.cr           # Dev::MailStore: recent azu/mail deliveries for the Mail tab (fed by Instrumentation.on_mail; metadata only). The Features tab reads `Instrumentation.feature_flags`, which azu/features sets
 │   ├── exception_signals.cr    # The exception page's "Performance context" panel
 │   └── dev_dashboard_component.cr + dev_dashboard/  # The dashboard page and its sections
 └── helpers/            # Template helpers DSL
@@ -86,6 +105,7 @@ src/azu/
     ├── context.cr      # HTTP context for templates
     ├── i18n.cr         # Internationalization system
     ├── util.cr         # Shared utility functions
+    ├── html_truncator.cr  # The scanner behind `Util.truncate_html` (tags kept, open elements closed at the cut)
     └── builtin/        # Built-in helpers
         ├── form_helpers.cr
         ├── asset_helpers.cr
@@ -100,8 +120,10 @@ spec/
 ├── azu/handler/        # Handler-specific tests
 └── azu/dev/            # azu/dev specs (they require "../../../src/azu/dev/dev")
 
+website/                # The marketing site: src/ (pages, partials, snippets, assets), lib/toolkit.mjs (one page per toolkit project: CQL, JoobQ, Authly, Session, CLI; `showcase` holds the applications built with the toolkit: Vintage, with its own page and a "Built with the toolkit" section), build.mjs (no dependencies; charts from benchmark/snapshots, features page from docs/explanation/features.md, version from shard.yml), check.mjs, deploy.sh
+website/portal/         # The docs portal (VitePress, dev-only node): one space per toolkit repo and one for Vintage (`azutoolkit/vintage`: `branch: "main"`, `api: false` in projects.mjs), built from each repo's docs/ + SUMMARY.md (scripts/sync.mjs, convert.mjs turns the docs' block tags into VitePress); check.mjs, llms.mjs, redirects.mjs (forwards moved pages), lighthouse.mjs, api-docs.sh (crystal docs per release tag)
 js/                     # Spark client source (azu-spark.js), build.mjs, typings, node tests (dev-only node)
-playground/             # Example application
+playground/             # Example application; agentic_app/ is the expense approvals reference app (MCP tools behind AgentGate, the `expense-approval` run with `Azu::LLM.call`, approval and compensations, a Spark status, sim.cr: the pay-or-withdraw race, `EXPENSES_RACY=1` plants it), driven by spec/playground/agentic_app_spec.cr; docs/tutorials/build-an-agentic-app.md
 docs/                   # Comprehensive documentation
 ```
 
@@ -270,6 +292,9 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
   `Azu.prepare` reads and parses every template file once into an immutable name => template map (the Crinja
   environment's loader, so includes/extends use it too) and `Templates#load` is a hash lookup; a syntax error
   fails the boot (`template_preload_ignore` globs opt files out). With it on (development) `Templates#load` checks mtimes and Crinja re-reads the file
+- Rendering: `src/azu/templates/crinja_patches.cr` reopens Crinja 0.9.0 to cut what it allocates per `{{ }}` and per
+  loop iteration (a loop body of plain tags shares one context); `spec/azu/templates_crinja_patches_spec.cr` pins the
+  output, `spec/azu/allocation_budget_spec.cr` the bytes. Check every reopening before moving the Crinja pin
 - Multi-store cache: Memory (default), Redis (production)
 
 ### Optimization Checklist
@@ -287,13 +312,22 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
 
 ## CI/CD Notes
 
-- **Triggers:** pushes to master, `workflow_dispatch` and a nightly run (the `latest` Crystal leg floats); no `pull_request`.
+- **Triggers:** pushes to master and to `vintage/landing/**` (the commit Vintage would land; it waits for the `ci-passed` job, which needs every other job but `release`: add a new job to its `needs`), `workflow_dispatch` and a nightly run (the `latest` Crystal leg floats); no `pull_request`.
   A `changes` job in `crystal.yml` classifies the push by its git diff (a path is code unless known to be docs, so a new
   path runs the tests): docs-only pushes run only the docs jobs, `js/**` only the Spark client job, and the release needs
-  a push that changed code. A new job that must run for some paths goes into that classifier's `case`, not into a path filter
+  a push that changed code. A push to master also counts as code while code merged since the latest release is
+  unreleased (a release that found master moved is left to the next push, which may be docs- or website-only). A new job that must run for some paths goes into that classifier's `case`, not into a path filter
+- **Website:** documentation links on the site go to the docs portal at `/docs/` (`{{doc docs/<file>.md}}`, addresses derived from `docs/SUMMARY.md` by `website/lib/docs.mjs`). `website.yml` also builds `website/portal` from all eight repos (the six toolkit ones, `joobqui` and `vintage`, cloned anonymously at the branch `projects.mjs` names, the default branch otherwise (`scripts/sources.mjs` lists them for the workflow): each must be public with `docs/SUMMARY.md` there; nightly too, since the others cannot trigger it), gates Lighthouse accessibility/SEO at 95, and `deploy.sh` puts it in `docs/`. `scripts/check_versions.cr` (docs job) fails when README or docs pin another azu version than `shard.yml`, or claim another Crystal floor. `website.yml` builds `website/` and pushes it to the `gh-pages` branch (GitHub Pages at the custom domain https://azutoolkit.org/; `website/lib/site.mjs` is the one place that names the address, for the site, the portal and its scripts, and the build writes the branch's `CNAME` from it;
+  each deploy replaces the whole branch), on a push that changes `website/**` and after each Crystal CI run on master.
+  The classifier ignores `website/*`: a site-only push tests and releases nothing. `website/check.mjs` fails when a snippet
+  in `website/src/snippets/` is no longer README code, so change both together
 - **Linter:** Ameba (`ameba ~> 1.7.0`, a development dependency) on `src/` in the `test` job, max cyclomatic complexity
   10; `.ameba.yml` excludes, per rule, the files that broke it when the step was added (a baseline to shrink)
-- **Container:** crystallang/crystal:1.22.1
+- **Container:** crystallang/crystal:1.22.1. The test jobs install `lld` and set `CC: cc -fuse-ld=lld`: the image's
+  binutils 2.46 `ld` reads the `@` in Crystal's symbol names as symbol versions, and a binary exporting more than
+  32767 of them dies at start (`undefined symbol: environ`); `-Wl,--no-export-dynamic` does not help. Locally in that
+  image: `apt-get install lld` and `export CC="cc -fuse-ld=lld"`
+- **Simulation:** both test jobs run `crystal spec -Dazu_sim spec/azu/sim` and `playground/sim/ledger_sim.cr` (the planted race must be found, the fixed ledger must be green)
 - **Services:** Redis 7 (cache, pub/sub, presence, throttle specs) and PostgreSQL 16 (`AZU_TEST_PG_URL`, the CQL bridge specs; they are skipped without it)
 - **Excluded from complexity:** dev/ (dev_dashboard, performance_monitor, performance_reporter) and helpers/ (asset, date and form helpers, i18n, util): the list in `.ameba.yml`
 - **Releases:** every green push to master that changed code is a release: the `release` job commits the `shard.yml` version
@@ -397,3 +431,15 @@ Azu.configure do |config|
   config.template_hot_reload = true
 end
 ```
+
+## Reviews go through Vintage
+
+Changes to this repository are reviewed and landed in Vintage (https://vintage-90pk.onrender.com/azutoolkit).
+
+- Push the branch, then open the review with the Vintage MCP tool `vintage_submit_changeset` (repository, head,
+  title, intent, why, claims). For a new commit on an open review, push and call it again with `review`.
+- Do not open a pull request with `gh` or the GitHub API unless the user asks for one. Vintage adopts a
+  hand-opened pull request with the owner of the GitHub account as the review's author, and the author of a review
+  cannot approve it: with one maintainer, nobody can. A review opened by the agent is approved by its supervisor.
+- Follow the review with `vintage_wait_for_work`, and ask to land with `vintage_request_land` once its policy is met.
+- A session without the Vintage tools pushes the branch and says so.

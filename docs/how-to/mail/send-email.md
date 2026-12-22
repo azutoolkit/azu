@@ -1,0 +1,104 @@
+---
+description: Write a mailer, send a message from an endpoint, test it, and deliver over SMTP in production.
+---
+
+# Send email
+
+Before you start: an Azu app with a template directory. No extra shard is needed.
+
+{% stepper %}
+{% step %}
+#### Write the templates
+
+`public/templates/mailers/user/welcome.html.jinja`:
+
+```jinja
+<p>Welcome, {{ name }}.</p>
+```
+
+`public/templates/mailers/user/welcome.text.jinja`:
+
+```jinja
+Welcome, {{ name }}.
+```
+
+The HTML template is escaped like any page. The text template is optional; a message that has both lets the
+recipient's client choose.
+{% endstep %}
+
+{% step %}
+#### Write the mailer
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/mail"
+
+class UserMailer < Azu::Mailer
+  default from: "Blog <noreply@example.com>"
+
+  def welcome(name : String, email : String) : Azu::Mail::Message
+    mail to: email, subject: "Welcome, #{name}", template: "mailers/user/welcome", data: {name: name}
+  end
+end
+```
+{% endstep %}
+
+{% step %}
+#### Send it
+
+```crystal
+UserMailer.new.welcome("Ada", "ada@example.com").deliver
+```
+
+In development nothing leaves the machine: the log transport writes the subject and the recipients to the log.
+To read real mail locally, run a mail catcher and point `MAIL_URL` at it:
+
+```bash
+MAIL_URL="smtp://localhost:1025?tls=none"
+```
+{% endstep %}
+
+{% step %}
+#### Test it
+
+With `CRYSTAL_ENV=test` (or `pipeline`, the name Azu gives a CI run) messages are kept in memory:
+
+<!-- skip -->
+```crystal
+it "welcomes a new user" do
+  Azu::Mail.clear_deliveries
+  UserMailer.new.welcome("Ada", "ada@example.com").deliver
+
+  mail = Azu::Mail.deliveries.first
+  mail.subject.should eq("Welcome, Ada")
+  mail.html.to_s.should contain("Welcome, Ada.")
+end
+```
+{% endstep %}
+
+{% step %}
+#### Deliver in production
+
+Set the SMTP server and the default sender in the environment:
+
+```bash
+MAIL_URL="smtp://apikey:secret@smtp.example.com:587"
+MAIL_FROM="Blog <noreply@example.com>"
+```
+
+Without `MAIL_URL` a production app refuses to start instead of dropping mail.
+{% endstep %}
+{% endstepper %}
+
+## Send from a background job
+
+An SMTP conversation takes time the request should not wait for. With [JoobQ](../jobs/background-jobs.md), require
+`azu/mail/joobq`, register `Azu::Mail::DeliveryJob` on the `mail` queue and call `deliver_later` instead of
+`deliver`. The [Mail reference](../../reference/api/mail.md#queued-delivery) has the setup.
+
+## See also
+
+- [Mail](../../reference/api/mail.md)
+- [Run background jobs](../jobs/background-jobs.md)
+- [Render HTML templates](../templates/render-html-templates.md)

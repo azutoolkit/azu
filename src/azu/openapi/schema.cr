@@ -123,6 +123,9 @@ module Azu::OpenAPI
               {% end %}
             {% end %}
           {% end %}
+          {% if doc = ivar.annotation(::Azu::Doc) %}
+            property["description"] = {{ doc[0] || doc[:description] }}
+          {% end %}
           properties[{{ key }}] = property
           required << {{ key }} if must_exist
         {% end %}

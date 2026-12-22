@@ -543,7 +543,7 @@ struct FormEndpoint
   get "/form"
 
   def call : FormPage
-    FormPage.new(Azu::Handler::CSRF.token(context))
+    FormPage.new(csrf_token)
   end
 end
 ```

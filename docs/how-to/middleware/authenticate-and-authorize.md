@@ -107,6 +107,7 @@ Inside `#call` or any `before_action` hook:
 - `role?(:admin)` checks whether the principal satisfies `:admin` (taking `role_hierarchy` into account).
 - `scope?("queues:purge")` (or `permission?("queues:purge")`) checks whether the principal holds that scope or permission.
 - `authorize!(role: :admin)` or `forbidden!("reason", code: "...")` raises `403` with a stable error code.
+- `authorize post, PostPolicy, :update?` asks a [policy](../../reference/api/auth.md#policies-azupolicy) whether this caller may do that with this record, and raises `403` when it says no (`404` with `hide: true`, or when the record is `nil`); `allowed?(post, PostPolicy, :update?)` answers `true` or `false`.
 
 ## 3. Group routes under a shared scope requirement
 
@@ -160,6 +161,26 @@ MyApp.configure do |config|
   config.auth.role_hierarchy :viewer, :operator, :admin
 end
 ```
+
+### Bind agent tokens to their key (DPoP)
+
+An agent that asks Authly for a token with a DPoP proof gets a token bound to its key (`cnf.jkt`). Give
+`config.auth.authly` the app's public address, and such a token is taken with `Authorization: DPoP <token>` and a
+proof for that address and the request's path. A key-bound token sent as `Bearer` is refused:
+
+<!-- skip -->
+```crystal
+require "azu"
+require "authly"
+
+MyApp.configure do |config|
+  config.api_defaults!
+  config.auth.authly audience: "https://api.example.com", dpop_url: "https://api.example.com"
+end
+```
+
+A refused proof answers `401` with `code: "invalid_dpop_proof"` and `WWW-Authenticate: DPoP error="invalid_dpop_proof"`.
+Without Authly, pass `dpop_verifier:` to check proofs yourself.
 
 ### MFA via Authly challenge-response and Social Login
 

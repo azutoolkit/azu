@@ -13,6 +13,7 @@ clients that do not ask for it.
 dependencies:
   http2:
     github: azutoolkit/http2
+    version: ~> 0.1.0
 ```
 
 ```bash

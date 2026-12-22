@@ -446,10 +446,12 @@ The handler chain catches and converts these to HTTP responses (`Azu::Handler::R
 
 ## Testing endpoints
 
-Endpoints are easy to test in isolation: build an `HTTP::Server::Context` and call the endpoint with it.
+`Azu::Testing::Client` sends a request through the app's handler chain and router without a socket, so a spec tests
+the endpoint as a client sees it ([Testing](../../reference/api/testing.md)):
 
 ```crystal
 require "azu"
+require "azu/testing"
 require "spec"
 
 struct UserResponse
@@ -486,16 +488,10 @@ end
 
 describe CreateUserEndpoint do
   it "creates a user" do
-    io = IO::Memory.new
-    headers = HTTP::Headers{"Content-Type" => "application/json"}
-    request = HTTP::Request.new("POST", "/users", headers, {name: "Alice"}.to_json)
-    response = HTTP::Server::Response.new(io)
-    context = HTTP::Server::Context.new(request, response)
+    response = Azu::Testing::Client.new.post("/users", json: {name: "Alice"})
 
-    CreateUserEndpoint.new.call(context)
-    response.close
-
-    io.to_s.should contain(%({"name":"Alice"}))
+    response.status_code.should eq 200
+    response.body.should eq %({"name":"Alice"})
   end
 end
 ```

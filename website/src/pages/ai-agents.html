@@ -1,0 +1,385 @@
+<!--
+title: AI-ready Azu: typed contracts, MCP tools and checks agents can run
+description: How coding agents work with Azu: contracts the Crystal compiler checks, endpoints as MCP tools, a CLI that answers in JSON, approvals by a person, and deterministic simulation that replays a failure.
+out: ecosystem/ai-agents/index.html
+page: ai
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> AI agents</p>
+    <div class="ai-hero">
+      <div>
+      <p class="eyebrow">AI-ready</p>
+      <h1 class="reveal">Built for agents. <span class="stroke">Verified<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span> by the compiler.</h1>
+      <p class="lead">An agent writes plausible code quickly. Crystal's compiler refuses the part that is wrong: a field the contract does not have, a response of another type, a <code>nil</code> nobody handled. Around that check the toolkit gives an agent what it needs to work without guessing: endpoints as MCP tools, a CLI that answers in JSON, approval by a person, and a simulator that replays a failure from its seed.</p>
+      <div class="ai-start">
+        <div class="window ai-command" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">in an existing project</span></div>
+{{code toolkit/agents-init.sh label="The command that sets a project up for agents"}}
+</div>
+        <a class="btn btn-ghost" href="{{doc docs/how-to/ai/work-with-coding-agents.md}}">Read the guide <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <p class="sim">Writes <code>AGENTS.md</code>, a <code>CLAUDE.md</code> that imports it, and <code>.mcp.json</code>. <code>azu new</code> writes the first two for a new project.</p>
+      </div>
+      <nav class="ai-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#pillars"><strong>The four pillars</strong><span>Contracts, tooling, durable runs, identity: code beside what a machine reads</span></a></li>
+          <li><a href="#setup"><strong>Set up</strong><span><code>AGENTS.md</code>, skills for your agent, the toolkit MCP server</span></a></li>
+          <li><a href="#verify"><strong>Verify</strong><span><code>azu verify</code> and deterministic simulation</span></a></li>
+          <li><a href="#practice"><strong>In practice</strong><span>Vintage: review and landing for what agents write</span></a></li>
+          <li><a href="#status"><strong>Status</strong><span>What is shipped, in which release, and what is pending</span></a></li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="pillars">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">The four pillars</p>
+      <h2>The code you write, and what a machine reads</h2>
+      <p class="lead">On the left, Crystal or a command. On the right, what an agent gets back. Nothing on the right is written by hand: it is derived from the left.</p>
+    </div>
+
+    <div class="pillars reveal" data-tabs>
+      <div class="pillar-tabs" role="tablist" aria-label="The four pillars">
+        <button class="chip" role="tab" id="tab-contracts" aria-controls="panel-contracts" aria-selected="true">Zero-drift contracts</button>
+        <button class="chip" role="tab" id="tab-tooling" aria-controls="panel-tooling" aria-selected="false" tabindex="-1">A CLI and MCP server for agents</button>
+        <button class="chip" role="tab" id="tab-runtime" aria-controls="panel-runtime" aria-selected="false" tabindex="-1">Durable runs, a person decides</button>
+        <button class="chip" role="tab" id="tab-identity" aria-controls="panel-identity" aria-selected="false" tabindex="-1">Scoped identity</button>
+      </div>
+
+      <div class="pillar-panel" role="tabpanel" id="panel-contracts" aria-labelledby="tab-contracts" tabindex="0">
+        <div class="pillar-text">
+          <h3>Zero-drift contracts</h3>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
+          <p>An endpoint names its request and its response. From that one declaration come the validation, the 422 problem document, the OpenAPI 3.1 schema and, with <code>mcp_tool</code>, the tool an agent calls. The <code>size: 3..80</code> rule is <code>minLength</code> and <code>maxLength</code> in the schema because both are read from the same line. <a href="{{doc docs/reference/api/mcp.md}}">MCP tools</a> · <a href="{{doc docs/reference/api/structured.md}}">Structured input</a> · <a href="{{doc docs/reference/api/openapi.md}}">OpenAPI</a></p>
+        </div>
+        <div class="pair">
+          <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">create_post_endpoint.cr</span><span class="pair-tag">you write</span></div>
+{{code toolkit/mcp-tool.cr label="An endpoint offered as an MCP tool"}}
+</div>
+          <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">tools/list → create_post</span><span class="pair-tag">an agent reads</span></div>
+{{code toolkit/mcp-tool.json label="The tool definition an agent receives"}}
+</div>
+        </div>
+        <p class="sim">The definition is what <code>Azu::MCP::Catalog</code> printed for this endpoint on Azu {{version}}. A call with a two-letter title comes back as <code>isError: true</code> with the 422 document, so the agent can correct it.</p>
+      </div>
+
+      <div class="pillar-panel" role="tabpanel" id="panel-tooling" aria-labelledby="tab-tooling" tabindex="0">
+        <div class="pillar-text">
+          <h3>A CLI and MCP server for agents</h3>
+          <p class="badges"><span class="badge badge-shipped">CLI: shipped</span> <span class="badge badge-preview">MCP server: preview</span></p>
+          <p>Every <code>azu</code> command that runs to an end takes <code>--json</code>: one document on stdout, log lines on stderr, and an exit code that says whether the call failed or was wrong. <code>azu context</code> reads the project from its files, so an agent learns the routes, models and versions before it compiles anything. The same facts, plus source, docs and telemetry, are MCP tools in the <a href="#mcp">Azu Toolkit MCP server</a>. <a href="{{docs_url}}cli/command-reference/scripts-and-agents">Scripts and AI agents</a></p>
+        </div>
+        <div class="pair">
+          <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span><span class="pair-tag">you write</span></div>
+{{code toolkit/cli-agent.sh label="Commands an agent starts with"}}
+</div>
+          <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu context --json</span><span class="pair-tag">an agent reads</span></div>
+{{code toolkit/cli-context.json label="The project described as JSON"}}
+</div>
+        </div>
+        <p class="sim">The document from the CLI reference, shortened there. <code>next</code> names the command to run for each further question.</p>
+      </div>
+
+      <div class="pillar-panel" role="tabpanel" id="panel-runtime" aria-labelledby="tab-runtime" tabindex="0">
+        <div class="pillar-text">
+          <h3>Durable runs, a person decides</h3>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
+          <p>A JoobQ workflow keeps every state change as history in Redis, so a run that waits an hour for a decision survives a deploy. <code>wait_for</code> pauses it without holding a worker; the signal comes from an endpoint you authenticate, after you checked that the caller may approve. For one call rather than a whole run, <code>mcp_tool ..., confirm: true</code> asks the handler's <code>approval</code> before the endpoint runs. <a href="{{docs_url}}joobq/how-to/wait-for-approval">Wait for approval</a> · <a href="{{root}}ecosystem/joobq/#workflows">JoobQ workflows</a></p>
+        </div>
+        <div class="pair">
+          <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/workflows/order_review.cr</span><span class="pair-tag">you write</span></div>
+{{code toolkit/joobq-approval.cr label="A workflow that waits for approval"}}
+</div>
+          <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">the decision, from outside the run</span><span class="pair-tag">an agent reads</span></div>
+{{code toolkit/joobq-approval-run.cr label="Starting the run, signalling it and reading the decision"}}
+</div>
+        </div>
+        <p class="sim">From JoobQ's "Wait for approval" guide, whose full example is run in that project's CI. Workflows load with <code>require "joobq/pro"</code>, which ships in the JoobQ shard.</p>
+      </div>
+
+      <div class="pillar-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0">
+        <div class="pillar-text">
+          <h3>Scoped identity</h3>
+          <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
+          <p>A tool call is not a second way in. It goes through the router as the principal the <code>/mcp</code> request authenticated, so the route's scopes, roles and policies decide, exactly as for HTTP. An agent whose token lacks <code>posts:write</code> gets the 403 as a tool error it can read; a request without credentials gets <code>401</code> and <code>WWW-Authenticate</code>, which tells an MCP client to sign in. Authly issues and verifies the tokens. <a href="{{doc docs/reference/api/auth.md}}">Auth</a> · <a href="{{root}}ecosystem/authly/">Authly</a></p>
+        </div>
+        <div class="pair">
+          <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">publish_endpoint.cr</span><span class="pair-tag">you write</span></div>
+{{code toolkit/mcp-scopes.cr label="A tool that needs a scope"}}
+</div>
+          <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">tools/call, token without posts:write</span><span class="pair-tag">an agent reads</span></div>
+{{code toolkit/scope-refusal.json label="The refusal the agent receives"}}
+</div>
+        </div>
+        <p class="sim">The answer Azu {{version}} gave a caller holding only <code>posts:read</code>, in production mode. An agent is a principal of its own since Azu 1.10 (who delegated, and which routes stay for people): <a href="{{doc docs/reference/api/agents.md}}">Agents</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part section-alt" id="setup">
+  <div class="wrap part-head reveal">
+    <span class="part-no" aria-hidden="true">1</span>
+    <div>
+      <h2>Set up</h2>
+      <p class="lead">What an agent that writes your code starts with: a guide in the project, skills for the agent itself, and the toolkit as tools.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight section-alt part-item" id="agents-md">
+  <div class="wrap kit-split reveal">
+    <div>
+      <div class="kicker"><p class="eyebrow">In every new project</p><span class="badge badge-shipped">Shipped</span></div>
+      <h2>A guide the agent reads first</h2>
+      <p class="lead"><code>azu new</code> writes an <code>AGENTS.md</code> and a <code>CLAUDE.md</code> that imports it: how to discover the project, how to run the CLI without a terminal, where each layer lives, and the rules of the codebase, such as one response type per endpoint, validation in the request contract and secrets from the environment.</p>
+      <p class="lead">It points at the documentation of the installed versions in <code>lib/</code>, including the MCP and structured-input pages, and tells the agent to read it there, not to answer from memory. <code>azu agents:init</code> writes the same files into a project that has none, and <code>azu doctor</code> says when they are missing.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/cli/">The Azu CLI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">AGENTS.md</span></div>
+{{code toolkit/agents-md.txt label="AGENTS.md"}}
+</div>
+      <p class="sim">The start of the <code>AGENTS.md</code> that <code>azu new blog</code> writes (azu_cli 0.1.77).</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight section-alt part-item" id="skills">
+  <div class="wrap kit-split reveal">
+    <div>
+      <div class="kicker"><p class="eyebrow amber">Works with</p><span class="badge badge-shipped">Shipped</span></div>
+      <h2>Your agent, and skills that know the toolkit</h2>
+      <p class="lead"><code>AGENTS.md</code> is read by any agent that reads files. The MCP servers speak the protocol, so any client that does can connect. For the rest there is <code>ai-skills</code>: fourteen skills that cover each library and the common builds, from a contract-first API to a workflow with a person in the loop.</p>
+      <ul class="hero-meta works-with">
+        <li class="pill">Claude Code</li><li class="pill">Cursor</li><li class="pill">Windsurf</li><li class="pill">Codex</li><li class="pill">GitHub Copilot</li><li class="pill">VS Code</li><li class="pill">any MCP client</li>
+      </ul>
+      <p class="fine">Claude Code, Codex and VS Code have setup steps in the MCP server's client guide; Cursor, Windsurf and Copilot read the rules file <code>ai-skills</code> ships. The skills are installed separately: the CLI does not bundle them.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/ai-skills">ai-skills <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp/blob/main/docs/clients.md">Client setup <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">install the skills</span></div>
+{{code toolkit/ai-skills.txt label="Installing ai-skills"}}
+</div>
+      <p class="sim">From the <code>ai-skills</code> README.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight section-alt part-item" id="mcp">
+  <div class="wrap kit-split reveal">
+    <div>
+      <div class="kicker"><p class="eyebrow">Model Context Protocol</p><span class="badge badge-preview">Preview</span></div>
+      <h2>The toolkit as tools for your assistant</h2>
+      <p class="lead">Azu Toolkit MCP is a server written in Crystal that runs on your machine over stdio, with no hosted service. It covers Azu, the CLI, CQL, JoobQ, JoobQ Pro, Authly, Session and Schema.</p>
+      <p class="lead"><code>azu mcp</code> starts it or prints the configuration for your client; it does not change editor settings. With <code>azu dev --snapshot</code> the assistant reads the same telemetry as the terminal dashboard. It is not the server inside your app: that one is <code>azu/mcp</code>, <a href="#pillars">above</a>.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-mcp">azu mcp <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp">Azu Toolkit MCP <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+    </div>
+    <div class="stack">
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">config.yml</span></div>
+{{code toolkit/mcp-config.yml}}
+</div>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code toolkit/mcp-setup.sh}}
+</div>
+      <p class="sim">A workspace in a configuration file you own, outside the project, then the server. From the <code>azu mcp</code> reference.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>Source and docs, version-matched</h3><p>Search the documentation, read source and find symbols of the versions the project has installed.</p></article>
+      <article class="card"><h3>Compiler evidence</h3><p>The type at a position, a definition, and the diagnostics of a build, from Crystal's own tools.</p></article>
+      <article class="card"><h3>Generators as reviewed plans</h3><p>A generator call returns the exact files with their hashes and a plan that expires. You approve it in your terminal before anything is written.</p></article>
+      <article class="card"><h3>Builds, tests and doctor</h3><p>Each returns an operation id whose status the assistant has to check, so a queued run is never reported as a pass.</p></article>
+      <article class="card"><h3>The running app</h3><p>Requests, errors, routes, queries, migrations, jobs, workflows, dead letters, sessions, cache, components and mailers, from the telemetry snapshot.</p></article>
+      <article class="card"><h3>Operations with approval</h3><p>A change to production needs a named target and a separate approval in the terminal. Where a library lacks the reviewed API, the server refuses.</p></article>
+    </div>
+    <div class="note reveal"><strong>A preview, and not a sandbox.</strong> The server is installed separately from the CLI and is in preview. Trusting a workspace lets it compile and run that project's code as your user, so trust only projects whose macros and initializers you would run yourself.</div>
+  </div>
+</section>
+
+<section class="part" id="verify">
+  <div class="wrap part-head reveal">
+    <span class="part-no" aria-hidden="true">2</span>
+    <div>
+      <h2>Verify</h2>
+      <p class="lead">How a change is shown to be done, and how a failure is made to happen again.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight part-item" id="loop">
+  <div class="wrap">
+    <div class="section-head sub reveal">
+      <div class="kicker"><p class="eyebrow amber">The loop</p><span class="badge badge-shipped">Shipped</span></div>
+      <h2>Discover, generate, verify, run</h2>
+      <p class="lead">Each step ends in something a program can read, so an agent does not have to judge its own work.</p>
+    </div>
+    <ol class="loop reveal">
+      <li>
+        <h3>Discover</h3>
+        <p><code>azu context --json</code> for the project, <code>azu commands --json</code> for the CLI, and the docs of the installed versions in <code>lib/&lt;shard&gt;/docs</code>.</p>
+      </li>
+      <li>
+        <h3>Generate</h3>
+        <p><code>azu generate ... --dry-run --json</code> lists the files first. Typed endpoints, requests and CQL models go where the project already keeps them; <code>azu undo</code> reverts.</p>
+      </li>
+      <li>
+        <h3>Verify</h3>
+        <p><code>azu verify --json</code> runs format, type check, lint and specs, and stops at the first failure with <code>failed_step</code> and its diagnostics.</p>
+      </li>
+      <li>
+        <h3>Run</h3>
+        <p>One binary. JoobQ keeps long work durable, the route's scopes hold for every caller, and Azu Sim replays what went wrong.</p>
+      </li>
+    </ol>
+    <div class="kit-split loop-example reveal">
+      <div>
+        <h3>What "not done" looks like</h3>
+        <p class="muted">An agent misspelled a field. The compile step names the file, the line and the method that does not exist, and the two later steps say why they did not run. There is nothing to interpret, and no test had to be written to catch it.</p>
+        <p class="muted">The <code>AGENTS.md</code> of a new project ends with this rule: run <code>azu verify</code> before saying a change is done, and report a failure as it is.</p>
+        <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-verify">azu verify <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+      <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu verify --json, a type error</span></div>
+{{code toolkit/cli-verify.json label="The result of azu verify for a type error"}}
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight part-item" id="simulation">
+  <div class="wrap">
+    <div class="section-head sub reveal">
+      <div class="kicker"><p class="eyebrow">Deterministic simulation</p><span class="badge badge-shipped">Shipped in Azu 1.8</span></div>
+      <h2>A failure is a seed that replays</h2>
+      <p class="lead">Azu Sim runs the whole app in seeded universes: one seed drives the virtual clock, the randomness and which fiber runs next. You state what must always be true, and it looks for the interleaving that breaks it. The same seed gives the same timeline every time, which is what an agent needs to fix a race and prove the fix.</p>
+    </div>
+    <div class="pair reveal">
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">sim/ledger_sim.cr</span></div>
+{{code toolkit/sim-ledger.cr label="A scenario and an invariant"}}
+</div>
+      <div class="stack">
+        <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code toolkit/sim-run.sh label="Building and running the simulation"}}
+</div>
+        <div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">the report, exit code 1</span></div>
+{{code toolkit/sim-report.json label="The simulator's report"}}
+</div>
+      </div>
+    </div>
+    <p class="sim reveal">The ledger example in the Azu repository (<code>playground/sim/ledger_sim.cr</code>), which CI runs on every push: the planted lost update must be found, and the fixed ledger must pass.</p>
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>MCP tools in the binary</h3><p><code>bin/app_sim --mcp</code> serves <code>sim_run</code>, <code>sim_replay</code> and <code>sim_list</code> over stdio. An agent runs seeds, then pages through the timeline of the one that failed.</p></article>
+      <article class="card"><h3>Faults on purpose</h3><p><code>--faults</code> and <code>--chaos</code> inject failures from the same seed, so a fault that exposes a bug is replayed with it.</p></article>
+      <article class="card"><h3>A database per universe</h3><p>SQLite with every statement as a scheduling point, or a real PostgreSQL where lock waits are read from <code>pg_locks</code>.</p></article>
+      <article class="card"><h3>Jobs on virtual time</h3><p>JoobQ jobs run inside the universe, so a retry scheduled for an hour from now happens in milliseconds, in order.</p></article>
+      <article class="card"><h3>Flight Recorder</h3><p>In production, a ring of scrubbed requests is written out as a Replay Bundle when a request raises. <code>--replay-bundle</code> replays it, alone or in many universes around it.</p></article>
+      <article class="card"><h3>A second program</h3><p>The simulation compiles only with <code>-Dazu_sim</code> and lives next to the app. The app you ship does not contain it.</p></article>
+    </div>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="{{doc docs/how-to/testing/simulate-your-app.md}}">Simulate your app <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/explanation/simulation.md}}">How it works <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/flight-recorder.md}}">Flight Recorder <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section class="part section-alt" id="practice">
+  <div class="wrap part-head reveal">
+    <span class="part-no" aria-hidden="true">3</span>
+    <div>
+      <h2>In practice</h2>
+      <p class="lead">An application built on the toolkit for the step after generation: review and merge.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight section-alt part-item" id="vintage">
+  <div class="wrap">
+    <div class="kit-split reveal">
+      <div>
+        <p class="eyebrow">Built with the toolkit</p>
+        <h2>Vintage: review and landing for what agents write</h2>
+        <p class="lead">Generated code still has to be reviewed and merged. Vintage is an application on Azu, CQL, JoobQ, Session and Authly that sits over Git and GitHub: it shows what a change is meant to do before the diff, orders the diff by risk, and lands approved work through a queue that keeps the default branch green.</p>
+        <ul class="ticks">
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Agents as authors.</strong> An agent opens a review in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Its MCP server is <code>azu/mcp</code>.</strong> The eleven tools an agent has are endpoints with <code>mcp_tool</code>, so the HTTP API and the tools share their contracts and access rules.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Policy as a strict file.</strong> A rule matches paths and tags and asks for a team or a number of approvals; an unknown key is an error.</span></li>
+        </ul>
+        <p class="actions"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/vintage/">See Vintage <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+      <div class="stack">
+        {{shot vintage-review}}
+        <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">connect Claude Code</span></div>
+{{code toolkit/vintage-agent.sh label="Connecting an agent to Vintage"}}
+</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="status">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">Status</p>
+      <h2>What is shipped, and what is not</h2>
+      <p class="lead">Everything above the line is in a release you can install today, or in preview where the row says so. What is below it is not, and no example on this page uses it.</p>
+    </div>
+    <div class="table-scroll reveal">
+      <table class="status" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Capability</th><th role="columnheader" scope="col">Where</th><th role="columnheader" scope="col">State</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Endpoints as MCP tools, <code>confirm: true</code>, <code>Azu::Structured</code></th><td role="cell">Azu 1.7, <code>require "azu/mcp"</code>; <a href="{{doc docs/reference/api/mcp.md}}">MCP tools</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">MCP tasks: a long tool call runs as a durable run the caller polls</th><td role="cell">Azu 1.13, <code>require "azu/mcp/tasks"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">OpenAPI 3.1 from the contracts</th><td role="cell">Azu; <a href="{{doc docs/reference/api/openapi.md}}">OpenAPI</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Runtime contracts: <code>expects</code>, <code>ensures</code>, <code>invariant</code>, and their lock entries</th><td role="cell">Azu 1.11, <code>require "azu/contract"</code>; <a href="{{doc docs/reference/api/contracts.md}}">Contracts</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Contract proofs: <code>azu verify</code> fails when a change alters a promise pinned in <code>azu.contracts.lock</code>; a person accepts it with <code>azu contracts:accept</code></th><td role="cell">Azu CLI, with Azu 1.11 or later; <a href="{{docs_url}}cli/command-reference/azu-verify">azu verify</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td role="cell">Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9; <a href="{{doc docs/reference/api/sim.md}}">Simulation</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td role="cell">Azu CLI</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ, <code>require "joobq/pro"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Durable runs with approvals: <code>Azu::Runs</code>, where an agent never approves</th><td role="cell">Azu 1.12, <code>require "azu/runs"</code>; <a href="{{doc docs/reference/api/runs.md}}">Runs</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens; <a href="{{doc docs/reference/api/auth.md}}">Authentication and authorization</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu 1.10; <a href="{{doc docs/reference/api/agents.md}}">Agents</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators (RFC 8707), DPoP (RFC 9449)</th><td role="cell">Authly 2.3; Azu 1.11 takes DPoP-bound tokens on the resource side</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code>, installed separately</td><td role="cell"><span class="badge badge-preview">Preview</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Server-provided DPoP nonces; binding an authorization code to a key (<code>dpop_jkt</code>)</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Rate limits on workflows and activities; dynamic fan-out (<code>for_each</code>)</th><td role="cell">JoobQ</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">A tagged release of the Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code></td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Skills that cover agent identity, contracts, durable runs and simulation</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine reveal">Have a case one of the pending rows should cover? <a href="{{repo_url}}/issues">Open an issue</a> or ask on <a href="https://discord.gg/Br2GMGpnbH">Discord</a>.</p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
+  <div class="wrap reveal">
+    <h2>Give your agent a project it can check</h2>
+    <p class="lead">Generate one, point your agent at its <code>AGENTS.md</code>, and let the compiler argue with it.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="{{doc docs/how-to/ai/work-with-coding-agents.md}}">Work with coding agents</a>
+    </div>
+  </div>
+</section>

@@ -53,11 +53,23 @@ module Azu
             requests:  metrics.try { |monitored| requests(monitored, now) },
             sql:       sql(queries, config.database.slow_query_ms),
             errors:    errors(ErrorStore.instance),
+            jobs:      jobs(JobStore.instance),
             database:  queries.adapter.try(&.schema_snapshot),
             dashboard: metrics.try { |monitored| DashboardSnapshot.new(monitored, monitored.start_time, config.log).telemetry(config) },
             runtime:   {heap_bytes: GC.stats.heap_size.to_i64, free_bytes: GC.stats.free_bytes.to_i64},
           }
         end
+      end
+
+      # The background jobs this process enqueued or ran (`JobStore`, filled by `azu/joobq`); nil when there are none.
+      def self.jobs(store : JobStore)
+        recent = store.jobs(RECENT)
+        return if recent.empty?
+        rows = recent.reverse.map do |job|
+          {id: job.id, queue: job.queue, job: job.job_class, state: job.state, request_id: job.request_id,
+           ms: job.duration_ms.try(&.round(2)), error: job.error}
+        end
+        {counts: store.counts, recent: rows}
       end
 
       def self.requests(metrics : PerformanceMetrics, now : Time)

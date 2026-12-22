@@ -72,7 +72,71 @@ module Azu
       error_code : String?,
       duration : Time::Span,
       request_id : String?,
-      client_address : String? = nil
+      client_address : String? = nil do
+      # The agent that made the request, when an agent made it (`Auth::Principal#agent?`).
+      def agent_id : String?
+        principal.as?(Auth::Agent).try(&.agent_id)
+      end
+
+      # The person the agent acted for, when it acted for one (`Auth::Agent#delegator`).
+      def delegator_id : String?
+        principal.as?(Auth::Agent).try(&.delegator).try(&.id)
+      end
+    end
+
+    # One delivery attempt of `azu/mail`: who built the message and how it went. No address, subject or body.
+    record MailEvent,
+      origin : String,
+      transport : String,
+      recipients : Int32,
+      delivered : Bool,
+      error : String?,
+      duration : Time::Span
+
+    # One model call made through `Azu::LLM.call`: the model, the SHA-256 of the prompt (never its text), the tokens
+    # in and out when the call reported them, how long it took and how it ended (`outcome`: "ok", "error", or
+    # "replayed" when a retried run step got the answer it recorded the first time). No prompt, no answer.
+    record LLMEvent,
+      model : String,
+      prompt_sha256 : String,
+      tokens_in : Int64?,
+      tokens_out : Int64?,
+      duration : Time::Span,
+      outcome : String,
+      error : String?,
+      request_id : String?,
+      run_id : String?,
+      step : String?
+
+    # One feature flag as a development tool shows it: its definition, what decides it right now (`source`:
+    # "environment", "switch", "rollout" or "default"), whether it is on for a request without a scope, and how
+    # many scopes have a switch of their own. No scope ids.
+    record FeatureFlag,
+      name : String,
+      description : String?,
+      default : Bool,
+      percentage : Int32?,
+      source : String,
+      active : Bool,
+      scoped : Int32
+
+    # Set by `azu/features`; nil while the app does not load it.
+    class_property feature_flags : Proc(Array(FeatureFlag))? = nil
+
+    # One durable run as a development tool shows it (`azu/runs`): its definition, its state, who started it and the
+    # approval step it waits on. Names, states and errors only: never a run's input or output.
+    record RunRow,
+      id : String,
+      name : String,
+      status : String,
+      actor : String?,
+      agent : Bool,
+      waiting : String?,
+      error : String?,
+      started_at : Int64?
+
+    # Set by `azu/runs`: the newest runs, newest first. Nil while the app does not load it.
+    class_property runs : Proc(Array(RunRow))? = nil
 
     alias Hook = Configuration ->
 
@@ -84,6 +148,8 @@ module Azu
     @@exception_subscriptions = [] of Subscription(ExceptionPage::Report)
     @@response_subscriptions = [] of Subscription(RequestEvent)
     @@audit_subscriptions = [] of Subscription(AuditEvent)
+    @@mail_subscriptions = [] of Subscription(MailEvent)
+    @@llm_subscriptions = [] of Subscription(LLMEvent)
     @@prepare_hooks = [] of Hook
     @@finalize_hooks = [] of Hook
 
@@ -157,6 +223,36 @@ module Azu
       end
     end
 
+    # Listens to mail deliveries (`MailEvent`, reported by `azu/mail`); see `on_cache` for `enabled`.
+    def self.on_mail(enabled : Proc(Bool) = -> { true }, &block : MailEvent ->) : Nil
+      @@mail_subscriptions << Subscription(MailEvent).new(enabled, ->(event : MailEvent) { block.call(event); nil })
+    end
+
+    # Whether any mail subscriber is enabled.
+    def self.mail? : Bool
+      active?(@@mail_subscriptions)
+    end
+
+    # Reports a delivery attempt to the enabled mail subscribers.
+    def self.report_mail(event : MailEvent) : Nil
+      notify(@@mail_subscriptions, event)
+    end
+
+    # Listens to model calls (`LLMEvent`, reported by `Azu::LLM.call`); see `on_cache` for `enabled`.
+    def self.on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->) : Nil
+      @@llm_subscriptions << Subscription(LLMEvent).new(enabled, ->(event : LLMEvent) { block.call(event); nil })
+    end
+
+    # Whether any model-call subscriber is enabled.
+    def self.llm? : Bool
+      active?(@@llm_subscriptions)
+    end
+
+    # Reports a model call to the enabled subscribers.
+    def self.report_llm(event : LLMEvent) : Nil
+      notify(@@llm_subscriptions, event)
+    end
+
     # Runs when `Configuration#prepare` starts what an app needs to run.
     def self.on_prepare(&hook : Hook) : Nil
       @@prepare_hooks << hook
@@ -186,6 +282,8 @@ module Azu
         @@audit_subscriptions,
         @@prepare_hooks,
         @@finalize_hooks,
+        @@mail_subscriptions,
+        @@llm_subscriptions,
       }
       @@cache_subscriptions = [] of Subscription(CacheOperation)
       @@component_subscriptions = [] of Subscription(ComponentEvent)
@@ -193,12 +291,14 @@ module Azu
       @@exception_subscriptions = [] of Subscription(ExceptionPage::Report)
       @@response_subscriptions = [] of Subscription(RequestEvent)
       @@audit_subscriptions = [] of Subscription(AuditEvent)
+      @@mail_subscriptions = [] of Subscription(MailEvent)
+      @@llm_subscriptions = [] of Subscription(LLMEvent)
       @@prepare_hooks = [] of Hook
       @@finalize_hooks = [] of Hook
       begin
         yield
       ensure
-        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks = saved
+        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@llm_subscriptions = saved
       end
     end
 

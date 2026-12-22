@@ -1,6 +1,20 @@
 require "json"
 
 module Azu
+  # Describes a field of a request contract or a `JSON::Serializable` type in the schemas built from it: the
+  # OpenAPI document, an MCP tool's arguments and `Structured.schema`.
+  #
+  # ```
+  # struct WorkRequest
+  #   include Azu::Request
+  #
+  #   @[Azu::Doc("How long to wait for work, in seconds")]
+  #   getter wait : Int32 = 20
+  # end
+  # ```
+  annotation Doc
+  end
+
   # Generates an OpenAPI 3.1 document from the contracts of an app's endpoints. See `OpenAPI.document`
   # and `OpenAPI::Handler`.
   module OpenAPI

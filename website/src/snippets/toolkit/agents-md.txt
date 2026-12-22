@@ -1,0 +1,21 @@
+# Working in blog
+
+`blog` is an Azu web application written in Crystal, created with the Azu CLI (`azu`).
+The module is `Blog` and the entry point is `src/blog.cr`. This file is for AI coding agents and
+for people who are new to the project: it says how to find out what is here, how to run things, and which
+rules the code follows.
+
+## Start here
+
+```bash
+azu context --json    # this project: versions, database, models, routes, jobs, env names (reads files only)
+azu commands --json   # every azu command with its options (the CLI described as data)
+azu doctor --json     # is this machine ready: Crystal, shards, database, env, port
+```
+
+## Running azu without a terminal
+
+- Add `--json` and you get exactly one JSON document on stdout; log lines go to stderr.
+- Exit codes: `0` done, `1` it ran and failed, `2` the call was wrong (unknown option, bad value) and nothing changed.
+- A destructive command (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) asks first. Without a terminal it
+  ends with exit code 2 instead: pass `--yes` when the change is intended, and `--dry-run` first where it exists.

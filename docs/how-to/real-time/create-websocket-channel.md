@@ -109,32 +109,38 @@ the Crystal client above, are accepted.
 
 ## Handle different message types
 
-Parse every message into a type so that invalid input is rejected in one place:
+Include `Azu::Channel::Messages` and give each message type a contract, as an endpoint has a request
+contract. The handler gets a parsed, validated value; a frame that is not valid is answered with an error
+frame and never reaches your code:
 
 ```crystal
-struct Command
-  include JSON::Serializable
-
-  getter type : String
-  getter name : String?
-end
-
 class CommandChannel < Azu::Channel
-  def on_connect
+  include Azu::Channel::Messages
+
+  struct Clock
+    include Azu::Request
   end
 
-  def on_message(message : String)
-    command = Command.from_json(message)
-    case command.type
-    when "ping"
-      send({type: "pong", at: Time.utc.to_unix}.to_json)
-    when "greet"
-      send({type: "greeting", text: "Hello, #{command.name || "stranger"}!"}.to_json)
-    else
-      send({type: "error", message: "unknown command #{command.type}"}.to_json)
-    end
-  rescue JSON::ParseException | JSON::SerializableError
-    send({type: "error", message: "invalid message"}.to_json)
+  struct Greet
+    include Azu::Request
+
+    getter name : String
+
+    validate name, presence: true, message: "must be present"
+  end
+
+  message "clock", Clock
+  message "greet", Greet
+
+  def on_clock(message : Clock)
+    reply "time", {at: Time.utc.to_unix}
+  end
+
+  def on_greet(message : Greet)
+    reply "greeting", {text: "Hello, #{message.name}!"}
+  end
+
+  def on_connect
   end
 
   def on_binary(binary : Bytes)
@@ -151,6 +157,11 @@ class CommandChannel < Azu::Channel
 end
 ```
 
+The client sends `{"type": "greet", "payload": {"name": "Ada"}, "ref": 1}` and gets
+`{"type": "greeting", "payload": {"text": "Hello, Ada!"}, "ref": 1}`. With an empty name it gets
+`{"type": "error", "code": "validation_failed", ...}` and the connection stays open. The frames, the error
+codes and the other methods are in the [Channel reference](../../reference/api/channel.md#handling-typed-messages).
+
 ## Connection state
 
 Because every connection has its own instance, per-connection state is a plain instance variable:
@@ -158,16 +169,16 @@ Because every connection has its own instance, per-connection state is a plain i
 ```crystal
 class CounterChannel < Azu::Channel
   @messages = 0
-  @joined_at = Time.utc
+  @joined_at = Azu::Clock.instant
 
   def on_connect
-    @joined_at = Time.utc
+    @joined_at = Azu::Clock.instant
     send "connected"
   end
 
   def on_message(message : String)
     @messages += 1
-    send({messages: @messages, seconds: (Time.utc - @joined_at).total_seconds.to_i}.to_json)
+    send({messages: @messages, seconds: (Azu::Clock.instant - @joined_at).total_seconds.to_i}.to_json)
   end
 
   def on_binary(binary : Bytes)
@@ -264,8 +275,8 @@ class PrivateChannel < Azu::Channel
 
   # Replace with a real check: a signed token, a session lookup, ...
   private def authenticate(token : String?) : String?
-    expected = ENV["CHANNEL_TOKEN"]?
-    return nil if token.nil? || expected.nil? || expected.empty?
+    expected = Azu::Env.fetch?("CHANNEL_TOKEN")
+    return nil unless token && expected
     "alice" if Crypto::Subtle.constant_time_compare(token, expected)
   end
 end

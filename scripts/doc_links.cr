@@ -3,9 +3,9 @@
 # - every relative link resolves to a file or directory and, when it has a #fragment, to a heading of the target
 #   page with that GitHub-style anchor; a link to this repository on GitHub is checked the same way against the
 #   local file;
-# - a page under docs/ does not link outside docs/ with a relative link (GitBook publishes docs/ only);
+# - a page under docs/ does not link outside docs/ with a relative link (the docs portal publishes docs/ only);
 # - docs/README.md links every page under docs/;
-# - the GitBook sidebar, docs/SUMMARY.md, lists every page once, one link per item, labelled with the page title.
+# - the sidebar, docs/SUMMARY.md, lists every page once, one link per item, labelled with the page title.
 #
 # Links inside fenced code blocks and other external links (http, https, mailto) are not checked.
 module DocLinks
@@ -18,7 +18,7 @@ module DocLinks
   REPO        = "https://github.com/azutoolkit/azu"
 
   # The local path (with any #fragment) that a link to this repository on GitHub names, or nil for any other
-  # target. Pages under docs/ link files outside it this way, because GitBook publishes docs/ only.
+  # target. Pages under docs/ link files outside it this way, because the docs portal publishes docs/ only.
   def self.repo_path(target : String) : String?
     if target.starts_with?("#{REPO}/blob/master/")
       target.lchop("#{REPO}/blob/master/")
@@ -53,7 +53,7 @@ module DocLinks
     end
   end
 
-  # The link targets on *line*: Markdown links, HTML `href`s (GitBook cards and buttons) and GitBook page links
+  # The link targets on *line*: Markdown links, HTML `href`s (cards and buttons) and page links
   # (`{% content-ref url="…" %}`). Inline code is left out: a link shown as code is an example, not a link.
   def self.each_target(line : String, &)
     line = line.gsub(/`[^`]*`/, "")
@@ -100,7 +100,7 @@ module DocLinks
             path_part, _, fragment = target.partition('#')
             resolved = path_part.empty? ? file : File.expand_path(path_part, File.dirname(file)).sub("#{Dir.current}/", "")
             if file.starts_with?("docs/") && !resolved.starts_with?("docs/")
-              problems << "#{file}:#{number}: #{target} leaves docs/, which is all GitBook publishes; link #{REPO}/blob/master/#{resolved} instead"
+              problems << "#{file}:#{number}: #{target} leaves docs/, which is all the docs portal publishes; link #{REPO}/blob/master/#{resolved} instead"
               next
             end
           end
@@ -138,7 +138,7 @@ module DocLinks
     nil
   end
 
-  # Checks the GitBook sidebar *summary* against *pages*: every item is exactly one link to a page under
+  # Checks the sidebar *summary* against *pages*: every item is exactly one link to a page under
   # docs/, every page is listed exactly once, and an item's label is the title of its page (the landing page,
   # *index*, keeps a short label).
   def self.sidebar(summary : String, pages : Array(String), index : String = "docs/README.md") : Array(String)

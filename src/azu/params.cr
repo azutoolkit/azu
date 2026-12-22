@@ -8,21 +8,44 @@ module Azu
     MULTIPART_FORM   = "multipart/form-data"
     APPLICATION_JSON = "application/json"
 
-    getter files = Hash(String, Multipart::File).new
-    getter query : HTTP::Params
-    getter form : HTTP::Params
     getter path : Hash(String, String)
-    getter json : String? = nil
 
-    def initialize(request : HTTP::Request)
-      @query = Form.query(request)
-      @path = request.path_params
-      @form, @files, @json = Body.parse(request)
+    @query : HTTP::Params?
+    @body : {HTTP::Params, Hash(String, Multipart::File), String?}?
+
+    # A query string and a body with a Content-Type are read now, so one that cannot be read is refused here (400,
+    # 413) and the body belongs to the parameters from this point, as it always did. A request with neither has
+    # nothing to refuse and nothing to consume: its (empty) query and form are built when they are first asked for,
+    # so an endpoint that only reads a path parameter builds neither.
+    def initialize(@request : HTTP::Request)
+      @path = @request.path_params
+      query if @request.query.presence
+      body if Body.format?(@request)
+    end
+
+    def query : HTTP::Params
+      @query ||= Form.query(@request)
+    end
+
+    def form : HTTP::Params
+      body[0]
+    end
+
+    def files : Hash(String, Multipart::File)
+      body[1]
+    end
+
+    def json : String?
+      body[2]
+    end
+
+    private def body : {HTTP::Params, Hash(String, Multipart::File), String?}
+      @body ||= Body.parse(@request)
     end
 
     # Deletes the temp files of the uploads: the endpoint does it when the request is done, so nothing outlives it.
     def cleanup_files : Nil
-      @files.each_value(&.cleanup)
+      @body.try(&.[1].each_value(&.cleanup))
     end
 
     # A parameter is looked up in the path, then the query string, then the body: what the URL addresses cannot be

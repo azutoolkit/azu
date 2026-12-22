@@ -8,8 +8,8 @@ description: Store the users of an API in SQLite with CQL, in the files azu new 
 
 By the end of this tutorial, you'll have:
 
-- CQL configured, a `users` table and a `User` model, in the files `azu new` generates
-- A migration that creates the table
+- A `User` model and the migration that creates its `users` table, both generated
+- `src/db/schema.cr`, regenerated from the database by `azu db:migrate`
 - `POST /users` and `GET /users` endpoints backed by the database, answering `422` for an invalid user
 - One database transaction per request, so a request that fails leaves nothing behind
 - Contracts and responses mapped to the model by name
@@ -31,17 +31,48 @@ shards install
 The project's `shard.yml` lists `cql` and the `sqlite3` driver. With `--db postgresql` the initializer below connects
 to `postgresql://localhost/user_api_development` instead, and the rest of the tutorial is the same.
 
-## Step 1: Configure CQL, declare the table and write the model
-
-Generate the model:
+## Step 1: Generate the model and its migration
 
 ```bash
 azu generate model User name:string email:string:unique 'age:int32?'
 ```
 
-The generator writes `src/models/user.cr`, adds the `users` table to `src/db/schema.cr` and writes the migration of
-Step 2. `azu new` wrote the other two files. Together they look like this, with two validations and a default for
-`age` added to the model:
+The generator writes `src/models/user.cr`, and a migration that creates the `users` table:
+
+```crystal
+# src/db/migrations/20261026120000_create_users.cr
+require "cql"
+
+class CreateUsers < CQL::Migration(20261026120000_i64)
+  # `change` runs forward on `azu db:migrate` and is undone, last step first, on `azu db:rollback`.
+  def change
+    create_table :users do
+      primary :id, Int64, auto_increment: true
+      text :name
+      text :email, unique: true
+      column :age, Int32, null: true
+      timestamps
+    end
+  end
+end
+```
+
+The version is the number in `CQL::Migration(...)`, a timestamp the generator picks. The migrator applies migrations
+in version order and records each one in the `cql_schema_migrations` table.
+
+## Step 2: Run the migration
+
+Create the database and run the migration:
+
+```bash
+azu db:create
+azu db:migrate
+```
+
+`azu db:migrate` creates the table, then regenerates `src/db/schema.cr` from the database. The schema file is the
+migrations' output: do not edit it, change the table with a new migration (see
+[Run migrations](../how-to/database/run-migrations.md)). With the initializer `azu new` wrote, and two validations
+added to the generated model, the three files look like this:
 
 <!-- prelude -->
 ```crystal
@@ -57,12 +88,21 @@ end
 Azu::CQL.attach { UserApiDB }
 
 # src/db/schema.cr
+# Generated from the database by `azu db:migrate` and `azu db:rollback`: do not edit, change it with a migration.
 UserApiDB = Azu::CQL.schema :user_api_db do
+  table :cql_schema_migrations do
+    primary :id, Int64
+    text :name
+    bigint :version, unique: true
+    text :created_at, null: true
+    text :updated_at, null: true
+  end
+
   table :users do
-    primary :id, Int64, auto_increment: true
+    primary :id, Int64
     text :name
     text :email, unique: true
-    column :age, Int32, null: true
+    integer :age, null: true
     timestamps
   end
 end
@@ -88,50 +128,13 @@ end
 
 - `Azu::CQL.configure` is CQL's own configuration. `DATABASE_URL` wins over the default; `azu new` also writes it to
   `.env.development` and `.env.test`, which the app loads at boot.
-- `Azu::CQL.schema` builds the schema from that URL: the `sqlite3://` scheme picks the SQLite adapter, and the first
-  query opens the connection. It also attaches the schema to the dev dashboard's Database tab.
-  `Azu::CQL.attach { UserApiDB }` does the same for a schema file written in plain CQL; its block runs the first time
-  the dashboard needs the schema, after `src/db/schema.cr` has loaded. The generated schema file also declares
-  `cql_schema_migrations`, where the migrator records what it has applied.
+- `Azu::CQL.schema` takes the URL from that configuration: the `sqlite3://` scheme picks the SQLite adapter, and the
+  first query opens the connection. `Azu::CQL.attach { UserApiDB }` shows the schema in the dev dashboard's Database
+  tab; its block runs after `src/db/schema.cr` has loaded.
 - The model has one property per column; `id` comes from `CQL::ActiveRecord::Model(Int64)`. The `validate` rules
   run before every save.
 
 The app file `src/user_api.cr` requires `./initializers/**`, then `./db/schema`, then `./models/**`, in that order.
-
-## Step 2: Create the table with a migration
-
-The migration the generator wrote declares the table and creates it; `down` undoes it:
-
-```crystal
-# src/db/migrations/20261026120000_create_users.cr
-class CreateUsers < CQL::Migration(20261026120000_i64)
-  def up
-    schema.table :users do
-      primary :id, Int64, auto_increment: true
-      text :name
-      text :email, unique: true
-      column :age, Int32, null: true
-      timestamps
-    end
-    schema.users.create!
-  end
-
-  def down
-    schema.users.drop!
-  end
-end
-```
-
-Create the database and run the migration:
-
-```bash
-azu db:create
-azu db:migrate
-```
-
-`azu db:migrate` applies every migration that is not yet recorded in `cql_schema_migrations`, in version order. The
-version is the number in `CQL::Migration(...)`, a timestamp the generator picks. See
-[Run migrations](../how-to/database/run-migrations.md) for rollbacks and changes to existing tables.
 
 ## Step 3: Save users from an endpoint
 

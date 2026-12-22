@@ -57,7 +57,7 @@ describe DocLinks do
   end
 
   describe ".orphans" do
-    it "counts a page linked only from a GitBook card as linked" do
+    it "counts a page linked only from a card as linked" do
       in_tree do
         File.write("docs/README.md", %(# Overview\n\n<table data-view="cards"><tbody><tr><td><a href="guide.md">Guide</a></td></tr></tbody></table>\n))
 
@@ -93,7 +93,7 @@ describe DocLinks do
       end
     end
 
-    it "checks the targets of GitBook cards and page links" do
+    it "checks the targets of cards and page links" do
       in_tree do
         File.write("docs/guide.md", <<-MD)
           # Guide

@@ -46,19 +46,21 @@ Yes, basic Crystal knowledge is required. However, Crystal's syntax is similar t
 
 <summary>How do I handle database connections in Azu?</summary>
 
-Azu works with CQL (Crystal Query Language), which provides typed models and queries. Define the schema once,
-point models at it, and use them in endpoints:
+Azu works with CQL (Crystal Query Language), which provides typed models and queries. `azu generate model` writes a
+model and the migration that creates its table. `azu db:migrate` runs the migration and regenerates
+`src/db/schema.cr`, which the model points at. You then use the model in endpoints:
 
 ```crystal
 require "azu"
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-AppDB = CQL::Schema.define(:app, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./app.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+AppDB = Azu::CQL.schema :app_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
     timestamps
   end
 end
@@ -118,40 +120,37 @@ handlers.
 
 <summary>How do I handle authentication?</summary>
 
-Implement it as a handler that runs before the router, and reject unauthenticated requests there:
+Configure an authenticator on `config.auth` and declare who may call each endpoint with `require_role`
+(or `public!`). With auth configured, the default stack authenticates before routing (`401`) and checks the role
+after it (`403`):
 
 ```crystal
-class AuthenticationHandler
-  include HTTP::Handler
-
-  def initialize(@token : String)
-  end
-
-  def call(context : HTTP::Server::Context)
-    unless context.request.headers["Authorization"]? == "Bearer #{@token}"
-      context.response.status = HTTP::Status::UNAUTHORIZED
-      context.response.print "Authentication required"
-      return
-    end
-
-    call_next(context)
-  end
-end
-
 module MyApp
   include Azu
+
+  configure do |config|
+    config.auth.bearer({Azu::Env.secret("API_TOKEN") => Azu::Auth::Identity.new("ops", roles: ["admin"])})
+    # or: config.auth.jwt Azu::Env.secret("JWT_SECRET")
+    config.auth.role_hierarchy :viewer, :admin
+  end
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  AuthenticationHandler.new(ENV["API_TOKEN"]),
-] of HTTP::Handler
+struct ReportsEndpoint
+  include Azu::Endpoint(Azu::Request, Azu::Response::Empty)
+
+  get "/reports"
+  require_role :admin
+
+  def call : Azu::Response::Empty
+    Azu::Response::Empty.new
+  end
+end
+
+MyApp.start
 ```
 
-An array passed to `start` replaces the default handler stack, so list the handlers you still want. See
-[Create Custom Middleware](how-to/middleware/create-custom-middleware.md).
+See [Authentication and authorization](reference/api/auth.md) and
+[Authenticate and authorize requests](how-to/middleware/authenticate-and-authorize.md).
 
 </details>
 
@@ -483,15 +482,12 @@ module MyApp
 end
 
 MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
   Azu::Handler::CORS.new(
     origins: ["http://localhost:3000"],
     methods: %w(GET POST PUT PATCH DELETE OPTIONS),
     headers: %w(Accept Content-Type Authorization)
   ),
-] of HTTP::Handler
+] of HTTP::Handler, defaults: true
 ```
 
 </details>
@@ -561,7 +557,8 @@ For a running development server, `require "azu/dev"` adds the profiler and dash
 
 - **GitHub Issues**: [azutoolkit/azu/issues](https://github.com/azutoolkit/azu/issues)
 - **Crystal Community**: [Crystal Language Forum](https://forum.crystal-lang.org/)
-- **Documentation**: [Official Azu Docs](https://azutopia.gitbook.io/azu/)
+- **Discord**: [Azu Discord](https://discord.gg/Br2GMGpnbH), for quick questions and showing what you're building
+- **Documentation**: [Azu Toolkit docs](https://azutoolkit.org/docs/)
 
 ### Reporting issues
 

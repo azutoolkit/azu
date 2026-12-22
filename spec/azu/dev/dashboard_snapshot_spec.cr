@@ -23,6 +23,29 @@ describe Azu::Dev::DashboardSnapshot do
     data["series"].as_h.each_value { |series| series.as_a.size.should be <= 120 }
   end
 
+  it "exports the handler pipeline in order, with a note for Azu's own handlers" do
+    config = Azu::Configuration.new
+    config.handlers = [Azu::Handler::RequestId.new, Azu::Handler::Rescuer.new] of HTTP::Handler
+    metrics = Azu::PerformanceMetrics.new
+
+    Azu.with_config(config) do
+      data = JSON.parse(Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log).telemetry(config).to_json)
+      handlers = data["pipeline"]["handlers"].as_a
+
+      handlers.map(&.["name"].as_s).should eq ["Azu::Handler::RequestId", "Azu::Handler::Rescuer"]
+      handlers[1]["note"].as_s.should eq "Turns an exception raised below into an error response"
+    end
+  end
+
+  it "has a pipeline note only for handler classes that exist" do
+    known = [Azu::Handler::RequestId, Azu::Handler::Logger, Azu::Handler::SimpleLogger, Azu::Handler::Rescuer,
+             Azu::Handler::SecurityHeaders, Azu::Handler::Static, Azu::Handler::CORS, Azu::Handler::CSRF,
+             Azu::Handler::Throttle, Azu::Handler::Compression, Azu::Handler::Authentication,
+             Azu::Handler::HealthCheck, Azu::Handler::Locale, Azu::Handler::IpSpoofing,
+             Azu::Handler::DevDashboard, Azu::Handler::PerformanceMonitor].map(&.name)
+    (Azu::Dev::DashboardSnapshot::PIPELINE_NOTES.keys - known).should eq ["Azu::Inertia::Handler"]
+  end
+
   it "does not turn missing cache reads or cookie sessions into zero" do
     config = Azu.current_config
     before = config.env
@@ -56,5 +79,33 @@ describe Azu::Dev::DashboardSnapshot do
   ensure
     config.env = before if config && before
     Azu::Dev::IntegrationEvents.reset
+  end
+end
+
+describe "the llm section of the telemetry" do
+  it "counts model calls and the tokens paid for, by digest and never by prompt" do
+    config = Azu.current_config
+    before = config.env
+    config.env = Azu::Environment::Development
+    Azu::Dev::LLMStore.instance.clear
+    Azu::LLM.call(model: "fake-1", prompt: "the private prompt") { |call| call.tokens(7, 2); "the private answer" }
+    Azu::Dev::LLMStore.instance.record(Azu::Instrumentation::LLMEvent.new(
+      model: "fake-1", prompt_sha256: "ab", tokens_in: 7_i64, tokens_out: 2_i64, duration: 1.millisecond,
+      outcome: "replayed", error: nil, request_id: nil, run_id: "r1", step: "ask"))
+    metrics = Azu::PerformanceMetrics.new
+    data = JSON.parse(Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log).telemetry(config).to_json)
+    llm = data["llm"]
+
+    llm["calls"].as_i.should eq 2
+    llm["replayed"].as_i.should eq 1
+    llm["tokens_in"].as_i.should eq 7
+    llm["tokens_out"].as_i.should eq 2
+    llm["recent"][0]["run"].as_s.should eq "r1"
+    llm["recent"][1]["prompt_sha256"].as_s.should eq Digest::SHA256.hexdigest("the private prompt")
+    data["features"]["llm"].as_s.should eq "enabled"
+    data.to_json.should_not contain "private"
+  ensure
+    config.env = before if config && before
+    Azu::Dev::LLMStore.instance.clear
   end
 end

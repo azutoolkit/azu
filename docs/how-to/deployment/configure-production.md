@@ -224,7 +224,7 @@ Where the pool settings go depends on which pool serves the schema:
 
 When `Azu::CQL.schema` takes its URL from `Azu::CQL.configure { |c| c.db = ... }`, `c.pool.size` sets the size for
 either pool, and parameters on the URL win. See the [Database dashboard](../../reference/database-dashboard.md)
-reference and the [database guides](../database/define-schema.md).
+reference and [Create models](../database/create-models.md#database-connection).
 
 ## Rate limiting
 
@@ -239,16 +239,11 @@ module MyApp
   include Azu
 end
 
-MyApp.start [
-  Azu::Handler::RequestId.new,
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-  Azu::Handler::Throttle.new(interval: 5, duration: 900, threshold: 100, blacklist: [] of String, whitelist: [] of String),
-] of HTTP::Handler
+MyApp.start [Azu::Handler::Throttle.new] of HTTP::Handler, defaults: true
 ```
 
-A client over `threshold` requests in `interval` seconds is blocked for `duration` seconds and receives `429`
-with a `Retry-After` header.
+A client over `threshold` requests (100) in `interval` seconds (5) is blocked for `duration` seconds (900) and
+receives `429` with a `Retry-After` header.
 
 ## Production checklist
 

@@ -284,7 +284,9 @@ class Settings < Azu::Spark::Component
 end
 ```
 
-- Assigning a value equal to the current one does nothing, so no render is scheduled.
+- Assigning a plain value equal to the current one (a number, a string, a collection of them) does nothing, so no
+  render is scheduled. Any other object counts as new unless it is the very same object: records an ORM compares by
+  key are rendered again when you assign a reloaded list.
 - `assign theme: ..., compact: ...` assigns several states at once; names and types are checked at
   compile time.
 - `persist: true` keeps the value in a signed snapshot held by the browser, so `visits` survives a

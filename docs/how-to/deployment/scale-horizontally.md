@@ -30,25 +30,9 @@ Things that are per process in Azu:
 
 ## Session storage
 
-A session is a random id in a cookie that points at data in a shared store. With a shared cache:
-
-```crystal
-require "json"
-
-class SessionStore
-  def self.create(user_id : Int64) : String
-    session_id = Random::Secure.hex(32)
-    Azu.cache.set("session:#{session_id}", {user_id: user_id}.to_json, 24.hours)
-    session_id
-  end
-
-  def self.get(session_id : String) : Int64?
-    data = Azu.cache.get("session:#{session_id}")
-    return unless data
-    JSON.parse(data)["user_id"].as_i64
-  end
-end
-```
+A session is a random id in a cookie that points at data in a shared store. Use the session shard's Redis store
+with a connection pool ([Use a connection pool for Redis](../middleware/use-sessions.md#use-a-connection-pool-for-redis))
+and the same `SESSION_SECRET` on every node.
 
 ## Load balancer configuration
 
@@ -87,10 +71,9 @@ Select the Redis PubSub backend and the Redis presence store at boot, before the
 every node receives every broadcast and lists the users of every node:
 
 ```crystal
-url = ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
-Azu::PubSub.backend = Azu::PubSub::Redis.new(url)
+Azu::PubSub.backend = Azu::PubSub::Redis.new # both read REDIS_URL
 Azu::Presence.default = Azu::Presence::Tracker.new(
-  Azu::Presence::Store::Redis.new(url),
+  Azu::Presence::Store::Redis.new,
   node: "#{System.hostname}-#{Random::Secure.hex(4)}",
   ttl: 30.seconds)
 
@@ -144,16 +127,17 @@ Define one schema per database and point read-only work at the replica:
 
 ```crystal
 require "cql"
+require "azu/env"
 require "pg"
 
-PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_URL"]) do
+PrimaryDB = CQL::Schema.define(:primary, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_URL")) do
   table :users do
     primary :id, Int64
     column :name, String
   end
 end
 
-ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: ENV["DATABASE_REPLICA_URL"]) do
+ReplicaDB = CQL::Schema.define(:replica, adapter: CQL::Adapter::Postgres, uri: Azu::Env.fetch("DATABASE_REPLICA_URL")) do
   table :users do
     primary :id, Int64
     column :name, String
@@ -210,7 +194,7 @@ module MyApp
   include Azu
 end
 
-MyApp.log.info { "instance #{ENV.fetch("HOSTNAME", "unknown")} version #{ENV.fetch("APP_VERSION", "unknown")}" }
+MyApp.log.info { "instance #{Azu::Env.fetch("HOSTNAME", "unknown")} version #{Azu::Env.fetch("APP_VERSION", "unknown")}" }
 ```
 
 ## See also

@@ -175,6 +175,20 @@ inline flags or other group extensions, POSIX classes (`[[:alpha:]]`) or Crystal
 `\R`, `\p{..}` and the like) is left out rather than written wrongly. Crystal's `^` and `$` also match at
 line breaks, which an ECMA-262 pattern without the `m` flag does not, so a multi-line value can differ.
 
+### Field descriptions
+
+`@[Azu::Doc("...")]` on a field of a request contract or a `JSON::Serializable` type becomes that field's
+`description`. The same schema is used for MCP tool arguments and for `Azu::Structured.schema`.
+
+```crystal
+struct WorkRequest
+  include Azu::Request
+
+  @[Azu::Doc("How long to wait for work, in seconds")]
+  getter wait : Int32 = 20
+end
+```
+
 ### Serving the document
 
 `Azu::OpenAPI::Handler` is an opt-in `HTTP::Handler` like `Handler::HealthCheck`: it answers `GET` and `HEAD` at its

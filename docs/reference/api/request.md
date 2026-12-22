@@ -23,8 +23,7 @@ end
 
 Including `Azu::Request` adds `JSON::Serializable`, `URI::Params::Serializable` and the
 [Schema](https://github.com/eliasjpr/schema) validation macros, so a contract can be built with
-`MyRequest.new`, `MyRequest.from_json(string)` or `MyRequest.from_www_form(string)`
-(`from_query` is an alias of `from_www_form`).
+`MyRequest.new`, `MyRequest.from_json(string)` or `MyRequest.from_www_form(string)`.
 
 ## API
 

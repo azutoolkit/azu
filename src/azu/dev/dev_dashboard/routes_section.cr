@@ -14,26 +14,46 @@ module Azu
           render_route_tree
         end
 
+        # The flowchart: the request goes down through each handler to the router and the endpoint, and the
+        # response comes back up through the same handlers (the two arrows between boxes are CSS).
         private def render_pipeline : Nil
-          handlers = provider.pipeline
-          card "Middleware pipeline", "pipeline", meta: "#{handlers.size} handlers" do
-            if handlers.empty?
+          steps = provider.pipeline_steps
+          card "Middleware pipeline", "pipeline", meta: "#{steps.size} handlers" do
+            if steps.empty?
               empty_state "Pipeline not registered", "Start the app with MyApp.start [handlers] (App#start) so their order can be shown here.", "pipeline"
             else
+              div "Request goes down, response comes back up through the same handlers.", class: "azd-flow-legend"
+              # Mermaid draws this source when the script loads; the list below is what shows until then,
+              # and what stays without JavaScript.
+              div class: "azd-mermaid", data_mermaid: "#{@path}/mermaid.js", data_steps: steps.size.to_s, hidden: nil do
+                pre provider.pipeline_mermaid
+                div class: "azd-mermaid-out", role: "img", aria_label: "Flowchart of the middleware pipeline"
+              end
               ol class: "azd-pipeline" do
-                li "Request", class: "azd-node is-edge"
-                handlers.each { |name| render_pipeline_node(name) }
-                li "Router", class: "azd-node is-edge"
+                render_pipeline_edge "Request", "from the client"
+                steps.each { |step| render_pipeline_node(step) }
+                render_pipeline_edge "Router", "finds the route for the method and path"
+                render_pipeline_edge "Endpoint", "builds the response"
               end
             end
           end
         end
 
-        private def render_pipeline_node(name : String) : Nil
-          namespace, _, short = name.rpartition("::")
+        private def render_pipeline_edge(name : String, note : String) : Nil
+          li class: "azd-node is-edge" do
+            strong name
+            span note, class: "azd-node-note"
+          end
+        end
+
+        private def render_pipeline_node(step : DashboardDataProvider::PipelineStep) : Nil
+          namespace, _, short = step.name.rpartition("::")
           li class: "azd-node#{" is-self" if short == "DevDashboard"}" do
-            span "#{namespace}::", class: "azd-ns" unless namespace.empty?
-            strong short
+            span class: "azd-node-name" do
+              span "#{namespace}::", class: "azd-ns" unless namespace.empty?
+              strong short
+            end
+            step.note.try { |note| span note, class: "azd-node-note" }
           end
         end
 

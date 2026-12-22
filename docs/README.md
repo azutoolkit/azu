@@ -60,10 +60,7 @@ module MyApp
   end
 end
 
-MyApp.start [
-  Azu::Handler::Logger.new,
-  Azu::Handler::Rescuer.new,
-] of HTTP::Handler
+MyApp.start
 ```
 {% endcode %}
 
@@ -76,7 +73,7 @@ curl "http://127.0.0.1:3000/hello?name=Ada"  # Hello, Ada!
 {% endcode %}
 
 - `hello_request` is the `HelloRequest` Azu built for this request. Reading a field the contract does not declare, or returning anything but a `HelloResponse`, is a compile error.
-- The handler array is used exactly as given. `MyApp.start` with no argument uses the default stack: request id, logging, error pages, security headers and static files.
+- `MyApp.start` serves the default stack: request id, logging, error pages, security headers and static files. An array passed to it is used exactly as given (see [App](reference/api/app.md#start)).
 - The project setup (`shard.yml`, a test, templates) is in [Getting started](tutorials/getting-started.md). To have a project generated for you, see [Get started in 5 minutes](https://github.com/azutoolkit/azu#get-started-in-5-minutes).
 
 ## Design pillars
@@ -181,7 +178,7 @@ Multi-node setup: [Real-time across processes](how-to/deployment/scale-horizonta
 <tr><td><strong>Concepts</strong></td><td>Why Azu works the way it does, and how the parts fit.</td><td><a href="explanation/architecture/overview.md">overview.md</a></td></tr>
 </tbody></table>
 
-Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in the box](explanation/features.md) (every feature, with its guide) · [FAQ and troubleshooting](faq.md) · [Migrate to 0.6](how-to/migrate-to-0.6.md) · [Breaking changes](reference/breaking-changes.md)
+Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in the box](explanation/features.md) (every feature, with its guide) · [FAQ and troubleshooting](faq.md) · [Migrate to 1.0](how-to/migrate-to-1.0.md) · [Migrate to 0.6](how-to/migrate-to-0.6.md) · [Breaking changes](reference/breaking-changes.md)
 
 ## Tutorials
 
@@ -192,37 +189,38 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 5. [Building live components](tutorials/building-live-components.md): server-rendered views that update in place.
 6. [Testing your app](tutorials/testing-your-app.md): endpoints, contracts, channels and components.
 7. [Deploying to production](tutorials/deploying-to-production.md): configuration, secrets and a running service.
+8. [Build an agentic app](tutorials/build-an-agentic-app.md): MCP tools for agents, a durable approval run with a model step, and the checks that keep it safe.
 
 ## How-to guides
 
 | Area | Guides |
 |---|---|
-| Endpoints | [Create an endpoint](how-to/endpoints/create-endpoint.md) · [Handle parameters](how-to/endpoints/handle-parameters.md) (path, query, form, JSON) · [Return different formats](how-to/endpoints/return-different-formats.md) |
-| Apps and APIs | [Mount an app under a prefix](how-to/apps/mount-an-app.md) · [Run several apps in one process](how-to/apps/run-several-apps.md) · [Publish your OpenAPI document](how-to/api/publish-openapi.md) |
+| Endpoints | [Create an endpoint](how-to/endpoints/create-endpoint.md) · [Handle parameters](how-to/endpoints/handle-parameters.md) (path, query, form, JSON) · [Return different formats](how-to/endpoints/return-different-formats.md) · [Build Inertia pages](how-to/endpoints/build-inertia-pages.md) |
+| Apps and APIs | [Mount an app under a prefix](how-to/apps/mount-an-app.md) · [Run several apps in one process](how-to/apps/run-several-apps.md) · [Publish your OpenAPI document](how-to/api/publish-openapi.md) · [Work with coding agents](how-to/ai/work-with-coding-agents.md) |
 | Validation | [Validate requests](how-to/validation/validate-requests.md) · [Handle validation errors](how-to/validation/handle-validation-errors.md) |
 | Files | [Handle file uploads](how-to/file-handling/handle-file-uploads.md) · [Validate file types](how-to/file-handling/validate-file-types.md) |
 | Errors | [Handle errors gracefully](how-to/errors/handle-errors-gracefully.md) · [Create custom errors](how-to/errors/create-custom-errors.md) · [Debug exceptions](how-to/errors/debug-exceptions.md) |
-| Middleware | [Create custom middleware](how-to/middleware/create-custom-middleware.md) · [Add logging](how-to/middleware/add-logging.md) · [Use sessions](how-to/middleware/use-sessions.md) · [Authenticate and authorize requests](how-to/middleware/authenticate-and-authorize.md) · [Protect forms and APIs](how-to/middleware/protect-forms-and-apis.md) |
-| Templates | [Render HTML templates](how-to/templates/render-html-templates.md) · [Enable hot reload](how-to/templates/enable-hot-reload.md) · [Localize your app](how-to/templates/localize-your-app.md) |
+| Middleware | [Create custom middleware](how-to/middleware/create-custom-middleware.md) · [Add logging](how-to/middleware/add-logging.md) · [Use sessions](how-to/middleware/use-sessions.md) · [Authenticate and authorize requests](how-to/middleware/authenticate-and-authorize.md) · [Protect forms and APIs](how-to/middleware/protect-forms-and-apis.md) · [Identify AI agents](how-to/middleware/identify-agents.md) |
+| Templates | [Render HTML templates](how-to/templates/render-html-templates.md) · [Enable hot reload](how-to/templates/enable-hot-reload.md) · [Localize your app](how-to/templates/localize-your-app.md) · [Use Vite](how-to/templates/use-vite.md) |
 | Real-time | [Create a WebSocket channel](how-to/real-time/create-websocket-channel.md) · [Broadcast messages](how-to/real-time/broadcast-messages.md) · [Build a live component](how-to/real-time/build-live-component.md) · [Stream server-sent events](how-to/real-time/stream-server-sent-events.md) |
-| Database | [Define a schema](how-to/database/define-schema.md) · [Create models](how-to/database/create-models.md) · [Run migrations](how-to/database/run-migrations.md) · [Query data](how-to/database/query-data.md) · [Handle transactions](how-to/database/handle-transactions.md) |
-| Caching and jobs | [Set up a memory cache](how-to/caching/setup-memory-cache.md) · [Set up a Redis cache](how-to/caching/setup-redis-cache.md) · [Run background jobs](how-to/jobs/background-jobs.md) |
-| Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) |
+| Database | [Create models](how-to/database/create-models.md) · [Run migrations](how-to/database/run-migrations.md) · [Query data](how-to/database/query-data.md) · [Handle transactions](how-to/database/handle-transactions.md) |
+| Caching and jobs | [Set up a memory cache](how-to/caching/setup-memory-cache.md) · [Set up a Redis cache](how-to/caching/setup-redis-cache.md) · [Run background jobs](how-to/jobs/background-jobs.md) · [Run agent work durably](how-to/jobs/run-agent-work-durably.md) · [Send email](how-to/mail/send-email.md) |
+| Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) · [Simulate your app](how-to/testing/simulate-your-app.md) · [Guard behavior with contracts](how-to/testing/guard-behavior-with-contracts.md) |
 | Performance | [Optimize endpoints](how-to/performance/optimize-endpoints.md) · [Optimize database queries](how-to/performance/optimize-database-queries.md) · [Monitor performance in development](how-to/performance/monitor-performance.md) · [Use the dev dashboard](how-to/performance/use-dev-dashboard.md) |
-| Deployment | [Configure production](how-to/deployment/configure-production.md) · [Deploy with Docker](how-to/deployment/deploy-with-docker.md) · [Scale horizontally](how-to/deployment/scale-horizontally.md) · [Shut down gracefully](how-to/deployment/graceful-shutdown.md) · [Enable HTTP/2](how-to/deployment/enable-http2.md) · [Enable HTTP/3](how-to/deployment/enable-http3.md) |
-| Upgrading | [Migrate to 0.6](how-to/migrate-to-0.6.md): from the global `configure` style to `Azu::App` |
+| Deployment | [Configure production](how-to/deployment/configure-production.md) · [Deploy with Docker](how-to/deployment/deploy-with-docker.md) · [Scale horizontally](how-to/deployment/scale-horizontally.md) · [Shut down gracefully](how-to/deployment/graceful-shutdown.md) · [Enable HTTP/2](how-to/deployment/enable-http2.md) · [Enable HTTP/3](how-to/deployment/enable-http3.md) · [Use feature flags](how-to/deployment/use-feature-flags.md) |
+| Upgrading | [Migrate to 1.0](how-to/migrate-to-1.0.md): from 0.9 to the current release; [Migrate to 0.6](how-to/migrate-to-0.6.md): from the global `configure` style to `Azu::App` |
 
 ## Reference
 
 | Area | Pages |
 |---|---|
 | Core API | [App](reference/api/app.md) · [Router](reference/api/router.md) · [Handler pipeline](reference/api/handler-pipeline.md) · [Session adapter](reference/api/session-adapter.md) · [Endpoint](reference/api/endpoint.md) · [Authentication and authorization](reference/api/auth.md) · [Request](reference/api/request.md) · [Response](reference/api/response.md) |
-| HTTP | [Content negotiation](reference/api/content-negotiation.md) · [Streaming and SSE](reference/api/streaming.md) · [OpenAPI](reference/api/openapi.md) · [Built-in handlers](reference/handlers/built-in.md) · [Error types](reference/errors/error-types.md) |
+| HTTP | [Content negotiation](reference/api/content-negotiation.md) · [Streaming and SSE](reference/api/streaming.md) · [OpenAPI](reference/api/openapi.md) · [MCP tools](reference/api/mcp.md) · [Agents](reference/api/agents.md) · [Structured input](reference/api/structured.md) · [Contracts](reference/api/contracts.md) · [Runs](reference/api/runs.md) · [Verify](reference/api/verify.md) · [Built-in handlers](reference/handlers/built-in.md) · [Error types](reference/errors/error-types.md) |
 | Real-time | [Channel](reference/api/channel.md) · [PubSub](reference/api/pubsub.md) · [Presence](reference/api/presence.md) · [Component](reference/api/component.md) · [Spark client and reconnects](reference/spark-client.md) · [Spark benchmarks](reference/spark-benchmarks.md) |
 | Configuration | [Configuration options](reference/configuration/options.md) · [Spark configuration](reference/configuration/spark.md) · [Environments](reference/configuration/environments.md) · [`Azu::Env`](reference/configuration/env.md) |
-| Templates | [Templates and Renderable](reference/templates/renderable.md) · [Template engine](reference/templates/engine.md) · [Template helpers](reference/templates/helpers.md) |
-| Data and caching | [Cache](reference/api/cache.md) · [Redis](reference/api/redis.md) · [Instrumentation](reference/api/instrumentation.md) · [Clock](reference/api/clock.md) · [CQL bridge](reference/api/cql-bridge.md) · [Database dashboard](reference/database-dashboard.md) · [CQL API](reference/database/cql-api.md) · [Query methods](reference/database/query-methods.md) · [Validations](reference/database/validations.md) |
-| Testing | [Testing](reference/api/testing.md) |
+| Templates | [Templates and Renderable](reference/templates/renderable.md) · [Template engine](reference/templates/engine.md) · [Template helpers](reference/templates/helpers.md) · [Vite](reference/templates/vite.md) |
+| Data and caching | [Cache](reference/api/cache.md) · [Redis](reference/api/redis.md) · [Instrumentation](reference/api/instrumentation.md) · [LLM calls](reference/api/llm.md) · [Clock](reference/api/clock.md) · [CQL bridge](reference/api/cql-bridge.md) · [JoobQ bridge](reference/api/joobq-bridge.md) · [Mail](reference/api/mail.md) · [Inertia](reference/api/inertia.md) · [Feature flags](reference/api/features.md) · [Database dashboard](reference/database-dashboard.md) · [CQL API](reference/database/cql-api.md) · [Query methods](reference/database/query-methods.md) · [Validations](reference/database/validations.md) |
+| Testing | [Testing](reference/api/testing.md) · [Simulation](reference/api/sim.md) · [Flight Recorder](reference/api/flight-recorder.md) |
 | Development | [Dev tools](reference/dev/azu-dev.md) (`azu/dev`) · [Database dashboard](reference/database-dashboard.md) |
 | Releases | [Breaking changes](reference/breaking-changes.md): what changed in each version and how to adapt |
 
@@ -232,7 +230,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 |---|---|
 | The whole box | [Everything in the box](explanation/features.md) |
 | Architecture | [Architecture overview](explanation/architecture/overview.md) · [Apps, configuration and scope](explanation/architecture/apps-and-scope.md) · [Request lifecycle](explanation/architecture/request-lifecycle.md) · [Type safety](explanation/architecture/type-safety.md) · [Performance design](explanation/architecture/performance-design.md) · [Request-path performance](explanation/request-path-performance.md) |
-| Building blocks | [Endpoints](explanation/concepts/endpoints.md) · [Contracts](explanation/concepts/contracts.md) · [Middleware](explanation/concepts/middleware.md) · [Real-time](explanation/concepts/real-time.md) · [Components](explanation/concepts/components.md) · [Spark live views](explanation/spark-live-views.md) |
+| Building blocks | [Endpoints](explanation/concepts/endpoints.md) · [Contracts](explanation/concepts/contracts.md) · [Middleware](explanation/concepts/middleware.md) · [Real-time](explanation/concepts/real-time.md) · [Components](explanation/concepts/components.md) · [Spark live views](explanation/spark-live-views.md) · [Deterministic simulation](explanation/simulation.md) |
 
 ## Contributing
 

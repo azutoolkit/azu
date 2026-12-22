@@ -43,17 +43,26 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `metrics` | `PerformanceMetrics?` | the metrics of `Azu::CONFIG.performance_monitor`, else a new empty store | The request, cache and component numbers the page shows. Read once, when the handler is built |
 | `log` | `::Log` | `Azu::CONFIG.log` | Receives rendering errors and the "metrics cleared" line |
 | `queries` | `QueryStore` | `QueryStore.instance` | The store `?clear=true` empties and whose `adapter` the SQL playground uses. The Database tab itself always reads `QueryStore.instance` |
+| `errors` | `ErrorStore` | `ErrorStore.instance` | The server errors of the Errors tab |
+| `jobs` | `JobStore` | `JobStore.instance` | The background jobs of the Jobs tab (filled by [`azu/joobq`](../api/joobq-bridge.md)) |
 
-`path`, `metrics`, `queries` and `log` are getters. While it serves, the handler answers:
+`path`, `metrics`, `queries`, `errors`, `jobs` and `log` are getters. While it serves, the handler answers:
 
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics` and `queries`, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs` and the kept mail deliveries, then `302` with `Location: {path}` and an empty body |
 | `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
 | Any other path | Passed to the next handler |
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
+
+Two tabs show the opt-in subsystems when the app loads them:
+
+| Tab | Shows | Source |
+| --- | --- | --- |
+| Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
+| Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### `Handler::PerformanceMonitor`
 
@@ -243,5 +252,7 @@ Azu::Dev::IntegrationEvents.delivery("WelcomeMailer", "delivered")
 ```
 
 These APIs do nothing outside development. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
+
+Deliveries made through [`azu/mail`](../api/mail.md) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. With [`azu/features`](../api/features.md) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
 
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.

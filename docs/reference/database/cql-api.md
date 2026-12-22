@@ -10,32 +10,34 @@ CQL (Crystal Query Language) is the ORM used with Azu for database operations. I
 (see [Database dashboard](../database-dashboard.md)).
 
 This page describes the CQL release Azu installs: its `shard.yml` accepts `cql >= 0.0.609`, so `shards install` takes the newest one, and CI compiles the examples below against it. For task-oriented guides see
-[Define Schema](../../how-to/database/define-schema.md), [Create Models](../../how-to/database/create-models.md),
+[Create Models](../../how-to/database/create-models.md),
 [Query Data](../../how-to/database/query-data.md), [Handle Transactions](../../how-to/database/handle-transactions.md)
 and [Run Migrations](../../how-to/database/run-migrations.md).
 
-`CQL::Schema.define` creates a schema bound to a database. The block declares tables; the schema opens the connection pool right away
-(append `?initial_pool_size=0` to the URI to connect on first use):
+## Schema
+
+In an Azu app you do not write the schema: migrations create the tables (see
+[Run migrations](../../how-to/database/run-migrations.md)), and `azu db:migrate` regenerates `src/db/schema.cr` from
+the database. The generated file declares every table with `Azu::CQL.schema`, which takes the URL from
+`Azu::CQL.configure` and connects on the first query:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(
-  :my_db,
-  adapter: CQL::Adapter::SQLite,
-  uri: "sqlite3://./db/development.db"
-) do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
+    text :name
+    text :email
     timestamps
   end
 end
-
-MyDB.build   # CREATE TABLE IF NOT EXISTS for every table
 ```
+
+Code that does not load Azu (a script, a shard) defines a schema with `CQL::Schema.define` and an explicit adapter
+and URI. That schema opens its pool right away; append `?initial_pool_size=0` to the URI to connect on first use.
 
 ## API
 
@@ -63,7 +65,7 @@ The URI query string carries crystal-db pool options such as `initial_pool_size`
 
 ### Table definition
 
-Inside `table :name do ... end`:
+Inside `table :name do ... end` in the schema file, and inside `create_table :name do ... end` in a migration:
 
 | Method | Description |
 | --- | --- |
@@ -86,15 +88,16 @@ after the table, named `idx_<table>_<columns>` unless `name:` is given.
 Include the module with the primary key type and point the class at a table with `db_context`:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :active, Bool, default: true
+    text :name
+    text :email
+    boolean :active, default: true
     timestamps
   end
 end
@@ -123,15 +126,16 @@ User.table     # => :users
 ### CRUD operations
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :email, String
-    column :active, Bool, default: true
+    text :name
+    text :email
+    boolean :active, default: true
     timestamps
   end
 end
@@ -194,15 +198,16 @@ Model-level methods start a `QueryBuilder`; the complete list with examples is i
 [Query methods](query-methods.md):
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :age, Int32, null: true
-    column :active, Bool, default: true
+    text :name
+    integer :age, null: true
+    boolean :active, default: true
   end
 end
 
@@ -230,25 +235,26 @@ User.where(name: "Alice").exists?
 ### Associations
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :posts do
     primary :id, Int64
-    column :user_id, Int64
-    column :title, String
+    bigint :user_id
+    text :title
   end
 
   table :profiles do
     primary :id, Int64
-    column :user_id, Int64
-    column :bio, String
+    bigint :user_id
+    text :bio
   end
 end
 
@@ -313,13 +319,14 @@ Post.find!(1_i64).user             # User?
 `after_update`, `before_destroy`, `after_destroy`. Each takes a method name; returning `false` halts the operation:
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :email, String
+    text :email
   end
 end
 
@@ -352,15 +359,16 @@ User.new(" Alice@Example.com ").save!
 ### Scopes
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :role, String, default: "user"
-    column :active, Bool, default: true
+    text :name
+    text :role, default: "user"
+    boolean :active, default: true
     timestamps
   end
 end
@@ -395,19 +403,20 @@ User.with_role("admin").count
 ### Transactions
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
+    text :name
   end
 
   table :profiles do
     primary :id, Int64
-    column :user_id, Int64
-    column :bio, String
+    bigint :user_id
+    text :bio
   end
 end
 
@@ -452,15 +461,16 @@ isolation-level or read-only options and no `after_commit`; see
 ### Raw queries
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :users do
     primary :id, Int64
-    column :name, String
-    column :age, Int32
-    column :active, Bool, default: true
+    text :name
+    integer :age
+    boolean :active, default: true
   end
 end
 
@@ -483,19 +493,20 @@ names = MyDB.query.from(:users).select(:name).where(active: true).all(as: {Strin
 ### Optional modules
 
 ```crystal
-require "cql"
 require "sqlite3"
+require "azu/cql"
 
-MyDB = CQL::Schema.define(:my_db, adapter: CQL::Adapter::SQLite, uri: "sqlite3://./db/development.db") do
+# src/db/schema.cr, as azu db:migrate writes it from the migrations
+MyDB = Azu::CQL.schema :my_db do
   table :documents do
     primary :id, Int64
-    column :title, String
-    column :deleted_at, Time, null: true
+    text :title
+    timestamp :deleted_at, null: true
   end
 
   table :counters do
     primary :id, Int64
-    column :name, String
+    text :name
     lock_version :lock_version
   end
 end
@@ -542,9 +553,10 @@ also installs the dashboard instrumentation:
 
 ```crystal
 require "cql"
+require "azu/env"
 
 CQL.configure do |config|
-  config.db = ENV.fetch("DATABASE_URL", "sqlite3://./db/development.db")
+  config.db = Azu::Env.fetch("DATABASE_URL", "sqlite3://./db/development.db")
   config.sql_logging = true
   config.pool_size = 10
 end

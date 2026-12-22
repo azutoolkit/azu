@@ -1,5 +1,7 @@
 require "./dashboard_snapshot"
 require "./integration_events"
+require "./mail_store"
+require "./llm_store"
 
 module Azu::Dev
   class DashboardSnapshot
@@ -12,14 +14,24 @@ module Azu::Dev
       rt = runtime
       lat = latency
       extensions = IntegrationEvents.snapshot
+      mail = MailStore.instance.deliveries
+      flags = Instrumentation.feature_flags.try(&.call)
+      runs = Instrumentation.runs.try(&.call)
+      llm = LLMStore.instance.calls
       {
         sessions: extensions[:sessions],
-        mailers:  extensions[:mailers],
+        mailers:  mail_section(mail, extensions[:mailers]),
+        flags:    flag_section(flags),
+        runs:     run_section(runs),
+        llm:      llm_section(llm),
         process:  {name: ENV["AZU_APP_NAME"]?.try(&.[0, 256]), pid: rt.pid, port: config.port, started_at: start_time.to_rfc3339,
                   uptime_seconds: uptime.total_seconds, crystal: rt.crystal, environment: rt.environment,
                   rss_bytes: rss_bytes, heap_bytes: rt.heap},
         features: {sessions: extensions[:sessions][:backend] ? "enabled" : "unavailable",
-                   mailers: extensions[:mailers][:registered].empty? ? "unavailable" : "enabled",
+                   mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty?),
+                   flags: availability(!flags.nil?),
+                   runs: availability(!runs.nil?),
+                   llm: availability(!llm.empty?),
                    requests: config.performance_enabled? ? "enabled" : "disabled",
                    cache: config.cache_config.enabled? ? "enabled" : "disabled",
                    database: database.active ? "enabled" : "unavailable",
@@ -31,8 +43,9 @@ module Azu::Dev
                    recent_errors: recent_errors.first(10).map { |request| {method: request.method, path: Env.redact_url(request.path)[0, 512], status: request.status_code} }},
         routes: {total: routes.size, methods: routes.map { |route| route["method"] }.tally,
                  recent: routes.first(100).map { |route| {method: route["method"], path: route["path"][0, 512], handler: route["handler"][0, 256]} }},
-        series:  {memory: memory_series(120), latency: latency_series(120), traffic: traffic_series(24)},
-        tracing: {histogram: latency_histogram.map { |b| {label: b.label, count: b.count} },
+        pipeline: {handlers: pipeline_steps.first(EXPORTED_ROWS).map { |step| {name: step.name[0, 256], note: step.note} }},
+        series:   {memory: memory_series(120), latency: latency_series(120), traffic: traffic_series(24)},
+        tracing:  {histogram: latency_histogram.map { |b| {label: b.label, count: b.count} },
                   slowest: slowest_requests.map { |request| {method: request.method, path: Env.redact_url(request.path)[0, 512], ms: request.processing_time} },
                   endpoints: endpoint_stats.map { |e| {name: e.name[0, 256], count: e.count, avg_ms: e.avg, p95_ms: e.p95, max_ms: e.max, error_rate: e.error_rate} }},
         profiler: {spans: profiler_spans.map { |name, values| {name: name[0, 256], values: values} }, leak_suspected: memory_leak_suspected?},
@@ -47,6 +60,76 @@ module Azu::Dev
                    avg_ms: database.avg_ms, errors: database.errors, pool_waits: database.pool_waits,
                    transactions: database_transactions.map { |transaction| {id: transaction.id, nested: transaction.nested, state: transaction.state, ms: transaction.duration_ms} }},
       }
+    end
+
+    EXPORTED_ROWS = 100
+
+    # Model calls (`Azu::LLM.call`, kept by `LLMStore`): counts, tokens paid for (a replayed call costs none) and the
+    # newest calls. Digests, never prompts.
+    private def llm_section(calls : Array(LLMStore::Entry))
+      paid = calls.select { |entry| entry.event.outcome == "ok" }
+      {calls: calls.size, replayed: calls.count { |entry| entry.event.outcome == "replayed" },
+       errors: calls.count { |entry| entry.event.outcome == "error" },
+       tokens_in: paid.sum { |entry| entry.event.tokens_in || 0_i64 },
+       tokens_out: paid.sum { |entry| entry.event.tokens_out || 0_i64 },
+       recent: calls.last(EXPORTED_ROWS).reverse.map { |entry| llm_row(entry) }}
+    end
+
+    private def llm_row(entry : LLMStore::Entry)
+      event = entry.event
+      {at: entry.at.to_rfc3339, model: event.model[0, 256], prompt_sha256: event.prompt_sha256,
+       tokens_in: event.tokens_in, tokens_out: event.tokens_out, ms: event.duration.total_milliseconds,
+       outcome: event.outcome, error: event.error.try(&.[0, 256]), run: event.run_id.try(&.[0, 256]),
+       step: event.step.try(&.[0, 256])}
+    end
+
+    # `azu/mail` deliveries (`MailStore`) and the ones an app reported by hand (`IntegrationEvents.delivery`),
+    # newest first. Metadata only: who built the message, the transport, how many recipients and how it went.
+    private def mail_section(mail : Array(MailStore::Delivery), reported)
+      {registered: reported[:registered], delivered: mail.count(&.delivered?),
+       failed: mail.count { |delivery| !delivery.delivered? }, recent: mail_rows(mail, reported[:recent])}
+    end
+
+    private def flag_section(flags : Array(Instrumentation::FeatureFlag)?)
+      flags.try { |list| {total: list.size, on: list.count(&.active), list: flag_rows(list)} }
+    end
+
+    # `azu/runs`: the newest runs, how many wait for a person and how many failed. Names, states and errors only.
+    private def run_section(runs : Array(Instrumentation::RunRow)?)
+      runs.try do |list|
+        {total: list.size, waiting: list.count(&.waiting), failed: list.count { |run| run.status == "failed" },
+         list: list.first(EXPORTED_ROWS).map { |run| run_row(run) }}
+      end
+    end
+
+    private def run_row(run : Instrumentation::RunRow)
+      {id: run.id[0, 256], name: run.name[0, 256], status: run.status, actor: run.actor.try(&.[0, 256]),
+       agent: run.agent, waiting: run.waiting, error: run.error.try(&.[0, 512]), started_at: run.started_at}
+    end
+
+    private def availability(present : Bool) : String
+      present ? "enabled" : "unavailable"
+    end
+
+    private def mail_rows(mail : Array(MailStore::Delivery), reported)
+      rows = mail.last(EXPORTED_ROWS).map do |delivery|
+        {at: delivery.at.to_utc.to_rfc3339, name: delivery.origin[0, 128], outcome: delivery.delivered? ? "delivered" : "failed",
+         transport: delivery.transport[0, 64].as(String?), recipients: delivery.recipients.to_i64.as(Int64?),
+         ms: delivery.duration.total_milliseconds.round(2).as(Float64?), error: delivery.error.try(&.[0, 512])}
+      end
+      reported.each do |event|
+        rows << {at: event[:at], name: event[:name], outcome: event[:outcome], transport: nil.as(String?),
+                 recipients: nil.as(Int64?), ms: nil.as(Float64?), error: nil.as(String?)}
+      end
+      rows.sort_by! { |row| row[:at] }.reverse!.first(EXPORTED_ROWS)
+    end
+
+    # What `azu/features` knows about each flag. No scope ids: only how many scopes have a switch of their own.
+    private def flag_rows(flags : Array(Instrumentation::FeatureFlag))
+      flags.first(EXPORTED_ROWS * 2).map do |flag|
+        {name: flag.name, active: flag.active, source: flag.source, default: flag.default, percentage: flag.percentage,
+         scoped: flag.scoped, description: flag.description.try(&.[0, 512])}
+      end
     end
   end
 end

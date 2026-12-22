@@ -60,7 +60,10 @@ jobs:
   bench:
     needs: gate
     if: needs.gate.outputs.measure == 'true'
-    runs-on: ubuntu-latest
+    # A named image, not ubuntu-latest: the pinned playwright below installs chromium only on the images it knows
+    # (ubuntu-latest moved to 26.04 and the nightly run failed with "Playwright does not support chromium on
+    # ubuntu26.04-x64"). Raise the two together; a new browser moves the baseline.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       BENCH_MODE: ${{ inputs.mode || 'short' }}

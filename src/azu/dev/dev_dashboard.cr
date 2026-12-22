@@ -34,12 +34,14 @@ module Azu
       getter metrics : PerformanceMetrics
       getter queries : QueryStore
       getter errors : ErrorStore
+      getter jobs : JobStore
       getter log : ::Log
 
       @start_time : Time
 
       def initialize(@path = DEFAULT_PATH, metrics : PerformanceMetrics? = nil, @log : ::Log = Azu::CONFIG.log,
-                     @queries : QueryStore = QueryStore.instance, @errors : ErrorStore = ErrorStore.instance)
+                     @queries : QueryStore = QueryStore.instance, @errors : ErrorStore = ErrorStore.instance,
+                     @jobs : JobStore = JobStore.instance)
         monitored = metrics || Azu::CONFIG.performance_monitor.try(&.metrics)
         @metrics = monitored || PerformanceMetrics.new
         @start_time = @metrics.start_time
@@ -63,6 +65,7 @@ module Azu
         case path
         when @path                  then render_dashboard(context)
         when "#{@path}/sql"         then run_playground(context)
+        when "#{@path}/mermaid.js"  then respond_mermaid(context)
         when "#{@path}/errors.json" then respond_json(context, 200, @errors.groups.map { |group| group_json(group) })
         else
           if id = path.lchop?("#{@path}/errors/")
@@ -78,6 +81,16 @@ module Azu
         context.response.print("Dashboard Error: #{ex.message}")
       end
 
+      # Mermaid (MIT, `dev_dashboard/vendor/`), which draws the Routes tab's pipeline flowchart. Served from here
+      # so the dashboard still makes no request outside the app; the browser keeps it for a day.
+      MERMAID = {{ read_file("#{__DIR__}/dev_dashboard/vendor/mermaid.min.js") }}
+
+      private def respond_mermaid(context : HTTP::Server::Context) : Nil
+        context.response.content_type = "text/javascript; charset=utf-8"
+        context.response.headers["Cache-Control"] = "private, max-age=86400"
+        context.response.print(MERMAID)
+      end
+
       # The dashboard shows request data, SQL and configuration: development only, whatever the handler list says.
       private def serving? : Bool
         Azu.current_config.env.development?
@@ -89,6 +102,8 @@ module Azu
           @metrics.clear
           @queries.clear
           @errors.clear
+          @jobs.clear
+          Dev::MailStore.instance.clear
           @log.info { "Development dashboard metrics cleared" }
           context.response.status_code = 302
           context.response.headers["Location"] = @path
@@ -96,7 +111,7 @@ module Azu
         end
 
         # Render dashboard using the component
-        dashboard_component = Azu::Components::DevDashboardComponent.new(@metrics, @log, @start_time, @path, @errors)
+        dashboard_component = Azu::Components::DevDashboardComponent.new(@metrics, @log, @start_time, @path, @errors, @jobs)
         html_content = dashboard_component.render
 
         context.response.content_type = "text/html; charset=utf-8"

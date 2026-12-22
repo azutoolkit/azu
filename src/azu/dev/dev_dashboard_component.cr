@@ -12,6 +12,9 @@ require "./dev_dashboard/logs_section"
 require "./dev_dashboard/errors_section"
 require "./dev_dashboard/tracing_section"
 require "./dev_dashboard/database_section"
+require "./dev_dashboard/jobs_section"
+require "./dev_dashboard/mail_section"
+require "./dev_dashboard/features_section"
 require "./dev_dashboard/cache_section"
 require "./dev_dashboard/components_section"
 require "./dev_dashboard/config_section"
@@ -19,7 +22,7 @@ require "./dev_dashboard/config_section"
 module Azu
   module Components
     # The development dashboard: one self-contained HTML document (inline CSS, JS
-    # and SVG icons; no CDN, webfont or other external request) showing live
+    # and SVG icons; no CDN, webfont or other external request: Mermaid, the one library, is embedded too) showing live
     # runtime diagnostics for the app it is mounted in.
     #
     # ## Component breakdown
@@ -31,7 +34,7 @@ module Azu
     # * KPI and metric cards: `Widgets#kpi` and `Widgets#card`; `.azd-kpi`, `.azd-card`, `.azd-spark`
     # * Log viewer and request inspector: `LogsSection`, one `<details>` drawer per entry; level toggles, `.azd-log`
     # * Route tree: `RoutesSection#render_route_tree`; `.azd-tree`, colour-coded `.azd-verb` chips
-    # * Middleware graph: `RoutesSection#render_pipeline`; the numbered `.azd-pipeline` flow
+    # * Middleware graph: `RoutesSection#render_pipeline`; a Mermaid flowchart (request down, response back up; `drawPipeline` in the script, Mermaid served at `<path>/mermaid.js`) over the `.azd-pipeline` list it replaces
     # * Tracing, Database, Cache, Components, Config: one `*Section` module each
     #
     # Files, all next to this one in `dev_dashboard/`:
@@ -69,6 +72,9 @@ module Azu
       include Dashboard::ErrorsSection
       include Dashboard::TracingSection
       include Dashboard::DatabaseSection
+      include Dashboard::JobsSection
+      include Dashboard::MailSection
+      include Dashboard::FeaturesSection
       include Dashboard::CacheSection
       include Dashboard::ComponentsSection
       include Dashboard::ConfigSection
@@ -84,8 +90,11 @@ module Azu
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
+        Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted: mailer, transport and outcome, never the message"),
+        Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
         Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),
+        Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
         Tab.new("config", "Config", "config", "System", "Operational switches of the running app"),
       ]
@@ -101,13 +110,16 @@ module Azu
       # Where the dashboard is mounted, for links to its own routes (a kept error's page).
       getter path : String
       getter errors : ErrorStore
+      getter jobs : JobStore
+      getter mail : Dev::MailStore
 
       private getter provider : DashboardDataProvider
 
       # `start_time` should be when the app booted (the handler passes its own), so
       # uptime is meaningful even though a component is built per request.
       def initialize(metrics : PerformanceMetrics? = nil, @log : ::Log = Azu.current_config.log, @start_time : Time = Time.utc,
-                     @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance)
+                     @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance,
+                     @jobs : JobStore = JobStore.instance, @mail : Dev::MailStore = Dev::MailStore.instance)
         @metrics = metrics || Azu.current_config.performance_monitor.try(&.metrics) || PerformanceMetrics.new
         @provider = DashboardDataProvider.new(@metrics, @start_time, @log, @errors, @path)
       end
@@ -226,6 +238,8 @@ module Azu
                         when "logs"     then {provider.recent_errors.size, Status::Bad}
                         when "errors"   then {errors.size, Status::Bad}
                         when "database" then {provider.database_stats.slow, Status::Warn}
+                        when "jobs"     then {jobs.jobs.count(&.failed?), Status::Bad}
+                        when "mail"     then {mail.failed, Status::Bad}
                         else                 {0, Status::Idle}
                         end
         span count.zero? ? "" : count.to_s, id: "count-#{tab.id}", class: "azd-count #{status.css}", data_live: nil
@@ -270,10 +284,20 @@ module Azu
         when "errors"     then render_errors
         when "routes"     then render_routes
         when "components" then render_components
-        when "tracing"    then render_tracing
-        when "database"   then render_database
-        when "cache"      then render_cache
+        when "mail"       then render_mail
+        when "features"   then render_features
         when "config"     then render_config
+        else                   render_performance_tab(id)
+        end
+      end
+
+      # The tabs of the "Performance" group.
+      private def render_performance_tab(id : String) : Nil
+        case id
+        when "tracing"  then render_tracing
+        when "database" then render_database
+        when "jobs"     then render_jobs
+        when "cache"    then render_cache
         end
       end
 

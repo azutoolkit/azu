@@ -78,7 +78,7 @@ On `HTTP::Server::Context`:
 |---|---|
 | `Azu::Auth::JWTAuthenticator` | Verifies `HS256`, `HS384`, and `HS512` JWTs (`alg`, HMAC signature in constant time, `exp`, `nbf`, `iss`, `aud`, `leeway`, and an optional revocation `&validator` block) using Crystal's standard library |
 | `Azu::Auth::BearerAuthenticator` | Verifies `Authorization: Bearer <token>` against SHA-256 hashed static tokens (compared in constant time) and/or a lookup block `(String, HTTP::Server::Context) -> Principal?` |
-| `Azu::Auth::AuthlyAuthenticator(V)` | Wraps an [Authly](https://github.com/azutoolkit/authly) `Authly::TokenVerifier` (`Authly::StrategyTokenVerifier`) or any object responding to `#verify(token : String)`, populates `context.principal` and `context.authly_claims`, and translates `VerificationUnavailable` into `503 Service Unavailable` with `Retry-After: 1` |
+| `Azu::Auth::AuthlyAuthenticator(V)` | Wraps an [Authly](https://github.com/azutoolkit/authly) `Authly::TokenVerifier` (`Authly::StrategyTokenVerifier`) or any object responding to `#verify(token : String)`, populates `context.principal` and `context.authly_claims`, and translates `VerificationUnavailable` into `503 Service Unavailable` with `Retry-After: 1`. With `dpop_url:` it also takes DPoP-bound tokens (`Authorization: DPoP`, see [DPoP](#dpop-rfc-9449)) |
 | `Azu::Auth::ProcAuthenticator` | Wraps a `(HTTP::Server::Context) -> Principal?` proc |
 | `Azu::Auth::ChainAuthenticator` | Tries multiple `Authenticator` instances in sequence until one returns a `Principal` |
 
@@ -99,6 +99,69 @@ On `HTTP::Server::Context`:
 `Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `scopes:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`) and composes in three layers:
 `scope_options.merge(endpoint.route_options).merge(call_site_options)`.
 
+### Policies (`Azu::Policy`)
+
+A route's requirement says who may call an endpoint. A policy says what that caller may do with one record: a
+struct that includes `Azu::Policy(Record)` and answers questions with `Bool` methods.
+
+```crystal
+record Post, id : Int64, author_id : String, published : Bool
+
+struct PostPolicy
+  include Azu::Policy(Post)
+
+  def show? : Bool
+    record.published || record.author_id == principal.id
+  end
+
+  def update? : Bool
+    record.author_id == principal.id || role?(:admin)
+  end
+end
+```
+
+| Inside a policy | Returns | Description |
+|---|---|---|
+| `principal` | `Auth::Principal` | Who asks |
+| `record` | the `Record` type | What they ask about |
+| `role?(role)` | `Bool` | Whether the principal has the role, or one above it in `config.auth.roles` |
+| `permission?(permission)` | `Bool` | Whether the principal holds the permission |
+
+| Inside an endpoint | Returns | Description |
+|---|---|---|
+| `authorize record, Policy, :question?` | the record, never `nil` | `401` without a principal (before the record is looked at); `404` when the record is `nil`; `403` (`config.auth.forbidden_code` and message) when the policy says no |
+| `authorize record, Policy, :question?, hide: true` | the record, never `nil` | As above, but a no is a `404`, for a record whose existence the caller should not learn |
+| `allowed?(record, Policy, :question?)` | `Bool` | The answer itself; `false` when nobody is signed in or the record is `nil`. Raises nothing of its own |
+
+`authorize` and `allowed?` are macros: the question is a symbol that becomes a call to the policy's method, so
+a question the policy does not define does not compile. `authorize!(role: ...)`, without a record, checks an
+access requirement in the action instead.
+
+Questions every policy shares go into a generic base of your own:
+
+```crystal
+abstract struct ApplicationPolicy(R)
+  include Azu::Policy(R)
+
+  def admin? : Bool
+    role?(:admin)
+  end
+end
+
+struct CommentPolicy < ApplicationPolicy(String)
+  def destroy? : Bool
+    admin? || record == principal.id
+  end
+end
+```
+
+Two things to know:
+
+- On a `public: true` route `Handler::Authentication` does not read credentials, so there is no principal even
+  when the request carries a valid token: `authorize` answers `401` and `allowed?` answers `false` there.
+- `Auth::AuditHook` records what the client was answered: a refusal is `Denied` (`403`), and one hidden with
+  `hide: true` is recorded as `Failed` with `404`, like any other missing record.
+
 ### Handlers and router hooks
 
 | Type | Stage | Purpose |
@@ -117,7 +180,7 @@ On `HTTP::Server::Context`:
 | `jwt(secret, *, issuer, audience, algorithm, leeway, &validator)` | `JWTAuthenticator` | — | Configures HMAC JWT verification, sets `bearer_format ||= "JWT"`, and enables `config.auth` |
 | `bearer(tokens, &lookup)` | `BearerAuthenticator` | — | Configures Bearer token authentication and enables `config.auth` |
 | `authenticate(&block)` | `ProcAuthenticator` | — | Configures a custom authentication block and enables `config.auth` |
-| `authly(verifier, *, realm = "authly", provider = false, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes |
+| `authly(verifier, *, realm = "authly", provider = false, dpop_url = nil, dpop_verifier = nil, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes. `dpop_url` (the app's public address) takes DPoP-bound tokens with their proof |
 | `role_hierarchy(*roles)` | `Array(String)` | `[]` | Sets `roles` from lowest to highest privilege and defaults `GET`/`HEAD` to `roles.first` and `POST`/`PUT`/`PATCH`/`DELETE` to `roles[1]? \|\| roles.first` |
 | `roles` / `roles=` | `Array(String)` | `[]` | Ordered role names from lowest to highest privilege without changing verb defaults |
 | `default_read_role=` / `default_write_role=` | `Symbol \| String` | — | Sets the default role for `GET`/`HEAD` or `POST`/`PUT`/`PATCH`/`DELETE` |
@@ -155,6 +218,28 @@ flowchart TD
     contract -- valid --> action["6. Endpoint Action<br/>(before_action -> call -> after_action)"]
 ```
 
+### DPoP (RFC 9449)
+
+A token bound to a key the client holds carries `cnf.jkt`. It is used with `Authorization: DPoP <token>` and a
+`DPoP` header: a proof signed by that key for the request's method and URL, with the token's hash. A stolen token is
+useless without the key.
+
+- `config.auth.authly(verifier, dpop_url: "https://api.example.com")` takes the `DPoP` scheme. The proof must name
+  `dpop_url` and the request's path. Authly 2.3.0 or later checks it (`Authly::DPoP.verify_resource_request`: the
+  signature, method, URL, age, token hash, the key in `cnf.jkt`, and a proof used once); without Authly, pass
+  `dpop_verifier:`, a `Proc(HTTP::Request, String, Hash(String, JSON::Any), Nil)` that raises to refuse. With
+  `dpop_url` and neither, `config.auth.authly` raises `ArgumentError`.
+- The principal is built as for a bearer token, with `auth_scheme` `:dpop`. A token with an `act` claim is still an
+  `Agent`.
+- `AuthlyAuthenticator` and `JWTAuthenticator` refuse a key-bound token sent with the `Bearer` scheme, even
+  without `dpop_url`.
+
+| Request | Status | `error.code` | `WWW-Authenticate` |
+|---|---|---|---|
+| Key-bound token with `Bearer`, or a bearer token with `DPoP` | `401` | `invalid_token` | `Bearer realm="<realm>", error="invalid_token"` |
+| `DPoP` with a missing proof, an invalid one, one used before, or one by another key | `401` | `invalid_dpop_proof` | `DPoP realm="<realm>", error="invalid_dpop_proof", algs="ES256 EdDSA"` |
+| `DPoP` without `dpop_url` | `401` | as with no credentials | as with no credentials |
+
 ### Boot validation (`Configuration#check_auth_boot!`)
 
 Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#check_boot`), Azu checks that the security configuration is complete and raises `Azu::Configuration::BootError` when:
@@ -172,6 +257,7 @@ Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#c
 
 - [Authenticate and authorize requests](../../how-to/middleware/authenticate-and-authorize.md)
 - [Protect forms and APIs](../../how-to/middleware/protect-forms-and-apis.md)
+- [Agents](agents.md): `Azu::Auth::Agent`, `humans_only!`, `require_delegation`, `Handler::AgentGate`
 - [Endpoint](endpoint.md)
 - [Router](router.md)
 - [Error types](../errors/error-types.md)

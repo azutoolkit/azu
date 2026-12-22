@@ -19,6 +19,16 @@ module Azu
         request.headers[header]?.try(&.split(',').first.strip.presence)
       end
 
+      # The client of `request` as a string (no port): the connection's peer, or the client `X-Forwarded-For` names
+      # when the peer is one of *trusted* (see `client`). Nil when the request has no peer address.
+      def self.of(request : HTTP::Request, trusted : Networks = Azu.current_config.trusted_proxy_networks) : String?
+        peer = request.remote_address
+        return peer.try(&.to_s) unless peer.is_a?(Socket::IPAddress)
+        parsed = parse(peer.address) || return peer.address
+        client = client(parsed, request.headers.get?("X-Forwarded-For"), trusted)
+        to_s(client || parsed)
+      end
+
       # Parses an address the way a proxy writes it in `X-Forwarded-For`: `1.2.3.4`, `1.2.3.4:5678`, `::1`, `[::1]`,
       # `[::1]:5678`, `::ffff:1.2.3.4`. Anything else (a name, `unknown`, `_hidden`, a zone id, a port out of range,
       # an octet with a leading zero, whitespace inside) is nil.

@@ -1,0 +1,274 @@
+require "../../spec_helper"
+require "../../../src/azu/contract/contract"
+require "../../../src/azu/testing/testing"
+
+module ContractDSLSpec
+  class Account
+    include Azu::Contract
+
+    getter balance : Int32
+    @api_token = "tok_live_1"
+
+    expects(:withdraw) { amount > 0 }
+    ensures(:withdraw, old: balance) { |result, before| result == before - amount }
+    invariant { balance >= 0 }
+
+    expects(:deposit, mode: :log) { amount < 1_000 }
+
+    def initialize(@balance : Int32 = 10)
+    end
+
+    def withdraw(amount : Int32) : Int32
+      @balance -= amount
+    end
+
+    # A second overload: wrapped too, with the same contract.
+    def withdraw(amount : Int32, note : String) : Int32
+      withdraw(amount)
+    end
+
+    def deposit(amount : Int32) : Int32
+      @balance += amount
+    end
+
+    # A block is passed through to the method.
+    expects(:each_unit) { balance > 0 }
+
+    def each_unit(&block : Int32 -> Nil) : Nil
+      balance.times { |unit| block.call(unit) }
+    end
+
+    expects(:secretly) { amount > 0 }
+
+    private def secretly(amount : Int32) : Int32
+      amount
+    end
+
+    def through_private(amount : Int32) : Int32
+      secretly(amount)
+    end
+  end
+
+  # A broken `ensures`: what the method returns is not what it promises.
+  class Doubler
+    include Azu::Contract
+
+    ensures(:double) { |result| result == value * 2 }
+
+    def double(value : Int32) : Int32
+      value * 3
+    end
+  end
+
+  # The same promises as `Spaced` below, written another way.
+  class Compact
+    include Azu::Contract
+
+    expects(:run) { x > 0 && x < 10 }
+
+    def run(x : Int32) : Int32
+      x
+    end
+  end
+
+  class Spaced
+    include Azu::Contract
+
+    expects(:run) do
+      x > 0 &&
+        x < 10
+    end
+
+    def run(x : Int32) : Int32
+      x
+    end
+  end
+
+  struct TransferRequest
+    include Azu::Request
+
+    getter amount : Int32 = 0
+
+    validate amount, gt: 0
+
+    def initialize(@amount : Int32 = 0)
+    end
+  end
+
+  struct TransferResponse
+    include Azu::Response
+
+    def initialize(@amount : Int32)
+    end
+
+    def render
+      {amount: @amount}.to_json
+    end
+  end
+
+  # Its contract forbids what the request contract lets through.
+  struct TransferEndpoint
+    include Azu::Endpoint(TransferRequest, TransferResponse)
+    include Azu::Contract
+
+    expects(:call) { transfer_request.amount < 100 }
+
+    def call : TransferResponse
+      content_type "application/json"
+      TransferResponse.new transfer_request.amount
+    end
+  end
+end
+
+private def transfer(amount : Int32) : Azu::Testing::Response
+  app = Azu::App.new
+  app.routes { post "/transfer", ContractDSLSpec::TransferEndpoint }
+  Azu::Testing::Client.new(app, [Azu::Handler::Rescuer.new] of HTTP::Handler)
+    .post("/transfer", headers: {"Content-Type" => "application/json", "Accept" => "application/json"}, body: {amount: amount}.to_json)
+end
+
+private def violation(&) : Azu::Contract::Violation
+  yield
+  fail "expected a contract violation"
+rescue violation : Azu::Contract::Violation
+  violation
+end
+
+private def with_contract_mode(mode : Azu::Contract::Mode, &)
+  Azu::Contract.mode = mode
+  yield
+ensure
+  Azu::Contract.mode = nil
+end
+
+describe Azu::Contract do
+  it "runs the method when its contract holds, every overload of it" do
+    account = ContractDSLSpec::Account.new
+    account.withdraw(3).should eq 7
+    account.withdraw(2, "rent").should eq 5
+  end
+
+  it "refuses a call whose expects does not hold, before the method runs" do
+    account = ContractDSLSpec::Account.new
+    error = violation { account.withdraw(-1) }
+
+    error.contract.should eq "ContractDSLSpec::Account#withdraw expects amount > 0"
+    error.status.should eq HTTP::Status::INTERNAL_SERVER_ERROR
+    error.code.should eq "contract_violated"
+    account.balance.should eq 10
+  end
+
+  it "reports the arguments and the instance, with secret-looking names filtered" do
+    error = violation { ContractDSLSpec::Account.new.withdraw(-1) }
+
+    error.counterexample["amount"].should eq "-1"
+    error.counterexample["@balance"].should eq "10"
+    error.counterexample["@api_token"].should eq "[FILTERED]"
+  end
+
+  it "checks ensures against the result" do
+    error = violation { ContractDSLSpec::Doubler.new.double(2) }
+
+    error.contract.should eq "ContractDSLSpec::Doubler#double ensures result == (value * 2)"
+    error.counterexample["result"].should eq "6"
+  end
+
+  it "gives ensures the old: snapshot taken before the call" do
+    account = ContractDSLSpec::Account.new
+    account.withdraw(4).should eq 6
+  end
+
+  it "checks the invariant after a method that has a contract" do
+    error = violation { ContractDSLSpec::Account.new.withdraw(11) }
+
+    error.contract.should eq "ContractDSLSpec::Account invariant balance >= 0 (after #withdraw)"
+  end
+
+  it "passes the block through and keeps a private method private" do
+    units = [] of Int32
+    account = ContractDSLSpec::Account.new(3)
+    account.each_unit { |unit| units << unit }
+    units.should eq [0, 1, 2]
+
+    account.through_private(5).should eq 5
+    violation { account.through_private(0) }.contract.should contain "#secretly expects"
+  end
+
+  it "checks every contract outside the strict environments, whatever the mode" do
+    with_contract_mode(Azu::Contract::Mode::Off) do
+      violation { ContractDSLSpec::Account.new.withdraw(-1) }
+      violation { ContractDSLSpec::Account.new.deposit(5_000) }
+    end
+  end
+
+  it "follows the mode in a strict environment: off skips, log lets the call go on" do
+    with_azu_env(Azu::Environment::Production) do
+      with_contract_mode(Azu::Contract::Mode::Off) do
+        ContractDSLSpec::Account.new.withdraw(-1).should eq 11
+      end
+      with_contract_mode(Azu::Contract::Mode::Log) do
+        ContractDSLSpec::Account.new.withdraw(-1).should eq 11
+      end
+      violation { ContractDSLSpec::Account.new.withdraw(-1) }
+
+      # Its own mode: logs, and the call goes on.
+      ContractDSLSpec::Account.new.deposit(5_000).should eq 5_010
+    end
+  end
+
+  it "answers a broken endpoint contract with a 500 problem that names the contract" do
+    transfer(5).status_code.should eq 200
+
+    response = with_azu_env(Azu::Environment::Production) { transfer(500) }
+    response.status_code.should eq 500
+    body = JSON.parse(response.body)
+    body["title"].should eq "Contract violated"
+    body.to_json.should contain "TransferEndpoint#call expects"
+    body["details"]?.should be_nil
+    body.to_json.should_not contain "transfer_request.amount ="
+  end
+
+  it "shows the counterexample in development only" do
+    error = with_azu_env(Azu::Environment::Development) { violation { ContractDSLSpec::Account.new.withdraw(-1) } }
+    error.details.try(&.["amount"]?).should eq "-1"
+
+    error = with_azu_env(Azu::Environment::Production) { violation { ContractDSLSpec::Account.new.withdraw(-1) } }
+    error.details.should be_nil
+  end
+end
+
+describe Azu::Contract::Lock do
+  it "lists every contract with the hash of its text" do
+    entries = Azu::Contract::Lock.entries.to_h { |entry| {entry.symbol, entry} }
+
+    requires = entries["ContractDSLSpec::Account#withdraw expects[0]"]
+    requires.kind.should eq "expects"
+    requires.text.should eq "amount > 0"
+    requires.sha256.should eq Digest::SHA256.hexdigest("amount > 0")
+
+    entries["ContractDSLSpec::Account#withdraw ensures[0]"].text.should eq "result == (before - amount) (old: balance)"
+    entries["ContractDSLSpec::Account invariant[0]"].text.should eq "balance >= 0"
+    entries["ContractDSLSpec::TransferEndpoint#call expects[0]"].text.should eq "transfer_request.amount < 100"
+  end
+
+  it "lists every validate rule and the OpenAPI document" do
+    entries = Azu::Contract::Lock.entries.to_h { |entry| {entry.symbol, entry} }
+
+    entries["ContractDSLSpec::TransferRequest.amount"].text.should eq "{gt: 0}"
+    entries["openapi"].kind.should eq "openapi"
+    entries["openapi"].text.should_not contain %("info")
+  end
+
+  it "does not change when only spacing and line breaks change" do
+    entries = Azu::Contract::Lock.entries.to_h { |entry| {entry.symbol, entry} }
+
+    entries["ContractDSLSpec::Compact#run expects[0]"].sha256.should eq entries["ContractDSLSpec::Spaced#run expects[0]"].sha256
+  end
+
+  it "writes a lockfile that reads back, sorted by symbol" do
+    document = JSON.parse(Azu::Contract::Lock.to_json)
+    document["v"].should eq 1
+    symbols = document["entries"].as_a.map(&.["symbol"].as_s)
+    symbols.should eq symbols.sort
+  end
+end
