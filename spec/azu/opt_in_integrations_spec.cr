@@ -3,9 +3,9 @@ require "file_utils"
 
 # Azu core must stay usable without the cql shard: anything that needs it lives in
 # an opt-in directory that src/azu.cr does not glob. `dev` (the dashboard and performance tooling) and
-# `testing` (the in-process test client) are opt-in too, but need no extra shard. `http2` needs the http2 shard.
+# `testing` (the in-process test client) are opt-in too, but need no extra shard. `http2` and `http3` need the shard of their name.
 describe "opt-in database integrations" do
-  opt_in_dirs = %w(cql dev testing http2)
+  opt_in_dirs = %w(cql dev testing http2 http3)
 
   it "does not glob the whole azu directory" do
     File.read("src/azu.cr").should_not contain(%(require "./azu/**"))
@@ -26,12 +26,14 @@ describe "opt-in database integrations" do
     offenders.should be_empty
   end
 
-  it "keeps `require \"http2\"` inside opt-in directories" do
-    offenders = Dir.glob("src/azu/**/*.cr").select do |path|
-      next false if opt_in_dirs.any? { |dir| path.starts_with?("src/azu/#{dir}/") }
-      File.read(path).each_line.any? { |line| line.strip.starts_with?(%(require "http2)) }
+  {"http2", "http3"}.each do |shard|
+    it "keeps `require \"#{shard}\"` inside opt-in directories" do
+      offenders = Dir.glob("src/azu/**/*.cr").select do |path|
+        next false if opt_in_dirs.any? { |dir| path.starts_with?("src/azu/#{dir}/") }
+        File.read(path).each_line.any? { |line| line.strip.starts_with?(%(require "#{shard})) }
+      end
+      offenders.should be_empty
     end
-    offenders.should be_empty
   end
 
   it "does not require opt-in directories from core files" do
