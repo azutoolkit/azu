@@ -14,6 +14,10 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+None.
+
+## 1.18.0
+
 **`azu/http3` needs `http3` 0.1.1**, and ends request bodies and responses that move below `SERVER_MIN_BODY_RATE` (1024
 bytes a second), as HTTP/1.1 and HTTP/2 do. See [Enable HTTP/3](../how-to/deployment/enable-http3.md#settings).
 

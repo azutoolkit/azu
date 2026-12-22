@@ -6,7 +6,7 @@
 # dependencies:
 #   http2:
 #     github: azutoolkit/http2
-#     version: ~> 0.1.1
+#     version: ~> 0.1.2
 # ```
 #
 # With TLS configured (`SSL_CERT`, `SSL_KEY`) the listener then offers `h2` during the TLS handshake: clients that

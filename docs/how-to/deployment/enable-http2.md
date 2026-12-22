@@ -7,13 +7,17 @@ description: Serve an Azu application over HTTP/2 on its TLS port.
 Azu serves HTTP/1.1 by default. HTTP/2 is opt-in: it is one more shard and one `require`, and it changes nothing for
 clients that do not ask for it.
 
+The [`http2`](https://github.com/azutoolkit/http2) shard is new: its first release was in December 2026. It passes the
+h2spec conformance suite and is tested with random input, misbehaving clients, curl and Chromium, but it has not served
+much production traffic yet. Try it on one instance first, or let a proxy speak HTTP/2 to browsers.
+
 ## Add the shard
 
 ```yaml
 dependencies:
   http2:
     github: azutoolkit/http2
-    version: ~> 0.1.1
+    version: ~> 0.1.2
 ```
 
 ```bash
