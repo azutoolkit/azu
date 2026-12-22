@@ -5,12 +5,13 @@
 //
 // `branch` is the branch the portal reads a repository at, when it is not its default branch master: the Website
 // workflow clones it (scripts/sources.mjs), and "Edit this page" and links out of docs/ go there. `api: false` is
-// for a project that is an application, not a shard: it has no crystal docs to link to.
+// for a project that is an application, not a shard (JoobQUI, Vintage): it has no crystal docs to link to.
 
 export const projects = [
   { slug: "azu", name: "Azu", repo: "azu", tagline: "Type-safe web framework: endpoints, contracts, real-time, templates." },
   { slug: "cql", name: "CQL", repo: "cql", tagline: "Type-safe query builder and ORM for SQLite, PostgreSQL and MySQL." },
   { slug: "joobq", name: "JoobQ", repo: "joobq", tagline: "Redis-backed background jobs, schedules and workflows." },
+  { slug: "joobqui", name: "JoobQUI", repo: "joobqui", api: false, tagline: "Self-hosted console and SDK gateway for JoobQ: queues, workflows, and workers in nine languages." },
   { slug: "authly", name: "Authly", repo: "authly", tagline: "OAuth 2.0 and OpenID Connect provider." },
   { slug: "session", name: "Session", repo: "session", tagline: "Signed and encrypted sessions: cookie, memory, Redis, clustered." },
   { slug: "cli", name: "CLI", repo: "azu_cli", tagline: "Generators, migrations, a dev server and a terminal dashboard." },

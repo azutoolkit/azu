@@ -10,6 +10,7 @@ require "./context"
 require "./approval"
 require "./status"
 require "./snapshot"
+require "./memo"
 
 module Azu
   # Durable runs: work of several steps that survives restarts, retries its steps, and can wait for a person's

@@ -9,6 +9,7 @@ require "./configuration"
 require "./performance_reporter"
 require "./error_store"
 require "./mail_store"
+require "./llm_store"
 require "./exception_signals"
 require "./dev_dashboard_component"
 require "./dev_dashboard"
@@ -51,6 +52,12 @@ module Azu
   # the outcome, never the message.
   Instrumentation.on_mail(-> { Azu.current_config.env.development? }) do |event|
     Dev::MailStore.instance.record(event)
+  end
+
+  # Model calls (`Azu::LLM.call`), for the telemetry `azu dev` reads: the model, the prompt's digest, tokens and the
+  # outcome, never the prompt or the answer.
+  Instrumentation.on_llm(-> { Azu.current_config.env.development? }) do |event|
+    Dev::LLMStore.instance.record(event)
   end
 
   Instrumentation.on_prepare do |config|

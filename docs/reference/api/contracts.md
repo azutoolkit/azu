@@ -95,6 +95,44 @@ An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 | `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}` |
 | `openapi` | `openapi` | The [OpenAPI document](openapi.md) of the app, without `info` |
 
+### Property cases: `Azu::Contract.properties` and `Azu::Contract.check`
+
+`Azu::Contract.properties(T, seed:, count:)` reads the `validate` rules of the request contract `T` from its JSON
+Schema ([Structured input](structured.md)) and builds cases at their edges. For a string, that is the `size` bounds
+and one past each. For a number, its bounds and one past. For an `in:` rule, every member and one stranger. Each
+field is also left out once. Random fills from the seed come last. Each case is labelled by `Structured.parse`, so
+the label is what the contract says, never a guess. The same seed gives the same cases.
+
+| Method | Returns | Notes |
+|---|---|---|
+| `Contract.properties(type, seed = Random.new_seed, count = 100)` | `Array(Properties::Case)` | Up to `count` distinct cases: the typical case first, then one per edge value, then random fills |
+| `Contract.check(client, type, method, path, *, seed, count = 100, headers = nil)` | `CheckReport` | `require "azu/contract/check"` (loads `azu/testing`): sends every case as a JSON body through the [test client](testing.md) |
+
+A `Case` has `params` (`Hash(String, JSON::Any)`), `valid?`, `problems` (one line per refused rule) and `json`.
+
+`Contract.check` judges each answer:
+- an accepted case must not answer 5xx (an exception or `contract_violated`);
+- a refused case must answer 400 or 422, because the endpoint's code never sees it.
+
+A `CheckReport` has `ok?`, `seed`, `cases` and `failures`. Each `Failure` holds `sent`, `status`, `reason`, `shrunk`
+and `body`. `shrunk` is the smallest case that still fails the same way: each field goes back to the typical
+case's value, or is left out, while the endpoint still answers wrongly. `to_s` prints the seed and the shrunk cases:
+
+<!-- skip -->
+```crystal
+require "azu/contract/check"
+
+it "answers what SignUpRequest says" do
+  report = Azu::Contract.check(Azu::Testing::Client.new(app), SignUpRequest, "POST", "/sign_up", seed: 42)
+  report.ok?.should be_true, failure_message: report.to_s
+  # 1 of 40 cases failed (seed 42):
+  #   the contract accepts this case and the endpoint answered an error (500): {"name":"ab","age":100,"role":"admin"}
+end
+```
+
+A `match:` pattern is not generated from: a case that breaks it is labelled invalid. Fields of other types keep
+their one sample value.
+
 ## Options
 
 | Option | Type | Default | Environment variable |
