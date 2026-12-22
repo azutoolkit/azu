@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.1.79">
+<meta name="crystal_docs.project_version" content="0.1.83">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Project - azu_cli 0.1.79</title>
+  <title>AzuCLI::Generate::Project - azu_cli 0.1.83</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.1.79
+        0.1.83
       </span>
     </div>
   </div>
@@ -1497,6 +1497,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Models" data-name="azucli::models">
+      <a href="../../AzuCLI/Models.html">Models</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Error" data-name="azucli::models::error">
+      <a href="../../AzuCLI/Models/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Finding" data-name="azucli::models::finding">
+      <a href="../../AzuCLI/Models/Finding.html">Finding</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Runner" data-name="azucli::models::runner">
+      <a href="../../AzuCLI/Models/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/OpenAPI" data-name="azucli::openapi">
       <a href="../../AzuCLI/OpenAPI.html">OpenAPI</a>
       
@@ -2167,6 +2192,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Verified" data-name="azucli::verified">
+      <a href="../../AzuCLI/Verified.html">Verified</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Checker" data-name="azucli::verified::checker">
+      <a href="../../AzuCLI/Verified/Checker.html">Checker</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Finder" data-name="azucli::verified::finder">
+      <a href="../../AzuCLI/Verified/Finder.html">Finder</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Issue" data-name="azucli::verified::issue">
+      <a href="../../AzuCLI/Verified/Issue.html">Issue</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
 </ul>
 
       
@@ -2299,13 +2349,35 @@ that equal the old ones by key (CQL 1.2's record equality): the Spark scaffold's
       </dd>
       
     
+      <dt class="entry-const" id="CRYSTAL_FLOOR">
+        <strong>CRYSTAL_FLOOR</strong> = <code><span class="s">&quot;1.22.1&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The oldest Crystal the generated project (and the CLI) builds with: the <code>crystal:</code> line of both shard.yml files.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="CRYSTAL_VERSION">
-        <strong>CRYSTAL_VERSION</strong> = <code><span class="s">&quot;1.22.1&quot;</span></code>
+        <strong>CRYSTAL_VERSION</strong> = <code><span class="s">&quot;1.22.3&quot;</span></code>
       </dt>
       
       <dd class="entry-const-doc">
         <p>The Crystal release the generated project is built and tested with (<code>.tool-versions</code>, the
-Dockerfile and the CI workflow); shard.yml allows newer ones.</p>
+Dockerfile and the CI workflow): the newest patch release, for its security fixes.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="LINKER_CC">
+        <strong>LINKER_CC</strong> = <code><span class="s">&quot;cc -fuse-ld=lld&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The C compiler driver Crystal links with, in the generated CI job and Dockerfile. The
+crystallang/crystal image is Ubuntu 26.04 with binutils 2.46, whose <code>ld</code> reads the <code>@</code> in Crystal's
+symbol names as symbol versions and writes one version definition per exported symbol (Crystal links
+with -rdynamic): past 32767 of them the version index overflows and the binary dies at start with
+<code>symbol lookup error: undefined symbol: environ, version ...</code>. lld does not (gold is gone from 2.46).</p>
       </dd>
       
     
@@ -2759,6 +2831,11 @@ Dockerfile and the CI workflow); shard.yml allows newer ones.</p>
     
       <li class="entry-summary">
         <a href="#license%3D%28license%3AString%29-instance-method" class="signature"><strong>#license=</strong>(license : String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#linker_cc%3AString-instance-method" class="signature"><strong>#linker_cc</strong> : String</a>
         
       </li>
     
@@ -3575,7 +3652,8 @@ looks for <code>&lt;Module&gt;::Welcome::IndexPage</code>, so the module name un
       
         <div class="doc">
           
-          <p>Packages the build needs: what the e2e CI job installs, plus the SQLite headers on SQLite.</p>
+          <p>Packages the build needs: what the e2e CI job installs, plus the SQLite headers on SQLite. lld is the
+linker (<code><a href="../../AzuCLI/Generate/Project.html#LINKER_CC">LINKER_CC</a></code>).</p>
         </div>
       
       <br/>
@@ -4102,6 +4180,20 @@ looks for <code>&lt;Module&gt;::Welcome::IndexPage</code>, so the module name un
         def <strong>license=</strong>(license : String)
 
         <a class="method-permalink" href="#license%3D%28license%3AString%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="linker_cc:String-instance-method">
+      <div class="signature">
+        
+        def <strong>linker_cc</strong> : String
+
+        <a class="method-permalink" href="#linker_cc%3AString-instance-method">#</a>
       </div>
       
       <br/>

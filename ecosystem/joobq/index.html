@@ -213,15 +213,15 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
   <div class="wrap reveal">
     <p class="eyebrow">Beyond Crystal</p>
     <h2>SDKs and a console</h2>
-    <p class="lead">JoobQ is the open-source core of <a href="https://www.joobq.io">joobq.io</a>. What builds on it, and under which licence:</p>
+    <p class="lead">JoobQ is the core. What builds on it, and under which licence:</p>
     <div class="table-scroll mt-m" role="region" aria-label="What builds on JoobQ" tabindex="0">
       <table class="bench-table kit-table">
         <thead><tr><th scope="col">You need</th><th scope="col">Use</th><th scope="col">Licence</th></tr></thead>
         <tbody>
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
-          <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://www.joobq.io/languages">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
-          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://www.joobq.io/workflows">JoobQ Pro</a>, in the JoobQ shard</td><td>MIT, free</td></tr>
-          <tr><th scope="row"><a href="#console">A console for operators</a>: live queues, dead-letter triage, roles, audit log</th><td><a href="https://www.joobq.io/console">JoobQUI</a>, self-hosted on your servers</td><td>Commercial</td></tr>
+          <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://azutoolkit.org/docs/joobqui/develop/">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
+          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://azutoolkit.org/docs/joobqui/develop/workflows/">JoobQ Pro</a>, in the JoobQ shard</td><td>MIT, free</td></tr>
+          <tr><th scope="row"><a href="#console">A console for operators</a>: live queues, dead-letter triage, roles, audit log</th><td><a href="https://azutoolkit.org/docs/joobqui/">JoobQUI</a>, self-hosted on your servers</td><td>MIT, free</td></tr>
         </tbody>
       </table>
     </div>
@@ -232,7 +232,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
     <div class="section-head">
       <p class="eyebrow">JoobQUI</p>
       <h2>A console for the people on call</h2>
-      <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, commercial product that you host on your own servers, next to your Redis.</p>
+      <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, free application (MIT) that you host on your own servers, next to your Redis.</p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -261,7 +261,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
   </div>
   <figcaption>A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.</figcaption>
 </figure></div>
-    <p class="mt-m"><a class="btn btn-ghost btn-small" href="https://www.joobq.io/console">JoobQUI on joobq.io <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="mt-m"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/joobqui/">JoobQUI documentation <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
@@ -402,7 +402,7 @@ handlers = [
     </nav>
   </div>
   <div class="wrap footer-base">
-    <p>Azu 1.13.1 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
+    <p>Azu 1.14.0 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
   </div>
 </footer>
 <script src="../../assets/js/site.js" defer onerror="document.documentElement.className = 'no-js'"></script>

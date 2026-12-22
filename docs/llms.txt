@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.13.1
+## Azu 1.14.0
 
 - [Azu Web Framework Overview](https://azutoolkit.org/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.org/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
@@ -78,6 +78,8 @@
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules.
 - [Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile.
 - [Runs](https://azutoolkit.org/docs/azu/reference/api/runs): Azu::Runs: durable work of several steps on JoobQ workflows, with the principal that started it, a person's approval, and who may see it.
+- [LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm): Azu::LLM.call: account for each model call by the prompt's digest, tokens, time and outcome, and replay its answer when a run's step is retried.
+- [Verify](https://azutoolkit.org/docs/azu/reference/api/verify): Azu::Verify: check the durable runs and the route access rules of an app without running them, the models step of azu verify.
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary.
 - [Flight Recorder](https://azutoolkit.org/docs/azu/reference/api/flight-recorder): Azu::FlightRecorder: a ring buffer of scrubbed requests and job triggers that is written out as a Replay Bundle when a request fails.
 - [Breaking changes](https://azutoolkit.org/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.
@@ -131,10 +133,10 @@
 - [Request-path performance and concurrency](https://azutoolkit.org/docs/azu/explanation/request-path-performance)
 - [Development setup](https://azutoolkit.org/docs/azu/contributing/setup): How to get a working checkout of Azu, run its specs and checks, and try a change.
 - [Code standards](https://azutoolkit.org/docs/azu/contributing/standards): The conventions used in the Azu source.
-- [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what.
+- [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which block to use for what.
 - [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): What is implemented and what is pending in Azu and the rest of the toolkit, and where contributions help most.
 
-## CQL 1.2.5
+## CQL 1.2.6
 
 - [CQL (Crystal Query Language)](https://azutoolkit.org/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
 - [Installation](https://azutoolkit.org/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
@@ -302,7 +304,7 @@
 - [Pro API](https://azutoolkit.org/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs and metrics.
 - [Workflow DSL reference](https://azutoolkit.org/docs/joobq/reference/workflow-dsl): The complete preview authoring surface, with explicit ordering and data references.
 - [Lifecycle controls](https://azutoolkit.org/docs/joobq/reference/workflow-lifecycle-controls): Use existing lifecycle capabilities through declarative Crystal helpers.
-- [Azu CLI and terminal dashboard](https://azutoolkit.org/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.62 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard.
+- [Azu CLI and terminal dashboard](https://azutoolkit.org/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.79 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard.
 - [Explanation](https://azutoolkit.org/docs/joobq/explanation/): How JoobQ works and why it is built this way.
 - [Why JoobQ](https://azutoolkit.org/docs/joobq/explanation/why-joobq): What JoobQ is good at, for whom, and how to check the claims on your own hardware.
 - [Architecture at a glance](https://azutoolkit.org/docs/joobq/explanation/application-architecture): Where Core, Pro and JoobQUI run, what each keeps in Redis and PostgreSQL, and how a job flows from a request to a worker.
@@ -321,7 +323,86 @@
 - [Documentation validation](https://azutoolkit.org/docs/joobq/validation): Reproduce the documentation checks and understand what they do not establish.
 - [Automatic releases](https://azutoolkit.org/docs/joobq/releasing)
 
-## Authly 2.3.1
+## JoobQUI 0.8.0
+
+- [JoobQUI](https://azutoolkit.org/docs/joobqui/): >-
+- [Quickstart: from nothing to your first job](https://azutoolkit.org/docs/joobqui/quickstart)
+- [For developers](https://azutoolkit.org/docs/joobqui/start/developers)
+- [For infra and platform teams](https://azutoolkit.org/docs/joobqui/start/platform)
+- [For tech directors and managers](https://azutoolkit.org/docs/joobqui/start/leaders)
+- [Self-hosted server](https://azutoolkit.org/docs/joobqui/operate/)
+- [Deploy the server](https://azutoolkit.org/docs/joobqui/operate/deploy/)
+- [Docker Compose](https://azutoolkit.org/docs/joobqui/operate/deploy/compose)
+- [A single container](https://azutoolkit.org/docs/joobqui/operate/deploy/container)
+- [Unattended install](https://azutoolkit.org/docs/joobqui/operate/deploy/unattended)
+- [TLS and proxies](https://azutoolkit.org/docs/joobqui/operate/deploy/proxy)
+- [First sign-in](https://azutoolkit.org/docs/joobqui/operate/deploy/first-steps)
+- [Scale the server](https://azutoolkit.org/docs/joobqui/operate/scale/)
+- [Capacity](https://azutoolkit.org/docs/joobqui/operate/scale/capacity)
+- [Benchmarks](https://azutoolkit.org/docs/joobqui/operate/scale/benchmarks)
+- [Start, check, stop](https://azutoolkit.org/docs/joobqui/operate/lifecycle)
+- [Configuring the server in the console](https://azutoolkit.org/docs/joobqui/operate/configuration)
+- [Accounts, SSO, 2FA, roles](https://azutoolkit.org/docs/joobqui/operate/access)
+- [Monitoring](https://azutoolkit.org/docs/joobqui/operate/monitoring)
+- [Backups and retention](https://azutoolkit.org/docs/joobqui/operate/retention)
+- [Secrets](https://azutoolkit.org/docs/joobqui/operate/secrets)
+- [Auditing](https://azutoolkit.org/docs/joobqui/operate/auditing)
+- [Audit streaming to a SIEM](https://azutoolkit.org/docs/joobqui/operate/audit-streaming)
+- [Upgrading](https://azutoolkit.org/docs/joobqui/operate/upgrading)
+- [Changelog](https://azutoolkit.org/docs/joobqui/operate/changelog)
+- [Workers](https://azutoolkit.org/docs/joobqui/workers/)
+- [Deploy a worker](https://azutoolkit.org/docs/joobqui/workers/deploy)
+- [Scale workers](https://azutoolkit.org/docs/joobqui/workers/scale)
+- [Manage workers](https://azutoolkit.org/docs/joobqui/workers/manage)
+- [SDKs: install and connect](https://azutoolkit.org/docs/joobqui/develop/)
+- [Jobs](https://azutoolkit.org/docs/joobqui/develop/jobs)
+- [Unique jobs](https://azutoolkit.org/docs/joobqui/develop/unique-jobs)
+- [Queue throttling and controls](https://azutoolkit.org/docs/joobqui/develop/throttling)
+- [Rate limiting](https://azutoolkit.org/docs/joobqui/develop/rate-limiting)
+- [Batch enqueue and batches](https://azutoolkit.org/docs/joobqui/develop/batches)
+- [Dead letters](https://azutoolkit.org/docs/joobqui/develop/dead-letters)
+- [Payload encryption](https://azutoolkit.org/docs/joobqui/develop/encryption)
+- [Middleware and request context](https://azutoolkit.org/docs/joobqui/develop/middleware)
+- [Request context](https://azutoolkit.org/docs/joobqui/develop/request-context)
+- [Schedules](https://azutoolkit.org/docs/joobqui/develop/schedules)
+- [Alerts](https://azutoolkit.org/docs/joobqui/develop/alerts)
+- [Comparisons](https://azutoolkit.org/docs/joobqui/develop/comparisons)
+- [Durable workflows](https://azutoolkit.org/docs/joobqui/develop/workflows/)
+- [Parallel, sequence and after](https://azutoolkit.org/docs/joobqui/develop/workflows/composition)
+- [Retries, timeouts, heartbeats](https://azutoolkit.org/docs/joobqui/develop/workflows/failures)
+- [Sagas and compensation](https://azutoolkit.org/docs/joobqui/develop/workflows/sagas)
+- [Signals and timers](https://azutoolkit.org/docs/joobqui/develop/workflows/signals-timers)
+- [Queries and client reads](https://azutoolkit.org/docs/joobqui/develop/workflows/queries)
+- [Conditions, child workflows and continue-as-new](https://azutoolkit.org/docs/joobqui/develop/workflows/constructs)
+- [Scopes, updates and change gates](https://azutoolkit.org/docs/joobqui/develop/workflows/scopes-updates)
+- [Operating runs](https://azutoolkit.org/docs/joobqui/develop/workflows/operations)
+- [Coming next](https://azutoolkit.org/docs/joobqui/develop/workflows/coming)
+- [Troubleshooting](https://azutoolkit.org/docs/joobqui/troubleshooting/)
+- [The server will not start](https://azutoolkit.org/docs/joobqui/troubleshooting/server-start)
+- [Sign-in and access](https://azutoolkit.org/docs/joobqui/troubleshooting/access)
+- [Slow, or out of capacity](https://azutoolkit.org/docs/joobqui/troubleshooting/capacity)
+- [Recovery](https://azutoolkit.org/docs/joobqui/troubleshooting/recovery)
+- [Worker troubleshooting](https://azutoolkit.org/docs/joobqui/troubleshooting/workers)
+- [How-to guides](https://azutoolkit.org/docs/joobqui/how-to/)
+- [Best practices](https://azutoolkit.org/docs/joobqui/best-practices)
+- [Reference](https://azutoolkit.org/docs/joobqui/reference/)
+- [Configuration](https://azutoolkit.org/docs/joobqui/reference/configuration)
+- [REST API](https://azutoolkit.org/docs/joobqui/reference/rest-api)
+- [Command line](https://azutoolkit.org/docs/joobqui/reference/cli)
+- [Error codes](https://azutoolkit.org/docs/joobqui/reference/errors)
+- [JQ error codes](https://azutoolkit.org/docs/joobqui/reference/error-codes)
+- [Roles and permissions](https://azutoolkit.org/docs/joobqui/reference/roles)
+- [Feature matrix](https://azutoolkit.org/docs/joobqui/reference/feature-matrix)
+- [Pro features index](https://azutoolkit.org/docs/joobqui/reference/pro-index)
+- [Understanding JoobQ](https://azutoolkit.org/docs/joobqui/evaluate/)
+- [Architecture and deployment](https://azutoolkit.org/docs/joobqui/evaluate/architecture)
+- [Security model](https://azutoolkit.org/docs/joobqui/evaluate/security)
+- [Security and reliability brief](https://azutoolkit.org/docs/joobqui/evaluate/security-and-reliability)
+- [🏗️ Repository Layout & Local Stack](https://azutoolkit.org/docs/joobqui/local-development): >-
+- [Publishing the SDKs to package registries](https://azutoolkit.org/docs/joobqui/maintainers/sdk-publishing): >-
+- [Runbook: pre-cutover recovery drill](https://azutoolkit.org/docs/joobqui/runbooks/recovery-drill)
+
+## Authly 2.3.4
 
 - [Welcome to Authly](https://azutoolkit.org/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
 - [Tutorials](https://azutoolkit.org/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
@@ -346,7 +427,7 @@
 - [Token Strategies & Refresh Token Lifecycle](https://azutoolkit.org/docs/authly/explanation/token-strategies-and-lifecycle): Trade-offs between JWT and Opaque tokens, token-type isolation, and refresh token rotation with family replay detection.
 - [Security Model & Multi-Node Deployment](https://azutoolkit.org/docs/authly/explanation/security-model): How Authly prevents TOCTOU replay attacks, timing side-channels, algorithm confusion, and resource exhaustion.
 
-## Session 1.1.2
+## Session 1.1.4
 
 - [Session](https://azutoolkit.org/docs/session/)
 - [Installation](https://azutoolkit.org/docs/session/getting-started/installation)
@@ -380,7 +461,7 @@
 - [Session API](https://azutoolkit.org/docs/session/api/session)
 - [Exceptions](https://azutoolkit.org/docs/session/api/exceptions)
 
-## CLI 0.1.79
+## CLI 0.1.83
 
 - [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
@@ -425,7 +506,7 @@
 - [azu console](https://azutoolkit.org/docs/cli/command-reference/azu-console): Open Crystal's interpreter with your app loaded, to run code against its models and configuration without starting the server.
 - [azu doctor](https://azutoolkit.org/docs/cli/command-reference/azu-doctor): Check Crystal, shards, dependencies, the database, the environment, secrets and the port before you run the app. Read-only.
 - [azu test](https://azutoolkit.org/docs/cli/command-reference/azu-test): Run the spec suite with crystal spec under the test environment, with a watch mode and name filters.
-- [azu verify](https://azutoolkit.org/docs/cli/command-reference/azu-verify): Check that a change is done in one run - format, compile, contracts, lint and specs - with one JSON document for scripts and agents.
+- [azu verify](https://azutoolkit.org/docs/cli/command-reference/azu-verify): Check that a change is done in one run - format, compile, contracts, models, verified types, lint and specs - with one JSON document for scripts and agents.
 - [Database commands](https://azutoolkit.org/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
 - [Background jobs commands](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
 - [Durable runs commands](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal.
@@ -444,12 +525,14 @@
 - [Review and land a change](https://azutoolkit.org/docs/vintage/tutorials/review-and-land-a-change): Open a review, read it in the order Vintage suggests, approve it and land it, one screen at a time.
 - [Work with an agent](https://azutoolkit.org/docs/vintage/tutorials/work-with-an-agent): Connect a coding agent, let it open a review, send it an instruction and land its answer.
 - [Deploy with Docker](https://azutoolkit.org/docs/vintage/how-to/install/deploy-with-docker): Run Vintage on one machine with Docker Compose, behind a TLS proxy, with its own PostgreSQL and Redis.
+- [Deploy on Render](https://azutoolkit.org/docs/vintage/how-to/install/deploy-on-render): Run Vintage on Render from the Blueprint in render.yaml: one web service with a disk, PostgreSQL and Key Value.
 - [Create the GitHub App](https://azutoolkit.org/docs/vintage/how-to/install/create-the-github-app): Create the GitHub App Vintage works through, with /setup or by hand, on github.com or GitHub Enterprise Server.
 - [Trust your network's certificates](https://azutoolkit.org/docs/vintage/how-to/install/trust-network-certificates): Build and run Vintage on a network that re-signs HTTPS with its own certificate authority.
 - [Open a review](https://azutoolkit.org/docs/vintage/how-to/review/open-a-review): Open a review of a pushed branch or commit, state what it does, and add revisions.
 - [Read a review](https://azutoolkit.org/docs/vintage/how-to/review/read-a-review): Read a change in the order Vintage suggests, compare revisions and discuss lines in threads.
 - [Read a diff](https://azutoolkit.org/docs/vintage/how-to/review/read-a-diff): Read a change one column or two, and see who last changed the lines it rewrites.
 - [Search code](https://azutoolkit.org/docs/vintage/how-to/review/search-code): Find text in the code of every repository you can read, or in a review's code as the change leaves it.
+- [Check changes against your invariants](https://azutoolkit.org/docs/vintage/how-to/review/check-against-invariants): Have a model of your choice read each change against your repository's INVARIANTS.md and point at what may break one.
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
 - [Ask an agent to review](https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review): Have one connected agent review another agent's change, read what it found, and take the review back.
@@ -457,6 +540,7 @@
 - [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How long changes take from opened to landed, why landings stop, and which teams are waited on.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
 - [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
+- [Use the command line](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-cli): Drive a review from a terminal, a script or a CI job with the vintage command.
 - [Prove a change](https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change): Have an agent's change prove itself with the repository's own CI, as a fix or as a refactor.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
 - [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
@@ -465,11 +549,13 @@
 - [Mirror reviews as pull requests](https://azutoolkit.org/docs/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests): Show every review as a GitHub pull request with a status, and turn pull requests opened on GitHub into reviews.
 - [Write a policy](https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy): Say who has to approve which kind of change, for the organization and for one repository.
 - [Webhooks or polling](https://azutoolkit.org/docs/vintage/how-to/operate/webhooks-or-polling): How Vintage hears about pushes, checks and pull requests, with webhooks or by asking GitHub.
+- [Watch the jobs](https://azutoolkit.org/docs/vintage/how-to/operate/watch-the-jobs): Run the JoobQUI console beside a Vintage on Render to watch and operate its job queues.
 - [Back up and restore](https://azutoolkit.org/docs/vintage/how-to/operate/back-up-and-restore): What to back up, how to dump and restore the database of the Docker bundle, and what needs no backup.
 - [Upgrade](https://azutoolkit.org/docs/vintage/how-to/operate/upgrade): Move a running Vintage to a newer version with the Docker bundle.
 - [Run on several machines](https://azutoolkit.org/docs/vintage/how-to/operate/run-on-several-machines): Run more than one web process and worker against the same database, Redis and mirror directory.
 - [Configuration](https://azutoolkit.org/docs/vintage/reference/configuration): Every environment variable Vintage reads, what it is for and what it defaults to. Names only.
-- [Commands](https://azutoolkit.org/docs/vintage/reference/commands): The vintage binary's commands, the two scripts in deploy/, the Compose services and the addresses an operator uses.
+- [Commands](https://azutoolkit.org/docs/vintage/reference/commands): The vintage-server binary's commands, the two scripts in deploy/, the Compose services and the addresses an operator uses.
+- [The `vintage` command](https://azutoolkit.org/docs/vintage/reference/cli): The vintage command: every command and option, what it prints, and its exit codes.
 - [MCP tools](https://azutoolkit.org/docs/vintage/reference/mcp-tools): The tools of Vintage's MCP server, their arguments, their answers and how they fail.
 - [HTTP API](https://azutoolkit.org/docs/vintage/reference/http-api): The JSON API for agents under /api/v1: endpoints, bodies, status codes and the error shape.
 - [Policy file](https://azutoolkit.org/docs/vintage/reference/policy-file): The policy format: every key, the path patterns, how rules combine and what a repository's file may do.

@@ -1,4 +1,4 @@
-# CLI 0.1.79
+# CLI 0.1.83
 
 ## CLI
 
@@ -45,7 +45,7 @@
 - [azu console](https://azutoolkit.org/docs/cli/command-reference/azu-console): Open Crystal's interpreter with your app loaded, to run code against its models and configuration without starting the server.
 - [azu doctor](https://azutoolkit.org/docs/cli/command-reference/azu-doctor): Check Crystal, shards, dependencies, the database, the environment, secrets and the port before you run the app. Read-only.
 - [azu test](https://azutoolkit.org/docs/cli/command-reference/azu-test): Run the spec suite with crystal spec under the test environment, with a watch mode and name filters.
-- [azu verify](https://azutoolkit.org/docs/cli/command-reference/azu-verify): Check that a change is done in one run - format, compile, contracts, lint and specs - with one JSON document for scripts and agents.
+- [azu verify](https://azutoolkit.org/docs/cli/command-reference/azu-verify): Check that a change is done in one run - format, compile, contracts, models, verified types, lint and specs - with one JSON document for scripts and agents.
 - [Database commands](https://azutoolkit.org/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
 - [Background jobs commands](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
 - [Durable runs commands](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal.

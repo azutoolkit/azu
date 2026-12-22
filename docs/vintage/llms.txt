@@ -9,12 +9,14 @@
 - [Review and land a change](https://azutoolkit.org/docs/vintage/tutorials/review-and-land-a-change): Open a review, read it in the order Vintage suggests, approve it and land it, one screen at a time.
 - [Work with an agent](https://azutoolkit.org/docs/vintage/tutorials/work-with-an-agent): Connect a coding agent, let it open a review, send it an instruction and land its answer.
 - [Deploy with Docker](https://azutoolkit.org/docs/vintage/how-to/install/deploy-with-docker): Run Vintage on one machine with Docker Compose, behind a TLS proxy, with its own PostgreSQL and Redis.
+- [Deploy on Render](https://azutoolkit.org/docs/vintage/how-to/install/deploy-on-render): Run Vintage on Render from the Blueprint in render.yaml: one web service with a disk, PostgreSQL and Key Value.
 - [Create the GitHub App](https://azutoolkit.org/docs/vintage/how-to/install/create-the-github-app): Create the GitHub App Vintage works through, with /setup or by hand, on github.com or GitHub Enterprise Server.
 - [Trust your network's certificates](https://azutoolkit.org/docs/vintage/how-to/install/trust-network-certificates): Build and run Vintage on a network that re-signs HTTPS with its own certificate authority.
 - [Open a review](https://azutoolkit.org/docs/vintage/how-to/review/open-a-review): Open a review of a pushed branch or commit, state what it does, and add revisions.
 - [Read a review](https://azutoolkit.org/docs/vintage/how-to/review/read-a-review): Read a change in the order Vintage suggests, compare revisions and discuss lines in threads.
 - [Read a diff](https://azutoolkit.org/docs/vintage/how-to/review/read-a-diff): Read a change one column or two, and see who last changed the lines it rewrites.
 - [Search code](https://azutoolkit.org/docs/vintage/how-to/review/search-code): Find text in the code of every repository you can read, or in a review's code as the change leaves it.
+- [Check changes against your invariants](https://azutoolkit.org/docs/vintage/how-to/review/check-against-invariants): Have a model of your choice read each change against your repository's INVARIANTS.md and point at what may break one.
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
 - [Ask an agent to review](https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review): Have one connected agent review another agent's change, read what it found, and take the review back.
@@ -22,6 +24,7 @@
 - [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How long changes take from opened to landed, why landings stop, and which teams are waited on.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
 - [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
+- [Use the command line](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-cli): Drive a review from a terminal, a script or a CI job with the vintage command.
 - [Prove a change](https://azutoolkit.org/docs/vintage/how-to/agents/prove-a-change): Have an agent's change prove itself with the repository's own CI, as a fix or as a refactor.
 - [Turn on landing](https://azutoolkit.org/docs/vintage/how-to/landing/turn-on-landing): Let Vintage test and land approved reviews for a repository, and prepare GitHub and CI for it.
 - [When a landing fails](https://azutoolkit.org/docs/vintage/how-to/landing/when-a-landing-fails): What the landing queue does with a failed check, a conflict or a timeout, and what you do next.
@@ -30,11 +33,13 @@
 - [Mirror reviews as pull requests](https://azutoolkit.org/docs/vintage/how-to/pull-requests/mirror-reviews-as-pull-requests): Show every review as a GitHub pull request with a status, and turn pull requests opened on GitHub into reviews.
 - [Write a policy](https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy): Say who has to approve which kind of change, for the organization and for one repository.
 - [Webhooks or polling](https://azutoolkit.org/docs/vintage/how-to/operate/webhooks-or-polling): How Vintage hears about pushes, checks and pull requests, with webhooks or by asking GitHub.
+- [Watch the jobs](https://azutoolkit.org/docs/vintage/how-to/operate/watch-the-jobs): Run the JoobQUI console beside a Vintage on Render to watch and operate its job queues.
 - [Back up and restore](https://azutoolkit.org/docs/vintage/how-to/operate/back-up-and-restore): What to back up, how to dump and restore the database of the Docker bundle, and what needs no backup.
 - [Upgrade](https://azutoolkit.org/docs/vintage/how-to/operate/upgrade): Move a running Vintage to a newer version with the Docker bundle.
 - [Run on several machines](https://azutoolkit.org/docs/vintage/how-to/operate/run-on-several-machines): Run more than one web process and worker against the same database, Redis and mirror directory.
 - [Configuration](https://azutoolkit.org/docs/vintage/reference/configuration): Every environment variable Vintage reads, what it is for and what it defaults to. Names only.
-- [Commands](https://azutoolkit.org/docs/vintage/reference/commands): The vintage binary's commands, the two scripts in deploy/, the Compose services and the addresses an operator uses.
+- [Commands](https://azutoolkit.org/docs/vintage/reference/commands): The vintage-server binary's commands, the two scripts in deploy/, the Compose services and the addresses an operator uses.
+- [The `vintage` command](https://azutoolkit.org/docs/vintage/reference/cli): The vintage command: every command and option, what it prints, and its exit codes.
 - [MCP tools](https://azutoolkit.org/docs/vintage/reference/mcp-tools): The tools of Vintage's MCP server, their arguments, their answers and how they fail.
 - [HTTP API](https://azutoolkit.org/docs/vintage/reference/http-api): The JSON API for agents under /api/v1: endpoints, bodies, status codes and the error shape.
 - [Policy file](https://azutoolkit.org/docs/vintage/reference/policy-file): The policy format: every key, the path patterns, how rules combine and what a repository's file may do.

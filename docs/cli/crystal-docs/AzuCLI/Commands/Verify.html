@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.1.79">
+<meta name="crystal_docs.project_version" content="0.1.83">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Verify - azu_cli 0.1.79</title>
+  <title>AzuCLI::Commands::Verify - azu_cli 0.1.83</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.1.79
+        0.1.83
       </span>
     </div>
   </div>
@@ -1497,6 +1497,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Models" data-name="azucli::models">
+      <a href="../../AzuCLI/Models.html">Models</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Error" data-name="azucli::models::error">
+      <a href="../../AzuCLI/Models/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Finding" data-name="azucli::models::finding">
+      <a href="../../AzuCLI/Models/Finding.html">Finding</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Runner" data-name="azucli::models::runner">
+      <a href="../../AzuCLI/Models/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/OpenAPI" data-name="azucli::openapi">
       <a href="../../AzuCLI/OpenAPI.html">OpenAPI</a>
       
@@ -2167,6 +2192,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Verified" data-name="azucli::verified">
+      <a href="../../AzuCLI/Verified.html">Verified</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Checker" data-name="azucli::verified::checker">
+      <a href="../../AzuCLI/Verified/Checker.html">Checker</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Finder" data-name="azucli::verified::finder">
+      <a href="../../AzuCLI/Verified/Finder.html">Finder</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Issue" data-name="azucli::verified::issue">
+      <a href="../../AzuCLI/Verified/Issue.html">Issue</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
 </ul>
 
       
@@ -2217,7 +2267,8 @@
     Overview
   </h2>
 
-  <p><code>azu verify</code>: is the change done? Format, compile, lint and specs, in that order, as one answer. The first step
+  <p><code>azu verify</code>: is the change done? Format, compile, contracts, models, verified types, lint and specs, in that
+order, as one answer. The first step
 that fails ends the run: what comes after it would only repeat the same problem (specs that cannot compile).</p>
 
 
@@ -2279,7 +2330,7 @@ that fails ends the run: what comes after it would only repeat the same problem 
       
     
       <dt class="entry-const" id="STEPS">
-        <strong>STEPS</strong> = <code>[<span class="s">&quot;format&quot;</span>, <span class="s">&quot;compile&quot;</span>, <span class="s">&quot;contracts&quot;</span>, <span class="s">&quot;lint&quot;</span>, <span class="s">&quot;specs&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
+        <strong>STEPS</strong> = <code>[<span class="s">&quot;format&quot;</span>, <span class="s">&quot;compile&quot;</span>, <span class="s">&quot;contracts&quot;</span>, <span class="s">&quot;models&quot;</span>, <span class="s">&quot;verified&quot;</span>, <span class="s">&quot;lint&quot;</span>, <span class="s">&quot;specs&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
       </dt>
       
     

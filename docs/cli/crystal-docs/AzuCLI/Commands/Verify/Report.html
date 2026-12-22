@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.1.79">
+<meta name="crystal_docs.project_version" content="0.1.83">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Verify::Report - azu_cli 0.1.79</title>
+  <title>AzuCLI::Commands::Verify::Report - azu_cli 0.1.83</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.1.79
+        0.1.83
       </span>
     </div>
   </div>
@@ -1497,6 +1497,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Models" data-name="azucli::models">
+      <a href="../../../AzuCLI/Models.html">Models</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Error" data-name="azucli::models::error">
+      <a href="../../../AzuCLI/Models/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Finding" data-name="azucli::models::finding">
+      <a href="../../../AzuCLI/Models/Finding.html">Finding</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Models/Runner" data-name="azucli::models::runner">
+      <a href="../../../AzuCLI/Models/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/OpenAPI" data-name="azucli::openapi">
       <a href="../../../AzuCLI/OpenAPI.html">OpenAPI</a>
       
@@ -2167,6 +2192,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Verified" data-name="azucli::verified">
+      <a href="../../../AzuCLI/Verified.html">Verified</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Checker" data-name="azucli::verified::checker">
+      <a href="../../../AzuCLI/Verified/Checker.html">Checker</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Finder" data-name="azucli::verified::finder">
+      <a href="../../../AzuCLI/Verified/Finder.html">Finder</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Verified/Issue" data-name="azucli::verified::issue">
+      <a href="../../../AzuCLI/Verified/Issue.html">Issue</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
 </ul>
 
       
@@ -2305,6 +2355,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#lint%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method" class="signature"><strong>.lint</strong>(fields : Hash(String, JSON::Any)) : String</a>
+        
+          <div class="summary"><p>The lint line: how many issues, and the first.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#models%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method" class="signature"><strong>.models</strong>(fields : Hash(String, JSON::Any)) : String</a>
+        
+          <div class="summary"><p>The models line, and a line per finding that is not exempt, errors first.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#summary%28step%3AStep%29%3AString-class-method" class="signature"><strong>.summary</strong>(step : Step) : String</a>
         
           <div class="summary"><p>What a failed step's line says.</p></div>
@@ -2322,6 +2386,13 @@
         <a href="#unformatted%28output%3AString%29%3AArray%28String%29-class-method" class="signature"><strong>.unformatted</strong>(output : String) : Array(String)</a>
         
           <div class="summary"><p>The files <code>crystal tool format --check</code> would change.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#verified%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method" class="signature"><strong>.verified</strong>(fields : Hash(String, JSON::Any)) : String</a>
+        
+          <div class="summary"><p>The verified line, and a line per issue.</p></div>
         
       </li>
     
@@ -2407,6 +2478,44 @@ A file under <code>root</code> is named relative to it, as the format and lint s
       </div>
     </div>
   
+    <div class="entry-detail" id="lint(fields:Hash(String,JSON::Any)):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>lint</strong>(fields : Hash(String, JSON::Any)) : String
+
+        <a class="method-permalink" href="#lint%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The lint line: how many issues, and the first.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="models(fields:Hash(String,JSON::Any)):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>models</strong>(fields : Hash(String, JSON::Any)) : String
+
+        <a class="method-permalink" href="#models%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The models line, and a line per finding that is not exempt, errors first.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="summary(step:Step):String-class-method">
       <div class="signature">
         
@@ -2456,6 +2565,25 @@ A file under <code>root</code> is named relative to it, as the format and lint s
         <div class="doc">
           
           <p>The files <code>crystal tool format --check</code> would change.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="verified(fields:Hash(String,JSON::Any)):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>verified</strong>(fields : Hash(String, JSON::Any)) : String
+
+        <a class="method-permalink" href="#verified%28fields%3AHash%28String%2CJSON%3A%3AAny%29%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The verified line, and a line per issue.</p>
         </div>
       
       <br/>

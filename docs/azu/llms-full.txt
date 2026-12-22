@@ -207,11 +207,11 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Area | Pages |
 |---|---|
 | Core API | [App](/azu/reference/api/app) · [Router](/azu/reference/api/router) · [Handler pipeline](/azu/reference/api/handler-pipeline) · [Session adapter](/azu/reference/api/session-adapter) · [Endpoint](/azu/reference/api/endpoint) · [Authentication and authorization](/azu/reference/api/auth) · [Request](/azu/reference/api/request) · [Response](/azu/reference/api/response) |
-| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Contracts](/azu/reference/api/contracts) · [Runs](/azu/reference/api/runs) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
+| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Contracts](/azu/reference/api/contracts) · [Runs](/azu/reference/api/runs) · [Verify](/azu/reference/api/verify) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
-| Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Inertia](/azu/reference/api/inertia) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
+| Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [LLM calls](/azu/reference/api/llm) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Inertia](/azu/reference/api/inertia) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
 | Testing | [Testing](/azu/reference/api/testing) · [Simulation](/azu/reference/api/sim) · [Flight Recorder](/azu/reference/api/flight-recorder) |
 | Development | [Dev tools](/azu/reference/dev/azu-dev) (`azu/dev`) · [Database dashboard](/azu/reference/database-dashboard) |
 | Releases | [Breaking changes](/azu/reference/breaking-changes): what changed in each version and how to adapt |
@@ -3793,24 +3793,26 @@ An application created with `azu new my_app --docker` already has a `Dockerfile`
 (your Crystal version and packages differ) is a build stage and a small runtime stage:
 
 ```dockerfile [Dockerfile]
-FROM crystallang/crystal:1.22.1 AS build
+FROM crystallang/crystal:1.22.3 AS build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libsqlite3-dev libssl-dev \
+ && apt-get install -y --no-install-recommends libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev lld libsqlite3-dev \
  && rm -rf /var/lib/apt/lists/*
+ENV CC="cc -fuse-ld=lld"
 WORKDIR /app
 COPY shard.yml shard.lock* ./
 RUN shards install
 COPY . .
 RUN mkdir -p bin && crystal build --release --no-debug src/user_api.cr -o bin/user_api
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl libsqlite3-0 libssl3 libevent-2.1-7t64 libpcre2-8-0 \
+ && apt-get install -y --no-install-recommends ca-certificates curl tzdata libssl3t64 libyaml-0-2 libevent-2.1-7t64 libpcre2-8-0 libgc1 libxml2-16 libgmp10 zlib1g libsqlite3-0 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --system --uid 10001 --home-dir /app app
 WORKDIR /app
 COPY --from=build /app/bin/user_api ./user_api
 COPY --from=build /app/public ./public
+COPY --from=build /app/config ./config
 USER app
 
 ENV CRYSTAL_ENV=production HOST=0.0.0.0 PORT=4000 TZ=UTC
@@ -3821,8 +3823,11 @@ CMD ["./user_api"]
 ```
 
 The secrets are deliberately not part of the image: pass them with `docker run -e` or your orchestrator. The
-packages in the runtime stage depend on the libraries your binary links (`ldd bin/user_api` lists them); let `azu new
---docker` pick them for you. See [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker).
+runtime stage is the Ubuntu release the build image is built on (26.04 for `crystallang/crystal:1.22.1`), so the
+shared libraries the binary was linked against are the ones it finds. Its packages are those libraries
+(`ldd bin/user_api` lists them); let `azu new --docker` pick them for you. The build stage links with lld (`ENV CC`): the image's `ld` (binutils 2.46) writes one
+symbol version per exported Crystal symbol, and past 32767 of them the binary stops at start with `symbol lookup
+error: undefined symbol: environ`. See [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker).
 
 Build and run it:
 
@@ -14177,7 +14182,7 @@ Create a multi-stage Dockerfile:
 
 ```dockerfile [Dockerfile]
 # Build stage
-FROM crystallang/crystal:1.22.1-alpine AS builder
+FROM crystallang/crystal:1.22.3-alpine AS builder
 
 WORKDIR /app
 
@@ -19541,6 +19546,44 @@ An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 | `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}` |
 | `openapi` | `openapi` | The [OpenAPI document](/azu/reference/api/openapi) of the app, without `info` |
 
+### Property cases: `Azu::Contract.properties` and `Azu::Contract.check`
+
+`Azu::Contract.properties(T, seed:, count:)` reads the `validate` rules of the request contract `T` from its JSON
+Schema ([Structured input](/azu/reference/api/structured)) and builds cases at their edges. For a string, that is the `size` bounds
+and one past each. For a number, its bounds and one past. For an `in:` rule, every member and one stranger. Each
+field is also left out once. Random fills from the seed come last. Each case is labelled by `Structured.parse`, so
+the label is what the contract says, never a guess. The same seed gives the same cases.
+
+| Method | Returns | Notes |
+|---|---|---|
+| `Contract.properties(type, seed = Random.new_seed, count = 100)` | `Array(Properties::Case)` | Up to `count` distinct cases: the typical case first, then one per edge value, then random fills |
+| `Contract.check(client, type, method, path, *, seed, count = 100, headers = nil)` | `CheckReport` | `require "azu/contract/check"` (loads `azu/testing`): sends every case as a JSON body through the [test client](/azu/reference/api/testing) |
+
+A `Case` has `params` (`Hash(String, JSON::Any)`), `valid?`, `problems` (one line per refused rule) and `json`.
+
+`Contract.check` judges each answer:
+- an accepted case must not answer 5xx (an exception or `contract_violated`);
+- a refused case must answer 400 or 422, because the endpoint's code never sees it.
+
+A `CheckReport` has `ok?`, `seed`, `cases` and `failures`. Each `Failure` holds `sent`, `status`, `reason`, `shrunk`
+and `body`. `shrunk` is the smallest case that still fails the same way: each field goes back to the typical
+case's value, or is left out, while the endpoint still answers wrongly. `to_s` prints the seed and the shrunk cases:
+
+<!-- skip -->
+```crystal
+require "azu/contract/check"
+
+it "answers what SignUpRequest says" do
+  report = Azu::Contract.check(Azu::Testing::Client.new(app), SignUpRequest, "POST", "/sign_up", seed: 42)
+  report.ok?.should be_true, failure_message: report.to_s
+  # 1 of 40 cases failed (seed 42):
+  #   the contract accepts this case and the endpoint answered an error (500): {"name":"ab","age":100,"role":"admin"}
+end
+```
+
+A `match:` pattern is not generated from: a case that breaks it is labelled invalid. Fields of other types keep
+their one sample value.
+
 ## Options
 
 | Option | Type | Default | Environment variable |
@@ -19742,6 +19785,31 @@ Azu::Runs.configure do |config|
 end
 ```
 
+## Memoized answers: `Runs.memo`
+
+Inside a step, `Runs.memo(key) { ... }` runs the block on the first attempt and stores its answer as JSON. The answer
+is kept in the runs store, under the run, the step and `key`. A retried attempt gets the stored answer back and does
+not run the block. Use it around a call that costs money or must not happen twice, such as a model call or a
+charge. [`Azu::LLM.call`](/azu/reference/api/llm) uses it.
+
+<!-- skip -->
+```crystal
+class Summarize
+  def perform(input : Ticket, context : JoobQPro::Workflows::ActivityContext) : String
+    summary = Azu::Runs.memo("summary") { model.summarize(input.body) }
+    post(summary) # if this raises, the retry posts the same summary without asking the model again
+    summary
+  end
+end
+```
+
+- Outside a step the block just runs, every time.
+- The answer's type must round-trip through JSON.
+- An exception is not stored: the next attempt runs the block again.
+- Two calls with the same key in one step share one answer.
+- The answers of a run are one Redis hash (`Runs.memo_key(run_id)`). It expires `config.memo_ttl` (30 days) after
+  the last write. A run deleted by retention keeps its hash until then.
+
 ## Configuration
 
 ```crystal
@@ -19752,6 +19820,8 @@ Azu::Runs.configure do |config|
   config.visible = ->(principal : Azu::Auth::Principal, actor : Azu::Runs::Actor?) { principal.has_role?("ops") }
   # The principal a step that acts for its caller runs as (see above); nil (the default) rebuilds the snapshot.
   config.principal = nil
+  # How long a run's memoized answers are kept after the last one (`Runs.memo`).
+  config.memo_ttl = 30.days
 end
 ```
 
@@ -19788,6 +19858,182 @@ with `Runs.approve` and `Runs.cancel`.
   not model. Test runs against a Redis of the test's own, in a namespace of its own.
 - **Approver identity:** an approval does not prove who the approver is. `Runs.approve` trusts the principal it is
   given, so call it from an endpoint that authenticated that person.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/llm -->
+# LLM calls
+
+`Azu::LLM.call` wraps the code that asks a model. Azu ships no model client: the block uses whichever one the app
+has. Each call is reported as one `Instrumentation::LLMEvent`, with:
+- the model;
+- the SHA-256 of the prompt;
+- the tokens in and out;
+- the time it took;
+- how it ended.
+
+The prompt's text and the answer are never recorded. Inside a step of a durable run ([Runs](/azu/reference/api/runs)), the answer is
+kept with `Runs.memo`, so a retried step gets the same answer without paying for the call again.
+
+<!-- skip -->
+```crystal
+summary = Azu::LLM.call(model: "claude-sonnet-5-6", prompt: prompt) do |call|
+  reply = anthropic.messages(model: call.model, prompt: prompt)
+  call.tokens(reply.usage.input_tokens, reply.usage.output_tokens)
+  reply.text
+end
+```
+
+`Azu::LLM` is part of core (`require "azu"`). Without subscribers, a call costs one SHA-256 of the prompt and a nil
+check.
+
+## API
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `LLM.call(model : String, prompt, key : String? = nil, &block : Call -> T)` | `T` | Runs the block and reports the call. Inside a run's step, T must round-trip through JSON |
+| `LLM.digest(prompt)` | `String` | The hex SHA-256 of a string prompt, or of the JSON of anything else (a list of messages) |
+
+The block gets a `Call`:
+
+| Method | Notes |
+| --- | --- |
+| `#model`, `#prompt_sha256` | What the call is for |
+| `#tokens(input, output)` | The tokens the model counted. Leave it out when the client does not say |
+
+`key` names the call for `Runs.memo`. The default is `llm:<model>:<digest>`, so the same prompt in the same step is
+asked once. Give a key of your own to ask the same prompt twice on purpose, for example to sample.
+
+## `Instrumentation::LLMEvent`
+
+| Field | Value |
+| --- | --- |
+| `model`, `prompt_sha256` | The model and the prompt's digest |
+| `tokens_in`, `tokens_out` | `Int64?`: what the block reported (a replayed call reports what the first attempt did) |
+| `duration` | `Time::Span` |
+| `outcome` | `ok`, `error`, or `replayed` when a retried step got the stored answer |
+| `error` | The exception's class name. Not its message, which may quote the prompt |
+| `request_id`, `run_id`, `step` | Where the call was made |
+
+Listen with `Azu::Instrumentation.on_llm(enabled) { |event| ... }`. An exception the block raises is reported, then
+raised again.
+
+## Seen in azu dev
+
+With `azu/dev`, development keeps the newest 200 calls (`Dev::LLMStore`). The telemetry `azu dev` reads has an `llm`
+section:
+- `calls`, `replayed` and `errors`;
+- `tokens_in` and `tokens_out`, counting calls with outcome `ok` only (a replayed call cost nothing);
+- the newest calls as `recent`.
+
+`features.llm` reads `enabled` once a call was made.
+
+## What it does not do
+
+- **Calling the model:** retries, rate limits and streaming stay with the client in the block.
+- **Price:** it counts tokens and does not turn them into money.
+- **Replay outside a run:** outside a step, every call asks the model.
+
+## See also
+
+- [Runs](/azu/reference/api/runs)
+- [Contracts](/azu/reference/api/contracts)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/verify -->
+# Verify
+
+`require "azu/verify"` checks the parts of an app that are plain data:
+- the durable runs it declares with `Azu::Runs.define` ([Runs](/azu/reference/api/runs));
+- the access rules of its routes, mounted apps included ([Auth](/azu/reference/api/auth), [Agents](/azu/reference/api/agents)).
+
+Nothing runs. Each run's steps, waits and compensations are read from its definition, and each route's rules from its
+`RouteOptions`. That is why the checks are exact: they find a missing timeout or a missing MFA rule every time, not
+only when a test reaches them. `azu verify` prints the findings in its `models` step and fails on any error that
+nothing exempts. Requiring the file does no work.
+
+<!-- skip -->
+```crystal
+require "azu"
+require "azu/runs"
+require "azu/verify"
+
+Azu::Verify.findings.each { |finding| puts finding.line }
+# error   runs.waits ship-order/paid: wait_for :paid waits for its signal with no timeout, and the run has none: ...
+# warning access.agent_writes POST /api/posts: changes something, is open to agents and does not `require_delegation`: ...
+```
+
+## The checks
+
+| Check | Severity | Finds |
+| --- | --- | --- |
+| `runs.ends` | error | A run whose `continue_as_new` has no `only_if` and no `max_runs`. Also runs that start each other as child workflows, in a cycle, with no condition on the way. Neither chain ever ends |
+| `runs.waits` | error | A `wait_for` or `approval` step with no `timeout:`, in a run with no timeout and outside a scope with one. It can wait forever |
+| `runs.compensation` | warning | In a run that declares any `compensate:`, an activity without one that runs before a later step. When the later step fails, what it did is not undone. The `<id>-decision` step azu adds after an approval is not counted |
+| `access.admin_mfa` | error | A route that needs a privileged role but not MFA. With `c.auth.roles` set, a role above a privileged one counts too |
+| `access.agent_writes` | warning | A `POST`, `PUT`, `PATCH` or `DELETE` route that invites agents (`agents_allowed!`, or an `mcp_tool`) without `require_delegation`. An agent can then make the change for no person |
+| `access.public_writes` | warning | A public write route that also skips the CSRF check (`csrf_exempt!`). Any page on the web can call it; make sure it checks a signature or a token itself |
+
+Each route is read with the requirement that applies to it. That is its own requirement, its scope's or its
+endpoint's, else the `c.auth` default for its verb (`Router::Route#effective_requirement`). The `HEAD` route azu adds
+beside each `GET` has the same rules, so it is not listed. The run checks find nothing when azu/runs is not loaded.
+
+## API
+
+| Call | Answers |
+| --- | --- |
+| `Verify.findings(app = App.default, config = Verify.config)` | `Array(Verify::Finding)`, sorted by check and subject |
+| `Verify.ok?(findings)` | True when no finding is a non-exempt error |
+| `Verify.to_json(app)` | `{"v": 1, "ok": ..., "findings": [...]}` |
+| `Verify.print(io = STDOUT, app)` | `Verify::MARKER` (`AZU_VERIFY_JSON:`) and the document on one line: what `azu verify` reads |
+| `Verify::Workflows.findings(definitions)` | The run checks on a list of `JoobQPro::Workflows::Definition`s, for a spec |
+| `Verify.configure { \|c\| ... }` | Changes the configuration below |
+
+`Verify::Finding` has:
+- `check`;
+- `subject`: a run (`deploy`), a step (`deploy/ship`) or a route (`POST /posts`);
+- `message`;
+- `severity`: `Verify::Severity::Error` or `Warning`;
+- `handler`: the endpoint's type name, for a route;
+- `exempt`: the reason, when something exempted it.
+
+`failing?` is true for an error with no exemption. `line` is the finding written for a person.
+
+### Configuration
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `privileged_roles` | `["admin"]` | The roles `access.admin_mfa` protects |
+| `checks` | every check in `Verify::CHECKS` | The built-in checks to run |
+| `exempt(check, subject, because:)` | | Mutes `check` for `subject`: a run, `run/step`, `METHOD /pattern` or an endpoint type name. `*` matches any characters, and the reason is required. The finding is still listed, with `exempt` set, and does not fail |
+| `rule(name) { \|route\| ... }` | | A check of your own, run on every route (a `Verify::Route`: `method`, `pattern`, `handler`, `options`, `requirement`, `write?`). The block answers a sentence for what is wrong, or nil. Its findings are errors |
+
+On an endpoint, the `Azu::Verify::Exempt` annotation does what `exempt` does, for that endpoint's routes:
+
+<!-- skip -->
+```crystal
+@[Azu::Verify::Exempt("access.agent_writes", because: "agents here work for the organization, not for a person")]
+struct ApiChangesetsEndpoint
+  include Azu::Endpoint(ChangesetRequest, ChangesetResponse)
+  mcp_tool "submit_changeset"
+  # ...
+end
+```
+
+```crystal
+require "azu"
+require "azu/verify"
+
+Azu::Verify.configure do |c|
+  c.privileged_roles = ["admin", "billing"]
+  c.exempt "access.public_writes", "POST /webhooks/*", because: "each webhook checks its provider's signature"
+  c.rule("app.no_deletes") { |route| "deletes are soft here: use POST .../archive" if route.method.delete? }
+end
+```
+
+`Azu::Verified`, defined in core, marks a type that `azu verify`'s `verified` step holds to stricter rules. At run
+time it does nothing.
 
 ---
 
@@ -30493,6 +30739,7 @@ end
 | `on_cache(enabled : Proc(Bool) = -> { true }, &block : CacheOperation ->)` | Called after each operation of an `Azu::Cache::Manager` (`Azu.cache`) |
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
+| `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](/azu/reference/api/llm), with the prompt's digest and never its text |
 | `on_prepare(&hook : Configuration ->)` | Runs when `Configuration#prepare` starts what an app needs (`App#start` calls it) |
 | `on_finalize(&hook : Configuration ->)` | Runs when a `Configuration` is garbage collected |
 | `prepare(config : Configuration)` | Runs the `on_prepare` hooks; `Configuration#prepare` calls it |
@@ -36323,9 +36570,9 @@ A fact is written on one page, and other pages link to that page instead of rest
 example, the default handler stack lives on [App](/azu/reference/api/app), error bodies and statuses on
 [Error types](/azu/reference/errors/error-types), and the test client on [Testing](/azu/reference/api/testing).
 
-## GitBook blocks
+## Blocks
 
-Pages use GitBook's blocks where a block reads better than plain Markdown. The
+Pages use the portal's block tags where a block reads better than plain Markdown. The
 [docs portal](https://azutoolkit.org/docs/) (`website/portal`) converts them when it builds: hint to a
 callout, tabs to tabs, stepper to numbered steps, code title to a titled fence, page link to a link card. GitHub
 shows the block tags as text; the portal is the target. Use each block for its one job:
@@ -36342,7 +36589,7 @@ shows the block tags as text; the portal is the target. Use each block for its o
 | Page link | A tutorial's `## Next steps` | `## See also`, which stays a short list |
 | Mermaid | Flows, sequences and topologies (GitHub renders these too) | Tables or lists drawn as boxes |
 
-The exact syntax, as GitBook writes it:
+The exact syntax:
 
 ````markdown
 ---

@@ -42,17 +42,17 @@ Each tutorial has one outcome and numbered steps, with the output you should see
 ## Getting Started
 
 * [Your first background job](/joobq/tutorials/first-background-job) · Core
-* [Connect to JoobQUI and recover a failed job](https://joobq-website.onrender.com/docs/tutorials/01-first-10-minutes) · Core · JoobQUI
+* [Connect to JoobQUI and recover a failed job](https://azutoolkit.org/docs/joobqui/quickstart) · Core · JoobQUI
 
 ## Advanced
 
 * [Your first Pro workflow](/joobq/tutorials/first-pro-workflow) · Pro
 * [Build a parallel workflow with the DSL](/joobq/tutorials/parallel-workflow-dsl) · Pro · Preview
-* [Build a durable workflow and saga](https://joobq-website.onrender.com/docs/tutorials/02-your-first-durable-workflow) · Pro · JoobQUI
+* [Build a durable workflow and saga](https://azutoolkit.org/docs/joobqui/develop/workflows/) · Pro · JoobQUI
 
 ## Production Ops
 
-* [Automate schedules and alerts](https://joobq-website.onrender.com/docs/tutorials/03-schedules-and-alerts) · JoobQUI
+* [Automate schedules and alerts](https://azutoolkit.org/docs/joobqui/develop/schedules) · JoobQUI
 
 ---
 
@@ -204,7 +204,7 @@ You have run a typed job through Redis and stopped its worker cleanly. On the ma
 
 ## Next steps
 
-- [Connect to JoobQUI and recover a failed job](https://joobq-website.onrender.com/docs/tutorials/01-first-10-minutes): see the job in the console.
+- [Connect to JoobQUI and recover a failed job](https://azutoolkit.org/docs/joobqui/quickstart): see the job in the console.
 - [Jobs and payloads](/joobq/explanation/job-lifecycle): what the job looks like in Redis.
 - [Write and enqueue jobs](/joobq/how-to/write-and-enqueue-jobs): enqueue from your application.
 
@@ -475,12 +475,12 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 * [Compensate with a saga](/joobq/how-to/sagas-and-compensation) · Pro
 * [Test workflows](/joobq/how-to/test-workflows) · Pro
 * [Migrate to the workflow DSL](/joobq/how-to/migrate-to-the-workflow-dsl) · Pro · Preview
-* [Operate workflows in production](https://joobq-website.onrender.com/docs/how-to/operate-workflows-in-production) · Pro · JoobQUI
-* [Connect SDK workers](https://joobq-website.onrender.com/docs/how-to/connect-your-environment) · JoobQUI
+* [Operate workflows in production](https://azutoolkit.org/docs/joobqui/develop/workflows/operations) · Pro · JoobQUI
+* [Connect SDK workers](https://azutoolkit.org/docs/joobqui/quickstart) · JoobQUI
 
 ## Production Ops
 
-* [Triage, redrive and export dead letters](https://joobq-website.onrender.com/docs/how-to/triage-and-redrive-dead-letters) · JoobQUI
+* [Triage, redrive and export dead letters](https://azutoolkit.org/docs/joobqui/develop/dead-letters) · JoobQUI
 * [Pause queues during an outage](/joobq/how-to/pause-queues-during-an-outage) · Core · JoobQUI
 * [Deploy and scale workers](/joobq/how-to/deploy-workers) · Core · Pro
 * [Prepare a cloud deployment](/joobq/how-to/prepare-a-cloud-deployment) · Core · Pro
@@ -491,11 +491,10 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 * [Measure performance](/joobq/how-to/measure-performance) · Core
 * [Troubleshoot](/joobq/how-to/troubleshoot) · Core · Pro
 * [Secure management access](/joobq/how-to/secure-management-access) · Core · Pro
-* [Roll out worker builds](https://joobq-website.onrender.com/docs/how-to/zero-downtime-worker-builds) · Pro · JoobQUI
-* [Configure RBAC, SSO and MFA](https://joobq-website.onrender.com/docs/how-to/configure-rbac-sso-and-mfa) · JoobQUI
-* [Seal sensitive job payloads](https://joobq-website.onrender.com/docs/how-to/seal-sensitive-job-payloads) · Core · JoobQUI
-* [Deploy self-hosted JoobQUI](https://joobq-website.onrender.com/docs/how-to/deploy-licensed-self-hosted) · JoobQUI
-* [Get a licence and connect your deployment](https://joobq-website.onrender.com/docs/how-to/get-a-licence-and-connect) · JoobQUI
+* [Roll out worker builds](https://azutoolkit.org/docs/joobqui/workers/deploy) · Pro · JoobQUI
+* [Configure RBAC, SSO and MFA](https://azutoolkit.org/docs/joobqui/operate/access) · JoobQUI
+* [Seal sensitive job payloads](https://azutoolkit.org/docs/joobqui/develop/encryption) · Core · JoobQUI
+* [Deploy self-hosted JoobQUI](https://azutoolkit.org/docs/joobqui/operate/deploy/) · JoobQUI
 
 ---
 
@@ -554,7 +553,7 @@ Each guide reaches one goal: prerequisites, steps and a check that it worked. Th
 
 ## Prerequisites
 
-- An Azu application with Azu CLI 0.1.62, and `joobq` in its `shard.yml` with `shards install` run; the generator writes files but installs nothing.
+- An Azu application with Azu CLI 0.1.79, and `joobq` in its `shard.yml` with `shards install` run; the generator writes files but installs nothing.
 
 ## Steps
 
@@ -869,7 +868,7 @@ src/
   enqueue_order.cr           # Requires initializer; admits work
   worker.cr                  # Requires initializer; starts workers
 ```
-   In an Azu application, `azu generate joobq` (Azu CLI 0.1.62) creates this layout ([Use JoobQ in an Azu application](/joobq/how-to/use-joobq-in-azu)).
+   In an Azu application, `azu generate joobq` (Azu CLI 0.1.79) creates this layout ([Use JoobQ in an Azu application](/joobq/how-to/use-joobq-in-azu)).
 2. Keep `JoobQ.forge`, recurring schedules and Pro workers out of that initializer; start them in the worker entry point only.
 3. Set Redis before boot; a non-empty `REDIS_URL` takes precedence over `REDIS_HOST`/`REDIS_PORT`/`REDIS_PASS`:
 
@@ -1548,7 +1547,7 @@ The program prints `Approved order 42`, and `client.query(id, "approval")` retur
 ## See also
 
 - [Workflows and sagas](/joobq/explanation/durable-workflows)
-- [Build a durable workflow and saga](https://joobq-website.onrender.com/docs/tutorials/02-your-first-durable-workflow)
+- [Build a durable workflow and saga](https://azutoolkit.org/docs/joobqui/develop/workflows/)
 
 ---
 
@@ -1785,7 +1784,7 @@ end
 ## Prerequisites
 
 - The queue's name, for example `emails` while your mail provider is down.
-- One of: an operator role in JoobQUI, an operator API token for JoobQUI's `/api/v1`, or an Azu application with Azu CLI 0.1.62.
+- One of: an operator role in JoobQUI, an operator API token for JoobQUI's `/api/v1`, or an Azu application with Azu CLI 0.1.79.
 
 ## Steps
 
@@ -1816,7 +1815,7 @@ On a Prometheus server, alert on `joobqui_queue_paused == 1` lasting longer than
 ## See also
 
 - [Queues and priorities](/joobq/explanation/queues-and-workers)
-- [Triage, redrive and export dead letters](https://joobq-website.onrender.com/docs/how-to/triage-and-redrive-dead-letters): jobs that failed before you paused.
+- [Triage, redrive and export dead letters](https://azutoolkit.org/docs/joobqui/develop/dead-letters): jobs that failed before you paused.
 
 ---
 
@@ -2182,7 +2181,7 @@ Workers with build ids still take compensations from the shared activity queue, 
 
 ## See also
 
-- [Roll out worker builds](https://joobq-website.onrender.com/docs/how-to/zero-downtime-worker-builds): the console's build pages.
+- [Roll out worker builds](https://azutoolkit.org/docs/joobqui/workers/deploy): the console's build pages.
 - [Reliability and recovery](/joobq/explanation/reliability-and-recovery)
 
 ---
@@ -2377,7 +2376,7 @@ Every route, the health check included, needs a token. A worker with the API on 
 
 ## See also
 
-- [Security model](https://joobq-website.onrender.com/docs/explanation/security-audit-and-redaction)
+- [Security model](https://azutoolkit.org/docs/joobqui/evaluate/security)
 - [Configuration](/joobq/reference/configuration): every `JOOBQ_*` variable.
 
 ---
@@ -2390,13 +2389,13 @@ Reference pages are tables that mirror the code at the versions on the [compatib
 ## Getting Started
 
 * [Compatibility](/joobq/reference/compatibility) · Core · Pro · JoobQUI
-* [Install the SDKs](https://joobq-website.onrender.com/docs/reference/sdk-installation) · JoobQUI
+* [Install the SDKs](https://azutoolkit.org/docs/joobqui/develop/) · JoobQUI
 * [Open Source vs Pro vs JoobQUI feature matrix](/joobq/reference/feature-matrix) · Core · Pro · JoobQUI
 
 ## Core
 
 * [Configuration](/joobq/reference/configuration) · Core · Pro
-* [Configuration and environment variables](https://joobq-website.onrender.com/docs/reference/configuration-and-env-vars) · JoobQUI
+* [Configuration and environment variables](https://azutoolkit.org/docs/joobqui/reference/configuration) · JoobQUI
 * [Core API](/joobq/reference/core-api) · Core
 * [Public API](/joobq/reference/public-api) · Core
 * [Error codes](/joobq/reference/error-codes) · Core
@@ -2407,14 +2406,14 @@ Reference pages are tables that mirror the code at the versions on the [compatib
 * [Pro API](/joobq/reference/pro-api) · Pro
 * [Workflow DSL](/joobq/reference/workflow-dsl) · Pro · Preview
 * [Workflow lifecycle controls](/joobq/reference/workflow-lifecycle-controls) · Pro · Preview
-* [Worker SDKs](https://joobq-website.onrender.com/docs/reference/worker-sdk) · JoobQUI
+* [Worker SDKs](https://azutoolkit.org/docs/joobqui/develop/) · JoobQUI
 
 ## Production Ops
 
 * [Azu CLI and terminal dashboard](/joobq/reference/azu-cli-and-terminal) · Core · Pro
-* [CLI commands and host binaries](https://joobq-website.onrender.com/docs/reference/cli-commands) · JoobQUI
-* [HTTP API, WebSockets, metrics and webhooks](https://joobq-website.onrender.com/docs/reference/api-and-webhooks) · JoobQUI
-* [Console pages and role permissions](https://joobq-website.onrender.com/docs/reference/console-and-rbac-matrix) · JoobQUI
+* [CLI commands and host binaries](https://azutoolkit.org/docs/joobqui/reference/cli) · JoobQUI
+* [HTTP API, WebSockets, metrics and webhooks](https://azutoolkit.org/docs/joobqui/reference/rest-api) · JoobQUI
+* [Console pages and role permissions](https://azutoolkit.org/docs/joobqui/reference/roles) · JoobQUI
 
 ---
 
@@ -2432,7 +2431,7 @@ Every page of these docs describes the versions below. A page that says somethin
 | JoobQ (Core) | 0.9.0, tag `v0.9.0` | `joobq/shard.yml` |
 | JoobQ Pro | the same release: part of the `joobq` shard from 0.9.0 (`require "joobq/pro"`) | `joobq/shard.yml` |
 | JoobQUI | `master` of `azutoolkit/joobqui` | |
-| Azu CLI | 0.1.62, tag `v0.1.62` | `azu_cli/shard.yml` |
+| Azu CLI | 0.1.79, tag `v0.1.79` | `azu_cli/shard.yml` |
 
 `scripts/check_docs.py` fails when the JoobQ (Core) row differs from `version:` in `shard.yml`, so a release that does not update this page does not pass the docs check. JoobQUI's and Azu CLI's rows are never checked.
 
@@ -2440,7 +2439,7 @@ JoobQ **0.8.0** carries the breaking changes listed under *0.8.0* in the changel
 
 ## Supported versions
 
-**Only the latest release is supported**, and it is the only one that receives fixes, security fixes included. Fixes ship in new releases only: there are no patches for older ones, no back-ports and no long-term-support line. The [changelog](https://github.com/azutoolkit/joobq/blob/master/CHANGELOG.md) lists every release. Pin a release tag in production and move to the newest one when it ships. JoobQUI follows the same rule ([Supported versions](https://github.com/azutoolkit/joobqui/blob/master/docs/site/operate/upgrading.md)).
+**Only the latest release is supported**, and it is the only one that receives fixes, security fixes included. Fixes ship in new releases only: there are no patches for older ones, no back-ports and no long-term-support line. The [changelog](https://github.com/azutoolkit/joobq/blob/master/CHANGELOG.md) lists every release. Pin a release tag in production and move to the newest one when it ships. JoobQUI follows the same rule ([Supported versions](/joobqui/operate/upgrading)).
 
 ## Requirements
 
@@ -2448,7 +2447,7 @@ JoobQ **0.8.0** carries the breaking changes listed under *0.8.0* in the changel
 | --- | --- |
 | JoobQ | Crystal `>= 1.22.0` (`shard.yml`); shards `redis` (stefanwille/crystal-redis) and `cron_parser`; Redis 6.2 or newer (FIFO claims use `BLMOVE`/`LMOVE`) |
 | JoobQ Pro | What JoobQ requires; nothing else to install and no licence key |
-| JoobQUI self-hosted | PostgreSQL and Redis; a licence, except with `JOOBQUI_LICENSE_DEV_BYPASS` in development |
+| JoobQUI self-hosted | PostgreSQL and Redis |
 | Redis | One server or a managed equivalent; not Redis Cluster |
 | Opt-in Delivery runtime | Redis with `appendonly yes`, `appendfsync always`, `maxmemory-policy noeviction` (checked at start) |
 
@@ -2460,10 +2459,10 @@ Supported means the floor above; **tested** means what CI runs. Only these combi
 
 | What | Crystal | Redis |
 | --- | --- | --- |
-| Core CI (`ci.yml`), the Redis range | 1.22.1 (`crystallang/crystal:1.22.1-alpine`) | 6.2.24 (the floor), 7.4.12, 8.0.6 |
+| Core CI (`ci.yml`), the Redis range | 1.22.3 (`crystallang/crystal:1.22.3-alpine`) | 6.2.24 (the floor), 7.4.12, 8.0.6 |
 | Core CI (`ci.yml`), the Crystal range | 1.22.0 (the floor) and `latest` (`crystallang/crystal:latest-alpine`; reported, not gating the release) | 8.0.6 |
-| Documentation examples, Core (`ci.yml`) | 1.22.1 | 8.0.6 |
-| Documentation examples, Pro (`ci.yml`) | 1.22.1 | 8.0.6 |
+| Documentation examples, Core (`ci.yml`) | 1.22.3 | 8.0.6 |
+| Documentation examples, Pro (`ci.yml`) | 1.22.3 | 8.0.6 |
 
 Every Core CI row runs the whole spec suite, TLS and the Redis restart and outage smokes included. The Redis rows run with `REDIS_HOST`/`REDIS_PORT` and, on 6.2 and 8.0, also with `REDIS_URL`; Redis 7.4 is tested only without `REDIS_URL`. Redis 6.2 is the first release with `LMOVE`/`BLMOVE`, so it is the floor; CI uses its newest patch release, 6.2.24. The Crystal rows run on one Redis, so a pairing not listed (Crystal 1.22.0 with Redis 6.2, for one) is not tested.
 
@@ -2540,7 +2539,7 @@ Core and Pro are one MIT-licensed shard: `require "joobq"` loads Core, `require 
 | Dead letters and redrive | yes | yes | list, redrive, purge, export (CSV, JSON) |
 | Delayed jobs (`delay`) | yes | yes | |
 | Interval and cron loops in one process | yes | yes | |
-| YAML `schedulers:` that fire | yes (`forge` enqueues the job; one process per tick) | no | yes, for job classes built into JoobQUI |
+| YAML `schedulers:` that fire | yes (`forge` enqueues the job; one process per tick) | yes | yes, for job classes built into JoobQUI |
 | Per-queue throttle, in one process | yes | yes | |
 | Job expiry (`expires`) | yes | yes | |
 | Cross-process rate limit (`RateLimiter`) | | yes | |
@@ -2557,13 +2556,13 @@ Core and Pro are one MIT-licensed shard: `require "joobq"` loads Core, `require 
 | Workflows with steps, `parallel`, `after:` | | yes | runs, history, graph |
 | Signals, queries, updates, timers, child workflows | | yes | signal, query, send updates |
 | Sagas (compensation newest first), cancel and terminate | | yes | cancel, terminate, retry a step |
-| Cancellation scopes, continue-as-new | | yes | cancel one scope |
+| Cancellation scopes, continue-as-new | | Preview | cancel one scope |
 | Workflow schedules (overlap, catch-up, time zone) | | yes | create, trigger, backfill |
 | Worker build ids | | yes | promote, retire, re-pin |
 | Typed workflow DSL | | Preview | |
 | Dynamic fan-out (`for_each`) | | Roadmap | |
 | Workflow and activity rate limits | | Roadmap | |
-| Multi-tenancy (namespaces) | | Roadmap | |
+| Multi-tenancy (namespaces) | | yes (`Store.new(redis, namespace:)`; the event stream and its channel, the archive and Core's keys are shared by every namespace) | |
 
 ## Operations and security
 
@@ -2571,7 +2570,7 @@ Core and Pro are one MIT-licensed shard: `require "joobq"` loads Core, `require 
 | --- | --- | --- | --- |
 | HTTP management API | `/joobq/*`, bearer tokens, off by default | adds `/joobq/metrics`, `/joobq/percentiles`, `/joobq/alerts` | `/api/v1`, described at `/api/v1/openapi.json` |
 | Run-time histogram | in Redis (`joobq:v1:stats:latency`) | percentiles in process | charts; `joobqui_job_duration_seconds` |
-| Prometheus endpoint | no | no (Roadmap) | `/metrics` |
+| Prometheus endpoint | no | no (`JoobQPro::Prometheus.render` returns the text; serving it is yours, a route is Roadmap) | `/metrics` |
 | Alert rules | | yes (log handler; webhook handler only logs) | rules, acknowledgement |
 | Alert channels: email, Slack, PagerDuty, webhook | | | yes (webhook HMAC-signed when it has a secret) |
 | Roles, API tokens, audit log | three API token roles | | viewer, operator, admin; audit log |
@@ -2656,7 +2655,7 @@ Searched in order: `./joobq.yml`, `./config/joobq.yml`, `./config/joobq.yaml`, `
 | `JOOBQ_PRO_BUILD_ID` | none | Build id of a Pro workflow worker |
 | `CRYSTAL_WORKERS` | Crystal's | Crystal runtime threads (multithreaded builds); JoobQ does not read it |
 
-JoobQUI's own variables are in [Configuration and environment variables](https://joobq-website.onrender.com/docs/reference/configuration-and-env-vars).
+JoobQUI's own variables are in [Configuration and environment variables](https://azutoolkit.org/docs/joobqui/reference/configuration).
 
 ## Redis keys
 
@@ -2930,8 +2929,14 @@ Still callable; the compiler warns at each call site. Removed no sooner than the
 
 *Reference · Core*
 
-JoobQ's own errors end their message with a code and the address of its page, for example
-`Configuration file not found: /app/joobq.yml [JQ-102] https://joobq.io/errors/JQ-102`. A message that wraps another
+JoobQ's own errors end their message with a code and the address of its entry in the
+[error-code reference](https://azutoolkit.org/docs/joobqui/reference/error-codes):
+
+```text
+Configuration file not found: /app/joobq.yml [JQ-102] https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-102
+```
+
+A message that wraps another
 error keeps the inner code too: the code at the end is the error raised, the one inside is its cause. Codes are
 permanent: a code is never renumbered or reused. `JoobQ::ErrorCodes.all` (and `.to_json`) is the catalog this page
 is copied from, and `error.as(JoobQ::Coded).joobq_error_code` gives the entry of a raised error.
@@ -2939,23 +2944,23 @@ is copied from, and `error.as(JoobQ::Coded).joobq_error_code` gives the entry of
 Ranges: JQ-1xx configuration, JQ-2xx Redis and storage, JQ-3xx jobs and queues, JQ-4xx payload encryption, JQ-5xx
 management API (no codes yet).
 
-Other JoobQ products use the same scheme and the same `https://joobq.io/errors/JQ-xxx` pages, so a code means one thing
+Other JoobQ products use the same scheme and that same reference page, so a code means one thing
 everywhere: JQ-7xx are JoobQ Pro (workflows, batches, rate limits; JQ-6xx were its licence-key errors, retired in 0.9.0 and never reused), JQ-8xx and JQ-8000 and up are the JoobQUI
 console and API, and JQ-9xx are the nine SDKs. This page lists only the JQ-1xx to JQ-5xx codes that JoobQ itself raises;
-the full registry is `errors/codes.json` in the joobqui repository.
+the reference page lists them all, from the registry `errors/codes.json` in the joobqui repository.
 
 | Code | Title | What it means | What to do |
 | --- | --- | --- | --- |
-| [JQ-101](https://joobq.io/errors/JQ-101) | Configuration not initialized | JoobQ.config was read while no configuration was set, for example right after JoobQ.reset_config. | Set the configuration before using JoobQ: JoobQ.configure, JoobQ.set_config or one of the JoobQ.initialize_config loaders. |
-| [JQ-102](https://joobq.io/errors/JQ-102) | Configuration file not found | The YAML configuration file given to the loader does not exist or could not be read. | Check the path (a relative one is expanded from the working directory); load_from_file reports a missing file as JQ-105 with this code inside its message. |
-| [JQ-103](https://joobq.io/errors/JQ-103) | Invalid YAML syntax | The configuration text is not valid YAML, so nothing in it was applied. | Fix the YAML at the line and column the message gives (indentation, quotes, a missing colon). |
-| [JQ-104](https://joobq.io/errors/JQ-104) | Invalid configuration value | A setting is missing or out of range: a YAML key the schema requires, a value of the wrong type, or a Configure setting (retries, timeouts, batch sizes, TTLs) outside its allowed range. | Correct the setting the message names to the range it states; a job class must also be registered with QueueFactory.register_job_type before a queue names it. |
-| [JQ-105](https://joobq.io/errors/JQ-105) | Configuration could not be loaded | Loading or mapping a configuration file or text failed; the message carries the underlying error. | Read the cause in the message (it may carry its own JQ code) and fix the file, the path or the Redis settings it names. |
-| [JQ-201](https://joobq.io/errors/JQ-201) | Redis is not durable enough for the durable runtime | The durable delivery runtime refuses a Redis that could lose acknowledged writes or evict keys. | Configure Redis with appendonly yes, appendfsync always and maxmemory-policy noeviction, or build the runtime with production: false outside production. |
-| [JQ-301](https://joobq.io/errors/JQ-301) | Job class not registered | A queue was requested for a job class that QueueFactory does not know, so the queue cannot be created. | Call QueueFactory.register_job_type(YourJob) before the queue is created, and use the exact class name in the YAML job_class. |
-| [JQ-302](https://joobq.io/errors/JQ-302) | Job failed and must not be retried | The job raised NonRetryableError (or a subclass): running it again cannot succeed, so it goes to the dead letter queue whatever retries it has left. | Fix the cause the message names (bad input, a missing record), then enqueue a new job or retry it from the dead letter queue. |
-| [JQ-401](https://joobq.io/errors/JQ-401) | Sealed payload value cannot be opened | A value of an encrypted job property is not sealed, was sealed with a key that is not configured, is damaged, or fails authentication. | Configure every key the stored jobs were sealed with (old keys open, the first one seals); a job that still cannot be opened was altered or belongs to another class or property. |
-| [JQ-402](https://joobq.io/errors/JQ-402) | Payload encryption keys missing or malformed | No payload key is configured, or a key is not 32 bytes in 64 hex digits or base64, a key id is not 1 to 16 of a-z 0-9 _ -, or an id appears twice. | Set payload_encryption in JoobQ.configure, or JOOBQ_PAYLOAD_KEYS / JOOBQ_PAYLOAD_KEY, to valid id:key entries; workers keep such jobs queued until the keys are fixed. |
+| [JQ-101](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-101) | Configuration not initialized | JoobQ.config was read while no configuration was set, for example right after JoobQ.reset_config. | Set the configuration before using JoobQ: JoobQ.configure, JoobQ.set_config or one of the JoobQ.initialize_config loaders. |
+| [JQ-102](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-102) | Configuration file not found | The YAML configuration file given to the loader does not exist or could not be read. | Check the path (a relative one is expanded from the working directory); load_from_file reports a missing file as JQ-105 with this code inside its message. |
+| [JQ-103](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-103) | Invalid YAML syntax | The configuration text is not valid YAML, so nothing in it was applied. | Fix the YAML at the line and column the message gives (indentation, quotes, a missing colon). |
+| [JQ-104](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-104) | Invalid configuration value | A setting is missing or out of range: a YAML key the schema requires, a value of the wrong type, or a Configure setting (retries, timeouts, batch sizes, TTLs) outside its allowed range. | Correct the setting the message names to the range it states; a job class must also be registered with QueueFactory.register_job_type before a queue names it. |
+| [JQ-105](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-105) | Configuration could not be loaded | Loading or mapping a configuration file or text failed; the message carries the underlying error. | Read the cause in the message (it may carry its own JQ code) and fix the file, the path or the Redis settings it names. |
+| [JQ-201](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-201) | Redis is not durable enough for the durable runtime | The durable delivery runtime refuses a Redis that could lose acknowledged writes or evict keys. | Configure Redis with appendonly yes, appendfsync always and maxmemory-policy noeviction, or build the runtime with production: false outside production. |
+| [JQ-301](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-301) | Job class not registered | A queue was requested for a job class that QueueFactory does not know, so the queue cannot be created. | Call QueueFactory.register_job_type(YourJob) before the queue is created, and use the exact class name in the YAML job_class. |
+| [JQ-302](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-302) | Job failed and must not be retried | The job raised NonRetryableError (or a subclass): running it again cannot succeed, so it goes to the dead letter queue whatever retries it has left. | Fix the cause the message names (bad input, a missing record), then enqueue a new job or retry it from the dead letter queue. |
+| [JQ-401](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-401) | Sealed payload value cannot be opened | A value of an encrypted job property is not sealed, was sealed with a key that is not configured, is damaged, or fails authentication. | Configure every key the stored jobs were sealed with (old keys open, the first one seals); a job that still cannot be opened was altered or belongs to another class or property. |
+| [JQ-402](https://azutoolkit.org/docs/joobqui/reference/error-codes#JQ-402) | Payload encryption keys missing or malformed | No payload key is configured, or a key is not 32 bytes in 64 hex digits or base64, a key id is not 1 to 16 of a-z 0-9 _ -, or an id appears twice. | Set payload_encryption in JoobQ.configure, or JOOBQ_PAYLOAD_KEYS / JOOBQ_PAYLOAD_KEY, to valid id:key entries; workers keep such jobs queued until the keys are fixed. |
 
 | Code | Raised as |
 | --- | --- |
@@ -3282,7 +3287,7 @@ See the [migration guide](/joobq/how-to/migrate-to-the-workflow-dsl) before conv
 
 *Reference · Core · Pro*
 
-JoobQ itself ships no command-line tool. These commands come from Azu CLI 0.1.62 and run inside an Azu application. Every `jobs:*` command also takes `--redis URL`, `--boot FILE`, `-e`/`--env NAME`, `-v`/`--verbose` and `-h`/`--help` (`jobs:ui` uses `-h` for `--host`, so its help is `--help` only).
+JoobQ itself ships no command-line tool. These commands come from Azu CLI 0.1.79 and run inside an Azu application. Every `jobs:*` command also takes `--redis URL`, `--boot FILE`, `-e`/`--env NAME`, `-v`/`--verbose` and `-h`/`--help` (`jobs:ui` uses `-h` for `--host`, so its help is `--help` only).
 
 | Command | Description | Options |
 | --- | --- | --- |
@@ -3314,7 +3319,7 @@ Mutating commands (`jobs:pause`, `jobs:resume`, `jobs:retry`, `jobs:clear`) take
 ## See also
 
 - [Use JoobQ in an Azu application](/joobq/how-to/use-joobq-in-azu)
-- [CLI commands and host binaries](https://joobq-website.onrender.com/docs/reference/cli-commands): the JoobQUI binary's tasks.
+- [CLI commands and host binaries](https://azutoolkit.org/docs/joobqui/reference/cli): the JoobQUI binary's tasks.
 
 ---
 
@@ -3344,12 +3349,12 @@ Explanation pages give the background behind the tasks: the model, the trade-off
 * [Workflows and sagas](/joobq/explanation/durable-workflows) · Pro
 * [Batches and unique jobs](/joobq/explanation/distributed-coordination) · Pro · Preview
 * [Delivery](/joobq/explanation/delivery) · Core · Preview
-* [Polyglot SDKs and the gateway](https://joobq-website.onrender.com/docs/explanation/how-workers-run-your-code) · JoobQUI
+* [Polyglot SDKs and the gateway](https://azutoolkit.org/docs/joobqui/workers/) · JoobQUI
 
 ## Production Ops
 
 * [Live observability and metrics](/joobq/explanation/metrics-and-observability) · Core · Pro · JoobQUI
-* [Security model](https://joobq-website.onrender.com/docs/explanation/security-audit-and-redaction) · Core · JoobQUI
+* [Security model](https://azutoolkit.org/docs/joobqui/evaluate/security) · Core · JoobQUI
 
 ---
 
@@ -3548,8 +3553,8 @@ JoobQUI instances elect a leader per role with a Redis lease (`joobqui:lease:ale
 ## Next steps
 
 - [Deploy workers](/joobq/how-to/deploy-workers): run the worker process under a supervisor.
-- [Polyglot SDKs and the gateway](https://joobq-website.onrender.com/docs/explanation/how-workers-run-your-code): how SDK workers reach JoobQUI.
-- [Deploy self-hosted JoobQUI](https://joobq-website.onrender.com/docs/how-to/deploy-licensed-self-hosted).
+- [Polyglot SDKs and the gateway](https://azutoolkit.org/docs/joobqui/workers/): how SDK workers reach JoobQUI.
+- [Deploy self-hosted JoobQUI](https://azutoolkit.org/docs/joobqui/operate/deploy/).
 
 ---
 
@@ -3616,14 +3621,14 @@ Pro needs no licence key. Until 0.8 it was the separate `joobq_pro` shard and di
 The full, row-by-row list is the [feature matrix](/joobq/reference/compatibility).
 
 ::: info
-**JoobQUI** is sold as self-hosted software that you run next to your Redis and PostgreSQL. The JoobQ portal (app.joobq.io) is where you buy the licence and get the licence token you set as `JOOBQUI_LICENSE`: see [Get a licence and connect your deployment](/joobq/how-to/#production-ops).
+**JoobQUI** is free, MIT-licensed, self-hosted software that you run next to your Redis and PostgreSQL. It needs no licence: see the [JoobQUI documentation](https://azutoolkit.org/docs/joobqui/).
 :::
 
 ## Next steps
 
 - [Why JoobQ](/joobq/explanation/why-joobq): what each layer is good at.
 - [Add Pro to an existing application](/joobq/how-to/add-pro).
-- [Deploy self-hosted JoobQUI](https://joobq-website.onrender.com/docs/how-to/deploy-licensed-self-hosted).
+- [Deploy self-hosted JoobQUI](https://azutoolkit.org/docs/joobqui/operate/deploy/).
 
 ---
 
@@ -3717,7 +3722,7 @@ Your own properties (`invoice_id`, `email`) sit next to the fields JoobQ adds. P
 | `error` | named tuple or `nil` | `nil` | The last failure, set when a run raises |
 
 ::: info
-**JoobQUI.** The console's job pages read this stored JSON. Argument names that look secret (`password`, `token`, `auth`, ...) are masked there, and fields declared with `encrypted_property` are sealed before they reach Redis. See [Security model](https://joobq-website.onrender.com/docs/explanation/security-audit-and-redaction).
+**JoobQUI.** The console's job pages read this stored JSON. Argument names that look secret (`password`, `token`, `auth`, ...) are masked there, and fields declared with `encrypted_property` are sealed before they reach Redis. See [Security model](https://azutoolkit.org/docs/joobqui/evaluate/security).
 :::
 
 ::: warning
@@ -4067,7 +4072,7 @@ The DLQ is a Redis sorted set that grows until you purge it: `dead_letter_ttl` i
 ## Next steps
 
 - [Handle failures](/joobq/how-to/handle-failures): choose what to retry and what to stop.
-- [Triage, redrive and export dead letters](https://joobq-website.onrender.com/docs/how-to/triage-and-redrive-dead-letters): the console workflow.
+- [Triage, redrive and export dead letters](https://azutoolkit.org/docs/joobqui/develop/dead-letters): the console workflow.
 - [Jobs and payloads](/joobq/explanation/job-lifecycle): the fields a dead letter keeps.
 
 ---
@@ -4169,7 +4174,7 @@ Every failure was only logged. To keep retries, make the recurring callback enqu
 
 - [Schedule jobs](/joobq/how-to/schedule-jobs): delayed and recurring jobs, step by step.
 - [Workflows and sagas](/joobq/explanation/durable-workflows): what a workflow schedule starts.
-- [Automate schedules and alerts](https://joobq-website.onrender.com/docs/tutorials/03-schedules-and-alerts): the console tutorial.
+- [Automate schedules and alerts](https://azutoolkit.org/docs/joobqui/develop/schedules): the console tutorial.
 
 ---
 
@@ -4890,8 +4895,8 @@ Pro's `WebhookAlertHandler` only logs that it would send a webhook. For alert no
 ## Next steps
 
 - [Measure performance](/joobq/how-to/measure-performance): measure your own workload.
-- [Security model](https://joobq-website.onrender.com/docs/explanation/security-audit-and-redaction): who can read `/metrics` and the stream.
-- [HTTP API, WebSockets, metrics and webhooks](https://joobq-website.onrender.com/docs/reference/api-and-webhooks): every route.
+- [Security model](https://azutoolkit.org/docs/joobqui/evaluate/security): who can read `/metrics` and the stream.
+- [HTTP API, WebSockets, metrics and webhooks](https://azutoolkit.org/docs/joobqui/reference/rest-api): every route.
 
 ---
 
@@ -4965,19 +4970,19 @@ Fragments marked as illustrative show an integration point; they are not standal
 The original book baseline (Core v0.5.1 / Pro v0.2.0) was validated locally on **October 30, 2026**, Linux x86_64, Crystal **1.22.1**, Redis **8.0.2**:
 
 - Five executable fixtures passed, including SIGTERM, retry/DLQ/replay, workflow results, coordination, and metrics shutdown. The fixture runtimes were roughly 0.1–3.4 seconds after compilation; these are test timings, not throughput benchmarks.
-- GitBook navigation, internal links/anchors, code-block classification, exact quick-start source matching, and five checker regression tests passed.
-- All **ten Mermaid diagrams** rendered to SVG using Mermaid **11.17.2** (installed with Mermaid CLI 11.12.0) in Chromium over a local HTTP preview. This is a syntax/render check, not a hosted GitBook preview.
+- Docs navigation, internal links/anchors, code-block classification, exact quick-start source matching, and five checker regression tests passed.
+- All **ten Mermaid diagrams** rendered to SVG using Mermaid **11.17.2** (installed with Mermaid CLI 11.12.0) in Chromium over a local HTTP preview. This is a syntax/render check, not a preview of the published site.
 - Azu CLI source at `v0.1.59` (`dbf1cc5aa949cbbfc507eec87ae6bed83c2af2a0`) was built locally. The generator/operator walkthrough passed against the Core fixture, including the explicitly empty worker registry in this release. CLI build dependencies used the existing development installation; the Core/Pro example graphs were installed from their release constraints and locked separately.
 
 CI repeats the Core fixtures against the released Core graph and the Pro fixtures against the checkout, both on Redis 8.0.6; neither needs credentials. Hosted CI status belongs to the pull requests and must be checked before merge.
 
-These checks do not establish a production throughput guarantee, complete chaos coverage, deployment-specific TLS/failover behavior, or GitBook publication. Screenshot markers are editorial requests, not captured images. Mermaid rendering and GitBook sync status are reported separately.
+These checks do not establish a production throughput guarantee, complete chaos coverage, deployment-specific TLS/failover behavior, or publication of the docs. Screenshot markers are editorial requests, not captured images. Mermaid rendering and publication status are reported separately.
 
 ## Workflow DSL release checks
 
 The Core fixture is pinned to **Core v0.8.3**; the Pro examples run against the source in this repository, where Pro has lived since 0.9.0 (before that it was the separate `joobq_pro` shard, last released as v0.8.0). The records below describe the earlier v0.2.2 baseline of that shard. The [DSL guide](/joobq/tutorials/parallel-workflow-dsl) and the workflow fixtures were first written against **Pro v0.2.2**, release commit `92879b94a3be2580e749f3a0acc829b9276040dc`. `examples/docs/pro/workflow_dsl.cr` is checked against the book and Pro's example (apart from the local source require). At that baseline a private Pro documentation workflow pinned this release, compiled all eight Pro fixture programs, and ran them against disposable Redis; CI now runs them from this repository.
 
-Validated locally on **October 30, 2026** with Crystal **1.22.1** and Redis **8.0.2**: all **eleven** fixture programs present at that revision passed (three Core, eight Pro), including approval/query, compensation, a separate producer/worker probe, coordination, observability, retry/DLQ/replay, and SIGTERM shutdown. Dependencies were installed from the frozen Core v0.5.1 and Pro v0.2.2 fixture graphs. The GitBook checker and its five regression tests passed. All 17 Mermaid diagrams rendered in Chromium with Mermaid 11.17.2. The Kubernetes manifest parsed successfully, with matching selectors, volume references, and shutdown budget checks; it was not applied to a cluster. The systemd unit and managed-cloud topology remain deployment recipes to validate in your own environment.
+Validated locally on **October 30, 2026** with Crystal **1.22.1** and Redis **8.0.2**: all **eleven** fixture programs present at that revision passed (three Core, eight Pro), including approval/query, compensation, a separate producer/worker probe, coordination, observability, retry/DLQ/replay, and SIGTERM shutdown. Dependencies were installed from the frozen Core v0.5.1 and Pro v0.2.2 fixture graphs. The docs checker and its five regression tests passed. All 17 Mermaid diagrams rendered in Chromium with Mermaid 11.17.2. The Kubernetes manifest parsed successfully, with matching selectors, volume references, and shutdown budget checks; it was not applied to a cluster. The systemd unit and managed-cloud topology remain deployment recipes to validate in your own environment.
 
 Use `python3 scripts/test_docs_examples.py --edition pro`, after `shards install` at the repository root, to repeat the Pro checks, including the producer probe before worker shutdown.
 
@@ -5020,9 +5025,9 @@ The lifecycle fixture now checks reader-only authorization and rejects reader mu
 
 Keep every page in `SUMMARY.md`, preserve existing URLs where practical, and update the compatibility matrix when changing dependencies. Use titled code blocks, focused hints, and diagrams where they explain a boundary. Keep credentials, private internals, and licensing implementation out of public examples.
 
-Generate Crystal API reference output into ignored `docs/api/` (for example, `crystal docs --output docs/api`), rather than mixing generated HTML with authored GitBook pages.
+Generate Crystal API reference output into ignored `docs/api/` (for example, `crystal docs --output docs/api`), rather than mixing generated HTML with authored pages.
 
-For Site Git Sync, use the root `gitbook-docs.yaml`, which maps the unified book to `docs/`. The existing `.gitbook.yaml` and `docs/SUMMARY.md` retain the book navigation. Review the GitBook preview (including diagrams and relative links) and verify a repository sync before claiming publication. `scripts/check_docs.py` (CI job `book`) checks both Git Sync files: that `gitbook-docs.yaml` maps an existing directory to `./docs/`, and that every `.gitbook.yaml` redirect has a target page and is not shadowing a live page. A merged Markdown change alone does not prove that the hosted book updated.
+The docs portal (<https://azutoolkit.org/docs/joobq/>) builds `docs/` from `master` with `docs/SUMMARY.md` as its navigation; a page's address is its path under `docs/`. `scripts/check_docs.py` (CI job `book`) checks the navigation, links and markup. A merged Markdown change is published by the portal's next build, not by this repository.
 
 ---
 
