@@ -106,6 +106,7 @@ FROM crystallang/crystal:1.22.3 AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev lld libsqlite3-dev \
  && rm -rf /var/lib/apt/lists/*
+# Link with lld: the image's binutils 2.46 `ld` can break a large binary (`undefined symbol: environ` at start).
 ENV CC="cc -fuse-ld=lld"
 WORKDIR /app
 COPY shard.yml shard.lock* ./
