@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JoobQ: background jobs and workflows for Crystal · Azu Toolkit</title>
-<meta name="description" content="JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron schedules.">
+<meta name="description" content="JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron, with the JoobQUI console.">
 
 <link rel="canonical" href="https://azutoolkit.org/ecosystem/joobq/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="JoobQ: background jobs and workflows for Crystal · Azu Toolkit">
-<meta property="og:description" content="JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron schedules.">
+<meta property="og:description" content="JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron, with the JoobQUI console.">
 <meta property="og:url" content="https://azutoolkit.org/ecosystem/joobq/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="JoobQ: background jobs and workflows for Crystal · Azu Toolkit">
-<meta name="twitter:description" content="JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron schedules.">
+<meta name="twitter:description" content="JoobQ runs background jobs and durable workflows for Crystal on your own Redis: typed jobs, retries, dead letters and cron, with the JoobQUI console.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"JoobQ","description":"Background jobs and durable workflows for Crystal on your own Redis.","codeRepository":"https://github.com/azutoolkit/joobq","programmingLanguage":{"@type":"ComputerLanguage","name":"Crystal","url":"https://crystal-lang.org/"},"license":"https://opensource.org/licenses/MIT","url":"https://azutoolkit.org/ecosystem/joobq/"}]}</script>
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -121,6 +121,7 @@
       <article class="card"><h3>Cron and delayed jobs</h3><p>Recurring jobs on a cron schedule, and jobs that run after a delay.</p></article>
       <article class="card"><h3>Throttling and priorities</h3><p>Rate limits per queue, and a worker count per queue so the important ones get more of the machine.</p></article>
       <article class="card"><h3>At-least-once delivery</h3><p>A job can run more than once, so write jobs that tolerate redelivery. A worker that is stopped finishes its job first.</p></article>
+      <article class="card"><h3>A console: JoobQUI</h3><p>Queues, dead letters, workers and workflow runs in the browser, live. Free, MIT licensed and hosted by you. <a href="#console">See JoobQUI</a>.</p></article>
     </div>
   </div>
 </section>
@@ -176,7 +177,7 @@
       <p class="eyebrow">Workflows</p>
       <h2>Work that outlives the process running it</h2>
       <p class="lead">A workflow is a declared graph of steps. Each state change is an event appended to the run's history in Redis, and the state is always rebuilt from that history, so a run continues after a worker crashes or is redeployed.</p>
-      <p>Workflows come from JoobQ Pro, which ships in the JoobQ shard and loads with <code>require "joobq/pro"</code>: activities run as ordinary JoobQ jobs on the queues you already have.</p>
+      <p>Workflows ship in the JoobQ shard: activities run as ordinary JoobQ jobs on the queues you already have. <a href="#console">JoobQUI</a>, the console, shows each run as a live graph.</p>
       <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows">Build and run workflows <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div>
@@ -194,7 +195,7 @@
 
 worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</span>::<span class="tok-t">Worker</span>.new.register(<span class="tok-t">Checkout</span>).start</code></pre>
 </div>
-      <p class="sim">A charge retried up to three times, then a wait of up to an hour for an <code>approve</code> signal: the JoobQ Pro workflow DSL.</p>
+      <p class="sim">A charge retried up to three times, then a wait of up to an hour for an <code>approve</code> signal: the JoobQ workflow DSL.</p>
     </div>
   </div>
   <div class="wrap">
@@ -204,9 +205,20 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
       <article class="card"><h3>Retries and timeouts per step</h3><p>Backoff, errors that are not retried, a timeout, a heartbeat and a limit on time spent queued, each set on the step. A timeout on the definition bounds the whole run.</p></article>
       <article class="card"><h3>Signals and queries</h3><p>Send a run a signal from any process, ask it for its state, or wait for its result. Starting a run twice with the same id starts it once.</p></article>
       <article class="card"><h3>Find runs by what they are about</h3><p>Typed search attributes, such as a customer or a total, set at the start or from inside an activity, and a filter to list runs by them.</p></article>
-      <article class="card"><h3>Controls for operators</h3><p>Cancel a run, which compensates first, terminate it, or retry one failed step. Cancelling and terminating reach child workflows too.</p></article>
+      <article class="card"><h3>Controls for operators</h3><p>Cancel a run, which compensates first, terminate it, or retry one failed step, from code or from JoobQUI. Cancelling and terminating reach child workflows too.</p></article>
     </div>
     <div class="note reveal mt-m"><strong>What it relies on.</strong> A run can only be rebuilt from history Redis kept, and an activity can run more than once: configure Redis to persist, and make activities idempotent with the key the activity context gives them.</div>
+    <div class="reveal mt-l">
+      <h3>Watch a run in JoobQUI</h3>
+      <p>Open a run to see its steps, its history and its search attributes. Signal it, query it, cancel it or retry a failed step from the same page. <a href="https://azutoolkit.org/docs/joobqui/develop/workflows/operations">Operating runs</a></p>
+      <div class="mt-m"><figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Workflows</span></div>
+    <a class="capture-link" href="../../assets/img/shots/joobqui-workflow.webp"><img src="../../assets/img/shots/joobqui-workflow.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="A workflow run in the JoobQUI console in mock mode: its search attributes, a history slider, and a graph where three completed extract steps feed a running transform step, followed by two pending steps."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>One run as a graph: three extract steps done, <code>transform</code> running, two steps pending. The slider above it replays the run's history. The console is in its mock mode: the data is synthetic.</figcaption>
+</figure></div>
+    </div>
   </div>
 </section>
 <section class="section-tight">
@@ -220,7 +232,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
         <tbody>
           <tr><th scope="row">Jobs, retries, dead letters and cron in a Crystal application</th><td>The JoobQ shard</td><td>MIT, free</td></tr>
           <tr><th scope="row">Workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET or Elixir, on queues every language shares</th><td><a href="https://azutoolkit.org/docs/joobqui/develop/">The JoobQ SDKs</a></td><td>SDKs are MIT; they connect to a JoobQUI server</td></tr>
-          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://azutoolkit.org/docs/joobqui/develop/workflows/">JoobQ Pro</a>, in the JoobQ shard</td><td>MIT, free</td></tr>
+          <tr><th scope="row"><a href="#workflows">Durable workflows</a>, sagas with compensation, batches, unique jobs, rate limits</th><td><a href="https://azutoolkit.org/docs/joobq/explanation/durable-workflows">The JoobQ shard</a></td><td>MIT, free</td></tr>
           <tr><th scope="row"><a href="#console">A console for operators</a>: live queues, dead-letter triage, roles, audit log</th><td><a href="https://azutoolkit.org/docs/joobqui/">JoobQUI</a>, self-hosted on your servers</td><td>MIT, free</td></tr>
         </tbody>
       </table>
@@ -232,7 +244,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
     <div class="section-head">
       <p class="eyebrow">JoobQUI</p>
       <h2>A console for the people on call</h2>
-      <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, free application (MIT) that you host on your own servers, next to your Redis.</p>
+      <p class="lead">JoobQUI is the operator console for JoobQ: queues, jobs, dead letters, workers and workflow runs in the browser, live. It is a separate, free application (MIT) that you host on your own servers. It works on the Redis your workers already use, and keeps its accounts and audit log in a PostgreSQL database.</p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -243,10 +255,10 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
 </figure>
     <div class="kit-split kit-even mt-l"><figure class="capture capture-web">
   <div class="window">
-    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Workflows</span></div>
-    <a class="capture-link" href="../../assets/img/shots/joobqui-workflow.webp"><img src="../../assets/img/shots/joobqui-workflow.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="A workflow run in the JoobQUI console in mock mode: its search attributes, a history slider, and a graph where three completed extract steps feed a running transform step, followed by two pending steps."><span class="sr-only"> (opens the full-size image)</span></a>
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Queues</span></div>
+    <a class="capture-link" href="../../assets/img/shots/joobqui-queues.webp"><img src="../../assets/img/shots/joobqui-queues.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
-  <figcaption>One run as a graph: three extract steps done, <code>transform</code> running, two steps pending. The slider above it replays the run's history.</figcaption>
+  <figcaption>A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.</figcaption>
 </figure><figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Dead letters</span></div>
@@ -254,14 +266,7 @@ worker = <span class="tok-t">JoobQPro</span>::<span class="tok-t">Workflows</spa
   </div>
   <figcaption>Dead letters, each with its queue and the error that stopped it.</figcaption>
 </figure></div>
-    <div class="mt-l"><figure class="capture capture-web">
-  <div class="window">
-    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">JoobQUI · Queues</span></div>
-    <a class="capture-link" href="../../assets/img/shots/joobqui-queues.webp"><img src="../../assets/img/shots/joobqui-queues.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons."><span class="sr-only"> (opens the full-size image)</span></a>
-  </div>
-  <figcaption>A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.</figcaption>
-</figure></div>
-    <p class="mt-m"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/joobqui/">JoobQUI documentation <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="mt-m"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/joobqui/quickstart">Install JoobQUI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/joobqui/">JoobQUI documentation <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 

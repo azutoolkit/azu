@@ -274,43 +274,43 @@
           <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/joobq-bridge">JoobQ bridge</a></p>
         </li>
 <li>
-          <h3>Durable workflows <span class="tag">JoobQ Pro</span></h3>
-          <p>JoobQ Pro runs several steps as one unit: activities in sequence or in <code>parallel</code>, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed.</p>
+          <h3>Durable workflows <span class="tag">JoobQ</span></h3>
+          <p>JoobQ runs several steps as one unit: activities in sequence or in <code>parallel</code>, signals, queries, updates, timers and child workflows. Every state change is kept as history in Redis, so a run continues after a worker crashes or is redeployed.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/joobq/explanation/durable-workflows">Workflows and sagas</a> <a href="https://azutoolkit.org/docs/joobq/how-to/build-and-run-workflows">Build and run workflows</a></p>
         </li>
 <li>
-          <h3>Sagas and lifecycle controls <span class="tag">JoobQ Pro</span></h3>
+          <h3>Sagas and lifecycle controls <span class="tag">JoobQ</span></h3>
           <p>A step can name a compensating activity; when the workflow fails, is cancelled or times out, the compensations run newest first. A run can be cancelled, terminated, or have one failed step retried, and cancellation scopes and continue-as-new keep long runs manageable.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/joobq/how-to/sagas-and-compensation">Compensate with a saga</a> <a href="https://azutoolkit.org/docs/joobq/reference/workflow-lifecycle-controls">Lifecycle controls</a></p>
         </li>
 <li>
-          <h3>Workflow schedules and build ids <span class="tag">JoobQ Pro</span></h3>
+          <h3>Workflow schedules and build ids <span class="tag">JoobQ</span></h3>
           <p>Start workflows on a schedule with an overlap policy, catch-up and a time zone, and pin runs to a worker build id so a deploy does not change the code under a run that already started.</p>
-          <p class="links"><a href="https://azutoolkit.org/docs/joobq/reference/pro-api">Pro API</a> <a href="https://azutoolkit.org/docs/joobq/how-to/operate-and-upgrade">Operate and upgrade</a></p>
+          <p class="links"><a href="https://azutoolkit.org/docs/joobq/reference/pro-api">Workflow schedules and builds</a> <a href="https://azutoolkit.org/docs/joobq/how-to/operate-and-upgrade">Operate and upgrade</a></p>
         </li>
 <li>
-          <h3>Rate limits across processes <span class="tag">JoobQ Pro</span></h3>
-          <p>JoobQ's own throttle counts inside one process; Pro's <code>RateLimiter</code> limits how often a job class starts across every worker process, which is what protects a shared API.</p>
+          <h3>Rate limits across processes <span class="tag">JoobQ</span></h3>
+          <p>A queue's throttle counts inside one process; <code>RateLimiter</code> limits how often a job class starts across every worker process, which is what protects a shared API.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/joobq/how-to/rate-limit-a-job-class">Rate-limit a job class</a> <a href="https://azutoolkit.org/docs/joobq/explanation/rate-limiting-and-throttling">Rate limiting and throttling</a></p>
         </li>
 <li>
-          <h3>Batches and unique jobs <span class="tag">JoobQ Pro</span></h3>
+          <h3>Batches and unique jobs <span class="tag">JoobQ</span></h3>
           <p>Durable batches group jobs and track them as one, and unique admission refuses a second job with the same identity. Both are a preview.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/joobq/explanation/distributed-coordination">Batches and unique jobs</a></p>
         </li>
 <li>
-          <h3>Metrics and alert rules <span class="tag">JoobQ Pro</span></h3>
-          <p>Pro adds run-time percentiles and the <code>/joobq/metrics</code>, <code>/joobq/percentiles</code> and <code>/joobq/alerts</code> routes to JoobQ's management API, and alert rules that write to the log.</p>
+          <h3>Metrics and alert rules <span class="tag">JoobQ</span></h3>
+          <p>Run-time percentiles, the <code>/joobq/metrics</code>, <code>/joobq/percentiles</code> and <code>/joobq/alerts</code> routes on JoobQ's management API, and alert rules that write to the log.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/joobq/explanation/metrics-and-observability">Live observability and metrics</a></p>
         </li>
 <li>
           <h3>Operator console <span class="tag">JoobQUI</span></h3>
-          <p>JoobQUI is a separate, commercial console that you host next to your Redis: queues, jobs, workers and dead letters in the browser, live. Pause, resume or clear a queue, set its concurrency, and list, redrive, purge or export dead letters as CSV or JSON.</p>
-          <p class="links"><a href="https://azutoolkit.org/docs/joobq/explanation/pro-features">Open Source vs Pro vs JoobQUI</a> <a href="https://www.joobq.io/console">JoobQUI</a></p>
+          <p>JoobQUI is a separate, free console (MIT) that you host next to your Redis: queues, jobs, workers and dead letters in the browser, live. Pause, resume or clear a queue, set its concurrency, and list, redrive, purge or export dead letters as CSV or JSON.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/joobqui/">JoobQUI</a> <a href="https://azutoolkit.org/docs/joobqui/quickstart">Install JoobQUI</a></p>
         </li>
 <li>
           <h3>Workflow runs in the console <span class="tag">JoobQUI</span></h3>
-          <p>Each Pro workflow run with its history and graph; signal, query or update a run, cancel or terminate it, retry one step, and create, trigger or backfill workflow schedules.</p>
+          <p>Each workflow run with its history and graph; signal, query or update a run, cancel or terminate it, retry one step, and create, trigger or backfill workflow schedules.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/joobq/reference/feature-matrix#workflows">Feature matrix</a></p>
         </li>
 <li>
@@ -325,8 +325,8 @@
         </li>
 <li>
           <h3>Workers in other languages <span class="tag">JoobQUI</span></h3>
-          <p>The SDK gateway lets workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP and .NET share queues with your Crystal workers.</p>
-          <p class="links"><a href="https://www.joobq.io/languages">JoobQ SDKs</a></p>
+          <p>The SDK gateway lets workers in Python, TypeScript, Ruby, Go, Rust, Java, PHP, .NET and Elixir share queues with your Crystal workers.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/joobqui/develop/">JoobQ SDKs</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="mail">

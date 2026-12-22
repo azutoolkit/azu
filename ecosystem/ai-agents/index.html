@@ -243,7 +243,7 @@
         <div class="pillar-text">
           <h3>Durable runs, a person decides</h3>
           <p class="badges"><span class="badge badge-shipped">Shipped</span></p>
-          <p>A JoobQ workflow keeps every state change as history in Redis, so a run that waits an hour for a decision survives a deploy. <code>wait_for</code> pauses it without holding a worker; the signal comes from an endpoint you authenticate, after you checked that the caller may approve. For one call rather than a whole run, <code>mcp_tool ..., confirm: true</code> asks the handler's <code>approval</code> before the endpoint runs. <a href="https://azutoolkit.org/docs/joobq/how-to/wait-for-approval">Wait for approval</a> · <a href="../../ecosystem/joobq/#workflows">JoobQ workflows</a></p>
+          <p>A JoobQ workflow keeps every state change as history in Redis, so a run that waits an hour for a decision survives a deploy. <code>wait_for</code> pauses it without holding a worker; the signal comes from an endpoint you authenticate, after you checked that the caller may approve. Operators can follow and signal the same run in <a href="../../ecosystem/joobq/#console">JoobQUI</a>, the self-hosted console. For one call rather than a whole run, <code>mcp_tool ..., confirm: true</code> asks the handler's <code>approval</code> before the endpoint runs. <a href="https://azutoolkit.org/docs/joobq/how-to/wait-for-approval">Wait for approval</a> · <a href="../../ecosystem/joobq/#workflows">JoobQ workflows</a></p>
         </div>
         <div class="pair">
           <div class="window" data-copy>
@@ -273,7 +273,7 @@ worker.client.result(id, timeout: <span class="tok-n">10</span>.seconds)[<span c
 <span class="tok-c"># =&gt; &quot;Approved order 42&quot;</span></code></pre>
 </div>
         </div>
-        <p class="sim">From JoobQ's "Wait for approval" guide, whose full example is run in that project's CI. Workflows load with <code>require "joobq/pro"</code>, which ships in the JoobQ shard.</p>
+        <p class="sim">From JoobQ's "Wait for approval" guide, whose full example is run in that project's CI. Workflows ship in the JoobQ shard.</p>
       </div>
 
       <div class="pillar-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0">
@@ -411,7 +411,7 @@ bash scripts/install.sh --target all</code></pre>
     <div>
       <div class="kicker"><p class="eyebrow">Model Context Protocol</p><span class="badge badge-preview">Preview</span></div>
       <h2>The toolkit as tools for your assistant</h2>
-      <p class="lead">Azu Toolkit MCP is a server written in Crystal that runs on your machine over stdio, with no hosted service. It covers Azu, the CLI, CQL, JoobQ, JoobQ Pro, Authly, Session and Schema.</p>
+      <p class="lead">Azu Toolkit MCP is a server written in Crystal that runs on your machine over stdio, with no hosted service. It covers Azu, the CLI, CQL, JoobQ, Authly, Session and Schema.</p>
       <p class="lead"><code>azu mcp</code> starts it or prints the configuration for your client; it does not change editor settings. With <code>azu dev --snapshot</code> the assistant reads the same telemetry as the terminal dashboard. It is not the server inside your app: that one is <code>azu/mcp</code>, <a href="#pillars">above</a>.</p>
       <p class="actions"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/cli/command-reference/azu-mcp">azu mcp <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://github.com/azutoolkit/mcp">Azu Toolkit MCP <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
@@ -642,7 +642,7 @@ bash scripts/install.sh --target all</code></pre>
           <tr role="row"><th role="rowheader" scope="row">Contract proofs: <code>azu verify</code> fails when a change alters a promise pinned in <code>azu.contracts.lock</code>; a person accepts it with <code>azu contracts:accept</code></th><td role="cell">Azu CLI, with Azu 1.11 or later; <a href="https://azutoolkit.org/docs/cli/command-reference/azu-verify">azu verify</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td role="cell">Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9; <a href="https://azutoolkit.org/docs/azu/reference/api/sim">Simulation</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td role="cell">Azu CLI</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ, <code>require "joobq/pro"</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ 0.9</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Durable runs with approvals: <code>Azu::Runs</code>, where an agent never approves</th><td role="cell">Azu 1.12, <code>require "azu/runs"</code>; <a href="https://azutoolkit.org/docs/azu/reference/api/runs">Runs</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens; <a href="https://azutoolkit.org/docs/azu/reference/api/auth">Authentication and authorization</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu 1.10; <a href="https://azutoolkit.org/docs/azu/reference/api/agents">Agents</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
