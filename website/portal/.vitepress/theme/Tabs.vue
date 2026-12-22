@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { provide, ref, useSlots } from "vue"
 
-// GitBook {% tabs %}: the titles come from the <Tab title="..."> children.
+// {% tabs %}: the titles come from the <Tab title="..."> children.
 const slots = useSlots()
 const titles = (slots.default?.() || []).filter(node => (node.props as any)?.title).map(node => (node.props as any).title as string)
 const active = ref(0)

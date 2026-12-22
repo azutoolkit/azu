@@ -239,7 +239,7 @@ jobs:
       - name: Compile the documented examples
         run: crystal run scripts/check_docs.cr -- $(grep -v '^#' docs/.checked)
 
-  # Every mermaid block of the docs, through Mermaid's own parser: GitBook shows a block that does not parse as
+  # Every mermaid block of the docs, through Mermaid's own parser: the docs portal shows a block that does not parse as
   # an error box, which no other check notices.
   docs-diagrams:
     needs: changes
