@@ -48,7 +48,7 @@ JSON String. It is opt-in because a large response can commit headers before ser
 
 An endpoint returns an object whose `render` produces the body; it is written to the connection by `<<`. Small
 bodies are buffered by the standard library and written when the endpoint returns, large ones leave while they are
-written. `Static` sends files with a weak `ETag` derived from the file's modification time, answers `304` to a matching
+written. `Static` sends files with a weak `ETag` derived from the file's modification time and size, answers `304` to a matching
 `If-None-Match`, serves byte ranges, and gzips or deflates compressible types larger than 860 bytes when the client
 accepts it. `Compression` gives other responses the
 standard library's gzip.

@@ -13,7 +13,7 @@ clients that do not ask for it.
 dependencies:
   http2:
     github: azutoolkit/http2
-    version: ~> 0.1.0
+    version: ~> 0.1.1
 ```
 
 ```bash
@@ -78,6 +78,7 @@ module MyApp
     config.http2.max_header_list_size = 16_384 # bytes of request headers
     config.http2.idle_timeout = 60.seconds     # a connection with no request in flight
     config.http2.stall_timeout = 30.seconds    # a client that stops reading a response, or goes silent mid-request
+    config.http2.min_transfer_rate = 1024      # bytes a second a client must send or take (SERVER_MIN_BODY_RATE)
     config.http2.drain_timeout = 30.seconds    # requests in flight when the server shuts down
   end
 end
@@ -86,11 +87,39 @@ end
 `SERVER_MAX_CONNECTIONS` counts HTTP/2 connections too. The other `SERVER_*` timeouts describe one HTTP/1 request on
 a connection and do not apply to HTTP/2 connections, which use the timeouts above.
 
+`min_transfer_rate` stops a client that sends a request body, or takes a response, a byte at a time to keep a handler
+busy: the time the server waits for it is paid for by its bytes, with `stall_timeout` of credit. A quiet event stream is not
+affected. Set it to 0 for request bodies that are meant to trickle in.
+
 A client that floods a connection (requests cancelled as soon as they are opened, endless header blocks, pings,
 settings, empty frames) is disconnected; `reset_burst`, `reset_rate`, `control_burst` and `control_rate` set how much
 is tolerated.
 
 To keep a build that requires `azu/http2` on HTTP/1.1, set `HTTP2_ENABLED=false`.
+
+## Make pages load faster
+
+- **Order.** Browsers say what they need first (the `Priority` header, RFC 9218), and responses are sent in that order.
+  In HTML, `fetchpriority="high"` on the main image is enough to use it.
+- **Early hints.** An endpoint that needs time can tell the browser what to load meanwhile (103 Early Hints):
+
+  ```crystal
+  def call : DashboardPage
+    early_hints "</app.css>; rel=preload; as=style"
+    DashboardPage.new(Reports.slow_query)
+  end
+  ```
+
+  Over HTTP/1.1 only the response carries the links.
+- **Compression.** `Static` compresses text files; add
+  [`Handler::Compression`](../../reference/handlers/built-in.md#handlercompression) for pages and JSON.
+- **Undo HTTP/1.1 workarounds.** One connection carries all requests, so spreading assets over several host names, or
+  packing small images into one, now costs more than it saves.
+
+### Behind a reverse proxy or CDN
+
+Browsers negotiate HTTP/2 with the proxy, not with the application, so the proxy decides about priorities and whether it
+passes 103 on. Turn off its response buffering for [event streams](../../reference/api/streaming.md).
 
 ## What stays on HTTP/1.1
 

@@ -3,7 +3,7 @@ require "mime"
 module Azu
   module Handler
     class Static < HTTP::StaticFileHandler
-      ZIPPED_FILE_EXTENSIONS = %w[.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf .woff .woff2]
+      ZIPPED_FILE_EXTENSIONS = %w[.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf]
 
       # A single byte range: `bytes=first-last`, `bytes=first-` or `bytes=-suffix`
       RANGE_HEADER = /\Abytes=(\d*)-(\d*)\z/
@@ -453,13 +453,24 @@ module Azu
       end
 
       private def etag(context, file_path)
-        etag = %(W/"#{File.info(file_path).modification_time.to_unix}")
-        context.response.headers["ETag"] = etag
-        return false if !context.request.headers["If-None-Match"]? || context.request.headers["If-None-Match"] != etag
+        info = File.info(file_path)
+        # The size as well: images built with fixed file times give a new version the time of the old one
+        etag = %("#{info.modification_time.to_unix_ns.to_s(16)}-#{info.size.to_s(16)}")
+        context.response.headers["ETag"] = "W/#{etag}"
+        return false unless matches?(context.request.headers["If-None-Match"]?, etag)
         context.response.headers.delete "Content-Type"
-        context.response.content_length = 0
         context.response.status_code = 304 # not modified
         true
+      end
+
+      # Whether an `If-None-Match` names the file's version: a list of tags, weak or not (RFC 9110, section 13.1.2).
+      private def matches?(header : String?, etag : String) : Bool
+        return false unless header
+        header.split(',') do |tag|
+          tag = tag.strip
+          return true if tag == "*" || tag.lchop("W/") == etag
+        end
+        false
       end
 
       # The type of the file by its last extension, nil when it is not one the handler serves.
@@ -537,7 +548,8 @@ module Azu
 
       private def deflate_endcoding(env, file)
         env.response.headers["Content-Encoding"] = "deflate"
-        Compress::Deflate::Writer.open(env.response) do |deflate|
+        # what HTTP calls deflate is the zlib format (RFC 9110, section 8.4.1.2)
+        Compress::Zlib::Writer.open(env.response) do |deflate|
           IO.copy(file, deflate)
         end
       end

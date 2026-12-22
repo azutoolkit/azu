@@ -24,6 +24,10 @@ module Azu
 
       def initialize
         super
+        {% if ::HTTP2::Server::Config.has_method?(:min_transfer_rate) %}
+          # the pace HTTP/1.1 clients must keep (`limits.min_body_rate`), here for responses too
+          self.min_transfer_rate = ServerLimitsConfiguration.integer("SERVER_MIN_BODY_RATE", min_transfer_rate)
+        {% end %}
         self.max_concurrent_streams = ServerLimitsConfiguration.integer("HTTP2_MAX_CONCURRENT_STREAMS", max_concurrent_streams)
       end
     end

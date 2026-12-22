@@ -796,6 +796,23 @@ module Azu
       Azu::Response::Empty.new
     end
 
+    # Tells the browser what the page will need while the endpoint still works on it (103 Early Hints, RFC 8297):
+    # `Link` values, sent at once and again with the response.
+    #
+    # ```
+    # early_hints "</app.css>; rel=preload; as=style", "<https://cdn.example.com>; rel=preconnect"
+    # ```
+    #
+    # Only HTTP/2 carries them (`azu/http2`), since old HTTP/1.1 clients can take a 103 for the response: elsewhere
+    # only the response has the links. Returns whether they were sent.
+    private def early_hints(*links : String) : Bool
+      links.each { |link| context.response.headers.add("Link", link) }
+      response = context.response
+      return false unless response.responds_to?(:early_hints)
+      response.early_hints(HTTP::Headers.new.tap { |hints| links.each { |link| hints.add("Link", link) } })
+      true
+    end
+
     # Adds http cookie to the response
     private def cookies(cookie : HTTP::Cookie)
       context.response.cookies << cookie
