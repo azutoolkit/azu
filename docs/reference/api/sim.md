@@ -106,6 +106,9 @@ outside with `Azu::Sim.external { ... }`.
 * `World#external_limit` (60 seconds of real time) bounds one wait; past it the universe fails with
   `EXTERNAL_TIMEOUT`.
 * The real time spent waiting is the report's `external_ms`. It is not part of the timeline.
+* Asking the database which statements wait for a lock is itself a round trip, and tasks can run while it is
+  out. When one did, the world looks again before it calls itself quiet, so a task woken in that moment is not
+  reported as `DEADLOCK`.
 
 ## Jobs
 

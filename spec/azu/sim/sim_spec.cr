@@ -142,6 +142,37 @@
       stuck.status.should eq "DEADLOCK"
     end
 
+    # `settle` asks the lock probe while a task waits on the outside, and the probe is a round trip: the reply that
+    # ends the wait can arrive in the same moment as the probe's own, let the task end and wake the scenario
+    # (`Channel#receive`, which the world does not track) behind the driver in the run queue. The world must look
+    # again (`World#moment`) rather than call that a DEADLOCK. Here the probe writes the byte the task waits for and
+    # gives up the thread once, so both wake together, the task first: Crystal 1.22's event loop handles I/O before
+    # due timers. Recheck that this fails without the fix when the Crystal floor moves.
+    it "does not call a universe stuck when a task woke while the lock probe was out" do
+      reader, writer = IO.pipe
+      writer.sync = true
+      sent = false
+      hooks = Azu::Sim.universe_start_hooks.size
+      Azu::Sim.on_universe_start do |world|
+        world.lock_probe = -> do
+          unless sent
+            sent = true
+            writer.write_byte(1_u8)
+            Azu::Sim.real_sleep(1.microsecond)
+          end
+          0
+        end
+      end
+
+      result = SimSpec.run(1_u64) { |sim| sim.concurrently(1) { |_| reader.read_byte } }
+      result.status.should eq "OK"
+      sent.should be_true
+    ensure
+      Azu::Sim.universe_start_hooks.pop if hooks && Azu::Sim.universe_start_hooks.size > hooks
+      reader.try(&.close)
+      writer.try(&.close)
+    end
+
     it "injects network faults from their own stream" do
       faults = Azu::Sim::Faults.parse("network,duplicate,clock-skew", rate: 0.3)
       result = SimSpec.lost_update(9_u64, faults)

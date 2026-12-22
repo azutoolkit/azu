@@ -423,10 +423,13 @@ module Azu
       end
 
       # Whether every open wait on the outside is a statement blocked on a lock: asks the probe, and marks them.
+      # False when anything ran while the probe was out (`#moment`).
       private def only_lock_waits? : Bool
         return true if (@in_window - @lock_waiting).empty?
         probe = lock_probe || return false
+        mark = moment
         return false if probe.call < @in_window.size
+        return false unless moment == mark
         (@in_window - @lock_waiting).to_a.sort_by!(&.id).each do |task|
           @lock_waiting << task
           @trace.add(now_us, task.id, "lock.wait", "waits for a lock another task holds") unless @stopping
@@ -439,7 +442,16 @@ module Azu
       # than run another task first, which real timing alone would decide.
       private def still_waiting_for_locks? : Bool
         probe = lock_probe || return true
-        probe.call >= @in_window.size
+        mark = moment
+        probe.call >= @in_window.size && moment == mark
+      end
+
+      # What a probe's answer is checked against. The probe is a round trip to the server, and while the driver
+      # waits for it other fibers run: a statement's reply arrives, its task leaves the window and wakes another
+      # one. An answer read across such a change says nothing about the world as it is now, so `settle` looks
+      # again rather than call it quiet.
+      private def moment : {UInt64, Int32}
+        {Sim.enqueues, @in_window.size}
       end
 
       private def outside_too_slow?(spent : ::Time::Span) : Bool
