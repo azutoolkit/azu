@@ -133,7 +133,7 @@ export const shots = {
     height: 1840,
     title: "JoobQUI · Workflows",
     alt: "A workflow run in the JoobQUI console in mock mode: its search attributes, a history slider, and a graph where three completed extract steps feed a running transform step, followed by two pending steps.",
-    caption: "One run as a graph: three extract steps done, <code>transform</code> running, two steps pending. The slider above it replays the run's history.",
+    caption: "One run as a graph: three extract steps done, <code>transform</code> running, two steps pending. The slider above it replays the run's history. The console is in its mock mode: the data is synthetic.",
   },
   "joobqui-dead-letters": {
     ...web,
