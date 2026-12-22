@@ -148,3 +148,29 @@ describe "Azu::Handler::DevDashboard errors" do
     end
   end
 end
+
+describe "the exception page's model calls panel" do
+  it "lists the model calls of the failing request, by digest" do
+    Azu::Dev::LLMStore.instance.clear
+    event = ->(request_id : String, outcome : String) do
+      Azu::Instrumentation::LLMEvent.new(model: "fake-1", prompt_sha256: Digest::SHA256.hexdigest("the private prompt"),
+        tokens_in: 9_i64, tokens_out: 1_i64, duration: 3.milliseconds, outcome: outcome,
+        error: outcome == "error" ? "IO::TimeoutError" : nil, request_id: request_id, run_id: nil, step: nil)
+    end
+    Azu::Dev::LLMStore.instance.record(event.call("req-1", "ok"))
+    Azu::Dev::LLMStore.instance.record(event.call("req-1", "error"))
+    Azu::Dev::LLMStore.instance.record(event.call("req-2", "ok"))
+    request = HTTP::Request.new("GET", "/orders", HTTP::Headers{"X-Request-ID" => "req-1"})
+    context = HTTP::Server::Context.new(request, HTTP::Server::Response.new(IO::Memory.new))
+
+    panel = Azu::Dev::ExceptionSignals.model_calls(Azu::ExceptionPage::Report.build(Exception.new("boom"), context)).not_nil!
+
+    panel.rows.size.should eq 2
+    panel.rows[1][4].should eq "error: IO::TimeoutError"
+    panel.rows[0][1].should eq Digest::SHA256.hexdigest("the private prompt")[0, 12]
+    request.headers["X-Request-ID"] = "req-3"
+    Azu::Dev::ExceptionSignals.model_calls(Azu::ExceptionPage::Report.build(Exception.new("boom"), context)).should be_nil
+  ensure
+    Azu::Dev::LLMStore.instance.clear
+  end
+end

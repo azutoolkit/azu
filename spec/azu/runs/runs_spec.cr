@@ -189,7 +189,9 @@ describe Azu::Runs do
       expect_raises(Azu::Runs::Refused, /agent/) do
         Azu::Runs.approve(id, "ship", principal: agent("agent-7", for: ada))
       end
-      Azu::Runs.cancel(id, principal: ada).should be_true
+      Azu::Runs.cancel(id, principal: ada, reason: "not needed").should be_true
+      cancelled = Azu::Runs.wait(id, principal: ada, timeout: 10.seconds)
+      cancelled.status.should eq "cancelled"
     end
   end
 

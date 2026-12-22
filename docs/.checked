@@ -125,4 +125,5 @@ docs/how-to/testing/guard-behavior-with-contracts.md
 docs/reference/api/runs.md
 docs/reference/api/verify.md
 docs/reference/api/llm.md
+docs/tutorials/build-an-agentic-app.md
 docs/how-to/jobs/run-agent-work-durably.md

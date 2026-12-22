@@ -64,8 +64,11 @@ module Azu
       # "type: message", without a backtrace, at most 500 characters.
       private def self.message(error : JSON::Any?) : String?
         error = error || return
-        text = error["message"]?.try(&.as_s?) || error.to_json
-        type = error["type"]?.try(&.as_s?)
+        return if error.raw.nil?
+        return error.as_s[0, 500] if error.as_s? # a cancellation's reason
+        fields = error.as_h? || return error.to_json[0, 500]
+        text = fields["message"]?.try(&.as_s?) || error.to_json
+        type = fields["type"]?.try(&.as_s?)
         (type && !type.ends_with?("NonRetryableError") ? "#{type}: #{text}" : text)[0, 500]
       end
     end

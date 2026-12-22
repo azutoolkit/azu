@@ -66,7 +66,8 @@ section:
 - `tokens_in` and `tokens_out`, counting calls with outcome `ok` only (a replayed call cost nothing);
 - the newest calls as `recent`.
 
-`features.llm` reads `enabled` once a call was made.
+`features.llm` reads `enabled` once a call was made. The exception page of a failing request has a **Model calls**
+panel with the calls that request made, by digest.
 
 ## What it does not do
 
@@ -78,3 +79,4 @@ section:
 
 - [Runs](runs.md)
 - [Contracts](contracts.md)
+- [Build an agentic app](../../tutorials/build-an-agentic-app.md): a model step in a durable run, end to end

@@ -31,7 +31,7 @@ module DocsCheck
   FENCE_OPEN   = /\A```crystal\s*\z/
   SKIP_MARK    = "<!-- skip -->"
   PRELUDE_MARK = "<!-- prelude -->"
-  BLOCK_TAG  = /\A\{%.*%\}\z/
+  BLOCK_TAG    = /\A\{%.*%\}\z/
   WORKERS      = 4
 
   # The heredoc is raw on purpose: it holds regex escapes for the macro, and its body is Crystal code.

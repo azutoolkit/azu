@@ -189,6 +189,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 5. [Building live components](tutorials/building-live-components.md): server-rendered views that update in place.
 6. [Testing your app](tutorials/testing-your-app.md): endpoints, contracts, channels and components.
 7. [Deploying to production](tutorials/deploying-to-production.md): configuration, secrets and a running service.
+8. [Build an agentic app](tutorials/build-an-agentic-app.md): MCP tools for agents, a durable approval run with a model step, and the checks that keep it safe.
 
 ## How-to guides
 
