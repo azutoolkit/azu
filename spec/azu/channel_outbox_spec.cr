@@ -27,6 +27,8 @@ private class OutboxSpecPeer < IO
   property? broken = false
   property failure : Exception? = nil
   getter? closed = false
+  # A write has begun, and waits for the peer to take it.
+  getter? holding_write = false
 
   def initialize
     @lock = Mutex.new
@@ -43,8 +45,10 @@ private class OutboxSpecPeer < IO
     raise IO::Error.new("Broken pipe") if broken?
     failure.try { |error| raise error }
     while stalled? && !closed?
+      @holding_write = true
       sleep 1.millisecond
     end
+    @holding_write = false
     raise IO::Error.new("Closed stream") if closed?
     @lock.synchronize { @written.write(slice) }
   end
@@ -133,7 +137,10 @@ describe Azu::Channel::Outbox do
     with_outbox_capacity(8) do
       peer = OutboxSpecPeer.new.tap(&.stalled=(true))
       channel = connect(peer)
-      100.times { |i| channel.send("m#{i}") }
+      channel.send("m0")
+      # else the writer, on another thread, may have m0 but not have begun to write it: it is dropped with the backlog
+      wait_until { peer.holding_write? }.should be_true
+      (1...100).each { |i| channel.send("m#{i}") }
 
       peer.stalled = false
 
