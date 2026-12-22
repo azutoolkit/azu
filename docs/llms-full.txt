@@ -91428,7 +91428,8 @@ The **Inbox** lists the open reviews of the repositories you can read, riskiest 
 | Not read yet | The revision is still being read from Git |
 | Approved | Reviews that have what their policy asks |
 
-Each row says what the review still needs ("Needs @sec-team", "Needs 1 approval"). The repository filter
+Each row says what the review still needs ("Needs @sec-team", "Needs 1 approval"), and "Conflicts with main" when
+it no longer merges. The repository filter
 narrows the list. `J` and `K` move between rows, `Enter` opens one.
 
 ## Read in this order
@@ -91946,6 +91947,7 @@ in the header; an organization can also send every event to one Slack channel.
 | The last approval the policy asked for was given | The person the review belongs to |
 | A review landed | The person it belongs to, and whoever asked to land it |
 | A review did not land (its checks failed, or it conflicts) | The same, with the reason |
+| A revision no longer merges into its target branch: told once per revision, however often the branch moves | The person the review belongs to, with the files |
 | An agent gave up on a task, or went quiet on one twice (it held it for `AGENT_TASK_QUIET_MINUTES`, 30 by default, without a word: the first time the task goes back in its queue) | The agent's supervisor |
 | A revision's proof failed ([Prove a change](/vintage/how-to/agents/prove-a-change)) | The person the review belongs to, with the reason |
 | An agent lost the trust it had earned ([Earned autonomy](/vintage/explanation/earned-autonomy)): one of its landed changes was reverted, the default branch went red on a change it landed alone, or someone withdrew it | The agent's supervisor |
@@ -92627,6 +92629,10 @@ has them it joins the line by itself, because the request to land is kept.
 To test the same revision again without changing it (a flaky check), press **Try landing again**.
 
 ## A conflict
+
+You do not have to wait for a landing to find out. Vintage merges every open review with its target branch when a
+revision is read and whenever that branch moves. A review that no longer merges has a **Conflicts** panel naming
+the files, says "Conflicts with main" in the inbox, and its author is told once per revision.
 
 Bring the branch up to date with the default branch (merge or rebase), resolve the conflicts and push. The new
 revision needs its approvals again.
@@ -95153,6 +95159,9 @@ workflow does not run on those branches yet.
 
 A change that fails alone, or no longer merges, stays open with the reason on its page and on the landing page.
 It is out of the queue; nothing else waits for it.
+
+A conflict is usually known before that: an open review is merged with its target branch, in memory, each time
+either of them moves, and its page and the inbox say when it no longer merges.
 
 If an agent wrote it, the agent gets the repair as a task: `conflict` (merge or rebase onto the default branch)
 or `checks` (fix what CI found). Its answer is a new revision, which needs its approvals again. An agent gets
