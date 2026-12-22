@@ -1,6 +1,7 @@
 require "../../spec_helper"
 require "../../../src/azu/http2/http2"
 require "openssl"
+require "file_utils"
 
 # An app served over HTTP/2 and HTTP/1.1 on one TLS port, through the same handlers and router.
 module HTTP2Spec
@@ -30,15 +31,16 @@ module HTTP2Spec
     end
   end
 
-  TLS_DIR = Path[Dir.tempdir, "azu_http2_spec_tls"].to_s
-
-  def self.certificate : {String, String}
-    Dir.mkdir_p(TLS_DIR)
-    key = "#{TLS_DIR}/key.pem"
-    cert = "#{TLS_DIR}/cert.pem"
-    unless File.exists?(key) && File.exists?(cert)
-      Process.run("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "2", "-subj", "/CN=localhost"], output: Process::Redirect::Close, error: Process::Redirect::Close)
-    end
+  # One certificate for each run: one kept from an earlier run may have expired.
+  class_getter certificate : {String, String} do
+    directory = File.tempname("azu_http2_spec_tls")
+    Dir.mkdir(directory)
+    at_exit { FileUtils.rm_rf(directory) }
+    key = "#{directory}/key.pem"
+    cert = "#{directory}/cert.pem"
+    # the tool runs with its own libraries, whichever OpenSSL the specs are linked to
+    Process.run("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "2", "-subj", "/CN=localhost"],
+      env: {"LD_LIBRARY_PATH" => nil}, output: Process::Redirect::Close, error: Process::Redirect::Close)
     {cert, key}
   end
 
@@ -76,40 +78,108 @@ module HTTP2Spec
     socket
   end
 
-  # An HTTP/2 client connection to *app*, its preface sent.
-  def self.h2(app : Azu::App) : {::HTTP2::Connection, IO}
+  # A small HTTP/2 client: enough to send requests and read their answers.
+  class Client
+    alias Frame = ::HTTP2::Frame
+
+    class Answer
+      property status = ""
+      getter headers = HTTP::Headers.new
+      getter body = IO::Memory.new
+      property? ended = false
+    end
+
+    getter? told_to_go_away = false
+    @encoder = ::HTTP2::HPACK::Encoder.new
+    @decoder = ::HTTP2::HPACK::Decoder.new
+    @answers = Hash(UInt32, Answer).new { |hash, id| hash[id] = Answer.new }
+    @next_id = 1_u32
+
+    def initialize(@io : IO)
+      @io << ::HTTP2::PREFACE
+      Frame.write_settings(@io, [] of {UInt16, UInt32})
+      @io.flush
+    end
+
+    # Sends a request; returns its stream.
+    def request(method : String, path : String, body : String? = nil) : UInt32
+      id = @next_id
+      @next_id += 2
+      fields = [{":method", method}, {":scheme", "https"}, {":authority", "localhost"}, {":path", path}]
+      Frame.write_headers(@io, id, @encoder.encode(fields), body.nil?, 16_384)
+      Frame.write(@io, Frame::Type::DATA, Frame::Flag::END_STREAM, id, body.to_slice) if body
+      @io.flush
+      id
+    end
+
+    # Reads frames until the stream has its whole answer: {status, headers, body}.
+    def response(id : UInt32) : {String, HTTP::Headers, String}
+      answer = @answers[id]
+      until answer.ended?
+        read || raise "the connection ended before the answer"
+      end
+      {answer.status, answer.headers, answer.body.to_s}
+    end
+
+    def get(path : String) : {String, HTTP::Headers, String}
+      response(request("GET", path))
+    end
+
+    # Reads frames until the server says it is closing the connection, or closes it.
+    def wait_for_goaway : Bool
+      until told_to_go_away?
+        read || break
+      end
+      told_to_go_away?
+    end
+
+    def close : Nil
+      @io.close
+    rescue IO::Error | OpenSSL::Error
+    end
+
+    private def read : Bool
+      head = Bytes.new(9)
+      return false unless @io.read_fully?(head)
+      header = Frame::Header.parse(head)
+      payload = Bytes.new(header.length)
+      @io.read_fully(payload)
+      handle(header, payload)
+      true
+    end
+
+    private def handle(header : Frame::Header, payload : Bytes) : Nil
+      case header.type
+      when Frame::Type::GOAWAY then @told_to_go_away = true
+      when Frame::Type::SETTINGS, Frame::Type::PING
+        acknowledge(header, payload) if header.flags & Frame::Flag::ACK == 0
+      when Frame::Type::HEADERS
+        @decoder.decode(payload).fields.each do |name, value|
+          name == ":status" ? (@answers[header.stream_id].status = value) : @answers[header.stream_id].headers.add(name, value)
+        end
+        ended(header)
+      when Frame::Type::DATA
+        @answers[header.stream_id].body.write(payload)
+        ended(header)
+      when Frame::Type::RST_STREAM then raise "stream #{header.stream_id} was reset"
+      end
+    end
+
+    private def ended(header : Frame::Header) : Nil
+      @answers[header.stream_id].ended = true if header.flags & Frame::Flag::END_STREAM != 0
+    end
+
+    private def acknowledge(header : Frame::Header, payload : Bytes) : Nil
+      Frame.write(@io, header.type, Frame::Flag::ACK, 0_u32, header.type == Frame::Type::PING ? payload : Bytes.empty)
+      @io.flush
+    end
+  end
+
+  # An HTTP/2 client connected to *app*, its preface sent.
+  def self.h2(app : Azu::App) : Client
     socket = tls(app, "h2")
     socket.alpn_protocol.should eq("h2")
-    start(socket)
-  end
-
-  def self.start(socket : IO) : {::HTTP2::Connection, IO}
-    client = ::HTTP2::Connection.new(socket, :client)
-    client.write_client_preface
-    client.write_settings
-    socket.flush
-    {client, socket}
-  end
-
-  def self.headers(method : String, path : String) : HTTP::Headers
-    HTTP::Headers{":method" => method, ":scheme" => "https", ":authority" => "localhost", ":path" => path}
-  end
-
-  # Sends a request; returns its stream.
-  def self.request(client : ::HTTP2::Connection, io : IO, method : String, path : String, body : String? = nil) : ::HTTP2::Stream
-    stream = client.streams.create
-    stream.send_headers(headers(method, path), body ? ::HTTP2::Frame::Flags::None : ::HTTP2::Frame::Flags::END_STREAM)
-    stream.send_data(body, ::HTTP2::Frame::Flags::END_STREAM) if body
-    io.flush
-    stream
-  end
-
-  # Reads frames until *stream* has its whole answer: {status, headers, body}.
-  def self.response(client : ::HTTP2::Connection, stream : ::HTTP2::Stream) : {String, HTTP::Headers, String}
-    until stream.state.closed? || stream.state.half_closed_remote?
-      client.receive
-    end
-    {stream.headers[":status"], stream.headers, stream.data.gets_to_end}
+    Client.new(socket)
   end
 
   def self.stop(app : Azu::App, finished : ::Channel(Nil)) : Nil
@@ -127,9 +197,9 @@ describe "azu/http2" do
     app = HTTP2Spec.app
     finished = HTTP2Spec.boot(app)
     begin
-      client, io = HTTP2Spec.h2(app)
+      client = HTTP2Spec.h2(app)
 
-      status, headers, body = HTTP2Spec.response(client, HTTP2Spec.request(client, io, "POST", "/echo?a=1", "payload"))
+      status, headers, body = client.response(client.request("POST", "/echo?a=1", "payload"))
       status.should eq("200")
       body.should eq("POST /echo?a=1 HTTP/2.0 host=localhost peer=Socket::IPAddress body=payload")
       headers["x-custom"].should eq("kept")
@@ -139,13 +209,13 @@ describe "azu/http2" do
       headers.has_key?("connection").should be_false
 
       # the router's own answers, and several requests on the one connection
-      status, _, _ = HTTP2Spec.response(client, HTTP2Spec.request(client, io, "GET", "/missing"))
+      status, _, _ = client.get("/missing")
       status.should eq("404")
-      status, _, body = HTTP2Spec.response(client, HTTP2Spec.request(client, io, "HEAD", "/echo"))
+      status, _, body = client.response(client.request("HEAD", "/echo"))
       status.should eq("200")
       body.should be_empty
     ensure
-      io.try(&.close) rescue nil
+      client.try(&.close)
       HTTP2Spec.stop(app, finished)
     end
   end
@@ -174,12 +244,12 @@ describe "azu/http2" do
     app.config.limits.read_timeout = 0.2.seconds
     finished = HTTP2Spec.boot(app)
     begin
-      client, io = HTTP2Spec.h2(app)
-      HTTP2Spec.response(client, HTTP2Spec.request(client, io, "GET", "/echo"))[0].should eq("200")
+      client = HTTP2Spec.h2(app)
+      client.get("/echo")[0].should eq("200")
       sleep 0.6.seconds
-      HTTP2Spec.response(client, HTTP2Spec.request(client, io, "GET", "/echo"))[0].should eq("200")
+      client.get("/echo")[0].should eq("200")
     ensure
-      io.try(&.close) rescue nil
+      client.try(&.close)
       HTTP2Spec.stop(app, finished)
     end
   end
@@ -189,16 +259,11 @@ describe "azu/http2" do
     app.config.http2.idle_timeout = 0.2.seconds
     finished = HTTP2Spec.boot(app)
     begin
-      client, io = HTTP2Spec.h2(app)
-      HTTP2Spec.response(client, HTTP2Spec.request(client, io, "GET", "/echo"))[0].should eq("200")
-      went_away = false
-      20.times do
-        frame = client.receive
-        break went_away = true if frame && frame.type.goaway?
-      end
-      went_away.should be_true
+      client = HTTP2Spec.h2(app)
+      client.get("/echo")[0].should eq("200")
+      client.wait_for_goaway.should be_true
     ensure
-      io.try(&.close) rescue nil
+      client.try(&.close)
       HTTP2Spec.stop(app, finished)
     end
   end
@@ -208,8 +273,8 @@ describe "azu/http2" do
     app.config.limits.max_connections = 1
     finished = HTTP2Spec.boot(app)
     begin
-      client, io = HTTP2Spec.h2(app)
-      HTTP2Spec.response(client, HTTP2Spec.request(client, io, "GET", "/echo"))[0].should eq("200")
+      client = HTTP2Spec.h2(app)
+      client.get("/echo")[0].should eq("200")
 
       # turned away before the TLS handshake, as an HTTP/1 connection over the limit is
       refused = begin
@@ -222,7 +287,7 @@ describe "azu/http2" do
       end
       refused.should be_true
     ensure
-      io.try(&.close) rescue nil
+      client.try(&.close)
       HTTP2Spec.stop(app, finished)
     end
   end
@@ -230,9 +295,9 @@ describe "azu/http2" do
   it "lets the requests in flight finish when the app stops, and tells the client to go away" do
     app = HTTP2Spec.app
     finished = HTTP2Spec.boot(app)
-    client, io = HTTP2Spec.h2(app)
+    client = HTTP2Spec.h2(app)
     begin
-      stream = HTTP2Spec.request(client, io, "GET", "/slow")
+      stream = client.request("GET", "/slow")
       HTTP2Spec::ENTERED.receive
 
       stopped = ::Channel(Bool).new(1)
@@ -240,13 +305,13 @@ describe "azu/http2" do
       sleep 50.milliseconds
       HTTP2Spec::GATE.send(nil)
 
-      status, _, body = HTTP2Spec.response(client, stream)
+      status, _, body = client.response(stream)
       status.should eq("200")
       body.should eq("finished")
       stopped.receive.should be_true
-      wait_until { client.goaway_last_stream_id }.should be_true
+      client.wait_for_goaway.should be_true
     ensure
-      io.try(&.close) rescue nil
+      client.try(&.close)
       select
       when finished.receive
       when timeout(5.seconds)
@@ -278,12 +343,12 @@ describe "azu/http2" do
         tcp.read_timeout = 5.seconds
         tcp.sync = false
         if cleartext
-          client, io = HTTP2Spec.start(tcp)
-          status, _, body = HTTP2Spec.response(client, HTTP2Spec.request(client, io, "GET", "/echo"))
+          client = HTTP2Spec::Client.new(tcp)
+          status, _, body = client.get("/echo")
           status.should eq("200")
           body.should contain("HTTP/2.0")
         else
-          tcp << ::HTTP2::CLIENT_PREFACE
+          tcp << ::HTTP2::PREFACE
           tcp.flush
           tcp.gets.to_s.should start_with("HTTP/1.1 ")
         end

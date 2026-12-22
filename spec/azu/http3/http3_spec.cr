@@ -1,6 +1,7 @@
 require "../../spec_helper"
 require "../../../src/azu/http3/http3"
 require "openssl"
+require "file_utils"
 
 # An app served over HTTP/3 beside HTTP/1.1, through the same handlers and router.
 module HTTP3Spec
@@ -32,18 +33,17 @@ module HTTP3Spec
     end
   end
 
-  TLS_DIR = Path[Dir.tempdir, "azu_http3_spec_tls"].to_s
-
-  def self.certificate : {String, String}
-    Dir.mkdir_p(TLS_DIR)
-    key = "#{TLS_DIR}/key.pem"
-    cert = "#{TLS_DIR}/cert.pem"
-    unless File.exists?(key) && File.exists?(cert)
-      # the tool runs with its own libraries, whichever OpenSSL the specs are linked to
-      Process.run("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", key, "-out", cert,
-                              "-days", "2", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"],
-        env: {"LD_LIBRARY_PATH" => nil}, output: Process::Redirect::Close, error: Process::Redirect::Close)
-    end
+  # One certificate for each run: one kept from an earlier run may have expired.
+  class_getter certificate : {String, String} do
+    directory = File.tempname("azu_http3_spec_tls")
+    Dir.mkdir(directory)
+    at_exit { FileUtils.rm_rf(directory) }
+    key = "#{directory}/key.pem"
+    cert = "#{directory}/cert.pem"
+    # the tool runs with its own libraries, whichever OpenSSL the specs are linked to
+    Process.run("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", key, "-out", cert,
+                            "-days", "2", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"],
+      env: {"LD_LIBRARY_PATH" => nil}, output: Process::Redirect::Close, error: Process::Redirect::Close)
     {cert, key}
   end
 
