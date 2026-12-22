@@ -6,7 +6,7 @@
 # dependencies:
 #   http3:
 #     github: azutoolkit/http3
-#     version: ~> 0.1.0
+#     version: ~> 0.1.1
 # ```
 #
 # and turn it on: `HTTP3_ENABLED=true`, or `config.http3.enabled = true`. The app then also listens on UDP, on the
@@ -68,7 +68,8 @@ module Azu
     # The UDP address HTTP/3 is served on; nil when it is off, and before `start` has bound it.
     getter http3_address : Socket::IPAddress?
 
-    # The `Alt-Svc` value that names the HTTP/3 listener; nil when there is none.
+    # The `Alt-Svc` value that names the HTTP/3 listener; nil when there is none. `clear` when it failed: clients
+    # forget it, instead of trying a dead port for as long as they were told to remember it.
     def alt_svc : String?
       @alt_svc
     end
@@ -109,9 +110,19 @@ module Azu
       spawn(name: "azu-http3") do
         server.listen
       rescue ex
-        HTTP3::LOG.error(exception: ex) { "The HTTP/3 server stopped" }
+        HTTP3::LOG.error(exception: ex) { "The HTTP/3 server failed" }
+      ensure
+        http3_stopped(server)
       end
       HTTP3::LOG.info { "HTTP/3 (experimental) on udp://#{address}" }
+    end
+
+    private def http3_stopped(server : ::HTTP3::Server) : Nil
+      # the app stopped it itself
+      return unless @http3.same?(server)
+      @alt_svc = "clear"
+      @http3_address = nil
+      HTTP3::LOG.error { "HTTP/3 is no longer served: clients are told to use HTTP/1.1 or HTTP/2 until the app restarts" }
     end
 
     private def bring_up(http : HTTP::Server, handlers : Array(HTTP::Handler)) : Nil

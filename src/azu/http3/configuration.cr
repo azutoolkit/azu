@@ -40,6 +40,14 @@ module Azu
       # at once that its connection is gone. Random when unset.
       property secret : String? = ENV["HTTP3_SECRET"]?.presence
 
+      def initialize
+        super
+        {% if ::HTTP3::Config.has_method?(:min_transfer_rate) %}
+          # the pace HTTP/1.1 clients must keep (`limits.min_body_rate`), here for responses too
+          self.min_transfer_rate = ServerLimitsConfiguration.integer("SERVER_MIN_BODY_RATE", min_transfer_rate)
+        {% end %}
+      end
+
       # :nodoc:
       def secret_bytes : Bytes
         secret.try(&.to_slice) || Random::Secure.random_bytes(32)
