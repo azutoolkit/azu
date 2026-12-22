@@ -7,6 +7,7 @@ import { dirname, join, posix, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { convert } from "./convert.mjs"
 import { css } from "./tokens.mjs"
+import { DOCS_BASE, DOCS_URL } from "../../lib/site.mjs"
 import { GROUPS, MODULE_ORDER, azuModule, groupOf, projects } from "../projects.mjs"
 
 const portal = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -39,18 +40,6 @@ export function readSummary(text) {
     if (item) entries.push({ section, subsection, depth: Math.floor(item[1].replace(/\t/g, "  ").length / 2), title: item[2], file: item[3] })
   }
   return entries
-}
-
-// The address GitBook gives a page: the slug of its `##` section, then the file name (website/lib/docs.mjs).
-export function gitbookPaths(entries) {
-  const paths = new Map()
-  for (const { section, file } of entries) {
-    const name = posix.basename(file, ".md")
-    const prefix = section ? slugify(section) : ""
-    const path = name === "README" ? (prefix ? `${prefix}/${slugify(posix.basename(posix.dirname(file)))}` : "") : `${prefix ? prefix + "/" : ""}${name}`
-    if (!paths.has(path)) paths.set(path.replace(/^\/|\/$/g, ""), file)
-  }
-  return paths
 }
 
 const DIATAXIS = /^(start here|getting started|tutorials?|how-?to guides?|guides|reference|concepts|explanation)$/i
@@ -116,18 +105,9 @@ function walk(dir) {
   })
 }
 
-function linkRewriter(project, file, gitbook) {
-  const bySpace = { "azu-cli": "cli", azu_cli: "cli" }
+function linkRewriter(project, file) {
   return target => {
     if (/^(#|mailto:|tel:)/.test(target)) return target
-    const gb = target.match(/^https?:\/\/(?:azutopia|azutoolkit)\.gitbook\.io\/([^/#?]+)\/?([^#?]*)(#.*)?$/)
-    if (gb) {
-      const slug = bySpace[gb[1]] || gb[1]
-      const map = gitbook.get(slug)
-      if (!map) return target
-      const page = map.get(gb[2].replace(/\/$/, ""))
-      return page ? route(slug, page) : `/${slug}/`
-    }
     const gh = target.match(/^https:\/\/github\.com\/azutoolkit\/([^/]+)\/(?:blob|tree)\/[^/]+\/docs\/([^#]+?\.md)(#.*)?$/)
     if (gh) {
       const other = projects.find(p => p.repo === gh[1])
@@ -153,13 +133,11 @@ export function sync() {
   rmSync(content, { recursive: true, force: true })
   mkdirSync(content, { recursive: true })
   const summaries = new Map()
-  const gitbook = new Map()
   for (const project of projects) {
     const docs = join(sources, project.repo, "docs")
     if (!existsSync(join(docs, "SUMMARY.md"))) throw new Error(`${docs}/SUMMARY.md not found (set DOCS_SOURCES)`)
     const entries = readSummary(readFileSync(join(docs, "SUMMARY.md"), "utf8"))
     summaries.set(project.slug, entries)
-    gitbook.set(project.slug, gitbookPaths(entries))
   }
 
   const generated = { projects: [] }
@@ -180,7 +158,7 @@ export function sync() {
         cpSync(path, out)
         continue
       }
-      const result = convert(readFileSync(path, "utf8"), { rewriteLink: linkRewriter(project, file, gitbook) })
+      const result = convert(readFileSync(path, "utf8"), { rewriteLink: linkRewriter(project, file) })
       warnings.push(...result.warnings.map(warning => `${project.repo}/docs/${file}: ${warning}`))
       writeFileSync(out, result.text)
     }
@@ -190,10 +168,9 @@ export function sync() {
       start: route(project.slug, entries.find(entry => entry.file !== "README.md")?.file || "README.md"),
       pages: entries.length,
       sidebar: sidebar(project, entries),
-      gitbook: Object.fromEntries([...gitbook.get(project.slug)].map(([path, file]) => [path, route(project.slug, file)])),
     })
   }
-  writeFileSync(join(content, "index.md"), overview(generated.projects))
+  writeFileSync(join(content, "index.md"), overview(generated.projects, summaries))
   // Fonts and the mark come from the website, so both look the same.
   const assets = join(portal, "..", "src", "assets")
   mkdirSync(join(content, "public"), { recursive: true })
@@ -208,35 +185,82 @@ export function sync() {
   return generated
 }
 
-// The landing page: one card per project and the tasks people come for.
-function overview(list) {
-  const cards = list.map(p => `  <a class="kit-card" href="${p.slug}/"><strong>${p.name}</strong> <span class="kit-version">v${p.version}</span><span>${p.tagline}</span></a>`).join("\n")
+// The tasks the landing page leads to: [task, project slug, docs/ file]. Each file must be in its SUMMARY.md.
+const TASKS = [
+  ["Build your first endpoint", "azu", "tutorials/getting-started.md"],
+  ["Validate a request", "azu", "how-to/validation/validate-requests.md"],
+  ["Query a database", "azu", "how-to/database/query-data.md"],
+  ["Build a live component", "azu", "how-to/real-time/build-live-component.md"],
+  ["Run background jobs", "azu", "how-to/jobs/background-jobs.md"],
+  ["Send email", "azu", "how-to/mail/send-email.md"],
+  ["Add OAuth sign-in", "authly", "tutorials/authorization-code-pkce.md"],
+  ["Generate a project", "cli", "getting-started/quickstart.md"],
+  ["Deploy to production", "azu", "tutorials/deploying-to-production.md"],
+]
+
+// A sidebar group's first page: where "Tutorials" or "Reference" of a project starts.
+const firstLink = item => item.link || (item.items || []).map(firstLink).find(Boolean)
+
+// The landing page: the search, one card per project (its sections and API reference) and the tasks people come
+// for. Every link stays inside the portal.
+export function overview(list, summaries) {
+  const cards = list.map(p => {
+    const sections = p.sidebar.filter(group => ["Tutorials", "Guides", "Reference", "Concepts"].includes(group.text))
+      .map(group => `<a href="${DOCS_BASE.replace(/\/$/, "")}${firstLink(group)}">${group.text}</a>`)
+    if (p.api !== false) sections.push(`<a href="${DOCS_URL}${p.slug}/crystal-docs/">API</a>`)
+    return `  <article class="kit-card">
+    <h3><a class="kit-card-title" href="${DOCS_BASE}${p.slug}/">${p.name}</a> <span class="kit-version">v${p.version}</span></h3>
+    <p>${p.tagline}</p>
+    <nav aria-label="${p.name} sections">${sections.join("")}</nav>
+  </article>`
+  }).join("\n")
+  const tasks = TASKS.map(([task, slug, file]) => {
+    const project = list.find(p => p.slug === slug)
+    if (!summaries.get(slug)?.some(entry => entry.file === file)) throw new Error(`landing page: ${slug}/docs/${file} is not in its SUMMARY.md`)
+    return `  <a class="kit-task" href="${DOCS_BASE.replace(/\/$/, "")}${route(slug, file)}"><span>${task}</span><small>${project.name}</small></a>`
+  }).join("\n")
+  const azu = list.find(p => p.slug === "azu")
+  const pages = list.reduce((sum, p) => sum + p.pages, 0)
   return `---
-title: Azu Toolkit documentation
+title: Documentation
 description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI and Vintage.
-layout: doc
-aside: false
-prev: false
-next: false
+layout: page
+editLink: false
 ---
 
-# Azu Toolkit documentation
+<div class="kit-home">
 
-<div class="kit-grid">
+<header class="kit-hero">
+  <p class="kit-eyebrow">Azu Toolkit · ${list.length} projects · ${pages} pages</p>
+  <h1>Documentation</h1>
+  <p class="kit-lede">Tutorials, guides and reference for the web framework, the ORM, background jobs, authentication, sessions and the command line. One site, one search.</p>
+  <div class="kit-actions">
+    <a class="kit-button kit-button-brand" href="${DOCS_BASE.replace(/\/$/, "")}${azu.start}">Get started</a>
+    <a class="kit-button" href="${DOCS_BASE}azu/">Azu overview</a>
+    <span class="kit-hint">Press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd> to search every project</span>
+  </div>
+</header>
+
+<section aria-labelledby="projects">
+  <h2 id="projects">Projects</h2>
+  <div class="kit-grid">
 ${cards}
+  </div>
+</section>
+
+<section aria-labelledby="tasks">
+  <h2 id="tasks">Common tasks</h2>
+  <div class="kit-tasks">
+${tasks}
+  </div>
+</section>
+
+<section class="kit-agents" aria-labelledby="agents">
+  <h2 id="agents">For coding agents</h2>
+  <p>Every page is also plain Markdown: <a href="${DOCS_BASE}llms.txt">llms.txt</a> lists the pages of all projects, <a href="${DOCS_BASE}llms-full.txt">llms-full.txt</a> holds their text, and each project has its own under <code>/docs/&lt;project&gt;/llms.txt</code>.</p>
+</section>
+
 </div>
-
-## Common tasks
-
-| Task | Guide |
-|---|---|
-| Create an endpoint | [Create an endpoint](/azu/how-to/endpoints/create-endpoint) |
-| Validate a request | [Validate requests](/azu/how-to/validation/validate-requests) |
-| Query a database | [Query data with CQL](/azu/how-to/database/query-data) |
-| Build a live component | [Build a live component](/azu/how-to/real-time/build-live-component) |
-| Run background jobs | [Run background jobs](/azu/how-to/jobs/background-jobs) |
-| Send email | [Send email](/azu/how-to/mail/send-email) |
-| Deploy | [Deploying to production](/azu/tutorials/deploying-to-production) |
 `
 }
 

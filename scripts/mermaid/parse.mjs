@@ -1,5 +1,5 @@
 // Parses every ```mermaid block of the Markdown files given as arguments with Mermaid's own parser, so a diagram
-// that GitBook would show as an error fails CI instead. Exits 1 on the first file with a block that does not parse.
+// that the docs portal would show as an error fails CI instead. Exits 1 on the first file with a block that does not parse.
 //
 //   node scripts/mermaid/parse.mjs $(git ls-files 'docs/*.md' 'docs/**/*.md')
 import { readFileSync } from "node:fs";

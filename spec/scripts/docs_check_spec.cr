@@ -64,7 +64,7 @@ describe DocsCheck do
   end
 
   describe ".mark_before" do
-    it "finds a marker above GitBook block tags" do
+    it "finds a marker above block tags" do
       lines = ["<!-- skip -->", %({% code title="src/app.cr" %}), "```crystal", "fragment", "```"]
 
       DocsCheck.mark_before(lines, 2).should eq "<!-- skip -->"

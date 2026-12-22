@@ -1,4 +1,4 @@
-// GitBook-flavoured Markdown -> VitePress Markdown.
+// The docs' block tags (`{% hint %}`, `{% tabs %}`, ...) -> VitePress Markdown.
 //
 // Code fences are copied untouched (Jinja `{% if %}` in a template example stays). Outside them:
 // hint -> ::: container, tabs/tab -> <Tabs>/<Tab>, stepper/step -> numbered steps, code title -> fence title,
@@ -11,12 +11,20 @@ const HTML = new Set(("a abbr b blockquote br caption code col colgroup dd del d
   "h1 h2 h3 h4 h5 h6 hr i img input ins kbd li mark ol p picture pre q s samp section small source span strong sub " +
   "summary sup table tbody td tfoot th thead tr u ul var video iframe svg path Tabs Tab").split(" "))
 
-const GITBOOK_KEYS = new Set(["layout", "icon", "cover", "coverY", "hidden"])
+const LAYOUT_KEYS = new Set(["layout", "icon", "cover", "coverY", "hidden"])
 
 const attr = (tag, name) => (tag.match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`)) || [])[1]
 const escapeAttr = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
 
-// Front matter without GitBook's own keys (a GitBook `layout:` object would break VitePress' `layout`).
+// `description: Deploy from render.yaml: one service` is not YAML (a plain scalar cannot hold ": "), and one such
+// page stops the whole build: a one-line value that YAML would misread is quoted.
+function plainScalar(line) {
+  const pair = line.match(/^([A-Za-z_][\w-]*):[ \t]+(.*\S)\s*$/)
+  if (!pair || /^["'|>\[{&*!]/.test(pair[2]) || !/: | #|:$/.test(pair[2])) return line
+  return `${pair[1]}: ${JSON.stringify(pair[2])}`
+}
+
+// Front matter without the keys VitePress reads differently (a `layout:` object would break its `layout`).
 function frontMatter(text) {
   const match = text.match(/^---\n([\s\S]*?)\n---\n/)
   if (!match) return { head: "", body: text }
@@ -24,9 +32,9 @@ function frontMatter(text) {
   let skipping = false
   for (const line of match[1].split("\n")) {
     const key = line.match(/^([A-Za-z_][\w-]*):/)
-    if (key) skipping = GITBOOK_KEYS.has(key[1])
+    if (key) skipping = LAYOUT_KEYS.has(key[1])
     else if (!/^\s/.test(line)) skipping = false
-    if (!skipping) kept.push(line)
+    if (!skipping) kept.push(key ? plainScalar(line) : line)
   }
   const head = kept.some(line => line.trim()) ? `---\n${kept.join("\n")}\n---\n` : ""
   return { head, body: text.slice(match[0].length) }
@@ -122,7 +130,7 @@ export function convert(text, { rewriteLink = target => target } = {}) {
         out.push("", `${indent}</div>`, "")
         break
       default:
-        warnings.push(`line ${index + 1}: unknown GitBook block {% ${name} %}`)
+        warnings.push(`line ${index + 1}: unknown block {% ${name} %}`)
         out.push(inline(line, rewriteLink))
     }
   })

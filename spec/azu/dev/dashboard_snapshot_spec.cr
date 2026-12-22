@@ -81,3 +81,31 @@ describe Azu::Dev::DashboardSnapshot do
     Azu::Dev::IntegrationEvents.reset
   end
 end
+
+describe "the llm section of the telemetry" do
+  it "counts model calls and the tokens paid for, by digest and never by prompt" do
+    config = Azu.current_config
+    before = config.env
+    config.env = Azu::Environment::Development
+    Azu::Dev::LLMStore.instance.clear
+    Azu::LLM.call(model: "fake-1", prompt: "the private prompt") { |call| call.tokens(7, 2); "the private answer" }
+    Azu::Dev::LLMStore.instance.record(Azu::Instrumentation::LLMEvent.new(
+      model: "fake-1", prompt_sha256: "ab", tokens_in: 7_i64, tokens_out: 2_i64, duration: 1.millisecond,
+      outcome: "replayed", error: nil, request_id: nil, run_id: "r1", step: "ask"))
+    metrics = Azu::PerformanceMetrics.new
+    data = JSON.parse(Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log).telemetry(config).to_json)
+    llm = data["llm"]
+
+    llm["calls"].as_i.should eq 2
+    llm["replayed"].as_i.should eq 1
+    llm["tokens_in"].as_i.should eq 7
+    llm["tokens_out"].as_i.should eq 2
+    llm["recent"][0]["run"].as_s.should eq "r1"
+    llm["recent"][1]["prompt_sha256"].as_s.should eq Digest::SHA256.hexdigest("the private prompt")
+    data["features"]["llm"].as_s.should eq "enabled"
+    data.to_json.should_not contain "private"
+  ensure
+    config.env = before if config && before
+    Azu::Dev::LLMStore.instance.clear
+  end
+end

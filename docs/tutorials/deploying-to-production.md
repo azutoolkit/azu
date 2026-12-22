@@ -102,7 +102,7 @@ An application created with `azu new my_app --docker` already has a `Dockerfile`
 
 {% code title="Dockerfile" %}
 ```dockerfile
-FROM crystallang/crystal:1.22.1 AS build
+FROM crystallang/crystal:1.22.3 AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev lld libsqlite3-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -122,6 +122,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /app/bin/user_api ./user_api
 COPY --from=build /app/public ./public
+COPY --from=build /app/config ./config
 USER app
 
 ENV CRYSTAL_ENV=production HOST=0.0.0.0 PORT=4000 TZ=UTC
@@ -133,8 +134,11 @@ CMD ["./user_api"]
 {% endcode %}
 
 The secrets are deliberately not part of the image: pass them with `docker run -e` or your orchestrator. The
-packages in the runtime stage depend on the libraries your binary links (`ldd bin/user_api` lists them); let `azu new
---docker` pick them for you. See [Deploy with Docker](../how-to/deployment/deploy-with-docker.md).
+runtime stage is the Ubuntu release the build image is built on (26.04 for `crystallang/crystal:1.22.1`), so the
+shared libraries the binary was linked against are the ones it finds. Its packages are those libraries
+(`ldd bin/user_api` lists them); let `azu new --docker` pick them for you. The build stage links with lld (`ENV CC`): the image's `ld` (binutils 2.46) writes one
+symbol version per exported Crystal symbol, and past 32767 of them the binary stops at start with `symbol lookup
+error: undefined symbol: environ`. See [Deploy with Docker](../how-to/deployment/deploy-with-docker.md).
 
 Build and run it:
 
