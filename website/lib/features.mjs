@@ -57,7 +57,7 @@ export function features(repo, blob, docPages) {
           const optIn = name.match(/^(.*?)\s*\(opt-in: `([^`]+)`\)$/)
           if (optIn) [name, tag] = [optIn[1], `opt-in: ${optIn[2]}`]
           // A feature of a product that builds on the toolkit is tagged with the product's name.
-          const product = name.match(/^(.*?)\s*\((JoobQ Pro|JoobQUI)\)$/)
+          const product = name.match(/^(.*?)\s*\((JoobQ|JoobQUI)\)$/)
           if (product) [name, tag] = [product[1], product[2]]
           // The trailing run of links is the "learn more" list.
           const tail = body.match(/((?:\[[^\]]+\]\([^)]+\)(?:,\s*)?)+)\.?\s*$/)
