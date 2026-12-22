@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.15.0
+## Azu 1.16.0
 
 - [Azu Web Framework Overview](https://azutoolkit.org/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.org/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
@@ -58,6 +58,8 @@
 - [Deploy with Docker](https://azutoolkit.org/docs/azu/how-to/deployment/deploy-with-docker): Containerize your Azu application and run it with Docker.
 - [Scale horizontally](https://azutoolkit.org/docs/azu/how-to/deployment/scale-horizontally): Run several Azu processes behind one load balancer: keep shared state out of the process, give every process the same secrets, and let real-time traffic cross processes through Redis.
 - [Shut down gracefully](https://azutoolkit.org/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate.
+- [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port.
+- [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental.
 - [Test endpoints](https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
 - [Test WebSockets](https://azutoolkit.org/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
 - [Simulate your app](https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app): Find a race condition with Azu Sim: write a scenario and an invariant, run seeds, replay the failing one, fix, and prove the fix.
@@ -253,7 +255,7 @@
 - [Frequently Asked Questions](https://azutoolkit.org/docs/cql/resources/faq): Short answers, each linking to the page that covers the task.
 - [Contributing](https://azutoolkit.org/docs/cql/resources/contributing): How to report a bug, the checks CI runs, and the conventions a pull request is reviewed against.
 
-## JoobQ 0.9.0
+## JoobQ 0.9.1
 
 - [Introduction](https://azutoolkit.org/docs/joobq/): Background jobs, durable workflows and a self-hosted operations console for Crystal applications.
 - [Tutorials](https://azutoolkit.org/docs/joobq/tutorials/): Lessons that take you from an empty project to a working result, one step at a time.
@@ -534,6 +536,7 @@
 - [Read a diff](https://azutoolkit.org/docs/vintage/how-to/review/read-a-diff): Read a change one column or two, and see who last changed the lines it rewrites.
 - [Search code](https://azutoolkit.org/docs/vintage/how-to/review/search-code): Find text in the code of every repository you can read, or in a review's code as the change leaves it.
 - [Check changes against your invariants](https://azutoolkit.org/docs/vintage/how-to/review/check-against-invariants): Have a model of your choice read each change against your repository's INVARIANTS.md and point at what may break one.
+- [Resolve conflicts](https://azutoolkit.org/docs/vintage/how-to/review/resolve-conflicts): See both sides of each conflict, who changed the target branch's side and why, and resolve it.
 - [Approve a change](https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change): Approve a revision, withdraw an approval, and approve the mechanical reviews of the inbox at once.
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
 - [Ask an agent to review](https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review): Have one connected agent review another agent's change, read what it found, and take the review back.

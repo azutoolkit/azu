@@ -1,4 +1,4 @@
-# Azu 1.15.0
+# Azu 1.16.0
 
 ## Azu
 
@@ -58,6 +58,8 @@
 - [Deploy with Docker](https://azutoolkit.org/docs/azu/how-to/deployment/deploy-with-docker): Containerize your Azu application and run it with Docker.
 - [Scale horizontally](https://azutoolkit.org/docs/azu/how-to/deployment/scale-horizontally): Run several Azu processes behind one load balancer: keep shared state out of the process, give every process the same secrets, and let real-time traffic cross processes through Redis.
 - [Shut down gracefully](https://azutoolkit.org/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate.
+- [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port.
+- [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental.
 - [Test endpoints](https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
 - [Test WebSockets](https://azutoolkit.org/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
 - [Simulate your app](https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app): Find a race condition with Azu Sim: write a scenario and an invariant, run seeds, replay the failing one, fix, and prove the fix.

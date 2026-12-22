@@ -200,7 +200,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Run agent work durably](/azu/how-to/jobs/run-agent-work-durably) · [Send email](/azu/how-to/mail/send-email) |
 | Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) · [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts) |
 | Performance | [Optimize endpoints](/azu/how-to/performance/optimize-endpoints) · [Optimize database queries](/azu/how-to/performance/optimize-database-queries) · [Monitor performance in development](/azu/how-to/performance/monitor-performance) · [Use the dev dashboard](/azu/how-to/performance/use-dev-dashboard) |
-| Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
+| Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Enable HTTP/2](/azu/how-to/deployment/enable-http2) · [Enable HTTP/3](/azu/how-to/deployment/enable-http3) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
 | Upgrading | [Migrate to 1.0](/azu/how-to/migrate-to-1.0): from 0.9 to the current release; [Migrate to 0.6](/azu/how-to/migrate-to-0.6): from the global `configure` style to `Azu::App` |
 
 ## Reference
@@ -14203,6 +14203,8 @@ PORT=4000
 | `UPLOAD_MAX_PARAMS` | `1000` | `name=value` pairs allowed in one query string or urlencoded body |
 | `THROTTLE_STORE`, `THROTTLE_REDIS_URL` | `memory`, `REDIS_URL` | where `Azu::Handler::Throttle` counts (`redis` shares the counters between instances) |
 | `SSL_CERT`, `SSL_KEY` | empty | PEM files; TLS is on when both are set (one without the other refuses to boot) |
+| `HTTP2_ENABLED`, `HTTP2_CLEARTEXT`, `HTTP2_MAX_CONCURRENT_STREAMS` | `true`, `false`, `100` | read with `require "azu/http2"`, see [Enable HTTP/2](/azu/how-to/deployment/enable-http2) |
+| `HTTP3_ENABLED`, `HTTP3_PORT`, `HTTP3_ADVERTISED_PORT`, `HTTP3_MAX_CONNECTIONS`, `HTTP3_SECRET` | `false`, the TCP port, the port bound, `10000`, random | read with `require "azu/http3"` (experimental), see [Enable HTTP/3](/azu/how-to/deployment/enable-http3) |
 | `CACHE_STORE`, `CACHE_REDIS_URL` | `memory`, | see [Redis cache](/azu/how-to/caching/setup-redis-cache) |
 | `SPARK_SECRET` | | signing secret for Spark live views, required in staging and production |
 | `WEBSOCKET_ALLOWED_ORIGINS` | empty | comma separated origins allowed to open a channel |
@@ -14877,6 +14879,239 @@ Each `Azu::App` tracks its own sockets and requests. `SIGTERM` or `SIGINT` stops
 - [Scale Horizontally](/azu/how-to/deployment/scale-horizontally)
 - [Deploying to production](/azu/tutorials/deploying-to-production)
 - [Configuration options](/azu/reference/configuration/options)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2 -->
+# Enable HTTP/2
+
+Azu serves HTTP/1.1 by default. HTTP/2 is opt-in: it is one more shard and one `require`, and it changes nothing for
+clients that do not ask for it.
+
+## Add the shard
+
+```yaml
+dependencies:
+  http2:
+    github: azutoolkit/http2
+    version: ~> 0.1.0
+```
+
+```bash
+shards install
+```
+
+## Require it
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/http2"
+```
+
+## Configure TLS
+
+HTTP/2 is negotiated during the TLS handshake (ALPN), so the application needs a certificate:
+
+```bash
+SSL_CERT=/etc/ssl/app/fullchain.pem
+SSL_KEY=/etc/ssl/app/privkey.pem
+```
+
+On that port, a client that offers `h2` is served over HTTP/2 and any other client over HTTP/1.1. Every request goes
+through the same handlers, router and endpoints: `request.version` is `HTTP/2.0`, the `:authority` of the request is
+its `Host` header, and response header names are sent in lower case.
+
+Check it:
+
+```bash
+curl -sI --http2 https://localhost:4000/ | head -1
+```
+
+```
+HTTP/2 200
+```
+
+Without a certificate the application starts and speaks HTTP/1.1 only; the log says so once.
+
+## Behind a reverse proxy
+
+A proxy that terminates TLS usually speaks HTTP/1.1 to the application, and nothing has to be enabled. If yours speaks
+HTTP/2 without TLS to its backends ("h2c", prior knowledge), allow it:
+
+```bash
+HTTP2_CLEARTEXT=true
+```
+
+Leave it off on a port that is reachable from outside the proxy.
+
+## Limits
+
+An HTTP/2 connection carries many requests, so it has limits of its own, in `config.http2`. The defaults are safe for
+a public server:
+
+```crystal
+module MyApp
+  include Azu
+
+  configure do |config|
+    config.http2.max_concurrent_streams = 100  # requests at once on one connection (HTTP2_MAX_CONCURRENT_STREAMS)
+    config.http2.max_header_list_size = 16_384 # bytes of request headers
+    config.http2.idle_timeout = 60.seconds     # a connection with no request in flight
+    config.http2.stall_timeout = 30.seconds    # a client that stops reading a response, or goes silent mid-request
+    config.http2.drain_timeout = 30.seconds    # requests in flight when the server shuts down
+  end
+end
+```
+
+`SERVER_MAX_CONNECTIONS` counts HTTP/2 connections too. The other `SERVER_*` timeouts describe one HTTP/1 request on
+a connection and do not apply to HTTP/2 connections, which use the timeouts above.
+
+A client that floods a connection (requests cancelled as soon as they are opened, endless header blocks, pings,
+settings, empty frames) is disconnected; `reset_burst`, `reset_rate`, `control_burst` and `control_rate` set how much
+is tolerated.
+
+To keep a build that requires `azu/http2` on HTTP/1.1, set `HTTP2_ENABLED=false`.
+
+## What stays on HTTP/1.1
+
+WebSockets (channels and Spark live views) are opened by browsers on a connection of their own, over HTTP/1.1; they
+work unchanged next to HTTP/2.
+
+## Shutdown
+
+On SIGTERM, HTTP/2 clients are told to open their next requests elsewhere (GOAWAY) and the requests in flight are
+served, as described in [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown).
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3 -->
+# Enable HTTP/3
+
+::: warning
+HTTP/3 support is **experimental**. It is off by default, and off again with one variable. The QUIC transport
+underneath is written in Crystal and has not seen production traffic yet: put it in front of real users only behind
+a way to turn it off.
+:::
+
+HTTP/3 runs over QUIC, on UDP. It is opt-in: one more shard, one `require` and one switch. Clients that do not use
+it see no difference.
+
+## Requirements
+
+* TLS: a certificate and its key (`SSL_CERT`, `SSL_KEY`).
+* A program linked to **OpenSSL 3.5 or newer**: QUIC's handshake needs it. With an older one the application refuses
+  to start while HTTP/3 is on, and says why.
+* The UDP port open in the firewall and the load balancer, next to the TCP port.
+
+## Add the shard
+
+```yaml
+dependencies:
+  http3:
+    github: azutoolkit/http3
+    version: ~> 0.1.0
+```
+
+```bash
+shards install
+```
+
+## Require it and turn it on
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/http3"
+```
+
+```bash
+HTTP3_ENABLED=true
+SSL_CERT=/etc/ssl/app/fullchain.pem
+SSL_KEY=/etc/ssl/app/privkey.pem
+```
+
+The application then also listens on UDP, on the port of its TLS listener. Every request goes through the same
+handlers, router and endpoints: `request.version` is `HTTP/3.0`, the `:authority` of the request is its `Host`
+header, and response header names are sent in lower case.
+
+Check it with a curl built with HTTP/3:
+
+```bash
+curl -sI --http3-only https://localhost:4000/ | head -1
+```
+
+```
+HTTP/3 200
+```
+
+## How clients find it
+
+A browser first connects over TCP. Responses over HTTP/1.1 and HTTP/2 carry an `Alt-Svc` header that names the
+HTTP/3 port, and the browser uses HTTP/3 for its next connections:
+
+```
+Alt-Svc: h3=":4000"; ma=86400
+```
+
+Behind a port mapping, say which port clients must use:
+
+```bash
+HTTP3_ADVERTISED_PORT=443
+```
+
+`require "azu/http2"` as well ([Enable HTTP/2](/azu/how-to/deployment/enable-http2)): a client that cannot reach the UDP port then
+falls back to HTTP/2 instead of HTTP/1.1.
+
+## Settings
+
+```crystal
+module MyApp
+  include Azu
+
+  configure do |config|
+    config.http3.enabled = true                  # HTTP3_ENABLED
+    config.http3.port = 4000                     # the UDP port, when it is not the TCP port (HTTP3_PORT)
+    config.http3.max_connections = 10_000        # QUIC connections at once (HTTP3_MAX_CONNECTIONS)
+    config.http3.max_field_section_size = 16_384 # bytes of request headers
+    config.http3.header_timeout = 10.seconds     # time a client has to send the headers of a request
+    config.http3.quic.max_streams_bidi = 100_u64 # requests at once on one connection
+    config.http3.quic.max_idle_timeout = 30.seconds
+    config.http3.retry = :under_load             # when clients must prove their address first: :never, :always
+  end
+end
+```
+
+The `SERVER_*` limits describe TCP connections and HTTP/1 requests; they do not apply to HTTP/3, which uses the
+settings above.
+
+A client that floods a connection (frames and streams that carry no request, malformed requests, requests cancelled
+as soon as they are sent) is disconnected; `control_burst` and `control_rate` set how much is tolerated.
+
+## Several instances
+
+A QUIC connection belongs to the instance that accepted it. Give every instance behind one address the same secret:
+
+```bash
+HTTP3_SECRET=$(openssl rand -hex 32)
+```
+
+A client whose packets reach another instance, or an instance that restarted, is then told at once that its
+connection is gone, and opens a new one. The load balancer must send the UDP packets of one client address to one
+instance.
+
+## What is not there
+
+* Connection migration: a client whose address changes opens a new connection.
+* 0-RTT (requests sent with the first packet of a resumed connection): never accepted, as they can be replayed.
+* QPACK's dynamic table: headers are compressed with the static table and Huffman coding only.
+* Server push, and WebSockets over HTTP/3: channels and Spark live views stay on HTTP/1.1, on a connection of
+  their own.
+
+## Shutdown
+
+On SIGTERM, HTTP/3 clients are told to send their next requests elsewhere (GOAWAY), the requests in flight are
+served, and the connections are closed, as described in [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown).
 
 ---
 
@@ -58920,7 +59155,7 @@ Every page of these docs describes the versions below. A page that says somethin
 
 | Component | Version | Source |
 | --- | --- | --- |
-| JoobQ (Core) | 0.9.0, tag `v0.9.0` | `joobq/shard.yml` |
+| JoobQ (Core) | 0.9.1, tag `v0.9.1` | `joobq/shard.yml` |
 | JoobQ Pro | the same release: part of the `joobq` shard from 0.9.0 (`require "joobq/pro"`) | `joobq/shard.yml` |
 | JoobQUI | `master` of `azutoolkit/joobqui` | |
 | Azu CLI | 0.1.79, tag `v0.1.79` | `azu_cli/shard.yml` |
@@ -62886,7 +63121,7 @@ Both are public and show no error text, host or version. `/readyz` caches its an
 second and gives each check 500 ms. While the setup page is showing, `/healthz` is `200` and `/readyz` is
 `503 {"status":"setup_required"}`. A `--worker` process listens on no port, so it has no probe.
 
-The image's `HEALTHCHECK`, the Compose file and Fly use `/healthz`: it must pass during setup and must not mark the
+The image's `HEALTHCHECK` and the Compose file use `/healthz`: it must pass during setup and must not mark the
 container unhealthy when Redis or PostgreSQL is down, or a first-run server would never be routed to. Point a load
 balancer or a Kubernetes readiness probe at `/readyz`:
 
@@ -74759,6 +74994,23 @@ export JOOBQUI_DATA_DIR="tmp/console-dev/selfhosted-data"
 JOOBQUI_ACCOUNT_PASSWORD="OperatorPass123!" \
   ./tmp/console-dev/selfhosted accounts:create operator@example.test operator1 --role operator
 ```
+
+---
+
+## 🩹 Troubleshooting
+
+- **Port 4444 or 6392 is in use.** A previous stack is still running. Stop it, then start again:
+
+  ```sh
+  pkill -f "tmp/console-dev" || true
+  ```
+
+- **A change does not show in the console.** Run `script/dev --build`: it rebuilds the server and the console before it starts.
+- **The browser refuses `https://localhost:4444`.** Trust the local certificate authority. On macOS:
+
+  ```sh
+  sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain secrets/local-development/ca.pem
+  ```
 
 ---
 
@@ -91732,6 +91984,90 @@ of them offers.
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/resolve-conflicts -->
+# Resolve conflicts
+
+A review conflicts when it and its target branch changed the same lines. Vintage finds that out as soon as either
+side moves and shows a **Conflicts** panel on the review. It cannot land until the conflicts are resolved.
+
+## See what conflicts
+
+Select **Resolve conflicts** in the panel. Git merges everything it can; the page shows only what is left, one
+conflict at a time:
+
+| Part | What it shows |
+| :--- | :--- |
+| Before | The lines both sides started from |
+| On main now | The lines on the target branch, with the ones it added or changed marked |
+| This change | The lines of the review, marked the same way |
+
+Under the target branch's side is where it came from: the review that landed it, with its author and what it was
+for, or the commit when it did not land through Vintage. When the target branch removed the lines, nobody can be
+named for them, so the page lists the commits that changed the file since your change started.
+
+Read both reasons before you choose. Two changes to the same line often both have to survive.
+
+## Resolve them
+
+You need write access to the repository, as for a push.
+
+1. Under each conflict, choose what should stand there: one side's lines, both (in either order), or **Edit the
+   lines**. The editor starts with both sides' lines.
+2. Press **Preview**. Vintage keeps your answers and shows how each file will differ from the target branch. Nobody
+   else sees them until you commit.
+3. Press **Commit the resolution**. It appears once every conflict is decided.
+
+Vintage merges the target branch into the review's own branch with your answers and pushes that commit. It never
+force pushes. The commit becomes a new revision, which needs its approvals again. If someone had asked to land the
+review, it joins the queue once it is approved. The revision says who resolved it and how, such as "Conflicts
+resolved by ana: 2 from main, 1 edited".
+
+If either branch moves while you decide, nothing is committed. Your answers stay where the lines are still the same.
+
+### When an answer is filled in
+
+Vintage fills in an answer, with its reason, when the lines alone suggest one:
+
+- both sides differ only in whitespace, or one side changed nothing but whitespace. This is off for files where
+  indentation has a meaning, such as Python, YAML and Makefiles;
+- one side already has all the lines the other added, and more.
+
+It still counts as undecided until you press **Preview**.
+
+### Who approves afterwards
+
+If you only chose between existing lines, you may still approve the review. If you wrote lines yourself, someone else
+has to approve it, in this and every later revision, unless you are the only member and the policy says
+[`sole_maintainer: true`](/vintage/reference/policy-file#one-maintainer). Lines a person wrote into an agent's review
+also end the lower approval count that [trust](/vintage/explanation/earned-autonomy) gives it.
+
+### In an agent's review
+
+You can resolve these too. The agent's task to do the same is withdrawn. The agent has to pull the branch before it
+pushes again.
+
+## Resolve them on your machine
+
+The page ends with the Git commands for your clone. Merge the target branch, resolve the files, commit and push.
+This is the only way when:
+
+- one of the files that conflict cannot be shown as lines, or is hidden from you;
+- the review follows a commit and not a branch, or a branch Vintage made (`vintage/...`);
+- GitHub refuses Vintage's commit, for example because the branch is protected. The page then says why.
+
+## Files the page does not show as lines
+
+Some files are only named, with the reason:
+
+- one side deleted, renamed or replaced the file and the other changed it;
+- it is not UTF-8 text, or it is a link or a submodule;
+- it is larger than 1 MB, or the page already shows 100 conflicts.
+
+A file your organization's [policy](/vintage/reference/policy-file) hides from you is counted, not named. Someone
+who can see it has to resolve it.
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change -->
 # Approve a change
 
@@ -91754,6 +92090,8 @@ Press **Approve v2** (or `A`). The note under the button says what your approval
 - You need **write access** to the repository on GitHub.
 - You cannot approve a review **you opened**, unless you are the only member of the organization and its policy
   says [`sole_maintainer: true`](/vintage/reference/policy-file#one-maintainer).
+- You cannot approve a review into which you **wrote lines** while [resolving its conflicts](/vintage/how-to/review/resolve-conflicts#who-approves-afterwards).
+  Choosing between the lines of both sides does not count as writing.
 - You must be signed in with GitHub: approvals are counted by GitHub account.
 - The latest revision must have been read. A revision that could not be read cannot be approved.
 - An **agent** cannot approve anything.
@@ -92640,8 +92978,9 @@ To test the same revision again without changing it (a flaky check), press **Try
 You do not have to wait for a landing to find out. Vintage merges every open review with its target branch when a
 revision is read and whenever that branch moves. A review that no longer merges has a **Conflicts** panel naming
 the files, says "Conflicts with main" in the inbox, and its author is told once per revision.
+[Resolve conflicts](/vintage/how-to/review/resolve-conflicts) shows both sides of each one and commits what you choose.
 
-Bring the branch up to date with the default branch (merge or rebase), resolve the conflicts and push. The new
+Resolve them there, or bring the branch up to date with the default branch on your machine and push. The new
 revision needs its approvals again.
 
 ## When an agent wrote the change
@@ -93172,6 +93511,9 @@ Only Vintage's queues. The Blueprint sets `JOOBQUI_SAMPLES=off`, which leaves ou
 `fail`, `test`) and workflows (`smoke-test`, `frontend-e2e`) JoobQUI ships for trying it. It takes a JoobQUI
 build that knows the setting; an older one ignores it and lists its samples too.
 
+The **Workers** page lists Vintage's worker, with its queues, once it has run for a few seconds. It needs no join
+token for that, only the same Redis.
+
 ## Create the first account
 
 Nobody can sign up from outside (`JOOBQUI_SIGNUP=closed`). On the service's **Shell** page:
@@ -93195,6 +93537,11 @@ the people who operate this Vintage, turn on two-factor authentication, and keep
 
 Optional. Vintage can ask the console where Redis is, with a join token, in place of being given `REDIS_URL`.
 The console's admins can then end that access by revoking the token.
+
+The console accepts a join token only over HTTPS, and behind Render's proxy it knows a request came that way only
+when `JOOBQUI_CLIENT_IP_HEADER` is set. The Blueprint sets it to `CF-Connecting-IP`. A console deployed from an
+earlier one answers 403, and Vintage's log says `refused to serve the join bundle over this connection (it needs
+HTTPS)`: set **Settings**, **Access**, **Client address header** to `CF-Connecting-IP` first. It applies at once.
 
 1. In the console, **Settings**, **Workers**: make a join token. It is shown once.
 2. On Vintage's service, Environment page, add `JOOBQUI_URL` (the console's address,
@@ -94229,7 +94576,8 @@ rules:
    `trust.approvals` instead when all of these hold: the change was opened by an agent; its latest revision is
    proved; it is not of high risk (no security-sensitive or public API change); and the agent has landed
    `trust.after` proved changes since it last lost trust. Teams are never relaxed, and a repository rule that
-   raises the count takes the trust away.
+   raises the count takes the trust away. So do lines a person wrote
+   into the change while resolving its conflicts.
 
 ```yaml
 rules:

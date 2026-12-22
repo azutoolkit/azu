@@ -1566,6 +1566,90 @@ of them offers.
 
 ---
 
+<!-- https://azutoolkit.org/docs/vintage/how-to/review/resolve-conflicts -->
+# Resolve conflicts
+
+A review conflicts when it and its target branch changed the same lines. Vintage finds that out as soon as either
+side moves and shows a **Conflicts** panel on the review. It cannot land until the conflicts are resolved.
+
+## See what conflicts
+
+Select **Resolve conflicts** in the panel. Git merges everything it can; the page shows only what is left, one
+conflict at a time:
+
+| Part | What it shows |
+| :--- | :--- |
+| Before | The lines both sides started from |
+| On main now | The lines on the target branch, with the ones it added or changed marked |
+| This change | The lines of the review, marked the same way |
+
+Under the target branch's side is where it came from: the review that landed it, with its author and what it was
+for, or the commit when it did not land through Vintage. When the target branch removed the lines, nobody can be
+named for them, so the page lists the commits that changed the file since your change started.
+
+Read both reasons before you choose. Two changes to the same line often both have to survive.
+
+## Resolve them
+
+You need write access to the repository, as for a push.
+
+1. Under each conflict, choose what should stand there: one side's lines, both (in either order), or **Edit the
+   lines**. The editor starts with both sides' lines.
+2. Press **Preview**. Vintage keeps your answers and shows how each file will differ from the target branch. Nobody
+   else sees them until you commit.
+3. Press **Commit the resolution**. It appears once every conflict is decided.
+
+Vintage merges the target branch into the review's own branch with your answers and pushes that commit. It never
+force pushes. The commit becomes a new revision, which needs its approvals again. If someone had asked to land the
+review, it joins the queue once it is approved. The revision says who resolved it and how, such as "Conflicts
+resolved by ana: 2 from main, 1 edited".
+
+If either branch moves while you decide, nothing is committed. Your answers stay where the lines are still the same.
+
+### When an answer is filled in
+
+Vintage fills in an answer, with its reason, when the lines alone suggest one:
+
+- both sides differ only in whitespace, or one side changed nothing but whitespace. This is off for files where
+  indentation has a meaning, such as Python, YAML and Makefiles;
+- one side already has all the lines the other added, and more.
+
+It still counts as undecided until you press **Preview**.
+
+### Who approves afterwards
+
+If you only chose between existing lines, you may still approve the review. If you wrote lines yourself, someone else
+has to approve it, in this and every later revision, unless you are the only member and the policy says
+[`sole_maintainer: true`](/vintage/reference/policy-file#one-maintainer). Lines a person wrote into an agent's review
+also end the lower approval count that [trust](/vintage/explanation/earned-autonomy) gives it.
+
+### In an agent's review
+
+You can resolve these too. The agent's task to do the same is withdrawn. The agent has to pull the branch before it
+pushes again.
+
+## Resolve them on your machine
+
+The page ends with the Git commands for your clone. Merge the target branch, resolve the files, commit and push.
+This is the only way when:
+
+- one of the files that conflict cannot be shown as lines, or is hidden from you;
+- the review follows a commit and not a branch, or a branch Vintage made (`vintage/...`);
+- GitHub refuses Vintage's commit, for example because the branch is protected. The page then says why.
+
+## Files the page does not show as lines
+
+Some files are only named, with the reason:
+
+- one side deleted, renamed or replaced the file and the other changed it;
+- it is not UTF-8 text, or it is a link or a submodule;
+- it is larger than 1 MB, or the page already shows 100 conflicts.
+
+A file your organization's [policy](/vintage/reference/policy-file) hides from you is counted, not named. Someone
+who can see it has to resolve it.
+
+---
+
 <!-- https://azutoolkit.org/docs/vintage/how-to/review/approve-a-change -->
 # Approve a change
 
@@ -1588,6 +1672,8 @@ Press **Approve v2** (or `A`). The note under the button says what your approval
 - You need **write access** to the repository on GitHub.
 - You cannot approve a review **you opened**, unless you are the only member of the organization and its policy
   says [`sole_maintainer: true`](/vintage/reference/policy-file#one-maintainer).
+- You cannot approve a review into which you **wrote lines** while [resolving its conflicts](/vintage/how-to/review/resolve-conflicts#who-approves-afterwards).
+  Choosing between the lines of both sides does not count as writing.
 - You must be signed in with GitHub: approvals are counted by GitHub account.
 - The latest revision must have been read. A revision that could not be read cannot be approved.
 - An **agent** cannot approve anything.
@@ -2474,8 +2560,9 @@ To test the same revision again without changing it (a flaky check), press **Try
 You do not have to wait for a landing to find out. Vintage merges every open review with its target branch when a
 revision is read and whenever that branch moves. A review that no longer merges has a **Conflicts** panel naming
 the files, says "Conflicts with main" in the inbox, and its author is told once per revision.
+[Resolve conflicts](/vintage/how-to/review/resolve-conflicts) shows both sides of each one and commits what you choose.
 
-Bring the branch up to date with the default branch (merge or rebase), resolve the conflicts and push. The new
+Resolve them there, or bring the branch up to date with the default branch on your machine and push. The new
 revision needs its approvals again.
 
 ## When an agent wrote the change
@@ -3006,6 +3093,9 @@ Only Vintage's queues. The Blueprint sets `JOOBQUI_SAMPLES=off`, which leaves ou
 `fail`, `test`) and workflows (`smoke-test`, `frontend-e2e`) JoobQUI ships for trying it. It takes a JoobQUI
 build that knows the setting; an older one ignores it and lists its samples too.
 
+The **Workers** page lists Vintage's worker, with its queues, once it has run for a few seconds. It needs no join
+token for that, only the same Redis.
+
 ## Create the first account
 
 Nobody can sign up from outside (`JOOBQUI_SIGNUP=closed`). On the service's **Shell** page:
@@ -3029,6 +3119,11 @@ the people who operate this Vintage, turn on two-factor authentication, and keep
 
 Optional. Vintage can ask the console where Redis is, with a join token, in place of being given `REDIS_URL`.
 The console's admins can then end that access by revoking the token.
+
+The console accepts a join token only over HTTPS, and behind Render's proxy it knows a request came that way only
+when `JOOBQUI_CLIENT_IP_HEADER` is set. The Blueprint sets it to `CF-Connecting-IP`. A console deployed from an
+earlier one answers 403, and Vintage's log says `refused to serve the join bundle over this connection (it needs
+HTTPS)`: set **Settings**, **Access**, **Client address header** to `CF-Connecting-IP` first. It applies at once.
 
 1. In the console, **Settings**, **Workers**: make a join token. It is shown once.
 2. On Vintage's service, Environment page, add `JOOBQUI_URL` (the console's address,
@@ -4063,7 +4158,8 @@ rules:
    `trust.approvals` instead when all of these hold: the change was opened by an agent; its latest revision is
    proved; it is not of high risk (no security-sensitive or public API change); and the agent has landed
    `trust.after` proved changes since it last lost trust. Teams are never relaxed, and a repository rule that
-   raises the count takes the trust away.
+   raises the count takes the trust away. So do lines a person wrote
+   into the change while resolving its conflicts.
 
 ```yaml
 rules:
