@@ -503,13 +503,13 @@ module Azu
       upload.prepare
     end
 
+    # The TLS context of the listener, from `ssl_key`, `ssl_cert`, `ssl_mode` and, when one is set, `ssl_ca` (the
+    # authorities client certificates are checked against).
     def tls
-      OpenSSL::SSL::Context::Server.from_hash({
-        "key"         => ssl_key,
-        "cert"        => ssl_cert,
-        "ca"          => ssl_ca,
-        "verify_mode" => ssl_mode,
-      })
+      params = {"key" => ssl_key, "cert" => ssl_cert, "verify_mode" => ssl_mode}
+      # an empty path is not "no file": OpenSSL would be asked to read it
+      params["ca"] = ssl_ca unless ssl_ca.empty?
+      OpenSSL::SSL::Context::Server.from_hash(params)
     end
 
     def tls?

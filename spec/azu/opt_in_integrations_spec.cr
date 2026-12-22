@@ -3,9 +3,9 @@ require "file_utils"
 
 # Azu core must stay usable without the cql and joobq shards: anything that needs one lives in
 # an opt-in directory that src/azu.cr does not glob. `dev` (the dashboard and performance tooling) and
-# `testing` (the in-process test client) and `contract` (runtime contracts) are opt-in too, but need no extra shard; `runs` needs joobq.
+# `testing` (the in-process test client) and `contract` (runtime contracts) are opt-in too, but need no extra shard; `runs` needs joobq, `http2` and `http3` the shard of their name.
 describe "opt-in database integrations" do
-  opt_in_dirs = %w(contract cql dev features flight_recorder inertia joobq mail mcp runs sim testing verify vite)
+  opt_in_dirs = %w(contract cql dev features flight_recorder http2 http3 inertia joobq mail mcp runs sim testing verify vite)
 
   it "does not glob the whole azu directory" do
     File.read("src/azu.cr").should_not contain(%(require "./azu/**"))
@@ -24,6 +24,16 @@ describe "opt-in database integrations" do
       File.read(path).each_line.any? { |line| line.strip.starts_with?(%(require "cql")) || line.strip.starts_with?(%(require "joobq")) }
     end
     offenders.should be_empty
+  end
+
+  {"http2", "http3"}.each do |shard|
+    it "keeps `require \"#{shard}\"` inside opt-in directories" do
+      offenders = Dir.glob("src/azu/**/*.cr").select do |path|
+        next false if opt_in_dirs.any? { |dir| path.starts_with?("src/azu/#{dir}/") }
+        File.read(path).each_line.any? { |line| line.strip.starts_with?(%(require "#{shard})) }
+      end
+      offenders.should be_empty
+    end
   end
 
   it "does not require opt-in directories from core files" do

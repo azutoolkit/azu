@@ -505,6 +505,9 @@ module Azu
     end
 
     private def unbuffered_read(slice : Bytes) : Int32
+      # released: whoever took the connection over (a WebSocket, an HTTP/2 server) sets its own read timeout
+      return super if @clock.phase.released?
+
       if @tls && @tls_ready # the layer above set when this read must end
         @read_deadline.try { |deadline| self.read_timeout = ServerLimits.remaining(deadline) }
         count = super
@@ -575,6 +578,9 @@ module Azu
     end
 
     def unbuffered_read(slice : Bytes) : Int32
+      # released: the transport keeps the read timeout it is given (see `LimitedSocket#unbuffered_read`)
+      return super if @clock.phase.released?
+
       timeout = @transport.read_timeout = @clock.before_read
       @transport.read_deadline = timeout.try { |span| Time.instant + span }
       count = super
