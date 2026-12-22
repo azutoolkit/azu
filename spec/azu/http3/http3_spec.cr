@@ -146,6 +146,14 @@ describe "azu/http3" do
     end
   end
 
+  it "asks clients for the pace the other protocols do" do
+    Azu::HTTP3::Configuration.new.min_transfer_rate.should eq(1024)
+    ENV["SERVER_MIN_BODY_RATE"] = "4096"
+    Azu::HTTP3::Configuration.new.min_transfer_rate.should eq(4096)
+  ensure
+    ENV.delete("SERVER_MIN_BODY_RATE")
+  end
+
   it "refuses to start without TLS" do
     app = HTTP3Spec.app(tls: false)
     expect_raises(Azu::Configuration::BootError, /HTTP\/3 needs TLS/) do
@@ -193,6 +201,19 @@ describe "azu/http3" do
       ensure
         HTTP3Spec.stop(app, finished)
       end
+    end
+
+    it "tells clients to forget HTTP/3 when its socket fails" do
+      app = HTTP3Spec.app
+      finished = HTTP3Spec.boot(app)
+      begin
+        app.http3.not_nil!.quic.@socket.not_nil!.close
+        wait_until { app.http3_address.nil? }.should be_true
+        HTTP3Spec.http1(app, "/echo").headers["Alt-Svc"].should eq("clear")
+      ensure
+        HTTP3Spec.stop(app, finished)
+      end
+      app.alt_svc.should be_nil
     end
 
     it "advertises the port it is told to" do

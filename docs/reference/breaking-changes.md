@@ -14,6 +14,11 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**`azu/http3` needs `http3` 0.1.1**, and ends request bodies and responses that move below `SERVER_MIN_BODY_RATE` (1024
+bytes a second), as HTTP/1.1 and HTTP/2 do. See [Enable HTTP/3](../how-to/deployment/enable-http3.md#settings).
+
+## 1.17.0
+
 **`Handler::Compression` compresses text only.** Images, archives, `woff2` fonts, `206` answers, `Cache-Control:
 no-transform` and bodies known to be shorter than 860 bytes are sent as they are. `Static` no longer compresses `.woff` and `.woff2`.
 

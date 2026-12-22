@@ -803,7 +803,7 @@ module Azu
     # early_hints "</app.css>; rel=preload; as=style", "<https://cdn.example.com>; rel=preconnect"
     # ```
     #
-    # Only HTTP/2 carries them (`azu/http2`), since old HTTP/1.1 clients can take a 103 for the response: elsewhere
+    # Only HTTP/2 and HTTP/3 carry them (`azu/http2`, `azu/http3`), since old HTTP/1.1 clients can take a 103 for the response: elsewhere
     # only the response has the links. Returns whether they were sent.
     private def early_hints(*links : String) : Bool
       links.each { |link| context.response.headers.add("Link", link) }

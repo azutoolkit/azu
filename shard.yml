@@ -35,4 +35,4 @@ development_dependencies:
     version: ~> 0.1.1
   http3:
     github: azutoolkit/http3
-    version: ~> 0.1.0
+    version: ~> 0.1.1
