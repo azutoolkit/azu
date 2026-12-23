@@ -9,6 +9,9 @@
     {"name": "compile", "ok": false, "duration_seconds": 5.71, "main": "src/blog.cr",
      "diagnostics": [{"file": "src/services/posts/create_service.cr", "line": 9, "column": 7, "size": 5, "message": "undefined method 'titel' for Blog::Posts::CreateRequest"}],
      "error": {"file": "src/services/posts/create_service.cr", "line": 9, "column": 7, "size": 5, "message": "undefined method 'titel' for Blog::Posts::CreateRequest"}},
+    {"name": "contracts", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0},
+    {"name": "models", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0},
+    {"name": "verified", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0},
     {"name": "lint", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0},
     {"name": "specs", "ok": false, "skipped": "earlier failure", "duration_seconds": 0.0}
   ]

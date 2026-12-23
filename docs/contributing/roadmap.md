@@ -156,7 +156,7 @@ says so itself and its code agrees.
 Vintage is an application built with the toolkit, not a library.
 
 - **Implemented:** risk tags per change, organization and repository policies, the landing queue, pull
-  requests kept in step with reviews, eleven agent tools over `azu/mcp`, proof-carrying changes and the landing
+  requests kept in step with reviews, thirteen agent tools over `azu/mcp`, proof-carrying changes and the landing
   simulation.
 - **Pending:** a strict Content-Security-Policy; proofs declared by people (only agents declare them); sign-in
   attempts counted across processes; MCP batch requests.

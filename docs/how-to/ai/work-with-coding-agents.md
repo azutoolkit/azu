@@ -184,10 +184,13 @@ contracts: [Publish your OpenAPI document](../api/publish-openapi.md).
 azu verify --json
 ```
 
-It runs the format check, a type check, the linter and the specs in that order, and stops at the first
-failure. The document names the step that failed (`failed_step`) and carries that step's diagnostics: the
-files to format, the compiler's file, line and message, the lint issues or the failing examples. Exit code
-`0` means every step passed.
+With Azu CLI 0.1.81 or newer it runs seven steps in this order and stops at the first failure: `format`,
+`compile` (a type check), `contracts` (the promises pinned in `azu.contracts.lock`), `models`
+([Verify](../../reference/api/verify.md) on the durable runs and the routes' access rules), `verified`
+(stricter rules for types marked `@[Azu::Verified]`), `lint` and `specs`. A step the project has nothing for
+is skipped, with the reason. The document names the step that failed (`failed_step`) and carries that step's
+diagnostics: the files to format, the compiler's file, line and message, the findings, the lint issues or the
+failing examples. Exit code `0` means every step passed.
 
 ## Verify
 

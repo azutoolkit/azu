@@ -369,7 +369,7 @@ export const showcase = [
       ["Intent before the diff", "A review opens with what the change does, why, and the author's claims. Each claim that points at a line shows \"In the diff\" or \"Not in the diff\"."],
       ["The diff ordered by risk", "Every hunk is tagged: security sensitive, public API, logic, tests, moved, generated, formatting, comments. What must be read closely comes first, and mechanical changes are folded."],
       ["Policies", "Who has to approve which kind of change, as a short YAML file per organization. A repository adds rules of its own, read at the commit the change started from."],
-      ["Agents as authors", "A coding agent opens reviews in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve. <a href=\"{{root}}ecosystem/ai-agents/\">Azu and AI agents</a>."],
+      ["Agents as authors", "A coding agent opens reviews in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve its own change. <a href=\"{{root}}ecosystem/ai-agents/\">Azu and AI agents</a>."],
       ["A landing queue", "Approved reviews are squashed, one commit each, and tested together on a branch. The default branch moves only to the commit that was tested."],
       ["Pull requests, if you want them", "Per repository, a review and a GitHub pull request can be two views of one change, with a <code>vintage/review</code> commit status."],
     ],
@@ -576,7 +576,7 @@ ${bar("terminal")}
     <div>
       <p class="eyebrow amber">Connect an agent</p>
       <h2>Claude Code, or anything that speaks MCP</h2>
-      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has eleven tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
+      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has thirteen tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
       <div class="window" data-copy>
 ${bar("terminal")}
 {{code toolkit/vintage-agent.sh}}
