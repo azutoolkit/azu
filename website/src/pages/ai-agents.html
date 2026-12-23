@@ -164,7 +164,7 @@ page: ai
     <div>
       <div class="kicker"><p class="eyebrow amber">Works with</p><span class="badge badge-shipped">Shipped</span></div>
       <h2>Your agent, and skills that know the toolkit</h2>
-      <p class="lead"><code>AGENTS.md</code> is read by any agent that reads files. The MCP servers speak the protocol, so any client that does can connect. For the rest there is <code>ai-skills</code>: fourteen skills that cover each library and the common builds, from a contract-first API to a workflow with a person in the loop.</p>
+      <p class="lead"><code>AGENTS.md</code> is read by any agent that reads files. The MCP servers speak the protocol, so any client that does can connect. For the rest there is <code>ai-skills</code>: fifteen skills that cover each library and the common builds, from a contract-first API to an app that agents use safely.</p>
       <ul class="hero-meta works-with">
         <li class="pill">Claude Code</li><li class="pill">Cursor</li><li class="pill">Windsurf</li><li class="pill">Codex</li><li class="pill">GitHub Copilot</li><li class="pill">VS Code</li><li class="pill">any MCP client</li>
       </ul>
@@ -243,7 +243,7 @@ page: ai
       </li>
       <li>
         <h3>Verify</h3>
-        <p><code>azu verify --json</code> runs format, type check, lint and specs, and stops at the first failure with <code>failed_step</code> and its diagnostics.</p>
+        <p><code>azu verify --json</code> runs format, type check, contracts, model checks, verified types, lint and specs, and stops at the first failure with <code>failed_step</code> and its diagnostics.</p>
       </li>
       <li>
         <h3>Run</h3>
@@ -253,7 +253,7 @@ page: ai
     <div class="kit-split loop-example reveal">
       <div>
         <h3>What "not done" looks like</h3>
-        <p class="muted">An agent misspelled a field. The compile step names the file, the line and the method that does not exist, and the two later steps say why they did not run. There is nothing to interpret, and no test had to be written to catch it.</p>
+        <p class="muted">An agent misspelled a field. The compile step names the file, the line and the method that does not exist, and the later steps say why they did not run. There is nothing to interpret, and no test had to be written to catch it.</p>
         <p class="muted">The <code>AGENTS.md</code> of a new project ends with this rule: run <code>azu verify</code> before saying a change is done, and report a failure as it is.</p>
         <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-verify">azu verify <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       </div>
@@ -319,8 +319,8 @@ page: ai
         <h2>Vintage: review and landing for what agents write</h2>
         <p class="lead">Generated code still has to be reviewed and merged. Vintage is an application on Azu, CQL, JoobQ, Session and Authly that sits over Git and GitHub: it shows what a change is meant to do before the diff, orders the diff by risk, and lands approved work through a queue that keeps the default branch green.</p>
         <ul class="ticks">
-          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Agents as authors.</strong> An agent opens a review in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve.</span></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Its MCP server is <code>azu/mcp</code>.</strong> The eleven tools an agent has are endpoints with <code>mcp_tool</code>, so the HTTP API and the tools share their contracts and access rules.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Agents as authors.</strong> An agent opens a review in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve its own change.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Its MCP server is <code>azu/mcp</code>.</strong> The thirteen tools an agent has are endpoints with <code>mcp_tool</code>, so the HTTP API and the tools share their contracts and access rules.</span></li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Policy as a strict file.</strong> A rule matches paths and tags and asks for a team or a number of approvals; an unknown key is an error.</span></li>
         </ul>
         <p class="actions"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/vintage/">See Vintage <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
@@ -352,19 +352,23 @@ page: ai
           <tr role="row"><th role="rowheader" scope="row">OpenAPI 3.1 from the contracts</th><td role="cell">Azu; <a href="{{doc docs/reference/api/openapi.md}}">OpenAPI</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Runtime contracts: <code>expects</code>, <code>ensures</code>, <code>invariant</code>, and their lock entries</th><td role="cell">Azu 1.11, <code>require "azu/contract"</code>; <a href="{{doc docs/reference/api/contracts.md}}">Contracts</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Contract proofs: <code>azu verify</code> fails when a change alters a promise pinned in <code>azu.contracts.lock</code>; a person accepts it with <code>azu contracts:accept</code></th><td role="cell">Azu CLI, with Azu 1.11 or later; <a href="{{docs_url}}cli/command-reference/azu-verify">azu verify</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Property cases from a request's <code>validate</code> rules: <code>Contract.check</code></th><td role="cell">Azu 1.15, <code>require "azu/contract/check"</code>; <a href="{{doc docs/reference/api/contracts.md}}">Contracts</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Model checks: a wait with no timeout, a missing compensation, a write an agent can make for no person, found without running anything</th><td role="cell">Azu 1.14, <code>require "azu/verify"</code>; the <code>models</code> step of <code>azu verify</code> since Azu CLI 0.1.81; <a href="{{doc docs/reference/api/verify.md}}">Verify</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Stricter rules for the types marked <code>@[Azu::Verified]</code>: no <code>not_nil!</code>, casts, bare <code>rescue</code> or interpolated SQL</th><td role="cell">Azu CLI 0.1.81, the <code>verified</code> step; <a href="{{docs_url}}cli/command-reference/azu-verify">azu verify</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Azu Sim, its MCP tools, Flight Recorder</th><td role="cell">Azu 1.8, <code>require "azu/sim"</code>; a real PostgreSQL in 1.9; <a href="{{doc docs/reference/api/sim.md}}">Simulation</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row"><code>AGENTS.md</code>, <code>azu agents:init</code>, <code>azu context</code>, <code>azu verify</code>, <code>--json</code></th><td role="cell">Azu CLI</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Workflows that wait for a signal</th><td role="cell">JoobQ 0.9</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Durable runs with approvals: <code>Azu::Runs</code>, where an agent never approves</th><td role="cell">Azu 1.12, <code>require "azu/runs"</code>; <a href="{{doc docs/reference/api/runs.md}}">Runs</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Model calls that are accounted for: <code>Azu::LLM.call</code> reports the prompt's digest, never its text, and <code>Runs.memo</code> replays a step's answer on a retry</th><td role="cell">Azu 1.15; <a href="{{doc docs/reference/api/llm.md}}">LLM calls</a>, <a href="{{doc docs/reference/api/runs.md}}">Runs</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">A reference app: expense approvals, with MCP tools, a person's approval and a simulation</th><td role="cell"><code>playground/agentic_app</code>; <a href="{{doc docs/tutorials/build-an-agentic-app.md}}">Build an agentic app</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Scopes, roles and policies on every call</th><td role="cell">Azu, with Authly tokens; <a href="{{doc docs/reference/api/auth.md}}">Authentication and authorization</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Agent principals: <code>humans_only!</code>, <code>require_delegation</code>, an agent gate</th><td role="cell">Azu 1.10; <a href="{{doc docs/reference/api/agents.md}}">Agents</a></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr role="row"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators (RFC 8707), DPoP (RFC 9449)</th><td role="cell">Authly 2.3; Azu 1.11 takes DPoP-bound tokens on the resource side</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
-          <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Delegated tokens: OAuth token exchange (RFC 8693), resource indicators (RFC 8707), DPoP (RFC 9449)</th><td role="cell">Authly 2.1, 2.2 and 2.3, in that order; <a href="{{docs_url}}authly/how-to/fapi-and-advanced-security#5-bind-tokens-to-a-client-key-dpop--rfc-9449">DPoP</a>. Azu 1.11 takes DPoP-bound tokens on the resource side</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
+          <tr role="row"><th role="rowheader" scope="row">AI skills for Claude Code, Codex, Cursor, Windsurf and Copilot: agent identity, contracts, durable runs, MCP tasks, model checks and simulation</th><td role="cell"><a href="https://github.com/azutoolkit/ai-skills"><code>azutoolkit/ai-skills</code></a>, from its main branch</td><td role="cell"><span class="badge badge-shipped">Shipped</span></td></tr>
           <tr role="row"><th role="rowheader" scope="row">Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code>, installed separately</td><td role="cell"><span class="badge badge-preview">Preview</span></td></tr>
-          <tr role="row" class="status-next"><th role="rowheader" scope="row">Server-provided DPoP nonces; binding an authorization code to a key (<code>dpop_jkt</code>)</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
+          <tr role="row" class="status-next"><th role="rowheader" scope="row">Optional DPoP extras (DPoP itself has shipped, above): server-provided nonces; binding an authorization code to a key (<code>dpop_jkt</code>)</th><td role="cell">Authly</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
           <tr role="row" class="status-next"><th role="rowheader" scope="row">Rate limits on workflows and activities; dynamic fan-out (<code>for_each</code>)</th><td role="cell">JoobQ</td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
           <tr role="row" class="status-next"><th role="rowheader" scope="row">A tagged release of the Azu Toolkit MCP server</th><td role="cell"><code>azutoolkit/mcp</code></td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
-          <tr role="row" class="status-next"><th role="rowheader" scope="row">Skills that cover agent identity, contracts, durable runs and simulation</th><td role="cell"><code>azutoolkit/ai-skills</code></td><td role="cell"><span class="badge badge-next">Pending</span></td></tr>
         </tbody>
       </table>
     </div>
