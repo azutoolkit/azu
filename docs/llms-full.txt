@@ -14192,7 +14192,8 @@ PORT=4000
 | `AZU_STRICT_ENVS` | `production,staging` | the environments in which a missing secret or boot variable is an error, not a random fallback or a warning |
 | `HOST`, `PORT` | `127.0.0.1` in `development`, `0.0.0.0` otherwise; `4000` | where the server listens |
 | `TRUSTED_PROXIES` | empty | comma separated addresses and CIDR blocks of the reverse proxies whose `X-Forwarded-*` headers are believed (template variables, `Throttle`, CSRF, WebSocket origin checks and automatic HSTS) |
-| `PORT_REUSE` | `true` | `SO_REUSEPORT` on the listening socket |
+| `PORT_REUSE` | `true` | `SO_REUSEPORT` on the listening socket, so several processes can share the port |
+| `SERVER_THREADS` | `1` | threads that serve connections; above 1, handlers run at the same time, see [Threads](/azu/reference/configuration/options#threads) |
 | `TEMPLATE_HOT_RELOAD` | on in `development`, `test`, `pipeline` | re-read changed template files |
 | `TEMPLATES_PATH` | see [templates](/azu/how-to/templates/render-html-templates) | comma separated template directories |
 | `SERVER_HEADER_TIMEOUT`, `SERVER_READ_TIMEOUT`, `SERVER_WRITE_TIMEOUT`, `SERVER_KEEP_ALIVE_TIMEOUT` | `10`, `30`, `60`, `60` | seconds a connection may be slow, see [Connection limits](/azu/reference/configuration/options#connection-limits) |
@@ -14604,6 +14605,23 @@ Things that are per process in Azu:
   without it), so set the same `CSRF_SECRET` everywhere;
 - the Spark signing secret: set the same `SPARK_SECRET` everywhere.
 
+## Several cores on one machine
+
+A process serves requests on one core by default. Start one process for each core on the same port: `PORT_REUSE` is on by
+default, and the kernel spreads new connections over them. They are separate instances, so the list above applies.
+
+If it has to stay one process, `SERVER_THREADS=2` serves connections on two threads (what handlers share then needs a lock,
+see [Threads](/azu/reference/configuration/options#threads)). Requests served, as a multiple of one process with one thread, for an
+endpoint that only answers a short text, on a machine with four cores that also ran the load generator:
+
+| | HTTP/1.1 | HTTP/2 |
+|---|---|---|
+| 2 threads | 2.2 | 1.4 |
+| 4 threads | 2.3 | 0.8 |
+| 4 processes | 2.7 | 3.2 |
+
+All threads of a process get their memory from one garbage collector, one at a time. Processes do not share it.
+
 ## Session storage
 
 A session is a random id in a cookie that points at data in a shared store. Use the session shard's Redis store
@@ -14888,13 +14906,17 @@ Each `Azu::App` tracks its own sockets and requests. `SIGTERM` or `SIGINT` stops
 Azu serves HTTP/1.1 by default. HTTP/2 is opt-in: it is one more shard and one `require`, and it changes nothing for
 clients that do not ask for it.
 
+The [`http2`](https://github.com/azutoolkit/http2) shard is new: its first release was in December 2026. It passes the
+h2spec conformance suite and is tested with random input, misbehaving clients, curl and Chromium, but it has not served
+much production traffic yet. Try it on one instance first, or let a proxy speak HTTP/2 to browsers.
+
 ## Add the shard
 
 ```yaml
 dependencies:
   http2:
     github: azutoolkit/http2
-    version: ~> 0.1.1
+    version: ~> 0.2.0
 ```
 
 ```bash
@@ -15007,6 +15029,12 @@ passes 103 on. Turn off its response buffering for [event streams](/azu/referenc
 WebSockets (channels and Spark live views) are opened by browsers on a connection of their own, over HTTP/1.1; they
 work unchanged next to HTTP/2.
 
+## Several cores
+
+One HTTP/2 connection uses one core at most. To use all of them, run several processes on the same port, as in
+[Scale horizontally](/azu/how-to/deployment/scale-horizontally#several-cores-on-one-machine). `SERVER_THREADS=2` helps within one process;
+more threads made small responses slower when measured.
+
 ## Shutdown
 
 On SIGTERM, HTTP/2 clients are told to open their next requests elsewhere (GOAWAY) and the requests in flight are
@@ -15047,7 +15075,7 @@ it see no difference.
 dependencies:
   http3:
     github: azutoolkit/http3
-    version: ~> 0.1.1
+    version: ~> 0.1.2
 ```
 
 ```bash
@@ -20948,6 +20976,12 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
+`shards update http2 http3`. Applications that use neither have nothing to do. See
+[Enable HTTP/2](/azu/how-to/deployment/enable-http2#add-the-shard).
+
+## 1.18.0
 
 **`azu/http3` needs `http3` 0.1.1**, and ends request bodies and responses that move below `SERVER_MIN_BODY_RATE` (1024
 bytes a second), as HTTP/1.1 and HTTP/2 do. See [Enable HTTP/3](/azu/how-to/deployment/enable-http3#settings).
@@ -30444,6 +30478,7 @@ so set environment variables before that (or assign in code).
 | `host` | `String` | `"127.0.0.1"` in development, `"0.0.0.0"` in every other environment | `HOST` |
 | `trusted_proxies` | `Array(String)` | `[]` | `TRUSTED_PROXIES` (comma separated IP addresses and CIDR blocks): the reverse proxies whose `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are believed, by the template variables `client_ip`, `secure` and `current_url` and by `Handler::Throttle` built without `trusted_proxies:`. Nothing a client sends is believed otherwise. A catch-all block raises |
 | `port_reuse?` | `Bool` | `true` | `PORT_REUSE` (`"true"` enables) |
+| `threads` | `Int32` | `1` | `SERVER_THREADS`: the threads that serve connections, see [Threads](#threads) |
 | `shutdown_timeout` | `Time::Span` | `30.seconds` | `SHUTDOWN_TIMEOUT` (seconds, never below 0) |
 | `container?` | `Bool` | detected: `/.dockerenv` or `/run/.containerenv` exists, or `KUBERNETES_SERVICE_HOST` is set | `KUBERNETES_SERVICE_HOST` (any non-blank value) |
 
@@ -30463,6 +30498,19 @@ require "azu"
 Azu::CONFIG.port = 8080
 Azu::CONFIG.port_reuse = false
 ```
+
+### Threads
+
+With `threads` above 1, each connection is served on one of as many threads, the one with the fewest connections, over
+HTTP/1.1 and HTTP/2; WebSockets stay on the thread of their connection. HTTP/3 connections are all served on one thread.
+Below 1, or above 1 in a program built with `-Dwithout_mt` or `-Dpreview_mt`, `App#start` raises a `BootError`.
+
+Handlers of different connections then run at the same time, so what they share (class variables, constants that hold a
+`Hash` or an `Array`, a client object) needs a `Mutex`. A channel's `on_broadcast` runs on the thread of the sender: the
+variables it shares with `on_message` need one too. Azu's own cache, pub/sub, presence and throttle have theirs.
+
+Two threads are a good value. How much more help depends on the application, see
+[Several cores on one machine](/azu/how-to/deployment/scale-horizontally#several-cores-on-one-machine).
 
 ### Connection limits
 
@@ -30840,7 +30888,7 @@ live views is `SPARK_SECRET`.
 | Variable | Option |
 |---|---|
 | `CRYSTAL_ENV` | `env` |
-| `PORT`, `HOST`, `PORT_REUSE`, `SHUTDOWN_TIMEOUT`, `KUBERNETES_SERVICE_HOST` | `port`, `host`, `port_reuse?`, `shutdown_timeout`, `container?` |
+| `PORT`, `HOST`, `PORT_REUSE`, `SERVER_THREADS`, `SHUTDOWN_TIMEOUT`, `KUBERNETES_SERVICE_HOST` | `port`, `host`, `port_reuse?`, `threads`, `shutdown_timeout`, `container?` |
 | `SSL_CERT`, `SSL_KEY`, `SSL_CA`, `SSL_MODE` | TLS |
 | `TEMPLATE_HOT_RELOAD`, `TEMPLATE_AUTOESCAPE`, `TEMPLATE_PRELOAD_IGNORE`, `TEMPLATES_PATH`, `ERROR_TEMPLATE` | templates |
 | `CACHE_*` | `cache_config` |
@@ -36621,19 +36669,16 @@ and explicit streaming IO for large uploads.
 
 ## Multi-core configuration and remaining boundaries
 
-On Crystal 1.22.1 the modern default execution context starts with one worker.
-An application that opts into parallel request handling can resize it at boot:
+By default one thread serves all requests. Two ways use more cores:
 
-```crystal
-Fiber::ExecutionContext.default.resize(Fiber::ExecutionContext.default_workers_count)
-```
+- **Several processes on one port** (`PORT_REUSE`, on by default). They share nothing and scale best.
+- **`config.threads`** (`SERVER_THREADS`) serves connections on several threads of one process, each connection on one of
+  them. See [Several cores on one machine](/azu/how-to/deployment/scale-horizontally#several-cores-on-one-machine) for what each brought.
 
-`CRYSTAL_WORKERS=16` supplies the requested count. The deprecated `-Dpreview_mt`
-build instead uses the legacy scheduler; do not invoke the execution-context API
-in that build. The benchmark fixture handles both. CI exercises both schedulers
-at 16 workers, including overlapping scopes, shutdown, routing and concurrent POSTs.
-Sixteen workers are not sixteen available cores: tune against the CPU quota and
-leave capacity for database clients and the load generator.
+Resizing the default execution context (`Fiber::ExecutionContext.default.resize`) hardly helps as of Crystal 1.22: its
+threads mostly take turns. Beyond two threads the garbage collector, which all threads share, becomes the limit when
+requests do little but allocate. The deprecated `-Dpreview_mt` build uses the legacy scheduler and refuses `threads`
+above 1. CI exercises both schedulers at 16 workers, including overlapping scopes, shutdown, routing and concurrent POSTs.
 
 These tests establish invariants for the exercised paths, not universal thread
 safety for every application and extension. Important boundaries remain:

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.18.0">
+<meta name="crystal_docs.project_version" content="1.19.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Channel::Outbox - azu 1.18.0</title>
+  <title>Azu::Channel::Outbox - azu 1.19.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.18.0
+        1.19.0
       </span>
     </div>
   </div>
@@ -2387,6 +2387,7 @@
 broadcaster's (or the one fiber that listens to Redis): a single peer that stopped reading stalled every
 other subscriber. Frames are queued here instead, and written in order by a fiber of the connection's own,
 started with the first frame. A peer that lets the queue fill is the caller's to close (<code><a href="../../Azu/Channel/Outbox.html#push%28frame%3AFrame%29%3ABool-instance-method">#push</a></code> is false).</p>
+<p>That fiber runs on the thread the outbox was made on, which reads the socket, not on that of a broadcaster.</p>
 
 
 
@@ -2413,7 +2414,7 @@ started with the first frame. A peer that lets the queue fill is the caller's to
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L11" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L13" target="_blank">
         azu/channel/outbox.cr
       </a>
     
@@ -2595,7 +2596,7 @@ when the queue was closed.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L29" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L31" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2634,7 +2635,7 @@ was already closing.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L68" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L71" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2655,7 +2656,7 @@ was already closing.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L80" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L83" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2677,7 +2678,7 @@ outbox that is closing is dropped (true): the connection is ending.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L41" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L44" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2698,7 +2699,7 @@ outbox that is closing is dropped (true): the connection is ending.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L88" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L91" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2719,7 +2720,7 @@ outbox that is closing is dropped (true): the connection is ending.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.18.0/src/azu/channel/outbox.cr#L93" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.0/src/azu/channel/outbox.cr#L96" target="_blank">View source</a>]
         
       </div>
     </div>
