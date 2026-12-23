@@ -165,9 +165,15 @@ module Azu
   # it. A plain `spawn` starts with the global configuration, so work that outlives the request
   # (timers, WebSocket heartbeats) must spawn through this to keep the app it belongs to.
   def self.spawn_scoped(name : String? = nil, &block : ->) : Fiber
+    spawn_scoped(name, FiberThread.current, &block)
+  end
+
+  # :nodoc:
+  # The same on *thread*: where the socket the new fiber uses is served, whoever starts it.
+  def self.spawn_scoped(name : String?, thread : FiberThread, &block : ->) : Fiber
     config = current_config
     app = current_app
-    spawn(name: name) { with_app(app) { with_config(config, &block) } }
+    thread.spawn(name: name) { with_app(app) { with_config(config, &block) } }
   end
 
   # The app serving the request this fiber is handling (or the fiber spawned by `spawn_scoped` from

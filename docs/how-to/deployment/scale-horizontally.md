@@ -28,6 +28,23 @@ Things that are per process in Azu:
   without it), so set the same `CSRF_SECRET` everywhere;
 - the Spark signing secret: set the same `SPARK_SECRET` everywhere.
 
+## Several cores on one machine
+
+A process serves requests on one core by default. Start one process for each core on the same port: `PORT_REUSE` is on by
+default, and the kernel spreads new connections over them. They are separate instances, so the list above applies.
+
+If it has to stay one process, `SERVER_THREADS=2` serves connections on two threads (what handlers share then needs a lock,
+see [Threads](../../reference/configuration/options.md#threads)). Requests served, as a multiple of one process with one thread, for an
+endpoint that only answers a short text, on a machine with four cores that also ran the load generator:
+
+| | HTTP/1.1 | HTTP/2 |
+|---|---|---|
+| 2 threads | 2.2 | 1.4 |
+| 4 threads | 2.3 | 0.8 |
+| 4 processes | 2.7 | 3.2 |
+
+All threads of a process get their memory from one garbage collector, one at a time. Processes do not share it.
+
 ## Session storage
 
 A session is a random id in a cookie that points at data in a shared store. Use the session shard's Redis store

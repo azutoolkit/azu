@@ -14,6 +14,12 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
+`shards update http2 http3`. Applications that use neither have nothing to do. See
+[Enable HTTP/2](../how-to/deployment/enable-http2.md#add-the-shard).
+
+## 1.18.0
+
 **`azu/http3` needs `http3` 0.1.1**, and ends request bodies and responses that move below `SERVER_MIN_BODY_RATE` (1024
 bytes a second), as HTTP/1.1 and HTTP/2 do. See [Enable HTTP/3](../how-to/deployment/enable-http3.md#settings).
 

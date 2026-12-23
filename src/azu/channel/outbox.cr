@@ -8,6 +8,8 @@ module Azu
     # broadcaster's (or the one fiber that listens to Redis): a single peer that stopped reading stalled every
     # other subscriber. Frames are queued here instead, and written in order by a fiber of the connection's own,
     # started with the first frame. A peer that lets the queue fill is the caller's to close (`push` is false).
+    #
+    # That fiber runs on the thread the outbox was made on, which reads the socket, not on that of a broadcaster.
     class Outbox
       # A ping frame of the heartbeat.
       record Ping
@@ -29,6 +31,7 @@ module Azu
       def initialize(@socket : HTTP::WebSocket, capacity : Int32, &@on_stop : Exception? ->)
         @waited = Atomic(Int64).new(0)
         @queue = ::Channel(Frame).new(capacity)
+        @thread = FiberThread.current
         @mutex = Mutex.new
         @started = false
         @stopped = false
@@ -106,7 +109,7 @@ module Azu
       # The caller holds @mutex.
       private def spawn_writer : Nil
         @started = true
-        Azu.spawn_scoped("azu-ws-outbox") { drain }
+        Azu.spawn_scoped("azu-ws-outbox", @thread) { drain }
       end
 
       private def offer(frame : Frame) : Bool

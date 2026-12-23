@@ -52,6 +52,7 @@ so set environment variables before that (or assign in code).
 | `host` | `String` | `"127.0.0.1"` in development, `"0.0.0.0"` in every other environment | `HOST` |
 | `trusted_proxies` | `Array(String)` | `[]` | `TRUSTED_PROXIES` (comma separated IP addresses and CIDR blocks): the reverse proxies whose `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are believed, by the template variables `client_ip`, `secure` and `current_url` and by `Handler::Throttle` built without `trusted_proxies:`. Nothing a client sends is believed otherwise. A catch-all block raises |
 | `port_reuse?` | `Bool` | `true` | `PORT_REUSE` (`"true"` enables) |
+| `threads` | `Int32` | `1` | `SERVER_THREADS`: the threads that serve connections, see [Threads](#threads) |
 | `shutdown_timeout` | `Time::Span` | `30.seconds` | `SHUTDOWN_TIMEOUT` (seconds, never below 0) |
 | `container?` | `Bool` | detected: `/.dockerenv` or `/run/.containerenv` exists, or `KUBERNETES_SERVICE_HOST` is set | `KUBERNETES_SERVICE_HOST` (any non-blank value) |
 
@@ -71,6 +72,19 @@ require "azu"
 Azu::CONFIG.port = 8080
 Azu::CONFIG.port_reuse = false
 ```
+
+### Threads
+
+With `threads` above 1, each connection is served on one of as many threads, the one with the fewest connections, over
+HTTP/1.1 and HTTP/2; WebSockets stay on the thread of their connection. HTTP/3 connections are all served on one thread.
+Below 1, or above 1 in a program built with `-Dwithout_mt` or `-Dpreview_mt`, `App#start` raises a `BootError`.
+
+Handlers of different connections then run at the same time, so what they share (class variables, constants that hold a
+`Hash` or an `Array`, a client object) needs a `Mutex`. A channel's `on_broadcast` runs on the thread of the sender: the
+variables it shares with `on_message` need one too. Azu's own cache, pub/sub, presence and throttle have theirs.
+
+Two threads are a good value. How much more help depends on the application, see
+[Several cores on one machine](../../how-to/deployment/scale-horizontally.md#several-cores-on-one-machine).
 
 ### Connection limits
 
@@ -448,7 +462,7 @@ live views is `SPARK_SECRET`.
 | Variable | Option |
 |---|---|
 | `CRYSTAL_ENV` | `env` |
-| `PORT`, `HOST`, `PORT_REUSE`, `SHUTDOWN_TIMEOUT`, `KUBERNETES_SERVICE_HOST` | `port`, `host`, `port_reuse?`, `shutdown_timeout`, `container?` |
+| `PORT`, `HOST`, `PORT_REUSE`, `SERVER_THREADS`, `SHUTDOWN_TIMEOUT`, `KUBERNETES_SERVICE_HOST` | `port`, `host`, `port_reuse?`, `threads`, `shutdown_timeout`, `container?` |
 | `SSL_CERT`, `SSL_KEY`, `SSL_CA`, `SSL_MODE` | TLS |
 | `TEMPLATE_HOT_RELOAD`, `TEMPLATE_AUTOESCAPE`, `TEMPLATE_PRELOAD_IGNORE`, `TEMPLATES_PATH`, `ERROR_TEMPLATE` | templates |
 | `CACHE_*` | `cache_config` |

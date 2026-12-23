@@ -89,19 +89,16 @@ and explicit streaming IO for large uploads.
 
 ## Multi-core configuration and remaining boundaries
 
-On Crystal 1.22.1 the modern default execution context starts with one worker.
-An application that opts into parallel request handling can resize it at boot:
+By default one thread serves all requests. Two ways use more cores:
 
-```crystal
-Fiber::ExecutionContext.default.resize(Fiber::ExecutionContext.default_workers_count)
-```
+- **Several processes on one port** (`PORT_REUSE`, on by default). They share nothing and scale best.
+- **`config.threads`** (`SERVER_THREADS`) serves connections on several threads of one process, each connection on one of
+  them. See [Several cores on one machine](../how-to/deployment/scale-horizontally.md#several-cores-on-one-machine) for what each brought.
 
-`CRYSTAL_WORKERS=16` supplies the requested count. The deprecated `-Dpreview_mt`
-build instead uses the legacy scheduler; do not invoke the execution-context API
-in that build. The benchmark fixture handles both. CI exercises both schedulers
-at 16 workers, including overlapping scopes, shutdown, routing and concurrent POSTs.
-Sixteen workers are not sixteen available cores: tune against the CPU quota and
-leave capacity for database clients and the load generator.
+Resizing the default execution context (`Fiber::ExecutionContext.default.resize`) hardly helps as of Crystal 1.22: its
+threads mostly take turns. Beyond two threads the garbage collector, which all threads share, becomes the limit when
+requests do little but allocate. The deprecated `-Dpreview_mt` build uses the legacy scheduler and refuses `threads`
+above 1. CI exercises both schedulers at 16 workers, including overlapping scopes, shutdown, routing and concurrent POSTs.
 
 These tests establish invariants for the exercised paths, not universal thread
 safety for every application and extension. Important boundaries remain:
