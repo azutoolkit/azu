@@ -54,6 +54,11 @@ module Azu
     # How long a stopping server waits for requests in flight before giving up on them.
     property shutdown_timeout : Time::Span = Math.max(ENV["SHUTDOWN_TIMEOUT"]?.try(&.to_i?) || 30, 0).seconds
     property? port_reuse : Bool = ENV.fetch("PORT_REUSE", "true") == "true"
+    # The threads that serve connections, each connection on one of them (`SERVER_THREADS`). With 1 the server runs on
+    # the thread it listens on. With more, handlers of different connections run at the same time: what they share
+    # needs a lock. More than two hardly help where responses are small, as they share one garbage collector: to use all
+    # cores, start several processes (`port_reuse?`).
+    property threads : Int32 = Env.int("SERVER_THREADS", 1)
     # The address the server binds. Unless `HOST` or `host=` set one, it is `127.0.0.1` in development, so a
     # forgotten `CRYSTAL_ENV` (unset means development) does not put the debug pages on every interface, and
     # `0.0.0.0` in every other environment. An explicit value is always kept, `0.0.0.0` included.
@@ -179,14 +184,22 @@ module Azu
       end
     end
 
+    # At least one thread, and only one in a program built without them.
+    def check_threads : Nil
+      raise BootError.new("threads (SERVER_THREADS) must be at least 1, not #{threads}") if threads < 1
+      return if threads == 1 || FiberThread::SELECTABLE
+      raise BootError.new("threads (SERVER_THREADS) is #{threads}, but this program was built with -Dwithout_mt or -Dpreview_mt, which can serve on one only")
+    end
+
     # Everything that must hold before the server binds, in the order a deployment meets it: the bind address, the
-    # TLS files, the WebSocket limits, the auth/authorization contract, then the variables the app registered with
+    # TLS files, the WebSocket limits, the threads, the auth/authorization contract, then the variables the app registered with
     # `Azu::Env.require_at_boot` (an error in a strict environment, a warning elsewhere). `App#start` calls it;
     # an app embedding its own server can too.
     def check_boot : Nil
       check_bind_host
       check_tls_files
       check_websocket_limits
+      check_threads
       check_auth_boot!
       Env.check_required_at_boot!(strict_environment?)
     end

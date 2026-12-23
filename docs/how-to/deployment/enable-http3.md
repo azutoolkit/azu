@@ -34,7 +34,7 @@ it see no difference.
 dependencies:
   http3:
     github: azutoolkit/http3
-    version: ~> 0.1.1
+    version: ~> 0.1.2
 ```
 
 ```bash

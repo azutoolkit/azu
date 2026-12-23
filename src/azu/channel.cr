@@ -46,6 +46,7 @@ module Azu
       @subscribing = {} of String => PubSub::Reservation
       @closed = ::Channel(Nil).new
       @torn_down = false
+      @thread = FiberThread.current
       @last_frame_at = Atomic(Int64).new(Clock.coarse_nanoseconds)
       @outbox = Outbox.new(socket, {self.class.outbox_capacity, 1}.max) { |error| outbox_stopped(error) }
     end
@@ -341,7 +342,7 @@ module Azu
     private def drop_transport_after_grace(*, teardown_first : Bool = false) : Nil
       transport = @transport
       return unless transport || teardown_first
-      Azu.spawn_scoped("azu-ws-close") do
+      Azu.spawn_scoped("azu-ws-close", @thread) do
         teardown if teardown_first
         sleep CLOSE_GRACE
         transport.try { |io| ServerLimits.abort(io) }

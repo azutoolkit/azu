@@ -17,7 +17,7 @@ much production traffic yet. Try it on one instance first, or let a proxy speak 
 dependencies:
   http2:
     github: azutoolkit/http2
-    version: ~> 0.1.2
+    version: ~> 0.2.0
 ```
 
 ```bash
@@ -129,6 +129,12 @@ passes 103 on. Turn off its response buffering for [event streams](../../referen
 
 WebSockets (channels and Spark live views) are opened by browsers on a connection of their own, over HTTP/1.1; they
 work unchanged next to HTTP/2.
+
+## Several cores
+
+One HTTP/2 connection uses one core at most. To use all of them, run several processes on the same port, as in
+[Scale horizontally](scale-horizontally.md#several-cores-on-one-machine). `SERVER_THREADS=2` helps within one process;
+more threads made small responses slower when measured.
 
 ## Shutdown
 

@@ -41,6 +41,15 @@ module HTTP2Spec
     end
   end
 
+  struct ThreadName
+    include Azu::Routable
+
+    def call(context : HTTP::Server::Context)
+      context.response << Thread.current.name.to_s
+      context
+    end
+  end
+
   ENTERED = ::Channel(Nil).new(4)
   GATE    = ::Channel(Nil).new
 
@@ -77,6 +86,7 @@ module HTTP2Spec
     app.router.get "/echo", Echo.new
     app.router.post "/echo", Echo.new
     app.router.get "/slow", Slow.new
+    app.router.get "/thread", ThreadName.new
     app
   end
 
@@ -387,6 +397,37 @@ describe "azu/http2" do
       end
     end
   end
+
+  {% unless flag?(:preview_mt) || flag?(:without_mt) %}
+    it "serves each HTTP/2 connection on one of config.threads, and waits for the requests of all" do
+      app = HTTP2Spec.app
+      app.config.threads = 2
+      finished = HTTP2Spec.boot(app)
+      clients = Array.new(2) { HTTP2Spec.h2(app) }
+      begin
+        places = clients.map(&.get("/thread")[2])
+        places.uniq.size.should eq(2)
+        places.each(&.should(start_with("azu-http-")))
+        clients.map(&.get("/thread")[2]).should eq(places)
+
+        streams = clients.map(&.request("GET", "/slow"))
+        2.times { HTTP2Spec::ENTERED.receive }
+        stopped = ::Channel(Bool).new(1)
+        spawn { stopped.send(app.stop(3.seconds)) }
+        sleep 50.milliseconds
+        2.times { HTTP2Spec::GATE.send(nil) }
+        clients.zip(streams) { |client, stream| client.response(stream)[2].should eq("finished") }
+        stopped.receive.should be_true
+      ensure
+        clients.each(&.close)
+        select
+        when finished.receive
+        when timeout(5.seconds)
+          raise "the app did not stop"
+        end
+      end
+    end
+  {% end %}
 
   it "does not offer HTTP/2 when config.http2.enabled is off" do
     app = HTTP2Spec.app

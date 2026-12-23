@@ -458,7 +458,9 @@ module Azu
     # An `HTTP::Server` for this app. It is not bound or started: call `bind_tcp`/`listen` on it, or
     # `bind_unused_port` in specs.
     def server(handlers : Array(HTTP::Handler) = [] of HTTP::Handler) : HTTP::Server
-      HTTP::Server.new(dispatcher(handlers)).tap { |server| @server = server }
+      handler = dispatcher(handlers)
+      threads = @config.threads
+      @server = threads > 1 ? ThreadedServer.new(handler, threads) : HTTP::Server.new(handler)
     end
 
     # The first handler of the chain `server` serves, ending in the router: calling it with a context

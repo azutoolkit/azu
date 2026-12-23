@@ -22,7 +22,8 @@ PORT=4000
 | `AZU_STRICT_ENVS` | `production,staging` | the environments in which a missing secret or boot variable is an error, not a random fallback or a warning |
 | `HOST`, `PORT` | `127.0.0.1` in `development`, `0.0.0.0` otherwise; `4000` | where the server listens |
 | `TRUSTED_PROXIES` | empty | comma separated addresses and CIDR blocks of the reverse proxies whose `X-Forwarded-*` headers are believed (template variables, `Throttle`, CSRF, WebSocket origin checks and automatic HSTS) |
-| `PORT_REUSE` | `true` | `SO_REUSEPORT` on the listening socket |
+| `PORT_REUSE` | `true` | `SO_REUSEPORT` on the listening socket, so several processes can share the port |
+| `SERVER_THREADS` | `1` | threads that serve connections; above 1, handlers run at the same time, see [Threads](../../reference/configuration/options.md#threads) |
 | `TEMPLATE_HOT_RELOAD` | on in `development`, `test`, `pipeline` | re-read changed template files |
 | `TEMPLATES_PATH` | see [templates](../templates/render-html-templates.md) | comma separated template directories |
 | `SERVER_HEADER_TIMEOUT`, `SERVER_READ_TIMEOUT`, `SERVER_WRITE_TIMEOUT`, `SERVER_KEEP_ALIVE_TIMEOUT` | `10`, `30`, `60`, `60` | seconds a connection may be slow, see [Connection limits](../../reference/configuration/options.md#connection-limits) |
