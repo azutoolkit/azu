@@ -1790,7 +1790,7 @@ The thread shows where the instruction stands:
 | "`<agent>` answered with v3." with **Open it** | A new revision answers the instruction |
 | "`<agent>` answered." | It replied in the thread and marked the instruction as answered |
 | "`<agent>` could not do it: ..." | It gave the task back with a reason |
-| "Withdrawn by @`<you>`." | The instruction's comment was deleted before the agent answered |
+| "Withdrawn by @`<you>`." | The instruction's comment was deleted, or the review was closed or landed, before the agent answered |
 
 Nothing is pushed to the agent: it asks for work and waits, so it works behind a firewall, and one that is not
 running shows as offline. A folded thread says the same in its row: "`<agent>` is working", "waiting for

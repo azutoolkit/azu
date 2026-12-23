@@ -2346,7 +2346,7 @@ fixes in new releases only: there are no patches for older ones, so apply update
 | Tag | What it is |
 |---|---|
 | `ghcr.io/azutoolkit/joobqui-selfhosted:vX.Y.Z` | A release. Pin one of these in production |
-| `ghcr.io/azutoolkit/joobqui-selfhosted:sha-<12 characters>` | One build, named by its commit |
+| `ghcr.io/azutoolkit/joobqui-selfhosted:sha-<commit>` | One build, named by its commit: the first 12 characters, or the whole id |
 | `ghcr.io/azutoolkit/joobqui-selfhosted:latest` (also `:master`) | The newest build. It changes without notice, so use it for a first look only |
 
 Set the tag with `JOOBQUI_SELF_HOSTED_IMAGE` in `deploy/.env`. To upgrade, change the tag and follow the order below.
