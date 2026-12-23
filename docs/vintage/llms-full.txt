@@ -5825,8 +5825,8 @@ shards build
 ```
 
 All three must pass. The specs need PostgreSQL and Redis; migrate the test database once with
-`azu db:migrate --env test`. `.github/workflows/ci.yml` runs the same three, then builds the image and boots
-the Docker bundle.
+`azu db:migrate --env test`. `.github/workflows/ci.yml` runs the same three; beside them it
+[simulates landing](/vintage/contributing/simulate-landing), and builds the image and boots the Docker bundle.
 
 ## Schema changes
 
@@ -5939,6 +5939,6 @@ runs differ, so a green replay is the same universe as the failing one.
 
 ## In CI
 
-CI builds the simulation and runs 20 seeds with faults after the specs. It also runs it with a bug planted
+CI builds the simulation and runs 20 seeds with faults in a job of its own, beside the specs. It also runs it with a bug planted
 on purpose (`LANDING_SIM_PLANTED=1`: the orchestrator takes every commit for passed) and expects a failure,
 so a simulation that stopped finding anything does not pass unnoticed.
