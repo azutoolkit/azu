@@ -196,7 +196,8 @@ end
       it "keeps the level, the source and the context of the request" do
         backend = LoggerThreadsSpec::Recorder.new
         LoggerThreadsSpec.serve(Log.new("quiet", backend, :warn), clients: 2, requests: 2)
-        backend.entries.should be_empty
+        # the app itself warns when it runs in a container
+        backend.entries.select(&.message.includes?("⤑ ")).should be_empty
 
         LoggerThreadsSpec.serve(Log.new("loud", backend, :info), clients: 4, requests: 5)
         entries = backend.entries.select(&.message.matches?(LoggerThreadsSpec::LINE))
