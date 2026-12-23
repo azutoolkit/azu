@@ -275,6 +275,7 @@ module Azu
       end
 
       @config.log.warn { "Shutdown timeout: requests still in flight were dropped" } unless drain
+      AccessLog.flush # the lines of the requests just finished
     end
 
     # Binds, then prepares; if either raises, undoes what was done so the call can be repeated with the same handlers.

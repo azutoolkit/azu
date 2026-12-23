@@ -268,3 +268,16 @@ has no CI budget.
 a ns difference under about 15% in a single run is noise, so repeat the run and compare the per-row minimums.
 Inputs differ by scenario, so rows of different scenarios are not comparable in ns: compare a row with the same row of
 another commit, or with the baseline row.
+
+## Server threads
+
+```sh
+crystal build --release benchmark/micro/server_threads.cr -o bin/server-threads
+python3 benchmark/driver/server_threads.py bin/server-threads bin/server-threads:nologger
+```
+
+compares 1, 2 and 4 server threads (`SERVER_THREADS`) over cleartext HTTP/2, with 1 and with 10 requests at once on each
+of 48 connections, with the default handlers and without Logger. It needs `h2load` (package `nghttp2-client`). Give it two
+builds to compare two commits. `--load h1,1,10` adds HTTP/1.1, and `--threads 1,2,4,4x1` adds four processes of one thread
+on one port. Every combination runs once per round, in a new random order each time; compare medians of one run only (see
+[Noise](#noise)).

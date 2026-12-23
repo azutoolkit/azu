@@ -266,6 +266,7 @@ module Azu
     PubSub.shutdown
     run_shutdown_hooks
     Redis.shutdown
+    AccessLog.flush
     AsyncLogging.shutdown
   end
 

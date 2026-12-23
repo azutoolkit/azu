@@ -48,11 +48,16 @@ module Azu
       end
     end
 
+    # :nodoc:
+    #
     # Random bytes for request ids, taken from the system's secure generator a chunk at a time: one
     # `getrandom` call serves many requests instead of one each. A request id is not a secret, but it
     # stays unguessable, which a counter or a generator seeded from the clock would not. It also keeps
     # the id's `req_<unix ms>_` formatted, once per millisecond rather than once per id.
-    private class IdEntropy
+    #
+    # Each thread that serves requests has its own (`ThreadedServer::Worker#id_entropy`): a request that finds the lock
+    # taken is suspended and woken from the other thread, which costs far more than the id.
+    class IdEntropy
       CHUNK = 512
 
       def initialize
@@ -104,6 +109,7 @@ module Azu
     private ID_PREFIX  = "req_"
     private HEX_DIGITS = "0123456789abcdef"
 
+    # That of every thread which has none of its own.
     @@entropy = IdEntropy.new
 
     # :nodoc:
@@ -111,7 +117,8 @@ module Azu
     # A new request id: `req_<unix ms>_<2 * random_bytes hex digits>`; 1 to 512 random bytes.
     def self.generate_id(random_bytes : Int32 = 8) : String
       millis = Math.max(Time.utc.to_unix_ms, 0_i64).to_u64 # a clock before 1970 counts as 0
-      @@entropy.take(millis, random_bytes) { |prefix, random| build_id(prefix, random) }
+      entropy = ThreadedServer::Worker.current?.try(&.id_entropy) || @@entropy
+      entropy.take(millis, random_bytes) { |prefix, random| build_id(prefix, random) }
     end
 
     # The id written straight into one String: the prefix copied, the random bytes spelled in hex.

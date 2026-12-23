@@ -11,6 +11,10 @@ PLAINTEXT_AZU_MIN_BUDGET =  88
 RESOURCE_AZU_BUDGET      = 432
 RESOURCE_AZU_MIN_BUDGET  = 368
 
+# The Logger's own bytes for a line without colors, at most (measured 368; 1936 when each part of the line was a string of
+# its own). They limit what several server threads reach together: all of them wait for the garbage collector.
+LOGGER_BUDGET = 408
+
 private def bytes_over_baseline(stack : HotPath::Stack, path : String) : Float64
   HotPath.measure(stack, path).bytes - HotPath.measure(HotPath::Stack::Baseline, path).bytes
 end
@@ -43,6 +47,25 @@ module AllocationBudgetSpec
   end
 end
 
+private class NoopBackend < Log::Backend
+  def initialize
+    super(Log::DispatchMode::Direct)
+  end
+
+  def write(entry : Log::Entry) : Nil
+  end
+end
+
+private def logger_bytes(level : Log::Severity) : Float64
+  logger = Azu::Handler::Logger.new(Log.new("budget", NoopBackend.new, level))
+  logger.next = NoopHandler.new
+  context = HTTP::Server::Context.new(HTTP::Request.new("GET", "/users/42"), HTTP::Server::Response.new(HotPath::NullIO.new))
+  context.request.remote_address = Socket::IPAddress.new("127.0.0.1", 4000)
+  logger.call(context)
+
+  HotPath.bytes_per_call { logger.call(context) }
+end
+
 # One context for every call, so the measured bytes are the endpoint's own (a connection builds its request outside it).
 private def endpoint_bytes(endpoint : T) : Float64 forall T
   context = HTTP::Server::Context.new(HTTP::Request.new("GET", "/items?page=2"), HTTP::Server::Response.new(HotPath::NullIO.new))
@@ -54,7 +77,7 @@ private def endpoint_bytes(endpoint : T) : Float64 forall T
   end
 end
 
-# What Static falls through to; it answers nothing, so the measured bytes are Static's own.
+# What the measured handler falls through to; it answers nothing, so the measured bytes are the handler's own.
 private class NoopHandler
   include HTTP::Handler
 
@@ -143,6 +166,7 @@ describe "allocation budget" do
     pending "an endpoint's label costs the same whatever its namespace depth"
     pending "the router adds at most 16 B to an endpoint call on a static route"
     pending "Static allocates nothing on a routed path when the public directory does not exist"
+    pending "keeps a line of the Logger within its budget, and one below its level at nothing"
   {% else %}
     it "keeps the default stack on /plaintext within its budget over the baseline" do
       bytes_over_baseline(HotPath::Stack::Azu, "/plaintext").should be <= PLAINTEXT_AZU_BUDGET
@@ -231,6 +255,15 @@ describe "allocation budget" do
       static.call(context)
 
       HotPath.bytes_per_call { static.call(context) }.should be < 1
+    end
+
+    it "keeps a line of the Logger within its budget, and one below its level at nothing" do
+      enabled = Colorize.enabled?
+      Colorize.enabled = false
+      logger_bytes(:info).should be <= LOGGER_BUDGET
+      logger_bytes(:warn).should be < 1
+    ensure
+      Colorize.enabled = enabled unless enabled.nil?
     end
   {% end %}
 end

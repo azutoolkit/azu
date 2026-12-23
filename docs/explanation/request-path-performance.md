@@ -107,9 +107,13 @@ safety for every application and extension. Important boundaries remain:
   serving. Mutable configuration and user handlers are not generally safe for
   concurrent writes. Azu's per-app scopes isolate selection, not the configuration
   objects themselves.
-- Request-ID entropy still has a mutex around its bounded secure-random buffer.
-  It preserves unguessable IDs and amortizes system calls; removing that lock
-  without a separate ownership design would be unsafe.
+- Request-ID entropy has a mutex around its bounded secure-random buffer, which
+  preserves unguessable IDs and amortizes system calls. Each thread of
+  `config.threads` has a buffer of its own, so requests do not wait for that lock.
+- `Handler::Logger` does not hand a line to `Log` from the thread that served the
+  request when `config.threads` is above 1: one fiber passes the lines of all threads
+  on in batches. Whatever else an application logs for each request takes the lock of
+  `Log`'s queue on its own thread, and wakes the fiber that writes.
 - Raw `request.body` remains IO an application can read without limits. Framework
   parser limits cannot bound user-created buffers or arbitrary middleware.
 - Default per-body and connection limits are independent. Their product can exceed

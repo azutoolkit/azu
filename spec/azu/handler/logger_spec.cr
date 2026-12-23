@@ -178,6 +178,50 @@ describe Azu::Handler::Logger do
     end
   end
 
+  describe "the line" do
+    # Each with its colored spelling, byte for byte: log shippers match on both.
+    {
+      {Socket::IPAddress.new("127.0.0.1", 4000), 200, "GET", "/users/42", "UserEndpoint"} => {
+        "127.0.0.1 ⤑ GET Path: /users/42 Endpoint: UserEndpoint Status: 200 Latency: TIME",
+        "\e[32;4m127.0.0.1\e[39;24m ⤑ \e[33mGET\e[39m Path: \e[94m/users/42\e[39m Endpoint: \e[35mUserEndpoint\e[39m Status: \e[32m200\e[39m Latency: \e[32mTIME\e[39m",
+      },
+      {Socket::IPAddress.new("2001:db8::1", 4000), 302, "POST", "/a?token=abc&b=1", nil} => {
+        "2001:db8::1 ⤑ POST Path: /a?token=[FILTERED]&b=1 Endpoint: unknown Status: 302 Latency: TIME",
+        "\e[32;4m2001:db8::1\e[39;24m ⤑ \e[33mPOST\e[39m Path: \e[94m/a?token=[FILTERED]&b=1\e[39m Endpoint: \e[35munknown\e[39m Status: \e[34m302\e[39m Latency: \e[32mTIME\e[39m",
+      },
+      {Socket::UNIXAddress.new("/tmp/x.sock"), 404, "GET", "/missing", nil} => {
+        "/tmp/x.sock ⤑ GET Path: /missing Endpoint: unknown Status: 404 Latency: TIME",
+        "\e[32;4m/tmp/x.sock\e[39;24m ⤑ \e[33mGET\e[39m Path: \e[94m/missing\e[39m Endpoint: \e[35munknown\e[39m Status: \e[33m404\e[39m Latency: \e[32mTIME\e[39m",
+      },
+      {nil, 500, "PATCH", "/a", nil} => {
+        "- ⤑ PATCH Path: /a Endpoint: unknown Status: 500 Latency: TIME",
+        "\e[32;4m-\e[39;24m ⤑ \e[33mPATCH\e[39m Path: \e[94m/a\e[39m Endpoint: \e[35munknown\e[39m Status: \e[31m500\e[39m Latency: \e[32mTIME\e[39m",
+      },
+      {nil, 101, "GET", "/", nil} => {
+        "- ⤑ GET Path: / Endpoint: unknown Status: 101 Latency: TIME",
+        "\e[32;4m-\e[39;24m ⤑ \e[33mGET\e[39m Path: \e[94m/\e[39m Endpoint: \e[35munknown\e[39m Status: \e[97m101\e[39m Latency: \e[32mTIME\e[39m",
+      },
+    }.each do |(address, status, method, target, endpoint), (plain, colored)|
+      it "is #{plain}, with and without colors" do
+        enabled = Colorize.enabled?
+        lines = {false, true}.map do |colors|
+          Colorize.enabled = colors
+          backend = Log::MemoryBackend.new
+          handler = Azu::Handler::Logger.new(Log.new("spec", backend, :info))
+          handler.next = ->(ctx : HTTP::Server::Context) { ctx.response.status_code = status }
+          context, _ = create_context(method, target)
+          context.request.remote_address = address
+          context.azu_endpoint = endpoint if endpoint
+          handler.call(context)
+          backend.entries.first.message.gsub(/[\d.]+(e-\d+)?(µs|ms)/, "TIME")
+        end
+        lines.should eq({plain, colored})
+      ensure
+        Colorize.enabled = enabled unless enabled.nil?
+      end
+    end
+  end
+
   describe "timing measurement" do
     it "calculates request latency" do
       handler = Azu::Handler::Logger.new

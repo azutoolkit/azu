@@ -84,6 +84,45 @@ describe Azu::RequestContext do
       all = Array.new(8) { done.receive }.flatten
       all.uniq.size.should eq 4000
     end
+
+    {% unless flag?(:preview_mt) || flag?(:without_mt) %}
+      it "does not make the threads of a server wait for each other" do
+        first, second = Azu::ThreadedServer::Worker.first(2)
+        ids = ::Channel({Bool, String}).new(1)
+        # the first is in the middle of an id, with its lock held
+        first.id_entropy.take(0, 4) do |_, _|
+          second.serve { ids.send({Azu::ThreadedServer::Worker.current? == second, Azu::RequestContext.generate_id}) }
+          select
+          when made = ids.receive
+            made[0].should be_true
+            made[1].should start_with("req_")
+          when timeout(5.seconds)
+            fail "the second thread waited for the first"
+          end
+        end
+      end
+
+      it "takes the id from the generator of the thread that serves the request" do
+        worker = Azu::ThreadedServer::Worker.first(1).first
+        raised = ::Channel(Exception?).new(1)
+        worker.serve do
+          # its lock is held by this very fiber, which asking for it again would block for good: `Mutex` raises
+          worker.id_entropy.take(0, 4) { |_, _| Azu::RequestContext.generate_id }
+          raised.send(nil)
+        rescue ex
+          raised.send(ex)
+        end
+        raised.receive.should be_a(Sync::Error::Deadlock)
+      end
+
+      it "gives each thread of a server ids of its own" do
+        made = ::Channel(Array(String)).new(4)
+        Azu::ThreadedServer::Worker.first(4).each do |worker|
+          worker.serve { made.send(Array.new(2000) { Azu::RequestContext.generate_id }) }
+        end
+        Array.new(4) { made.receive }.flatten.uniq.size.should eq(8000)
+      end
+    {% end %}
   end
 
   it "names a request without an id from the same generator" do
