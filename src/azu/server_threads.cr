@@ -14,6 +14,16 @@ module Azu
         new(Fiber::ExecutionContext.current)
       end
 
+      # nil on a thread that Crystal's scheduler knows nothing of (`Thread.new`).
+      def self.current? : FiberThread?
+        Fiber::ExecutionContext.current?.try { |context| new(context) }
+      end
+
+      # The one the program starts on.
+      def self.default : FiberThread
+        new(Fiber::ExecutionContext.default)
+      end
+
       # A new thread. It is never given back.
       def self.start(name : String) : FiberThread
         new(Fiber::ExecutionContext::Concurrent.new(name))
@@ -34,6 +44,14 @@ module Azu
         new
       end
 
+      def self.current? : FiberThread?
+        new
+      end
+
+      def self.default : FiberThread
+        new
+      end
+
       def self.start(name : String) : FiberThread
         new
       end
@@ -51,7 +69,8 @@ module Azu
   # The alternative, a default context with more threads, hardly uses the second as of Crystal 1.22: its threads mostly
   # take turns.
   class ThreadedServer < HTTP::Server
-    # A thread and the connections it serves.
+    # A thread and the connections it serves, with its own of what each request needs, so that threads do not wait for
+    # each other.
     class Worker
       # Threads are never given back, so all servers of the process share them, also those started later.
       @@all = [] of Worker
@@ -59,11 +78,25 @@ module Azu
 
       def self.first(count : Int32) : Array(Worker)
         @@lock.synchronize do
-          (@@all.size...count).each { |index| @@all << Worker.new("azu-http-#{index}") }
+          # a new array: `current?` reads the old one without the lock
+          @@all += (@@all.size...count).map { |index| Worker.new("azu-http-#{index}") }
           @@all.first(count)
         end
       end
 
+      # The one that runs the calling fiber; nil on any other thread. Asked for by what the fiber belongs to, not by the
+      # thread of the system: Crystal may move all fibers of a worker to another one around a blocking call.
+      def self.current? : Worker?
+        return unless FiberThread::SELECTABLE
+        all = @@all
+        return if all.empty?
+        thread = FiberThread.current?
+        all.find { |worker| worker.thread == thread }
+      end
+
+      protected getter thread : FiberThread
+      getter access_lines : AccessLog::Lane = AccessLog.default.lane
+      getter id_entropy = RequestContext::IdEntropy.new
       @connections = Atomic(Int32).new(0)
 
       def initialize(name : String)

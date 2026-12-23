@@ -74,6 +74,7 @@ src/azu/
 ├── exception_page.cr + exception_page/  # Development exception page: Report (frames, redacted request), triage hints (`ExceptionPage.hint`), panels (`ExceptionPage.on_panels`, core Database panel), page.cr/css/js; production uses templates/error.html
 ├── ui/                 # Markup widgets, status/format vocabulary, dashboard.css, theme_boot.js, icons.svg: shared by the dev dashboard and the exception page
 ├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard)
+├── access_log.cr       # The request lines of a server with several threads: each `ThreadedServer::Worker` has a Lane, one fiber on the first thread passes them to `Log` in batches (a line at a time makes the threads wait for each other); flushed by `App#start` and `Azu.shutdown`, closed `at_exit` before `Log`
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
 ├── job_store.cr        # Azu::JobStore: recent background jobs (fed by azu/joobq, read by the exception page's Jobs panel, the dev dashboard's Jobs tab and Dev::Telemetry)
 ├── mail/               # Opt-in mail (`require "azu/mail"`): `Azu::Mailer` (Jinja bodies), Mail::Message (MIME, header-injection checks), Transport::Smtp/Log/Memory from `MAIL_URL`, `config.mail` (strict environments refuse a transport that only records), `Azu::Mail.deliveries` in specs; mail/joobq.cr adds `deliver_later` + DeliveryJob; docs/reference/api/mail.md

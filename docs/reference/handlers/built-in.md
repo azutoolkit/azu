@@ -122,6 +122,11 @@ The endpoint is `unknown` when no route matched. Because it logs after `call_nex
 `Rescuer` reports the status the client got (a request that raised is logged with `Status: 500`). There are no
 options to skip paths. See [Add logging](../../how-to/middleware/add-logging.md).
 
+With [`threads`](../configuration/options.md#threads) above 1, lines reach the log up to about a millisecond after the
+request, many at a time. Those of one thread stay in order; those of different threads may be written out of order by
+that much (each has the time of its request). None is dropped: if the log cannot keep up, requests wait for it. A server
+that is told to stop writes what is left before it ends.
+
 ### Handler::SimpleLogger
 
 ```crystal

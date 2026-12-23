@@ -35,13 +35,14 @@ default, and the kernel spreads new connections over them. They are separate ins
 
 If it has to stay one process, `SERVER_THREADS=2` serves connections on two threads (what handlers share then needs a lock,
 see [Threads](../../reference/configuration/options.md#threads)). Requests served, as a multiple of one process with one thread, for an
-endpoint that only answers a short text, on a machine with four cores that also ran the load generator:
+endpoint that only answers a small JSON object, with the default handlers, on a machine with four cores that also ran the
+load generator:
 
-| | HTTP/1.1 | HTTP/2 |
-|---|---|---|
-| 2 threads | 2.2 | 1.4 |
-| 4 threads | 2.3 | 0.8 |
-| 4 processes | 2.7 | 3.2 |
+| | HTTP/1.1 | HTTP/2, 1 request at once on each connection | HTTP/2, 10 at once |
+|---|---|---|---|
+| 2 threads | 1.8 | 1.7 | 1.3 |
+| 4 threads | 2.1 | 1.5 | 1.0 |
+| 4 processes | 2.8 | 2.2 | 2.1 |
 
 All threads of a process get their memory from one garbage collector, one at a time. Processes do not share it.
 

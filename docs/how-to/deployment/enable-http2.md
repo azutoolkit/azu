@@ -133,8 +133,16 @@ work unchanged next to HTTP/2.
 ## Several cores
 
 One HTTP/2 connection uses one core at most. To use all of them, run several processes on the same port, as in
-[Scale horizontally](scale-horizontally.md#several-cores-on-one-machine). `SERVER_THREADS=2` helps within one process;
-more threads made small responses slower when measured.
+[Scale horizontally](scale-horizontally.md#several-cores-on-one-machine).
+
+Within one process, `SERVER_THREADS=2` helps; four threads served fewer small responses than two. Requests served, as a
+multiple of one thread, with the default handlers on a machine with four cores that also ran the load generator:
+
+| | 1 request at once on each connection | 10 at once |
+|---|---|---|
+| 2 threads | 1.7 | 1.3 |
+| 4 threads | 1.5 | 1.0 |
+| 4 processes | 2.2 | 2.1 |
 
 ## Shutdown
 
