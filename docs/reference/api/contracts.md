@@ -181,5 +181,6 @@ their one sample value.
 ## See also
 
 - [Guard behavior with contracts](../../how-to/testing/guard-behavior-with-contracts.md)
+- [How many specs to write with contracts](../../how-to/testing/guard-behavior-with-contracts.md#how-many-specs-to-write)
 - [Request](request.md)
 - [OpenAPI](openapi.md)

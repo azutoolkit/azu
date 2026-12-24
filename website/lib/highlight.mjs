@@ -20,6 +20,7 @@ const LANGUAGES = {
     ["t", /\b[A-Z]\w*\b/y],
     ["k", new RegExp(`\\b(?:${CRYSTAL_KEYWORDS})\\b(?![?!:])`, "y")],
     ["d", new RegExp(`(?<=^[ \\t]*)(?:${CRYSTAL_DSL})\\b(?![?!:(.])`, "my")],
+    ["d", /(?<=^[ \t]*)(?:expects|ensures|invariant)\b/my],
   ],
   sh: [
     ["c", /(?<=^|\s)#.*/my],

@@ -134,6 +134,57 @@ page: home
   </div>
 </section>
 
+<section class="section" id="contracts">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Azu::Contract</p>
+      <h2>Apps that check their own <span class="stroke">promises<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 80 4, 150 12, 220 7 S 280 6, 296 10"/></svg></span></h2>
+      <p class="lead">Types say what a method takes and returns. <code>expects</code>, <code>ensures</code> and <code>invariant</code> say what must be true, in plain Crystal beside the method, and every call checks it.</p>
+    </div>
+    <div class="pair reveal">
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">account.cr</span><span class="pair-tag">you promise</span></div>
+        {{code account.cr label="A class with contracts"}}
+      </div>
+      <div class="window">
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">at run time</span><span class="pair-tag">Azu checks</span></div>
+        {{code account_calls.cr label="Calls that keep and break the contracts"}}
+        <p class="tour-more"><code>withdraw</code> has no overdraft check. The invariant catches it on the first call that overdraws, and the log shows the values: <code>amount=50, @balance=-43</code>. <a href="{{doc docs/reference/api/contracts.md}}">Contracts</a></p>
+      </div>
+    </div>
+    <div class="bento reveal mt-l">
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <h3>Guard an endpoint</h3>
+        <p><code>validate</code> refuses bad input with a 422. A contract on <code>call</code> states what your own code relies on: when it breaks, the client gets a 500 and the log gets the values. In production you choose to fail or only to log.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">expects</span>(<span class="tok-y">:call</span>) {
+  refund_request.cents &lt;= <span class="tok-n">50_000</span>
+}</pre>
+        <a class="more" href="{{doc docs/how-to/testing/guard-behavior-with-contracts.md}}">Guard behavior <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
+        <h3>Tests from your rules</h3>
+        <p><code>Contract.check</code> reads a request's <code>validate</code> rules, sends the endpoint cases at their edges, and shrinks a failure to the smallest one. The same seed gives the same cases.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-t">Azu::Contract</span>.check(
+  client, <span class="tok-t">SignUpRequest</span>,
+  <span class="tok-s">"POST"</span>, <span class="tok-s">"/sign_up"</span>, seed: <span class="tok-n">42</span>)</pre>
+        <a class="more" href="{{doc docs/reference/api/contracts.md}}#property-cases-azucontractproperties-and-azucontractcheck">Property cases <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></div>
+        <h3>Promises under lock</h3>
+        <p><code>azu.contracts.lock</code> pins every contract, every <code>validate</code> rule and the OpenAPI document. Loosen one and <code>azu verify</code> fails until <code>azu contracts:accept</code> records the change.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-c">changed SignUpRequest.name</span>
+- {presence: <span class="tok-k">true</span>, size: <span class="tok-n">2</span>..<span class="tok-n">50</span>}
++ {presence: <span class="tok-k">true</span>, size: <span class="tok-n">1</span>..<span class="tok-n">500</span>}</pre>
+        <a class="more" href="{{docs_url}}cli/command-reference/azu-verify">azu verify <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+    <p class="sim">Contracts are opt-in: <code>require "azu/contract"</code>. They check the calls that run, with the values they run with; they do not prove a method correct.</p>
+  </div>
+</section>
+
 <section class="section" id="ai">
   <div class="wrap">
     <div class="section-head reveal">
