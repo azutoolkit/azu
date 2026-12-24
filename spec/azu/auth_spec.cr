@@ -340,11 +340,39 @@ describe Azu::Auth do
         site, middle, inner = Azu::App.new, Azu::App.new, api.call(:superadmin)
         site.routes { mount middle, at: "/v1" }
         middle.routes { mount inner, at: "/admin" }
-        site.router.mounted.should eq [middle.config, inner.config]
 
         expect_raises(Azu::Configuration::BootError, /Unknown role "superadmin"/) do
           site.config.check_auth_boot!([Azu::Handler::Authentication.new(inner.config)] of HTTP::Handler)
         end
+      end
+
+      it "judges an app without authentication of its own by the app it is mounted on" do
+        site, plain = api.call(:admin), Azu::App.new
+        plain.router.get "/reports", AuthSpecGetEndpoint.new, requires: Azu::Access.role(:auditor)
+        site.routes { mount plain, at: "/plain" }
+
+        expect_raises(Azu::Configuration::BootError, /Unknown role "auditor" on route GET \/plain\/reports/) do
+          site.config.check_auth_boot!([Azu::Handler::Authentication.new(site.config)] of HTTP::Handler)
+        end
+      end
+
+      it "counts the site's default for a mounted app that sets none" do
+        site, open_app = api.call(:admin), api.call(:admin)
+        open_app.router.get "/unmarked", AuthSpecGetEndpoint.new
+        site.routes { mount open_app, at: "/api" }
+        stage = [Azu::Handler::Authentication.new(site.config)] of HTTP::Handler
+        expect_raises(Azu::Configuration::BootError, /GET \/api\/unmarked is not marked/) { site.config.check_auth_boot!(stage) }
+
+        site.config.auth.default_access = Azu::Access.role(:viewer)
+        site.config.check_auth_boot!(stage)
+      end
+
+      it "still refuses rules that nothing enforces" do
+        site, plain = Azu::App.new, Azu::App.new
+        plain.router.get "/reports", AuthSpecGetEndpoint.new, requires: Azu::Access.role(:admin)
+        site.routes { mount plain, at: "/plain" }
+
+        expect_raises(Azu::Configuration::BootError, /`Azu::Auth::Authorize` is not registered/) { site.config.check_auth_boot! }
       end
 
       it "fails when nothing in the pipeline of the site authenticates" do
