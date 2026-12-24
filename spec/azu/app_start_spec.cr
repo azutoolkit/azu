@@ -35,6 +35,17 @@ module AppStartSpec
     end
   end
 
+  # An authentication stage of an app's own.
+  class SignIn
+    include HTTP::Handler
+    include Azu::Auth::AuthenticationStage
+
+    def call(context : HTTP::Server::Context)
+      context.principal = Azu::Auth::Identity.new("1", roles: ["member"])
+      call_next(context)
+    end
+  end
+
   # An app on an ephemeral loopback port.
   def self.app(path : String, routable : Azu::Routable) : Azu::App
     app = Azu::App.new
@@ -103,6 +114,17 @@ describe "Azu::App#start" do
 
     AppStartSpec.client(app).get("/hello").headers["X-Request-ID"]?.should be_nil
     app.config.handlers.should be_empty
+    app.stop(2.seconds)
+    finished.receive
+  end
+
+  it "counts a handler that signs people in, without an authenticator in the configuration" do
+    app = AppStartSpec.app("/hello", AppStartSpec::Hello.new)
+    app.config.auth.enabled = true
+    app.config.auth.default_access = Azu::Access.role(:member)
+    finished = AppStartSpec.boot(app, [AppStartSpec::SignIn.new] of HTTP::Handler, teardown: false, signals: false)
+
+    AppStartSpec.client(app).get("/hello").status_code.should eq 200
     app.stop(2.seconds)
     finished.receive
   end

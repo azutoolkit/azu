@@ -256,7 +256,8 @@ module Azu
 
     private def serve(handlers : Array(HTTP::Handler), signals : Bool) : Nil
       started = Time.instant
-      @config.check_boot # before anything is bound: a misconfigured server never answers a request
+      @config.handlers = handlers.map(&.as(HTTP::Handler)) # the checks read them: one of them may be what signs people in
+      @config.check_boot                                   # before anything is bound: a misconfigured server never answers a request
       validate_pipeline!(handlers)
       http = server(handlers)
       bring_up(http, handlers)
@@ -264,7 +265,6 @@ module Azu
       @started_once = true
       @config.announce_default_environment
       @config.warn_about_template_autoescape
-      @config.handlers = handlers.map(&.as(HTTP::Handler))
       App.trap_signals if signals
 
       begin
