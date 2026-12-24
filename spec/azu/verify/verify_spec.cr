@@ -142,6 +142,43 @@ module VerifySpec
     app
   end
 
+  struct PlainEndpoint
+    include Azu::Endpoint(Azu::BareRequest, Done)
+
+    def call : Done
+      Done.new
+    end
+  end
+
+  struct SuperAdminEndpoint
+    include Azu::Endpoint(Azu::BareRequest, Done)
+    require_role :super_admin
+
+    def call : Done
+      Done.new
+    end
+  end
+
+  # An app to mount: its own hierarchy, where any write needs `admin` unless the route says otherwise.
+  def self.api : Azu::App
+    api = Azu::App.new
+    api.config.auth.enabled = true
+    api.config.auth.role_hierarchy(:member, :admin, :super_admin)
+    api.routes do
+      get "/members", PlainEndpoint
+      post "/members", PlainEndpoint
+      get "/audit", SuperAdminEndpoint
+      get "/admin/mfa", AdminMfaEndpoint
+      post "/hook", HookEndpoint
+    end
+    api
+  end
+
+  def self.mount(child : Azu::App, at path : String, into app : Azu::App = self.app) : Azu::App
+    app.routes { mount child, at: path }
+    app
+  end
+
   def self.found(check : String, app = self.app, config = Azu::Verify::Configuration.new) : Array(String)
     Azu::Verify.findings(app, config).select(&.check.==(check)).map(&.subject)
   end
@@ -181,6 +218,34 @@ describe Azu::Verify do
       config.privileged_roles = ["owner"]
       VerifySpec.found("access.admin_mfa", config: config).should eq ["GET /owner"]
     end
+
+    it "reads the routes of a mounted app with that app's role defaults and hierarchy" do
+      app = VerifySpec.mount(VerifySpec.api, at: "/api/v1")
+      VerifySpec.found("access.admin_mfa", app).sort.should eq [
+        "GET /admin", "GET /api/v1/audit", "GET /owner", "POST /api/v1/members",
+      ]
+    end
+
+    it "does not apply the role defaults of the outer app to a mounted app" do
+      outer = Azu::App.new
+      outer.config.auth.default_write_role = :admin
+      outer.routes { post "/posts", VerifySpec::PlainEndpoint }
+      child = Azu::App.new
+      child.config.auth.default_write_role = :member
+      child.routes { post "/notes", VerifySpec::PlainEndpoint }
+      VerifySpec.found("access.admin_mfa", VerifySpec.mount(child, at: "/child", into: outer)).should eq ["POST /posts"]
+    end
+
+    it "reads the routes of an app mounted in a mounted app with the innermost app's rules" do
+      middle = Azu::App.new
+      middle.config.auth.role_hierarchy(:guest, :member)
+      middle.routes { post "/notes", VerifySpec::PlainEndpoint }
+      VerifySpec.mount(VerifySpec.api, at: "/v1", into: middle)
+      app = VerifySpec.mount(middle, at: "/api")
+      VerifySpec.found("access.admin_mfa", app).sort.should eq [
+        "GET /admin", "GET /api/v1/audit", "GET /owner", "POST /api/v1/members",
+      ]
+    end
   end
 
   describe "access.agent_writes" do
@@ -193,11 +258,29 @@ describe Azu::Verify do
       finding.exempt.should eq "agents here work for the organization, not a person"
       finding.failing?.should be_false
     end
+
+    it "reads the agent rules of a mounted app's default access" do
+      outer = Azu::App.new
+      open = Azu::App.new
+      open.config.auth.default_write_access = Azu::Access::Requirement.new(agents: :allowed)
+      open.routes { post "/notes", VerifySpec::PlainEndpoint }
+      delegated = Azu::App.new
+      delegated.config.auth.default_write_access = Azu::Access::Requirement.new(agents: :allowed, delegation: [] of String)
+      delegated.routes { post "/notes", VerifySpec::PlainEndpoint }
+      VerifySpec.mount(open, at: "/open", into: outer)
+      VerifySpec.mount(delegated, at: "/delegated", into: outer)
+      VerifySpec.found("access.agent_writes", outer).should eq ["POST /open/notes"]
+    end
   end
 
   describe "access.public_writes" do
     it "finds a public write route that skips CSRF" do
       VerifySpec.found("access.public_writes").should eq ["POST /hook"]
+    end
+
+    it "finds one in a mounted app" do
+      app = VerifySpec.mount(VerifySpec.api, at: "/api/v1")
+      VerifySpec.found("access.public_writes", app).sort.should eq ["POST /api/v1/hook", "POST /hook"]
     end
   end
 

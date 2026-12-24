@@ -2,22 +2,18 @@ module Azu
   module Verify
     # The checks on the access rules of an app's routes, mounted apps included. Each route is read with the
     # requirement that applies to it (`Router::Route#effective_requirement`: its own, its scope's, its endpoint's, or
-    # the verb default of `c.auth`).
+    # the verb default of `c.auth`). The `c.auth` that counts, for its defaults and its role hierarchy, is the one of
+    # the app that declares the route: a mounted app serves its routes with its own configuration.
     module Access
       # Every route of `app`, as the checks read it. The `HEAD` route azu adds beside each `GET` is left out: it
       # has the same rules.
       def self.routes(app : App) : Array(Route)
-        auth = app.config.auth
-        app.router.leaf_routes.compact_map do |(pattern, route, _router)|
-          next if route.auto_head?
-          Route.new(route.method, pattern, route.target.handler_name, route.options, route.effective_requirement(auth))
-        end
+        routes_with_auth(app).map(&.first)
       end
 
       def self.findings(app : App, config : Configuration) : Array(Finding)
-        auth = app.config.auth
         found = [] of Finding
-        routes(app).each do |route|
+        routes_with_auth(app).each do |route, auth|
           admin_mfa(route, auth, config).try { |finding| found << finding }
           agent_writes(route).try { |finding| found << finding }
           public_writes(route).try { |finding| found << finding }
@@ -28,7 +24,8 @@ module Azu
         found
       end
 
-      # `access.admin_mfa`: a route that only a privileged role reaches must also ask for MFA.
+      # `access.admin_mfa`: a route that only a privileged role reaches must also ask for MFA. `auth` is the
+      # configuration of the app that declares the route.
       def self.admin_mfa(route : Route, auth : Auth::Configuration, config : Configuration) : Finding?
         requirement = route.requirement || return
         return if requirement.mfa_requirement?
@@ -58,6 +55,16 @@ module Azu
         Finding.of("access.public_writes", route.subject,
           "is public, changes something and skips the CSRF check: make sure it checks a signature or a token itself",
           route.handler)
+      end
+
+      # What `routes` lists, each route with the auth configuration of the app that declares it.
+      private def self.routes_with_auth(app : App) : Array(Tuple(Route, Auth::Configuration))
+        app.router.leaf_routes.compact_map do |(pattern, route, router)|
+          next if route.auto_head?
+          auth = (router.mounted_as.try(&.child) || app.config).auth
+          requirement = route.effective_requirement(auth)
+          {Route.new(route.method, pattern, route.target.handler_name, route.options, requirement), auth}
+        end
       end
 
       # True when only `role` or a role above it (in `c.auth.roles`, lowest first) reaches a route that needs `role`,
