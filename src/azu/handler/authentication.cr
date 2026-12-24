@@ -25,7 +25,8 @@ module Azu
     class Authorize
       include Router::Hook
 
-      def initialize(@config : Azu::Configuration? = nil)
+      # *outer* is the hook of the app this one is mounted on, for the defaults *config* does not set.
+      def initialize(@config : Azu::Configuration? = nil, @outer : Authorize? = nil)
       end
 
       def call(context : HTTP::Server::Context, route : Router::Route) : Nil
@@ -51,12 +52,34 @@ module Azu
         )
       end
 
+      # The access a route without `requires:` gets, and the roles it is read with: this app's default, else that of the
+      # app it is mounted on.
+      protected def default_access(method : Azu::Method) : {Access::Requirement, Array(String)}?
+        if (auth = @config.try(&.auth)) && (req = auth.default_access_for(method))
+          return {req, auth.roles}
+        end
+        @outer.try(&.default_access(method))
+      end
+
+      # Whether agents need an invitation here, or in an app this one is mounted on.
+      protected def agents_opt_in? : Bool
+        !!@config.try(&.auth.agents_opt_in?) || !!@outer.try(&.agents_opt_in?)
+      end
+
+      # :nodoc: This hook for the apps mounted on *config*'s: one without a configuration would take theirs.
+      def for_mounts(config : Azu::Configuration) : Authorize
+        @config ? self : Authorize.new(config)
+      end
+
       private def verify_requirement!(principal : Principal, route : Router::Route, auth : Configuration) : Nil
-        req = route.effective_requirement(auth)
+        req, roles = route.effective_requirement(auth), auth.roles
+        if req.nil? && (inherited = @outer.try(&.default_access(route.method)))
+          req, roles = inherited
+        end
         verify_agent!(principal, req, auth)
         return unless req
 
-        unless req.role_and_permissions_satisfied_by?(principal, auth.roles)
+        unless req.role_and_permissions_satisfied_by?(principal, roles)
           raise Response::AuthorizationError.new(
             auth.forbidden_message,
             code: auth.forbidden_code
@@ -69,9 +92,10 @@ module Azu
       # An agent the route's rules (or `c.auth.agents = :opt_in`) keep out: 403 with the rule's own code.
       private def verify_agent!(principal : Principal, req : Access::Requirement?, auth : Configuration) : Nil
         return unless principal.agent?
+        opt_in = auth.agents_opt_in? || !!@outer.try(&.agents_opt_in?)
         code = if req
-                 req.agent_refusal(principal, auth.agents_opt_in?)
-               elsif auth.agents_opt_in?
+                 req.agent_refusal(principal, opt_in)
+               elsif opt_in
                  "agents_not_allowed"
                end
         return unless code
@@ -505,18 +529,34 @@ module Azu
     end
 
     # Idempotently installs the post-routing hooks (`Auth::Authorize`, `Handler::CSRF` header guard,
-    # `Hygiene::BodyCheck`, and `Auth::AuditHook`) on `router` in the contract check order.
+    # `Hygiene::BodyCheck`, and `Auth::AuditHook`) on `router` in the contract check order, and those of every mounted
+    # app on its own router: a request for a mount never meets the hooks of the router it is mounted on.
     def install_preset_hooks! : Nil
+      PRESET_LOCK.synchronize { install_presets(Set(Configuration).new.compare_by_identity) }
+    end
+
+    # One at a time: a worker's fibers may be the first to need the hooks (`MCP::Invocation`).
+    private PRESET_LOCK = Mutex.new
+
+    # *inherited* is the access hook of the app this one is mounted on: it decides for a mounted app without
+    # authentication of its own, and gives one that has it the defaults it does not set.
+    protected def install_presets(seen : Set(Configuration), inherited : Auth::Authorize? = nil) : Nil
+      return unless seen.add?(self) # a mount cycle ends here
       router.mount_authly if @auth.oauth_provider?
-      install_authorize_preset!
+      authorize = install_authorize_preset!(inherited)
       install_csrf_preset!
       install_hygiene_preset!
       install_audit_preset!
+      for_mounts = authorize.try(&.for_mounts(self))
+      router.each_mounted(&.install_presets(seen, for_mounts))
     end
 
-    private def install_authorize_preset! : Nil
-      return if !@auth.enabled? || @router.has_before_hook?(Auth::Authorize)
-      @router.before_dispatch(Auth::Authorize.new(self))
+    # The hook that decides about access on this router, if one does.
+    private def install_authorize_preset!(inherited : Auth::Authorize?) : Auth::Authorize?
+      @router.before_hooks.each { |hook| return hook if hook.is_a?(Auth::Authorize) }
+      hook = @auth.enabled? ? Auth::Authorize.new(self, inherited) : inherited
+      @router.before_dispatch(hook) if hook
+      hook
     end
 
     private def install_csrf_preset! : Nil

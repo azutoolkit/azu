@@ -170,6 +170,19 @@ Paths outside `/admin` pass. Compare on `request.path`, whole segments and case-
 `/administrator` is not under `/admin`, and `/Admin/users` reaches no route. WebSocket upgrades below `/admin` pass
 through the gate too.
 
+## Access rules in the mounted app
+
+`requires:`, `require_role` and the other access rules hold on a mounted route as they do on `site`'s own. The serving
+app signs the caller in, since only its handlers run; who may pass is then decided by:
+
+- the mounted app's `config.auth` (its `roles`, defaults and messages), when `auth.enabled` is on there. A default it does
+  not set comes from the serving app, and so does `agents = :opt_in`;
+- the serving app's, when the mounted app has no authentication of its own.
+
+A mounted app with `auth.enabled` under an app that authenticates nobody answers `401` to every route that is not
+`public: true`. The CSRF header guard, body limits and audit events of a mounted route follow the mounted app's own
+`config`.
+
 ## Templates and WebSockets in the mounted app
 
 - **Templates.** `admin.config.templates.path = "src/admin/templates"` adds a directory to the admin app's search

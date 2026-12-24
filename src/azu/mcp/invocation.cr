@@ -44,6 +44,9 @@ module Azu::MCP
                               principal : Auth::Principal?, remote_address : Socket::Address?) : HTTP::Client::Response
       request = HTTP::Request.new(method, target, headers, body)
       request.remote_address = remote_address
+      # A runs worker may be a process that never built a server, which is what installs the access rules otherwise.
+      # `App#start` installs them and freezes the router.
+      app.config.install_preset_hooks! unless app.router.frozen?
       io = IO::Memory.new
       inner = HTTP::Server::Context.new(request, HTTP::Server::Response.new(io))
       inner.principal = principal
