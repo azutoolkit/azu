@@ -97,6 +97,7 @@
 * [Structured input](reference/api/structured.md)
 * [Contracts](reference/api/contracts.md)
 * [Runs](reference/api/runs.md)
+* [AI](reference/api/ai.md)
 * [LLM calls](reference/api/llm.md)
 * [Verify](reference/api/verify.md)
 * [Testing](reference/api/testing.md)

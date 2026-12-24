@@ -5,7 +5,7 @@ require "file_utils"
 # an opt-in directory that src/azu.cr does not glob. `dev` (the dashboard and performance tooling) and
 # `testing` (the in-process test client) and `contract` (runtime contracts) are opt-in too, but need no extra shard; `runs` needs joobq, `http2` and `http3` the shard of their name.
 describe "opt-in database integrations" do
-  opt_in_dirs = %w(contract cql dev features flight_recorder http2 http3 inertia joobq mail mcp runs sim testing verify vite)
+  opt_in_dirs = %w(ai contract cql dev features flight_recorder http2 http3 inertia joobq mail mcp runs sim testing verify vite)
 
   it "does not glob the whole azu directory" do
     File.read("src/azu.cr").should_not contain(%(require "./azu/**"))
@@ -57,7 +57,7 @@ private def loaded_dev_constants(requires : String, flags : Array(String) = [] o
     #{requires}
     {% begin %}
       {% names = [] of String %}
-      {% for name in %w(PerformanceMetrics PerformanceReporter DevelopmentTools Testing Mail Mailer Vite Inertia Features) %}
+      {% for name in %w(PerformanceMetrics PerformanceReporter DevelopmentTools Testing AI Mail Mailer Vite Inertia Features) %}
         {% names << name if Azu.has_constant?(name) %}
       {% end %}
       {% for name in %w(DevDashboard PerformanceMonitor) %}
@@ -85,6 +85,14 @@ describe "opt-in test client" do
 
     loaded_dev_constants(%(require "azu")).should be_empty
     loaded_dev_constants(%(require "azu/testing")).should eq ["Testing"]
+  end
+end
+
+describe "opt-in ai" do
+  it "is loaded by `require \"azu/ai\"` and not by `require \"azu\"`" do
+    next pending!("crystal is not installed") unless Process.find_executable("crystal")
+
+    loaded_dev_constants(%(require "azu/ai")).should eq ["AI"]
   end
 end
 

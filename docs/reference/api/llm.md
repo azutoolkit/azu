@@ -4,8 +4,8 @@ description: "Azu::LLM.call: account for each model call by the prompt's digest,
 
 # LLM calls
 
-`Azu::LLM.call` wraps the code that asks a model. Azu ships no model client: the block uses whichever one the app
-has. Each call is reported as one `Instrumentation::LLMEvent`, with:
+`Azu::LLM.call` wraps the code that asks a model. [`Azu::AI`](ai.md) uses it for every request; use it yourself around a
+model client of your own. Each call is reported as one `Instrumentation::LLMEvent`, with:
 - the model;
 - the SHA-256 of the prompt;
 - the tokens in and out;
@@ -77,6 +77,7 @@ panel with the calls that request made, by digest.
 
 ## See also
 
+- [AI](ai.md): the client Azu ships
 - [Runs](runs.md)
 - [Contracts](contracts.md)
 - [Build an agentic app](../../tutorials/build-an-agentic-app.md): a model step in a durable run, end to end
