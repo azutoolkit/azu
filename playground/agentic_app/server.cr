@@ -29,7 +29,7 @@ module Expenses
   # The handlers in front of the router: the gate (agents, by the digest of their token), the people's bearer tokens
   # (`Handler::Authentication` keeps the principal the gate set), then the MCP server.
   def self.handlers(app : Azu::App, agents : Hash(String, Azu::Auth::Agent)) : Array(HTTP::Handler)
-    gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "exp_") do |token, _context|
+    gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/"], prefix: "exp_") do |token, _context|
       agents[Azu::Auth::AgentToken.digest(token)]?
     end
     mcp = Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("expenses", "1.0.0"),

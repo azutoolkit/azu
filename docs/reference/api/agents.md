@@ -112,7 +112,7 @@ returns the refusal code, or nil.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `paths` | `Enumerable(String)` | | The paths it guards. One ending in `/` is a prefix (`"/api/v1/"`); the others are exact (`"/mcp"`) |
+| `paths` | `Enumerable(String)` | | The paths it guards. One ending in `/` is a prefix (`"/api/v1/"`); the others are exact (`"/mcp"`). The MCP server also answers at `/mcp/`, so name both |
 | `lookup` (or a block) | `Proc(String, HTTP::Server::Context, Auth::Agent?)` | | The agent a bearer token belongs to, or nil |
 | `prefix` | `String?` | `nil` | With one, a token without this shape (`AgentToken.shaped?`) is refused before `lookup` runs |
 | `public_paths` | `Enumerable(String)` | `[]` | Exact paths inside `paths` that need no token (an OpenAPI document) |
@@ -182,7 +182,7 @@ app.config.auth.roles = [:member]
 app.config.auth.agents = :opt_in
 app.config.auth.authenticate { |_context| nil.as(Azu::Auth::Principal?) }
 
-gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/v1/"], prefix: "app_") do |token, _context|
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/v1/"], prefix: "app_") do |token, _context|
   TOKENS[Azu::Auth::AgentToken.digest(token)]?
 end
 app.server(app.default_handlers([gate, Azu::Handler::Authentication.new(app.config)] of HTTP::Handler))
@@ -204,6 +204,9 @@ end
 ```
 
 `Azu::Policy` has the private helpers `agent?` and `human?`, which ask the principal.
+
+The [Azu CLI](https://azutoolkit.org/docs/cli/generators/agents) writes this for an app where people sign in: `azu generate agents` adds a page where
+each person creates and revokes agents of their own, a table with the digests of their tokens, and the gate.
 
 ## See also
 

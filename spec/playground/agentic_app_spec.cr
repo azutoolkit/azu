@@ -87,6 +87,7 @@ describe "the expense approvals example" do
     submit["inputSchema"]["properties"]["amount_cents"]["minimum"].should eq 1
 
     ExpensesSpec.client.post("/mcp", json: {jsonrpc: "2.0", id: 1, method: "tools/list"}).status_code.should eq 401
+    ExpensesSpec.client.post("/mcp/", json: {jsonrpc: "2.0", id: 1, method: "tools/list"}).status_code.should eq 401
     ExpensesSpec.client(ExpensesSpec::ADA_TOKEN).post("/mcp", json: {jsonrpc: "2.0", id: 1, method: "tools/list"}).status_code.should eq 401
   end
 

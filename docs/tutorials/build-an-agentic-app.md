@@ -17,6 +17,12 @@ through it file by file:
 - specs that send the request contract's edge cases, check the run and the access rules without running them, and a
   simulation that finds a race between paying and withdrawing.
 
+{% hint style="info" %}
+Want an app to start from instead? The [Azu CLI](https://azutoolkit.org/docs/cli/getting-started/agentic-app) writes one: `azu new support --type agentic`
+has sign-in, a page where people add their agents, the gate, a durable run and a person's approval. This tutorial explains
+the parts.
+{% endhint %}
+
 ## Prerequisites
 
 - [Getting started](getting-started.md) and [Testing your app](testing-your-app.md)
@@ -107,13 +113,13 @@ struct DecideEndpoint
 ## Step 3: The gate
 
 `server.cr` puts the handlers in front of the router. [`Handler::AgentGate`](../reference/api/agents.md) guards
-`/mcp` and `/api/`: a request there gets in only with the bearer token of an agent it knows. The gate looks agents up
+`/mcp`, `/mcp/` (the MCP server answers at both) and `/api/`: a request there gets in only with the bearer token of an agent it knows. The gate looks agents up
 by the SHA-256 digest of their token, so the app never stores a token itself. `Handler::Authentication` signs people
 in with their bearer tokens, and keeps the principal the gate set.
 
 <!-- skip -->
 ```crystal
-gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "exp_") do |token, _context|
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/"], prefix: "exp_") do |token, _context|
   agents[Azu::Auth::AgentToken.digest(token)]?
 end
 mcp = Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("expenses", "1.0.0"),

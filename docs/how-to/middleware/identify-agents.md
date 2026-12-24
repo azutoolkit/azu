@@ -45,7 +45,7 @@ principal. Put it before `Handler::Authentication`, which keeps that principal:
 AGENTS = {} of String => Azu::Auth::Agent # token digest => agent, in your database in practice
 
 app = Azu::App.default
-gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/v1/"], prefix: "app_",
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/v1/"], prefix: "app_",
   public_paths: ["/api/v1/openapi.json"]) do |token, _context|
   AGENTS[Azu::Auth::AgentToken.digest(token)]?
 end
