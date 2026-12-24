@@ -41,6 +41,7 @@
 - [Build a live component](https://azutoolkit.org/docs/azu/how-to/real-time/build-live-component): A live component keeps its state on the server.
 - [Stream server-sent events](https://azutoolkit.org/docs/azu/how-to/real-time/stream-server-sent-events): Push a live feed from an endpoint to the browser with server-sent events, fed by `Azu::PubSub` and resumed after a reconnect.
 - [Stream a model's answer](https://azutoolkit.org/docs/azu/how-to/real-time/stream-a-model-answer): Show a model's answer while it is written, with server-sent events or in a Spark component, and stop paying for it when the reader leaves.
+- [Let a model use your app](https://azutoolkit.org/docs/azu/how-to/real-time/let-a-model-use-your-app): Let a model use your app's own endpoints for the signed-in person, within limits, and ask the person before a call that cannot be taken back.
 - [Create models](https://azutoolkit.org/docs/azu/how-to/database/create-models): Create CQL models that map to your database tables.
 - [Run migrations](https://azutoolkit.org/docs/azu/how-to/database/run-migrations): Change the database with CQL migrations; azu db:migrate regenerates the schema file from it.
 - [Query data](https://azutoolkit.org/docs/azu/how-to/database/query-data): Query data with CQL models.
@@ -82,7 +83,7 @@
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules.
 - [Runtime contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile.
 - [Runs](https://azutoolkit.org/docs/azu/reference/api/runs): Azu::Runs: durable work of several steps on JoobQ workflows, with the principal that started it, a person's approval, and who may see it.
-- [AI](https://azutoolkit.org/docs/azu/reference/api/ai): Azu::AI: ask Claude, OpenAI, Gemini, Grok or a model server of your own, get typed answers checked by a request contract, and fake the model in specs.
+- [AI](https://azutoolkit.org/docs/azu/reference/api/ai): Azu::AI: ask Claude, OpenAI, Gemini, Grok or a model server of your own, get typed answers checked by a request contract, let the model use your endpoints, and fake the model in specs.
 - [LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm): Azu::LLM.call: account for each model call by the prompt's digest, tokens, time and outcome, and replay its answer when a run's step is retried.
 - [Verify](https://azutoolkit.org/docs/azu/reference/api/verify): Azu::Verify: check the durable runs and the route access rules of an app without running them, the models step of azu verify.
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary.

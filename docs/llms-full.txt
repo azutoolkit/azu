@@ -206,7 +206,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
-| Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) · [Stream a model's answer](/azu/how-to/real-time/stream-a-model-answer) |
+| Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) · [Stream a model's answer](/azu/how-to/real-time/stream-a-model-answer) · [Let a model use your app](/azu/how-to/real-time/let-a-model-use-your-app) |
 | Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Run agent work durably](/azu/how-to/jobs/run-agent-work-durably) · [Send email](/azu/how-to/mail/send-email) |
 | Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) · [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts) |
@@ -780,6 +780,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **OpenAPI.** An OpenAPI 3.1 document generated from your contracts, served by `Azu::OpenAPI::Handler`, with an optional HTML reference page. [OpenAPI](/azu/reference/api/openapi).
 - **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. Clients of protocol 2026-07-28 and earlier ones use the same path. [MCP tools](/azu/reference/api/mcp), [Work with coding agents](/azu/how-to/ai/work-with-coding-agents).
 - **Asking a model (opt-in: `azu/ai`).** `Azu::AI.ask` asks Claude, OpenAI, Gemini, Grok or a model server of your own. An answer can be a request contract, checked by its `validate` rules and sent back once when it breaks one. `AI.stream` shows an answer while it is written, in an event stream or a Spark component, and stops the call when the reader leaves. Calls are counted, busy providers are asked again, and specs use a fake. [AI](/azu/reference/api/ai).
+- **A model that uses your app (opt-in: `azu/ai/assistant`).** `Azu::AI::Assistant` gives a model the `mcp_tool` endpoints you name, for the signed-in person and with no more rights than the person has. It stops for a person's yes where a tool needs one, and at limits on steps, calls, tokens and time. [Let a model use your app](/azu/how-to/real-time/let-a-model-use-your-app).
 - **Agent identity.** An AI agent is a principal of its own, `Azu::Auth::Agent`: with a token the app gave it, checked by `Handler::AgentGate`, or acting for a person with a delegated token (RFC 8693 `act`). `humans_only!` keeps a route for people, and `require_delegation` lets an agent in only for a person who gave it the scopes. The rules apply over HTTP and MCP, and they appear in OpenAPI (`x-agent-access`) and in audit events. [Agents](/azu/reference/api/agents), [Identify AI agents](/azu/how-to/middleware/identify-agents).
 - **Structured input.** `Azu::Structured.parse` reads a model's JSON output into a request contract and checks its rules, and `Azu::Structured.schema` gives the contract as JSON Schema. [Structured input](/azu/reference/api/structured).
 - **`.env` files.** `Azu::Env.load_all` loads `.env`, `.env.<environment>` and `.env.local`, and `Azu::Env` has typed accessors. `require "azu"` already loads `azu/env`, but configuration reads `PORT`, `HOST` and `CRYSTAL_ENV` when `azu` is required, so call it first, as generated apps do: `require "azu/env"`, `Azu::Env.load_all`, then `require "azu"`. [Azu::Env](/azu/reference/configuration/env).
@@ -4104,10 +4105,12 @@ Azu::Runs.approve(expense.run_id, "review", principal: principal!, approve: deci
 
 `Classify` calls the model through [`Azu::LLM.call`](/azu/reference/api/llm). The block calls
 any client the app has. Here it is `Expenses.model`, a stand-in that reads keywords, so the example runs without a
-key. To ask a real model, use [`Azu::AI`](/azu/reference/api/ai).
+key. With `AI_API_KEY` set, `app.cr` drops the stand-in and the step asks a real model with
+[`Azu::AI.ask(Sorted, prompt)`](/azu/reference/api/ai), whose answer can only be one of the categories.
 
 <!-- skip -->
 ```crystal
+# without a key
 category = Azu::LLM.call(model: "expenses-classifier", prompt: prompt) do |call|
   answer = Expenses.model.call(prompt)
   call.tokens(answer.tokens_in, answer.tokens_out)
@@ -4141,7 +4144,23 @@ end
 The page signs which expense it shows into the component's session (`session: {"expense" => id}`), so a browser
 cannot subscribe to another one.
 
-## Step 7: Test it
+## Step 7: A helper on your own page
+
+Agents outside the app use its tools over MCP. `helper.cr` lets ada use the same tools in plain words, through
+[`Azu::AI::Assistant`](/azu/reference/api/ai#assistants):
+
+<!-- skip -->
+```crystal
+Azu::AI::Assistant.new(for: principal, context: context, app: app, id: "helper",
+  tools: ["expenses_submit", "expenses_get", "expenses_withdraw"],
+  confirm: ["expenses_withdraw"], system: HELPER_SYSTEM)
+```
+
+The endpoints see an agent called `helper` that acts for ada, so `require_delegation "expenses:submit"` holds for it: ada has that
+permission. It cannot approve anything, since `DecideEndpoint` is `humans_only!`. Withdrawing waits for ada's yes. The
+conversation is kept on the server, and `POST /helper/decision` goes on with it.
+
+## Step 8: Test it
 
 `spec/playground/agentic_app_spec.cr` drives the app the way an agent and a person do, with the
 [test client](/azu/reference/api/testing) and a Redis namespace of its own. Three of its checks are worth
@@ -4190,7 +4209,7 @@ It finds a seed where the agent was told the withdrawal succeeded and the expens
 is moves the state to `Paying` under the lock before it calls the provider, so a withdrawal during the call is
 refused, and `bin/expenses_sim --seeds 200 --chaos` stays green. CI runs both.
 
-## Step 8: Run it
+## Step 9: Run it
 
 ```bash
 crystal run playground/agentic_app/app.cr
@@ -4202,6 +4221,13 @@ MCP client to `http://127.0.0.1:4000/mcp` with the agent's token, ask it to file
 ```bash
 curl -X POST -H "Authorization: Bearer $BOB" -H "Content-Type: application/json" \
   -d '{"approve":true}' http://127.0.0.1:4000/expenses/1/decision
+```
+
+With `AI_API_KEY` set, ada can ask the helper:
+
+```bash
+curl -X POST -H "Authorization: Bearer $ADA" -H "Content-Type: application/json" \
+  -d '{"text":"File my lunch, 12.50"}' http://127.0.0.1:4000/helper
 ```
 
 `GET /expenses/1`, with ada's or bob's token, is the status page: it keeps the state live over Spark.
@@ -10716,6 +10742,170 @@ end
 
 ---
 
+<!-- https://azutoolkit.org/docs/azu/how-to/real-time/let-a-model-use-your-app -->
+# Let a model use your app
+
+A person writes "file my lunch, 12.50", and the app does it. `Azu::AI::Assistant` gives a model some of your endpoints as
+tools and runs the calls it asks for. The endpoints keep their request contracts and access rules.
+
+You need `require "azu/ai/assistant"` and a key, see [AI](/azu/reference/api/ai#configuration).
+
+## Offer the endpoints
+
+A tool is an endpoint with [`mcp_tool`](/azu/reference/api/mcp), the same one agents outside your app can use:
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/ai/assistant"
+
+struct NoteRequest
+  include Azu::Request
+
+  @[Azu::Doc("What to write down")]
+  getter text : String
+
+  validate text, presence: true, size: 1..500
+end
+
+struct NoteView
+  include Azu::Response
+
+  def initialize(@text : String)
+  end
+
+  def render
+    {text: @text}.to_json
+  end
+end
+
+struct WriteNoteEndpoint
+  include Azu::Endpoint(NoteRequest, NoteView)
+
+  post "/api/notes"
+  mcp_tool "notes_write", title: "Write a note", description: "Writes down one note for the person."
+
+  def call : NoteView
+    content_type "application/json"
+    NoteView.new(note_request.text) # save it for the person here
+  end
+end
+```
+
+Turn on [authentication](/azu/how-to/middleware/authenticate-and-authorize) (`config.auth`), with a rule on the route or a default such as
+`config.auth.default_access = Azu::Access.authenticated`. Access rules are not checked without it.
+
+## Ask
+
+```crystal
+struct HelpRequest
+  include Azu::Request
+
+  getter text : String
+
+  validate text, presence: true, size: 1..2000
+end
+
+struct HelpView
+  include Azu::Response
+
+  def initialize(@turn : Azu::AI::Assistant::Turn)
+  end
+
+  def render
+    {
+      text:     @turn.text,
+      done:     @turn.calls.map { |call| {tool: call.title, ok: call.ok?} },
+      question: @turn.question,
+      pending:  @turn.pending.map { |call| {tool: call.title, arguments: call.arguments} },
+    }.to_json
+  end
+end
+
+struct HelpEndpoint
+  include Azu::Endpoint(HelpRequest, HelpView)
+
+  post "/helper"
+  humans_only!
+
+  def call : HelpView
+    content_type "application/json"
+    helper = Azu::AI::Assistant.new(for: principal!, context: context, tools: ["notes_write"],
+      system: "You write down notes. Answer in one sentence.")
+    HelpView.new(helper.ask(help_request.text))
+  end
+end
+```
+
+The model may call `notes_write` and nothing else. The endpoint sees an [agent](/azu/reference/api/agents) that acts
+for the person, with the person's roles and permissions: `principal!.id` is `assistant` and `delegator` is the person. Use
+the delegator for "whose note is this". Endpoints marked `humans_only!` cannot be tools.
+
+::: warning
+A question can cost several model calls. Let only signed-in people ask, limit how often with
+[`Azu::Handler::Throttle`](/azu/reference/handlers/built-in#handlerthrottle), and set the
+[limits](/azu/reference/api/ai#limits) of one question.
+:::
+
+## Ask the person first
+
+What the model reads can talk it into a call: a note, an e-mail or a file may hold instructions. Let the person confirm what moves
+money, deletes or sends something out, with `mcp_tool "...", confirm: true` or here:
+
+<!-- skip -->
+```crystal
+helper = Azu::AI::Assistant.new(for: principal!, context: context, tools: ["notes_write", "notes_send"],
+  confirm: ["notes_send"])
+turn = helper.ask("Send my notes to Bo")
+if turn.waiting?
+  save_for(principal!.id, helper.to_json) # on the server
+end
+```
+
+Show `turn.pending`, each with its exact arguments, and two buttons that send `turn.question` back. The endpoint behind them
+goes on where the conversation stopped:
+
+<!-- skip -->
+```crystal
+helper = Azu::AI::Assistant.from_json(saved_for(principal!.id), for: principal!, context: context)
+turn = helper.decide(decision_request.question, approve: decision_request.approve)
+save_for(principal!.id, helper.to_json)
+```
+
+- Never send `to_json` to the browser: whoever can change it decides what is called.
+- Save it after every turn, and after an error too: tools that ran by then did run.
+- With several servers give decisions a shared store, so that a yes counts once:
+  `config.ai.decisions = Azu::Cache::RedisStore.new`.
+
+## Show what happens
+
+A question can take a minute. The block gets each call before it runs:
+
+<!-- skip -->
+```crystal
+turn = helper.ask(question) { |call| show("#{call.title} ...") }
+```
+
+## Test it
+
+```crystal
+require "azu/ai/testing"
+
+model = Azu::AI.fake do |request|
+  request.messages.last.results.empty? ? Azu::AI.use("notes_write", {text: "Milk"}) : "Written down."
+end
+```
+
+The fake asks for the tool, your real endpoint runs, and `model.requests.last.messages.last.results` holds what the model was told.
+
+## See also
+
+- [AI: assistants](/azu/reference/api/ai#assistants)
+- [Build an agentic app](/azu/tutorials/build-an-agentic-app), which has such a helper
+- [MCP tools](/azu/reference/api/mcp) and [Agents](/azu/reference/api/agents)
+
+---
+
 <!-- https://azutoolkit.org/docs/azu/how-to/database/create-models -->
 # Create models
 
@@ -13579,6 +13769,19 @@ site.start [
 Paths outside `/admin` pass. Compare on `request.path`, whole segments and case-sensitively, as the router does:
 `/administrator` is not under `/admin`, and `/Admin/users` reaches no route. WebSocket upgrades below `/admin` pass
 through the gate too.
+
+## Access rules in the mounted app
+
+`requires:`, `require_role` and the other access rules hold on a mounted route as they do on `site`'s own. The serving
+app signs the caller in, since only its handlers run; who may pass is then decided by:
+
+- the mounted app's `config.auth` (its `roles`, defaults and messages), when `auth.enabled` is on there. A default it does
+  not set comes from the serving app, and so does `agents = :opt_in`;
+- the serving app's, when the mounted app has no authentication of its own.
+
+A mounted app with `auth.enabled` under an app that authenticates nobody answers `401` to every route that is not
+`public: true`. The CSRF header guard, body limits and audit events of a mounted route follow the mounted app's own
+`config`.
 
 ## Templates and WebSockets in the mounted app
 
@@ -20093,6 +20296,7 @@ endpoints and the worker are the same as above. What the client sees differs:
 ## See also
 
 - [OpenAPI](/azu/reference/api/openapi)
+- [Let a model use your app](/azu/how-to/real-time/let-a-model-use-your-app): the same tools for a model on your own page
 - [Structured input](/azu/reference/api/structured)
 - [Authentication and authorization](/azu/reference/api/auth)
 - [Agents](/azu/reference/api/agents): `humans_only!` routes are not tools, and `Handler::AgentGate` gives agents tokens of their own
@@ -20868,7 +21072,8 @@ such as `claude-opus-5-5`.
 | `AI.ask(T, prompt, ...)` | `T` | `T` is an `Azu::Request`. The same options |
 | `AI::Message.user(text)`, `.assistant(text)` | `Message` | One turn of a conversation |
 
-An `Answer` has `text`, `model`, `tokens_in` and `tokens_out`.
+An `Answer` has `text`, `model`, `tokens_in` and `tokens_out`. `tokens_in` includes tokens the provider read from or wrote to its
+cache.
 
 ## Streaming
 
@@ -20921,6 +21126,70 @@ Providers accept only a part of JSON Schema, so the schema is changed before it 
 
 `@[Azu::Doc("...")]` on a field tells the model what belongs there.
 
+## Assistants
+
+`require "azu/ai/assistant"` (it loads `azu/ai` and `azu/mcp`) lets a model use the app's own
+[`mcp_tool`](/azu/reference/api/mcp) endpoints for a person. [Let a model use your app](/azu/how-to/real-time/let-a-model-use-your-app) shows it
+in a page.
+
+<!-- skip -->
+```crystal
+helper = Azu::AI::Assistant.new(for: principal!, context: context, tools: ["expenses_submit", "expenses_get"])
+turn = helper.ask("File my lunch, 12.50")
+turn.text
+```
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `Assistant.new(for:, tools:, system: nil, confirm: [], context: nil, app: App.default, id: "assistant", model: nil, effort: nil, max_tokens: nil, limits: nil, key: nil)` | `Assistant` | Begins a conversation. `context` is the request, which the person's sign-in is checked with before each call. `id` is how the endpoints see the agent |
+| `Assistant.from_json(json, for:, context: nil, app: App.default, id: "assistant", limits: nil, key: nil)` | `Assistant` | Goes on with one, for the same person and provider |
+| `#ask(question) { \|call\| }` | `Turn` | The block, which may be left out, gets each call before it runs |
+| `#decide(question, approve:) { \|call\| }` | `Turn` | The person's answer to the calls that wait. `question` is `Turn#question` |
+| `#resume { \|call\| }` | `Turn` | Goes on after a limit or an error, with the limits counted anew |
+| `#calls` | `Array(Call)` | The calls since the last question, also after an error |
+| `#to_json` | `String` | The conversation. Keep it on the server |
+
+A `Turn` is `finished?`, `waiting?` or `limited?`. It has the `text`, the `calls`, the `pending` calls and their `question`, the
+`limit` that was reached, `tokens_in` and `tokens_out`. A `Call` has the `tool`, its `title`, the `arguments`, the `outcome` (`Open`,
+`Ok`, `Failed`, `Declined`, `Dropped`) and the `result`.
+
+- **Who calls.** The endpoints see an `Auth::Agent` with the person as its `delegator` and the person's roles and permissions (those that are also in
+  its scopes, where the person's token has fewer). It passes `require_delegation` for scopes the person has. It never counts as verified by a second factor, and `humans_only!` routes are no
+  tools. The person must be a person: not an agent, and not one who is still enrolling.
+- **Access rules need `config.auth`**, as for any request.
+- **Which tools.** Only those named. A name the model makes up, and arguments that break the contract, go back to it as an error it
+  can correct.
+- **Waiting for a person.** A tool with `confirm: true`, or named in `confirm:`, does not run before `decide`. The other calls of the
+  same turn run first. A decision counts once, for the calls that were shown, for `limits.decision_time`. All calls that wait are
+  decided together. A new question while one waits is a no.
+- **What runs.** Calls run one after another, and only when the model stopped to use tools: a declined or cut-off answer runs nothing.
+- **The conversation** goes back to the model as it was, its thinking included. It continues with the provider, the model, the instructions
+  and the tools it began with; a tool removed from the app since answers an error.
+- **Untrusted text.** What tools return can steer the model. Name few tools, and confirm what cannot be taken back.
+- **Log.** Each call is logged by the tool's name and its outcome, without arguments or results. When an endpoint raises, the path of
+  the call is logged with the error, as for any MCP call.
+- **In a run's step** finished model calls, tool calls and decisions are kept, so a retry does not repeat them; a call that
+  failed is kept as failed, and the model was told. A tool that was cut off halfway may run again: use tools there that can be
+  repeated. Several assistants in one step are told apart by the order they are made in. When that order can change on a retry
+  (fibers), give each a `key:`.
+
+### Limits
+
+`config.ai.limits`, or `limits:` for one assistant, is an `Azu::AI::Assistant::Limits`:
+
+| Limit | Default | For one question |
+| --- | --- | --- |
+| `steps` | 10 | Requests to the model |
+| `calls` | 50 | Tool calls |
+| `tokens` | 200,000 | Tokens in and out. The conversation counts again at every step, as the provider bills it |
+| `time` | 10 minutes | |
+| `result_size` | 50,000 | The characters of one tool's result the model is given. It is told of a cut |
+| `decision_time` | 1 day | How long a person has to decide |
+
+A limit is looked at between two steps, so the last step can go over it. `config.ai.decisions` is the cache store that counts
+decisions, by default in this process only: with several servers set an `Azu::Cache::RedisStore`. In a strict environment the app
+logs a warning at start while it is not set.
+
 ## Errors
 
 All inherit from `Azu::AI::Error`. No message holds the key. The message of `Unusable` may hold a sentence of the
@@ -20934,6 +21203,7 @@ provider's (200 characters at most), which may quote the request.
 | `Rejected` | The provider did not accept the key, or the key may not do what was asked |
 | `Unusable` | The provider refused the request (an unknown model, for example) or answered something that cannot be read |
 | `SchemaFailed` | An `Unusable`: twice, the model could not write an answer of the asked shape |
+| `Refused` | An [assistant](#assistants) does not go on: another person's conversation, a decision that came too late or twice, a sign-in that ended |
 | `Stopped` | A streamed answer was stopped with its handle |
 | `UnsupportedSchema` | See [Typed answers](#typed-answers) |
 | `NotConfigured` | A key, a model or an address is missing or wrong |
@@ -20971,14 +21241,16 @@ end
 give it a moment: `view.trigger("ask", question: "Hi").settle(50.milliseconds)`.
 
 The block gives the text of the answer, an `AI::Answer`, or an `AI::Reply` with the reason the model stopped. It may raise:
-`raise Azu::AI::Unavailable.new("busy")`. To ask a real model from a spec, set
-`config.ai.client = Azu::AI::Http.new(config.ai)`.
+`raise Azu::AI::Unavailable.new("busy")`. `Azu::AI.use("notes_write", {text: "Milk"})` is a reply that asks for a tool. The fake answers
+for every app of the process. To ask a real model from a spec, call `Azu::AI.unfake` and
+set `config.ai.client = Azu::AI::Http.new(config.ai)`.
 
 ## What it does not do
 
-- **Tools and agents:** the model cannot call anything.
-- **Images, files, prompt caching and embeddings.**
-- **A limit on spending:** it counts tokens and does not stop at a sum.
+- **Images, files and embeddings.** Prompt caching is used by assistants only.
+- **A limit on spending across questions:** an assistant stops at a number of tokens for one question.
+- **In an assistant:** text while it is written, tools in parallel, tools that are not endpoints, tools of other MCP servers,
+  shortening a long conversation.
 
 ## See also
 
@@ -21101,13 +21373,19 @@ Azu::Verify.findings.each { |finding| puts finding.line }
 | `runs.ends` | error | A run whose `continue_as_new` has no `only_if` and no `max_runs`. Also runs that start each other as child workflows, in a cycle, with no condition on the way. Neither chain ever ends |
 | `runs.waits` | error | A `wait_for` or `approval` step with no `timeout:`, in a run with no timeout and outside a scope with one. It can wait forever |
 | `runs.compensation` | warning | In a run that declares any `compensate:`, an activity without one that runs before a later step. When the later step fails, what it did is not undone. The `<id>-decision` step azu adds after an approval is not counted |
-| `access.admin_mfa` | error | A route that needs a privileged role but not MFA. With `c.auth.roles` set, a role above a privileged one counts too |
+| `access.admin_mfa` | error | A route that needs a privileged role but not MFA. With `c.auth.roles` set in the app that declares the route, a role above a privileged one counts too |
 | `access.agent_writes` | warning | A `POST`, `PUT`, `PATCH` or `DELETE` route that invites agents (`agents_allowed!`, or an `mcp_tool`) without `require_delegation`. An agent can then make the change for no person |
 | `access.public_writes` | warning | A public write route that also skips the CSRF check (`csrf_exempt!`). Any page on the web can call it; make sure it checks a signature or a token itself |
 
 Each route is read with the requirement that applies to it. That is its own requirement, its scope's or its
 endpoint's, else the `c.auth` default for its verb (`Router::Route#effective_requirement`). The `HEAD` route azu adds
-beside each `GET` has the same rules, so it is not listed. The run checks find nothing when azu/runs is not loaded.
+beside each `GET` has the same rules, so it is not listed.
+
+A [mounted app](/azu/how-to/apps/mount-an-app) serves its routes with its own configuration, so they are read with
+that app's `c.auth`: its verb defaults and its role hierarchy, not those of the app it is mounted in.
+`privileged_roles` is one list for all of them.
+
+The run checks find nothing when azu/runs is not loaded.
 
 ## API
 
@@ -21488,6 +21766,18 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
+`humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
+also when both apps had `auth.enabled`. They are enforced now, by the mounted app's own `config.auth` when that is
+enabled and by the serving app's otherwise. Callers without the role get `403`. A mounted app with `auth.enabled` under
+an app that authenticates nobody answers `401` to everything that is not `public: true`: enable authentication on the
+serving app. The CSRF header guard, body limits and audit events set on a mounted app's `config` now apply to its
+routes too. See [Mount an app](/azu/how-to/apps/mount-an-app#access-rules-in-the-mounted-app).
+
+**A tool call in a worker process keeps the route's access rules (security fix).** An MCP task run by a process that only
+calls `Azu::Runs.worker`, without building a server, did not check the tool's `requires:`. It does now, as the
+web process always did.
 
 **`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
 `shards update http2 http3`. Applications that use neither have nothing to do. See
@@ -37990,8 +38280,8 @@ Azu is at 1.x. [Everything in the box](/azu/explanation/features) describes each
 - `Azu::LLM.call` accounts for each model call by the prompt's digest, never its text, and replays its answer in a
   retried step. See [LLM calls](/azu/reference/api/llm).
 - `Azu::AI` asks Claude, OpenAI, Gemini, Grok or a model server of your own, with answers typed by a request contract,
-  or streamed to the page as they are written.
-  See [AI](/azu/reference/api/ai).
+  or streamed to the page as they are written. `Azu::AI::Assistant` lets the model use the app's own endpoints for the
+  signed-in person, within limits, and waits for the person's yes. See [AI](/azu/reference/api/ai).
 - Model checks that read the durable runs and the routes' access rules without running them: a wait with no
   timeout, a missing compensation, a write an agent can make for no person. See [Verify](/azu/reference/api/verify).
 - A reference app, expense approvals, walked through in

@@ -97,7 +97,7 @@
   <div class="wrap">
     <p class="eyebrow">Features</p>
     <h1 class="reveal">Follow the work, from first route to <span class="stroke">production<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
-    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 70 features follows.</p>
+    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 71 features follows.</p>
     <nav class="bench-chips mt-m" aria-label="On this page">
       <a class="chip" href="#build-apis">APIs and routing</a>
       <a class="chip" href="#build-reactive-ui">Reactive UI</a>
@@ -844,7 +844,7 @@ account.withdraw(<span class="tok-n">50</span>)
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
           <h2>Developer experience</h2>
-          <p>12 features</p>
+          <p>13 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Project generator</h3>
@@ -890,6 +890,11 @@ account.withdraw(<span class="tok-n">50</span>)
           <h3>Asking a model <span class="tag">opt-in: azu/ai</span></h3>
           <p><code>Azu::AI.ask</code> asks Claude, OpenAI, Gemini, Grok or a model server of your own. An answer can be a request contract, checked by its <code>validate</code> rules and sent back once when it breaks one. <code>AI.stream</code> shows an answer while it is written, in an event stream or a Spark component, and stops the call when the reader leaves. Calls are counted, busy providers are asked again, and specs use a fake.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/ai">AI</a></p>
+        </li>
+<li>
+          <h3>A model that uses your app <span class="tag">opt-in: azu/ai/assistant</span></h3>
+          <p><code>Azu::AI::Assistant</code> gives a model the <code>mcp_tool</code> endpoints you name, for the signed-in person and with no more rights than the person has. It stops for a person's yes where a tool needs one, and at limits on steps, calls, tokens and time.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/how-to/real-time/let-a-model-use-your-app">Let a model use your app</a></p>
         </li>
 <li>
           <h3>Agent identity</h3>
