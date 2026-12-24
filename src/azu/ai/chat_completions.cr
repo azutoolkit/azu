@@ -9,7 +9,7 @@ module Azu
         headers
       end
 
-      def self.body(request : Request, provider : Provider) : String
+      def self.body(request : Request, provider : Provider, stream : Bool = false) : String
         JSON.build do |json|
           json.object do
             json.field "model", request.model
@@ -25,6 +25,10 @@ module Azu
               end
             end
             response_format(json, request)
+            if stream
+              json.field "stream", true
+              json.field "stream_options", {"include_usage" => true}
+            end
           end
         end
       end
@@ -50,7 +54,27 @@ module Azu
         Reply.new(answer, refused ? Stop::Declined : stop(choice["finish_reason"]?.try(&.as_s?)))
       end
 
-      private def self.stop(reason : String?) : Stop
+      # Reads a streamed answer, a chunk at a time.
+      class Reader < AI::Reader
+        @refused = false
+
+        def read(event : JSON::Any) : String?
+          @model = event["model"]?.try(&.as_s?).presence || @model
+          if usage = event["usage"]?
+            tokens(AI.count(usage, "prompt_tokens"), AI.count(usage, "completion_tokens"))
+          end
+          # The chunk with the usage has no choice.
+          return unless choice = event["choices"]?.try(&.as_a?).try(&.first?)
+          @refused ||= !choice.dig?("delta", "refusal").try(&.as_s?).presence.nil?
+          if reason = choice["finish_reason"]?.try(&.as_s?)
+            @stop = @refused ? Stop::Declined : ChatCompletions.stop(reason)
+          end
+          choice.dig?("delta", "content").try(&.as_s?)
+        end
+      end
+
+      # :nodoc:
+      def self.stop(reason : String?) : Stop
         case reason
         when "stop"           then Stop::Finished
         when "length"         then Stop::CutOff

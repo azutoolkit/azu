@@ -4,8 +4,8 @@ require "./instrumentation"
 require "./request_context"
 
 module Azu
-  # Model calls an application can account for. `LLM.call` runs the block that asks the model (any client: azu ships
-  # none) and reports one `Instrumentation::LLMEvent`: the model, the SHA-256 of the prompt, the tokens, the time and
+  # Model calls an application can account for. `LLM.call` runs the block that asks the model (`Azu::AI` or any
+  # other client) and reports one `Instrumentation::LLMEvent`: the model, the SHA-256 of the prompt, the tokens, the time and
   # the outcome. The prompt's text and the answer are never recorded. Inside a run's step (`azu/runs`) the answer is
   # memoized with `Runs.memo`, so a retried step gets the same answer without paying for the call again.
   #
@@ -23,6 +23,8 @@ module Azu
       getter prompt_sha256 : String
       getter tokens_in : Int64? = nil
       getter tokens_out : Int64? = nil
+      # Set by a block that ends the call on purpose by raising: it is reported as "stopped", not as an error.
+      property? stopped = false
 
       def initialize(@model : String, @prompt_sha256 : String)
       end
@@ -53,19 +55,25 @@ module Azu
     # Runs the block that calls `model` with `prompt` and returns its answer (T, which must round-trip through JSON
     # inside a run). `key` names the call for `Runs.memo` (default: the model and the prompt's digest, so the same
     # prompt in the same step is asked once); pass one of your own to ask the same prompt twice on purpose.
-    # An exception is reported with its class name only (its message may quote the prompt) and raised again.
+    # An exception is reported with its class name only (its message may quote the prompt) and raised again. A block left
+    # with `break` or `return` is reported as "stopped", and nothing is kept of it.
     def self.call(model : String, prompt, key : String? = nil, & : Call -> T) : T forall T
       sha = digest(prompt)
       call = Call.new(model, sha)
       started = Time.instant
+      ended = false
       begin
         recorded, replayed = remember(key || "llm:#{model}:#{sha}") do
           value = yield call
           Recorded(T).new(value, call.tokens_in, call.tokens_out)
         end
+        ended = true
       rescue ex
-        report(call, started, "error", ex.class.name, nil)
+        ended = true
+        call.stopped? ? report(call, started, "stopped", nil, nil) : report(call, started, "error", ex.class.name, nil)
         raise ex
+      ensure
+        report(call, started, "stopped", nil, nil) unless ended
       end
       report(call, started, replayed ? "replayed" : "ok", nil, recorded)
       recorded.value

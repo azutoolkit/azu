@@ -145,7 +145,7 @@ module Azu
       private def handle(job : Job) : Nil
         case job
         in Frame then handle_frame(job.text)
-        in Info  then guard(nil) { publish(session.info(job.target, job.message)) }
+        in Info  then guard(nil) { publish(session.info(job)) }
         end
       end
 

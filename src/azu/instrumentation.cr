@@ -94,8 +94,9 @@ module Azu
       duration : Time::Span
 
     # One model call made through `Azu::LLM.call`: the model, the SHA-256 of the prompt (never its text), the tokens
-    # in and out when the call reported them, how long it took and how it ended (`outcome`: "ok", "error", or
-    # "replayed" when a retried run step got the answer it recorded the first time). No prompt, no answer.
+    # in and out when the call reported them, how long it took and how it ended (`outcome`: "ok", "error",
+    # "replayed" when a retried run step got the answer it recorded the first time, or "stopped" when the caller ended it
+    # before the answer was finished). No prompt, no answer.
     record LLMEvent,
       model : String,
       prompt_sha256 : String,

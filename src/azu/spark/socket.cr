@@ -2,6 +2,7 @@ require "json"
 require "../pub_sub"
 require "./connection_info"
 require "./errors"
+require "./task"
 require "./update"
 
 module Azu
@@ -112,6 +113,22 @@ module Azu
       # Delivers *payload* to `handle_info` every *interval* until the component unmounts.
       def every(interval : Time::Span, payload : String) : Nil
         @host.try(&.schedule(id, interval, payload, repeat: true)) if connected?
+      end
+
+      # Runs the block in a fiber of its own: work that takes a while, such as a call to another service. It must not
+      # touch the component; what it finds out goes to `handle_info` with `Task#send`. It is stopped when the component
+      # unmounts, and when the component starts another task of the same *name*. While the initial HTTP response is
+      # rendered nothing runs.
+      #
+      # ```
+      # event def refresh : Nil
+      #   socket.start("quote") { |task| task.send(Quotes.fetch) }
+      # end
+      # ```
+      def start(name : String, &block : Task ->) : Task
+        host = @host if connected?
+        return Task.new { }.tap(&.stop) unless host
+        host.start_task(id, name, block)
       end
 
       # Renders the child component *type* identified by *key* inside this component.

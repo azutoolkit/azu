@@ -67,7 +67,7 @@ module Azu::Dev
     # Model calls (`Azu::LLM.call`, kept by `LLMStore`): counts, tokens paid for (a replayed call costs none) and the
     # newest calls. Digests, never prompts.
     private def llm_section(calls : Array(LLMStore::Entry))
-      paid = calls.select { |entry| entry.event.outcome == "ok" }
+      paid = calls.select(&.event.outcome.in?("ok", "stopped"))
       {calls: calls.size, replayed: calls.count { |entry| entry.event.outcome == "replayed" },
        errors: calls.count { |entry| entry.event.outcome == "error" },
        tokens_in: paid.sum { |entry| entry.event.tokens_in || 0_i64 },

@@ -228,7 +228,8 @@ end
 
 `mount` runs on the HTTP render (`socket.connected?` is false, so `subscribe` and timers do nothing yet)
 and again when the browser joins. `handle_info` receives PubSub broadcasts, timers (`every`,
-`send_after`) and messages sent with `send_info`.
+`send_after`), messages sent with `send_info`, and what a task (`socket.start`) sends. To show a model's answer as it is
+written, see [Stream a model's answer](stream-a-model-answer.md).
 
 ## Push updates from anywhere
 

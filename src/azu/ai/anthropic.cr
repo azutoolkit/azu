@@ -18,7 +18,7 @@ module Azu
         headers
       end
 
-      def self.body(request : Request, fallback : Bool) : String
+      def self.body(request : Request, fallback : Bool, stream : Bool = false) : String
         JSON.build do |json|
           json.object do
             json.field "model", request.model
@@ -27,6 +27,7 @@ module Azu
             json.field "messages", request.messages
             output_config(json, request)
             json.field "fallbacks", "default" if fallback?(request.model, fallback)
+            json.field "stream", true if stream
           end
         end
       end
@@ -57,7 +58,39 @@ module Azu
         Reply.new(answer, stop(doc["stop_reason"]?.try(&.as_s?)))
       end
 
-      private def self.stop(reason : String?) : Stop
+      # Reads a streamed answer, an event at a time.
+      class Reader < AI::Reader
+        # The text the event adds. Events of a kind that is not known, thinking among them, add none.
+        def read(event : JSON::Any) : String?
+          case event["type"]?.try(&.as_s?)
+          when "message_start"
+            message = event["message"]
+            @model = message["model"]?.try(&.as_s?) || @model
+            count(message["usage"]?)
+          when "content_block_start"
+            # Another model goes on from here; what was written before stays part of the answer.
+            block = event["content_block"]
+            @model = block.dig?("to", "model").try(&.as_s?) || @model if block["type"]? == "fallback"
+          when "content_block_delta"
+            delta = event["delta"]
+            return delta["text"].as_s if delta["type"]? == "text_delta"
+          when "message_delta"
+            event.dig?("delta", "stop_reason").try(&.as_s?).try { |reason| @stop = Anthropic.stop(reason) }
+            count(event["usage"]?)
+          when "message_stop"
+            @ended = true
+          end
+          nil
+        end
+
+        # The counts are totals, so the last one holds.
+        private def count(usage : JSON::Any?) : Nil
+          tokens(AI.count(usage, "input_tokens"), AI.count(usage, "output_tokens"))
+        end
+      end
+
+      # :nodoc:
+      def self.stop(reason : String?) : Stop
         case reason
         when "end_turn", "stop_sequence"                   then Stop::Finished
         when "max_tokens", "model_context_window_exceeded" then Stop::CutOff

@@ -88,7 +88,7 @@ module Azu
         def settle(wait : Time::Span = Time::Span.zero) : self
           sleep wait if wait > Time::Span.zero
           while info = @inbox.shift?
-            apply(@session.info(info.target, info.message))
+            apply(@session.info(info))
           end
           self
         end

@@ -90,6 +90,22 @@ class AzuSpecRunTyped
   end
 end
 
+# Streams an answer, then fails once.
+class AzuSpecRunStream
+  class_getter pieces = [] of Array(String)
+
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : String
+    @@pieces << (now = [] of String)
+    answer = Azu::AI.stream("Say it") { |text| now << text }
+    raise "the post after the call failed" if @@pieces.size == 1
+    answer.text
+  end
+end
+
+Azu::Runs.define "spec-stream", timeout: 1.minute do
+  step :say, AzuSpecRunStream, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
+end
+
 Azu::Runs.define "spec-typed", timeout: 1.minute do
   step :triage, AzuSpecRunTyped, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
 end
@@ -195,6 +211,18 @@ describe Azu::Runs do
       Azu::Runs.output(id, principal: ada).not_nil!["triage"].should eq 2
       AzuSpecRunTyped.attempts.should eq 2
       model.requests.size.should eq 2
+    end
+  ensure
+    Azu::AI.unfake
+  end
+
+  it "gives a retried step its streamed answer in one piece, without asking again" do
+    model = Azu::AI.fake { "One two" }
+    with_worker do
+      id = Azu::Runs.start("spec-stream", nil, principal: ada)
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      AzuSpecRunStream.pieces.should eq [["One ", "two"], ["One two"]]
+      model.requests.size.should eq 1
     end
   ensure
     Azu::AI.unfake

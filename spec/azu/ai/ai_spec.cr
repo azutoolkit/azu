@@ -1,3 +1,4 @@
+require "uuid/json"
 require "../../spec_helper"
 require "../../../src/azu/ai/testing"
 

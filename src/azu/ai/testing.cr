@@ -17,6 +17,18 @@ module Azu
         in String then Reply.new(Answer.new(said, request.model))
         end
       end
+
+      # The text word by word, whatever the model's reason to stop.
+      def stream(request : Request, handle : Handle, & : String ->) : Reply
+        handle.check
+        reply = ask(request)
+        handle.tokens_in, handle.tokens_out = reply.answer.tokens_in, reply.answer.tokens_out
+        reply.answer.text.split(/(?<=\s)(?=\S)/) do |word|
+          yield word unless word.empty?
+          handle.check
+        end
+        reply
+      end
     end
 
     # Installs a fake for specs, until `unfake`. The block gets each `Request` and gives the text of the answer (the
