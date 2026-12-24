@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azu benchmarks: Crystal web framework performance, with caveats</title>
-<meta name="description" content="A reproducible benchmark of Azu against a hand-written HTTP::Server, Kemal, Lucky and Athena, on SQLite and PostgreSQL, with the caveats left in.">
+<meta name="description" content="Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.">
 
 <link rel="canonical" href="https://azutoolkit.org/performance/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="Azu benchmarks: Crystal web framework performance, with caveats">
-<meta property="og:description" content="A reproducible benchmark of Azu against a hand-written HTTP::Server, Kemal, Lucky and Athena, on SQLite and PostgreSQL, with the caveats left in.">
+<meta property="og:description" content="Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.">
 <meta property="og:url" content="https://azutoolkit.org/performance/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Azu benchmarks: Crystal web framework performance, with caveats">
-<meta name="twitter:description" content="A reproducible benchmark of Azu against a hand-written HTTP::Server, Kemal, Lucky and Athena, on SQLite and PostgreSQL, with the caveats left in.">
+<meta name="twitter:description" content="Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.">
 
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -76,8 +76,8 @@
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <ul>
         <li><a href="../features/">Features</a></li>
-        <li><a href="../performance/" aria-current="page">Performance</a></li>
         <li><a href="../ecosystem/">Toolkit</a></li>
+        <li><a href="../performance/" aria-current="page">Performance</a></li>
         <li><a href="../ecosystem/ai-agents/">AI-Ready</a></li>
         <li><a href="https://azutoolkit.org/docs/">Docs</a></li>
       </ul>
@@ -96,7 +96,7 @@
   <div class="wrap">
     <p class="eyebrow">Performance</p>
     <h1 class="reveal">Measured, with the <span class="stroke amber">caveats<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 70 4, 140 13, 210 7 S 275 6, 296 10"/></svg></span> left in</h1>
-    <p class="lead">Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a reproducible benchmark suite that compares it with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. The numbers below are one snapshot, not a promise.</p>
+    <p class="lead">Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a reproducible benchmark suite that compares it with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. A second suite compares it <a href="#http2">over HTTP/2</a> with Axum and Actix Web, two Rust frameworks. The numbers below are snapshots, not a promise.</p>
   </div>
 </section>
 
@@ -363,8 +363,251 @@
           <li><strong>Nobody else uses an ORM here, by our choice.</strong> Lucky has one for PostgreSQL (Avram), but its app keeps the raw queries it uses on SQLite, so Azu is still the only app paying for an ORM.</li>
         </ul>
 
+        <h2 id="http2">Over HTTP/2</h2>
+        <p>With <code>azu/http2</code>, Azu speaks HTTP/2 through the toolkit's own <a href="https://github.com/azutoolkit/http2">http2 shard</a>. Here it runs next to Axum and Actix Web, two Rust frameworks, with the same four routes (2026-12-24 UTC: Azu 1.19.1 at commit <code>6aa44ce</code>, http2 0.2.3, Axum 0.8.9, Actix Web 4.24.2). Every server had one CPU, and h2load two others; medians of 5 runs. Request logging is off for all.</p>
+        <p>These charts count work per second of <strong>CPU time</strong>, because the load generator was close to its own limit against the fastest servers. The bare http2 shard, without a framework, is 100. Do not compare them with the HTTP/1.1 charts above.</p>
+      </div>
+      <div class="window bench-box reveal my-m">
+        <figure class="bench-panel" id="bench-http2-frameworks-small-20" data-bench-panel>
+    <figcaption class="bench-caption"><strong>Small responses, 20 at a time</strong><span>http2 shard 1.38 µs of CPU per request = 100</span></figcaption>
+    <dl class="bars" aria-label="Small responses, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">Azu <span class="bar-note">default, no log</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.4083"></span><span class="bar-value">49</span></dd>
+      </div>
+<div class="bar-row" data-kind="azu-min">
+        <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.6750"></span><span class="bar-value">81</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Axum</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3500"></span><span class="bar-value">42</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Actix Web</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3167"></span><span class="bar-value">38</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-frameworks-headers-30" data-bench-panel>
+    <figcaption class="bench-caption"><strong>30 response headers, 20 at a time</strong><span>http2 shard 3.00 µs of CPU per request = 100</span></figcaption>
+    <dl class="bars" aria-label="30 response headers, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">Azu <span class="bar-note">default, no log</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.4250"></span><span class="bar-value">51<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="azu-min">
+        <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.6083"></span><span class="bar-value">73</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Axum</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3417"></span><span class="bar-value">41</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Actix Web</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3500"></span><span class="bar-value">42</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-frameworks-body-100k" data-bench-panel>
+    <figcaption class="bench-caption"><strong>100 KB responses</strong><span>http2 shard 179 µs of CPU per MB = 100</span></figcaption>
+    <dl class="bars" aria-label="100 KB responses: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">Azu <span class="bar-note">default, no log</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.7083"></span><span class="bar-value">85<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="azu-min">
+        <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.7500"></span><span class="bar-value">90<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Axum</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.4750"></span><span class="bar-value">57</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Actix Web</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.4750"></span><span class="bar-value">57</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-frameworks-small-1-tls" data-bench-panel>
+    <figcaption class="bench-caption"><strong>Small responses, one at a time, TLS</strong><span>http2 shard 11.0 µs of CPU per request = 100</span></figcaption>
+    <dl class="bars" aria-label="Small responses, one at a time, TLS: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">Azu <span class="bar-note">default, no log</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.7333"></span><span class="bar-value">88</span></dd>
+      </div>
+<div class="bar-row" data-kind="azu-min">
+        <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.7583"></span><span class="bar-value">91</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Axum</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.9167"></span><span class="bar-value">110<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Actix Web</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.9083"></span><span class="bar-value">109</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-frameworks-upload" data-bench-panel>
+    <figcaption class="bench-caption"><strong>Upload, 10 MB</strong><span>http2 shard 319 µs of CPU per MB = 100</span></figcaption>
+    <dl class="bars" aria-label="Upload, 10 MB: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">Azu <span class="bar-note">default, no log</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.8333"></span><span class="bar-value">100</span></dd>
+      </div>
+<div class="bar-row" data-kind="azu-min">
+        <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.8333"></span><span class="bar-value">100</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Axum</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.9667"></span><span class="bar-value">116</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">Actix Web</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.8833"></span><span class="bar-value">106</span></dd>
+      </div>
+    </dl>
+  </figure>
+        <ul class="legend" aria-hidden="true">
+          <li class="l-azu"><i></i> Azu, default stack without the request logger</li>
+          <li class="l-min"><i></i> Azu, minimal stack</li>
+          <li><i></i> other frameworks</li>
+        </ul>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, HTTP/2, web frameworks">
+  <table class="bench-table">
+    <caption>Work per second of CPU time as a percentage of the bare http2 shard in the same row. * the runs varied by more than 10 % around the median.</caption>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default, no log</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">Axum</th><th scope="col">Actix Web</th><th scope="col">http2 shard, CPU</th></tr></thead>
+    <tbody><tr><th scope="row">Small responses, 20 at a time</th><td data-kind="azu">49</td><td data-kind="azu-min">81</td><td data-kind="other">42</td><td data-kind="other">38</td><td class="num-muted">1.38 µs/req</td></tr>
+<tr><th scope="row">30 response headers, 20 at a time</th><td data-kind="azu">51*</td><td data-kind="azu-min">73</td><td data-kind="other">41</td><td data-kind="other">42</td><td class="num-muted">3.00 µs/req</td></tr>
+<tr><th scope="row">100 KB responses</th><td data-kind="azu">85*</td><td data-kind="azu-min">90*</td><td data-kind="other">57</td><td data-kind="other">57</td><td class="num-muted">179 µs/MB</td></tr>
+<tr><th scope="row">Small responses, one at a time, TLS</th><td data-kind="azu">88</td><td data-kind="azu-min">91</td><td data-kind="other">110*</td><td data-kind="other">109</td><td class="num-muted">11.0 µs/req</td></tr>
+<tr><th scope="row">Upload, 10 MB</th><td data-kind="azu">100</td><td data-kind="azu-min">100</td><td data-kind="other">116</td><td data-kind="other">106</td><td class="num-muted">319 µs/MB</td></tr></tbody>
+  </table></div>
+      <div class="prose">
+        <ul class="mt-m">
+          <li><strong>Ahead when requests come together.</strong> With 20 small requests at a time, the minimal stack does about twice the work of Axum and Actix Web for the same CPU time; the default stack without its logger does 1.2 to 1.3 times. A browser that loads a page over one connection sends requests this way.</li>
+          <li><strong>Behind on two loads.</strong> Axum and Actix Web need less CPU time for single small requests over TLS, and Axum for uploads.</li>
+          <li><strong>The default stack costs about 1 µs a request.</strong> It writes a request id and six security headers, which the other two do not send here. <strong>Azu's request logger adds another 1.4 µs,</strong> and with it Azu is behind both on small responses sent together.</li>
+          <li><strong>For more cores, start more processes.</strong> With <code>SERVER_THREADS=2</code> on two CPUs, the minimal stack served 1.4 times as many small responses and no more with 30 headers; a profile showed the threads waiting for the garbage collector's lock. Two processes on one port served 1.4 to 1.8 times as many. A second thread gave Actix Web 1.8 to 2.1 times as many and Axum about the same number, and we did not look into why.</li>
+        </ul>
+
+        <h2 id="http2-servers">The HTTP/2 server next to others</h2>
+        <p>The http2 shard without a framework, next to h2o (C), hyper (Rust, the server under Axum) and Go's <code>net/http</code>: h2o at commit <code>52a3476</code>, hyper 1.13.1 and Go 1.27.5, on the same machine the day before (UTC).</p>
+      </div>
+      <div class="window bench-box reveal my-m">
+        <figure class="bench-panel" id="bench-http2-servers-small-20" data-bench-panel>
+    <figcaption class="bench-caption"><strong>Small responses, 20 at a time</strong><span>http2 shard 1.37 µs of CPU per request = 100</span></figcaption>
+    <dl class="bars" aria-label="Small responses, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">http2 shard</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.8914"></span><span class="bar-value">156<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.2800"></span><span class="bar-value">49</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.0229"></span><span class="bar-value">4</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-servers-headers-30" data-bench-panel>
+    <figcaption class="bench-caption"><strong>30 response headers, 20 at a time</strong><span>http2 shard 3.46 µs of CPU per request = 100</span></figcaption>
+    <dl class="bars" aria-label="30 response headers, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">http2 shard</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.5771"></span><span class="bar-value">101<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3143"></span><span class="bar-value">55</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.0343"></span><span class="bar-value">6</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-servers-small-20-tls" data-bench-panel>
+    <figcaption class="bench-caption"><strong>Small responses, 20 at a time, TLS</strong><span>http2 shard 1.67 µs of CPU per request = 100</span></figcaption>
+    <dl class="bars" aria-label="Small responses, 20 at a time, TLS: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">http2 shard</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.8343"></span><span class="bar-value">146<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3200"></span><span class="bar-value">56</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.0286"></span><span class="bar-value">5</span></dd>
+      </div>
+    </dl>
+  </figure>
+<figure class="bench-panel" id="bench-http2-servers-upload" data-bench-panel>
+    <figcaption class="bench-caption"><strong>Upload, 10 MB</strong><span>http2 shard 321 µs of CPU per MB = 100</span></figcaption>
+    <dl class="bars" aria-label="Upload, 10 MB: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
+      <div class="bar-row" data-kind="azu">
+        <dt class="bar-label">http2 shard</dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100</span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.5829"></span><span class="bar-value">102<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.7029"></span><span class="bar-value">123<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
+      </div>
+<div class="bar-row" data-kind="other">
+        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
+        <dd class="bar-track"><span class="bar-fill" style="--f:0.3943"></span><span class="bar-value">69</span></dd>
+      </div>
+    </dl>
+  </figure>
+        <ul class="legend" aria-hidden="true">
+          <li class="l-azu"><i></i> http2 shard, written in Crystal</li>
+          <li><i></i> other servers</li>
+        </ul>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, HTTP/2, servers">
+  <table class="bench-table">
+    <caption>Work per second of CPU time as a percentage of the bare http2 shard in the same row. * the runs varied by more than 10 % around the median.</caption>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">http2 shard</th><th scope="col">h2o <span class="bar-note">C</span></th><th scope="col">hyper <span class="bar-note">Rust</span></th><th scope="col">net/http <span class="bar-note">Go</span></th><th scope="col">http2 shard, CPU</th></tr></thead>
+    <tbody><tr><th scope="row">Small responses, 20 at a time</th><td data-kind="azu">100*</td><td data-kind="other">156*</td><td data-kind="other">49</td><td data-kind="other">4</td><td class="num-muted">1.37 µs/req</td></tr>
+<tr><th scope="row">30 response headers, 20 at a time</th><td data-kind="azu">100</td><td data-kind="other">101*</td><td data-kind="other">55</td><td data-kind="other">6</td><td class="num-muted">3.46 µs/req</td></tr>
+<tr><th scope="row">Small responses, 20 at a time, TLS</th><td data-kind="azu">100</td><td data-kind="other">146*</td><td data-kind="other">56</td><td data-kind="other">5</td><td class="num-muted">1.67 µs/req</td></tr>
+<tr><th scope="row">Upload, 10 MB</th><td data-kind="azu">100</td><td data-kind="other">102*</td><td data-kind="other">123*</td><td data-kind="other">69</td><td class="num-muted">321 µs/MB</td></tr></tbody>
+  </table></div>
+      <div class="prose">
+        <ul class="mt-m">
+          <li><strong>h2o is the one to beat.</strong> It does about one and a half times the shard's work on small responses. With 30 headers and for uploads they are level.</li>
+          <li><strong>Go is far behind here.</strong> One difference we counted: with 20 requests at a time it writes to the socket about 1.6 times for every response, while hyper, h2o and the shard send 20 responses with one write. In an application that does real work, that matters much less.</li>
+          <li><strong>These handlers do almost nothing,</strong> on one shared virtual machine. The charts show what a server costs, not how fast your application will be.</li>
+        </ul>
+
         <h2 id="reproduce">Run it yourself</h2>
-        <p>The raw snapshots are committed, and one script reproduces them on your own machine. Method, fairness rules and known confounds are in the benchmark README.</p>
+        <p>The raw snapshots are committed, and one script reproduces the HTTP/1.1 ones on your own machine. Method, fairness rules and known confounds are in the benchmark README.</p>
         <div class="window" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
           <pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">scripts</span>/bench.sh              <span class="tok-c"># the suite on SQLite</span>
@@ -373,6 +616,7 @@
         <ul>
           <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/README.md">benchmark/README.md</a>: method, fairness rules, known confounds</li>
           <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.md">The SQLite snapshot</a> and <a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.md">the PostgreSQL snapshot</a>: every run, latency and memory (the SQLite snapshot's app table labels Kemal "1.9.0"; its shard list shows the 1.15.0 that was measured)</li>
+          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/http2/README.md">benchmark/http2/README.md</a>: the HTTP/2 servers, how to build and measure them, and <a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-24-http2-0.2.3-azu1.19.1.md">the HTTP/2 snapshot</a> with every load, downloads included</li>
           <li><a href="https://github.com/azutoolkit/azu/blob/master/README.md#performance">The README's performance section</a>: every caveat in full</li>
           <li><a href="https://azutoolkit.org/docs/azu/explanation/request-path-performance">Request-path performance</a>: typed endpoints, multi-core configuration and streaming tradeoffs</li>
         </ul>
@@ -385,6 +629,8 @@
         <li><a href="#sqlite">Results</a></li>
         <li><a href="#reading">Good to know</a></li>
         <li><a href="#postgres">On PostgreSQL</a></li>
+        <li><a href="#http2">Over HTTP/2</a></li>
+        <li><a href="#http2-servers">The HTTP/2 server</a></li>
         <li><a href="#reproduce">Run it yourself</a></li>
       </ul>
     </aside>
