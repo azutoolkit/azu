@@ -515,7 +515,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 
 /* ---------- footer ---------- */
 .site-footer { background: var(--footer); padding: 0 0 2rem; }
-.footer-grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 2rem; padding: 3.5rem 0 2.5rem; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); gap: 2rem; padding: 3.5rem 0 2.5rem; }
 .footer-brand .tagline { margin: 0.6rem 0 1rem; font-size: 0.68rem; }
 .footer-note { color: var(--faint); font-size: 0.9rem; max-width: 22rem; }
 .site-footer h2 { font: 600 0.78rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; font-variation-settings: normal; }
@@ -611,7 +611,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .card-icon.accent-violet { background: rgb(var(--violet-rgb) / 0.12); color: var(--violet); }
 .card-icon.accent-wine { background: rgb(var(--wine-rgb) / 0.14); color: var(--wine); }
 .crumbs { font-size: 0.9rem; color: var(--faint); margin: 0 0 1.5rem; }
-.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a { color: var(--muted); }
 .crumbs a:hover { color: var(--teal); }
 .kit-title { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1rem; }
 .kit-title h1 { margin: 0; }
@@ -631,6 +631,9 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-split .sim { margin-top: 0.8rem; }
 .kit-split.kit-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
 @media (max-width: 900px) { .kit-split, .kit-split.kit-even { grid-template-columns: minmax(0, 1fr); } }
+/* The Apps page: one application per row, its card beside its screenshot. */
+.app-row + .app-row { margin-top: clamp(3rem, 6vw, 5rem); }
+.app-row { scroll-margin-top: 6rem; }
 .kit-more { margin-bottom: 2rem; }
 .kit-table th, .kit-table td { text-align: left; white-space: normal; vertical-align: top; }
 .kit-table tbody th { min-width: 14rem; }

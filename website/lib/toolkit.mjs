@@ -1,6 +1,6 @@
 // The Azu Toolkit: one entry per project. Each becomes a page under
 // ecosystem/<slug>/ and a footer link; `pieces` has the cards of the ecosystem page and the home page.
-// `showcase`, further down, lists the applications built with the toolkit.
+// The applications built with the toolkit are in lib/apps.mjs.
 //
 // The words and the code come from each project's own README (and, for the
 // "with Azu" part, from Azu's docs). Those repositories are not checked out
@@ -9,7 +9,7 @@
 
 import { DOCS_URL } from "./site.mjs"
 
-const GITHUB = "https://github.com/azutoolkit"
+export const GITHUB = "https://github.com/azutoolkit"
 
 export const projects = [
   {
@@ -347,348 +347,8 @@ export const projects = [
   },
 ]
 
-// Applications built with the toolkit. They are not shards, so they are not in `projects`: each gets a page under
-// ecosystem/<slug>/, a card in the "Built with the toolkit" section of the toolkit page and a footer
-// link. `docs` is its space in the docs portal (website/portal/projects.mjs) or, without one, its repository. The words come from the application's own README and
-// docs, and the screenshots from the running application (lib/shots.mjs).
-export const showcase = [
-  {
-    slug: "vintage",
-    name: "Vintage",
-    icon: "vintage",
-    accent: "wine",
-    mark: "vintage-mark.svg",
-    shot: "vintage-review",
-    stack: "An application built with Azu, CQL, JoobQ, Session and Authly.",
-    repo: `${GITHUB}/vintage`,
-    docs: `${DOCS_URL}vintage/`,
-    short: "Intent-first code review and landing for teams that ship with coding agents.",
-    tagline: "Intent-first code review and landing for teams that ship with coding agents.",
-    lead: "Vintage sits over Git and GitHub. It shows what a change is meant to do before the diff, orders the diff by risk, lets a reviewer hand an instruction to the agent that wrote the change, and lands approved work through a queue that keeps the default branch green.",
-    facts: ["MIT", "Crystal 1.22.1+", "PostgreSQL · Redis", "MCP and HTTP for agents"],
-    built: "Azu serves the pages, the MCP server and the agent API; CQL holds the data; JoobQ runs every Git and GitHub operation; Session and Authly sign people in with GitHub.",
-    features: [
-      ["Intent before the diff", "A review opens with what the change does, why, and the author's claims. Each claim that points at a line shows \"In the diff\" or \"Not in the diff\"."],
-      ["The diff ordered by risk", "Every hunk is tagged: security sensitive, public API, logic, tests, moved, generated, formatting, comments. What must be read closely comes first, and mechanical changes are folded."],
-      ["Policies", "Who has to approve which kind of change, as a short YAML file per organization. A repository adds rules of its own, read at the commit the change started from."],
-      ["Agents as authors", "A coding agent opens reviews in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve its own change. <a href=\"{{root}}ecosystem/ai-agents/\">Azu and AI agents</a>."],
-      ["A landing queue", "Approved reviews are squashed, one commit each, and tested together on a branch. The default branch moves only to the commit that was tested."],
-      ["Pull requests, if you want them", "Per repository, a review and a GitHub pull request can be two views of one change, with a <code>vintage/review</code> commit status."],
-    ],
-    // Which piece of the toolkit does what, from Vintage's architecture page.
-    pieces: [
-      ["Azu", "{{root}}features/", "Endpoints with typed requests and one response type, Jinja templates, the handler chain (CSRF, security headers, request ids), the OpenAPI document of the agent API, and pub/sub for live updates."],
-      ["CQL", "{{root}}ecosystem/cql/", "Models, queries and migrations on PostgreSQL."],
-      ["JoobQ", "{{root}}ecosystem/joobq/", "The background jobs on Redis: syncing an organization, reading a revision, stepping a landing queue, mirroring a pull request."],
-      ["Session", "{{root}}ecosystem/session/", "The signed-in session, kept in an encrypted cookie."],
-      ["Authly", "{{root}}ecosystem/authly/", "Sign-in with GitHub."],
-      ["Azu CLI", "{{root}}ecosystem/cli/", "The project was created with <code>azu new</code>; <code>azu dev</code>, the database commands and the generators are how it is developed."],
-    ],
-    piecesTitle: "One application, every piece",
-    status: ({ name, docs }) => `${name} is version 0.1.0. The review and landing loop is covered by specs, and it ran against the real GitHub for the first time on 2026-12-19, on one computer. <a href="${docs}tutorials/first-installation#what-the-first-run-showed">What that run showed</a>, and what it did not reach, is in its documentation.`,
-    sections: ({ docs }) => `<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">The inbox</p>
-      <h2>The riskiest review first</h2>
-      <p class="lead">Open reviews are grouped by how closely they have to be read: security and high-risk logic at the top, mechanical changes at the bottom. Each row says what the policy still needs.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}explanation/risk-ordering">Why the diff is ordered by risk <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot vintage-inbox}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow amber">Policies</p>
-      <h2>Who approves what, in a few lines of YAML</h2>
-      <p class="lead">A rule matches paths and tags and asks for a team or a number of approvals. The file is read strictly: an unknown key or tag is an error, so a typo cannot quietly loosen a rule.</p>
-      <div class="window" data-copy>
-${bar("Settings, Default policy")}
-{{code toolkit/vintage-policy.yml}}
-</div>
-    </div>
-    {{shot vintage-policy}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Landing</p>
-      <h2>Tested as it will land</h2>
-      <p class="lead">Up to four approved reviews that touch different files are stacked on the tip of the default branch and pushed to a <code>vintage/landing/</code> branch. When CI passes there, the default branch moves to exactly that commit. A change that fails stays open with the reason, and an agent that wrote it gets the repair as a task.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}explanation/the-landing-queue">The landing queue <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot vintage-landing}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split kit-even reveal">
-    <div>
-      <p class="eyebrow">Run it</p>
-      <h2>Two commands and a GitHub App</h2>
-      <p class="lead">The bundle in <code>deploy/</code> runs the web process, the worker, PostgreSQL and Redis with Docker Compose. Then <code>/setup</code> creates the GitHub App.</p>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/vintage-run.sh}}
-</div>
-      <p class="sim">From the Vintage README. <a href="${docs}tutorials/first-installation">The first installation</a> does it on one computer in about twenty minutes.</p>
-    </div>
-    <div>
-      <p class="eyebrow amber">Connect an agent</p>
-      <h2>Claude Code, or anything that speaks MCP</h2>
-      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has thirteen tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/vintage-agent.sh}}
-</div>
-      <p class="sim">From <a href="${docs}how-to/agents/connect-an-agent">Connect an agent</a>. The same operations are a JSON API under <code>/api/v1</code>.</p>
-    </div>
-  </div>
-</section>`,
-  },
-  {
-    slug: "joobqui",
-    name: "JoobQUI",
-    icon: "joobqui",
-    accent: "amber",
-    mark: "joobqui-mark.svg",
-    shot: "joobqui-overview",
-    stack: "An application built with Azu, CQL, JoobQ and Session.",
-    repo: `${GITHUB}/joobqui`,
-    docs: `${DOCS_URL}joobqui/`,
-    short: "The self-hosted operator console for JoobQ queues and workflows.",
-    tagline: "The self-hosted operator console for JoobQ queues and workflows.",
-    lead: "JoobQUI shows what your background jobs are doing and lets the people on call act on it: queues, jobs, dead letters, schedules, workers and workflow runs in the browser, live. It works on the Redis your JoobQ workers already use, so an existing application needs no change.",
-    facts: ["MIT", "One binary", "PostgreSQL · Redis", "SDKs in nine languages"],
-    built: "Azu serves the REST API, the live WebSocket stream and the console's files; CQL keeps accounts, tokens and the audit log; JoobQ is what it operates, and sends its mail; Session signs people in.",
-    features: [
-      ["Live numbers", "Throughput, queue depth and latency percentiles for all queues or one, over windows from one minute to seven days."],
-      ["Queues and jobs", "Pause, resume or clear a queue and change its concurrency. Open a job, retry it or delete it. Payload values whose keys look like secrets are masked."],
-      ["Dead letters", "See which error stopped each job, then re-drive or purge them one by one or in bulk, with the outcome of each reported."],
-      ["Workflow runs", "Each run is a live graph with its event history. Signal it, cancel it with its compensations, or retry the one step that failed."],
-      ["Alerts", "Rules on queue size, error rate, throughput or running workers, sent by email, Slack, PagerDuty or a signed webhook."],
-      ["Access control", "Viewer, operator and admin roles, an audit log, two-factor authentication, OpenID Connect single sign-on and API tokens with a role and an expiry."],
-    ],
-    // Which piece of the toolkit does what, from JoobQUI's README and source. It does not use Authly.
-    pieces: [
-      ["Azu", "{{root}}features/", "The endpoints of the REST API, the channel behind the live stream, and the handler chain. The console itself is a JavaScript application, which Azu serves as static files."],
-      ["CQL", "{{root}}ecosystem/cql/", "Models and migrations on PostgreSQL: accounts, API tokens, settings, notification channels and the audit log."],
-      ["JoobQ", "{{root}}ecosystem/joobq/", "The queues and workflows it shows and operates, on Redis, and the jobs that send its own mail."],
-      ["Session", "{{root}}ecosystem/session/", "The signed-in session, kept in an encrypted cookie."],
-    ],
-    piecesTitle: "What each piece does here",
-    status: ({ name, docs }) => `${name} is version 0.8.0, and its server and its nine SDKs share that version. Only the latest release is supported: fixes ship in new releases. <a href="${docs}operate/changelog">The changelog</a> lists them.`,
-    sections: ({ docs }) => `<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Queues</p>
-      <h2>Slow one down without a deploy</h2>
-      <p class="lead">Each queue has a card with what is waiting, running and dead. Pause it, change how many jobs run at once, or throttle it from the same card.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}develop/throttling">Queue throttling and controls <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot joobqui-queues}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow amber">Dead letters</p>
-      <h2>What failed, and why</h2>
-      <p class="lead">A job that ran out of retries waits here with its queue and its error. Fix the cause, then re-drive the jobs it stopped.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}develop/dead-letters">Dead letters <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot joobqui-dead-letters}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Workflows</p>
-      <h2>A run you can follow</h2>
-      <p class="lead">The graph shows which steps are done, which is running and which are waiting. The history can be replayed event by event.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}develop/workflows/operations">Operating runs <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot joobqui-workflow}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow amber">Run it</p>
-      <h2>One container, then a setup page</h2>
-      <p class="lead">With PostgreSQL and Redis already running, the server is one container with one volume. Its setup page asks for the two connections and creates the tables.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}quickstart">Quickstart <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    <div>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/joobqui-run.sh}}
-</div>
-      <p class="sim">From <a href="${docs}operate/deploy/container">A single container</a>; put the release you want in place of <code>vX.Y.Z</code>. The quickstart brings PostgreSQL, Redis and HTTPS with Docker Compose.</p>
-    </div>
-  </div>
-</section>`,
-  },
-  {
-    slug: "authority",
-    name: "Authority",
-    icon: "shield",
-    accent: "violet",
-    mark: "authority-mark.svg",
-    shot: "authority-overview",
-    stack: "An application built with Azu, CQL, JoobQ, Session and Authly.",
-    repo: `${GITHUB}/authority`,
-    docs: `${GITHUB}/authority/blob/main/docs/`,
-    short: "One sign-in for all your applications, on your own server.",
-    tagline: "One sign-in for all your applications, on your own server.",
-    lead: "Authority is an OAuth 2 and OpenID Connect server. People have one account and one place to sign in; your applications send them there and learn who they are, without ever seeing a password. Administrators get a console, and AI agents get tools that a person keeps in hand.",
-    facts: ["MIT", "OAuth 2 · OpenID Connect", "PostgreSQL · Redis", "MCP for agents"],
-    built: "Azu serves the pages, the administration API and the MCP tools; CQL holds accounts and the audit log; Authly speaks the protocols; Session keeps the browser signed in; JoobQ sends the mail.",
-    features: [
-      ["Sign-in pages", "Password, second factor, password reset and other providers such as Google and GitHub. The pages work without JavaScript."],
-      ["Modern OAuth only", "Authorization code with PKCE, rotating refresh tokens, device codes, client credentials, token exchange, pushed requests and DPoP. No implicit or password grant."],
-      ["A console", "Accounts, applications, scopes, sessions, permissions, settings and signing keys in one place."],
-      ["An audit log", "Every change of who may do what, and every sign-in, with who did it and how it ended."],
-      ["Tools for agents", "Fourteen tools over MCP. Reading answers at once; the four that change something wait for a person."],
-      ["Never the last word", "Agents cannot change roles, passwords, secrets, settings or keys, and cannot delete anything."],
-    ],
-    // From Authority's README and docs/explanation/architecture.md.
-    pieces: [
-      ["Azu", "{{root}}features/", "The sign-in pages, the administration API with its OpenAPI document, the MCP server, and the durable runs in which an agent's change waits for a person."],
-      ["CQL", "{{root}}ecosystem/cql/", "Accounts, applications, permissions, sessions, signing keys and the audit log on PostgreSQL."],
-      ["Authly", "{{root}}ecosystem/authly/", "The protocols: it checks codes, secrets and proofs, and makes the tokens."],
-      ["Session", "{{root}}ecosystem/session/", "The browser's signed cookie."],
-      ["JoobQ", "{{root}}ecosystem/joobq/", "The worker on Redis: mail, and the changes agents were allowed to make."],
-    ],
-    piecesTitle: "What each piece does here",
-    status: ({ name, docs }) => `${name} is version 2.0.0, a new server with an empty database and other addresses than 1.x. <a href="${docs}how-to/move-from-1x.md">Move an application from 1.x</a> says what to change.`,
-    sections: ({ docs }) => `<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Permission</p>
-      <h2>People see what they allow</h2>
-      <p class="lead">An application asks for scopes, and the person reads them in plain words before allowing any. They can take the permission back later.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}tutorials/first-application.md">Sign people in to an application <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot authority-consent}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow amber">Agents</p>
-      <h2>An agent asks, a person decides</h2>
-      <p class="lead">Agents connect over MCP and see at most what their person may see. When one wants to invite, unlock, sign out or disable, the change waits here until somebody allows it.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}how-to/connect-an-agent.md">Connect an agent <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot authority-agents}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Run it</p>
-      <h2>On your computer first</h2>
-      <p class="lead">The Compose file starts the server, its worker, PostgreSQL and Redis, and here a mailbox that catches the mail. One more command makes the first account.</p>
-      <p><a class="btn btn-ghost btn-small" href="${docs}tutorials/first-application.md">The tutorial <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    <div>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/authority-run.sh}}
-</div>
-      <p class="sim">From the Authority README, in a checkout of the repository. <a href="${docs}how-to/run-in-production.md">Run it in production</a> says what changes on a server.</p>
-    </div>
-  </div>
-</section>`,
-  },
-  {
-    slug: "northstar",
-    name: "Northstar Ledger",
-    icon: "northstar",
-    accent: "teal",
-    mark: "northstar-mark.svg",
-    shot: "northstar-queue",
-    stack: "An application whose server is built with Azu, CQL and JoobQ.",
-    repo: `${GITHUB}/northstar-ledger`,
-    docs: `${GITHUB}/northstar-ledger#readme`,
-    docsButton: "Read the README",
-    short: "Bookkeeping where agents prepare the entries and a person decides.",
-    tagline: "Bookkeeping where agents prepare the entries and a person decides.",
-    lead: "Northstar Ledger keeps the books of small companies: bills, invoices, the bank, the monthly close and the reports. A bill is read and proposed as an entry, the queue says what is odd about it, and only balanced entries are posted.",
-    facts: ["Version 0.1.0", "Double entry", "PostgreSQL · Redis", "Runs on sample books"],
-    built: "Azu serves the API and runs the reading of a bill as a durable workflow; CQL keeps the books in PostgreSQL; JoobQ carries the work that follows a change.",
-    features: [
-      ["A queue of decisions", "Bills that were stopped come first, each with the reason: a closed month, a different bank account, a number already in the books."],
-      ["Posted means posted", "An entry needs equal debits and credits and an open period. It never changes afterwards: a correction is a new entry."],
-      ["Two people where it counts", "A large bill or a vendor's changed bank account needs two approvals, from two different people."],
-      ["Bills read from files", "The worker has Claude read a PDF or an image, checks the answer strictly and proposes a bill. The first bill of a new vendor always waits for a person."],
-      ["Invoices and the bank", "Send an invoice by mail or as a private link, then match the bank line that pays it."],
-      ["Reports and the close", "Income statement, balance sheet and cash flow for any period. Months are locked in order, for good."],
-    ],
-    // From the READMEs of the repository and of its server/. It uses neither Session nor Authly.
-    pieces: [
-      ["Azu", "{{root}}features/", "The API with its OpenAPI document, contracts on what an invoice is owed, mail, and the durable run that reads, proposes and posts a bill. The interface is a JavaScript application of its own."],
-      ["CQL", "{{root}}ecosystem/cql/", "The books on PostgreSQL, where triggers refuse an unbalanced entry or a changed one."],
-      ["JoobQ", "{{root}}ecosystem/joobq/", "What follows from a change, on Redis: reading bills, matching bank lines, sending mail. PostgreSQL says what is done, so an empty Redis loses no work."],
-    ],
-    piecesTitle: "What each piece does here",
-    status: ({ name }) => `${name} is version 0.1.0. It never sends money: payments are made at the bank and recorded here.`,
-    sections: ({ repo }) => `<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Overview</p>
-      <h2>Where the company stands</h2>
-      <p class="lead">Cash, what customers owe, what is owed to vendors, what needs attention, and the next 30 days if everybody pays on time.</p>
-      <p><a class="btn btn-ghost btn-small" href="${repo}#rules">The rules it follows <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot northstar-overview}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow amber">Bank</p>
-      <h2>Every line explained</h2>
-      <p class="lead">A bank line is matched to payments, to open invoices or bills, or to an account such as bank fees. It settles by itself only when one payment has that exact amount.</p>
-      <p><a class="btn btn-ghost btn-small" href="${repo}/tree/main/server#work">What the worker does <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot northstar-bank}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Run it</p>
-      <h2>Try it with sample books</h2>
-      <p class="lead">The interface runs on sample books kept in the browser, without a server. The Crystal server keeps real ones in PostgreSQL, and its README says how to connect the two.</p>
-      <p><a class="btn btn-ghost btn-small" href="${repo}/tree/main/server#readme">The server <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    <div>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/northstar-run.sh}}
-</div>
-      <p class="sim">From the Northstar Ledger README, in a checkout of the repository.</p>
-    </div>
-  </div>
-</section>`,
-  },
-]
-
-const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
-const bar = title => `<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${title}</span></div>`
+export const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
+export const bar = title => `<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${title}</span></div>`
 const window_ = ({ file, title }) => `<div class="window" data-copy>\n${bar(title)}\n{{code toolkit/${file}}}\n</div>`
 
 // The source of one project's page, in the same form as a file in src/pages.
@@ -788,84 +448,6 @@ ${others.map(card).join("\n")}
   }
 }
 
-// The source of one showcase application's page.
-export function showcasePage(app) {
-  const { slug, name } = app
-  const body = `
-<section class="page-hero">
-  <div class="wrap">
-    <p class="crumbs"><a href="{{root}}ecosystem/">Ecosystem</a> <span aria-hidden="true">/</span> <a href="{{root}}ecosystem/#built-with">Built with the toolkit</a> <span aria-hidden="true">/</span> ${name}</p>
-    <div class="kit-title reveal">
-      <img class="kit-mark" src="{{root}}assets/img/${app.mark}" width="64" height="64" alt="">
-      <h1>${name}</h1>
-    </div>
-    <p class="kit-tagline">${app.tagline}</p>
-    <p class="lead">${app.lead}</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="${app.docs}">${app.docsButton || "Documentation"} <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-ghost" href="${app.repo}">${icon("github")} ${name} on GitHub</a>
-    </div>
-    <ul class="hero-meta">${app.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap reveal">
-    {{shot ${app.shot} eager="yes"}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap">
-    <h2 class="sr-only">What ${name} does</h2>
-    <div class="cards reveal">
-${app.features.map(([title, text]) => `      <article class="card"><h3>${title}</h3><p>${text}</p></article>`).join("\n")}
-    </div>
-  </div>
-</section>
-
-${app.sections(app)}
-
-<section class="section-tight" id="built-with">
-  <div class="wrap reveal">
-    <div class="section-head">
-      <p class="eyebrow">Built with the toolkit</p>
-      <h2>${app.piecesTitle}</h2>
-      <p class="lead">${name} is an Azu application written in Crystal. This is what each piece of the toolkit does in it.</p>
-    </div>
-    <div class="table-scroll" role="region" aria-label="What each piece of the toolkit does in ${name}" tabindex="0">
-      <table class="bench-table kit-table">
-        <thead><tr><th scope="col">Piece</th><th scope="col">In ${name}</th></tr></thead>
-        <tbody>
-${app.pieces.map(([piece, href, does]) => `          <tr><th scope="row"><a href="${href}">${piece}</a></th><td>${does}</td></tr>`).join("\n")}
-        </tbody>
-      </table>
-    </div>
-    <div class="note"><strong>Status.</strong> ${app.status(app)}</div>
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap">
-    <p class="eyebrow">The toolkit it is built with</p>
-    <h2 class="kit-more">Made to fit together</h2>
-    <div class="kit reveal">
-${projects.map(card).join("\n")}
-    </div>
-  </div>
-</section>
-`
-  return {
-    meta: {
-      title: `${name} · Built with the Azu Toolkit`,
-      description: `${app.tagline} ${app.stack}`,
-      out: `ecosystem/${slug}/index.html`,
-      page: "ecosystem",
-    },
-    body,
-  }
-}
-
 // A card that links to the project's page ("the rest of the toolkit").
 export function card(project) {
   return `      <article class="card">
@@ -876,28 +458,7 @@ export function card(project) {
       </article>`
 }
 
-// The wide card of a showcase application. A card is not a link itself: its title and its links are, so nothing nests.
-const out = `<svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg>`
-
-function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, pageLabel, repo, docs, docsLabel, featured, heading = "h2" }) {
-  return `    <article class="kit-card accent-${accent}${featured ? " kit-card-azu" : ""}">
-      <header class="kit-card-head">
-        <div class="card-icon accent-${accent}">${icon(glyph)}</div>
-        <div>
-          <${heading}><a href="${page}">${name}</a></${heading}>
-          <p class="kit-card-tagline">${tagline}</p>
-        </div>
-      </header>
-      <p>${lead}</p>
-      <ul class="kit-card-facts" aria-label="${name} at a glance">${facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
-      <p class="kit-card-azu-note"><strong>${note[0]}</strong> ${note[1]}</p>
-      <ul class="kit-card-links">
-        <li><a class="kit-card-more" href="${page}">${pageLabel} ${icon("arrow")}</a></li>
-        <li><a href="${repo}" aria-label="${name} repository on GitHub">${icon("github")} Repository</a></li>
-        <li><a href="${docs}" aria-label="${name}: ${(docsLabel || "Documentation").toLowerCase()}">${docsLabel === "CLI reference" ? "Reference" : "Docs"} ${out}</a></li>
-      </ul>
-    </article>`
-}
+export const out = `<svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg>`
 
 // The ecosystem page's grid: every piece in the same shape (what it is for, what it does, how to add it, where to
 // read on). `azu` is what the build knows about Azu itself: { repo, docs, crystal, version }. `compact` marks the
@@ -943,11 +504,6 @@ const pieces = azu => [
     facts: ["Cookie · memory · Redis", "Clustered Redis"],
     does: ["The session is a class with typed properties", "Stores change without changing your code", "Reads and writes through Azu's session adapter"],
     add: "toolkit/session-install.yml", page: "{{root}}ecosystem/session/", docs: `${DOCS_URL}session/`, repo: `${GITHUB}/session` },
-  { slug: "vintage", name: "vintage", icon: "vintage", accent: "wine",
-    purpose: "The proof: a code review and landing app built from the other pieces.",
-    facts: ["Version 0.1.0", "An application, not a shard"],
-    does: ["Shows the intent and the risk before the diff", "Lets agents open reviews, never approve their own", "Tests changes together before they land"],
-    add: "toolkit/vintage-run.sh", addTitle: "terminal, in a checkout", page: "{{root}}ecosystem/vintage/", docs: `${DOCS_URL}vintage/`, repo: `${GITHUB}/vintage` },
 ]
 
 const pieceCard = piece => `    <article class="kit-card accent-${piece.accent}" id="${piece.slug}">
@@ -1032,22 +588,8 @@ const moduleCard = module => `    <article class="kit-card accent-${module.accen
 
 export const moduleGrid = () => modules.map(moduleCard).join("\n")
 
-// The "Built with the toolkit" section: one wide card per application, beside a screenshot of it.
-const showcaseCard = app =>
-  kitCard({
-    ...app,
-    heading: "h3", // it sits under the section's own heading on both pages
-    note: ["Built with", app.built],
-    page: `{{root}}ecosystem/${app.slug}/`,
-    pageLabel: `See ${app.name}`,
-  })
-
-export const showcaseGrid = () =>
-  showcase.map((app, index) => `    <div class="kit-split kit-even reveal${index ? " mt-l" : ""}">\n${showcaseCard(app)}\n      {{shot ${app.shot}}}\n    </div>`).join("\n")
-
 export const footerLinks = () =>
   [
     ...projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`),
-    ...showcase.map(app => `        <li><a href="{{root}}ecosystem/${app.slug}/">${app.name}</a></li>`),
     `        <li><a href="{{root}}ecosystem/developer-dashboard/">Dev dashboard</a></li>`,
   ].join("\n")

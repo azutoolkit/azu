@@ -94,12 +94,16 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    Playwright at 1280 px wide, `deviceScaleFactor: 2`, `colorScheme: "dark"`, on a review, the inbox, a repository's
    landing page and the organization's default policy; saved as WebP. The data is the seed's, and no page that
    shows a token is photographed.
-8. `authority-overview`, `-agents` and `-consent` (the Authority page) are `docs/images/*.png` of
-   `azutoolkit/authority`, saved as WebP quality 90. `northstar-queue`, `-overview` and `-bank` are
-   `azutoolkit/northstar-ledger` on its sample books: `npm run build && npm start`, then Playwright at 1280x860,
-   `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/`, `/overview` and `/bank`; WebP quality 90.
+8. `authority-overview`, `-agents`, `-audit` and `-consent` are `azutoolkit/authority` on an empty database with example
+   accounts: Playwright at 1280x800 (`-consent` at 900x640), `deviceScaleFactor: 2`, dark (`localStorage`
+   `authority.theme` = `dark`). The sign-ins of the 13 days before are example rows of `audit_events`, written straight
+   into the database so the chart has something to show, and the captions say so. The request on the Agents page
+   is made with a real call of the tool `users_end_sessions`; that image is cut below the menu.
+9. `northstar-queue`, `-overview`, `-stopped` and `-bank` are `azutoolkit/northstar-ledger` with its server and
+   `NORTHSTAR_SAMPLE=true`, on the sample company that `POST /v1/sample` makes: Playwright at 1280x900 (`-stopped` and
+   `-bank`, which are about the panel on the right, at 920x900), `deviceScaleFactor: 2`, `colorScheme: "dark"`.
 
-The files are 41 to 207 KB, about 2.4 MB together. Keep a new one under about 250 KB.
+The files are 31 to 207 KB, about 3.2 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 
@@ -125,17 +129,26 @@ light one. The choice is kept in `localStorage` (`azu-theme`) and applied by the
 `lib/toolkit.mjs` has one entry per toolkit project (CQL, JoobQ, Authly, Session, Azu CLI). Each entry becomes a
 page under `ecosystem/<slug>/` and a footer link. The cards of the ecosystem page (`grid()`) and the compact ones of
 the home page (`compact()`) come from `pieces()`, which also has Azu (its facts come from `shard.yml`), http2 and schema
-(no page of their own: they link to GitHub) and Vintage. Their code
+(no page of their own: they link to GitHub). Their code
 samples are in `src/snippets/toolkit/`, copied from each project's README (the "with Azu" samples from Azu's own
 docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
 project's README changes, update its entry and its snippets by hand.
 
-The same file has `showcase`: applications built with the toolkit (Vintage, JoobQUI, Authority and Northstar Ledger). An entry is not a shard, so it also gets a page under `ecosystem/<slug>/` (`showcasePage()`), a card with a screenshot in the
-"Built with the toolkit" section of the ecosystem page (`showcaseGrid()`, the `{{toolkit_showcase}}`
-variable) and a footer link. Its mark is `src/assets/img/<slug>-mark.svg` and the `i-<slug>` symbol in
-`src/partials/icons.html`; its accent is a colour pair in `site.css` (`--wine` for Vintage, dark and light; the
-others share the site's amber, violet and teal; Authority uses the `i-shield` symbol). `shot` names the screenshot of the card and of the top of the page, and `sections()` is the part
-of the page that only this application has.
+## The Apps page
+
+`src/pages/apps.html` and `lib/apps.mjs`: the applications built with the toolkit (Authority, Vintage, Northstar Ledger, JoobQUI).
+An entry of `apps` becomes a page under `apps/<slug>/` (`page()`), a card beside its screenshot on the Apps page
+(`showcase()`, the `{{apps_showcase}}` variable) and a footer link. To add one:
+
+1. Write the entry: the words from the application's README and docs, `sections` with a screenshot or a snippet each,
+   and `pieces` with only the parts of the toolkit its code requires. `docs` is its space in the docs portal, for which
+   it needs `docs/SUMMARY.md` and a line in `portal/projects.mjs`; without one, link its README and set `docsLabel`.
+2. Put its mark in `src/assets/img/<slug>-mark.svg` and a one-colour version in `src/partials/icons.html`.
+3. Take its screenshots from the running application on example data (step 7 to 9 above) and describe them in
+   `lib/shots.mjs`.
+
+`MOVED` in the same file holds the addresses that forward to another page (`ecosystem/vintage/`, where Vintage was);
+`check.mjs` follows each.
 
 ## The AI-native page
 
@@ -162,5 +175,5 @@ goes to the page on the docs portal (`lib/docs.mjs`). The links in `features.md`
 ## Docs portal
 
 `portal/` builds <https://azutoolkit.org/docs/> with VitePress from the `docs/` folder of each toolkit
-repository (Azu, CQL, JoobQ, Authly, Session, CLI, Vintage). The pages stay in those repositories; see
+repository (Azu, CQL, JoobQ, Authly, Session, CLI, Authority, Vintage). The pages stay in those repositories; see
 `portal/README.md`.

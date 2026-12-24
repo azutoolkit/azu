@@ -1,7 +1,6 @@
 // The screenshots in src/assets/img/shots: real output of the CLI and of a generated app; the joobqui-* ones are
 // the JoobQUI console in its mock mode (synthetic data, stated in the image and the caption)
-// the vintage-* ones are Vintage running on its demo seed, and the authority-* and northstar-* ones those applications
-// with made-up data
+// and the vintage-*, authority-* and northstar-* ones are those applications running on example data
 // (README.md says how to retake them). `{{shot name}}` in a page becomes the figure below.
 // width and height are the file's pixels, so the page reserves the space before it loads.
 const term = { kind: "term" }
@@ -185,55 +184,71 @@ export const shots = {
     alt: "The default policy page in Vintage: four rules in words, such as security-sensitive or logic changes in files matching auth need one approval from the security team; a form to try the policy on an open review; and the policy as YAML.",
     caption: "The organization's policy in words, a trial on an open review, and the YAML it is written in.",
   },
-  // Authority (azutoolkit/authority): the pictures of its own documentation, made-up accounts.
+  // Authority (azutoolkit/authority) with example accounts and example sign-ins, dark theme.
   "authority-overview": {
     ...web,
     width: 2560,
     height: 1600,
     title: "Authority · Overview",
-    alt: "The Overview page of the Authority console: 6 users, 3 applications, 2 sessions and 1 permission, a chart of sign-ins over 14 days with two signed in and one refused on December 24, and the newest entries of the audit log.",
-    caption: "The console's Overview, with the made-up accounts of Authority's documentation.",
+    alt: "The overview of the Authority console: 6 users, 3 applications, 2 sessions and 1 permission; a bar chart of sign-ins and refusals for the last 14 days; and the start of the table of changes and refusals.",
+    caption: "Authority's console with example accounts and example sign-ins: who uses the server, and how signing in goes.",
   },
   "authority-agents": {
     ...web,
     width: 2560,
-    height: 1600,
+    height: 1160,
     title: "Authority · Agents",
-    alt: "The Agents page of the Authority console: under Waiting for a person, a Support assistant asks on behalf of ada@example.com to sign the account mary@example.com out everywhere, with the buttons Allow and Decline.",
-    caption: "A change an agent asked for, waiting for a person: what it is, on whose behalf, and about which account.",
+    alt: "The Agents page of the Authority console: under Waiting for a person, the request Sign an account out everywhere, asked by Support assistant on behalf of ada@example.com about mary@example.com, with the buttons Allow and Decline.",
+    caption: "An agent's request in the example data. Nothing changes until a person chooses <strong>Allow</strong>.",
+  },
+  "authority-audit": {
+    ...web,
+    width: 2560,
+    height: 1600,
+    title: "Authority · Audit log",
+    alt: "The audit log of the Authority console: filters for a name, a subject, the outcome and dates, buttons for CSV and JSON, and rows such as agent_token.create ok, session.sign_in refused, consent.grant ok and client.create ok, each with who did it and to what.",
+    caption: "The audit log of the example server, newest first, with a sign-in that was refused.",
   },
   "authority-consent": {
     ...web,
     width: 1800,
     height: 1280,
     title: "Authority · Allow an application",
-    alt: "The permission page of Authority: Allow Harbor? You are signed in as ada@example.com. It will be able to know who you are, see your name and picture, and see your email address, with the buttons Refuse and Allow.",
-    caption: "The page a person sees before an application learns anything about them.",
+    alt: "A page that asks Allow Harbor? to a person signed in as ada@example.com. It lists what the application will be able to do: know who you are, see your name and picture, see your email address. The buttons are Refuse and Allow.",
+    caption: "What a person sees when an application, here the example Harbor, asks for the first time.",
   },
-  // Northstar Ledger (azutoolkit/northstar-ledger) on its sample books, dark theme.
+  // Northstar Ledger (azutoolkit/northstar-ledger) on its sample company, dark theme.
   "northstar-queue": {
     ...web,
     width: 2560,
-    height: 1720,
+    height: 1800,
     title: "Northstar Ledger · Queue",
-    alt: "The queue of Northstar Ledger: three bills under Stopped, one dated in a closed month, one asking for payment to a different bank account and one with the number of a bill already in the books; and six under Needs your decision, each with a short reason, the amount and how long it has waited.",
-    caption: "The queue on the sample books of a made-up company: what was stopped and why, then what needs a decision.",
+    alt: "The queue in Northstar Ledger: three stopped bills, one dated in a closed month, one that asks for payment to a different bank account and one with the number of a bill already in the books; and six bills that need a decision, two of them marked with how many of two approvals they have.",
+    caption: "The queue of the sample company: what was stopped and why, then what needs a decision.",
+  },
+  "northstar-stopped": {
+    ...web,
+    width: 1840,
+    height: 1800,
+    title: "Northstar Ledger · a stopped bill",
+    alt: "A bill of 655.20 from Brightline Freight in Northstar Ledger. A red panel says the bank account changed and asks to confirm a call to the vendor. Below are the balanced entry it will post, five checks that passed, and the buttons Give first approval, Edit and Reject. Two people must approve.",
+    caption: "All five checks pass, and the bill still waits: the bank account is not the one confirmed before. Sample data.",
+  },
+  "northstar-bank": {
+    ...web,
+    width: 1840,
+    height: 1800,
+    title: "Northstar Ledger · matching a bank line",
+    alt: "A deposit of 3,475.44 in Northstar Ledger being matched: invoices 1006 and 1009 of Parallel Cafe are ticked, the entry debits Cash and credits Accounts Receivable with the same amount, and a note says it is posted as 3 entries.",
+    caption: "A deposit that pays two invoices in full, with the entry it will post. Sample data.",
   },
   "northstar-overview": {
     ...web,
     width: 2560,
-    height: 1720,
+    height: 1800,
     title: "Northstar Ledger · Overview",
-    alt: "The Overview of Northstar Ledger: cash 178,839.98, customers owe 15,569.52, you owe 14,410.70, 51,113.13 left over in December; five things that need attention; and the start of a chart of cash in the next 30 days.",
-    caption: "The company at a glance, on the sample books: the numbers on top, then what needs attention.",
-  },
-  "northstar-bank": {
-    ...web,
-    width: 2560,
-    height: 1720,
-    title: "Northstar Ledger · Bank",
-    alt: "The Bank page of Northstar Ledger: 187,709.32 in the bank, 8,869.34 more than the ledger, and five lines to match, among them a payment for invoices 1006 and 1009 in full and one that nothing explains yet.",
-    caption: "Five bank lines to match on the sample books, each with what the ledger makes of it.",
+    alt: "The overview of Northstar Ledger: cash 178,839.98, customers owe 15,569.52, the company owes 14,410.70, 51,113.13 left over in December; five things that need attention; and the start of a chart of the cash in the next 30 days.",
+    caption: "The sample company on one page: what it has, what needs attention, and the cash ahead.",
   },
 }
 
