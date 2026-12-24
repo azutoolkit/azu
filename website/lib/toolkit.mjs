@@ -358,6 +358,8 @@ export const showcase = [
     icon: "vintage",
     accent: "wine",
     mark: "vintage-mark.svg",
+    shot: "vintage-review",
+    stack: "An application built with Azu, CQL, JoobQ, Session and Authly.",
     repo: `${GITHUB}/vintage`,
     docs: `${DOCS_URL}vintage/`,
     short: "Intent-first code review and landing for teams that ship with coding agents.",
@@ -382,6 +384,157 @@ export const showcase = [
       ["Authly", "{{root}}ecosystem/authly/", "Sign-in with GitHub."],
       ["Azu CLI", "{{root}}ecosystem/cli/", "The project was created with <code>azu new</code>; <code>azu dev</code>, the database commands and the generators are how it is developed."],
     ],
+    piecesTitle: "One application, every piece",
+    status: ({ name, docs }) => `${name} is version 0.1.0. The review and landing loop is covered by specs, and it ran against the real GitHub for the first time on 2026-12-19, on one computer. <a href="${docs}tutorials/first-installation#what-the-first-run-showed">What that run showed</a>, and what it did not reach, is in its documentation.`,
+    sections: ({ docs }) => `<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">The inbox</p>
+      <h2>The riskiest review first</h2>
+      <p class="lead">Open reviews are grouped by how closely they have to be read: security and high-risk logic at the top, mechanical changes at the bottom. Each row says what the policy still needs.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}explanation/risk-ordering">Why the diff is ordered by risk <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot vintage-inbox}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Policies</p>
+      <h2>Who approves what, in a few lines of YAML</h2>
+      <p class="lead">A rule matches paths and tags and asks for a team or a number of approvals. The file is read strictly: an unknown key or tag is an error, so a typo cannot quietly loosen a rule.</p>
+      <div class="window" data-copy>
+${bar("Settings, Default policy")}
+{{code toolkit/vintage-policy.yml}}
+</div>
+    </div>
+    {{shot vintage-policy}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Landing</p>
+      <h2>Tested as it will land</h2>
+      <p class="lead">Up to four approved reviews that touch different files are stacked on the tip of the default branch and pushed to a <code>vintage/landing/</code> branch. When CI passes there, the default branch moves to exactly that commit. A change that fails stays open with the reason, and an agent that wrote it gets the repair as a task.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}explanation/the-landing-queue">The landing queue <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot vintage-landing}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split kit-even reveal">
+    <div>
+      <p class="eyebrow">Run it</p>
+      <h2>Two commands and a GitHub App</h2>
+      <p class="lead">The bundle in <code>deploy/</code> runs the web process, the worker, PostgreSQL and Redis with Docker Compose. Then <code>/setup</code> creates the GitHub App.</p>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/vintage-run.sh}}
+</div>
+      <p class="sim">From the Vintage README. <a href="${docs}tutorials/first-installation">The first installation</a> does it on one computer in about twenty minutes.</p>
+    </div>
+    <div>
+      <p class="eyebrow amber">Connect an agent</p>
+      <h2>Claude Code, or anything that speaks MCP</h2>
+      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has thirteen tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/vintage-agent.sh}}
+</div>
+      <p class="sim">From <a href="${docs}how-to/agents/connect-an-agent">Connect an agent</a>. The same operations are a JSON API under <code>/api/v1</code>.</p>
+    </div>
+  </div>
+</section>`,
+  },
+  {
+    slug: "joobqui",
+    name: "JoobQUI",
+    icon: "joobqui",
+    accent: "amber",
+    mark: "joobqui-mark.svg",
+    shot: "joobqui-overview",
+    stack: "An application built with Azu, CQL, JoobQ and Session.",
+    repo: `${GITHUB}/joobqui`,
+    docs: `${DOCS_URL}joobqui/`,
+    short: "The self-hosted operator console for JoobQ queues and workflows.",
+    tagline: "The self-hosted operator console for JoobQ queues and workflows.",
+    lead: "JoobQUI shows what your background jobs are doing and lets the people on call act on it: queues, jobs, dead letters, schedules, workers and workflow runs in the browser, live. It works on the Redis your JoobQ workers already use, so an existing application needs no change.",
+    facts: ["MIT", "One binary", "PostgreSQL · Redis", "SDKs in nine languages"],
+    built: "Azu serves the REST API, the live WebSocket stream and the console's files; CQL keeps accounts, tokens and the audit log; JoobQ is what it operates, and sends its mail; Session signs people in.",
+    features: [
+      ["Live numbers", "Throughput, queue depth and latency percentiles for all queues or one, over windows from one minute to seven days."],
+      ["Queues and jobs", "Pause, resume or clear a queue and change its concurrency. Open a job, retry it or delete it. Payload values whose keys look like secrets are masked."],
+      ["Dead letters", "See which error stopped each job, then re-drive or purge them one by one or in bulk, with the outcome of each reported."],
+      ["Workflow runs", "Each run is a live graph with its event history. Signal it, cancel it with its compensations, or retry the one step that failed."],
+      ["Alerts", "Rules on queue size, error rate, throughput or running workers, sent by email, Slack, PagerDuty or a signed webhook."],
+      ["Access control", "Viewer, operator and admin roles, an audit log, two-factor authentication, OpenID Connect single sign-on and API tokens with a role and an expiry."],
+    ],
+    // Which piece of the toolkit does what, from JoobQUI's README and source. It does not use Authly.
+    pieces: [
+      ["Azu", "{{root}}features/", "The endpoints of the REST API, the channel behind the live stream, and the handler chain. The console itself is a JavaScript application, which Azu serves as static files."],
+      ["CQL", "{{root}}ecosystem/cql/", "Models and migrations on PostgreSQL: accounts, API tokens, settings, notification channels and the audit log."],
+      ["JoobQ", "{{root}}ecosystem/joobq/", "The queues and workflows it shows and operates, on Redis, and the jobs that send its own mail."],
+      ["Session", "{{root}}ecosystem/session/", "The signed-in session, kept in an encrypted cookie."],
+    ],
+    piecesTitle: "What each piece does here",
+    status: ({ name, docs }) => `${name} is version 0.8.0, and its server and its nine SDKs share that version. Only the latest release is supported: fixes ship in new releases. <a href="${docs}operate/changelog">The changelog</a> lists them.`,
+    sections: ({ docs }) => `<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Queues</p>
+      <h2>Slow one down without a deploy</h2>
+      <p class="lead">Each queue has a card with what is waiting, running and dead. Pause it, change how many jobs run at once, or throttle it from the same card.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}develop/throttling">Queue throttling and controls <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot joobqui-queues}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Dead letters</p>
+      <h2>What failed, and why</h2>
+      <p class="lead">A job that ran out of retries waits here with its queue and its error. Fix the cause, then re-drive the jobs it stopped.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}develop/dead-letters">Dead letters <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot joobqui-dead-letters}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Workflows</p>
+      <h2>A run you can follow</h2>
+      <p class="lead">The graph shows which steps are done, which is running and which are waiting. The history can be replayed event by event.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}develop/workflows/operations">Operating runs <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot joobqui-workflow}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Run it</p>
+      <h2>One container, then a setup page</h2>
+      <p class="lead">With PostgreSQL and Redis already running, the server is one container with one volume. Its setup page asks for the two connections and creates the tables.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}quickstart">Quickstart <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/joobqui-run.sh}}
+</div>
+      <p class="sim">From <a href="${docs}operate/deploy/container">A single container</a>; put the release you want in place of <code>vX.Y.Z</code>. The quickstart brings PostgreSQL, Redis and HTTPS with Docker Compose.</p>
+    </div>
+  </div>
+</section>`,
   },
 ]
 
@@ -509,7 +662,7 @@ export function showcasePage(app) {
 
 <section class="section-tight">
   <div class="wrap reveal">
-    {{shot vintage-review eager="yes"}}
+    {{shot ${app.shot} eager="yes"}}
   </div>
 </section>
 
@@ -522,75 +675,13 @@ ${app.features.map(([title, text]) => `      <article class="card"><h3>${title}<
   </div>
 </section>
 
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">The inbox</p>
-      <h2>The riskiest review first</h2>
-      <p class="lead">Open reviews are grouped by how closely they have to be read: security and high-risk logic at the top, mechanical changes at the bottom. Each row says what the policy still needs.</p>
-      <p><a class="btn btn-ghost btn-small" href="${app.docs}explanation/risk-ordering">Why the diff is ordered by risk <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot vintage-inbox}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow amber">Policies</p>
-      <h2>Who approves what, in a few lines of YAML</h2>
-      <p class="lead">A rule matches paths and tags and asks for a team or a number of approvals. The file is read strictly: an unknown key or tag is an error, so a typo cannot quietly loosen a rule.</p>
-      <div class="window" data-copy>
-${bar("Settings, Default policy")}
-{{code toolkit/vintage-policy.yml}}
-</div>
-    </div>
-    {{shot vintage-policy}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split reveal">
-    <div>
-      <p class="eyebrow">Landing</p>
-      <h2>Tested as it will land</h2>
-      <p class="lead">Up to four approved reviews that touch different files are stacked on the tip of the default branch and pushed to a <code>vintage/landing/</code> branch. When CI passes there, the default branch moves to exactly that commit. A change that fails stays open with the reason, and an agent that wrote it gets the repair as a task.</p>
-      <p><a class="btn btn-ghost btn-small" href="${app.docs}explanation/the-landing-queue">The landing queue <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    {{shot vintage-landing}}
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="wrap kit-split kit-even reveal">
-    <div>
-      <p class="eyebrow">Run it</p>
-      <h2>Two commands and a GitHub App</h2>
-      <p class="lead">The bundle in <code>deploy/</code> runs the web process, the worker, PostgreSQL and Redis with Docker Compose. Then <code>/setup</code> creates the GitHub App.</p>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/vintage-run.sh}}
-</div>
-      <p class="sim">From the Vintage README. <a href="${app.docs}tutorials/first-installation">The first installation</a> does it on one computer in about twenty minutes.</p>
-    </div>
-    <div>
-      <p class="eyebrow amber">Connect an agent</p>
-      <h2>Claude Code, or anything that speaks MCP</h2>
-      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has thirteen tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
-      <div class="window" data-copy>
-${bar("terminal")}
-{{code toolkit/vintage-agent.sh}}
-</div>
-      <p class="sim">From <a href="${app.docs}how-to/agents/connect-an-agent">Connect an agent</a>. The same operations are a JSON API under <code>/api/v1</code>.</p>
-    </div>
-  </div>
-</section>
+${app.sections(app)}
 
 <section class="section-tight" id="built-with">
   <div class="wrap reveal">
     <div class="section-head">
       <p class="eyebrow">Built with the toolkit</p>
-      <h2>One application, every piece</h2>
+      <h2>${app.piecesTitle}</h2>
       <p class="lead">${name} is an Azu application written in Crystal. This is what each piece of the toolkit does in it.</p>
     </div>
     <div class="table-scroll" role="region" aria-label="What each piece of the toolkit does in ${name}" tabindex="0">
@@ -601,7 +692,7 @@ ${app.pieces.map(([piece, href, does]) => `          <tr><th scope="row"><a href
         </tbody>
       </table>
     </div>
-    <div class="note"><strong>Status.</strong> ${name} is version 0.1.0. The review and landing loop is covered by specs, and it ran against the real GitHub for the first time on 2026-12-19, on one computer. <a href="${app.docs}tutorials/first-installation#what-the-first-run-showed">What that run showed</a>, and what it did not reach, is in its documentation.</div>
+    <div class="note"><strong>Status.</strong> ${app.status(app)}</div>
   </div>
 </section>
 
@@ -618,7 +709,7 @@ ${projects.map(card).join("\n")}
   return {
     meta: {
       title: `${name} · Built with the Azu Toolkit`,
-      description: `${app.tagline} An application built with Azu, CQL, JoobQ, Session and Authly.`,
+      description: `${app.tagline} ${app.stack}`,
       out: `ecosystem/${slug}/index.html`,
       page: "ecosystem",
     },
@@ -803,7 +894,7 @@ const showcaseCard = app =>
   })
 
 export const showcaseGrid = () =>
-  showcase.map(app => `    <div class="kit-split kit-even reveal">\n${showcaseCard(app)}\n      {{shot ${app.slug}-review}}\n    </div>`).join("\n")
+  showcase.map((app, index) => `    <div class="kit-split kit-even reveal${index ? " mt-l" : ""}">\n${showcaseCard(app)}\n      {{shot ${app.shot}}}\n    </div>`).join("\n")
 
 export const footerLinks = () =>
   [
