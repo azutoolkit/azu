@@ -131,7 +131,7 @@
 - [Middleware](https://azutoolkit.org/docs/azu/explanation/concepts/middleware): Azu's middleware, called handlers, and how they enable cross-cutting concerns.
 - [Real-time](https://azutoolkit.org/docs/azu/explanation/concepts/real-time): How Azu does real-time communication: WebSocket channels for your own message protocol, the PubSub bus that connects them, and Spark live components for server-rendered UI.
 - [Components](https://azutoolkit.org/docs/azu/explanation/concepts/components): The ideas behind Azu's components.
-- [Spark live views](https://azutoolkit.org/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, in the spirit of Phoenix LiveView.
+- [Spark live views](https://azutoolkit.org/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, and sends back only the HTML that changed.
 - [Deterministic simulation](https://azutoolkit.org/docs/azu/explanation/simulation): How Azu Sim runs a whole app inside seeded, single-threaded universes, what it virtualizes, and where its limits are.
 - [Type safety](https://azutoolkit.org/docs/azu/explanation/architecture/type-safety): Azu uses Crystal's type system so that the shape of every request, response and endpoint is checked when the application compiles.
 - [Performance design](https://azutoolkit.org/docs/azu/explanation/architecture/performance-design): What Azu does to keep the work per request small, what it does not do, and how to measure your own application.
@@ -544,7 +544,7 @@
 - [Instruct an agent](https://azutoolkit.org/docs/vintage/how-to/review/instruct-an-agent): Hand an instruction to the agent that wrote a change, follow what it does, and take over when it cannot.
 - [Ask an agent to review](https://azutoolkit.org/docs/vintage/how-to/review/ask-an-agent-to-review): Have one connected agent review another agent's change, read what it found, and take the review back.
 - [Get notified](https://azutoolkit.org/docs/vintage/how-to/review/get-notified): What Vintage tells you, where you see it, and how to send every event to a Slack channel.
-- [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How long changes take from opened to landed, why landings stop, and which teams are waited on.
+- [Read insights](https://azutoolkit.org/docs/vintage/how-to/review/read-insights): How continuous integration does, how long changes take from opened to landed, why landings stop, and which teams are waited on.
 - [Connect an agent](https://azutoolkit.org/docs/vintage/how-to/agents/connect-an-agent): Give a coding agent its own name and token in Vintage and connect it over MCP or HTTP.
 - [Use the HTTP API](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-http-api): Drive Vintage from a script or an agent that does not speak MCP, with plain JSON over HTTP.
 - [Use the command line](https://azutoolkit.org/docs/vintage/how-to/agents/use-the-cli): Drive a review from a terminal, a script or a CI job with the vintage command.

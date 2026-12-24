@@ -131,7 +131,7 @@
 - [Middleware](https://azutoolkit.org/docs/azu/explanation/concepts/middleware): Azu's middleware, called handlers, and how they enable cross-cutting concerns.
 - [Real-time](https://azutoolkit.org/docs/azu/explanation/concepts/real-time): How Azu does real-time communication: WebSocket channels for your own message protocol, the PubSub bus that connects them, and Spark live components for server-rendered UI.
 - [Components](https://azutoolkit.org/docs/azu/explanation/concepts/components): The ideas behind Azu's components.
-- [Spark live views](https://azutoolkit.org/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, in the spirit of Phoenix LiveView.
+- [Spark live views](https://azutoolkit.org/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, and sends back only the HTML that changed.
 - [Deterministic simulation](https://azutoolkit.org/docs/azu/explanation/simulation): How Azu Sim runs a whole app inside seeded, single-threaded universes, what it virtualizes, and where its limits are.
 - [Type safety](https://azutoolkit.org/docs/azu/explanation/architecture/type-safety): Azu uses Crystal's type system so that the shape of every request, response and endpoint is checked when the application compiles.
 - [Performance design](https://azutoolkit.org/docs/azu/explanation/architecture/performance-design): What Azu does to keep the work per request small, what it does not do, and how to measure your own application.

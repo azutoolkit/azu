@@ -69,6 +69,17 @@ curl "http://127.0.0.1:3000/hello?name=Ada"  # Hello, Ada!
 - `MyApp.start` serves the default stack: request id, logging, error pages, security headers and static files. An array passed to it is used exactly as given (see [App](/azu/reference/api/app#start)).
 - The project setup (`shard.yml`, a test, templates) is in [Getting started](/azu/tutorials/getting-started). To have a project generated for you, see [Get started in 5 minutes](https://github.com/azutoolkit/azu#get-started-in-5-minutes).
 
+## Choose a track
+
+Each one goes from an empty folder to a running app. The commands are on the
+[get started page](https://azutoolkit.org/get-started/); the pages here go deeper.
+
+| You want | Start with | Then read |
+|---|---|---|
+| A high-throughput JSON API | [Track 1](https://azutoolkit.org/get-started/#api) | [Building a user API](/azu/tutorials/building-a-user-api), [OpenAPI](/azu/reference/api/openapi) |
+| A real-time reactive app with Spark | [Track 2](https://azutoolkit.org/get-started/#live) | [Building live components](/azu/tutorials/building-live-components), [Adding WebSockets](/azu/tutorials/adding-websockets) |
+| PostgreSQL, sign-in and background jobs | [Track 3](https://azutoolkit.org/get-started/#full) | [Working with databases](/azu/tutorials/working-with-databases), [Authentication](/azu/reference/api/auth), [Background jobs](/azu/how-to/jobs/background-jobs) |
+
 ## Design pillars
 
 | Pillar | You write | Azu enforces | When |
@@ -228,7 +239,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 ## Contributing
 
 - [Development setup](/azu/contributing/setup) · [Code standards](/azu/contributing/standards) · [Documentation style](/azu/contributing/docs-style) · [Roadmap](/azu/contributing/roadmap)
-- [Benchmarks](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md): how Azu is measured against other frameworks.
+- [Benchmarks](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md): how Azu is measured, and how to repeat it.
 
 ---
 
@@ -708,7 +719,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 - **Jinja templates.** Crinja renders `.jinja` templates; outside development they are preloaded (read and parsed once) at boot, so a syntax error stops startup, and in development they reload on change. [Render HTML templates](/azu/how-to/templates/render-html-templates), [Enable hot reload](/azu/how-to/templates/enable-hot-reload), [Template engine](/azu/reference/templates/engine).
 - **Built-in helpers.** Forms with CSRF fields, links, assets, dates, numbers and HTML filters; register your own with `Azu::Helpers.filter` and `.function`. [Template helpers](/azu/reference/templates/helpers).
 - **Vite (opt-in: `azu/vite`).** `vite_tags` loads scripts and styles from the Vite dev server, with hot module replacement, in development and from the build's manifest elsewhere; a deploy without the entries it declares refuses to boot. [Vite](/azu/reference/templates/vite), [Use Vite](/azu/how-to/templates/use-vite).
-- **Inertia (opt-in: `azu/inertia`).** Endpoints answer with a React, Vue or Svelte page component and typed props; the handler covers asset versions, redirects and partial reloads, and a failed request contract comes back to the form as `props.errors`. [Inertia](/azu/reference/api/inertia), [Build Inertia pages](/azu/how-to/endpoints/build-inertia-pages).
+- **Inertia (opt-in: `azu/inertia`).** Endpoints answer with a JavaScript page component and typed props; the handler covers asset versions, redirects and partial reloads, and a failed request contract comes back to the form as `props.errors`. [Inertia](/azu/reference/api/inertia), [Build Inertia pages](/azu/how-to/endpoints/build-inertia-pages).
 - **Internationalization.** `t` and `l` helpers over YAML locale files, and `Handler::Locale` to pick the locale from `Accept-Language`. [i18n helpers](/azu/reference/templates/helpers#i18n-helpers).
 - **Markup components.** `Azu::Component` and the `Azu::Markup` DSL write static HTML in plain Crystal (live, stateful ones are Spark components). [Component](/azu/reference/api/component).
 
@@ -755,7 +766,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Graceful shutdown.** On SIGINT or SIGTERM Azu refuses new requests, closes WebSockets with a close frame and waits for requests in flight. [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown).
 - **Instrumentation.** `Azu::Instrumentation` is the hook that metrics and APM code plug into; without a subscriber it costs a nil check. [Performance design](/azu/explanation/architecture/performance-design).
 - **Injectable clock.** `Azu::Clock` drives every TTL and window, so specs advance time instead of sleeping. [Testing reference](/azu/reference/api/testing).
-- **Benchmark suite.** A reproducible comparison with other Crystal frameworks. [benchmark/README.md](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md).
+- **Benchmark suite.** Reproducible scenarios measured against a hand-written `HTTP::Server`, with every snapshot kept. [benchmark/README.md](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md).
 - **Feature flags (opt-in: `azu/features`).** Flags defined in code and switched at runtime for everyone, one account or a percentage, from memory or Redis; `FEATURE_<NAME>` overrides them, `require_feature` gates an endpoint and `feature()` a template. [Feature flags](/azu/reference/api/features), [Use feature flags](/azu/how-to/deployment/use-feature-flags).
 
 ## Developer experience
@@ -800,9 +811,9 @@ Azu is built to be deployed: it has a default handler stack with error pages and
 
 <details>
 
-<summary>How does Azu compare to other Crystal web frameworks?</summary>
+<summary>When is Azu a good fit?</summary>
 
-Azu focuses on type-safe contracts and real-time features, while frameworks like Kemal prioritize simplicity. Azu provides more structure and compile-time guarantees at the cost of some flexibility.
+When you want the shape of every request and response written down and checked by the compiler, or live pages without a separate client application. That structure has a price: even a small route declares a request and a response type. [Contracts](/azu/explanation/concepts/contracts) shows what you get for it.
 
 </details>
 
@@ -31489,7 +31500,7 @@ is built, at `require "azu"`. The variable is `CRYSTAL_ENV`; `AZU_ENV` is not re
 
 ### The default environment
 
-An unset (or blank) `CRYSTAL_ENV` means `Development`, as in Rails. Because development switches debugging aids on (the
+An unset (or blank) `CRYSTAL_ENV` means `Development`. Because development switches debugging aids on (the
 exception page with the request context, the dev dashboard where an app mounts it), the default bind address in
 development is `127.0.0.1`, not `0.0.0.0`: a process that forgot its `CRYSTAL_ENV` is reachable from the machine only.
 
@@ -34886,11 +34897,10 @@ The rest of this page is about requests and responses only.
 
 ### Traditional approach
 
-In many frameworks, request handling is implicit. In a Rails controller the shape of the input is spread over the
-file:
+Request handling is often implicit: the handler takes a hash of parameters, and the shape of the input is spread
+over the file:
 
 ```ruby
-# Rails controller
 def create
   @user = User.new(user_params)
   # What is user_params? What fields are allowed?
@@ -36644,10 +36654,10 @@ page explains where Azu puts types, what the compiler checks with them, and what
 
 ## Errors at compile time
 
-In a dynamically typed framework, common errors only appear at runtime:
+In a dynamically typed language, common errors only appear at runtime:
 
 ```ruby
-# Ruby/Rails: the typo is found when a user calls this action
+# Ruby: the typo is found when a user calls this action
 def show
   user = User.find(params[:id])
   render json: user.to_josn

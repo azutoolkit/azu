@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Azu benchmarks: Crystal web framework performance, with caveats</title>
-<meta name="description" content="Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.">
+<title>Azu performance: how it is fast, measured and reproducible</title>
+<meta name="description" content="Why Azu is fast (native code, fibers, a router that does not allocate for static routes), what it measured in requests per second and memory, and the commands to repeat it.">
 
 <link rel="canonical" href="https://azutoolkit.org/performance/">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
-<meta property="og:title" content="Azu benchmarks: Crystal web framework performance, with caveats">
-<meta property="og:description" content="Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.">
+<meta property="og:title" content="Azu performance: how it is fast, measured and reproducible">
+<meta property="og:description" content="Why Azu is fast (native code, fibers, a router that does not allocate for static routes), what it measured in requests per second and memory, and the commands to repeat it.">
 <meta property="og:url" content="https://azutoolkit.org/performance/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Azu, a type-safe web framework for Crystal">
+<meta property="og:image:alt" content="Azu, the full-stack web framework for Crystal">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Azu benchmarks: Crystal web framework performance, with caveats">
-<meta name="twitter:description" content="Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.">
+<meta name="twitter:title" content="Azu performance: how it is fast, measured and reproducible">
+<meta name="twitter:description" content="Why Azu is fast (native code, fibers, a router that does not allocate for static routes), what it measured in requests per second and memory, and the commands to repeat it.">
 
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -76,9 +76,10 @@
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <ul>
         <li><a href="../features/">Features</a></li>
-        <li><a href="../ecosystem/">Toolkit</a></li>
+        <li><a href="../ecosystem/">Ecosystem</a></li>
+        <li><a href="../ecosystem/ai-agents/">AI-native</a></li>
         <li><a href="../performance/" aria-current="page">Performance</a></li>
-        <li><a href="../ecosystem/ai-agents/">AI-Ready</a></li>
+        <li><a href="../dx/">DX</a></li>
         <li><a href="https://azutoolkit.org/docs/">Docs</a></li>
       </ul>
       <div class="nav-actions">
@@ -95,8 +96,15 @@
 <section class="page-hero">
   <div class="wrap">
     <p class="eyebrow">Performance</p>
-    <h1 class="reveal">Measured, with the <span class="stroke amber">caveats<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 70 4, 140 13, 210 7 S 275 6, 296 10"/></svg></span> left in</h1>
-    <p class="lead">Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a reproducible benchmark suite that compares it with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. A second suite compares it <a href="#http2">over HTTP/2</a> with Axum and Actix Web, two Rust frameworks. The numbers below are snapshots, not a promise.</p>
+    <h1 class="reveal">Fast for reasons you can <span class="stroke">check<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">Azu costs little because of how it is built. This page explains the design, shows what it measured, says where it is slow, and gives you the script to run it again.</p>
+    <ul class="proof mt-l">
+      <li><strong>103,784</strong><span class="proof-name">requests/s, plaintext</span><span>Median 0.59 ms, 99th percentile 1.53 ms</span></li>
+      <li><strong>98,249</strong><span class="proof-name">requests/s, JSON</span><span>Median 0.61 ms, 99th percentile 1.55 ms</span></li>
+      <li><strong>61,636</strong><span class="proof-name">requests/s, one row</span><span>Through CQL, from SQLite, as JSON</span></li>
+      <li><strong>21 MB</strong><span class="proof-name">resident after start</span><span>27 MB after the plaintext run with 64 connections</span></li>
+    </ul>
+    <p class="sim">Azu 1.5.3 with its default handlers but no request logger, on two CPUs of a 4 vCPU cloud machine, 2026-12-15. <a href="#method">How it was measured</a></p>
   </div>
 </section>
 
@@ -104,10 +112,35 @@
   <div class="wrap split">
     <div>
       <div class="prose">
-        <h2 class="mt-0" id="method">How it was measured</h2>
-        <p>Measured on 2026-12-15 (UTC): Azu 1.5.3 at commit <code>8af4666</code> with CQL 1.1.2, Kemal 1.15.0, Lucky 1.5.0, Athena 0.23.0, crystal-sqlite3 0.24.0 and Crystal 1.22.1 (<code>--release</code>). The machine is a 4 vCPU cloud virtual machine with the servers on two CPUs and the load generator on the other two; wrk with 64 connections, median of 5 runs of 10 seconds.</p>
-        <p>Each number is requests per second as a percentage of the baseline in the same scenario, a hand-written <code>HTTP::Server</code>. Because server and load generator share one virtual machine, the percentages are the result, not the absolute requests per second.</p>
-        <h2 id="sqlite">Results</h2>
+        <h2 class="mt-0" id="design">Where the time does not go</h2>
+        <ul>
+          <li><strong>Native code.</strong> Crystal compiles through LLVM to one executable. Your code is not interpreted, and there is no warm-up before the first fast request.</li>
+          <li><strong>A fiber per connection.</strong> Code blocks on a socket or a query in the usual reading order, while the scheduler runs other fibers on the same thread. An idle connection holds a fiber and its buffers, not an operating system thread. We have not published a figure for memory per idle connection.</li>
+          <li><strong>Routes found in place.</strong> The router reads the path without splitting it. Finding a static route allocates nothing; a route with parameters allocates their values and the hash that holds them.</li>
+          <li><strong>Structs on the stack.</strong> A struct endpoint is copied by value for each request, so the endpoint itself adds nothing for the garbage collector to clean up.</li>
+          <li><strong>JSON written once.</strong> <code>Azu::Response::Json(T)</code> serializes into the buffered connection, without a complete string in between.</li>
+          <li><strong>Optional means absent.</strong> The dashboard, mail, feature flags and simulator are separate <code>require</code>s. A hook with no subscriber costs a nil check.</li>
+        </ul>
+        <p>One process uses one thread by default. To use more cores, start several processes on one port (<code>PORT_REUSE</code>, on by default) or raise <code>SERVER_THREADS</code>; processes scaled better in our tests. <a href="https://azutoolkit.org/docs/azu/explanation/request-path-performance">Request-path performance</a> · <a href="https://azutoolkit.org/docs/azu/explanation/architecture/performance-design">Performance design</a></p>
+
+        <h2 id="results">What it measured</h2>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Measured numbers, SQLite">
+  <table class="bench-table">
+    <caption>Azu, default stack without the request logger. Memory is the resident size of the one process after the scenario, and it adds up over the rows.</caption>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Requests/s</th><th scope="col">Median</th><th scope="col">p99</th><th scope="col">Memory</th></tr></thead>
+    <tbody><tr><th scope="row">Plaintext</th><td data-kind="azu">103,784</td><td>0.59 ms</td><td>1.53 ms</td><td>27 MB</td></tr>
+<tr><th scope="row">JSON</th><td data-kind="azu">98,249</td><td>0.61 ms</td><td>1.55 ms</td><td>26 MB</td></tr>
+<tr><th scope="row">100 routes</th><td data-kind="azu">86,808</td><td>0.69 ms</td><td>1.70 ms</td><td>27 MB</td></tr>
+<tr><th scope="row">Template</th><td data-kind="azu">25,574</td><td>2.21 ms</td><td>3.77 ms</td><td>31 MB</td></tr>
+<tr><th scope="row">One SQLite row</th><td data-kind="azu">61,636</td><td>1.00 ms</td><td>2.15 ms</td><td>31 MB</td></tr>
+<tr><th scope="row">20 SQLite rows</th><td data-kind="azu">27,511</td><td>2.20 ms</td><td>3.49 ms</td><td>30 MB</td></tr></tbody>
+  </table></div>
+      <div class="prose">
+        <h2 id="method">Method</h2>
+        <p>Measured 2026-12-15 (UTC): Azu 1.5.3 at commit <code>8af4666</code>, CQL 1.1.2 and Crystal 1.22.1, built with <code>--release</code>. The machine is a 4 vCPU cloud VM (Intel Xeon, 16 GB) with the server on two CPUs and the load generator, wrk 4.1.0, on the other two. 64 connections, 2 wrk threads, a 3 second warm-up, then the median of 5 runs of 10 seconds.</p>
+        <p>Absolute numbers belong to that machine. The more useful question is what the framework adds, so the suite also runs a <strong>baseline</strong>: the same routes hand-written on Crystal's standard <code>HTTP::Server</code>, with no router, contracts or middleware. The charts set it to 100.</p>
+        <h2 id="overhead">What the framework costs</h2>
       </div>
       <div class="window bench-box reveal my-m">
         <figure class="bench-panel" id="bench-sqlite-plaintext" data-bench-panel>
@@ -120,18 +153,6 @@
 <div class="bar-row" data-kind="azu-min">
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.8083"></span><span class="bar-value">97</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6833"></span><span class="bar-value">82</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6667"></span><span class="bar-value">80</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3750"></span><span class="bar-value">45<abbr class="bar-star" title="The repetitions disagreed by more than 5 %: indicative only">*</abbr></span></dd>
       </div>
     </dl>
   </figure>
@@ -146,18 +167,6 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.7833"></span><span class="bar-value">94</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6417"></span><span class="bar-value">77</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6000"></span><span class="bar-value">72</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3750"></span><span class="bar-value">45</span></dd>
-      </div>
     </dl>
   </figure>
 <figure class="bench-panel" id="bench-sqlite-routing" data-bench-panel>
@@ -170,18 +179,6 @@
 <div class="bar-row" data-kind="azu-min">
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.7417"></span><span class="bar-value">89</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5667"></span><span class="bar-value">68</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6333"></span><span class="bar-value">76<abbr class="bar-star" title="The repetitions disagreed by more than 5 %: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.4000"></span><span class="bar-value">48</span></dd>
       </div>
     </dl>
   </figure>
@@ -196,18 +193,6 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.4250"></span><span class="bar-value">51<abbr class="bar-star" title="The repetitions disagreed by more than 5 %: indicative only">*</abbr></span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.7083"></span><span class="bar-value">85</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.4167"></span><span class="bar-value">50</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6250"></span><span class="bar-value">75</span></dd>
-      </div>
     </dl>
   </figure>
 <figure class="bench-panel" id="bench-sqlite-db_single" data-bench-panel>
@@ -220,18 +205,6 @@
 <div class="bar-row" data-kind="azu-min">
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.6833"></span><span class="bar-value">82</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6083"></span><span class="bar-value">73</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5833"></span><span class="bar-value">70</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.4250"></span><span class="bar-value">51</span></dd>
       </div>
     </dl>
   </figure>
@@ -246,49 +219,36 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.7083"></span><span class="bar-value">85</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.7917"></span><span class="bar-value">95</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.7583"></span><span class="bar-value">91</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.6833"></span><span class="bar-value">82</span></dd>
-      </div>
     </dl>
   </figure>
         <ul class="legend" aria-hidden="true">
           <li class="l-azu"><i></i> Azu, default stack</li>
           <li class="l-min"><i></i> Azu, minimal stack</li>
-          <li><i></i> other frameworks</li>
         </ul>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, SQLite">
   <table class="bench-table">
     <caption>Requests per second as a percentage of the baseline in the same scenario. * the repetitions disagreed by more than 5 %.</caption>
-    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default stack</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">Kemal</th><th scope="col">Lucky</th><th scope="col">Athena</th><th scope="col">Baseline req/s</th></tr></thead>
-    <tbody><tr><th scope="row">Plaintext</th><td data-kind="azu">85</td><td data-kind="azu-min">97</td><td data-kind="other">82</td><td data-kind="other">80</td><td data-kind="other">45*</td><td class="num-muted">122,508</td></tr>
-<tr><th scope="row">JSON</th><td data-kind="azu">84</td><td data-kind="azu-min">94</td><td data-kind="other">77</td><td data-kind="other">72</td><td data-kind="other">45</td><td class="num-muted">117,123</td></tr>
-<tr><th scope="row">100 routes</th><td data-kind="azu">83</td><td data-kind="azu-min">89</td><td data-kind="other">68</td><td data-kind="other">76*</td><td data-kind="other">48</td><td class="num-muted">104,171</td></tr>
-<tr><th scope="row">Template</th><td data-kind="azu">55</td><td data-kind="azu-min">51*</td><td data-kind="other">85</td><td data-kind="other">50</td><td data-kind="other">75</td><td class="num-muted">46,613</td></tr>
-<tr><th scope="row">One SQLite row</th><td data-kind="azu">76</td><td data-kind="azu-min">82</td><td data-kind="other">73</td><td data-kind="other">70</td><td data-kind="other">51</td><td class="num-muted">80,778</td></tr>
-<tr><th scope="row">20 SQLite rows</th><td data-kind="azu">83</td><td data-kind="azu-min">85</td><td data-kind="other">95</td><td data-kind="other">91</td><td data-kind="other">82</td><td class="num-muted">33,101</td></tr></tbody>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default stack</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">Baseline req/s</th></tr></thead>
+    <tbody><tr><th scope="row">Plaintext</th><td data-kind="azu">85</td><td data-kind="azu-min">97</td><td class="num-muted">122,508</td></tr>
+<tr><th scope="row">JSON</th><td data-kind="azu">84</td><td data-kind="azu-min">94</td><td class="num-muted">117,123</td></tr>
+<tr><th scope="row">100 routes</th><td data-kind="azu">83</td><td data-kind="azu-min">89</td><td class="num-muted">104,171</td></tr>
+<tr><th scope="row">Template</th><td data-kind="azu">55</td><td data-kind="azu-min">51*</td><td class="num-muted">46,613</td></tr>
+<tr><th scope="row">One SQLite row</th><td data-kind="azu">76</td><td data-kind="azu-min">82</td><td class="num-muted">80,778</td></tr>
+<tr><th scope="row">20 SQLite rows</th><td data-kind="azu">83</td><td data-kind="azu-min">85</td><td class="num-muted">33,101</td></tr></tbody>
   </table></div>
       <div class="prose">
-        <p class="fine mt-s">The WebSocket scenario is left out: Lucky and Athena have no WebSocket support, and for the others the load generator was the limit, so it says nothing about who is faster.</p>
-        <h2 id="reading">Good to know when you read it</h2>
+        <h2 id="reading">Reading it fairly</h2>
         <ul>
-          <li><strong>Two Azu rows.</strong> The default stack runs <code>RequestId</code>, <code>SecurityHeaders</code> and <code>Static</code> on every request and sends seven more headers. The minimal stack is the router, the endpoint, <code>Rescuer</code> and the small wrapper every <code>Azu::App</code> puts in front of the chain. The gap between the rows is what the default middleware costs.</li>
-          <li><strong>Templates are the weak spot.</strong> Jinja (Crinja) templates are parsed once at boot but interpreted on every render; Kemal, Athena and the baseline run ECR that the compiler turned into plain code. With the same compiled ECR template in the Azu app, the scenario measured 91 % (default stack) and 96 % (minimal). The row compares template systems, not routers.</li>
-          <li><strong>The ORM costs something.</strong> Azu is the only app going through an ORM (CQL); the others call SQLite directly. With raw SQLite in the same Azu app the 20 row scenario measured 93 to 96 % and the one row scenario 83 to 88 %.</li>
-          <li><strong>One shared VM is noisy.</strong> Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.</li>
+          <li><strong>Two Azu rows.</strong> The default stack adds a request id, security headers and static files, and sends seven more headers. The minimal stack is the router, the endpoint and error handling. Both leave out the request logger.</li>
+          <li><strong>Templates are the weak spot.</strong> Jinja templates are parsed at boot but interpreted on each render; the baseline's are compiled. With the same compiled template, Azu measured 91 % (default) and 96 % (minimal).</li>
+          <li><strong>The ORM is included.</strong> Azu goes through CQL, the baseline calls SQLite directly. With raw SQLite in the same app the 20 row scenario measured 93 to 96 %, the one row scenario 83 to 88 %.</li>
+          <li><strong>A shared VM is noisy.</strong> Read a difference of a few points as nothing, and do not compare these with numbers from another machine.</li>
+          <li><strong>Azu has moved on.</strong> The current release is 1.24.0; this snapshot has not been repeated on it.</li>
         </ul>
 
         <h2 id="postgres">On PostgreSQL</h2>
-        <p>The two database scenarios again, against PostgreSQL 16 instead of SQLite (2026-12-16, Azu 1.5.4 at commit <code>0c89a85</code>, CQL 1.1.2, crystal-pg 0.32.0, same machine and load). The baseline, Kemal, Lucky and Athena use crystal-pg; Azu goes through CQL, which talks to PostgreSQL with its own driver.</p>
+        <p>The database scenarios again on PostgreSQL 16 (2026-12-16, Azu 1.5.4 at commit <code>0c89a85</code>, CQL 1.1.2), on the same machine and load. The database shared the server's two CPUs.</p>
       </div>
       <div class="window bench-box reveal my-m">
         <figure class="bench-panel" id="bench-postgres-db_single" data-bench-panel>
@@ -301,18 +261,6 @@
 <div class="bar-row" data-kind="azu-min">
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.9167"></span><span class="bar-value">110</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8167"></span><span class="bar-value">98</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8000"></span><span class="bar-value">96</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.7333"></span><span class="bar-value">88</span></dd>
       </div>
     </dl>
   </figure>
@@ -327,48 +275,31 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.6917"></span><span class="bar-value">83</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Kemal</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8250"></span><span class="bar-value">99</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Lucky</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8167"></span><span class="bar-value">98</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Athena</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.7000"></span><span class="bar-value">84<abbr class="bar-star" title="The repetitions disagreed by more than 5 %: indicative only">*</abbr></span></dd>
-      </div>
     </dl>
   </figure>
         <ul class="legend" aria-hidden="true">
           <li class="l-azu"><i></i> Azu, default stack</li>
           <li class="l-min"><i></i> Azu, minimal stack</li>
-          <li><i></i> other frameworks</li>
         </ul>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, PostgreSQL">
   <table class="bench-table">
     <caption>Requests per second as a percentage of the baseline in the same scenario. * the repetitions disagreed by more than 5 %.</caption>
-    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default stack</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">Kemal</th><th scope="col">Lucky</th><th scope="col">Athena</th><th scope="col">Baseline req/s</th></tr></thead>
-    <tbody><tr><th scope="row">One PostgreSQL row</th><td data-kind="azu">109</td><td data-kind="azu-min">110</td><td data-kind="other">98</td><td data-kind="other">96</td><td data-kind="other">88</td><td class="num-muted">32,144</td></tr>
-<tr><th scope="row">20 PostgreSQL rows</th><td data-kind="azu">83</td><td data-kind="azu-min">83</td><td data-kind="other">99</td><td data-kind="other">98</td><td data-kind="other">84*</td><td class="num-muted">25,233</td></tr></tbody>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default stack</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">Baseline req/s</th></tr></thead>
+    <tbody><tr><th scope="row">One PostgreSQL row</th><td data-kind="azu">109</td><td data-kind="azu-min">110</td><td class="num-muted">32,144</td></tr>
+<tr><th scope="row">20 PostgreSQL rows</th><td data-kind="azu">83</td><td data-kind="azu-min">83</td><td class="num-muted">25,233</td></tr></tbody>
   </table></div>
       <div class="prose">
         <ul class="mt-m">
-          <li><strong>The database is most of this measurement.</strong> PostgreSQL ran with its default settings on the same two CPUs as the app, over TCP on localhost without TLS, behind a pool of four connections per app. The frameworks sit closer together than on SQLite because they mostly wait for the same database.</li>
-          <li><strong>Above 100 is the driver, not the framework.</strong> crystal-pg sends the statement to be parsed on every execution; CQL's driver prepares it once per connection and reuses it. With CQL on crystal-pg the same Azu app measured 103 %, and with crystal-pg and no ORM 98 to 102 %. Read the one-row numbers as "level with the others, plus what a prepared statement saves".</li>
-          <li><strong>20 rows: the ORM path is behind, as on SQLite.</strong> The same Azu app measured 91 % with CQL on crystal-pg and 98 to 100 % with crystal-pg and no ORM.</li>
-          <li><strong>The tail latencies are odd, and unexplained.</strong> Every app that calls crystal-pg directly, the baseline included, reported a median near 0.2 ms and a 99th percentile near 197 ms; the Azu builds that go through CQL did not. Treat it as an observation to reproduce: the <a href="https://github.com/azutoolkit/azu/blob/master/README.md#on-postgresql">README</a> has the detail.</li>
-          <li><strong>Nobody else uses an ORM here, by our choice.</strong> Lucky has one for PostgreSQL (Avram), but its app keeps the raw queries it uses on SQLite, so Azu is still the only app paying for an ORM.</li>
+          <li><strong>Above 100 is the driver.</strong> CQL's PostgreSQL driver prepares a statement once per connection and reuses it. The baseline's sends it to be parsed on every execution.</li>
+          <li><strong>Twenty rows cost more.</strong> Building twenty models is work the baseline does not do.</li>
         </ul>
 
         <h2 id="http2">Over HTTP/2</h2>
-        <p>With <code>azu/http2</code>, Azu speaks HTTP/2 through the toolkit's own <a href="https://github.com/azutoolkit/http2">http2 shard</a>. Here it runs next to Axum and Actix Web, two Rust frameworks, with the same four routes (2026-12-24 UTC: Azu 1.19.1 at commit <code>6aa44ce</code>, http2 0.2.3, Axum 0.8.9, Actix Web 4.24.2). Every server had one CPU, and h2load two others; medians of 5 runs. Request logging is off for all.</p>
-        <p>These charts count work per second of <strong>CPU time</strong>, because the load generator was close to its own limit against the fastest servers. The bare http2 shard, without a framework, is 100. Do not compare them with the HTTP/1.1 charts above.</p>
+        <p>Many small requests share one connection over HTTP/2, so the protocol layer matters. This compares Azu with the bare <a href="https://github.com/azutoolkit/http2">http2 shard</a> it runs on (2026-12-24, Azu 1.19.1 at commit <code>6aa44ce</code>, http2 0.2.3, one CPU for the server, h2load, median of 5 runs). It counts work per second of <strong>CPU time</strong>, with the shard alone at 100; do not compare it with the HTTP/1.1 charts.</p>
       </div>
       <div class="window bench-box reveal my-m">
-        <figure class="bench-panel" id="bench-http2-frameworks-small-20" data-bench-panel>
+        <figure class="bench-panel" id="bench-http2-small-20" data-bench-panel>
     <figcaption class="bench-caption"><strong>Small responses, 20 at a time</strong><span>http2 shard 1.38 µs of CPU per request = 100</span></figcaption>
     <dl class="bars" aria-label="Small responses, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
       <div class="bar-row" data-kind="azu">
@@ -379,17 +310,9 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.6750"></span><span class="bar-value">81</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Axum</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3500"></span><span class="bar-value">42</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Actix Web</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3167"></span><span class="bar-value">38</span></dd>
-      </div>
     </dl>
   </figure>
-<figure class="bench-panel" id="bench-http2-frameworks-headers-30" data-bench-panel>
+<figure class="bench-panel" id="bench-http2-headers-30" data-bench-panel>
     <figcaption class="bench-caption"><strong>30 response headers, 20 at a time</strong><span>http2 shard 3.00 µs of CPU per request = 100</span></figcaption>
     <dl class="bars" aria-label="30 response headers, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
       <div class="bar-row" data-kind="azu">
@@ -400,17 +323,9 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.6083"></span><span class="bar-value">73</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Axum</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3417"></span><span class="bar-value">41</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Actix Web</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3500"></span><span class="bar-value">42</span></dd>
-      </div>
     </dl>
   </figure>
-<figure class="bench-panel" id="bench-http2-frameworks-body-100k" data-bench-panel>
+<figure class="bench-panel" id="bench-http2-body-100k" data-bench-panel>
     <figcaption class="bench-caption"><strong>100 KB responses</strong><span>http2 shard 179 µs of CPU per MB = 100</span></figcaption>
     <dl class="bars" aria-label="100 KB responses: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
       <div class="bar-row" data-kind="azu">
@@ -421,17 +336,9 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.7500"></span><span class="bar-value">90<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Axum</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.4750"></span><span class="bar-value">57</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Actix Web</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.4750"></span><span class="bar-value">57</span></dd>
-      </div>
     </dl>
   </figure>
-<figure class="bench-panel" id="bench-http2-frameworks-small-1-tls" data-bench-panel>
+<figure class="bench-panel" id="bench-http2-small-1-tls" data-bench-panel>
     <figcaption class="bench-caption"><strong>Small responses, one at a time, TLS</strong><span>http2 shard 11.0 µs of CPU per request = 100</span></figcaption>
     <dl class="bars" aria-label="Small responses, one at a time, TLS: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
       <div class="bar-row" data-kind="azu">
@@ -442,17 +349,9 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.7583"></span><span class="bar-value">91</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Axum</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.9167"></span><span class="bar-value">110<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Actix Web</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.9083"></span><span class="bar-value">109</span></dd>
-      </div>
     </dl>
   </figure>
-<figure class="bench-panel" id="bench-http2-frameworks-upload" data-bench-panel>
+<figure class="bench-panel" id="bench-http2-upload" data-bench-panel>
     <figcaption class="bench-caption"><strong>Upload, 10 MB</strong><span>http2 shard 319 µs of CPU per MB = 100</span></figcaption>
     <dl class="bars" aria-label="Upload, 10 MB: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.8333">
       <div class="bar-row" data-kind="azu">
@@ -463,177 +362,69 @@
         <dt class="bar-label">Azu <span class="bar-note">minimal stack</span></dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:0.8333"></span><span class="bar-value">100</span></dd>
       </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Axum</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.9667"></span><span class="bar-value">116</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">Actix Web</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8833"></span><span class="bar-value">106</span></dd>
-      </div>
     </dl>
   </figure>
         <ul class="legend" aria-hidden="true">
-          <li class="l-azu"><i></i> Azu, default stack without the request logger</li>
+          <li class="l-azu"><i></i> Azu, default stack</li>
           <li class="l-min"><i></i> Azu, minimal stack</li>
-          <li><i></i> other frameworks</li>
         </ul>
       </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, HTTP/2, web frameworks">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, HTTP/2">
   <table class="bench-table">
     <caption>Work per second of CPU time as a percentage of the bare http2 shard in the same row. * the runs varied by more than 10 % around the median.</caption>
-    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default, no log</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">Axum</th><th scope="col">Actix Web</th><th scope="col">http2 shard, CPU</th></tr></thead>
-    <tbody><tr><th scope="row">Small responses, 20 at a time</th><td data-kind="azu">49</td><td data-kind="azu-min">81</td><td data-kind="other">42</td><td data-kind="other">38</td><td class="num-muted">1.38 µs/req</td></tr>
-<tr><th scope="row">30 response headers, 20 at a time</th><td data-kind="azu">51*</td><td data-kind="azu-min">73</td><td data-kind="other">41</td><td data-kind="other">42</td><td class="num-muted">3.00 µs/req</td></tr>
-<tr><th scope="row">100 KB responses</th><td data-kind="azu">85*</td><td data-kind="azu-min">90*</td><td data-kind="other">57</td><td data-kind="other">57</td><td class="num-muted">179 µs/MB</td></tr>
-<tr><th scope="row">Small responses, one at a time, TLS</th><td data-kind="azu">88</td><td data-kind="azu-min">91</td><td data-kind="other">110*</td><td data-kind="other">109</td><td class="num-muted">11.0 µs/req</td></tr>
-<tr><th scope="row">Upload, 10 MB</th><td data-kind="azu">100</td><td data-kind="azu-min">100</td><td data-kind="other">116</td><td data-kind="other">106</td><td class="num-muted">319 µs/MB</td></tr></tbody>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Azu <span class="bar-note">default, no log</span></th><th scope="col">Azu <span class="bar-note">minimal stack</span></th><th scope="col">http2 shard, CPU</th></tr></thead>
+    <tbody><tr><th scope="row">Small responses, 20 at a time</th><td data-kind="azu">49</td><td data-kind="azu-min">81</td><td class="num-muted">1.38 µs/req</td></tr>
+<tr><th scope="row">30 response headers, 20 at a time</th><td data-kind="azu">51*</td><td data-kind="azu-min">73</td><td class="num-muted">3.00 µs/req</td></tr>
+<tr><th scope="row">100 KB responses</th><td data-kind="azu">85*</td><td data-kind="azu-min">90*</td><td class="num-muted">179 µs/MB</td></tr>
+<tr><th scope="row">Small responses, one at a time, TLS</th><td data-kind="azu">88</td><td data-kind="azu-min">91</td><td class="num-muted">11.0 µs/req</td></tr>
+<tr><th scope="row">Upload, 10 MB</th><td data-kind="azu">100</td><td data-kind="azu-min">100</td><td class="num-muted">319 µs/MB</td></tr></tbody>
   </table></div>
       <div class="prose">
         <ul class="mt-m">
-          <li><strong>Ahead when requests come together.</strong> With 20 small requests at a time, the minimal stack does about twice the work of Axum and Actix Web for the same CPU time; the default stack without its logger does 1.2 to 1.3 times. A browser that loads a page over one connection sends requests this way.</li>
-          <li><strong>Behind on two loads.</strong> Axum and Actix Web need less CPU time for single small requests over TLS, and Axum for uploads.</li>
-          <li><strong>The default stack costs about 1 µs a request.</strong> It writes a request id and six security headers, which the other two do not send here. <strong>Azu's request logger adds another 1.4 µs,</strong> and with it Azu is behind both on small responses sent together.</li>
-          <li><strong>For more cores, start more processes.</strong> With <code>SERVER_THREADS=2</code> on two CPUs, the minimal stack served 1.4 times as many small responses and no more with 30 headers; a profile showed the threads waiting for the garbage collector's lock. Two processes on one port served 1.4 to 1.8 times as many. A second thread gave Actix Web 1.8 to 2.1 times as many and Axum about the same number, and we did not look into why.</li>
+          <li><strong>The default stack costs about 1 µs a request</strong> here, for a request id and six security headers. The request logger, off in this chart, adds another 1.4 µs.</li>
+          <li><strong>These handlers do almost nothing.</strong> The chart shows what the framework costs, not how fast your application will be.</li>
         </ul>
-
-        <h2 id="http2-servers">The HTTP/2 server next to others</h2>
-        <p>The http2 shard without a framework, next to h2o (C), hyper (Rust, the server under Axum) and Go's <code>net/http</code>: h2o at commit <code>52a3476</code>, hyper 1.13.1 and Go 1.27.5, on the same machine the day before (UTC).</p>
-      </div>
-      <div class="window bench-box reveal my-m">
-        <figure class="bench-panel" id="bench-http2-servers-small-20" data-bench-panel>
-    <figcaption class="bench-caption"><strong>Small responses, 20 at a time</strong><span>http2 shard 1.37 µs of CPU per request = 100</span></figcaption>
-    <dl class="bars" aria-label="Small responses, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
-      <div class="bar-row" data-kind="azu">
-        <dt class="bar-label">http2 shard</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8914"></span><span class="bar-value">156<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.2800"></span><span class="bar-value">49</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.0229"></span><span class="bar-value">4</span></dd>
-      </div>
-    </dl>
-  </figure>
-<figure class="bench-panel" id="bench-http2-servers-headers-30" data-bench-panel>
-    <figcaption class="bench-caption"><strong>30 response headers, 20 at a time</strong><span>http2 shard 3.46 µs of CPU per request = 100</span></figcaption>
-    <dl class="bars" aria-label="30 response headers, 20 at a time: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
-      <div class="bar-row" data-kind="azu">
-        <dt class="bar-label">http2 shard</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5771"></span><span class="bar-value">101<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3143"></span><span class="bar-value">55</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.0343"></span><span class="bar-value">6</span></dd>
-      </div>
-    </dl>
-  </figure>
-<figure class="bench-panel" id="bench-http2-servers-small-20-tls" data-bench-panel>
-    <figcaption class="bench-caption"><strong>Small responses, 20 at a time, TLS</strong><span>http2 shard 1.67 µs of CPU per request = 100</span></figcaption>
-    <dl class="bars" aria-label="Small responses, 20 at a time, TLS: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
-      <div class="bar-row" data-kind="azu">
-        <dt class="bar-label">http2 shard</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.8343"></span><span class="bar-value">146<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3200"></span><span class="bar-value">56</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.0286"></span><span class="bar-value">5</span></dd>
-      </div>
-    </dl>
-  </figure>
-<figure class="bench-panel" id="bench-http2-servers-upload" data-bench-panel>
-    <figcaption class="bench-caption"><strong>Upload, 10 MB</strong><span>http2 shard 321 µs of CPU per MB = 100</span></figcaption>
-    <dl class="bars" aria-label="Upload, 10 MB: work per second of CPU time as a percentage of the http2 shard" data-base="http2 shard = 100" style="--base:0.5714">
-      <div class="bar-row" data-kind="azu">
-        <dt class="bar-label">http2 shard</dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5714"></span><span class="bar-value">100</span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">h2o <span class="bar-note">C</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.5829"></span><span class="bar-value">102<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">hyper <span class="bar-note">Rust</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.7029"></span><span class="bar-value">123<abbr class="bar-star" title="The runs varied by more than 10 % around the median: indicative only">*</abbr></span></dd>
-      </div>
-<div class="bar-row" data-kind="other">
-        <dt class="bar-label">net/http <span class="bar-note">Go</span></dt>
-        <dd class="bar-track"><span class="bar-fill" style="--f:0.3943"></span><span class="bar-value">69</span></dd>
-      </div>
-    </dl>
-  </figure>
-        <ul class="legend" aria-hidden="true">
-          <li class="l-azu"><i></i> http2 shard, written in Crystal</li>
-          <li><i></i> other servers</li>
-        </ul>
-      </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, HTTP/2, servers">
-  <table class="bench-table">
-    <caption>Work per second of CPU time as a percentage of the bare http2 shard in the same row. * the runs varied by more than 10 % around the median.</caption>
-    <thead><tr><th scope="col">Scenario</th><th scope="col">http2 shard</th><th scope="col">h2o <span class="bar-note">C</span></th><th scope="col">hyper <span class="bar-note">Rust</span></th><th scope="col">net/http <span class="bar-note">Go</span></th><th scope="col">http2 shard, CPU</th></tr></thead>
-    <tbody><tr><th scope="row">Small responses, 20 at a time</th><td data-kind="azu">100*</td><td data-kind="other">156*</td><td data-kind="other">49</td><td data-kind="other">4</td><td class="num-muted">1.37 µs/req</td></tr>
-<tr><th scope="row">30 response headers, 20 at a time</th><td data-kind="azu">100</td><td data-kind="other">101*</td><td data-kind="other">55</td><td data-kind="other">6</td><td class="num-muted">3.46 µs/req</td></tr>
-<tr><th scope="row">Small responses, 20 at a time, TLS</th><td data-kind="azu">100</td><td data-kind="other">146*</td><td data-kind="other">56</td><td data-kind="other">5</td><td class="num-muted">1.67 µs/req</td></tr>
-<tr><th scope="row">Upload, 10 MB</th><td data-kind="azu">100</td><td data-kind="other">102*</td><td data-kind="other">123*</td><td data-kind="other">69</td><td class="num-muted">321 µs/MB</td></tr></tbody>
-  </table></div>
-      <div class="prose">
-        <ul class="mt-m">
-          <li><strong>h2o is the one to beat.</strong> It does about one and a half times the shard's work on small responses. With 30 headers and for uploads they are level.</li>
-          <li><strong>Go is far behind here.</strong> One difference we counted: with 20 requests at a time it writes to the socket about 1.6 times for every response, while hyper, h2o and the shard send 20 responses with one write. In an application that does real work, that matters much less.</li>
-          <li><strong>These handlers do almost nothing,</strong> on one shared virtual machine. The charts show what a server costs, not how fast your application will be.</li>
-        </ul>
+        <p>HTTP/3 is experimental and has no published benchmark.</p>
 
         <h2 id="reproduce">Run it yourself</h2>
-        <p>The raw snapshots are committed, and one script reproduces the HTTP/1.1 ones on your own machine. Method, fairness rules and known confounds are in the benchmark README.</p>
+        <p>The suite and its raw snapshots are in the repository. From a checkout, with Crystal, Node and wrk installed:</p>
         <div class="window" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
-          <pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">scripts</span>/bench.sh              <span class="tok-c"># the suite on SQLite</span>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+<pre class="code" data-lang="sh" aria-label="Running the benchmark suite" tabindex="0"><code><span class="tok-d">scripts</span>/bench.sh              <span class="tok-c"># the suite on SQLite</span>
 <span class="tok-d">scripts</span>/bench.sh <span class="tok-y">--postgres</span>   <span class="tok-c"># the two database scenarios on PostgreSQL</span></code></pre>
-        </div>
+</div>
         <ul>
-          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/README.md">benchmark/README.md</a>: method, fairness rules, known confounds</li>
-          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.md">The SQLite snapshot</a> and <a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.md">the PostgreSQL snapshot</a>: every run, latency and memory (the SQLite snapshot's app table labels Kemal "1.9.0"; its shard list shows the 1.15.0 that was measured)</li>
-          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/http2/README.md">benchmark/http2/README.md</a>: the HTTP/2 servers, how to build and measure them, and <a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-24-http2-0.2.3-azu1.19.1.md">the HTTP/2 snapshot</a> with every load, downloads included</li>
-          <li><a href="https://github.com/azutoolkit/azu/blob/master/README.md#performance">The README's performance section</a>: every caveat in full</li>
-          <li><a href="https://azutoolkit.org/docs/azu/explanation/request-path-performance">Request-path performance</a>: typed endpoints, multi-core configuration and streaming tradeoffs</li>
+          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/README.md">Method and fairness rules</a>, with the known confounds</li>
+          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-15-v1.5.3-cql1.1.2-cr1.22.1.md">SQLite snapshot</a> and <a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1.md">PostgreSQL snapshot</a>: every run, latency and memory</li>
+          <li><a href="https://github.com/azutoolkit/azu/blob/master/benchmark/http2/README.md">The HTTP/2 suite</a> and <a href="https://github.com/azutoolkit/azu/blob/master/benchmark/snapshots/2026-12-24-http2-0.2.3-azu1.19.1.md">its snapshot</a></li>
         </ul>
       </div>
     </div>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
       <ul>
-        <li><a href="#method">How it was measured</a></li>
-        <li><a href="#sqlite">Results</a></li>
-        <li><a href="#reading">Good to know</a></li>
+        <li><a href="#design">The design</a></li>
+        <li><a href="#results">What it measured</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#overhead">What it costs</a></li>
+        <li><a href="#reading">Reading it fairly</a></li>
         <li><a href="#postgres">On PostgreSQL</a></li>
         <li><a href="#http2">Over HTTP/2</a></li>
-        <li><a href="#http2-servers">The HTTP/2 server</a></li>
         <li><a href="#reproduce">Run it yourself</a></li>
       </ul>
     </aside>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1344" role="img" aria-label="Azu"><g transform="translate(0,1344) scale(1,-1)" fill="currentColor"><path d="M1438 1341 c-3 -3 -5 -3 -21 -6 -4 -1 -9 -2 -11 -4 -3 -1 -7 -2 -11 -3 -3 -1 -7 -2 -10 -4 -3 -2 -7 -3 -10 -4 -4 0 -6 -1 -9 -4 -4 -3 -5 -3 -11 -4 -2 -1 -5 -2 -7 -4 -1 -2 -4 -3 -6 -4 -3 0 -6 -2 -8 -4 -2 -1 -6 -3 -8 -4 -2 -1 -5 -2 -7 -4 -1 -2 -5 -3 -7 -4 -2 0 -5 -2 -7 -4 -2 -2 -4 -4 -6 -4 -2 -1 -4 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -4 -2 -5 -4 -1 -1 -5 -3 -7 -5 -3 -1 -5 -3 -6 -3 -1 -1 -3 -3 -5 -4 -2 0 -5 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -3 -3 -1 -1 -4 -3 -7 -5 -3 -2 -6 -4 -6 -4 -1 -1 -2 -3 -4 -4 -2 -1 -5 -3 -7 -4 -8 -7 -13 -11 -15 -12 -2 -1 -5 -3 -7 -4 -2 -2 -4 -4 -6 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -6 -4 -3 -1 -6 -3 -7 -5 -1 -1 -4 -3 -7 -4 -2 0 -4 -2 -4 -2 0 -2 -5 -4 -9 -5 -3 -1 -6 -2 -7 -4 -2 -2 -5 -3 -8 -4 -4 -1 -7 -2 -8 -4 -2 -2 -5 -3 -8 -4 -3 -1 -5 -2 -7 -4 -2 -3 -4 -3 -9 -4 -4 -1 -7 -2 -9 -3 -1 -1 -5 -3 -7 -4 -3 -2 -6 -4 -7 -5 -2 -1 -4 -3 -5 -4 -3 -1 -15 -13 -24 -23 -6 -6 -6 -13 0 -20 2 -1 4 -5 5 -7 1 -2 3 -4 5 -5 2 -1 5 -3 8 -5 2 -2 5 -4 6 -4 0 0 4 -2 8 -3 5 -3 10 -4 16 -5 4 -1 13 -3 19 -5 6 -1 14 -3 16 -3 4 0 6 -1 10 -4 l4 -4 10 0 c10 0 12 1 16 5 2 1 5 2 9 3 4 1 6 2 8 4 2 2 5 3 9 4 3 1 7 2 9 4 3 2 6 3 9 4 2 0 5 2 7 3 3 4 6 5 9 5 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 2 0 5 2 7 4 2 1 5 3 8 4 2 1 5 2 6 4 2 1 5 3 8 4 3 2 8 6 15 13 5 5 11 10 13 11 1 1 3 3 4 4 1 2 2 3 2 3 0 0 3 2 5 4 3 2 6 5 9 6 2 1 4 3 5 4 1 1 5 2 8 3 3 1 8 2 12 4 12 5 25 6 28 2 3 -2 2 -12 0 -24 -1 -4 -3 -10 -4 -14 0 -3 -1 -8 -1 -11 0 -3 -1 -7 -3 -12 -2 -4 -4 -9 -5 -12 -1 -4 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -4 -3 -7 -4 -8 -1 -2 -3 -5 -4 -8 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -7 -2 -1 -3 -5 -4 -7 -1 -2 -3 -5 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -5 -8 -2 -2 -2 -5 -3 -9 0 -8 -1 -9 -4 -14 -2 -2 -4 -5 -4 -8 -1 -2 -3 -6 -4 -8 -3 -3 -5 -9 -5 -12 0 0 -1 -3 -3 -5 -2 -2 -3 -6 -4 -8 0 -2 -2 -6 -3 -7 -1 -1 -3 -5 -5 -8 -1 -3 -3 -7 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -6 -1 -2 -3 -6 -4 -8 -2 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -3 -4 -5 -3 -6 -12 -16 -15 -18 -3 -1 -10 -1 -12 0 -1 0 -3 2 -4 3 -4 7 -5 6 -16 -5 -12 -12 -15 -17 -17 -21 -1 -1 -3 -3 -4 -4 -1 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -2 -3 -4 -4 -7 -1 -2 -3 -6 -4 -7 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -3 -6 -1 -1 -3 -3 -4 -5 -2 -4 -8 -11 -13 -16 -1 -2 -3 -5 -4 -6 -1 -2 -3 -4 -4 -4 0 -1 -2 -3 -4 -6 -2 -3 -5 -8 -8 -11 -3 -4 -6 -8 -8 -10 -1 -3 -3 -5 -4 -5 0 -1 -2 -3 -4 -6 -1 -3 -4 -7 -5 -9 -2 -2 -5 -6 -7 -8 -1 -2 -4 -5 -5 -8 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -2 -3 -5 -4 -7 -1 -2 -3 -5 -4 -6 -1 -2 -3 -5 -4 -7 -1 -3 -3 -6 -4 -7 -2 -3 -5 -11 -5 -15 0 -6 6 -7 11 -2 5 5 10 6 14 3 4 -3 4 -3 -1 -15 -4 -13 -5 -25 -2 -31 2 -4 2 -5 0 -8 -1 -4 -1 -6 1 -11 2 -5 3 -10 0 -12 -2 -3 -4 -2 -8 1 -2 2 -7 5 -10 7 l-7 4 -5 -4 c-9 -9 -14 -14 -16 -18 -2 -2 -6 -7 -9 -11 -4 -4 -7 -7 -7 -7 0 -1 -2 -3 -4 -5 -3 -3 -7 -7 -9 -10 -2 -3 -6 -7 -8 -9 -5 -5 -8 -9 -11 -14 -2 -2 -7 -9 -13 -15 -5 -6 -10 -13 -11 -14 -1 -2 -3 -3 -3 -3 -1 0 -5 -6 -13 -16 -6 -8 -10 -13 -20 -25 -6 -7 -10 -12 -12 -15 -2 -3 -5 -7 -8 -10 -3 -4 -6 -8 -7 -10 -2 -2 -4 -5 -6 -7 -2 -2 -3 -4 -3 -4 0 -1 -2 -5 -11 -15 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -4 0 -1 -2 -4 -4 -7 -1 -3 -4 -6 -5 -7 -1 -1 -2 -3 -3 -5 -1 -2 -2 -4 -4 -5 -1 0 -3 -3 -4 -6 -1 -2 -3 -6 -4 -7 -2 -2 -3 -4 -3 -6 -1 -1 -3 -5 -5 -7 -2 -2 -4 -5 -4 -6 0 -3 -3 -7 -5 -5 -2 3 -2 8 0 13 1 2 2 5 1 6 0 3 -2 2 -3 -3 -1 -1 -3 -3 -3 -3 -2 0 -6 -4 -7 -8 0 -2 -2 -5 -4 -8 -2 -2 -4 -5 -4 -5 0 -1 -1 -3 -2 -4 -6 -5 -7 -16 -5 -45 1 -14 1 -17 4 -23 2 -5 3 -11 4 -15 1 -4 2 -8 4 -10 2 -3 3 -5 3 -5 0 -4 2 -9 5 -12 1 -2 3 -5 4 -7 1 -2 3 -6 5 -8 2 -2 3 -3 3 -4 0 -1 4 -5 13 -15 3 -2 6 -5 7 -6 2 -1 3 -2 4 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -4 1 -1 4 -3 8 -4 3 -2 6 -3 6 -4 1 -1 3 -3 7 -4 3 -1 7 -3 8 -4 2 -2 6 -3 9 -4 3 -1 8 -3 10 -4 3 -2 7 -3 12 -4 3 -1 10 -3 13 -4 5 -2 10 -3 17 -4 5 0 14 -2 20 -3 14 -4 29 -5 65 -5 34 0 44 1 53 4 4 2 9 3 18 4 10 1 13 1 19 4 5 2 10 3 16 4 7 1 10 2 15 4 4 2 8 3 14 4 6 1 10 2 14 4 4 2 9 3 13 4 4 1 11 3 15 4 4 2 10 4 13 4 3 1 8 2 11 4 4 2 8 3 13 4 6 1 9 1 12 4 4 2 7 3 13 4 9 1 10 1 15 5 2 1 6 2 10 3 4 0 10 2 14 4 4 2 10 4 14 4 4 1 10 2 13 4 4 2 8 3 14 4 4 1 11 2 16 5 5 1 10 3 11 3 4 0 7 1 10 5 1 1 4 2 7 3 2 1 5 2 6 3 2 3 6 5 9 5 2 0 4 1 6 3 5 4 7 5 11 5 2 0 7 2 11 5 2 1 5 3 9 3 4 1 8 2 10 4 3 2 7 3 11 4 3 1 6 2 8 3 5 3 9 5 12 5 4 0 7 1 11 4 1 1 5 3 8 4 4 0 8 2 11 4 2 1 7 3 10 4 3 1 7 2 9 4 2 1 5 3 8 4 3 1 6 3 7 4 0 1 3 3 6 4 3 2 7 4 9 5 2 1 5 2 9 2 6 0 11 2 14 6 2 2 4 3 5 3 1 0 3 1 5 3 1 2 4 4 7 5 2 0 5 3 7 4 2 2 5 4 7 4 1 1 4 2 5 3 1 1 3 3 6 4 2 1 5 4 7 6 2 1 5 3 5 3 1 0 3 1 6 2 6 3 14 6 17 6 1 0 4 1 6 2 1 1 5 4 7 6 8 5 11 15 7 18 -3 3 -6 3 -15 1 -4 -2 -8 -3 -9 -3 -2 0 -6 -2 -7 -5 -2 -3 -5 -4 -8 -3 -6 1 -6 6 0 9 2 1 5 3 7 5 1 2 4 4 5 5 4 3 3 7 -4 15 l-7 6 -16 0 c-20 0 -29 -1 -36 -5 -3 -1 -9 -2 -13 -3 -4 0 -8 -2 -9 -2 -2 -1 -3 -3 -5 -4 -1 0 -4 -1 -7 -2 -4 -1 -8 -2 -11 -4 -2 -1 -7 -3 -10 -4 -4 -1 -7 -2 -10 -4 -2 -2 -3 -3 -4 -3 -3 0 -11 -3 -14 -5 -4 -2 -9 -4 -14 -4 -1 0 -4 -1 -7 -3 -3 -3 -6 -3 -12 -4 -4 -1 -11 -2 -15 -3 -5 -1 -11 -3 -14 -4 -3 0 -12 -1 -21 -2 -14 -1 -15 -1 -20 -4 -2 -1 -7 -3 -10 -4 -3 -1 -7 -2 -8 -4 -2 -2 -6 -3 -9 -4 -3 -1 -6 -3 -7 -4 -2 -2 -6 -3 -13 -4 -2 -1 -5 -2 -7 -4 -8 -7 -20 -4 -22 7 -1 5 -2 6 -14 5 -10 -1 -11 -1 -15 -4 -3 -1 -8 -3 -11 -4 -4 -1 -6 -2 -8 -4 -1 -1 -5 -3 -8 -4 -3 0 -5 -2 -6 -3 -1 -1 -3 -3 -5 -5 -6 -3 -5 -7 3 -8 4 -1 5 -2 3 -5 -1 -2 -4 -3 -10 -4 -6 0 -10 -2 -13 -3 -6 -5 -10 -4 -13 4 -2 6 -3 6 -13 5 -5 0 -12 -2 -14 -3 -3 0 -9 -2 -14 -2 -7 -1 -10 -1 -16 -4 -6 -3 -9 -4 -12 -4 -5 0 -11 -2 -15 -5 -1 -1 -4 -2 -7 -2 -10 -2 -11 -2 -15 -5 -4 -2 -7 -3 -12 -4 -4 0 -8 -2 -12 -4 -4 -2 -8 -3 -13 -4 -5 0 -11 -2 -15 -4 -4 -2 -10 -4 -14 -4 -4 -1 -10 -2 -13 -3 -12 -4 -14 -5 -27 -5 -9 -1 -17 -2 -19 -3 -12 -3 -27 1 -31 9 -2 6 -1 18 3 26 2 3 3 8 4 10 0 2 1 6 3 7 1 2 3 6 4 8 2 2 4 5 5 6 1 1 3 4 5 7 1 2 3 4 3 4 1 0 2 2 3 4 1 3 6 8 10 13 15 16 38 40 42 44 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 2 2 3 4 4 8 0 2 1 7 3 10 1 3 2 7 2 10 1 2 1 5 2 6 0 2 2 5 3 7 2 2 4 6 5 9 1 3 2 6 4 7 1 1 3 5 4 8 0 2 2 6 4 7 2 2 4 5 5 8 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 3 6 2 3 4 6 5 8 1 1 3 3 4 5 2 4 6 9 12 18 3 3 5 6 11 15 4 5 9 12 14 17 2 3 8 8 12 13 9 10 11 12 12 12 1 0 2 1 3 3 1 2 2 3 4 4 1 1 3 3 4 5 1 2 3 4 3 4 1 0 3 2 4 5 2 3 5 6 5 7 1 1 3 3 4 5 1 2 3 4 4 6 1 1 3 3 4 5 1 2 3 4 4 5 1 1 2 4 4 7 1 2 3 5 4 7 1 1 3 3 4 6 1 2 3 6 4 7 2 2 3 5 4 7 1 2 2 5 4 6 1 1 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 7 2 3 3 6 4 6 1 1 2 3 4 6 1 3 3 5 4 6 1 0 3 3 4 5 2 3 4 5 4 5 1 0 2 2 3 4 1 2 5 8 9 12 4 3 8 8 8 9 1 1 5 4 8 8 3 4 7 9 9 11 1 3 2 5 3 6 1 0 2 2 3 5 2 2 4 5 5 6 1 1 2 3 4 5 1 3 3 5 4 5 0 1 2 3 4 6 2 6 6 11 12 16 1 2 3 5 4 6 1 1 2 4 4 6 1 1 4 5 6 8 1 2 4 6 6 9 1 2 3 4 4 5 1 1 3 3 4 5 1 2 3 4 4 5 0 1 2 3 3 6 2 2 4 5 5 7 2 1 4 4 5 6 0 2 2 4 3 5 1 2 3 5 4 8 1 4 3 6 4 7 1 0 2 3 4 6 1 4 3 7 4 8 1 1 3 4 5 6 1 3 2 5 3 6 1 0 2 3 3 5 2 3 4 7 5 8 2 1 4 4 5 7 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 4 7 1 4 3 7 4 8 1 1 3 3 3 6 1 3 4 7 5 9 2 2 4 5 4 6 0 2 1 4 6 12 1 1 2 4 2 6 1 2 2 5 4 7 2 3 3 7 4 9 1 3 2 7 4 9 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 8 1 3 2 8 4 10 2 3 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 11 1 3 2 7 4 10 2 2 3 6 4 9 1 3 2 7 4 10 2 2 3 6 4 8 0 5 1 6 5 12 1 2 2 5 3 8 1 3 2 7 4 10 2 2 3 6 4 9 1 4 2 7 4 10 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 9 1 3 2 6 4 8 1 1 3 5 4 7 2 5 6 10 12 18 2 2 4 6 5 8 1 2 2 5 4 6 1 2 2 6 3 9 1 3 3 8 4 12 3 5 3 7 4 22 1 11 2 17 4 19 2 4 1 12 -2 21 -2 4 -2 5 -1 10 4 12 -4 18 -13 11 -5 -5 -10 -6 -31 -4 -16 1 -17 1 -24 4 -4 2 -9 3 -14 4 -6 1 -10 2 -14 4 -3 2 -7 3 -10 4 -7 0 -23 4 -29 6 -3 0 -7 1 -10 1 -9 0 -12 1 -17 8 -3 3 -5 6 -5 7 0 2 -1 2 -21 2 l-20 0 -3 -3z m-215 -586 c1 -3 1 -9 0 -11 -3 -3 -11 0 -11 5 0 6 9 10 11 6z m-1 -126 c3 -4 0 -11 -5 -11 -5 0 -5 4 -1 9 3 3 4 4 6 2z M662 1269 c-3 -1 -6 -1 -14 -1 -10 1 -12 1 -15 -1 -3 -1 -7 -2 -18 -3 -9 0 -17 -1 -20 -2 -4 -1 -8 -2 -11 -1 -4 0 -5 0 -8 -2 -1 -1 -5 -2 -8 -3 -3 -1 -8 -2 -10 -4 -2 -2 -6 -3 -9 -4 -2 0 -5 -2 -6 -2 -2 -1 -4 -3 -5 -4 -1 -1 -4 -2 -7 -2 -2 -1 -6 -2 -9 -4 -2 -2 -7 -3 -10 -4 -4 -1 -10 -2 -14 -4 -6 -3 -17 -5 -34 -5 -2 0 -4 -1 -7 -3 -2 -2 -5 -4 -6 -4 -2 -1 -3 -2 -4 -3 -1 -1 -3 -3 -6 -4 -3 -2 -7 -4 -8 -6 -2 -2 -4 -3 -5 -3 0 0 -3 -2 -5 -4 -3 -2 -5 -4 -5 -4 -1 0 -4 -2 -6 -4 -3 -2 -6 -4 -6 -4 -1 0 -3 -2 -5 -4 -3 -2 -6 -4 -7 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -7 -4 -2 -2 -5 -4 -6 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -3 -5 -3 -1 -1 -5 -3 -6 -5 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -4 -4 -1 -2 -2 -3 -3 -4 -1 0 -4 -2 -6 -4 -7 -7 -12 -11 -16 -13 -2 0 -5 -2 -6 -4 -2 -1 -5 -5 -8 -7 -3 -2 -6 -6 -7 -7 -2 -1 -4 -4 -6 -5 -1 -2 -4 -5 -5 -7 -1 -3 -6 -9 -11 -14 -6 -6 -11 -12 -12 -14 -1 -3 -3 -6 -5 -7 -1 -2 -2 -5 -3 -7 0 -5 -2 -9 -4 -11 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -1 -2 -3 -6 -4 -10 -1 -3 -3 -7 -4 -9 -2 -1 -3 -4 -4 -6 -1 -2 -2 -3 -5 -4 -5 -1 -8 -4 -12 -11 -2 -3 -4 -6 -5 -8 -3 -3 -5 -6 -9 -14 -1 -2 -4 -5 -5 -7 -2 -1 -4 -4 -5 -7 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -3 -4 -4 -7 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -6 -2 -3 -3 -6 -4 -6 -1 -1 -2 -3 -3 -6 -1 -2 -4 -6 -6 -8 -1 -2 -3 -5 -3 -6 0 -3 -2 -6 -5 -8 -1 -1 -3 -4 -4 -7 0 -3 -2 -6 -3 -7 -1 -1 -3 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -2 -3 -3 -6 -4 -9 -1 -4 -2 -7 -4 -10 -2 -2 -3 -5 -4 -7 -1 -3 -3 -8 -4 -11 -2 -4 -4 -9 -4 -11 -1 -2 -2 -6 -4 -8 -2 -3 -3 -7 -4 -10 -1 -3 -2 -8 -4 -10 -2 -3 -3 -8 -4 -11 -1 -4 -2 -8 -4 -11 -2 -3 -3 -6 -4 -11 -1 -7 -2 -10 -5 -15 -2 -2 -3 -5 -3 -9 -1 -5 -2 -9 -4 -13 -2 -3 -4 -8 -4 -12 -1 -4 -2 -10 -4 -14 -2 -5 -4 -11 -5 -17 0 -6 -2 -13 -3 -15 -1 -3 -3 -9 -3 -14 -2 -21 -4 -31 -8 -33 -1 -1 -1 -17 -1 -46 l0 -45 3 -3 c2 -3 5 -11 5 -16 0 -6 2 -11 4 -15 2 -2 3 -5 4 -8 1 -6 2 -9 4 -12 2 -1 3 -5 4 -8 1 -3 3 -7 4 -8 1 -1 3 -4 5 -7 1 -2 2 -5 3 -5 1 -1 2 -3 4 -6 1 -3 3 -5 4 -6 1 -1 2 -3 4 -4 2 -4 4 -7 12 -15 l6 -6 6 0 c9 1 16 0 22 -4 4 -3 5 -3 14 -3 7 0 11 1 14 2 5 2 15 4 25 5 7 1 11 2 15 4 4 3 7 3 13 4 5 1 10 2 14 4 5 2 9 3 17 4 5 1 13 2 17 3 5 1 10 1 14 0 5 0 6 0 9 2 2 1 5 3 7 3 1 1 3 2 4 3 1 1 4 3 7 5 3 2 7 4 8 5 1 2 3 3 4 3 0 0 3 2 5 4 3 2 5 4 6 4 0 0 2 2 5 3 2 2 5 4 7 5 2 1 4 3 4 4 1 1 3 3 5 4 1 1 3 3 4 4 1 2 2 3 3 4 3 1 41 39 45 46 1 1 3 3 4 3 0 1 2 3 3 6 4 6 7 10 23 25 16 16 21 21 27 24 2 1 4 3 6 4 1 2 3 3 5 4 1 1 3 3 4 4 1 1 3 3 5 4 3 2 6 4 15 16 3 3 6 7 8 9 2 2 3 4 3 4 0 1 13 19 20 27 1 2 3 5 4 7 1 1 3 5 5 7 10 12 12 14 15 18 1 2 4 6 5 8 1 2 3 6 4 7 2 1 3 4 4 6 4 7 9 13 20 24 6 7 12 12 12 14 1 1 6 6 12 12 6 6 11 12 12 13 7 15 13 20 15 15 2 -5 0 -39 -3 -48 -3 -6 -3 -10 -4 -25 -1 -11 -2 -20 -3 -25 -1 -6 -2 -10 -1 -13 0 -3 0 -5 -2 -10 -2 -6 -2 -6 0 -10 1 -4 2 -5 0 -9 0 -2 -1 -10 -2 -19 -1 -13 -1 -17 -4 -25 -2 -8 -3 -14 -4 -26 -1 -9 -2 -18 -3 -19 -1 -4 3 -29 6 -33 3 -5 5 -9 5 -12 0 -2 1 -8 2 -13 1 -7 2 -12 2 -15 -1 -3 0 -10 2 -18 1 -8 2 -15 2 -17 0 -1 1 -5 3 -7 1 -3 3 -7 5 -10 3 -7 17 -20 26 -25 2 -1 4 -3 6 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -3 1 -1 3 -3 6 -5 3 -1 6 -3 6 -5 1 -1 4 -2 6 -3 3 -1 6 -3 8 -4 2 -2 4 -3 6 -4 1 0 5 -1 7 -2 4 -2 5 -2 7 -1 5 2 8 1 12 -1 2 -2 5 -3 7 -4 1 0 5 -2 8 -4 6 -4 10 -4 16 1 4 2 5 3 16 3 10 0 11 1 14 4 4 3 4 3 12 3 13 -2 20 2 18 10 0 4 1 7 6 13 2 2 4 5 4 5 0 1 1 4 3 8 4 7 4 11 0 16 -6 6 -5 10 1 13 4 2 4 6 0 10 -1 2 -4 5 -5 7 -2 6 -4 7 -8 3 -2 -1 -5 -4 -7 -5 -2 0 -5 -3 -7 -4 -5 -5 -9 -4 -17 3 -7 7 -8 9 -9 15 -1 2 -2 5 -4 8 -3 3 -3 6 -4 12 -1 9 -3 18 -5 23 -6 13 -4 89 2 110 2 7 3 14 4 47 1 18 1 26 2 29 1 2 2 5 3 8 1 2 3 6 6 9 2 4 5 7 6 11 1 3 2 7 3 9 1 2 2 7 3 11 0 4 2 9 4 13 3 5 3 7 4 15 1 11 2 17 5 23 2 4 2 9 3 22 1 12 2 19 3 21 2 5 3 12 4 29 3 37 3 40 6 48 1 5 2 11 3 18 1 9 1 11 4 17 2 4 3 9 4 14 1 8 2 11 6 18 1 2 2 5 2 8 0 4 1 8 5 13 1 2 3 6 3 10 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 7 2 8 1 2 3 3 3 5 1 1 2 4 3 8 1 3 2 7 4 9 2 3 3 7 4 10 1 3 2 7 3 9 3 3 5 6 5 10 1 2 2 5 4 8 2 2 4 7 4 11 1 3 3 8 4 11 2 3 3 8 4 12 0 4 1 9 4 15 6 12 6 35 0 39 -1 2 -3 5 -5 7 -4 8 -8 11 -17 11 -38 1 -46 0 -51 -4 -3 -3 -4 -3 -11 -4 -5 0 -8 -1 -10 -3 -1 -1 -4 -3 -5 -4 -2 -1 -5 -3 -8 -4 -4 -3 -6 -3 -13 -1 -3 1 -4 1 -10 -1 -3 -2 -9 -3 -12 -3 -4 -1 -7 -2 -9 -3 -1 -1 -4 -3 -7 -4 -2 -1 -6 -4 -8 -5 -1 -2 -7 -7 -12 -12 -18 -17 -50 -49 -61 -63 -3 -2 -6 -6 -8 -8 -2 -2 -5 -5 -5 -7 -1 -1 -3 -3 -4 -4 0 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -4 -4 -7 0 -3 -2 -7 -4 -9 -2 -2 -3 -5 -4 -7 -1 -7 -6 -21 -10 -24 -3 -3 -3 -4 0 -8 3 -4 3 -4 -2 -9 -2 -3 -4 -6 -5 -8 -2 -2 -4 -4 -7 -5 -5 -1 -6 -2 -8 -8 -2 -5 -4 -7 -20 -24 -11 -10 -19 -19 -19 -19 0 -1 -2 -3 -4 -5 -2 -3 -5 -6 -5 -8 -1 -3 -3 -5 -4 -6 -3 -4 -4 -8 -4 -18 0 -9 -1 -10 -3 -13 -2 -1 -4 -5 -5 -7 0 -3 -2 -6 -4 -6 -1 -1 -3 -3 -4 -5 -4 -9 -22 -27 -27 -27 -3 0 -5 -4 -5 -9 0 -4 0 -5 -4 -9 -3 -3 -6 -5 -7 -6 -5 -3 -19 -17 -22 -22 -1 -2 -3 -5 -4 -7 -2 -2 -3 -5 -3 -7 -1 -4 -9 -18 -11 -19 -4 -2 -5 -4 -5 -10 0 -3 -1 -6 -1 -8 -3 -5 -11 -12 -15 -14 -2 -2 -6 -4 -7 -5 -1 -2 -4 -4 -6 -5 -2 0 -3 -1 -3 -2 0 -2 -10 -11 -14 -13 -9 -4 -22 -17 -26 -27 -2 -3 -4 -7 -5 -8 -2 -3 -3 -5 -3 -11 0 -7 0 -8 -3 -10 -2 -2 -4 -5 -5 -8 -2 -2 -6 -8 -9 -11 -3 -4 -7 -9 -7 -12 -1 -2 -4 -7 -6 -10 -4 -5 -4 -5 -9 -5 -8 0 -19 -3 -22 -6 -1 -2 -4 -3 -6 -4 -4 0 -8 -2 -10 -4 -1 -1 -3 -3 -5 -4 -3 -1 -5 -2 -6 -3 -1 -1 -4 -4 -6 -6 -12 -8 -15 -10 -16 -11 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -2 -2 -3 -3 -4 -1 0 -9 -7 -18 -16 -18 -18 -20 -19 -25 -15 -3 4 -2 24 2 37 2 5 3 13 4 19 1 6 2 11 4 16 2 5 4 10 4 15 0 4 2 8 3 12 2 3 4 9 5 13 0 4 2 10 4 14 2 3 3 8 4 12 0 3 2 8 4 12 2 3 3 8 4 12 1 4 2 8 4 11 2 3 3 6 4 11 1 4 2 7 4 10 2 3 3 7 4 10 1 3 2 8 4 10 2 3 3 8 4 11 1 3 2 7 4 9 2 2 3 5 4 7 1 6 2 10 5 12 1 1 2 4 3 6 1 6 2 10 5 12 1 1 2 4 3 6 0 4 2 8 5 10 1 1 2 4 3 6 0 4 2 8 4 10 1 1 3 4 4 7 1 3 3 7 4 8 2 1 4 4 4 6 1 3 3 5 4 6 1 2 3 4 4 6 1 3 3 5 11 15 2 2 4 7 5 10 1 3 3 7 4 9 2 2 3 5 4 9 1 4 2 7 4 10 2 2 3 5 4 7 1 6 1 7 4 10 2 2 4 6 5 8 0 2 2 5 3 6 1 2 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 6 1 3 7 10 13 17 7 6 12 12 12 12 0 1 1 4 3 6 2 3 3 7 4 10 1 3 2 6 4 8 2 2 3 6 4 8 1 3 3 7 4 8 1 2 3 5 4 7 1 2 2 5 4 7 1 2 3 5 4 7 0 3 2 6 3 7 2 1 4 5 5 8 2 3 3 6 4 6 0 0 2 3 4 6 2 4 4 7 4 8 1 0 2 2 3 4 1 3 4 6 6 9 8 10 10 13 12 18 0 3 2 7 4 9 1 2 2 5 3 7 1 7 1 8 4 10 1 2 3 4 4 6 1 2 4 6 7 10 3 3 7 8 9 11 2 2 6 6 8 7 9 5 13 12 10 17 -4 5 -3 13 1 15 4 1 34 30 37 35 1 1 3 4 5 7 6 7 6 12 0 14 -8 1 -8 4 -1 11 7 6 12 7 12 0 0 -5 4 -6 10 -3 2 1 3 3 3 4 0 2 -3 5 -5 5 0 0 -2 1 -3 2 -3 2 -2 3 4 6 3 1 5 3 6 4 2 2 3 2 7 2 5 0 6 0 8 4 3 4 5 5 24 6 14 0 15 0 20 3 3 2 7 3 11 4 3 0 8 1 11 2 5 1 6 1 11 0 4 -1 7 -2 9 -2 1 0 3 -1 5 -3 2 -1 5 -3 7 -4 3 -2 7 -5 19 -17 4 -4 9 -8 10 -8 1 -1 2 -2 3 -4 1 -1 3 -3 5 -4 2 -1 5 -2 6 -4 1 -1 5 -3 7 -4 3 -1 6 -3 8 -4 1 -2 4 -3 6 -4 2 -1 6 -2 7 -4 3 -2 6 -3 9 -4 3 -1 7 -2 9 -4 4 -2 6 -3 12 -4 4 -1 10 -2 14 -4 11 -5 25 -5 27 -2 1 1 2 4 2 5 0 5 8 11 11 9 0 -1 2 -1 3 0 5 1 4 5 -1 9 -6 5 -6 8 -3 12 2 3 3 3 8 3 6 0 8 2 8 6 -1 4 -4 8 -8 10 -2 1 -6 4 -8 6 -6 8 -30 32 -37 38 -3 2 -8 6 -11 8 -2 2 -6 6 -8 7 -3 2 -6 4 -8 5 -1 1 -3 3 -4 4 -1 1 -4 3 -8 4 -3 2 -6 3 -6 4 0 1 -5 4 -9 5 -2 0 -5 2 -8 3 -2 2 -6 3 -10 4 -3 0 -7 1 -8 2 -3 2 -14 5 -17 5 -1 0 -4 -1 -6 -2z M2294 1154 c0 -1 -5 -1 -10 -2 -8 -1 -10 -1 -12 -4 -2 -1 -6 -3 -8 -4 -3 -1 -6 -3 -6 -4 -1 -2 -3 -3 -5 -4 -2 -1 -4 -3 -6 -6 -1 -2 -3 -4 -3 -4 -1 0 -2 -2 -4 -5 -1 -3 -3 -7 -4 -8 -1 -1 -3 -4 -5 -6 -1 -3 -3 -5 -3 -6 -1 -1 -3 -3 -4 -6 0 -3 -2 -6 -4 -8 -2 -2 -3 -6 -4 -8 0 -5 -1 -7 -5 -11 -1 -2 -2 -5 -3 -7 -1 -6 -2 -9 -4 -13 -2 -2 -3 -6 -4 -10 -1 -4 -2 -7 -4 -10 -2 -2 -3 -3 -3 -4 0 -3 -3 -12 -5 -16 -1 -3 -3 -8 -4 -11 -1 -3 -3 -7 -4 -9 -2 -2 -3 -6 -4 -9 -1 -3 -2 -6 -4 -9 -2 -2 -4 -6 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -6 -1 -1 -2 -4 -3 -6 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -6 -3 -5 -20 -25 -22 -26 -1 0 -4 -2 -7 -4 -2 -2 -5 -4 -6 -5 -2 -1 -3 -2 -4 -3 -1 -1 -4 -3 -8 -4 l-6 -2 -3 -7 c-1 -4 -3 -8 -4 -9 -3 -4 -4 -7 -5 -15 -1 -6 -1 -9 -4 -13 -2 -2 -3 -6 -3 -7 0 -4 -2 -8 -4 -10 -1 -1 -3 -3 -4 -5 -1 -2 -5 -7 -9 -11 -4 -5 -7 -9 -7 -9 0 -1 -4 -5 -8 -10 -15 -15 -15 -15 -18 -25 -2 -4 -4 -10 -5 -12 0 -2 -1 -6 -1 -10 0 -9 0 -10 -5 -15 -2 -2 -5 -6 -7 -8 -3 -3 -5 -6 -6 -7 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -5 -4 -1 -1 -2 -3 -3 -3 0 -1 -3 -4 -7 -7 l-6 -6 0 -9 c-1 -12 -3 -18 -13 -28 l-4 -4 0 -8 0 -8 -5 -5 c-2 -2 -4 -5 -5 -5 -1 -2 -11 -10 -20 -18 -5 -5 -12 -11 -15 -14 -2 -4 -6 -8 -7 -9 -4 -4 -4 -7 -4 -14 1 -7 -1 -11 -4 -11 -2 0 -4 -1 -6 -2 -8 -6 -12 -9 -12 -11 -1 0 -3 -2 -5 -3 -2 -1 -4 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -5 -7 -9 -4 -4 -8 -9 -10 -11 -1 -2 -4 -6 -7 -9 -3 -4 -6 -8 -7 -10 -3 -6 -8 -6 -10 0 0 2 0 22 0 45 1 43 1 45 5 48 4 2 5 8 3 15 -2 6 0 11 4 15 2 3 4 6 5 8 1 2 2 6 4 7 2 3 3 6 4 9 1 3 2 8 4 10 3 4 3 7 4 14 1 5 2 12 3 16 1 3 2 7 2 9 -1 2 0 7 1 11 1 3 2 8 2 11 1 2 2 6 4 9 2 2 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 10 1 3 3 8 4 12 3 6 5 17 5 27 0 20 0 25 3 31 2 3 3 8 4 12 1 6 2 9 5 12 0 1 2 4 3 7 1 3 3 7 4 7 1 1 3 4 3 7 1 3 3 6 5 7 1 1 3 5 4 8 2 2 3 5 4 5 1 1 2 3 3 6 2 2 4 5 5 6 1 1 2 4 4 7 1 3 3 7 5 8 1 1 3 4 3 7 1 2 3 6 4 7 2 2 3 5 4 7 1 3 2 6 4 9 2 2 3 6 4 11 1 3 2 8 4 11 2 3 2 6 3 16 1 14 1 16 -3 20 -1 1 -3 4 -4 6 -1 1 -3 4 -4 6 -2 2 -6 7 -8 10 -3 3 -8 9 -11 12 -10 10 -12 10 -19 7 -9 -4 -13 -3 -26 10 -11 12 -13 13 -22 13 -12 0 -13 -1 -19 -14 -3 -7 -6 -13 -7 -14 -2 -1 -4 -4 -5 -6 -1 -3 -3 -6 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -4 -8 -1 -3 -2 -5 -1 -7 0 -3 -2 -7 -5 -11 -2 -1 -4 -4 -5 -7 -1 -2 -3 -6 -4 -7 -1 -1 -4 -4 -5 -6 -6 -10 -7 -12 -10 -15 -2 -3 -5 -6 -6 -9 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -1 -2 -3 -6 -5 -8 -2 -1 -4 -5 -4 -7 -1 -3 -3 -6 -5 -9 -1 -2 -3 -6 -4 -8 0 -2 -1 -5 -3 -7 -3 -5 -4 -7 -5 -16 -1 -11 -3 -14 -10 -21 -8 -8 -8 -14 -2 -18 5 -2 8 -1 13 4 7 7 7 7 8 23 1 16 2 19 5 23 1 1 2 3 3 5 1 2 3 6 5 8 1 2 3 5 3 5 0 0 5 6 11 12 5 6 11 12 12 15 1 2 4 5 6 7 1 2 3 5 3 7 1 1 2 4 4 6 1 2 3 7 4 11 0 3 2 9 4 12 2 5 2 9 3 17 l1 10 3 0 4 0 0 -10 c1 -9 1 -10 -2 -19 -2 -5 -4 -12 -4 -16 -1 -5 -2 -8 -5 -13 -2 -4 -4 -10 -4 -12 -1 -3 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -3 -3 -7 -4 -9 -2 -2 -3 -4 -3 -4 0 -3 -2 -9 -5 -12 -1 -2 -3 -5 -4 -7 0 -3 -2 -6 -4 -7 -1 -1 -3 -5 -4 -8 0 -3 -2 -6 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -5 -4 -6 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -7 -1 0 -2 -3 -4 -6 -2 -4 -3 -7 -4 -7 -1 -1 -2 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -3 -3 -6 -1 -3 -4 -7 -5 -9 -2 -2 -4 -5 -4 -6 0 -2 -1 -4 -6 -12 -1 -1 -2 -3 -2 -4 0 -2 -1 -4 -5 -10 -1 -2 -3 -5 -3 -8 -1 -2 -2 -6 -4 -8 -2 -3 -4 -7 -4 -11 -1 -3 -3 -8 -5 -9 -2 -3 -2 -4 -3 -12 -1 -3 -2 -7 -4 -10 -3 -4 -3 -5 -4 -16 -1 -13 -2 -16 -3 -16 -2 0 -3 3 -5 10 -3 10 -7 8 -8 -4 -1 -3 -2 -9 -3 -12 -1 -3 -2 -8 -3 -10 0 -3 -1 -11 -2 -19 -1 -8 -2 -16 -3 -18 -3 -7 -5 -27 -5 -51 0 -19 0 -19 4 -22 4 -1 4 -4 0 -9 -4 -4 -4 -7 -4 -22 0 -12 1 -13 4 -18 1 -2 3 -7 4 -10 1 -3 2 -6 4 -8 1 -1 3 -5 4 -7 1 -3 3 -6 5 -9 2 -2 4 -5 5 -7 6 -9 9 -13 32 -36 9 -9 18 -17 18 -17 1 0 3 -2 5 -3 2 -2 5 -4 6 -5 2 -1 5 -3 7 -5 2 -2 5 -3 6 -3 1 0 6 -2 10 -4 l8 -3 19 0 c18 0 20 0 29 3 5 2 13 3 17 4 7 1 10 2 13 4 3 2 8 4 10 4 3 1 7 2 10 4 2 2 5 3 7 4 3 0 6 2 8 4 2 1 6 4 8 5 2 1 5 2 6 3 1 1 3 3 5 4 2 0 5 3 7 4 1 2 5 5 8 8 7 6 23 21 26 24 1 2 4 6 8 9 3 3 7 8 9 10 2 2 6 6 8 9 1 2 4 6 4 8 1 3 3 6 4 7 2 1 4 4 5 7 0 3 2 6 3 7 0 1 2 3 4 6 1 2 5 8 8 11 4 5 7 8 8 12 1 3 2 5 4 6 1 1 3 3 4 4 1 2 2 3 4 4 1 1 3 3 4 4 0 2 4 6 7 9 4 4 8 9 9 11 2 2 6 7 9 10 3 4 6 7 6 7 0 1 6 8 12 14 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 1 1 3 4 4 6 2 2 3 3 6 4 6 0 6 1 4 5 -1 5 0 7 4 9 7 2 10 -4 6 -9 -2 -3 -2 -3 -1 -6 3 -4 2 -4 -1 -8 -3 -3 -3 -4 -3 -9 0 -4 0 -5 -2 -7 -5 -4 -6 -5 -6 -10 0 -3 0 -5 -3 -7 -2 -1 -3 -3 -3 -4 0 -1 1 -3 3 -4 2 -1 3 -3 3 -5 0 -2 -1 -4 -3 -6 -3 -5 -4 -9 -1 -12 3 -4 3 -6 -1 -9 l-3 -2 0 -25 -1 -24 -2 -7 c-2 -3 -4 -9 -4 -14 -1 -4 -1 -9 -2 -11 0 -1 -1 -5 -3 -7 -2 -3 -3 -7 -4 -10 -1 -3 -2 -7 -3 -8 -3 -5 -3 -7 0 -11 4 -5 4 -12 -1 -22 -4 -9 -5 -20 -2 -30 l1 -6 -2 -2 c-6 -4 -6 -5 -6 -10 0 -3 1 -8 2 -13 2 -7 2 -7 1 -14 -2 -4 -2 -12 -2 -21 -1 -8 -1 -16 -2 -17 -2 -6 -1 -16 2 -23 5 -11 5 -13 1 -18 -5 -5 -5 -4 0 -9 3 -5 4 -6 1 -9 -1 -2 -2 -5 -2 -8 0 -4 0 -8 -1 -9 0 -2 0 -4 2 -8 2 -5 4 -24 3 -28 -1 -1 -1 -4 -1 -6 0 -4 1 -5 7 -4 8 1 10 -3 5 -10 -2 -2 -3 -5 -3 -6 0 0 -2 -3 -4 -5 -2 -3 -3 -5 -3 -7 1 -3 1 -4 9 -7 3 -2 5 -7 6 -20 1 -9 1 -11 4 -17 1 -3 3 -7 4 -9 0 -2 1 -5 3 -7 1 -2 3 -6 5 -8 4 -7 12 -14 17 -16 4 -1 5 -2 7 -7 3 -5 4 -6 8 -9 3 -1 7 -3 8 -5 2 -1 5 -2 8 -3 3 0 7 -2 9 -3 6 -4 8 -5 11 -5 2 0 7 -2 11 -4 7 -3 8 -4 19 -4 6 0 13 0 15 0 2 -1 4 -1 9 2 3 2 9 4 13 5 8 2 9 3 9 8 0 3 1 5 4 8 l4 4 -1 9 c0 7 -1 10 -3 14 -1 2 -3 7 -4 10 -1 3 -2 6 -3 8 -2 1 -4 4 -4 6 -1 2 -4 5 -5 7 -6 7 -11 14 -12 18 -1 2 -3 5 -4 8 -3 4 -4 5 -4 15 0 11 2 24 5 36 3 11 3 23 -2 32 l-3 7 0 40 c0 22 -1 44 -1 50 -1 9 -1 12 0 15 2 3 2 7 1 13 0 9 2 23 5 35 1 3 2 11 2 18 1 14 3 29 6 38 1 3 2 11 3 19 0 15 2 31 4 34 1 2 4 22 4 29 0 7 2 19 5 28 1 4 2 11 3 19 1 8 2 15 4 24 3 12 3 14 3 29 1 16 1 19 4 19 1 0 3 1 4 3 2 2 2 3 3 11 0 7 0 10 1 13 2 2 2 5 1 14 0 8 0 12 1 16 1 2 2 10 3 16 1 10 1 13 4 19 2 4 3 9 4 14 1 4 2 10 4 13 2 4 3 9 4 13 1 4 2 8 4 11 2 3 3 7 4 12 1 3 2 7 3 9 0 1 2 3 3 4 1 1 2 5 2 8 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 8 4 11 2 2 3 7 4 10 1 4 2 7 3 9 5 7 5 7 4 14 0 7 1 11 5 14 0 1 3 4 5 7 1 3 3 5 4 5 1 0 3 4 4 9 0 1 2 5 3 7 2 2 3 7 4 11 1 3 2 7 4 10 3 3 3 6 4 12 1 5 2 9 4 12 2 4 3 8 4 13 1 4 2 10 4 14 2 5 3 11 4 15 1 5 2 11 4 15 2 5 3 10 4 16 1 6 2 11 4 16 2 4 4 11 4 16 1 4 3 12 4 16 3 7 6 20 7 30 0 4 1 6 3 7 2 2 2 3 2 10 0 9 0 9 -3 9 -1 1 -3 3 -5 6 -2 2 -6 8 -10 11 -7 7 -8 7 -13 8 -3 1 -7 2 -8 3 -5 2 -27 2 -32 0 -5 -2 -11 -1 -15 2 -3 2 -6 3 -10 3 -3 1 -6 1 -8 2 -1 0 -2 0 -2 0z m-455 -151 c2 -3 0 -7 -3 -9 -2 -1 -4 -3 -4 -5 -1 -2 -3 -3 -4 -3 -3 0 -3 4 1 8 2 2 4 5 5 7 2 3 3 4 5 2z M1057 589 c-2 -1 -14 -15 -20 -22 -2 -2 -4 -5 -4 -7 -2 -4 -8 -10 -13 -16 -2 -1 -4 -4 -4 -6 -1 -2 -3 -4 -4 -5 0 -1 -2 -3 -3 -5 -1 -2 -3 -5 -5 -6 -1 -2 -3 -5 -5 -7 -1 -3 -2 -5 -3 -5 -1 0 -2 -3 -4 -6 -2 -3 -4 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -6 -2 -1 -3 -4 -4 -6 -1 -2 -3 -5 -5 -7 -1 -2 -3 -4 -3 -5 0 0 -2 -3 -4 -5 -2 -3 -4 -6 -5 -8 0 -1 -1 -4 -3 -6 -2 -4 -2 -7 1 -7 3 0 8 4 22 19 24 24 31 33 37 44 1 2 3 5 4 6 1 1 3 3 4 6 2 3 3 5 4 6 1 0 2 3 4 6 1 4 3 7 4 7 1 1 3 3 4 6 1 2 2 6 4 7 1 1 3 4 4 7 0 2 2 5 3 6 2 1 3 4 4 6 1 2 3 6 4 8 7 9 5 17 -2 13z"/></g></svg></div>
+  <div class="wrap reveal">
+    <h2>Measure your own endpoint</h2>
+    <p class="lead">The API track gets you to a typed JSON endpoint you can point a load generator at.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="../get-started/#api">Build a JSON API <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="../features/">See the features</a>
+    </div>
   </div>
 </section>
 
@@ -644,14 +435,16 @@
     <div class="footer-brand">
       <a class="brand brand-large" href="../" aria-label="Azu home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1344" role="img" aria-label="Azu"><g transform="translate(0,1344) scale(1,-1)" fill="currentColor"><path d="M1438 1341 c-3 -3 -5 -3 -21 -6 -4 -1 -9 -2 -11 -4 -3 -1 -7 -2 -11 -3 -3 -1 -7 -2 -10 -4 -3 -2 -7 -3 -10 -4 -4 0 -6 -1 -9 -4 -4 -3 -5 -3 -11 -4 -2 -1 -5 -2 -7 -4 -1 -2 -4 -3 -6 -4 -3 0 -6 -2 -8 -4 -2 -1 -6 -3 -8 -4 -2 -1 -5 -2 -7 -4 -1 -2 -5 -3 -7 -4 -2 0 -5 -2 -7 -4 -2 -2 -4 -4 -6 -4 -2 -1 -4 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -4 -2 -5 -4 -1 -1 -5 -3 -7 -5 -3 -1 -5 -3 -6 -3 -1 -1 -3 -3 -5 -4 -2 0 -5 -2 -6 -4 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -3 -3 -1 -1 -4 -3 -7 -5 -3 -2 -6 -4 -6 -4 -1 -1 -2 -3 -4 -4 -2 -1 -5 -3 -7 -4 -8 -7 -13 -11 -15 -12 -2 -1 -5 -3 -7 -4 -2 -2 -4 -4 -6 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -6 -4 -3 -1 -6 -3 -7 -5 -1 -1 -4 -3 -7 -4 -2 0 -4 -2 -4 -2 0 -2 -5 -4 -9 -5 -3 -1 -6 -2 -7 -4 -2 -2 -5 -3 -8 -4 -4 -1 -7 -2 -8 -4 -2 -2 -5 -3 -8 -4 -3 -1 -5 -2 -7 -4 -2 -3 -4 -3 -9 -4 -4 -1 -7 -2 -9 -3 -1 -1 -5 -3 -7 -4 -3 -2 -6 -4 -7 -5 -2 -1 -4 -3 -5 -4 -3 -1 -15 -13 -24 -23 -6 -6 -6 -13 0 -20 2 -1 4 -5 5 -7 1 -2 3 -4 5 -5 2 -1 5 -3 8 -5 2 -2 5 -4 6 -4 0 0 4 -2 8 -3 5 -3 10 -4 16 -5 4 -1 13 -3 19 -5 6 -1 14 -3 16 -3 4 0 6 -1 10 -4 l4 -4 10 0 c10 0 12 1 16 5 2 1 5 2 9 3 4 1 6 2 8 4 2 2 5 3 9 4 3 1 7 2 9 4 3 2 6 3 9 4 2 0 5 2 7 3 3 4 6 5 9 5 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 4 0 8 2 10 5 1 1 4 2 6 3 2 0 5 2 7 4 2 1 5 3 8 4 2 1 5 2 6 4 2 1 5 3 8 4 3 2 8 6 15 13 5 5 11 10 13 11 1 1 3 3 4 4 1 2 2 3 2 3 0 0 3 2 5 4 3 2 6 5 9 6 2 1 4 3 5 4 1 1 5 2 8 3 3 1 8 2 12 4 12 5 25 6 28 2 3 -2 2 -12 0 -24 -1 -4 -3 -10 -4 -14 0 -3 -1 -8 -1 -11 0 -3 -1 -7 -3 -12 -2 -4 -4 -9 -5 -12 -1 -4 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -4 -3 -7 -4 -8 -1 -2 -3 -5 -4 -8 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -7 -2 -1 -3 -5 -4 -7 -1 -2 -3 -5 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -5 -8 -2 -2 -2 -5 -3 -9 0 -8 -1 -9 -4 -14 -2 -2 -4 -5 -4 -8 -1 -2 -3 -6 -4 -8 -3 -3 -5 -9 -5 -12 0 0 -1 -3 -3 -5 -2 -2 -3 -6 -4 -8 0 -2 -2 -6 -3 -7 -1 -1 -3 -5 -5 -8 -1 -3 -3 -7 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -3 -3 -6 -4 -8 -1 -1 -3 -3 -4 -6 0 -2 -2 -5 -4 -6 -1 -2 -3 -6 -4 -8 -2 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -3 -4 -5 -3 -6 -12 -16 -15 -18 -3 -1 -10 -1 -12 0 -1 0 -3 2 -4 3 -4 7 -5 6 -16 -5 -12 -12 -15 -17 -17 -21 -1 -1 -3 -3 -4 -4 -1 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -2 -3 -4 -4 -7 -1 -2 -3 -6 -4 -7 -2 -2 -4 -5 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -3 -6 -1 -1 -3 -3 -4 -5 -2 -4 -8 -11 -13 -16 -1 -2 -3 -5 -4 -6 -1 -2 -3 -4 -4 -4 0 -1 -2 -3 -4 -6 -2 -3 -5 -8 -8 -11 -3 -4 -6 -8 -8 -10 -1 -3 -3 -5 -4 -5 0 -1 -2 -3 -4 -6 -1 -3 -4 -7 -5 -9 -2 -2 -5 -6 -7 -8 -1 -2 -4 -5 -5 -8 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -2 -3 -5 -4 -7 -1 -2 -3 -5 -4 -6 -1 -2 -3 -5 -4 -7 -1 -3 -3 -6 -4 -7 -2 -3 -5 -11 -5 -15 0 -6 6 -7 11 -2 5 5 10 6 14 3 4 -3 4 -3 -1 -15 -4 -13 -5 -25 -2 -31 2 -4 2 -5 0 -8 -1 -4 -1 -6 1 -11 2 -5 3 -10 0 -12 -2 -3 -4 -2 -8 1 -2 2 -7 5 -10 7 l-7 4 -5 -4 c-9 -9 -14 -14 -16 -18 -2 -2 -6 -7 -9 -11 -4 -4 -7 -7 -7 -7 0 -1 -2 -3 -4 -5 -3 -3 -7 -7 -9 -10 -2 -3 -6 -7 -8 -9 -5 -5 -8 -9 -11 -14 -2 -2 -7 -9 -13 -15 -5 -6 -10 -13 -11 -14 -1 -2 -3 -3 -3 -3 -1 0 -5 -6 -13 -16 -6 -8 -10 -13 -20 -25 -6 -7 -10 -12 -12 -15 -2 -3 -5 -7 -8 -10 -3 -4 -6 -8 -7 -10 -2 -2 -4 -5 -6 -7 -2 -2 -3 -4 -3 -4 0 -1 -2 -5 -11 -15 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -4 0 -1 -2 -4 -4 -7 -1 -3 -4 -6 -5 -7 -1 -1 -2 -3 -3 -5 -1 -2 -2 -4 -4 -5 -1 0 -3 -3 -4 -6 -1 -2 -3 -6 -4 -7 -2 -2 -3 -4 -3 -6 -1 -1 -3 -5 -5 -7 -2 -2 -4 -5 -4 -6 0 -3 -3 -7 -5 -5 -2 3 -2 8 0 13 1 2 2 5 1 6 0 3 -2 2 -3 -3 -1 -1 -3 -3 -3 -3 -2 0 -6 -4 -7 -8 0 -2 -2 -5 -4 -8 -2 -2 -4 -5 -4 -5 0 -1 -1 -3 -2 -4 -6 -5 -7 -16 -5 -45 1 -14 1 -17 4 -23 2 -5 3 -11 4 -15 1 -4 2 -8 4 -10 2 -3 3 -5 3 -5 0 -4 2 -9 5 -12 1 -2 3 -5 4 -7 1 -2 3 -6 5 -8 2 -2 3 -3 3 -4 0 -1 4 -5 13 -15 3 -2 6 -5 7 -6 2 -1 3 -2 4 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -4 1 -1 4 -3 8 -4 3 -2 6 -3 6 -4 1 -1 3 -3 7 -4 3 -1 7 -3 8 -4 2 -2 6 -3 9 -4 3 -1 8 -3 10 -4 3 -2 7 -3 12 -4 3 -1 10 -3 13 -4 5 -2 10 -3 17 -4 5 0 14 -2 20 -3 14 -4 29 -5 65 -5 34 0 44 1 53 4 4 2 9 3 18 4 10 1 13 1 19 4 5 2 10 3 16 4 7 1 10 2 15 4 4 2 8 3 14 4 6 1 10 2 14 4 4 2 9 3 13 4 4 1 11 3 15 4 4 2 10 4 13 4 3 1 8 2 11 4 4 2 8 3 13 4 6 1 9 1 12 4 4 2 7 3 13 4 9 1 10 1 15 5 2 1 6 2 10 3 4 0 10 2 14 4 4 2 10 4 14 4 4 1 10 2 13 4 4 2 8 3 14 4 4 1 11 2 16 5 5 1 10 3 11 3 4 0 7 1 10 5 1 1 4 2 7 3 2 1 5 2 6 3 2 3 6 5 9 5 2 0 4 1 6 3 5 4 7 5 11 5 2 0 7 2 11 5 2 1 5 3 9 3 4 1 8 2 10 4 3 2 7 3 11 4 3 1 6 2 8 3 5 3 9 5 12 5 4 0 7 1 11 4 1 1 5 3 8 4 4 0 8 2 11 4 2 1 7 3 10 4 3 1 7 2 9 4 2 1 5 3 8 4 3 1 6 3 7 4 0 1 3 3 6 4 3 2 7 4 9 5 2 1 5 2 9 2 6 0 11 2 14 6 2 2 4 3 5 3 1 0 3 1 5 3 1 2 4 4 7 5 2 0 5 3 7 4 2 2 5 4 7 4 1 1 4 2 5 3 1 1 3 3 6 4 2 1 5 4 7 6 2 1 5 3 5 3 1 0 3 1 6 2 6 3 14 6 17 6 1 0 4 1 6 2 1 1 5 4 7 6 8 5 11 15 7 18 -3 3 -6 3 -15 1 -4 -2 -8 -3 -9 -3 -2 0 -6 -2 -7 -5 -2 -3 -5 -4 -8 -3 -6 1 -6 6 0 9 2 1 5 3 7 5 1 2 4 4 5 5 4 3 3 7 -4 15 l-7 6 -16 0 c-20 0 -29 -1 -36 -5 -3 -1 -9 -2 -13 -3 -4 0 -8 -2 -9 -2 -2 -1 -3 -3 -5 -4 -1 0 -4 -1 -7 -2 -4 -1 -8 -2 -11 -4 -2 -1 -7 -3 -10 -4 -4 -1 -7 -2 -10 -4 -2 -2 -3 -3 -4 -3 -3 0 -11 -3 -14 -5 -4 -2 -9 -4 -14 -4 -1 0 -4 -1 -7 -3 -3 -3 -6 -3 -12 -4 -4 -1 -11 -2 -15 -3 -5 -1 -11 -3 -14 -4 -3 0 -12 -1 -21 -2 -14 -1 -15 -1 -20 -4 -2 -1 -7 -3 -10 -4 -3 -1 -7 -2 -8 -4 -2 -2 -6 -3 -9 -4 -3 -1 -6 -3 -7 -4 -2 -2 -6 -3 -13 -4 -2 -1 -5 -2 -7 -4 -8 -7 -20 -4 -22 7 -1 5 -2 6 -14 5 -10 -1 -11 -1 -15 -4 -3 -1 -8 -3 -11 -4 -4 -1 -6 -2 -8 -4 -1 -1 -5 -3 -8 -4 -3 0 -5 -2 -6 -3 -1 -1 -3 -3 -5 -5 -6 -3 -5 -7 3 -8 4 -1 5 -2 3 -5 -1 -2 -4 -3 -10 -4 -6 0 -10 -2 -13 -3 -6 -5 -10 -4 -13 4 -2 6 -3 6 -13 5 -5 0 -12 -2 -14 -3 -3 0 -9 -2 -14 -2 -7 -1 -10 -1 -16 -4 -6 -3 -9 -4 -12 -4 -5 0 -11 -2 -15 -5 -1 -1 -4 -2 -7 -2 -10 -2 -11 -2 -15 -5 -4 -2 -7 -3 -12 -4 -4 0 -8 -2 -12 -4 -4 -2 -8 -3 -13 -4 -5 0 -11 -2 -15 -4 -4 -2 -10 -4 -14 -4 -4 -1 -10 -2 -13 -3 -12 -4 -14 -5 -27 -5 -9 -1 -17 -2 -19 -3 -12 -3 -27 1 -31 9 -2 6 -1 18 3 26 2 3 3 8 4 10 0 2 1 6 3 7 1 2 3 6 4 8 2 2 4 5 5 6 1 1 3 4 5 7 1 2 3 4 3 4 1 0 2 2 3 4 1 3 6 8 10 13 15 16 38 40 42 44 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 2 2 3 4 4 8 0 2 1 7 3 10 1 3 2 7 2 10 1 2 1 5 2 6 0 2 2 5 3 7 2 2 4 6 5 9 1 3 2 6 4 7 1 1 3 5 4 8 0 2 2 6 4 7 2 2 4 5 5 8 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 3 6 2 3 4 6 5 8 1 1 3 3 4 5 2 4 6 9 12 18 3 3 5 6 11 15 4 5 9 12 14 17 2 3 8 8 12 13 9 10 11 12 12 12 1 0 2 1 3 3 1 2 2 3 4 4 1 1 3 3 4 5 1 2 3 4 3 4 1 0 3 2 4 5 2 3 5 6 5 7 1 1 3 3 4 5 1 2 3 4 4 6 1 1 3 3 4 5 1 2 3 4 4 5 1 1 2 4 4 7 1 2 3 5 4 7 1 1 3 3 4 6 1 2 3 6 4 7 2 2 3 5 4 7 1 2 2 5 4 6 1 1 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 7 2 3 3 6 4 6 1 1 2 3 4 6 1 3 3 5 4 6 1 0 3 3 4 5 2 3 4 5 4 5 1 0 2 2 3 4 1 2 5 8 9 12 4 3 8 8 8 9 1 1 5 4 8 8 3 4 7 9 9 11 1 3 2 5 3 6 1 0 2 2 3 5 2 2 4 5 5 6 1 1 2 3 4 5 1 3 3 5 4 5 0 1 2 3 4 6 2 6 6 11 12 16 1 2 3 5 4 6 1 1 2 4 4 6 1 1 4 5 6 8 1 2 4 6 6 9 1 2 3 4 4 5 1 1 3 3 4 5 1 2 3 4 4 5 0 1 2 3 3 6 2 2 4 5 5 7 2 1 4 4 5 6 0 2 2 4 3 5 1 2 3 5 4 8 1 4 3 6 4 7 1 0 2 3 4 6 1 4 3 7 4 8 1 1 3 4 5 6 1 3 2 5 3 6 1 0 2 3 3 5 2 3 4 7 5 8 2 1 4 4 5 7 0 3 2 6 3 7 1 1 3 4 5 7 1 2 2 5 3 5 1 1 2 4 4 7 1 4 3 7 4 8 1 1 3 3 3 6 1 3 4 7 5 9 2 2 4 5 4 6 0 2 1 4 6 12 1 1 2 4 2 6 1 2 2 5 4 7 2 3 3 7 4 9 1 3 2 7 4 9 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 8 1 3 2 8 4 10 2 3 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 11 1 3 2 7 4 10 2 2 3 6 4 9 1 3 2 7 4 10 2 2 3 6 4 8 0 5 1 6 5 12 1 2 2 5 3 8 1 3 2 7 4 10 2 2 3 6 4 9 1 4 2 7 4 10 2 2 3 5 4 7 0 5 1 7 5 11 1 2 2 5 3 9 1 3 2 6 4 8 1 1 3 5 4 7 2 5 6 10 12 18 2 2 4 6 5 8 1 2 2 5 4 6 1 2 2 6 3 9 1 3 3 8 4 12 3 5 3 7 4 22 1 11 2 17 4 19 2 4 1 12 -2 21 -2 4 -2 5 -1 10 4 12 -4 18 -13 11 -5 -5 -10 -6 -31 -4 -16 1 -17 1 -24 4 -4 2 -9 3 -14 4 -6 1 -10 2 -14 4 -3 2 -7 3 -10 4 -7 0 -23 4 -29 6 -3 0 -7 1 -10 1 -9 0 -12 1 -17 8 -3 3 -5 6 -5 7 0 2 -1 2 -21 2 l-20 0 -3 -3z m-215 -586 c1 -3 1 -9 0 -11 -3 -3 -11 0 -11 5 0 6 9 10 11 6z m-1 -126 c3 -4 0 -11 -5 -11 -5 0 -5 4 -1 9 3 3 4 4 6 2z M662 1269 c-3 -1 -6 -1 -14 -1 -10 1 -12 1 -15 -1 -3 -1 -7 -2 -18 -3 -9 0 -17 -1 -20 -2 -4 -1 -8 -2 -11 -1 -4 0 -5 0 -8 -2 -1 -1 -5 -2 -8 -3 -3 -1 -8 -2 -10 -4 -2 -2 -6 -3 -9 -4 -2 0 -5 -2 -6 -2 -2 -1 -4 -3 -5 -4 -1 -1 -4 -2 -7 -2 -2 -1 -6 -2 -9 -4 -2 -2 -7 -3 -10 -4 -4 -1 -10 -2 -14 -4 -6 -3 -17 -5 -34 -5 -2 0 -4 -1 -7 -3 -2 -2 -5 -4 -6 -4 -2 -1 -3 -2 -4 -3 -1 -1 -3 -3 -6 -4 -3 -2 -7 -4 -8 -6 -2 -2 -4 -3 -5 -3 0 0 -3 -2 -5 -4 -3 -2 -5 -4 -5 -4 -1 0 -4 -2 -6 -4 -3 -2 -6 -4 -6 -4 -1 0 -3 -2 -5 -4 -3 -2 -6 -4 -7 -4 -1 -1 -3 -2 -3 -4 -1 -1 -4 -3 -7 -4 -2 -2 -5 -4 -6 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -3 -5 -3 -1 -1 -5 -3 -6 -5 -2 -1 -5 -3 -7 -4 -1 -1 -3 -3 -4 -4 -1 -2 -2 -3 -3 -4 -1 0 -4 -2 -6 -4 -7 -7 -12 -11 -16 -13 -2 0 -5 -2 -6 -4 -2 -1 -5 -5 -8 -7 -3 -2 -6 -6 -7 -7 -2 -1 -4 -4 -6 -5 -1 -2 -4 -5 -5 -7 -1 -3 -6 -9 -11 -14 -6 -6 -11 -12 -12 -14 -1 -3 -3 -6 -5 -7 -1 -2 -2 -5 -3 -7 0 -5 -2 -9 -4 -11 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -1 -2 -3 -6 -4 -10 -1 -3 -3 -7 -4 -9 -2 -1 -3 -4 -4 -6 -1 -2 -2 -3 -5 -4 -5 -1 -8 -4 -12 -11 -2 -3 -4 -6 -5 -8 -3 -3 -5 -6 -9 -14 -1 -2 -4 -5 -5 -7 -2 -1 -4 -4 -5 -7 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -2 -2 -4 -5 -5 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -2 -4 -4 -7 -1 -2 -3 -5 -4 -6 -1 -1 -3 -4 -4 -7 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -6 -2 -3 -3 -6 -4 -6 -1 -1 -2 -3 -3 -6 -1 -2 -4 -6 -6 -8 -1 -2 -3 -5 -3 -6 0 -3 -2 -6 -5 -8 -1 -1 -3 -4 -4 -7 0 -3 -2 -6 -3 -7 -1 -1 -3 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -4 -4 -7 0 -2 -2 -6 -4 -8 -1 -2 -3 -6 -4 -8 0 -3 -2 -6 -4 -8 -2 -3 -3 -6 -4 -9 -1 -4 -2 -7 -4 -10 -2 -2 -3 -5 -4 -7 -1 -3 -3 -8 -4 -11 -2 -4 -4 -9 -4 -11 -1 -2 -2 -6 -4 -8 -2 -3 -3 -7 -4 -10 -1 -3 -2 -8 -4 -10 -2 -3 -3 -8 -4 -11 -1 -4 -2 -8 -4 -11 -2 -3 -3 -6 -4 -11 -1 -7 -2 -10 -5 -15 -2 -2 -3 -5 -3 -9 -1 -5 -2 -9 -4 -13 -2 -3 -4 -8 -4 -12 -1 -4 -2 -10 -4 -14 -2 -5 -4 -11 -5 -17 0 -6 -2 -13 -3 -15 -1 -3 -3 -9 -3 -14 -2 -21 -4 -31 -8 -33 -1 -1 -1 -17 -1 -46 l0 -45 3 -3 c2 -3 5 -11 5 -16 0 -6 2 -11 4 -15 2 -2 3 -5 4 -8 1 -6 2 -9 4 -12 2 -1 3 -5 4 -8 1 -3 3 -7 4 -8 1 -1 3 -4 5 -7 1 -2 2 -5 3 -5 1 -1 2 -3 4 -6 1 -3 3 -5 4 -6 1 -1 2 -3 4 -4 2 -4 4 -7 12 -15 l6 -6 6 0 c9 1 16 0 22 -4 4 -3 5 -3 14 -3 7 0 11 1 14 2 5 2 15 4 25 5 7 1 11 2 15 4 4 3 7 3 13 4 5 1 10 2 14 4 5 2 9 3 17 4 5 1 13 2 17 3 5 1 10 1 14 0 5 0 6 0 9 2 2 1 5 3 7 3 1 1 3 2 4 3 1 1 4 3 7 5 3 2 7 4 8 5 1 2 3 3 4 3 0 0 3 2 5 4 3 2 5 4 6 4 0 0 2 2 5 3 2 2 5 4 7 5 2 1 4 3 4 4 1 1 3 3 5 4 1 1 3 3 4 4 1 2 2 3 3 4 3 1 41 39 45 46 1 1 3 3 4 3 0 1 2 3 3 6 4 6 7 10 23 25 16 16 21 21 27 24 2 1 4 3 6 4 1 2 3 3 5 4 1 1 3 3 4 4 1 1 3 3 5 4 3 2 6 4 15 16 3 3 6 7 8 9 2 2 3 4 3 4 0 1 13 19 20 27 1 2 3 5 4 7 1 1 3 5 5 7 10 12 12 14 15 18 1 2 4 6 5 8 1 2 3 6 4 7 2 1 3 4 4 6 4 7 9 13 20 24 6 7 12 12 12 14 1 1 6 6 12 12 6 6 11 12 12 13 7 15 13 20 15 15 2 -5 0 -39 -3 -48 -3 -6 -3 -10 -4 -25 -1 -11 -2 -20 -3 -25 -1 -6 -2 -10 -1 -13 0 -3 0 -5 -2 -10 -2 -6 -2 -6 0 -10 1 -4 2 -5 0 -9 0 -2 -1 -10 -2 -19 -1 -13 -1 -17 -4 -25 -2 -8 -3 -14 -4 -26 -1 -9 -2 -18 -3 -19 -1 -4 3 -29 6 -33 3 -5 5 -9 5 -12 0 -2 1 -8 2 -13 1 -7 2 -12 2 -15 -1 -3 0 -10 2 -18 1 -8 2 -15 2 -17 0 -1 1 -5 3 -7 1 -3 3 -7 5 -10 3 -7 17 -20 26 -25 2 -1 4 -3 6 -4 1 -1 3 -3 5 -4 2 -1 4 -3 5 -3 1 -1 3 -3 6 -5 3 -1 6 -3 6 -5 1 -1 4 -2 6 -3 3 -1 6 -3 8 -4 2 -2 4 -3 6 -4 1 0 5 -1 7 -2 4 -2 5 -2 7 -1 5 2 8 1 12 -1 2 -2 5 -3 7 -4 1 0 5 -2 8 -4 6 -4 10 -4 16 1 4 2 5 3 16 3 10 0 11 1 14 4 4 3 4 3 12 3 13 -2 20 2 18 10 0 4 1 7 6 13 2 2 4 5 4 5 0 1 1 4 3 8 4 7 4 11 0 16 -6 6 -5 10 1 13 4 2 4 6 0 10 -1 2 -4 5 -5 7 -2 6 -4 7 -8 3 -2 -1 -5 -4 -7 -5 -2 0 -5 -3 -7 -4 -5 -5 -9 -4 -17 3 -7 7 -8 9 -9 15 -1 2 -2 5 -4 8 -3 3 -3 6 -4 12 -1 9 -3 18 -5 23 -6 13 -4 89 2 110 2 7 3 14 4 47 1 18 1 26 2 29 1 2 2 5 3 8 1 2 3 6 6 9 2 4 5 7 6 11 1 3 2 7 3 9 1 2 2 7 3 11 0 4 2 9 4 13 3 5 3 7 4 15 1 11 2 17 5 23 2 4 2 9 3 22 1 12 2 19 3 21 2 5 3 12 4 29 3 37 3 40 6 48 1 5 2 11 3 18 1 9 1 11 4 17 2 4 3 9 4 14 1 8 2 11 6 18 1 2 2 5 2 8 0 4 1 8 5 13 1 2 3 6 3 10 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 7 2 8 1 2 3 3 3 5 1 1 2 4 3 8 1 3 2 7 4 9 2 3 3 7 4 10 1 3 2 7 3 9 3 3 5 6 5 10 1 2 2 5 4 8 2 2 4 7 4 11 1 3 3 8 4 11 2 3 3 8 4 12 0 4 1 9 4 15 6 12 6 35 0 39 -1 2 -3 5 -5 7 -4 8 -8 11 -17 11 -38 1 -46 0 -51 -4 -3 -3 -4 -3 -11 -4 -5 0 -8 -1 -10 -3 -1 -1 -4 -3 -5 -4 -2 -1 -5 -3 -8 -4 -4 -3 -6 -3 -13 -1 -3 1 -4 1 -10 -1 -3 -2 -9 -3 -12 -3 -4 -1 -7 -2 -9 -3 -1 -1 -4 -3 -7 -4 -2 -1 -6 -4 -8 -5 -1 -2 -7 -7 -12 -12 -18 -17 -50 -49 -61 -63 -3 -2 -6 -6 -8 -8 -2 -2 -5 -5 -5 -7 -1 -1 -3 -3 -4 -4 0 -1 -2 -4 -4 -6 -1 -3 -3 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -5 -1 -1 -3 -4 -4 -7 0 -3 -2 -7 -4 -9 -2 -2 -3 -5 -4 -7 -1 -7 -6 -21 -10 -24 -3 -3 -3 -4 0 -8 3 -4 3 -4 -2 -9 -2 -3 -4 -6 -5 -8 -2 -2 -4 -4 -7 -5 -5 -1 -6 -2 -8 -8 -2 -5 -4 -7 -20 -24 -11 -10 -19 -19 -19 -19 0 -1 -2 -3 -4 -5 -2 -3 -5 -6 -5 -8 -1 -3 -3 -5 -4 -6 -3 -4 -4 -8 -4 -18 0 -9 -1 -10 -3 -13 -2 -1 -4 -5 -5 -7 0 -3 -2 -6 -4 -6 -1 -1 -3 -3 -4 -5 -4 -9 -22 -27 -27 -27 -3 0 -5 -4 -5 -9 0 -4 0 -5 -4 -9 -3 -3 -6 -5 -7 -6 -5 -3 -19 -17 -22 -22 -1 -2 -3 -5 -4 -7 -2 -2 -3 -5 -3 -7 -1 -4 -9 -18 -11 -19 -4 -2 -5 -4 -5 -10 0 -3 -1 -6 -1 -8 -3 -5 -11 -12 -15 -14 -2 -2 -6 -4 -7 -5 -1 -2 -4 -4 -6 -5 -2 0 -3 -1 -3 -2 0 -2 -10 -11 -14 -13 -9 -4 -22 -17 -26 -27 -2 -3 -4 -7 -5 -8 -2 -3 -3 -5 -3 -11 0 -7 0 -8 -3 -10 -2 -2 -4 -5 -5 -8 -2 -2 -6 -8 -9 -11 -3 -4 -7 -9 -7 -12 -1 -2 -4 -7 -6 -10 -4 -5 -4 -5 -9 -5 -8 0 -19 -3 -22 -6 -1 -2 -4 -3 -6 -4 -4 0 -8 -2 -10 -4 -1 -1 -3 -3 -5 -4 -3 -1 -5 -2 -6 -3 -1 -1 -4 -4 -6 -6 -12 -8 -15 -10 -16 -11 -1 -1 -3 -3 -5 -4 -2 -1 -4 -3 -5 -4 -1 -2 -2 -3 -3 -4 -1 0 -9 -7 -18 -16 -18 -18 -20 -19 -25 -15 -3 4 -2 24 2 37 2 5 3 13 4 19 1 6 2 11 4 16 2 5 4 10 4 15 0 4 2 8 3 12 2 3 4 9 5 13 0 4 2 10 4 14 2 3 3 8 4 12 0 3 2 8 4 12 2 3 3 8 4 12 1 4 2 8 4 11 2 3 3 6 4 11 1 4 2 7 4 10 2 3 3 7 4 10 1 3 2 8 4 10 2 3 3 8 4 11 1 3 2 7 4 9 2 2 3 5 4 7 1 6 2 10 5 12 1 1 2 4 3 6 1 6 2 10 5 12 1 1 2 4 3 6 0 4 2 8 5 10 1 1 2 4 3 6 0 4 2 8 4 10 1 1 3 4 4 7 1 3 3 7 4 8 2 1 4 4 4 6 1 3 3 5 4 6 1 2 3 4 4 6 1 3 3 5 11 15 2 2 4 7 5 10 1 3 3 7 4 9 2 2 3 5 4 9 1 4 2 7 4 10 2 2 3 5 4 7 1 6 1 7 4 10 2 2 4 6 5 8 0 2 2 5 3 6 1 2 3 5 4 7 1 2 2 5 3 6 1 1 3 4 5 6 1 3 7 10 13 17 7 6 12 12 12 12 0 1 1 4 3 6 2 3 3 7 4 10 1 3 2 6 4 8 2 2 3 6 4 8 1 3 3 7 4 8 1 2 3 5 4 7 1 2 2 5 4 7 1 2 3 5 4 7 0 3 2 6 3 7 2 1 4 5 5 8 2 3 3 6 4 6 0 0 2 3 4 6 2 4 4 7 4 8 1 0 2 2 3 4 1 3 4 6 6 9 8 10 10 13 12 18 0 3 2 7 4 9 1 2 2 5 3 7 1 7 1 8 4 10 1 2 3 4 4 6 1 2 4 6 7 10 3 3 7 8 9 11 2 2 6 6 8 7 9 5 13 12 10 17 -4 5 -3 13 1 15 4 1 34 30 37 35 1 1 3 4 5 7 6 7 6 12 0 14 -8 1 -8 4 -1 11 7 6 12 7 12 0 0 -5 4 -6 10 -3 2 1 3 3 3 4 0 2 -3 5 -5 5 0 0 -2 1 -3 2 -3 2 -2 3 4 6 3 1 5 3 6 4 2 2 3 2 7 2 5 0 6 0 8 4 3 4 5 5 24 6 14 0 15 0 20 3 3 2 7 3 11 4 3 0 8 1 11 2 5 1 6 1 11 0 4 -1 7 -2 9 -2 1 0 3 -1 5 -3 2 -1 5 -3 7 -4 3 -2 7 -5 19 -17 4 -4 9 -8 10 -8 1 -1 2 -2 3 -4 1 -1 3 -3 5 -4 2 -1 5 -2 6 -4 1 -1 5 -3 7 -4 3 -1 6 -3 8 -4 1 -2 4 -3 6 -4 2 -1 6 -2 7 -4 3 -2 6 -3 9 -4 3 -1 7 -2 9 -4 4 -2 6 -3 12 -4 4 -1 10 -2 14 -4 11 -5 25 -5 27 -2 1 1 2 4 2 5 0 5 8 11 11 9 0 -1 2 -1 3 0 5 1 4 5 -1 9 -6 5 -6 8 -3 12 2 3 3 3 8 3 6 0 8 2 8 6 -1 4 -4 8 -8 10 -2 1 -6 4 -8 6 -6 8 -30 32 -37 38 -3 2 -8 6 -11 8 -2 2 -6 6 -8 7 -3 2 -6 4 -8 5 -1 1 -3 3 -4 4 -1 1 -4 3 -8 4 -3 2 -6 3 -6 4 0 1 -5 4 -9 5 -2 0 -5 2 -8 3 -2 2 -6 3 -10 4 -3 0 -7 1 -8 2 -3 2 -14 5 -17 5 -1 0 -4 -1 -6 -2z M2294 1154 c0 -1 -5 -1 -10 -2 -8 -1 -10 -1 -12 -4 -2 -1 -6 -3 -8 -4 -3 -1 -6 -3 -6 -4 -1 -2 -3 -3 -5 -4 -2 -1 -4 -3 -6 -6 -1 -2 -3 -4 -3 -4 -1 0 -2 -2 -4 -5 -1 -3 -3 -7 -4 -8 -1 -1 -3 -4 -5 -6 -1 -3 -3 -5 -3 -6 -1 -1 -3 -3 -4 -6 0 -3 -2 -6 -4 -8 -2 -2 -3 -6 -4 -8 0 -5 -1 -7 -5 -11 -1 -2 -2 -5 -3 -7 -1 -6 -2 -9 -4 -13 -2 -2 -3 -6 -4 -10 -1 -4 -2 -7 -4 -10 -2 -2 -3 -3 -3 -4 0 -3 -3 -12 -5 -16 -1 -3 -3 -8 -4 -11 -1 -3 -3 -7 -4 -9 -2 -2 -3 -6 -4 -9 -1 -3 -2 -6 -4 -9 -2 -2 -4 -6 -4 -8 -1 -3 -3 -6 -4 -7 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -6 -1 -1 -2 -4 -3 -6 -2 -3 -4 -6 -5 -7 -1 -2 -3 -4 -4 -6 -3 -5 -20 -25 -22 -26 -1 0 -4 -2 -7 -4 -2 -2 -5 -4 -6 -5 -2 -1 -3 -2 -4 -3 -1 -1 -4 -3 -8 -4 l-6 -2 -3 -7 c-1 -4 -3 -8 -4 -9 -3 -4 -4 -7 -5 -15 -1 -6 -1 -9 -4 -13 -2 -2 -3 -6 -3 -7 0 -4 -2 -8 -4 -10 -1 -1 -3 -3 -4 -5 -1 -2 -5 -7 -9 -11 -4 -5 -7 -9 -7 -9 0 -1 -4 -5 -8 -10 -15 -15 -15 -15 -18 -25 -2 -4 -4 -10 -5 -12 0 -2 -1 -6 -1 -10 0 -9 0 -10 -5 -15 -2 -2 -5 -6 -7 -8 -3 -3 -5 -6 -6 -7 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -3 -3 -4 -4 -1 -1 -3 -3 -5 -4 -1 -1 -2 -3 -3 -3 0 -1 -3 -4 -7 -7 l-6 -6 0 -9 c-1 -12 -3 -18 -13 -28 l-4 -4 0 -8 0 -8 -5 -5 c-2 -2 -4 -5 -5 -5 -1 -2 -11 -10 -20 -18 -5 -5 -12 -11 -15 -14 -2 -4 -6 -8 -7 -9 -4 -4 -4 -7 -4 -14 1 -7 -1 -11 -4 -11 -2 0 -4 -1 -6 -2 -8 -6 -12 -9 -12 -11 -1 0 -3 -2 -5 -3 -2 -1 -4 -3 -4 -4 -1 -1 -3 -3 -4 -4 -2 -1 -4 -3 -5 -4 0 -1 -3 -5 -7 -9 -4 -4 -8 -9 -10 -11 -1 -2 -4 -6 -7 -9 -3 -4 -6 -8 -7 -10 -3 -6 -8 -6 -10 0 0 2 0 22 0 45 1 43 1 45 5 48 4 2 5 8 3 15 -2 6 0 11 4 15 2 3 4 6 5 8 1 2 2 6 4 7 2 3 3 6 4 9 1 3 2 8 4 10 3 4 3 7 4 14 1 5 2 12 3 16 1 3 2 7 2 9 -1 2 0 7 1 11 1 3 2 8 2 11 1 2 2 6 4 9 2 2 3 7 4 10 1 3 2 7 4 9 2 3 3 7 4 10 1 3 3 8 4 12 3 6 5 17 5 27 0 20 0 25 3 31 2 3 3 8 4 12 1 6 2 9 5 12 0 1 2 4 3 7 1 3 3 7 4 7 1 1 3 4 3 7 1 3 3 6 5 7 1 1 3 5 4 8 2 2 3 5 4 5 1 1 2 3 3 6 2 2 4 5 5 6 1 1 2 4 4 7 1 3 3 7 5 8 1 1 3 4 3 7 1 2 3 6 4 7 2 2 3 5 4 7 1 3 2 6 4 9 2 2 3 6 4 11 1 3 2 8 4 11 2 3 2 6 3 16 1 14 1 16 -3 20 -1 1 -3 4 -4 6 -1 1 -3 4 -4 6 -2 2 -6 7 -8 10 -3 3 -8 9 -11 12 -10 10 -12 10 -19 7 -9 -4 -13 -3 -26 10 -11 12 -13 13 -22 13 -12 0 -13 -1 -19 -14 -3 -7 -6 -13 -7 -14 -2 -1 -4 -4 -5 -6 -1 -3 -3 -6 -4 -7 -2 -1 -4 -4 -4 -7 -1 -2 -3 -6 -4 -8 -1 -3 -2 -5 -1 -7 0 -3 -2 -7 -5 -11 -2 -1 -4 -4 -5 -7 -1 -2 -3 -6 -4 -7 -1 -1 -4 -4 -5 -6 -6 -10 -7 -12 -10 -15 -2 -3 -5 -6 -6 -9 -1 -2 -2 -4 -3 -5 -1 0 -2 -2 -3 -5 -1 -2 -3 -6 -5 -8 -2 -1 -4 -5 -4 -7 -1 -3 -3 -6 -5 -9 -1 -2 -3 -6 -4 -8 0 -2 -1 -5 -3 -7 -3 -5 -4 -7 -5 -16 -1 -11 -3 -14 -10 -21 -8 -8 -8 -14 -2 -18 5 -2 8 -1 13 4 7 7 7 7 8 23 1 16 2 19 5 23 1 1 2 3 3 5 1 2 3 6 5 8 1 2 3 5 3 5 0 0 5 6 11 12 5 6 11 12 12 15 1 2 4 5 6 7 1 2 3 5 3 7 1 1 2 4 4 6 1 2 3 7 4 11 0 3 2 9 4 12 2 5 2 9 3 17 l1 10 3 0 4 0 0 -10 c1 -9 1 -10 -2 -19 -2 -5 -4 -12 -4 -16 -1 -5 -2 -8 -5 -13 -2 -4 -4 -10 -4 -12 -1 -3 -2 -7 -4 -9 -1 -2 -3 -6 -4 -9 -1 -3 -3 -7 -4 -9 -2 -2 -3 -4 -3 -4 0 -3 -2 -9 -5 -12 -1 -2 -3 -5 -4 -7 0 -3 -2 -6 -4 -7 -1 -1 -3 -5 -4 -8 0 -3 -2 -6 -4 -8 -2 -2 -4 -5 -4 -8 -1 -3 -3 -5 -4 -6 -1 -1 -3 -4 -4 -8 -2 -3 -3 -6 -4 -7 -1 0 -2 -3 -4 -6 -2 -4 -3 -7 -4 -7 -1 -1 -2 -4 -4 -7 -1 -4 -3 -7 -4 -8 -1 -1 -3 -3 -3 -6 -1 -3 -4 -7 -5 -9 -2 -2 -4 -5 -4 -6 0 -2 -1 -4 -6 -12 -1 -1 -2 -3 -2 -4 0 -2 -1 -4 -5 -10 -1 -2 -3 -5 -3 -8 -1 -2 -2 -6 -4 -8 -2 -3 -4 -7 -4 -11 -1 -3 -3 -8 -5 -9 -2 -3 -2 -4 -3 -12 -1 -3 -2 -7 -4 -10 -3 -4 -3 -5 -4 -16 -1 -13 -2 -16 -3 -16 -2 0 -3 3 -5 10 -3 10 -7 8 -8 -4 -1 -3 -2 -9 -3 -12 -1 -3 -2 -8 -3 -10 0 -3 -1 -11 -2 -19 -1 -8 -2 -16 -3 -18 -3 -7 -5 -27 -5 -51 0 -19 0 -19 4 -22 4 -1 4 -4 0 -9 -4 -4 -4 -7 -4 -22 0 -12 1 -13 4 -18 1 -2 3 -7 4 -10 1 -3 2 -6 4 -8 1 -1 3 -5 4 -7 1 -3 3 -6 5 -9 2 -2 4 -5 5 -7 6 -9 9 -13 32 -36 9 -9 18 -17 18 -17 1 0 3 -2 5 -3 2 -2 5 -4 6 -5 2 -1 5 -3 7 -5 2 -2 5 -3 6 -3 1 0 6 -2 10 -4 l8 -3 19 0 c18 0 20 0 29 3 5 2 13 3 17 4 7 1 10 2 13 4 3 2 8 4 10 4 3 1 7 2 10 4 2 2 5 3 7 4 3 0 6 2 8 4 2 1 6 4 8 5 2 1 5 2 6 3 1 1 3 3 5 4 2 0 5 3 7 4 1 2 5 5 8 8 7 6 23 21 26 24 1 2 4 6 8 9 3 3 7 8 9 10 2 2 6 6 8 9 1 2 4 6 4 8 1 3 3 6 4 7 2 1 4 4 5 7 0 3 2 6 3 7 0 1 2 3 4 6 1 2 5 8 8 11 4 5 7 8 8 12 1 3 2 5 4 6 1 1 3 3 4 4 1 2 2 3 4 4 1 1 3 3 4 4 0 2 4 6 7 9 4 4 8 9 9 11 2 2 6 7 9 10 3 4 6 7 6 7 0 1 6 8 12 14 2 2 5 5 5 7 1 1 3 3 4 4 0 1 2 3 4 6 1 3 3 6 5 8 1 1 3 4 4 6 2 2 3 3 6 4 6 0 6 1 4 5 -1 5 0 7 4 9 7 2 10 -4 6 -9 -2 -3 -2 -3 -1 -6 3 -4 2 -4 -1 -8 -3 -3 -3 -4 -3 -9 0 -4 0 -5 -2 -7 -5 -4 -6 -5 -6 -10 0 -3 0 -5 -3 -7 -2 -1 -3 -3 -3 -4 0 -1 1 -3 3 -4 2 -1 3 -3 3 -5 0 -2 -1 -4 -3 -6 -3 -5 -4 -9 -1 -12 3 -4 3 -6 -1 -9 l-3 -2 0 -25 -1 -24 -2 -7 c-2 -3 -4 -9 -4 -14 -1 -4 -1 -9 -2 -11 0 -1 -1 -5 -3 -7 -2 -3 -3 -7 -4 -10 -1 -3 -2 -7 -3 -8 -3 -5 -3 -7 0 -11 4 -5 4 -12 -1 -22 -4 -9 -5 -20 -2 -30 l1 -6 -2 -2 c-6 -4 -6 -5 -6 -10 0 -3 1 -8 2 -13 2 -7 2 -7 1 -14 -2 -4 -2 -12 -2 -21 -1 -8 -1 -16 -2 -17 -2 -6 -1 -16 2 -23 5 -11 5 -13 1 -18 -5 -5 -5 -4 0 -9 3 -5 4 -6 1 -9 -1 -2 -2 -5 -2 -8 0 -4 0 -8 -1 -9 0 -2 0 -4 2 -8 2 -5 4 -24 3 -28 -1 -1 -1 -4 -1 -6 0 -4 1 -5 7 -4 8 1 10 -3 5 -10 -2 -2 -3 -5 -3 -6 0 0 -2 -3 -4 -5 -2 -3 -3 -5 -3 -7 1 -3 1 -4 9 -7 3 -2 5 -7 6 -20 1 -9 1 -11 4 -17 1 -3 3 -7 4 -9 0 -2 1 -5 3 -7 1 -2 3 -6 5 -8 4 -7 12 -14 17 -16 4 -1 5 -2 7 -7 3 -5 4 -6 8 -9 3 -1 7 -3 8 -5 2 -1 5 -2 8 -3 3 0 7 -2 9 -3 6 -4 8 -5 11 -5 2 0 7 -2 11 -4 7 -3 8 -4 19 -4 6 0 13 0 15 0 2 -1 4 -1 9 2 3 2 9 4 13 5 8 2 9 3 9 8 0 3 1 5 4 8 l4 4 -1 9 c0 7 -1 10 -3 14 -1 2 -3 7 -4 10 -1 3 -2 6 -3 8 -2 1 -4 4 -4 6 -1 2 -4 5 -5 7 -6 7 -11 14 -12 18 -1 2 -3 5 -4 8 -3 4 -4 5 -4 15 0 11 2 24 5 36 3 11 3 23 -2 32 l-3 7 0 40 c0 22 -1 44 -1 50 -1 9 -1 12 0 15 2 3 2 7 1 13 0 9 2 23 5 35 1 3 2 11 2 18 1 14 3 29 6 38 1 3 2 11 3 19 0 15 2 31 4 34 1 2 4 22 4 29 0 7 2 19 5 28 1 4 2 11 3 19 1 8 2 15 4 24 3 12 3 14 3 29 1 16 1 19 4 19 1 0 3 1 4 3 2 2 2 3 3 11 0 7 0 10 1 13 2 2 2 5 1 14 0 8 0 12 1 16 1 2 2 10 3 16 1 10 1 13 4 19 2 4 3 9 4 14 1 4 2 10 4 13 2 4 3 9 4 13 1 4 2 8 4 11 2 3 3 7 4 12 1 3 2 7 3 9 0 1 2 3 3 4 1 1 2 5 2 8 1 4 2 7 4 10 2 3 3 7 4 10 1 4 2 8 4 11 2 2 3 7 4 10 1 4 2 7 3 9 5 7 5 7 4 14 0 7 1 11 5 14 0 1 3 4 5 7 1 3 3 5 4 5 1 0 3 4 4 9 0 1 2 5 3 7 2 2 3 7 4 11 1 3 2 7 4 10 3 3 3 6 4 12 1 5 2 9 4 12 2 4 3 8 4 13 1 4 2 10 4 14 2 5 3 11 4 15 1 5 2 11 4 15 2 5 3 10 4 16 1 6 2 11 4 16 2 4 4 11 4 16 1 4 3 12 4 16 3 7 6 20 7 30 0 4 1 6 3 7 2 2 2 3 2 10 0 9 0 9 -3 9 -1 1 -3 3 -5 6 -2 2 -6 8 -10 11 -7 7 -8 7 -13 8 -3 1 -7 2 -8 3 -5 2 -27 2 -32 0 -5 -2 -11 -1 -15 2 -3 2 -6 3 -10 3 -3 1 -6 1 -8 2 -1 0 -2 0 -2 0z m-455 -151 c2 -3 0 -7 -3 -9 -2 -1 -4 -3 -4 -5 -1 -2 -3 -3 -4 -3 -3 0 -3 4 1 8 2 2 4 5 5 7 2 3 3 4 5 2z M1057 589 c-2 -1 -14 -15 -20 -22 -2 -2 -4 -5 -4 -7 -2 -4 -8 -10 -13 -16 -2 -1 -4 -4 -4 -6 -1 -2 -3 -4 -4 -5 0 -1 -2 -3 -3 -5 -1 -2 -3 -5 -5 -6 -1 -2 -3 -5 -5 -7 -1 -3 -2 -5 -3 -5 -1 0 -2 -3 -4 -6 -2 -3 -4 -6 -4 -7 -1 -1 -3 -3 -4 -5 -1 -2 -3 -4 -4 -6 -2 -1 -3 -4 -4 -6 -1 -2 -3 -5 -5 -7 -1 -2 -3 -4 -3 -5 0 0 -2 -3 -4 -5 -2 -3 -4 -6 -5 -8 0 -1 -1 -4 -3 -6 -2 -4 -2 -7 1 -7 3 0 8 4 22 19 24 24 31 33 37 44 1 2 3 5 4 6 1 1 3 3 4 6 2 3 3 5 4 6 1 0 2 3 4 6 1 4 3 7 4 7 1 1 3 3 4 6 1 2 2 6 4 7 1 1 3 4 4 7 0 2 2 5 3 6 2 1 3 4 4 6 1 2 3 6 4 8 7 9 5 17 -2 13z"/></g></svg></a>
       <p class="tagline">The artisan toolkit</p>
-      <p class="footer-note">A web framework for Crystal built on typed contracts and real-time. MIT licensed.</p>
+      <p class="footer-note">The full-stack Crystal web framework: compiled, typed and live. MIT licensed.</p>
     </div>
     <nav aria-label="Framework">
       <h2>Framework</h2>
       <ul>
         <li><a href="../get-started/">Get started</a></li>
         <li><a href="../features/">Features</a></li>
+        <li><a href="../ecosystem/ai-agents/">AI-native</a></li>
         <li><a href="../performance/">Performance</a></li>
+        <li><a href="../dx/">Developer experience</a></li>
         <li><a href="https://github.com/azutoolkit/azu/releases">Releases</a></li>
       </ul>
     </nav>
@@ -659,14 +452,17 @@
       <h2>Learn</h2>
       <ul>
         <li><a href="https://azutoolkit.org/docs/">Documentation</a></li>
-        <li><a href="https://azutoolkit.org/docs/azu/tutorials/getting-started">Tutorial</a></li>
+        <li><a href="../get-started/#api">Build a JSON API</a></li>
+        <li><a href="../get-started/#live">Build a real-time app</a></li>
+        <li><a href="../get-started/#full">Add the full stack</a></li>
         <li><a href="https://azutoolkit.org/docs/azu/examples">Examples</a></li>
         <li><a href="https://azutoolkit.org/docs/azu/reference/breaking-changes">Breaking changes</a></li>
       </ul>
     </nav>
-    <nav aria-label="Toolkit">
-      <h2>Toolkit</h2>
+    <nav aria-label="Ecosystem">
+      <h2>Ecosystem</h2>
       <ul>
+        <li><a href="../ecosystem/">Overview</a></li>
         <li><a href="../ecosystem/cql/">CQL</a></li>
         <li><a href="../ecosystem/joobq/">JoobQ</a></li>
         <li><a href="../ecosystem/authly/">Authly</a></li>
@@ -674,7 +470,6 @@
         <li><a href="../ecosystem/cli/">Azu CLI</a></li>
         <li><a href="../ecosystem/vintage/">Vintage</a></li>
         <li><a href="../ecosystem/developer-dashboard/">Dev dashboard</a></li>
-        <li><a href="../ecosystem/ai-agents/">AI agents</a></li>
       </ul>
     </nav>
     <nav aria-label="Community">

@@ -1951,9 +1951,37 @@ Slack.") until the next one does. A failed post never holds up the review, appro
 <!-- https://azutoolkit.org/docs/vintage/how-to/review/read-insights -->
 # Read insights
 
-**Insights** (`G` then `N`) shows, for the repositories you can read, how changes moved over the last 30 days.
+**Insights** (`G` then `N`) shows, for the repositories you can read, how CI did and how changes moved over the last 30 days.
 Switch to 7 or 90 days at the top. Click a repository's name to see only that repository; **All repositories**
 goes back. The page only reads: it changes nothing, and it shows only rows Vintage already keeps.
+
+## Continuous integration
+
+Four figures, each compared with as many days before when CI ran then:
+
+| Figure | What it measures | What to do when it gets worse |
+| :--- | :--- | :--- |
+| Pass rate | Pushes whose checks all passed the first time they ran | Catch more before pushing: the same checks locally, or in the agent's instructions |
+| Time to a result | From the first check starting to the last one finishing: the median, and what 90% stayed within | Split or cache the slowest check |
+| Time to recover | How long a default branch failed, from the check that broke it until it passed again. A branch that fails now is named | Revert first, then fix; see [Find the commit that broke the default branch](/vintage/how-to/landing/find-the-failing-commit) |
+| Flaky commits | Pushes where a check failed and then passed on the same commit | Repair or remove the check: nobody can trust its answer |
+
+**Results** counts the pushes that passed and failed, and **Time to a result** draws the median and the 90th percentile:
+a column or point per day, or per week for 90 days. A day without CI is a gap. Point at a day to read its numbers, or open
+**Show as a table**. Below, the five checks that failed most, with how often they failed, on how many commits they were
+flaky, and how long they take.
+
+How it counts:
+
+- A push is a commit on a branch. The same commit tested before it lands and again on the default branch counts twice.
+- Only the checks a push started count. What runs on its commit later, by a schedule or by hand (a nightly run, a backup),
+  is left out: it says nothing about the push.
+- Only the first answer of a check counts for passing. Running it again changes only **Flaky commits**.
+- Pushes CI did not finish (cancelled, mostly by a newer push) and checks that were skipped count neither way.
+- The commits Vintage pushes only to ask CI a question, for [proofs](/vintage/explanation/proofs) and bisects, are left out.
+- Where the repository names the checks that must pass to land, only those count.
+- Only GitHub check runs count: GitHub Actions and apps. Commit statuses do not say when they started.
+- Where GitHub cannot reach Vintage, it knows only the commits it asks about: those under test for landing, and the latest one that landed.
 
 ## Flow
 
@@ -4646,6 +4674,9 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | --- | --- |
 | Periods | The last 7, 30 or 90 days |
 | Reviews counted per repository | The latest 2,000 opened in the period; the page says when there were more |
+| Check runs counted | The latest 100,000 of the period and the one before it; the page says when there were more |
+| Checks listed under Continuous integration | The 5 that failed most |
+| Default branch counted as failing | Until the check passes; 7 days when it never reports again |
 
 ## Policy
 

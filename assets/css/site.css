@@ -764,6 +764,37 @@ ul.hero-meta { list-style: none; padding: 0; }
   table.status tr:not(.status-next) + tr.status-next { border-top: 2px solid var(--line); }
 }
 
+/* Proof points: four facts in a row (home, performance) */
+.proof { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.proof li { display: grid; align-content: start; gap: 0.35rem; padding: 1.4rem 1.5rem; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+.proof li + li { border-left: 1px solid var(--line-soft); }
+.proof strong { font: 600 1.45rem/1.2 var(--font-display); color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.proof .proof-name { color: var(--teal); font-weight: 600; font-size: 0.88rem; }
+@media (max-width: 980px) { .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof li:nth-child(3) { border-left: 0; } .proof li:nth-child(n + 3) { border-top: 1px solid var(--line-soft); } }
+@media (max-width: 560px) { .proof { grid-template-columns: minmax(0, 1fr); } .proof li + li { border-left: 0; border-top: 1px solid var(--line-soft); } }
+
+/* The home page: the command in the hero, five cards in two rows, six pieces in three columns */
+.hero-command { margin-bottom: 0; }
+.hero-command-note { margin-bottom: 1.5rem; }
+.bento-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.bento-five .bento-card { grid-column: span 2; }
+.bento-five .bento-card:nth-child(-n + 2) { grid-column: span 3; }
+@media (max-width: 980px) { .bento-five { grid-template-columns: minmax(0, 1fr); } .bento-five .bento-card, .bento-five .bento-card:nth-child(-n + 2) { grid-column: auto; } }
+.kit.kit-six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .kit.kit-six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .kit.kit-six { grid-template-columns: minmax(0, 1fr); } }
+.center-line { text-align: center; }
+
+/* The ecosystem page: what a piece does, and the lines that add it */
+.kit-card-does { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; color: var(--muted); font-size: 0.93rem; line-height: 1.5; }
+.kit-card-does li { padding-left: 1rem; position: relative; }
+.kit-card-does li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); }
+.kit-card-add { margin-top: auto; border: 1px solid var(--line-soft); border-radius: var(--radius-small); background: var(--code-bg); overflow: hidden; }
+.kit-card-add strong { display: block; padding: 0.6rem 0.9rem 0; font: 500 0.75rem/1 var(--font-mono); color: var(--faint); }
+.kit-card-add pre.code { padding: 0.6rem 0.9rem 0.8rem; font-size: 0.76rem; line-height: 1.6; }
+.kit-card-add + .kit-card-links { margin-top: 0; }
+.kit-card h2, .kit-card { scroll-margin-top: 6rem; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
