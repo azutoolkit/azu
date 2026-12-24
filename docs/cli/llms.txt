@@ -1,4 +1,4 @@
-# CLI 0.2.1
+# CLI 0.3.1
 
 ## CLI
 
@@ -26,6 +26,10 @@
 - [Mailer](https://azutoolkit.org/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email.
 - [Feature flag](https://azutoolkit.org/docs/cli/generators/feature): Define a feature flag in the project's features initializer.
 - [JoobQ](https://azutoolkit.org/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs.
+- [Policy](https://azutoolkit.org/docs/cli/generators/policy): Generate an Azu::Policy that says who may do what with one record, and answers no until you write a rule.
+- [MCP tool](https://azutoolkit.org/docs/cli/generators/mcp-tool): Generate an endpoint that AI agents call as an MCP tool, behind a token.
+- [Model question](https://azutoolkit.org/docs/cli/generators/ai): Generate a question to a language model whose answer is checked before your code sees it.
+- [Durable run](https://azutoolkit.org/docs/cli/generators/run): Generate a durable run - steps that survive a restart and can wait days for a person to decide.
 - [API resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes.
 - [Configuration](https://azutoolkit.org/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads.
 - [Custom tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks.

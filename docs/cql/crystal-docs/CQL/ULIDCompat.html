@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.6">
+<meta name="crystal_docs.project_version" content="1.2.7">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ULIDCompat - cql 1.2.6</title>
+  <title>CQL::ULIDCompat - cql 1.2.7</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.6
+        1.2.7
       </span>
     </div>
   </div>
@@ -2736,6 +2736,20 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Makes the ids of models with a <code>String</code> key: 26 characters of Crockford's Base32, 48 bits of the time in
+milliseconds and 80 random bits (https://github.com/ulid/spec).</p>
+<p>The ids of one process sort in the order they were made, also within a millisecond and when the clock goes back.
+Those of several processes sort by the millisecond.</p>
+
 
 
 
@@ -2785,13 +2799,13 @@
       </dt>
       
     
-      <dt class="entry-const" id="RANDOM_LEN">
-        <strong>RANDOM_LEN</strong> = <code><span class="n">16</span></code>
+      <dt class="entry-const" id="LENGTH">
+        <strong>LENGTH</strong> = <code><span class="n">26</span></code>
       </dt>
       
     
-      <dt class="entry-const" id="TIME_LEN">
-        <strong>TIME_LEN</strong> = <code><span class="n">10</span></code>
+      <dt class="entry-const" id="RANDOM_BITS">
+        <strong>RANDOM_BITS</strong> = <code><span class="n">80</span></code>
       </dt>
       
     
@@ -2813,9 +2827,9 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#generate%3AString-class-method" class="signature"><strong>.generate</strong> : String</a>
+        <a href="#generate%28time%3ATime%3DTime.utc%29%3AString-class-method" class="signature"><strong>.generate</strong>(time : Time = <span class="t">Time</span>.utc) : String</a>
         
-          <div class="summary"><p>Generate a ULID-compatible string (26 characters)</p></div>
+          <div class="summary"><p>A new id, for a record made at <em>time</em>.</p></div>
         
       </li>
     
@@ -2843,17 +2857,17 @@
     Class Method Detail
   </h2>
   
-    <div class="entry-detail" id="generate:String-class-method">
+    <div class="entry-detail" id="generate(time:Time=Time.utc):String-class-method">
       <div class="signature">
         
-        def self.<strong>generate</strong> : String
+        def self.<strong>generate</strong>(time : Time = <span class="t">Time</span>.utc) : String
 
-        <a class="method-permalink" href="#generate%3AString-class-method">#</a>
+        <a class="method-permalink" href="#generate%28time%3ATime%3DTime.utc%29%3AString-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Generate a ULID-compatible string (26 characters)</p>
+          <p>A new id, for a record made at <em>time</em>. In the millisecond of the id before, or an earlier one, it is that id plus one.</p>
         </div>
       
       <br/>

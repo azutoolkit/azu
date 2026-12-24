@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.2.1">
+<meta name="crystal_docs.project_version" content="0.3.1">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>azu_cli 0.2.1</title>
+  <title>azu_cli 0.3.1</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.2.1
+        0.3.1
       </span>
     </div>
   </div>
@@ -1187,6 +1187,21 @@
       
         <ul>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/AI" data-name="azucli::generate::ai">
+      <a href="AzuCLI/Generate/AI.html">AI</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/AppFiles" data-name="azucli::generate::appfiles">
+      <a href="AzuCLI/Generate/AppFiles.html">AppFiles</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/AppWiring" data-name="azucli::generate::appwiring">
+      <a href="AzuCLI/Generate/AppWiring.html">AppWiring</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Auth" data-name="azucli::generate::auth">
       <a href="AzuCLI/Generate/Auth.html">Auth</a>
       
@@ -1247,6 +1262,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/McpTool" data-name="azucli::generate::mcptool">
+      <a href="AzuCLI/Generate/McpTool.html">McpTool</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Middleware" data-name="azucli::generate::middleware">
       <a href="AzuCLI/Generate/Middleware.html">Middleware</a>
       
@@ -1272,6 +1292,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Policy" data-name="azucli::generate::policy">
+      <a href="AzuCLI/Generate/Policy.html">Policy</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Project" data-name="azucli::generate::project">
       <a href="AzuCLI/Generate/Project.html">Project</a>
       
@@ -1289,6 +1314,21 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Response" data-name="azucli::generate::response">
       <a href="AzuCLI/Generate/Response.html">Response</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Run" data-name="azucli::generate::run">
+      <a href="AzuCLI/Generate/Run.html">Run</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Run/Step" data-name="azucli::generate::run::step">
+      <a href="AzuCLI/Generate/Run/Step.html">Step</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2313,7 +2353,7 @@ channels, session authentication, jobs and more), manages the CQL database and r
 </a>Features</h2>
 <ul>
 <li><strong>Project generator</strong> - <code>azu new</code> creates a web, API or CLI project; <code>--docker</code> adds a multi-stage Dockerfile, <code>--ci</code> a GitHub Actions workflow, <code>--frontend vite|inertia-react|inertia-vue|inertia-svelte</code> a Vite or Inertia frontend</li>
-<li><strong>Generators</strong> - models, endpoints, scaffolds (CRUD), migrations, services, requests, pages, channels, session authentication (with social sign-in: <code>--social github,google</code>), mailers, feature flags, jobs and more</li>
+<li><strong>Generators</strong> - models, endpoints, scaffolds (CRUD), migrations, services, requests, pages, channels, session authentication (with social sign-in: <code>--social github,google</code>), mailers, feature flags, jobs, and for AI: MCP tools, record policies, model questions and durable runs</li>
 <li><strong>Database commands</strong> - create, migrate, rollback, seed, reset, status (CQL migrations)</li>
 <li><strong>Development server</strong> - <code>azu dev</code> rebuilds (not a release build) and restarts when sources change; <code>azu serve</code> is the older <code>--production</code> variant</li>
 <li><strong>Diagnostics</strong> - <code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment, <code>azu console</code> opens Crystal's interpreter with the app loaded</li>

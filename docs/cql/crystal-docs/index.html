@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.6">
+<meta name="crystal_docs.project_version" content="1.2.7">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>cql 1.2.6</title>
+  <title>cql 1.2.7</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.6
+        1.2.7
       </span>
     </div>
   </div>
@@ -2725,7 +2725,7 @@
 
 <div class="main-content">
 <div align="center">
-<img width="1990" height="480" alt="cql-gitbook-cover" src="https://github.com/user-attachments/assets/1302281a-1ba9-453a-9328-a40fa4b3b4e7" />
+<img width="1990" height="480" alt="CQL cover" src="https://github.com/user-attachments/assets/1302281a-1ba9-453a-9328-a40fa4b3b4e7" />
 <p><strong>A type-safe query builder and Active Record ORM for Crystal</strong><br>
 SQLite · PostgreSQL · MySQL · CockroachDB</p>
 <p><a href="https://github.com/azutoolkit/cql/actions/workflows/crystal.yml"><img src="https://github.com/azutoolkit/cql/actions/workflows/crystal.yml/badge.svg" alt="Crystal CI" /></a>
@@ -2733,19 +2733,19 @@ SQLite · PostgreSQL · MySQL · CockroachDB</p>
 <a href="https://github.com/azutoolkit/cql/releases"><img src="https://img.shields.io/github/v/release/azutoolkit/cql?sort=semver" alt="Latest release" /></a>
 <a href="https://crystal-lang.org/install/"><img src="https://img.shields.io/badge/crystal-%E2%89%A5%201.19.1-000000?logo=crystal" alt="Crystal ≥ 1.19.1" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/github/license/azutoolkit/cql" alt="License: MIT" /></a>
-<a href="https://azutoolkit.github.io/azu/docs/cql/"><img src="https://img.shields.io/badge/docs-azutoolkit-3dd2cc" alt="Docs" /></a>
-<a href="https://azutoolkit.github.io/cql/"><img src="https://img.shields.io/badge/API-reference-2E1052" alt="API reference" /></a></p>
-<p><a href="https://azutoolkit.github.io/azu/docs/cql/">Documentation</a> ·
+<a href="https://azutoolkit.org/docs/cql/"><img src="https://img.shields.io/badge/docs-azutoolkit-3dd2cc" alt="Docs" /></a>
+<a href="https://azutoolkit.org/docs/cql/crystal-docs/"><img src="https://img.shields.io/badge/API-reference-2E1052" alt="API reference" /></a></p>
+<p><a href="https://azutoolkit.org/docs/cql/">Documentation</a> ·
 <a href="docs/tutorials/README.md">Tutorials</a> ·
 <a href="docs/how-to/README.md">How-to guides</a> ·
 <a href="docs/reference/README.md">Reference</a> ·
-<a href="https://azutoolkit.github.io/cql/api/">API</a> ·
+<a href="https://azutoolkit.org/docs/cql/crystal-docs/">API</a> ·
 <a href="examples/README.md">Examples</a> ·
 <a href="CHANGELOG.md">Changelog</a></p>
 </div>
 <blockquote>
 <p>[!TIP]
-The full guide is at <strong><a href="https://azutoolkit.github.io/azu/docs/cql/">azutoolkit.github.io/azu/docs/cql</a></strong>: tutorials, task guides, the
+The full guide is at <strong><a href="https://azutoolkit.org/docs/cql/">azutoolkit.org/docs/cql</a></strong>: tutorials, task guides, the
 reference and the design notes. Its source is in <a href="docs/README.md"><code>docs/</code></a>, but it reads best on the site.</p>
 </blockquote>
 <h2><a id="why-cql" class="anchor" href="#why-cql">
@@ -2802,7 +2802,7 @@ Error: CQL: cannot compare a Int32 column with String using `==`; use a Int32 va
 <blockquote>
 <p>[!NOTE]
 PostgreSQL and CockroachDB need nothing more, because CQL ships the driver. CQL needs Crystal 1.19.1 or later; CI
-tests Crystal 1.19.1 and 1.22.1.</p>
+tests Crystal 1.19.1 and 1.22.3.</p>
 </blockquote>
 <p>For MySQL 8.4, use <code>require &quot;cql/mysql&quot;</code> to enable <code>caching_sha2_password</code> and verified TLS.
 Set <code>ssl-ca=/path/to/ca.pem</code> in the database URL for a private CA; see
@@ -3012,7 +3012,7 @@ by default.</p>
     <use href="#octicon-link"/>
   </svg>
 </a>Documentation</h2>
-<p>The guide is published at <strong><a href="https://azutoolkit.github.io/azu/docs/cql/">azutoolkit.github.io/azu/docs/cql</a></strong> and organized by what you
+<p>The guide is published at <strong><a href="https://azutoolkit.org/docs/cql/">azutoolkit.org/docs/cql</a></strong> and organized by what you
 need:</p>
 <p>| Section | For | Start here |
 | :--- | :--- | :--- |
@@ -3021,7 +3021,7 @@ need:</p>
 | Reference | every option, DSL method and error, and a one-page cheat sheet | <a href="docs/reference/README.md">docs/reference/</a> |
 | Explanation | why CQL works the way it does: Active Record, guardrails, performance | <a href="docs/explanation/README.md">docs/explanation/</a> |
 | Resources | FAQ and contributing | <a href="docs/resources/README.md">docs/resources/</a> |</p>
-<p>Every public type and method is in the <a href="https://azutoolkit.github.io/cql/api/">API reference</a>, generated from the doc
+<p>Every public type and method is in the <a href="https://azutoolkit.org/docs/cql/crystal-docs/">API reference</a>, generated from the doc
 comments in <code>src/</code> for each release. There are also <a href="docs/installation.md">installation notes</a>,
 <a href="examples/README.md">runnable examples</a> and a <a href="playground/README.md">playground</a>.</p>
 <h2><a id="project-status" class="anchor" href="#project-status">

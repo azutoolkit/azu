@@ -32995,7 +32995,7 @@ warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THR
 
 `Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights, p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
 
-`azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata without adding a second CQL subscriber.
+`azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata, and the migrations the database has recorded (read again after five seconds), without adding a second CQL subscriber.
 
 Optional application integrations can report metadata through:
 
@@ -34241,7 +34241,7 @@ What follows from that:
   nested mounts), so a link built inside the admin app is right. What the admin app reads from the request has no
   prefix: `current_path` in its templates is `/users`.
 - **Introspection.** `route_info` lists the mount's own routes, with `Azu::Router::Mount` as the handler, and not the
-  admin app's; the OpenAPI document walks into the mount and lists them below `/admin`.
+  admin app's; `route_table`, the dev dashboard and the OpenAPI document list them below `/admin`.
 
 An app is mounted once, because its links carry the one prefix it is mounted at; a second `mount` of it raises.
 
@@ -42189,8 +42189,9 @@ event.id!       # => "01JB9Y6ZK3M8X2Q4R7T5V1W0NC"
 
 `CQL::ULIDCompat.generate` writes 10 Crockford base32 characters of millisecond timestamp, then 16 random ones:
 
-- Ids from different milliseconds sort by creation time; ids from the same millisecond are in random order.
-- It is not a cryptographic generator, so never use a ULID as a secret token.
+- Ids of one process sort in the order they were made. In the same millisecond, or after the clock went back, an id is the one before it plus one.
+- Ids of several processes sort by the millisecond only.
+- The next id can be guessed from the last, so never use a ULID as a secret token.
 - Every `Model(String)` generates a ULID on `create!`. To supply your own string keys (slugs, external ids), store them in another column.
 
 </Tab>
@@ -84209,6 +84210,10 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `middleware` | An `HTTP::Handler` skeleton                                             | [middleware](/cli/generators/middleware)          |
 | `scaffold`   | All of the above for one resource                                       | [scaffold](/cli/generators/scaffold)              |
 | `migration`  | A migration for a schema change                                         | [migration](/cli/generators/migration)            |
+| `policy`     | Who may do what with one record                                         | [policy](/cli/generators/policy)                  |
+| `mcp_tool`   | An endpoint AI agents call as a tool, behind a token                    | [MCP tool](/cli/generators/mcp-tool)              |
+| `ai`         | A question to a language model, with a checked answer                   | [model question](/cli/generators/ai)              |
+| `run`        | Steps that survive a restart and can wait for a person                  | [durable run](/cli/generators/run)                |
 | `component`, `validator`, `channel`, `mailer`, `feature`, `joobq`, `auth`, `api_resource`, `data:migration` | See each page | [component](/cli/generators/component), [custom validator](/cli/generators/custom-validator), [channel](/cli/generators/channel), [mailer](/cli/generators/mailer), [feature flag](/cli/generators/feature), [JoobQ](/cli/generators/joobq), [auth](/cli/generators/auth), [API resource](/cli/generators/api-resource), [data migration](/cli/generators/data-migration) |
 
 Flags every generator takes:
@@ -84229,7 +84234,7 @@ Generated endpoints handle HTTP contracts, delegate writes to services, and rend
 
 Web applications load both pages and API responses, allowing `api_resource` alongside HTML scaffolds. Seed files use the same rendering pipeline as other generators and accept `--env`; component date properties use Crystal's `Time` type.
 
-`scripts/check_generators.sh web` and `scripts/check_generators.sh api` generate every public code-generator family in isolated SQLite projects, also import OpenAPI contracts, compile the server and worker, and execute mailer, validator and component contracts. The existing `scripts/e2e_generated_app.sh` covers boot, HTTP CRUD, authentication, WebSockets, migrations and optional Redis job execution. Hosted releases require both jobs and the CLI suite. These gates exercise supported examples; generated domain-specific method bodies still need application tests.
+`scripts/check_generators.sh web` and `scripts/check_generators.sh api` generate every public code-generator family in isolated SQLite projects, also import OpenAPI contracts, compile the server and worker, and execute mailer, validator, component, policy and MCP tool contracts. The existing `scripts/e2e_generated_app.sh` covers boot, HTTP CRUD, authentication, WebSockets, migrations and optional Redis job execution. Hosted releases require both jobs and the CLI suite. These gates exercise supported examples; generated domain-specific method bodies still need application tests.
 
 ## Realistic output
 
@@ -86782,7 +86787,7 @@ flowchart LR
 ::: warning
 The mailer needs an azu release that has `azu/mail` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.6.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -86885,7 +86890,7 @@ flowchart LR
 ::: warning
 The flag needs an azu release that has `azu/features` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.6.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -87188,6 +87193,543 @@ Don't put a Redis password in `src/initializers/joobq.cr`. The file is committed
 - The command's full reference is [azu generate](/cli/command-reference/azu-generate).
 
 </details>
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/generators/policy -->
+# Policy
+
+`azu generate policy` writes the rules for one model: who may see, change or delete a record. An endpoint asks the
+policy before it acts, and a person or an AI agent without the right gets a 403.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts"><figcaption><p>After Enter, <code>azu g</code> lists the files it wrote and their line counts.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu g policy Post update destroy"] --> B["src/policies/post_policy.cr"]
+  A --> C["spec/policies/post_policy_spec.cr"]
+  B --> D["authorize post, PostPolicy, :update?"]
+  D --> E["403 unless the answer is yes"]
+```
+
+::: warning
+It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
+nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g policy Post update destroy --owner user_id
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `name` | A model in `src/models` | required |
+| `questions` | One method each: `update` becomes `update?` | `show update destroy` |
+| `--owner COLUMN` | Answer yes to the person whose id is in this column | every answer is no |
+| `--force` | Replace a policy that exists | off |
+
+Ask it in an endpoint. In a project with [authentication](/cli/generators/auth), `SessionPrincipal` makes the signed-in user the
+principal the policy is asked about:
+
+```crystal
+struct Posts::UpdateEndpoint
+  include Azu::Endpoint(Posts::UpdateRequest, Azu::Response::Empty)
+  include SessionPrincipal
+
+  patch "/posts/:id"
+
+  def call : Azu::Response::Empty
+    post = Post.find!(params.path["id"].to_i64)
+    authorize post, PostPolicy, :update? # 401 when nobody is signed in, 403 when the answer is no
+    # ...
+  end
+end
+```
+
+Without generated authentication, set `c.auth.authenticate` to your own authenticator; the command says so.
+
+## Realistic output
+
+```text
+src/policies/post_policy.cr
+spec/policies/post_policy_spec.cr
+src/middleware/session_principal.cr    once, in a project with azu generate auth
+src/<project>.cr                       one require, once
+```
+
+```crystal [src/policies/post_policy.cr]
+module Blog
+  # Who may do what with one post. An endpoint asks:
+  #
+  #   authorize post, PostPolicy, :update?   # 403 unless the answer is yes
+  #   allowed?(post, PostPolicy, :update?)   # the answer itself
+  #
+  # `principal` asks and `record` is the post. There are also `role?(:admin)`, and `agent?` and
+  # `human?`, which tell an AI agent from a person.
+  struct PostPolicy
+    include Azu::Policy(::Post)
+
+    def update? : Bool
+      owner?
+    end
+
+    def destroy? : Bool
+      owner?
+    end
+
+    # The person the record belongs to. An agent has an id of its own, so it is never the owner.
+    private def owner? : Bool
+      human? && record.user_id.to_s == principal.id
+    end
+  end
+end
+```
+
+```crystal [src/middleware/session_principal.cr]
+module Blog
+  # Makes the signed-in user the principal of an endpoint, so that `authorize` and `allowed?` can ask a policy
+  # about them. Include it after `Azu::Endpoint`:
+  #
+  #   include Azu::Endpoint(...)
+  #   include SessionPrincipal
+  #
+  # The principal's id is the user's id as text. Roles go here when users have some:
+  # `Azu::Auth::Identity.new(user.id.to_s, user.email, [user.role])`.
+  module SessionPrincipal
+    include Authentication
+
+    private def principal? : Azu::Auth::Principal?
+      current_user.try { |user| Azu::Auth::Identity.new(user.id.to_s, user.email) }
+    end
+
+    private def principal! : Azu::Auth::Principal
+      principal? || raise Azu::Response::AuthenticationError.new
+    end
+  end
+end
+```
+
+## Do's and don'ts
+
+::: tip
+Do ask with the record you loaded, right before you change it. A hidden button is not a rule.
+:::
+
+::: danger
+Don't expect the policy to work on its own: an endpoint that never calls `authorize` lets everyone through.
+:::
+
+## See also
+
+- [Authentication](/cli/generators/auth)
+- [MCP tool](/cli/generators/mcp-tool)
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/generators/mcp-tool -->
+# MCP tool
+
+`azu generate mcp_tool` writes an endpoint an AI agent (Claude, or any other MCP client) can call as a tool. The first one
+also sets up the MCP server at `/mcp` and the token that guards it.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts"><figcaption><p>After Enter, <code>azu g</code> lists the files it wrote and their line counts.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["AI agent"] -- "Bearer token" --> G["AgentGate"]
+  G -- "no or wrong token" --> X["401"]
+  G --> M["/mcp: tools/list, tools/call"]
+  M --> E["SearchPostsEndpoint"]
+```
+
+::: warning
+It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
+nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g mcp_tool SearchPosts query:string --read-only
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `name` | What the tool does: `SearchPosts` is offered as `search_posts` | required |
+| `arguments` | What the agent sends, as `name:type` | none |
+| `--read-only` | It changes nothing: served as a GET, and agents are told so | off |
+| `--force` | Replace a tool that exists | off |
+
+Connect an agent to `https://<your host>/mcp` with the header `Authorization: Bearer <AGENT_TOKEN>`. The command
+writes a random token to the git-ignored `.env` and never prints it. In production set `AGENT_TOKEN` in the
+environment: the app does not boot without it.
+
+## Realistic output
+
+```text
+src/requests/agent_tools/search_posts_request.cr
+src/responses/agent_tools/search_posts_response.cr
+src/endpoints/agent_tools/search_posts_endpoint.cr
+spec/agent_tools/search_posts_spec.cr
+src/initializers/agents.cr    once
+src/<project>.cr              the gate and the MCP server in `handlers`, once
+.env                          AGENT_TOKEN, once
+.env.example                  its name, without a value, once
+```
+
+```crystal [src/endpoints/agent_tools/search_posts_endpoint.cr]
+module Blog
+  # A tool for AI agents: at /mcp by its name, and at /agent/search_posts. Both take the agent's token
+  # (src/initializers/agents.cr).
+  struct AgentTools::SearchPostsEndpoint
+    include Azu::Endpoint(AgentTools::SearchPostsRequest, AgentTools::SearchPostsResponse)
+
+    get "/agent/search_posts"
+    # An agent decides by this text whether to call the tool: say what it does and what it gives back.
+    description "Search posts."
+    mcp_tool "search_posts", title: "Search posts"
+
+    def call : AgentTools::SearchPostsResponse
+      content_type "application/json"
+      _agent = principal! # who calls: an Azu::Auth::Agent; 401 without one
+
+      # Write the tool here, then answer AgentTools::SearchPostsResponse.new("...").
+      raise Azu::Response::Error.new("search_posts is not written yet", HTTP::Status::NOT_IMPLEMENTED, [] of String)
+    end
+  end
+end
+```
+
+```crystal [src/initializers/agents.cr]
+# AI agents: who gets in, and the MCP server that offers them the endpoints with `mcp_tool`. An agent connects to
+# /mcp with the header `Authorization: Bearer <AGENT_TOKEN>`; without a known token nothing answers.
+require "azu/mcp"
+
+module AgentAccess
+  # Every route of an agent's tool is below /agent/, so the gate covers it too.
+  PATHS = ["/mcp", "/agent/"]
+  # AGENT_TOKEN comes from the environment or the git-ignored .env. Development falls back to a random one that
+  # nobody knows; production refuses to boot without it.
+  DIGEST = Azu::Auth::AgentToken.digest(Azu::Env.secret("AGENT_TOKEN"))
+
+  # The agent a token belongs to, or nil. With several agents, keep a table of them with the digest of each
+  # token (never the token) and look it up here.
+  def self.find(token : String) : Azu::Auth::Agent?
+    Azu::Auth::Agent.new("agent", "Agent") if Azu::Auth::AgentToken.digest(token) == DIGEST
+  end
+
+  def self.gate : Azu::Handler::AgentGate
+    Azu::Handler::AgentGate.new(paths: PATHS) { |token, _context| find(token) }
+  end
+
+  def self.mcp : Azu::MCP::Handler
+    Azu::MCP::Handler.new(Azu::App.default, info: Azu::MCP::Info.new("blog", "1.0.0"))
+  end
+end
+```
+
+The endpoint answers 501 until you write it. When the project's `handlers` is not the one `azu new` writes, it is left
+alone and the command shows the lines to add.
+
+### Offer an endpoint you already have
+
+Add one line to it. An agent can then call it at `/mcp`, with the same checks as every other caller:
+
+```crystal
+mcp_tool "show_post", title: "Show a post"
+```
+
+### More than one agent
+
+`AgentAccess.find` gets a token and answers with the agent it belongs to. Replace its body with a lookup in a table to
+give each agent a token of its own.
+
+## Do's and don'ts
+
+::: tip
+Do write the `description` and the `Azu::Doc` texts for the agent: it decides by them whether and how to call the tool.
+:::
+
+::: danger
+Don't let a tool do what no agent should: ask a [policy](/cli/generators/policy), or let a person decide in a [run](/cli/generators/run).
+:::
+
+## See also
+
+- [Policy](/cli/generators/policy)
+- [MCP reference](/azu/reference/api/mcp)
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/generators/ai -->
+# Model question
+
+`azu generate ai` writes a class that asks a language model one thing, on azu's `azu/ai`. The fields you name are the
+answer: a typed struct with rules, checked before your code sees it.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts"><figcaption><p>After Enter, <code>azu g</code> lists the files it wrote and their line counts.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu g ai TicketTriage severity:int32 summary:string"] --> B["src/ai/ticket_triage.cr"]
+  A --> C["spec/ai/ticket_triage_spec.cr (no key, no cost)"]
+  A --> D["src/initializers/ai.cr (once)"]
+  B --> E["TicketTriage.new.call(text)"]
+  E --> F["Answer: severity, summary"]
+```
+
+::: warning
+It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
+nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g ai TicketTriage severity:int32 summary:string
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `name` | What the question is for. A name the app already uses is refused | required |
+| `fields` | The answer, as `name:type`: `string`, `text`, `int32`, `int64`, `float32`, `float64`, `bool` | the answer is text |
+| `--force` | Replace a question that exists | off |
+
+| Variable | Meaning |
+|---|---|
+| `AI_API_KEY` | The provider's key. Put it in the git-ignored `.env` |
+| `AI_PROVIDER` | `anthropic` (the default), `openai`, `gemini`, `grok` or `custom` |
+| `AI_MODEL` | The model. Required for every provider but `anthropic` |
+
+::: warning
+From the first model question on, the app does not boot in production without `AI_API_KEY`.
+:::
+
+Each call costs money and can take many seconds: prefer a [job](/cli/generators/joobq) or a [run](/cli/generators/run) to a request someone
+waits for.
+
+## Realistic output
+
+```text
+src/ai/ticket_triage.cr
+spec/ai/ticket_triage_spec.cr
+src/initializers/ai.cr    once
+src/<project>.cr          one require, once
+.env.example              AI_PROVIDER, AI_API_KEY and AI_MODEL, without a key, once
+```
+
+```crystal [src/ai/ticket_triage.cr]
+module Blog
+  # Asks a model: `TicketTriage.new.call(text)`. The call can take many seconds and can fail with an
+  # `Azu::AI::Error`, so prefer a job or a run to a request someone waits for.
+  #
+  # The text goes to the provider: leave out what must not leave your systems. What comes back is untrusted
+  # input: its shape and rules were checked, not whether it is true.
+  struct TicketTriage
+    # What the model is told to do, apart from the text.
+    SYSTEM = "You do the ticket triage. Use only what the text says."
+
+    # The answer. The model reads each `Azu::Doc`; an answer that breaks a rule is sent back to it once.
+    struct Answer
+      include Azu::Request
+
+      @[Azu::Doc("Severity")]
+      getter severity : Int32
+
+      @[Azu::Doc("Summary")]
+      getter summary : String
+
+      validate summary, presence: true, size: 1..2000
+      # A number needs its limits: validate severity, gte: 1, lte: 4
+    end
+
+    def call(text : String) : Answer
+      Azu::AI.ask(Answer, text, system: SYSTEM)
+    end
+  end
+end
+```
+
+The spec answers in place of the model with `Azu::AI.fake`:
+
+```crystal [spec/ai/ticket_triage_spec.cr]
+require "../spec_helper"
+require "azu/ai/testing"
+
+# Nothing is asked here: the fake answers in place of the model, without a key.
+describe Blog::TicketTriage do
+  after_each { Azu::AI.unfake }
+
+  it "reads the model's answer" do
+    model = Azu::AI.fake { |_request| {severity: 1, summary: "summary"}.to_json }
+
+    answer = Blog::TicketTriage.new.call("Some text")
+    answer.severity.should eq 1
+    answer.summary.should eq "summary"
+    model.requests.first.prompt.should contain "Some text"
+  end
+
+  it "refuses an answer that breaks a rule" do
+    Azu::AI.fake { |_request| {severity: 1, summary: ""}.to_json }
+
+    expect_raises(Azu::Structured::Invalid) { Blog::TicketTriage.new.call("Some text") }
+  end
+end
+```
+
+## Do's and don'ts
+
+::: tip
+Do write the rules and the `Azu::Doc` texts: the model reads both, and an answer that breaks a rule is sent back once.
+:::
+
+::: danger
+Don't treat the answer as true or as an instruction. Its shape was checked, not its content.
+:::
+
+## See also
+
+- [Durable run](/cli/generators/run)
+- [Model client reference](/azu/reference/api/ai)
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/generators/run -->
+# Durable run
+
+`azu generate run` writes work of several steps on azu's `azu/runs`. Each finished step is kept in Redis, so a worker
+that restarts goes on where it stopped. A step can be a person's decision; an AI agent can never make it.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts"><figcaption><p>After Enter, <code>azu g</code> lists the files it wrote and their line counts.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu g run Refund prepare confirm:approval issue"] --> B["src/runs/refund_run.cr"]
+  B --> P["prepare"] --> W{"confirm: a person decides"}
+  W -- yes --> I["issue"]
+  W -- no --> X["the run fails"]
+```
+
+::: warning
+It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
+nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
+Redis; without JoobQ the command names `azu generate joobq` and writes nothing.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g run Refund prepare confirm:approval issue
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `name` | What the run does: `Refund` gives `RefundRun` | required |
+| `steps` | In order. `name` is a step you write, `name:approval` waits for a person | one step |
+| `--force` | Replace a run that exists | off |
+
+Start it, let a person decide, and run the worker that does the steps:
+
+```crystal
+id = RefundRun.start(refund.id, principal: principal!)
+Azu::Runs.approve(id, "confirm", principal: principal!)
+```
+
+```bash
+azu jobs:worker
+```
+
+`azu runs:list`, `azu runs:show` and `azu runs:approve` do the same from a terminal.
+
+## Realistic output
+
+```text
+src/runs/refund_run.cr
+spec/runs/refund_run_spec.cr
+src/initializers/runs.cr    once
+src/worker.cr               starts the runs worker, once
+src/<project>.cr            one require, once
+```
+
+```crystal [src/runs/refund_run.cr]
+module Blog
+  # The durable run `refund`. Each finished step is kept in Redis, so a worker that restarts goes on
+  # where the last one stopped.
+  #
+  #   RefundRun.start(id, principal: principal!)
+  #   Azu::Runs.approve(RefundRun.run_id(id), "confirm", principal: principal!)
+  #
+  # A step can run twice (delivery is at least once): give an outside effect `Azu::Runs.current.dedupe_key`.
+  module RefundRun
+    NAME = "refund"
+
+    # What the run is started with. Keep ids here and load the record in the step: this is stored in Redis.
+    struct Input
+      include JSON::Serializable
+
+      getter id : Int64
+    end
+
+    class PrepareStep
+      def perform(input : Input, context : JoobQPro::Workflows::ActivityContext) : String
+        # Write the step here and give what later steps need. Until then the run fails, without a retry.
+        raise JoobQPro::Workflows::NonRetryableError.new("refund: prepare is not written yet")
+      end
+    end
+
+    class IssueStep
+      def perform(input : Input, context : JoobQPro::Workflows::ActivityContext) : String
+        # Write the step here and give what later steps need. Until then the run fails, without a retry.
+        raise JoobQPro::Workflows::NonRetryableError.new("refund: issue is not written yet")
+      end
+    end
+
+    Azu::Runs.define NAME, timeout: 7.days do
+      step :prepare, PrepareStep, input: input, retry: retry_policy(attempts: 3)
+      # Any person may decide, an agent never. Name who: by: Azu::Access.role("approver")
+      approval :confirm, timeout: 2.days
+      step :issue, IssueStep, input: input, retry: retry_policy(attempts: 3)
+    end
+
+    # The run's id comes from the record's, so starting it again for the same record does nothing.
+    def self.run_id(id : Int64) : String
+      "#{NAME}-#{id}"
+    end
+
+    def self.start(id : Int64, principal : Azu::Auth::Principal) : String
+      Azu::Runs.start(NAME, {id: id}, principal: principal, id: run_id(id))
+    end
+  end
+end
+```
+
+A step you have not written fails the run at once, so an empty step never looks done. When `src/worker.cr` is not the
+one `azu new` writes, it is left alone and the command shows the lines to add.
+
+## Do's and don'ts
+
+::: tip
+Do pass `Azu::Runs.current.dedupe_key` to a payment or mail provider: a step can run twice.
+:::
+
+::: danger
+Don't put personal data in the input. It is stored in Redis: pass an id and load the record in the step.
+:::
+
+## See also
+
+- [JoobQ](/cli/generators/joobq)
+- [Durable runs reference](/azu/reference/api/runs)
 
 ---
 
@@ -88490,7 +89032,7 @@ A Vite project needs Node.js 22 or newer: run `npm install`, then `azu dev`, whi
 generated `Dockerfile` and CI workflow run it. Scaffold and authentication pages stay server-rendered Jinja
 pages and share the style sheet.
 
-Every new project requires azu `>= 1.6.1, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
+Every new project requires azu `>= 1.25.0, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
 `azu/mail` and `azu/features`, which the mailer and feature generators build on).
 
 ## Do's and don'ts
@@ -88560,14 +89102,14 @@ targets:
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.6.1, < 2.0"
+    version: ">= 1.25.0, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.1, < 2.0"
   session:
     github: azutoolkit/session
     version: ~> 1.1
-  # with JoobQ: joobq ~> 0.8 and redis
+  # with JoobQ: joobq ~> 0.9 and redis
   topia:
     github: azutoolkit/topia
   sqlite3:                    # pg ~> 0.31.0 or mysql ~> 0.18.0 for the other databases
@@ -88653,7 +89195,7 @@ Then add the dependencies the generated code uses. `azu init` does not do this f
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.6.1, < 2.0"
+    version: ">= 1.25.0, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.1, < 2.0"
@@ -88807,6 +89349,8 @@ Options, for every generator:
 | `--inertia` | `scaffold`, in an Inertia project: Inertia endpoints, typed props and page components instead of Jinja pages | off |
 | `--api-only`, `--web-only` | Generate API components (JSON responses) or web components (HTML pages) | detected from the project |
 | `--type TYPE` | Generator-specific: `middleware` type, `validator` kind | none |
+| `--owner COLUMN` | `policy`: the column with the id of the person a record belongs to | none |
+| `--read-only` | `mcp_tool`: it changes nothing, so it is served as a GET | off |
 | `--record RECORD` | `validator`: the model the validator is for | none |
 | `--strategy STRATEGY` | `auth`: the authentication strategy (`session` is the one listed) | none |
 | `--help` | Show the generator help | |
@@ -88836,6 +89380,10 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `job` | `<name> [param:type]` | `src/jobs/` |
 | `channel` | `<name>` | `src/channels/<name>_channel.cr`, a WebSocket served at `/<name>` |
 | `mailer` | `<name> [methods]` | a mailer class |
+| `policy` | `<name> [questions] [--owner COLUMN]` | `src/policies/<name>_policy.cr`: who may do what with one record. See [Policy](/cli/generators/policy) |
+| `mcp_tool` | `<name> [arg:type] [--read-only]` | an endpoint AI agents call as a tool. See [MCP tool](/cli/generators/mcp-tool) |
+| `ai` | `<name> [field:type]` | `src/ai/<name>.cr`: a question to a model. See [Model question](/cli/generators/ai) |
+| `run` | `<name> [step] [step:approval]` | `src/runs/<name>_run.cr`: a durable run. See [Durable run](/cli/generators/run) |
 | `auth` | none | sign up, sign in, sign out and a protected page (web, session cookie) |
 | `api_resource` | `<name> [attr:type]` | a REST resource for an API project |
 | `joobq` | none | the JoobQ setup |
@@ -90641,7 +91189,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `>= 1.6.1, < 2.0`, CQL `>= 1.2.1, < 2.0` and JoobQ `~> 0.8`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.25.0, < 2.0`, CQL `>= 1.2.1, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.

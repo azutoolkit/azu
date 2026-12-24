@@ -3735,8 +3735,9 @@ event.id!       # => "01JB9Y6ZK3M8X2Q4R7T5V1W0NC"
 
 `CQL::ULIDCompat.generate` writes 10 Crockford base32 characters of millisecond timestamp, then 16 random ones:
 
-- Ids from different milliseconds sort by creation time; ids from the same millisecond are in random order.
-- It is not a cryptographic generator, so never use a ULID as a secret token.
+- Ids of one process sort in the order they were made. In the same millisecond, or after the clock went back, an id is the one before it plus one.
+- Ids of several processes sort by the millisecond only.
+- The next id can be guessed from the last, so never use a ULID as a secret token.
 - Every `Model(String)` generates a ULID on `create!`. To supply your own string keys (slugs, external ids), store them in another column.
 
 </Tab>

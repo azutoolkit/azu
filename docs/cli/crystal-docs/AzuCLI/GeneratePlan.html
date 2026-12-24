@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.2.1">
+<meta name="crystal_docs.project_version" content="0.3.1">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::GeneratePlan - azu_cli 0.2.1</title>
+  <title>AzuCLI::GeneratePlan - azu_cli 0.3.1</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.2.1
+        0.3.1
       </span>
     </div>
   </div>
@@ -1187,6 +1187,21 @@
       
         <ul>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/AI" data-name="azucli::generate::ai">
+      <a href="../AzuCLI/Generate/AI.html">AI</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/AppFiles" data-name="azucli::generate::appfiles">
+      <a href="../AzuCLI/Generate/AppFiles.html">AppFiles</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/AppWiring" data-name="azucli::generate::appwiring">
+      <a href="../AzuCLI/Generate/AppWiring.html">AppWiring</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Auth" data-name="azucli::generate::auth">
       <a href="../AzuCLI/Generate/Auth.html">Auth</a>
       
@@ -1247,6 +1262,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/McpTool" data-name="azucli::generate::mcptool">
+      <a href="../AzuCLI/Generate/McpTool.html">McpTool</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Middleware" data-name="azucli::generate::middleware">
       <a href="../AzuCLI/Generate/Middleware.html">Middleware</a>
       
@@ -1272,6 +1292,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Policy" data-name="azucli::generate::policy">
+      <a href="../AzuCLI/Generate/Policy.html">Policy</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Project" data-name="azucli::generate::project">
       <a href="../AzuCLI/Generate/Project.html">Project</a>
       
@@ -1289,6 +1314,21 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Response" data-name="azucli::generate::response">
       <a href="../AzuCLI/Generate/Response.html">Response</a>
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Run" data-name="azucli::generate::run">
+      <a href="../AzuCLI/Generate/Run.html">Run</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Run/Step" data-name="azucli::generate::run::step">
+      <a href="../AzuCLI/Generate/Run/Step.html">Step</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2370,6 +2410,16 @@ preview showed, and keeps an undo record outside the project.</p>
   
   <dl>
     
+      <dt class="entry-const" id="NOTES">
+        <strong>NOTES</strong> = <code><span class="s">&quot;tmp/azu-generate-notes&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Where a generator in the shadow leaves what the person has to know or do next, one JSON string per line.
+Below tmp/, so it is never part of the plan.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="SHADOW_ENV">
         <strong>SHADOW_ENV</strong> = <code><span class="s">&quot;AZU_GENERATE_SHADOW&quot;</span></code>
       </dt>
@@ -2443,6 +2493,13 @@ preview showed, and keeps an undo record outside the project.</p>
       </li>
     
       <li class="entry-summary">
+        <a href="#note%28text%3AString%29%3ANil-class-method" class="signature"><strong>.note</strong>(text : String) : Nil</a>
+        
+          <div class="summary"><p>Keeps <em>text</em> for the plan when this process is the shadow run; its own output is not shown.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#refusal_code%3AInt32-class-method" class="signature"><strong>.refusal_code</strong> : Int32</a>
         
           <div class="summary"><p>The exit code of the last generator that refused in the shadow (2 is a usage error).</p></div>
@@ -2496,6 +2553,13 @@ preview showed, and keeps an undo record outside the project.</p>
     
       <li class="entry-summary">
         <a href="#new_files%3AArray%28Entry%29-instance-method" class="signature"><strong>#new_files</strong> : Array(Entry)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#notes%3AArray%28String%29-instance-method" class="signature"><strong>#notes</strong> : Array(String)</a>
+        
+          <div class="summary"><p>What the generator said the person has to know or do next.</p></div>
         
       </li>
     
@@ -2657,6 +2721,25 @@ preview showed, and keeps an undo record outside the project.</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="note(text:String):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>note</strong>(text : String) : Nil
+
+        <a class="method-permalink" href="#note%28text%3AString%29%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Keeps <em>text</em> for the plan when this process is the shadow run; its own output is not shown.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="refusal_code:Int32-class-method">
       <div class="signature">
         
@@ -2777,6 +2860,25 @@ preview showed, and keeps an undo record outside the project.</p>
 
         <a class="method-permalink" href="#new_files%3AArray%28Entry%29-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="notes:Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>notes</strong> : Array(String)
+
+        <a class="method-permalink" href="#notes%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What the generator said the person has to know or do next.</p>
+        </div>
       
       <br/>
       <div>
