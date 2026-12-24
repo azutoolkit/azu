@@ -246,7 +246,7 @@ export function overview(list, summaries) {
   const pages = list.reduce((sum, p) => sum + p.pages, 0)
   return `---
 title: Documentation
-description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI and Vintage.
+description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI, Authority and Vintage.
 layout: page
 editLink: false
 ---

@@ -15,6 +15,7 @@ import { createServer } from "node:http"
 import { highlight, escapeHtml } from "./lib/highlight.mjs"
 import { benchmarks } from "./lib/benchmarks.mjs"
 import { features } from "./lib/features.mjs"
+import * as apps from "./lib/apps.mjs"
 import * as toolkit from "./lib/toolkit.mjs"
 import { docs } from "./lib/docs.mjs"
 import * as shots from "./lib/shots.mjs"
@@ -137,11 +138,11 @@ function build() {
 
   const layout = partials.layout
   const pages = []
-  // Pages are the files in src/pages plus one generated page per toolkit project and per showcase application.
+  // Pages are the files in src/pages plus one generated page per toolkit project and per application.
   const sources = [
     ...readdirSync(join(src, "pages")).sort().map(name => frontMatter(read(join(src, "pages", name)))),
     ...toolkit.projects.map(toolkit.page),
-    ...toolkit.showcase.map(toolkit.showcasePage),
+    ...apps.apps.map(apps.page),
   ]
   for (const { meta, body } of sources) {
     const target = meta.out
@@ -178,10 +179,11 @@ function build() {
       toolkit_compact: local(toolkit.compact(azu)),
       toolkit_modules: local(toolkit.moduleGrid()),
       toolkit_grid: local(toolkit.grid(azu)),
-      toolkit_showcase: local(toolkit.showcaseGrid()),
+      apps_showcase: local(apps.showcase()),
       toolkit_footer: local(toolkit.footerLinks()),
+      apps_footer: local(apps.footerLinks()),
     }
-    for (const key of ["home", "start", "features", "performance", "ecosystem", "ai", "dx"]) {
+    for (const key of ["home", "start", "features", "performance", "ecosystem", "apps", "ai", "dx"]) {
       vars[`current_${key}`] = meta.page === key ? ' aria-current="page"' : ""
     }
     vars.content = render(body, vars)
@@ -189,6 +191,10 @@ function build() {
     mkdirSync(dirname(join(out, target)), { recursive: true })
     writeFileSync(join(out, target), html)
     if (!meta.noindex) pages.push(path)
+  }
+  for (const [from, to] of Object.entries(apps.MOVED)) {
+    mkdirSync(join(out, from), { recursive: true })
+    writeFileSync(join(out, from, "index.html"), apps.forward(to))
   }
   writeFileSync(
     join(out, "sitemap.xml"),
