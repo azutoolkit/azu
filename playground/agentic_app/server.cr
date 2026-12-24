@@ -1,4 +1,5 @@
 require "./live"
+require "./helper"
 
 module Expenses
   # ---- the app -------------------------------------------------------------------------------------------------
@@ -8,13 +9,18 @@ module Expenses
   def self.app(people : Hash(String, Azu::Auth::Principal)) : Azu::App
     app = Azu::App.new
     app.config.auth.bearer(people)
+    # A route that names no rule of its own is for anybody who is signed in.
+    app.config.auth.default_access = Azu::Access.authenticated
     app.routes do
       post "/api/expenses", SubmitEndpoint, public: false
       get "/api/expenses/:id", ShowEndpoint, public: false
       delete "/api/expenses/:id", WithdrawEndpoint, public: false
       post "/expenses/:id/decision", DecideEndpoint, public: false
       get "/expenses/:id", PageEndpoint, public: false
+      post "/helper", HelpEndpoint, public: false
+      post "/helper/decision", HelpDecisionEndpoint, public: false
     end
+    self.helper_app = app
     Azu::Spark.install(app.router)
     live!
     app

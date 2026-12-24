@@ -24,12 +24,54 @@ module Azu
             json.field "model", request.model
             json.field "max_tokens", request.max_tokens
             json.field "system", request.system if request.system
-            json.field "messages", request.messages
+            messages(json, request)
+            tools(json, request)
             output_config(json, request)
             json.field "fallbacks", "default" if fallback?(request.model, fallback)
             json.field "stream", true if stream
           end
         end
+      end
+
+      private def self.messages(json : JSON::Builder, request : Request) : Nil
+        json.field "messages" do
+          json.array do
+            request.messages.each do |message|
+              if raw = message.raw
+                {"role" => "assistant", "content" => raw}.to_json(json)
+              elsif message.results.empty?
+                message.write_text(json)
+              else
+                results(json, message)
+              end
+            end
+          end
+        end
+      end
+
+      private def self.results(json : JSON::Builder, message : Message) : Nil
+        json.object do
+          json.field "role", "user"
+          json.field "content" do
+            json.array do
+              message.results.each do |result|
+                json.object do
+                  json.field "type", "tool_result"
+                  json.field "tool_use_id", result.id
+                  json.field "content", result.text
+                  json.field "is_error", true if result.error
+                end
+              end
+            end
+          end
+        end
+      end
+
+      # With tools the conversation is sent again at every step, so what was sent before is cached.
+      private def self.tools(json : JSON::Builder, request : Request) : Nil
+        return if request.tools.empty?
+        json.field "tools", request.tools.map { |tool| {"name" => tool.name, "description" => tool.description, "input_schema" => tool.schema} }
+        json.field "cache_control", {"type" => "ephemeral"}
       end
 
       private def self.output_config(json : JSON::Builder, request : Request) : Nil
@@ -54,8 +96,27 @@ module Azu
         # An answer held to a schema is the last block; what comes before it is not part of the JSON.
         text = request.schema ? texts.last? || "" : texts.join
         usage = doc["usage"]?
-        answer = Answer.new(text, doc["model"]?.try(&.as_s?) || request.model, AI.count(usage, "input_tokens"), AI.count(usage, "output_tokens"))
-        Reply.new(answer, stop(doc["stop_reason"]?.try(&.as_s?)))
+        answer = Answer.new(text, doc["model"]?.try(&.as_s?) || request.model, input(usage), AI.count(usage, "output_tokens"))
+        turn = echo(doc["content"].as_a)
+        calls = turn.compact_map { |block| call(block) if block["type"] == "tool_use" }
+        Reply.new(answer, stop(doc["stop_reason"]?.try(&.as_s?)), calls, turn.empty? ? nil : JSON::Any.new(turn))
+      end
+
+      private def self.call(block : JSON::Any) : ToolCall
+        ToolCall.new(block["id"].as_s, block["name"].as_s, block["input"]?.try(&.as_h?))
+      end
+
+      # The model's turn as it is sent back: unchanged, unless another model went on after the first one declined. Of
+      # what the first one wrote only its text goes back then, and none of its tools are run.
+      def self.echo(content : Array(JSON::Any)) : Array(JSON::Any)
+        boundary = content.rindex { |block| block["type"] == "fallback" }
+        return content unless boundary
+        content[0...boundary].select(&.["type"].as_s.in?("text", "fallback")) + content[boundary..]
+      end
+
+      # The tokens of the prompt, with those the provider had cached.
+      def self.input(usage : JSON::Any?) : Int64
+        AI.count(usage, "input_tokens") + AI.count(usage, "cache_creation_input_tokens") + AI.count(usage, "cache_read_input_tokens")
       end
 
       # Reads a streamed answer, an event at a time.
@@ -85,7 +146,7 @@ module Azu
 
         # The counts are totals, so the last one holds.
         private def count(usage : JSON::Any?) : Nil
-          tokens(AI.count(usage, "input_tokens"), AI.count(usage, "output_tokens"))
+          tokens(Anthropic.input(usage), AI.count(usage, "output_tokens"))
         end
       end
 
@@ -95,6 +156,7 @@ module Azu
         when "end_turn", "stop_sequence"                   then Stop::Finished
         when "max_tokens", "model_context_window_exceeded" then Stop::CutOff
         when "refusal"                                     then Stop::Declined
+        when "tool_use"                                    then Stop::ToolUse
         when "schema_enforcement_failed"                   then Stop::SchemaFailed
         else                                                    Stop::Other
         end

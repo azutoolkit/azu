@@ -2,6 +2,7 @@ require "../spec_helper"
 require "../../src/azu/testing/testing"
 require "../../src/azu/spark/testing"
 require "../../src/azu/contract/check"
+require "../../src/azu/ai/testing"
 # azu/verify before azu/runs on purpose: its run checks must still see the runs (`macro finished`).
 require "../../src/azu/verify/verify"
 require "../../playground/agentic_app/server"
@@ -12,7 +13,7 @@ private EXPENSES_NAMESPACE = "azuexpensespec#{Random.rand(1_000_000)}"
 private EXPENSES_TRANSPORT = JoobQ::RedisStore.new(pool_size: 10)
 
 private module ExpensesSpec
-  ADA   = Azu::Auth::Identity.new("ada")
+  ADA   = Azu::Auth::Identity.new("ada", permissions: ["expenses:submit"])
   BOB   = Azu::Auth::Identity.new("bob", roles: ["approver"])
   AGENT = Azu::Auth::Agent.new("expense-agent", permissions: ["expenses:submit"], delegator: ADA)
   # An agent that acts for nobody: the write tools refuse it.
@@ -73,6 +74,10 @@ describe "the expense approvals example" do
   before_each do
     Azu::Runs.store = JoobQPro::Workflows::Store.new(EXPENSES_TRANSPORT.redis, namespace: EXPENSES_NAMESPACE)
     Expenses.ledger_down = false
+  end
+
+  it "passes the checks an app must pass to start" do
+    ExpensesSpec.app.validate_pipeline!(Expenses.handlers(ExpensesSpec.app, {} of String => Azu::Auth::Agent))
   end
 
   it "offers agents the three tools, and only behind the gate" do
@@ -177,6 +182,52 @@ describe "the expense approvals example" do
       finding.subject.starts_with?("expense-approval") || finding.subject.includes?("expenses")
     end
     findings.map(&.line).should eq [] of String
+  end
+
+  it "files an expense for ada who asks in plain words, and asks ada before it withdraws one" do
+    replies = [
+      Azu::AI.use("expenses_submit", {amount_cents: 1_250, description: "Lunch in Porto"}),
+      Azu::AI::Reply.new(Azu::AI::Answer.new("I filed your lunch."), Azu::AI::Stop::Finished),
+    ]
+    model = Azu::AI.fake { replies.shift }
+    ada = ExpensesSpec.client(ExpensesSpec::ADA_TOKEN)
+    done = ada.post("/helper", json: {text: "File my lunch in Porto, 12.50"}).json
+    {done["text"], done["state"], done["calls"]}.should eq({"I filed your lunch.", "finished", [{"tool" => "Submit an expense", "outcome" => "ok"}]})
+    filed = JSON.parse(model.requests.last.messages.last.results.first.text)
+    id = filed["id"].as_i64
+    expense = Expenses.book.find(id).not_nil!
+    {expense.person, expense.amount_cents, expense.state.to_s}.should eq({"ada", 1_250, "Submitted"})
+
+    replies << Azu::AI.use("expenses_withdraw", {id: id})
+    replies << Azu::AI::Reply.new(Azu::AI::Answer.new("It is withdrawn."), Azu::AI::Stop::Finished)
+    waiting = ada.post("/helper", json: {text: "Take it back"}).json
+    waiting["pending"].should eq [{"tool" => "Withdraw an expense", "arguments" => {"id" => id}}]
+    Expenses.book.find(id).not_nil!.state.submitted?.should be_true
+
+    answer = {question: waiting["question"].as_s, approve: true}
+    ExpensesSpec.client(ExpensesSpec::BOB_TOKEN).post("/helper/decision", json: answer).status_code.should eq 409
+    ada.post("/helper/decision", json: answer).json["text"].should eq "It is withdrawn."
+    Expenses.book.find(id).not_nil!.state.withdrawn?.should be_true
+    ada.post("/helper/decision", json: answer).status_code.should eq 409
+  ensure
+    Azu::AI.unfake
+  end
+
+  it "says no more than that the helper cannot answer, and sorts with the model when there is a key" do
+    model = Azu::AI.fake { raise Azu::AI::Rejected.new("the key ends in 1234") }
+    refused = ExpensesSpec.client(ExpensesSpec::BOB_TOKEN).post("/helper", json: {text: "Hello"})
+    {refused.status_code, refused.body.includes?("1234"), model.requests.size}.should eq({503, false, 1})
+
+    stand_in = Expenses.model
+    Expenses.model = nil
+    Azu::AI.fake { %({"category":"travel"}) }
+    ExpensesSpec.with_worker do
+      id = ExpensesSpec.submit("Tram")
+      ExpensesSpec.until("the category") { Expenses.book.find(id).not_nil!.category == "travel" }
+    end
+  ensure
+    Expenses.model = stand_in if stand_in
+    Azu::AI.unfake
   end
 
   it "shows the state live" do

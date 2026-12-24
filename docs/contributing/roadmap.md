@@ -54,8 +54,8 @@ Azu is at 1.x. [Everything in the box](../explanation/features.md) describes eac
 - `Azu::LLM.call` accounts for each model call by the prompt's digest, never its text, and replays its answer in a
   retried step. See [LLM calls](../reference/api/llm.md).
 - `Azu::AI` asks Claude, OpenAI, Gemini, Grok or a model server of your own, with answers typed by a request contract,
-  or streamed to the page as they are written.
-  See [AI](../reference/api/ai.md).
+  or streamed to the page as they are written. `Azu::AI::Assistant` lets the model use the app's own endpoints for the
+  signed-in person, within limits, and waits for the person's yes. See [AI](../reference/api/ai.md).
 - Model checks that read the durable runs and the routes' access rules without running them: a wait with no
   timeout, a missing compensation, a write an agent can make for no person. See [Verify](../reference/api/verify.md).
 - A reference app, expense approvals, walked through in

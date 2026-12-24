@@ -152,7 +152,7 @@ describe Azu::AI::Reader do
       reader.take(%({"type":"message_delta","delta":{"stop_reason":"#{reason}"},"usage":{"output_tokens":7}}))
       reader.reply.stop.to_s.should eq stop
     end
-    {"stop" => "Finished", "length" => "CutOff", "content_filter" => "Declined", "tool_calls" => "Other"}.each do |reason, stop|
+    {"stop" => "Finished", "length" => "CutOff", "content_filter" => "Declined", "tool_calls" => "ToolUse"}.each do |reason, stop|
       reader = Azu::AI::ChatCompletions::Reader.new("m")
       reader.take(%({"choices":[{"delta":{},"finish_reason":"#{reason}"}]}))
       reader.reply.stop.to_s.should eq stop

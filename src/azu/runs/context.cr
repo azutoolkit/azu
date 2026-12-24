@@ -7,6 +7,7 @@ module Azu
       getter attempt : Int32
       getter actor : Actor?
       getter activity : JoobQPro::Workflows::ActivityContext
+      @numbers = Numbers.new
 
       def initialize(@run_id, @step, @attempt, @actor, @activity)
       end
@@ -26,9 +27,23 @@ module Azu
         activity.cancel_requested?
       end
 
+      # :nodoc: 1, 2, 3 ... in this attempt: tells apart what a step does several times, the same on a retry.
+      def next_number : Int32
+        @numbers.next
+      end
+
       # Stable across attempts: use it to make an outside effect happen once.
       def dedupe_key : String
         activity.dedupe_key
+      end
+    end
+
+    # :nodoc: Shared by the copies of one attempt's context.
+    class Numbers
+      @last = Atomic(Int32).new(0)
+
+      def next : Int32
+        @last.add(1) + 1
       end
     end
 

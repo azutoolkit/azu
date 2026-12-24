@@ -44,6 +44,11 @@ module Azu
     class SchemaFailed < Unusable
     end
 
+    # An assistant does not go on: the conversation is another person's, the decision came too late or a second time, or
+    # the person is no longer signed in.
+    class Refused < Error
+    end
+
     # The contract holds something a model's answer cannot be held to.
     class UnsupportedSchema < Error
     end
