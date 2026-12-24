@@ -766,7 +766,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Deterministic simulation (opt-in: `azu/sim`, built with `-Dazu_sim`).** The whole app runs in seeded universes: virtual time, seeded randomness and fiber order, fault injection, invariants checked after every step. A failure is a seed that replays the same timeline; the binary serves itself to coding agents as MCP tools. [Deterministic simulation](/azu/explanation/simulation), [Simulate your app](/azu/how-to/testing/simulate-your-app), [Simulation](/azu/reference/api/sim).
 - **Flight Recorder (opt-in: `azu/flight_recorder`).** A ring buffer of scrubbed requests and job triggers, written out as a Replay Bundle when a request fails, for the simulator to replay. [Flight Recorder](/azu/reference/api/flight-recorder).
 - **OpenAPI.** An OpenAPI 3.1 document generated from your contracts, served by `Azu::OpenAPI::Handler`, with an optional HTML reference page. [OpenAPI](/azu/reference/api/openapi).
-- **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. [MCP tools](/azu/reference/api/mcp), [Work with coding agents](/azu/how-to/ai/work-with-coding-agents).
+- **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. Clients of protocol 2026-07-28 and earlier ones use the same path. [MCP tools](/azu/reference/api/mcp), [Work with coding agents](/azu/how-to/ai/work-with-coding-agents).
 - **Agent identity.** An AI agent is a principal of its own, `Azu::Auth::Agent`: with a token the app gave it, checked by `Handler::AgentGate`, or acting for a person with a delegated token (RFC 8693 `act`). `humans_only!` keeps a route for people, and `require_delegation` lets an agent in only for a person who gave it the scopes. The rules apply over HTTP and MCP, and they appear in OpenAPI (`x-agent-access`) and in audit events. [Agents](/azu/reference/api/agents), [Identify AI agents](/azu/how-to/middleware/identify-agents).
 - **Structured input.** `Azu::Structured.parse` reads a model's JSON output into a request contract and checks its rules, and `Azu::Structured.schema` gives the contract as JSON Schema. [Structured input](/azu/reference/api/structured).
 - **`.env` files.** `Azu::Env.load_all` loads `.env`, `.env.<environment>` and `.env.local`, and `Azu::Env` has typed accessors. `require "azu"` already loads `azu/env`, but configuration reads `PORT`, `HOST` and `CRYSTAL_ENV` when `azu` is required, so call it first, as generated apps do: `require "azu/env"`, `Azu::Env.load_all`, then `require "azu"`. [Azu::Env](/azu/reference/configuration/env).
@@ -19651,30 +19651,38 @@ A hint that is left out lets the client assume the cautious default.
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `app` | `Azu::App` | | The app whose routes are offered |
-| `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer |
+| `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer and in the `_meta` of every result of protocol 2026-07-28 |
 | `path` | `String` | `"/mcp"` | Where the server answers |
 | `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
-| `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` answer |
+| `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` and `server/discover` answers |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
+| `client_confirm` | `Azu::MCP::ClientConfirm?` | `nil` | Asks the person in the agent's client before a `confirm: true` call runs; see [Asking in the client](#asking-in-the-client). Not together with `approval` |
 | `on_initialize` | `Azu::MCP::OnInitialize?` | `nil` | `Proc(Client, HTTP::Server::Context, Nil)`, called on every `initialize` with `Client#name` and `Client#version` from the client's `clientInfo` |
+| `on_client` | `Azu::MCP::OnClient?` | `nil` | The same `Proc`, called on every request of protocol 2026-07-28, which has no `initialize`. The client may leave its name out |
+| `list_ttl` | `Time::Span` | `5.minutes` | How long a client of protocol 2026-07-28 may keep the `tools/list` and `server/discover` answers |
 | `task_settings` | `Azu::MCP::TaskSettings` | `TaskSettings.new` | `poll_interval` (2 s), the `pollInterval` tasks suggest, and `wait` (30 s), how long `tasks/result` waits |
 
 ### `Azu::MCP`
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `PROTOCOL_VERSIONS` | `Array(String)` | `2025-11-25`, `2025-06-18`, `2025-03-26`, newest first |
+| `PROTOCOL_VERSIONS` | `Array(String)` | The versions `initialize` negotiates: `2025-11-25`, `2025-06-18`, `2025-03-26`, newest first |
+| `MODERN_VERSIONS` | `Array(String)` | The versions without a handshake: `2026-07-28` |
+| `SUPPORTED_VERSIONS` | `Array(String)` | Both, newest first |
 | `Catalog.new(app).tools` | `Array(Tool)` | The tools of `app`, as `tools/list` gives them |
 | `Tool#definition` | `OpenAPI::Map` | One tool's definition: name, description, `inputSchema`, `outputSchema`, annotations |
 
 ## Behavior
 
+- **Two protocols, one path.** A client that begins with `initialize` and a client of
+  [protocol 2026-07-28](#protocol-2026-07-28) use the same address, and each request is answered in the protocol it
+  is written in. The two points below are about the first kind; the rest of this section holds for both.
 - **Methods.** `initialize`, `ping`, `tools/list`, `tools/call`, and with `azu/mcp/tasks` the
   [task methods](#tasks). Any other method is answered with
   JSON-RPC error `-32601`. A notification (`notifications/initialized`) gets `202` and no body. A batch
   (a JSON array) is refused with `-32600`.
 - **Versions.** `initialize` answers with the client's `protocolVersion` when it is one of `PROTOCOL_VERSIONS`,
-  and with the newest otherwise. A request whose `MCP-Protocol-Version` header names another version gets `400`.
+  and with the newest otherwise. A request whose `MCP-Protocol-Version` header names a version the server does not speak gets `400`, with JSON-RPC error `-32022` that lists the ones it does.
 - **Transport.** Streamable HTTP without a stream. POST with `Content-Type: application/json` gets a JSON answer;
   another content type gets `415`, GET and DELETE get `405`, and a body over 1 MiB gets `413`. No session is
   kept, so any node of a cluster can answer any request.
@@ -19709,6 +19717,84 @@ A hint that is left out lets the client assume the cautious default.
 - **Approval.** A `confirm: true` tool runs only when `approval` returns `true`. Without an `approval` the call
   is refused with a message that asks the agent to have a person run it.
 - **Catalog.** The tool list is built by the first request and kept: routes added later do not appear.
+
+## Protocol 2026-07-28
+
+This version of MCP has no handshake: every request says which version it speaks, which client sends it and what that
+client can do. The server needs no setting for it. A request is read this way when its
+`_meta["io.modelcontextprotocol/protocolVersion"]`, or its `MCP-Protocol-Version` header, names a version that is not in
+`PROTOCOL_VERSIONS`.
+
+```http
+POST /mcp HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer <token>
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: create_post
+
+{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+  "name": "create_post", "arguments": {"title": "Hello"},
+  "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {"name": "ExampleClient", "version": "1.0.0"},
+    "io.modelcontextprotocol/clientCapabilities": {}}}}
+```
+
+- **Methods.** `server/discover`, `tools/list`, `tools/call`, and with `azu/mcp/tasks` `tasks/get`, `tasks/update` and
+  `tasks/cancel`. `server/discover` answers `supportedVersions`,
+  `capabilities` and `instructions`; a client may call it first or not at all.
+- **Results.** Every result has a `resultType` (`complete`, `task` for a call that became a task, `input_required` for a
+  question) and names the server in
+  `_meta["io.modelcontextprotocol/serverInfo"]`.
+- **Caching.** `tools/list` and `server/discover` carry `ttlMs` (from `list_ttl`) and `cacheScope: "private"`: a client
+  may keep the answer, a cache shared by several people must not. The tools are sorted by name, so the list is the same
+  text each time.
+- **Headers.** `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` (the tool's name, or the `taskId`) repeat the body for
+  proxies. The
+  server compares them with the body and refuses a request where they differ or are missing. A name that plain ASCII
+  cannot carry is sent as `=?base64?<value>?=`.
+- **Who asks.** `clientInfo` is what the client says about itself. Use it (`on_client`) for a log or a page, never to
+  decide what a caller may do.
+- **Tasks** work differently for these clients: see [The tasks extension](#the-tasks-extension).
+
+| Problem | Status | JSON-RPC code |
+|---|---|---|
+| A header is missing or differs from the body | 400 | `-32020` |
+| A version the server does not speak; `data.supported` lists the ones it does | 400 | `-32022` |
+| `protocolVersion` or `clientCapabilities` is missing from `_meta` | 400 | `-32602` |
+| `id` is `null` or a fraction | 400 | `-32600` |
+| The answer needs something the client did not declare: the tasks extension or `elicitation`; `data.requiredCapabilities` names it | 400 | `-32021` |
+| An unknown method, `initialize`, `ping`, `tasks/result` and `tasks/list` included | 404 | `-32601` |
+| An unknown tool, or arguments that are not an object | 200 | `-32602` |
+
+### Asking in the client
+
+A client that can show its user a form (it declares `elicitation`) can ask before a `confirm: true` tool runs:
+
+```crystal
+app = Azu::App.default
+mcp = Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("blog", "1.0.0"),
+  client_confirm: Azu::MCP::ClientConfirm.new)
+```
+
+The call is answered with `resultType: "input_required"`, a question that shows the tool and its arguments, and a signed
+`requestState`. The client asks its user and sends the call again with the answer. Only `accept` runs the tool.
+Arguments longer than 4000 characters are a tool error: nobody can agree to what the question leaves out.
+
+> **This does not prove that a person agreed.** The answer comes from the agent's client, which could make it up. It
+> stops an honest agent from doing what its user did not want. Where a person must decide, use `approval`, or a tool that
+> runs as a task and waits for `Runs.approve` in your app. A tool declared both `confirm: true` and `task:` is never
+> run on the client's answer while `azu/mcp/tasks` is loaded: it becomes a task, or is refused for a client without tasks.
+
+| `ClientConfirm.new` | Type | Default | Meaning |
+|---|---|---|---|
+| `secret` | `String` | `MCP_SECRET` | Signs `requestState`; the same on every server. Unset, it is random in development and an error in production and staging (`Azu::Env.secret`) |
+| `ttl` | `Time::Span` | `5.minutes` | How long the question can be answered |
+| `store` | `Azu::Cache::Store` | a `MemoryStore` of its own | Remembers which questions were answered. With several servers give a `RedisStore`; otherwise an answer could be used once on each. A `NullStore` remembers nothing |
+
+An answer is good for one call: the same caller, tool and arguments, within `ttl`, once. Anything else gets `-32602`.
+Clients of the earlier protocol cannot be asked, so their `confirm: true` calls are refused as without an `approval`.
 
 ## Tasks
 
@@ -19776,10 +19862,28 @@ Azu::MCP::Tasks.approve_by = Azu::Access.role("editor")
   without a task.
 - **Retention.** Finished tasks stay until JoobQ's `Retention` removes them, so `ttl` is `null`.
 
+### The tasks extension
+
+A client of protocol 2026-07-28 says that it understands tasks by declaring the
+[extension](https://github.com/modelcontextprotocol/ext-tasks) `io.modelcontextprotocol/tasks` in its capabilities. The
+endpoints and the worker are the same as above. What the client sees differs:
+
+- **The server decides.** Each call of a `task:` tool by such a client is answered with a task
+  (`resultType: "task"`, `taskId`, `status`, `ttlMs`, `pollIntervalMs`); `params.task` is ignored. A `task: true` tool runs
+  at once for a client that does not declare the extension and for a caller who is not signed in. A `task: :required` tool
+  gets `-32021` without the extension.
+- **`tasks/get`** brings the outcome too: `result` for a `completed` task, `error` for a `failed` one. A tool that answered
+  an error is `completed` with `isError: true`; `failed` is a call that never ran (declined, no answer within a day, a
+  caller who may no longer act).
+- **`tasks/cancel`** is acknowledged with an empty result, also when the task has finished.
+- **`tasks/update`** is acknowledged and changes nothing: a task here never asks its client. A `confirm: true` task waits
+  for a person in your app, and its `statusMessage` says so.
+- There is no `tasks/result` and no `tasks/list`. A task is shown to its caller only, whichever protocol started it.
+
 ## Limits
 
-- Tools only: there are no resources, prompts, sampling, elicitation or `listChanged` notifications, and no
-  server-sent event stream (so no `notifications/tasks/status`: agents poll `tasks/get`).
+- Tools only: there are no resources, prompts, sampling or `listChanged` notifications, no elicitation besides `client_confirm`, and no
+  server-sent event stream (so no task notifications: agents poll `tasks/get`).
 - `tasks/result` waits at most `task_settings.wait`, not until the task ends: an HTTP request without a stream
   cannot be held open for hours.
 - A worker that stops during a task's call may make the call again on another worker: a tool that runs as a task
@@ -37417,7 +37521,8 @@ Azu is at 1.x. [Everything in the box](/azu/explanation/features) describes each
 
 - Agent identity: `Azu::Auth::Agent`, `humans_only!`, `require_delegation` and `Handler::AgentGate`. See
   [Agents](/azu/reference/api/agents).
-- Endpoints as MCP tools (`mcp_tool`), with long calls as tasks. See [MCP tools](/azu/reference/api/mcp).
+- Endpoints as MCP tools (`mcp_tool`), with long calls as tasks, for clients of protocol 2026-07-28 and of the
+  versions before it. See [MCP tools](/azu/reference/api/mcp).
 - `Azu::Structured` reads model output and webhooks into a request contract. See
   [Structured input](/azu/reference/api/structured).
 - Durable runs on JoobQ workflows, with approvals; `Runs.memo` keeps a step's answer for its retries. See
@@ -76995,7 +77100,8 @@ challenge.
 - **Your own token check** rescues `Authly::DPoP::NonceRequired`, a kind of `InvalidProof`, first, and calls
   `Authly::DPoP.offer_nonce(context)` to set the header.
 - **Before you switch it on,** check that your clients handle `use_dpop_nonce`: one that does not is refused.
-  An Azu app that checks proofs through `c.auth.authly(dpop_url:)` does not hand out nonces yet, so leave this off there.
+  An Azu app that checks proofs through `c.auth.authly(dpop_url:)` hands out nonces since Azu 1.20. With an older Azu,
+  leave this off there: its clients would be refused without being given a nonce.
 - **Upgrading.** While old and new nodes run side by side, an old one redeems a code without checking its key.
 
 ---
@@ -82560,7 +82666,7 @@ Ctrl-P navigate   [ / ] page   Tab focus   Enter inspect   h help
 <!-- https://azutoolkit.org/docs/cli/getting-started/installation -->
 # Installation
 
-Azu CLI is one binary, built from source with Crystal. There is no Homebrew formula and no prebuilt release binary yet.
+Azu CLI is one binary. Download it from a release, or build it from source with Crystal. After that, [`azu update`](/cli/command-reference/azu-update) keeps it current. There is no Homebrew formula yet.
 
 ## Overview & visual demo
 
@@ -82570,10 +82676,11 @@ Install Crystal and Azu CLI, then verify both versions before creating a project
 
 ```mermaid
 flowchart LR
-  A["Install Crystal 1.22.1+"] --> B["git clone azu_cli"]
-  B --> C["shards install"]
-  C --> D["make install"]
-  D --> E["azu version"]
+  A["Install Crystal 1.22.1+"] --> B["Download the release binary"]
+  A --> C["Or clone azu_cli and make install"]
+  B --> D["azu version"]
+  C --> D
+  D --> E["Later: azu update"]
 ```
 
 ## Quickstart & command syntax
@@ -82596,7 +82703,7 @@ brew install crystal sqlite
 Follow the [official instructions](https://crystal-lang.org/install/), then:
 
 ```bash
-sudo apt install libsqlite3-dev libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev
+sudo apt install libsqlite3-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev
 ```
 
 </Tab>
@@ -82618,7 +82725,22 @@ sudo pacman -S crystal shards sqlite
 
 <Tabs>
 
-<Tab title="System-wide">
+<Tab title="Release binary">
+
+```bash
+os=$(uname -s | tr A-Z a-z); cpu=$(uname -m); [ "$cpu" = aarch64 ] && cpu=arm64
+curl -fLO "https://github.com/azutoolkit/azu_cli/releases/latest/download/azu-$os-$cpu.tar.gz"
+tar -xzf "azu-$os-$cpu.tar.gz" azu
+mkdir -p ~/.local/bin
+install -m 755 azu ~/.local/bin/azu
+```
+
+`~/.local/bin` must be on your `PATH`. There, `azu update` needs no `sudo`. [The systems with a binary](/cli/command-reference/azu-update#quickstart--command-syntax).
+
+</Tab>
+
+
+<Tab title="From source, system-wide">
 
 ```bash
 git clone https://github.com/azutoolkit/azu_cli.git
@@ -82630,7 +82752,7 @@ sudo make install      # builds a release binary, copies it to /usr/local/bin/az
 </Tab>
 
 
-<Tab title="Your home directory">
+<Tab title="From source, home directory">
 
 ```bash
 git clone https://github.com/azutoolkit/azu_cli.git
@@ -82658,6 +82780,14 @@ azu version
 | `make install`     | build, then copy to `$(PREFIX)/bin` (default `/usr/local`) and install the man page |
 | `make install-man` | the man page only                                    |
 | `make clean`       | uninstall                                            |
+
+### 4. Keep it up to date
+
+```bash
+azu update             # sudo azu update when it is in /usr/local/bin
+```
+
+An `azu` that does not know `update` is older than the command: install it once more with the steps above.
 
 ## Shell completion
 
@@ -82745,7 +82875,7 @@ project's own code.
 
 **Linker errors about `sqlite3`, `ssl` or `yaml`**: install the development packages from the Ubuntu tab above.
 
-**Permission denied on `make install`**: use `sudo`, or the "Your home directory" tab.
+**Permission denied on `make install`**: use `sudo`, or the "From source, home directory" tab.
 
 </details>
 
@@ -87310,7 +87440,7 @@ flowchart LR
   A --> F["Data: db:*"]
   A --> G["Background: jobs:*, session:*"]
   A --> H["API: openapi:*"]
-  A --> I["Help: help, version, completion"]
+  A --> I["Help: help, version, update, completion"]
 ```
 
 ## Quickstart & command syntax
@@ -87346,6 +87476,7 @@ azu serve
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
 | `azu openapi:generate`, `azu openapi:export` | Generate code from, or export, an OpenAPI document | [openapi](/cli/command-reference/azu-openapi) |
 | `azu completion` | Print a shell completion script for bash, zsh or fish | [completion](/cli/command-reference/azu-completion) |
+| `azu update` | Update the CLI itself to its latest release | [update](/cli/command-reference/azu-update) |
 | `azu context` | Describe the project from its files (versions, models, routes, env names); `--json` for an agent | [scripts and agents](/cli/command-reference/scripts-and-agents) |
 | `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project (`--mcp` adds `.mcp.json`) | [scripts and agents](/cli/command-reference/scripts-and-agents) |
 | `azu commands` | List every command with its options; `--json` is the machine-readable catalog | [scripts and agents](/cli/command-reference/scripts-and-agents) |
@@ -87356,6 +87487,7 @@ Global behaviour, from the environment:
 | Setting | Effect |
 | --- | --- |
 | `--ui MODE` or `AZU_UI` | Output mode: `rich` draws cards on a color terminal, `plain` prints lines, `json` prints one JSON event per line where a command reports progress |
+| `AZU_NO_UPDATE_CHECK` | `1` turns off the line that names a newer release, and the daily question to GitHub behind it ([update](/cli/command-reference/azu-update)) |
 | `NO_COLOR` | Turns color off. `FORCE_COLOR` keeps it on in a pipe |
 | `CI` | Turns the cards off: the commands print plain lines |
 | `CRYSTAL_ENV` | The environment. Azu reads this variable only |
@@ -90361,6 +90493,116 @@ The zsh script ends with `compdef`, which exists only after `compinit` has run. 
 ::: danger
 Don't expect every flag to complete. Bash completes values for `--shell`, `--format`, `--env`, `--db` and `--type`, and other flags complete only `--help`, `--verbose`, `--quiet` and `--force`. Fish completes the flags of `new` and `completion`.
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-update -->
+# azu update
+
+## Overview & visual demo
+
+`azu update` replaces the installed `azu` with the latest release. It downloads the binary built for your system, checks it, and swaps it in. When anything fails, the `azu` you have stays as it was.
+
+<figure><img src="../assets/terminal-ui/18-version.png" alt="The azu version card, which shows the installed version"><figcaption><p>No screenshot of <code>azu update</code> yet; this is <code>azu version</code>, which shows the version you have.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu update"] --> B{"Newer release?"}
+  B -->|no| C["Nothing to do"]
+  B -->|yes| D{"Binary for this system?"}
+  D -->|yes| E["Download, compare with SHA256SUMS"]
+  D -->|no| F["Build the release from source"]
+  E --> G["Run it once: is it the right version?"]
+  F --> G
+  G --> H["Replace the installed azu"]
+```
+
+## Quickstart & command syntax
+
+```bash
+azu update                    # the latest release
+azu update --check            # only say whether there is one
+azu update --version 0.1.90   # this release, newer or older
+sudo azu update               # when azu is in a system directory such as /usr/local/bin
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--check` | Say whether a newer release exists, and change nothing |
+| `--version VERSION` | Install this release. Also the way back to an older one |
+| `--source` | Build the release from source, even if it has a binary for this system |
+| `--force` | Install the release again when it is the installed one |
+| `--json` | Print one JSON document on stdout |
+| `--help` | Show the help |
+
+Exit codes: `0` updated, nothing to update, or `--check` answered; `1` the update failed; `2` invalid usage.
+
+It needs `curl`. Releases have binaries for these systems:
+
+| System | Archive |
+| --- | --- |
+| Linux, x86_64 | `azu-linux-x86_64.tar.gz`, any distribution |
+| Linux, arm64 | `azu-linux-arm64.tar.gz`, any distribution |
+| macOS 15 or newer, Apple Silicon | `azu-darwin-arm64.tar.gz` |
+| macOS 15 or newer, Intel | `azu-darwin-x86_64.tar.gz` |
+
+Anywhere else, and for releases older than the first one with binaries, it builds from source. That needs `git`, Crystal and `shards`, and takes a few minutes.
+
+## Realistic output
+
+```text [terminal: azu update --check]
+azu 0.1.90 is available (you have 0.1.84). Run: azu update
+```
+
+```json [terminal: azu update --check --json]
+{"v":1,"current":"0.1.84","latest":"0.1.90","target":"0.1.90","update_available":true,"updated":false,"method":null,"path":null}
+```
+
+*After an update `updated` is `true`, `method` is `binary` or `source`, and `path` is the file that was replaced. With `--version`, `latest` is `null`.*
+
+```text [terminal: azu update, without permission to write there]
+ERROR: /usr/local/bin is not writable by you. Run: sudo /usr/local/bin/azu update
+```
+
+*This is checked before anything is downloaded.*
+
+## Do's and don'ts
+
+::: info
+**Pro tip:** on a terminal, other commands end with one line when a newer release exists. They ask GitHub at most once a day, in the background, and send nothing about you or your project. Set `AZU_NO_UPDATE_CHECK=1` to turn it off. It is always off in CI, on a pipe and with `--json`.
+:::
+
+::: tip
+In a script or an image, name the release: `azu update --version 0.1.90` gives the same `azu` every time.
+:::
+
+::: warning
+It updates the CLI only. The azu, cql and joobq of a project are its shards: change those with `shards update` in the project.
+:::
+
+::: danger
+If a download does not match its checksum, nothing is installed. Try once more, and report it if it happens again. Do not work around it.
+:::
+
+<details>
+
+<summary>azu runs from a source checkout</summary>
+
+After `make link`, `azu` is the `bin/azu` of your clone, and `azu update` leaves it alone. Update it there:
+
+```bash
+git pull && shards install && make build
+```
+
+</details>
+
+<details>
+
+<summary>What the checksum covers</summary>
+
+`SHA256SUMS` is a file of the same release. It catches a damaged or altered download. It is not a signature, so it cannot tell whether the release itself was published by the Azu Toolkit.
+
+</details>
 
 ---
 

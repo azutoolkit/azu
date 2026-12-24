@@ -1,9 +1,9 @@
-# CLI 0.1.83
+# CLI 0.2.0
 
 ## CLI
 
 - [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
-- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion.
+- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Install the Azu CLI binary or build it from source, keep it up to date, and add shell completion.
 - [Quickstart](https://azutoolkit.org/docs/cli/getting-started/quickstart): Create, run and extend your first Azu app in about 60 seconds.
 - [Project structure](https://azutoolkit.org/docs/cli/getting-started/project-structure): Where everything lives in a generated Azu project, and the naming scheme the generators follow.
 - [Generated UI and navigation](https://azutoolkit.org/docs/cli/generators/ui): Build and customize generated daisyUI pages with automatic application navigation.
@@ -52,5 +52,6 @@
 - [Session commands](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
 - [OpenAPI commands](https://azutoolkit.org/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export.
 - [azu completion](https://azutoolkit.org/docs/cli/command-reference/azu-completion): Print a bash, zsh or fish completion script for azu, with its commands and generator names.
+- [azu update](https://azutoolkit.org/docs/cli/command-reference/azu-update): Update the Azu CLI in place to its latest release, or to a release you name, without cloning or building it yourself.
 - [Scripts and AI agents](https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes.
 - [Production builds](https://azutoolkit.org/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment.

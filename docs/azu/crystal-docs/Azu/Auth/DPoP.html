@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.19.1">
+<meta name="crystal_docs.project_version" content="1.22.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Auth::DPoP - azu 1.19.1</title>
+  <title>Azu::Auth::DPoP - azu 1.22.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.19.1
+        1.22.0
       </span>
     </div>
   </div>
@@ -2386,6 +2386,9 @@
 proof's <code>htu</code> names with the request path). With Authly (<code>azutoolkit/authly</code> 2.3.0 or later) loaded, the
 proof is checked by <code>Authly::DPoP.verify_resource_request</code>; otherwise pass a <code>dpop_verifier</code>. Both
 <code><a href="../../Azu/Auth/AuthlyAuthenticator.html">AuthlyAuthenticator</a></code> and <code><a href="../../Azu/Auth/JWTAuthenticator.html">JWTAuthenticator</a></code> refuse a key-bound token sent with the <code>Bearer</code> scheme.</p>
+<p>With <code>Authly.config.require_dpop_nonce</code> (Authly 2.3.5 or later) a proof must also carry a nonce this server
+gave out: a proof without one is refused with <code>use_dpop_nonce</code>, and the answer to a verified
+key-bound token has the next nonce in <code><a href="../../Azu/Auth/DPoP.html">DPoP</a>-Nonce</code>.</p>
 
 
 
@@ -2412,7 +2415,7 @@ proof is checked by <code>Authly::DPoP.verify_resource_request</code>; otherwise
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.19.1/src/azu/auth/dpop.cr#L13" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L17" target="_blank">
         azu/auth/dpop.cr
       </a>
     
@@ -2486,9 +2489,23 @@ proof is checked by <code>Authly::DPoP.verify_resource_request</code>; otherwise
       </li>
     
       <li class="entry-summary">
-        <a href="#challenge%28realm%3AString%29%3AString-class-method" class="signature"><strong>.challenge</strong>(realm : String) : String</a>
+        <a href="#challenge%28realm%3AString%2Cerror%3AString%3D%22invalid_dpop_proof%22%29%3AString-class-method" class="signature"><strong>.challenge</strong>(realm : String, error : String = <span class="s">&quot;invalid_dpop_proof&quot;</span>) : String</a>
         
-          <div class="summary"><p>The <code>WWW-Authenticate</code> value of a refused proof (RFC 9449 section 7.1).</p></div>
+          <div class="summary"><p>The <code>WWW-Authenticate</code> value of a refused proof (RFC 9449 sections 7.1 and 9).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#nonce_required%3F%28error%3AException%29%3ABool-class-method" class="signature"><strong>.nonce_required?</strong>(error : Exception) : Bool</a>
+        
+          <div class="summary"><p>Whether a verifier refused the proof only for want of a current nonce, so the client should retry with the one <code><a href="../../Azu/Auth/DPoP.html#offer_nonce%28context%3AHTTP%3A%3AServer%3A%3AContext%29%3ANil-class-method">.offer_nonce</a></code> gave it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#offer_nonce%28context%3AHTTP%3A%3AServer%3A%3AContext%29%3ANil-class-method" class="signature"><strong>.offer_nonce</strong>(context : HTTP::Server::Context) : Nil</a>
+        
+          <div class="summary"><p>Puts the nonce for the client's next proof in the response's <code><a href="../../Azu/Auth/DPoP.html">DPoP</a>-Nonce</code> (RFC 9449 section 9), when Authly has nonces and <code>require_dpop_nonce</code> is on.</p></div>
         
       </li>
     
@@ -2532,7 +2549,7 @@ proof is checked by <code>Authly::DPoP.verify_resource_request</code>; otherwise
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.1/src/azu/auth/dpop.cr#L42" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L46" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2554,7 +2571,7 @@ loaded or has no DPoP support (before 2.3.0): pass a <code>dpop_verifier</code> 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.1/src/azu/auth/dpop.cr#L29" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L33" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2575,28 +2592,72 @@ loaded or has no DPoP support (before 2.3.0): pass a <code>dpop_verifier</code> 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.1/src/azu/auth/dpop.cr#L23" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L27" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="challenge(realm:String):String-class-method">
+    <div class="entry-detail" id="challenge(realm:String,error:String=&quot;invalid_dpop_proof&quot;):String-class-method">
       <div class="signature">
         
-        def self.<strong>challenge</strong>(realm : String) : String
+        def self.<strong>challenge</strong>(realm : String, error : String = <span class="s">&quot;invalid_dpop_proof&quot;</span>) : String
 
-        <a class="method-permalink" href="#challenge%28realm%3AString%29%3AString-class-method">#</a>
+        <a class="method-permalink" href="#challenge%28realm%3AString%2Cerror%3AString%3D%22invalid_dpop_proof%22%29%3AString-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>The <code>WWW-Authenticate</code> value of a refused proof (RFC 9449 section 7.1).</p>
+          <p>The <code>WWW-Authenticate</code> value of a refused proof (RFC 9449 sections 7.1 and 9).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.19.1/src/azu/auth/dpop.cr#L52" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L81" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="nonce_required?(error:Exception):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>nonce_required?</strong>(error : Exception) : Bool
+
+        <a class="method-permalink" href="#nonce_required%3F%28error%3AException%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether a verifier refused the proof only for want of a current nonce, so the client should retry with the
+one <code><a href="../../Azu/Auth/DPoP.html#offer_nonce%28context%3AHTTP%3A%3AServer%3A%3AContext%29%3ANil-class-method">.offer_nonce</a></code> gave it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L69" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="offer_nonce(context:HTTP::Server::Context):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>offer_nonce</strong>(context : <a href="../../HTTP/Server/Context.html">HTTP::Server::Context</a>) : Nil
+
+        <a class="method-permalink" href="#offer_nonce%28context%3AHTTP%3A%3AServer%3A%3AContext%29%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Puts the nonce for the client's next proof in the response's <code><a href="../../Azu/Auth/DPoP.html">DPoP</a>-Nonce</code> (RFC 9449 section 9), when Authly
+has nonces and <code>require_dpop_nonce</code> is on.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.22.0/src/azu/auth/dpop.cr#L57" target="_blank">View source</a>]
         
       </div>
     </div>

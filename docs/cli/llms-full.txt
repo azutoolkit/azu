@@ -121,7 +121,7 @@ Ctrl-P navigate   [ / ] page   Tab focus   Enter inspect   h help
 <!-- https://azutoolkit.org/docs/cli/getting-started/installation -->
 # Installation
 
-Azu CLI is one binary, built from source with Crystal. There is no Homebrew formula and no prebuilt release binary yet.
+Azu CLI is one binary. Download it from a release, or build it from source with Crystal. After that, [`azu update`](/cli/command-reference/azu-update) keeps it current. There is no Homebrew formula yet.
 
 ## Overview & visual demo
 
@@ -131,10 +131,11 @@ Install Crystal and Azu CLI, then verify both versions before creating a project
 
 ```mermaid
 flowchart LR
-  A["Install Crystal 1.22.1+"] --> B["git clone azu_cli"]
-  B --> C["shards install"]
-  C --> D["make install"]
-  D --> E["azu version"]
+  A["Install Crystal 1.22.1+"] --> B["Download the release binary"]
+  A --> C["Or clone azu_cli and make install"]
+  B --> D["azu version"]
+  C --> D
+  D --> E["Later: azu update"]
 ```
 
 ## Quickstart & command syntax
@@ -157,7 +158,7 @@ brew install crystal sqlite
 Follow the [official instructions](https://crystal-lang.org/install/), then:
 
 ```bash
-sudo apt install libsqlite3-dev libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev
+sudo apt install libsqlite3-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev
 ```
 
 </Tab>
@@ -179,7 +180,22 @@ sudo pacman -S crystal shards sqlite
 
 <Tabs>
 
-<Tab title="System-wide">
+<Tab title="Release binary">
+
+```bash
+os=$(uname -s | tr A-Z a-z); cpu=$(uname -m); [ "$cpu" = aarch64 ] && cpu=arm64
+curl -fLO "https://github.com/azutoolkit/azu_cli/releases/latest/download/azu-$os-$cpu.tar.gz"
+tar -xzf "azu-$os-$cpu.tar.gz" azu
+mkdir -p ~/.local/bin
+install -m 755 azu ~/.local/bin/azu
+```
+
+`~/.local/bin` must be on your `PATH`. There, `azu update` needs no `sudo`. [The systems with a binary](/cli/command-reference/azu-update#quickstart--command-syntax).
+
+</Tab>
+
+
+<Tab title="From source, system-wide">
 
 ```bash
 git clone https://github.com/azutoolkit/azu_cli.git
@@ -191,7 +207,7 @@ sudo make install      # builds a release binary, copies it to /usr/local/bin/az
 </Tab>
 
 
-<Tab title="Your home directory">
+<Tab title="From source, home directory">
 
 ```bash
 git clone https://github.com/azutoolkit/azu_cli.git
@@ -219,6 +235,14 @@ azu version
 | `make install`     | build, then copy to `$(PREFIX)/bin` (default `/usr/local`) and install the man page |
 | `make install-man` | the man page only                                    |
 | `make clean`       | uninstall                                            |
+
+### 4. Keep it up to date
+
+```bash
+azu update             # sudo azu update when it is in /usr/local/bin
+```
+
+An `azu` that does not know `update` is older than the command: install it once more with the steps above.
 
 ## Shell completion
 
@@ -306,7 +330,7 @@ project's own code.
 
 **Linker errors about `sqlite3`, `ssl` or `yaml`**: install the development packages from the Ubuntu tab above.
 
-**Permission denied on `make install`**: use `sudo`, or the "Your home directory" tab.
+**Permission denied on `make install`**: use `sudo`, or the "From source, home directory" tab.
 
 </details>
 
@@ -4871,7 +4895,7 @@ flowchart LR
   A --> F["Data: db:*"]
   A --> G["Background: jobs:*, session:*"]
   A --> H["API: openapi:*"]
-  A --> I["Help: help, version, completion"]
+  A --> I["Help: help, version, update, completion"]
 ```
 
 ## Quickstart & command syntax
@@ -4907,6 +4931,7 @@ azu serve
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
 | `azu openapi:generate`, `azu openapi:export` | Generate code from, or export, an OpenAPI document | [openapi](/cli/command-reference/azu-openapi) |
 | `azu completion` | Print a shell completion script for bash, zsh or fish | [completion](/cli/command-reference/azu-completion) |
+| `azu update` | Update the CLI itself to its latest release | [update](/cli/command-reference/azu-update) |
 | `azu context` | Describe the project from its files (versions, models, routes, env names); `--json` for an agent | [scripts and agents](/cli/command-reference/scripts-and-agents) |
 | `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project (`--mcp` adds `.mcp.json`) | [scripts and agents](/cli/command-reference/scripts-and-agents) |
 | `azu commands` | List every command with its options; `--json` is the machine-readable catalog | [scripts and agents](/cli/command-reference/scripts-and-agents) |
@@ -4917,6 +4942,7 @@ Global behaviour, from the environment:
 | Setting | Effect |
 | --- | --- |
 | `--ui MODE` or `AZU_UI` | Output mode: `rich` draws cards on a color terminal, `plain` prints lines, `json` prints one JSON event per line where a command reports progress |
+| `AZU_NO_UPDATE_CHECK` | `1` turns off the line that names a newer release, and the daily question to GitHub behind it ([update](/cli/command-reference/azu-update)) |
 | `NO_COLOR` | Turns color off. `FORCE_COLOR` keeps it on in a pipe |
 | `CI` | Turns the cards off: the commands print plain lines |
 | `CRYSTAL_ENV` | The environment. Azu reads this variable only |
@@ -7922,6 +7948,116 @@ The zsh script ends with `compdef`, which exists only after `compinit` has run. 
 ::: danger
 Don't expect every flag to complete. Bash completes values for `--shell`, `--format`, `--env`, `--db` and `--type`, and other flags complete only `--help`, `--verbose`, `--quiet` and `--force`. Fish completes the flags of `new` and `completion`.
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-update -->
+# azu update
+
+## Overview & visual demo
+
+`azu update` replaces the installed `azu` with the latest release. It downloads the binary built for your system, checks it, and swaps it in. When anything fails, the `azu` you have stays as it was.
+
+<figure><img src="../assets/terminal-ui/18-version.png" alt="The azu version card, which shows the installed version"><figcaption><p>No screenshot of <code>azu update</code> yet; this is <code>azu version</code>, which shows the version you have.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu update"] --> B{"Newer release?"}
+  B -->|no| C["Nothing to do"]
+  B -->|yes| D{"Binary for this system?"}
+  D -->|yes| E["Download, compare with SHA256SUMS"]
+  D -->|no| F["Build the release from source"]
+  E --> G["Run it once: is it the right version?"]
+  F --> G
+  G --> H["Replace the installed azu"]
+```
+
+## Quickstart & command syntax
+
+```bash
+azu update                    # the latest release
+azu update --check            # only say whether there is one
+azu update --version 0.1.90   # this release, newer or older
+sudo azu update               # when azu is in a system directory such as /usr/local/bin
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--check` | Say whether a newer release exists, and change nothing |
+| `--version VERSION` | Install this release. Also the way back to an older one |
+| `--source` | Build the release from source, even if it has a binary for this system |
+| `--force` | Install the release again when it is the installed one |
+| `--json` | Print one JSON document on stdout |
+| `--help` | Show the help |
+
+Exit codes: `0` updated, nothing to update, or `--check` answered; `1` the update failed; `2` invalid usage.
+
+It needs `curl`. Releases have binaries for these systems:
+
+| System | Archive |
+| --- | --- |
+| Linux, x86_64 | `azu-linux-x86_64.tar.gz`, any distribution |
+| Linux, arm64 | `azu-linux-arm64.tar.gz`, any distribution |
+| macOS 15 or newer, Apple Silicon | `azu-darwin-arm64.tar.gz` |
+| macOS 15 or newer, Intel | `azu-darwin-x86_64.tar.gz` |
+
+Anywhere else, and for releases older than the first one with binaries, it builds from source. That needs `git`, Crystal and `shards`, and takes a few minutes.
+
+## Realistic output
+
+```text [terminal: azu update --check]
+azu 0.1.90 is available (you have 0.1.84). Run: azu update
+```
+
+```json [terminal: azu update --check --json]
+{"v":1,"current":"0.1.84","latest":"0.1.90","target":"0.1.90","update_available":true,"updated":false,"method":null,"path":null}
+```
+
+*After an update `updated` is `true`, `method` is `binary` or `source`, and `path` is the file that was replaced. With `--version`, `latest` is `null`.*
+
+```text [terminal: azu update, without permission to write there]
+ERROR: /usr/local/bin is not writable by you. Run: sudo /usr/local/bin/azu update
+```
+
+*This is checked before anything is downloaded.*
+
+## Do's and don'ts
+
+::: info
+**Pro tip:** on a terminal, other commands end with one line when a newer release exists. They ask GitHub at most once a day, in the background, and send nothing about you or your project. Set `AZU_NO_UPDATE_CHECK=1` to turn it off. It is always off in CI, on a pipe and with `--json`.
+:::
+
+::: tip
+In a script or an image, name the release: `azu update --version 0.1.90` gives the same `azu` every time.
+:::
+
+::: warning
+It updates the CLI only. The azu, cql and joobq of a project are its shards: change those with `shards update` in the project.
+:::
+
+::: danger
+If a download does not match its checksum, nothing is installed. Try once more, and report it if it happens again. Do not work around it.
+:::
+
+<details>
+
+<summary>azu runs from a source checkout</summary>
+
+After `make link`, `azu` is the `bin/azu` of your clone, and `azu update` leaves it alone. Update it there:
+
+```bash
+git pull && shards install && make build
+```
+
+</details>
+
+<details>
+
+<summary>What the checksum covers</summary>
+
+`SHA256SUMS` is a file of the same release. It catches a damaged or altered download. It is not a signature, so it cannot tell whether the release itself was published by the Azu Toolkit.
+
+</details>
 
 ---
 
