@@ -11,7 +11,7 @@ out=live/out
 rm -rf "$out" && mkdir -p "$out"
 if [ -z "${AI_API_KEY:-}" ]; then echo "AI_API_KEY is not set: nothing was checked."; exit 2; fi
 command -v redis-server >/dev/null || { echo "redis-server is not installed (apt-get install redis-server): nothing was checked."; exit 2; }
-[ -d lib/schema ] || env -u AI_API_KEY shards install --without-development >"$out/shards.log" 2>&1 || { tail "$out/shards.log"; exit 2; }
+[ -d lib/schema ] || env -u AI_API_KEY shards install >"$out/shards.log" 2>&1 || { tail "$out/shards.log"; exit 2; }
 command -v ld.lld >/dev/null && export CC="${CC:-cc -fuse-ld=lld}"
 # In a test environment azu asks no model at all.
 export CRYSTAL_ENV=development REDIS_HOST=127.0.0.1 REDIS_PORT=6399
