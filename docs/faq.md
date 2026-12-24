@@ -26,9 +26,9 @@ Azu is built to be deployed: it has a default handler stack with error pages and
 
 <details>
 
-<summary>How does Azu compare to other Crystal web frameworks?</summary>
+<summary>When is Azu a good fit?</summary>
 
-Azu focuses on type-safe contracts and real-time features, while frameworks like Kemal prioritize simplicity. Azu provides more structure and compile-time guarantees at the cost of some flexibility.
+When you want the shape of every request and response written down and checked by the compiler, or live pages without a separate client application. That structure has a price: even a small route declares a request and a response type. [Contracts](explanation/concepts/contracts.md) shows what you get for it.
 
 </details>
 

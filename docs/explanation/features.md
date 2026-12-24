@@ -43,7 +43,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 - **Jinja templates.** Crinja renders `.jinja` templates; outside development they are preloaded (read and parsed once) at boot, so a syntax error stops startup, and in development they reload on change. [Render HTML templates](../how-to/templates/render-html-templates.md), [Enable hot reload](../how-to/templates/enable-hot-reload.md), [Template engine](../reference/templates/engine.md).
 - **Built-in helpers.** Forms with CSRF fields, links, assets, dates, numbers and HTML filters; register your own with `Azu::Helpers.filter` and `.function`. [Template helpers](../reference/templates/helpers.md).
 - **Vite (opt-in: `azu/vite`).** `vite_tags` loads scripts and styles from the Vite dev server, with hot module replacement, in development and from the build's manifest elsewhere; a deploy without the entries it declares refuses to boot. [Vite](../reference/templates/vite.md), [Use Vite](../how-to/templates/use-vite.md).
-- **Inertia (opt-in: `azu/inertia`).** Endpoints answer with a React, Vue or Svelte page component and typed props; the handler covers asset versions, redirects and partial reloads, and a failed request contract comes back to the form as `props.errors`. [Inertia](../reference/api/inertia.md), [Build Inertia pages](../how-to/endpoints/build-inertia-pages.md).
+- **Inertia (opt-in: `azu/inertia`).** Endpoints answer with a JavaScript page component and typed props; the handler covers asset versions, redirects and partial reloads, and a failed request contract comes back to the form as `props.errors`. [Inertia](../reference/api/inertia.md), [Build Inertia pages](../how-to/endpoints/build-inertia-pages.md).
 - **Internationalization.** `t` and `l` helpers over YAML locale files, and `Handler::Locale` to pick the locale from `Accept-Language`. [i18n helpers](../reference/templates/helpers.md#i18n-helpers).
 - **Markup components.** `Azu::Component` and the `Azu::Markup` DSL write static HTML in plain Crystal (live, stateful ones are Spark components). [Component](../reference/api/component.md).
 
@@ -90,7 +90,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Graceful shutdown.** On SIGINT or SIGTERM Azu refuses new requests, closes WebSockets with a close frame and waits for requests in flight. [Shut down gracefully](../how-to/deployment/graceful-shutdown.md).
 - **Instrumentation.** `Azu::Instrumentation` is the hook that metrics and APM code plug into; without a subscriber it costs a nil check. [Performance design](architecture/performance-design.md).
 - **Injectable clock.** `Azu::Clock` drives every TTL and window, so specs advance time instead of sleeping. [Testing reference](../reference/api/testing.md).
-- **Benchmark suite.** A reproducible comparison with other Crystal frameworks. [benchmark/README.md](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md).
+- **Benchmark suite.** Reproducible scenarios measured against a hand-written `HTTP::Server`, with every snapshot kept. [benchmark/README.md](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md).
 - **Feature flags (opt-in: `azu/features`).** Flags defined in code and switched at runtime for everyone, one account or a percentage, from memory or Redis; `FEATURE_<NAME>` overrides them, `require_feature` gates an endpoint and `feature()` a template. [Feature flags](../reference/api/features.md), [Use feature flags](../how-to/deployment/use-feature-flags.md).
 
 ## Developer experience

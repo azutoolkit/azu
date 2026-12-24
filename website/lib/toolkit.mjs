@@ -1,5 +1,5 @@
 // The Azu Toolkit: one entry per project. Each becomes a page under
-// ecosystem/<slug>/, a card on the toolkit page and a card on the home page.
+// ecosystem/<slug>/ and a footer link; `pieces` has the cards of the ecosystem page and the home page.
 // `showcase`, further down, lists the applications built with the toolkit.
 //
 // The words and the code come from each project's own README (and, for the
@@ -246,7 +246,7 @@ export const projects = [
     features: [
       ["Project generator", "<code>azu new</code> creates a web, API or CLI project. <code>--docker</code> adds a multi-stage Dockerfile; a GitHub Actions workflow comes by default."],
       ["Generators", "Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, jobs, mailers and feature flags."],
-      ["Frontends", "<code>azu new --frontend</code> sets up Vite, or Inertia with React, Vue or Svelte; <code>scaffold --inertia</code> writes the CRUD pages as components, and <code>azu dev</code> runs Vite beside the app."],
+      ["Frontends", "<code>azu new --frontend</code> sets up Vite, or Inertia with the page components of your choice; <code>scaffold --inertia</code> writes the CRUD pages as components, and <code>azu dev</code> runs Vite beside the app."],
       ["Authentication", "<code>azu generate auth</code> writes session sign-in; <code>--social</code> adds sign-in with Google, GitHub and other providers through Authly."],
       ["Database commands", "Create, migrate, roll back, seed, reset and status, on CQL migrations."],
       ["Development server", "<code>azu dev</code> rebuilds and restarts the app when sources change, and keeps the running app when a build fails."],
@@ -396,7 +396,7 @@ export function page(project) {
   const body = `
 <section class="page-hero">
   <div class="wrap">
-    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> ${name}</p>
+    <p class="crumbs"><a href="{{root}}ecosystem/">Ecosystem</a> <span aria-hidden="true">/</span> ${name}</p>
     <div class="kit-title reveal">
       <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
       <h1>${name}</h1>
@@ -492,7 +492,7 @@ export function showcasePage(app) {
   const body = `
 <section class="page-hero">
   <div class="wrap">
-    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> <a href="{{root}}ecosystem/#built-with">Built with the toolkit</a> <span aria-hidden="true">/</span> ${name}</p>
+    <p class="crumbs"><a href="{{root}}ecosystem/">Ecosystem</a> <span aria-hidden="true">/</span> <a href="{{root}}ecosystem/#built-with">Built with the toolkit</a> <span aria-hidden="true">/</span> ${name}</p>
     <div class="kit-title reveal">
       <img class="kit-mark" src="{{root}}assets/img/${app.mark}" width="64" height="64" alt="">
       <h1>${name}</h1>
@@ -626,7 +626,7 @@ ${projects.map(card).join("\n")}
   }
 }
 
-// A card that links to the project's page (home page and "the rest of the toolkit").
+// A card that links to the project's page ("the rest of the toolkit").
 export function card(project) {
   return `      <article class="card">
         <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
@@ -636,8 +636,7 @@ export function card(project) {
       </article>`
 }
 
-// The toolkit page's grid: one card for Azu, then one per project. A card is
-// not a link itself: its title and its three links are, so nothing nests.
+// The wide card of a showcase application. A card is not a link itself: its title and its links are, so nothing nests.
 const out = `<svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg>`
 
 function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, pageLabel, repo, docs, docsLabel, featured, heading = "h2" }) {
@@ -660,32 +659,84 @@ function kitCard({ name, icon: glyph, accent, tagline, lead, facts, note, page, 
     </article>`
 }
 
-const projectCard = project =>
-  kitCard({
-    ...project,
-    note: ["With Azu", project.azu ? project.azu.text : `it is where most apps start. See <a href="{{root}}get-started/">Get started</a>.`],
-    page: `{{root}}ecosystem/${project.slug}/`,
-    pageLabel: `Explore ${project.name}`,
-  })
+// The ecosystem page's grid: every piece in the same shape (what it is for, what it does, how to add it, where to
+// read on). `azu` is what the build knows about Azu itself: { repo, docs, crystal, version }. `compact` marks the
+// ones the home page shows, with their short line there. Schema and http2 have no page here: they link to GitHub.
+const pieces = azu => [
+  { slug: "azu", name: "azu", icon: "bolt", accent: "teal", compact: "Endpoints, live components and channels.",
+    purpose: "The web framework: typed endpoints, server-driven UI and real-time.",
+    facts: [`v${azu.version}`, `Crystal ${azu.crystal}+`],
+    does: ["Requests validated before your code runs", "Spark components, channels and presence", "OpenAPI, MCP tools and a test client from the same types"],
+    add: "site/azu-install.yml", page: "{{root}}features/", docs: azu.docs, repo: azu.repo },
+  { slug: "cql", name: "cql", icon: "db", accent: "teal", compact: "Queries the compiler checks.",
+    purpose: "The data layer: a typed query builder, models and migrations.",
+    facts: ["SQLite · PostgreSQL", "MySQL · CockroachDB"],
+    does: ["Unknown columns and wrong types fail the build", "Its own PostgreSQL driver, with no extra shard", "Associations, transactions, optimistic locking"],
+    add: "toolkit/cql-install.yml", page: "{{root}}ecosystem/cql/", docs: `${DOCS_URL}cql/`, repo: `${GITHUB}/cql` },
+  { slug: "azu_cli", name: "azu_cli", icon: "terminal", accent: "violet", compact: "Generators and the <code>azu dev</code> display.",
+    purpose: "The command line: create, generate, run, inspect and verify a project.",
+    facts: ["Linux · macOS", "Installed, not a dependency"],
+    does: ["Generators with a preview and an undo", "A terminal dashboard for the running app", "JSON output for scripts and agents"],
+    add: "site/hero.sh", addTitle: "terminal", page: "{{root}}ecosystem/cli/", docs: `${DOCS_URL}cli/`, repo: `${GITHUB}/azu_cli` },
+  { slug: "authly", name: "authly", icon: "key", accent: "violet", compact: "Sign-in, tokens and OAuth 2.0.",
+    purpose: "Identity: an OAuth 2.0 and OpenID Connect provider inside your app.",
+    facts: ["OAuth 2.0 · OIDC", "JWT · PKCE · DPoP"],
+    does: ["Issues and verifies access tokens", "Sign-in through other identity providers", "Delegated tokens for agents that act for a person"],
+    add: "toolkit/authly-install.yml", page: "{{root}}ecosystem/authly/", docs: `${DOCS_URL}authly/`, repo: `${GITHUB}/authly` },
+  { slug: "joobq", name: "joobq", icon: "queue", accent: "amber", compact: "Background jobs and durable workflows.",
+    purpose: "Background work on your own Redis, from one job to a long workflow.",
+    facts: ["Redis 6.2+", "Workflows included"],
+    does: ["Typed jobs with retries, schedules and dead letters", "Workflows that continue after a crash or a deploy", "JoobQUI, a console you host yourself"],
+    add: "toolkit/joobq-install.yml", page: "{{root}}ecosystem/joobq/", docs: `${DOCS_URL}joobq/`, repo: `${GITHUB}/joobq` },
+  { slug: "http2", name: "http2", icon: "route", accent: "amber", compact: "HTTP/2 for Crystal's own server.",
+    purpose: "The protocol: HTTP/2 for the standard library's <code>HTTP::Server</code>.",
+    facts: ["RFC 9113 · RFC 7541", "New in December 2026"],
+    does: ["Written on Crystal's standard library alone", "Passes the h2spec conformance suite", "Early Hints, priorities and bounded limits"],
+    add: "site/http2-install.yml", docs: "{{doc docs/how-to/deployment/enable-http2.md}}", docsLabel: "Use it in Azu", repo: `${GITHUB}/http2` },
+  { slug: "schema", name: "schema", icon: "contract", accent: "teal",
+    purpose: "Validation: typed objects built from JSON, forms or query parameters.",
+    facts: ["JSON · forms · params", "Under every Azu request"],
+    does: ["Rules declared beside the fields", "Nested objects and predicates of your own", "<code>valid?</code>, <code>validate!</code> and readable errors"],
+    add: "site/schema-install.yml", docs: `${GITHUB}/schema#readme`, repo: `${GITHUB}/schema` },
+  { slug: "session", name: "session", icon: "cookie", accent: "amber",
+    purpose: "Sessions: typed session objects, signed and encrypted.",
+    facts: ["Cookie · memory · Redis", "Clustered Redis"],
+    does: ["The session is a class with typed properties", "Stores change without changing your code", "Reads and writes through Azu's session adapter"],
+    add: "toolkit/session-install.yml", page: "{{root}}ecosystem/session/", docs: `${DOCS_URL}session/`, repo: `${GITHUB}/session` },
+  { slug: "vintage", name: "vintage", icon: "vintage", accent: "wine",
+    purpose: "The proof: a code review and landing app built from the other pieces.",
+    facts: ["Version 0.1.0", "An application, not a shard"],
+    does: ["Shows the intent and the risk before the diff", "Lets agents open reviews, never approve their own", "Tests changes together before they land"],
+    add: "toolkit/vintage-run.sh", addTitle: "terminal, in a checkout", page: "{{root}}ecosystem/vintage/", docs: `${DOCS_URL}vintage/`, repo: `${GITHUB}/vintage` },
+]
 
-// `azu` is what the build knows about Azu itself: { repo, docs, crystal, version }.
-export function grid(azu) {
-  const first = kitCard({
-    name: "Azu",
-    icon: "bolt",
-    accent: "teal",
-    featured: true,
-    tagline: "The web framework of the toolkit.",
-    lead: "Every endpoint declares the request it accepts and the response it returns, with channels, presence and live components built in.",
-    facts: ["MIT", `Crystal ${azu.crystal}+`, `v${azu.version}`],
-    note: ["In the toolkit", "it is the piece the others plug into, each through a bridge you opt into with one <code>require</code>."],
-    page: "{{root}}features/",
-    pageLabel: "See the features",
-    repo: azu.repo,
-    docs: azu.docs,
-  })
-  return [first, ...projects.map(projectCard)].join("\n")
-}
+const pieceCard = piece => `    <article class="kit-card accent-${piece.accent}" id="${piece.slug}">
+      <header class="kit-card-head">
+        <div class="card-icon accent-${piece.accent}">${icon(piece.icon)}</div>
+        <h2><a href="${piece.page || piece.repo}">${piece.name}</a></h2>
+      </header>
+      <p>${piece.purpose}</p>
+      <ul class="kit-card-facts" aria-label="${piece.name} at a glance">${piece.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+      <ul class="kit-card-does">${piece.does.map(line => `<li>${line}</li>`).join("")}</ul>
+      <div class="kit-card-add"><strong>${piece.addTitle || "shard.yml"}</strong>
+{{code ${piece.add} label="Adding ${piece.name}"}}</div>
+      <ul class="kit-card-links">
+        ${piece.page ? `<li><a class="kit-card-more" href="${piece.page}" aria-label="Explore ${piece.name}">Explore ${icon("arrow")}</a></li>` : ""}
+        <li><a href="${piece.repo}" aria-label="${piece.name} repository on GitHub">${icon("github")} Repository</a></li>
+        <li><a href="${piece.docs}" aria-label="${piece.name}: ${piece.docsLabel || "documentation"}">${piece.docsLabel || "Docs"} ${out}</a></li>
+      </ul>
+    </article>`
+
+export const grid = azu => pieces(azu).map(pieceCard).join("\n")
+
+// The home page's compact grid: a name and a line, linking to the piece's card on the ecosystem page.
+export const compact = azu =>
+  pieces(azu).filter(piece => piece.compact).map(piece => `      <article class="card">
+        <div class="card-icon accent-${piece.accent}">${icon(piece.icon)}</div>
+        <h3>${piece.name}</h3>
+        <p>${piece.compact}</p>
+        <a class="more" href="{{root}}ecosystem/#${piece.slug}">${piece.name} ${icon("arrow")}</a>
+      </article>`).join("\n")
 
 // What ships inside the azu shard behind a require of its own (the toolkit page's second grid).
 const modules = [
@@ -700,9 +751,9 @@ const modules = [
     facts: ["Hot reload in development", "Hashed files in production"],
     note: "<code>azu new --frontend vite</code> sets it up, and <code>azu dev</code> starts Vite beside the app." },
   { name: "Inertia", icon: "layers", accent: "violet", path: "azu/inertia", doc: "docs/reference/api/inertia.md",
-    tagline: "React, Vue or Svelte pages, no API to write.",
+    tagline: "JavaScript page components, no API to write.",
     lead: "An endpoint answers with a page component and typed props. Shared props, partial reloads and validation errors follow the Inertia protocol.",
-    facts: ["Inertia 3", "React, Vue, Svelte"],
+    facts: ["Inertia 3", "Typed props"],
     note: "<code>azu generate scaffold --inertia</code> writes a resource's CRUD pages as components." },
   { name: "Feature flags", icon: "flag", accent: "teal", path: "azu/features", doc: "docs/reference/api/features.md",
     tagline: "Ship it off, turn it on later.",
@@ -754,11 +805,9 @@ const showcaseCard = app =>
 export const showcaseGrid = () =>
   showcase.map(app => `    <div class="kit-split kit-even reveal">\n${showcaseCard(app)}\n      {{shot ${app.slug}-review}}\n    </div>`).join("\n")
 
-export const cards = () => projects.map(card).join("\n")
 export const footerLinks = () =>
   [
     ...projects.map(project => `        <li><a href="{{root}}ecosystem/${project.slug}/">${project.name}</a></li>`),
     ...showcase.map(app => `        <li><a href="{{root}}ecosystem/${app.slug}/">${app.name}</a></li>`),
     `        <li><a href="{{root}}ecosystem/developer-dashboard/">Dev dashboard</a></li>`,
-    `        <li><a href="{{root}}ecosystem/ai-agents/">AI agents</a></li>`,
   ].join("\n")

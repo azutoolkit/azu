@@ -76,6 +76,17 @@ curl "http://127.0.0.1:3000/hello?name=Ada"  # Hello, Ada!
 - `MyApp.start` serves the default stack: request id, logging, error pages, security headers and static files. An array passed to it is used exactly as given (see [App](reference/api/app.md#start)).
 - The project setup (`shard.yml`, a test, templates) is in [Getting started](tutorials/getting-started.md). To have a project generated for you, see [Get started in 5 minutes](https://github.com/azutoolkit/azu#get-started-in-5-minutes).
 
+## Choose a track
+
+Each one goes from an empty folder to a running app. The commands are on the
+[get started page](https://azutoolkit.org/get-started/); the pages here go deeper.
+
+| You want | Start with | Then read |
+|---|---|---|
+| A high-throughput JSON API | [Track 1](https://azutoolkit.org/get-started/#api) | [Building a user API](tutorials/building-a-user-api.md), [OpenAPI](reference/api/openapi.md) |
+| A real-time reactive app with Spark | [Track 2](https://azutoolkit.org/get-started/#live) | [Building live components](tutorials/building-live-components.md), [Adding WebSockets](tutorials/adding-websockets.md) |
+| PostgreSQL, sign-in and background jobs | [Track 3](https://azutoolkit.org/get-started/#full) | [Working with databases](tutorials/working-with-databases.md), [Authentication](reference/api/auth.md), [Background jobs](how-to/jobs/background-jobs.md) |
+
 ## Design pillars
 
 | Pillar | You write | Azu enforces | When |
@@ -235,4 +246,4 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 ## Contributing
 
 - [Development setup](contributing/setup.md) · [Code standards](contributing/standards.md) · [Documentation style](contributing/docs-style.md) · [Roadmap](contributing/roadmap.md)
-- [Benchmarks](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md): how Azu is measured against other frameworks.
+- [Benchmarks](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md): how Azu is measured, and how to repeat it.

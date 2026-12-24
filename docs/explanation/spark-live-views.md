@@ -1,5 +1,5 @@
 ---
-description: Spark keeps server-rendered components in sync with the browser over a WebSocket, in the spirit of Phoenix LiveView.
+description: Spark keeps server-rendered components in sync with the browser over a WebSocket, and sends back only the HTML that changed.
 ---
 
 # Spark live views

@@ -1,6 +1,6 @@
 <!--
-title: Azu · Type-safe Crystal web framework with real-time built in
-description: Azu is a type-safe web framework for Crystal. Endpoints declare the request they take and the response they return; WebSockets and live components are built in.
+title: Azu: the full-stack Crystal web framework, compiled and typed
+description: Build typed JSON APIs, live server-driven pages, data access, jobs and sign-in in one Crystal codebase that compiles to a native binary. Open source, MIT.
 out: index.html
 page: home
 -->
@@ -10,20 +10,24 @@ page: home
       <div class="hero-mark">{{> mark}}</div>
       <p class="tagline">The artisan toolkit</p>
       <h1 class="reveal">
-        <span class="line">Typed <span class="stroke">contracts<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 3, 120 13, 180 7 S 260 5, 296 9"/></svg></span>.</span>
-        <span class="line">Built-in <span class="stroke amber">real-time<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8 C 70 13, 130 3, 200 9 S 270 12, 297 6"/></svg></span>.</span>
-        <span class="line">Crafted in Crystal.</span>
+        <span class="line">Native <span class="stroke">speed<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span>.</span>
+        <span class="line"><span class="stroke amber">Readable<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span> code.</span>
+        <span class="line">Typed from request to row.</span>
       </h1>
-      <p class="lead">Every endpoint declares the request it accepts and the response it returns. Azu validates the request before your code runs, and the same contracts give you links, an OpenAPI document and tests.</p>
+      <p class="lead">Azu is a web framework for Crystal. APIs, live pages, data, jobs and sign-in share one typed codebase, and the build is a native binary.</p>
+      <div class="window hero-command" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/hero.sh label="Create a project and run it"}}
+</div>
+      <p class="sim hero-command-note">With the <a href="{{root}}get-started/#before">Azu CLI installed</a>. SQLite by default, so there is no database server to start.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="{{root}}get-started/">Get started in 5 minutes <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Star on GitHub</a>
+        <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="{{docs_url}}">Explore docs</a>
       </div>
       <div class="hero-meta">
         <a class="pill" href="{{repo_url}}/releases"><span class="dot" aria-hidden="true"></span> <b>v{{version}}</b> latest release</a>
         <span class="pill">Crystal 1.22.1+</span>
         <span class="pill">MIT</span>
-        <a class="pill" href="{{root}}ecosystem/ai-agents/"><b>AI-ready</b> MCP tools, simulation</a>
       </div>
     </div>
 
@@ -62,432 +66,153 @@ page: home
   </div>
 </section>
 
-<section class="section section-alt" id="tour">
+<section class="section-tight" id="proof">
+  <div class="wrap">
+    <h2 class="sr-only">Azu in four facts</h2>
+    <ul class="proof reveal">
+      <li><strong>{{bench number-sqlite scenario="plaintext" metric="rps"}} req/s</strong><span class="proof-name">Compiled speed</span><span>Plaintext, one process, default handlers without the request logger, on two CPUs of a cloud machine. <a href="{{root}}performance/">Method and caveats</a></span></li>
+      <li><strong>Request → row</strong><span class="proof-name">Compile-time safety</span><span>A misspelled field, a wrong response type or an unknown column is a build error. <a href="{{root}}features/#build-contracts">What is checked when</a></span></li>
+      <li><strong>State on the server</strong><span class="proof-name">Server-driven UI</span><span>Components are Crystal classes. There is no client application to write or build. <a href="{{root}}features/#build-reactive-ui">How Spark works</a></span></li>
+      <li><strong>Nine projects</strong><span class="proof-name">A complete ecosystem</span><span>Data, jobs, identity, sessions, protocols and tooling, developed side by side. <a href="{{root}}ecosystem/">See the pieces</a></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt" id="code">
   <div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">A tour</p>
-      <h2>The contract is <span class="stroke">the app<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 80 4, 150 12, 220 7 S 280 6, 296 10"/></svg></span></h2>
-      <p class="lead">Declare what goes in and what comes out once. Validation, links, forms, tests and API documentation all read the same types, so they cannot drift apart.</p>
+      <p class="eyebrow">The code</p>
+      <h2>See it in <span class="stroke">15 lines<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h2>
+      <p class="lead">An endpoint, a live component and a query. Each is ordinary Crystal, and each compiles as shown.</p>
     </div>
-
     <div class="tour reveal" data-tabs>
-      <div class="tour-tabs" role="tablist" aria-label="Tour">
-        <button class="tour-tab" role="tab" id="tab-contract" aria-controls="panel-contract" aria-selected="true">
-          <strong>Contracts run before your code</strong>
-          <span>A request that fails validation never reaches <code>call</code>: bad values get a 422 problem document.</span>
+      <div class="tour-tabs" role="tablist" aria-label="Three samples">
+        <button class="tour-tab" role="tab" id="tab-endpoint" aria-controls="panel-endpoint" aria-selected="true">
+          <strong>A typed endpoint</strong>
+          <span>The request is validated before <code>call</code> runs, and <code>call</code> has to return what the signature says.</span>
         </button>
-        <button class="tour-tab" role="tab" id="tab-links" aria-controls="panel-links" aria-selected="false" tabindex="-1">
-          <strong>Links and forms follow your routes</strong>
-          <span>Each endpoint generates template helpers from its verb and type, so renaming a route updates every link.</span>
+        <button class="tour-tab" role="tab" id="tab-component" aria-controls="panel-component" aria-selected="false" tabindex="-1">
+          <strong>A live component</strong>
+          <span>A click calls a typed method on the server. The browser gets back the HTML that changed.</span>
         </button>
-        <button class="tour-tab" role="tab" id="tab-spark" aria-controls="panel-spark" aria-selected="false" tabindex="-1">
-          <strong>Live components, state on the server</strong>
-          <span>Spark sends browser events over a WebSocket and gets back only the HTML that changed.</span>
-        </button>
-        <button class="tour-tab" role="tab" id="tab-channel" aria-controls="panel-channel" aria-selected="false" tabindex="-1">
-          <strong>Channels, pub/sub and presence</strong>
-          <span>Topics work in one process, or across many through Redis.</span>
-        </button>
-        <button class="tour-tab" role="tab" id="tab-testing" aria-controls="panel-testing" aria-selected="false" tabindex="-1">
-          <strong>A test client through the real router</strong>
-          <span>No socket, the whole handler chain.</span>
-        </button>
-        <button class="tour-tab" role="tab" id="tab-openapi" aria-controls="panel-openapi" aria-selected="false" tabindex="-1">
-          <strong>OpenAPI from the contracts</strong>
-          <span>The document is generated from your endpoint types, so it cannot go stale.</span>
+        <button class="tour-tab" role="tab" id="tab-query" aria-controls="panel-query" aria-selected="false" tabindex="-1">
+          <strong>A checked query</strong>
+          <span>Columns are methods with types, so the compiler reads the query before the database does.</span>
         </button>
       </div>
-
       <div class="tour-panels">
-        <div class="window tour-panel" role="tabpanel" id="panel-contract" aria-labelledby="tab-contract" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello.cr</span></div>
-          {{code hello.cr}}
-          <p class="tour-more">The whole app: a request, a response and an endpoint. <a href="{{doc docs/how-to/validation/handle-validation-errors.md}}">Handle validation errors</a></p>
+        <div class="window tour-panel" role="tabpanel" id="panel-endpoint" aria-labelledby="tab-endpoint" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">sign_up.cr</span></div>
+{{code site/endpoint.cr label="A typed endpoint"}}
+          <p class="tour-more">A bad email is answered with a 422 that names the field. <a href="{{root}}features/#build-apis">APIs and routing</a></p>
         </div>
-        <div class="window tour-panel" role="tabpanel" id="panel-links" aria-labelledby="tab-links" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">show_page.jinja</span></div>
-          {{code links.jinja}}
-          <p class="tour-more">Helpers are named after the endpoint. <a href="{{doc docs/reference/templates/helpers.md}}">Template helpers</a></p>
+        <div class="window tour-panel" role="tabpanel" id="panel-component" aria-labelledby="tab-component" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">counter.cr</span></div>
+{{code site/counter.cr label="A Spark component"}}
+          <p class="tour-more">Only methods marked <code>event def</code> can be called from the browser. <a href="{{root}}features/#build-reactive-ui">Reactive UI</a></p>
         </div>
-        <div class="window tour-panel" role="tabpanel" id="panel-spark" aria-labelledby="tab-spark" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">counter.cr</span></div>
-          {{code counter.cr}}
-          <p class="tour-more">Props, state and events are typed. <a href="{{doc docs/explanation/spark-live-views.md}}">Spark live views</a></p>
-        </div>
-        <div class="window tour-panel" role="tabpanel" id="panel-channel" aria-labelledby="tab-channel" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">room_channel.cr</span></div>
-          {{code room.cr}}
-          <p class="tour-more">Joins and leaves reach every socket in the room. <a href="{{doc docs/reference/api/presence.md}}">Presence</a></p>
-        </div>
-        <div class="window tour-panel" role="tabpanel" id="panel-testing" aria-labelledby="tab-testing" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello_spec.cr</span></div>
-          {{code testing.cr}}
-          <p class="tour-more">It drives WebSockets and Spark components too. <a href="{{doc docs/reference/api/testing.md}}">Testing</a></p>
-        </div>
-        <div class="window tour-panel" role="tabpanel" id="panel-openapi" aria-labelledby="tab-openapi" data-copy>
-          <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">openapi.cr</span></div>
-          {{code openapi.cr}}
-          <p class="tour-more">OpenAPI 3.1, with an optional HTML reference page. <a href="{{doc docs/reference/api/openapi.md}}">OpenAPI</a></p>
+        <div class="window tour-panel" role="tabpanel" id="panel-query" aria-labelledby="tab-query" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">popular.cr</span></div>
+{{code site/query.cr label="A CQL model and a query"}}
+{{code site/query-errors.txt label="What the compiler says to two mistakes"}}
+          <p class="tour-more">Two mistakes, and what <code>crystal build</code> says to each. <a href="{{root}}features/#build-data">Data and persistence</a></p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="contracts">
+<section class="section" id="why">
   <div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">Azu::Contract</p>
-      <h2>Apps that check their own <span class="stroke">promises<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 80 4, 150 12, 220 7 S 280 6, 296 10"/></svg></span></h2>
-      <p class="lead">Types say what a method takes and returns. <code>expects</code>, <code>ensures</code> and <code>invariant</code> say what must be true, in plain Crystal beside the method, and every call checks it.</p>
+      <p class="eyebrow amber">Why Azu</p>
+      <h2>Five decisions you feel every day</h2>
     </div>
-    <div class="pair reveal">
-      <div class="window" data-copy>
-        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">account.cr</span><span class="pair-tag">you promise</span></div>
-        {{code account.cr label="A class with contracts"}}
-      </div>
-      <div class="window">
-        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">at run time</span><span class="pair-tag">Azu checks</span></div>
-        {{code account_calls.cr label="Calls that keep and break the contracts"}}
-        <p class="tour-more"><code>withdraw</code> has no overdraft check. The invariant catches it on the first call that overdraws, and the log shows the values: <code>amount=50, @balance=-43</code>. <a href="{{doc docs/reference/api/contracts.md}}">Contracts</a></p>
-      </div>
-    </div>
-    <div class="bento reveal mt-l">
+    <div class="bento bento-five reveal">
       <article class="card bento-card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
-        <h3>Guard an endpoint</h3>
-        <p><code>validate</code> refuses bad input with a 422. A contract on <code>call</code> states what your own code relies on: when it breaks, the client gets a 500 and the log gets the values. In production you choose to fail or only to log.</p>
-        <pre class="bento-code" aria-hidden="true"><span class="tok-d">expects</span>(<span class="tok-y">:call</span>) {
-  refund_request.cents &lt;= <span class="tok-n">50_000</span>
-}</pre>
-        <a class="more" href="{{doc docs/how-to/testing/guard-behavior-with-contracts.md}}">Guard behavior <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+        <h3>Native, and pleasant to read</h3>
+        <p>The build is an executable, with no warm-up. Each connection gets a fiber, so code that waits on a socket still reads top to bottom.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">crystal</span> build --release src/server.cr
+<span class="tok-c">→</span> a native executable</pre>
+        <a class="more" href="{{root}}performance/">How it performs <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
+        <h3>Contracts instead of conventions</h3>
+        <p>One declaration of what comes in and what goes out drives validation, error documents, links and the API description.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-t">Azu::Endpoint</span>(<span class="tok-t">SignUpRequest</span>,
+  <span class="tok-t">Azu::Response::Json</span>(<span class="tok-t">Account</span>))</pre>
+        <a class="more" href="{{root}}features/#build-contracts">Type-safe contracts <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="card bento-card">
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
+        <h3>Live pages without a second app</h3>
+        <p>Spark keeps component state in Crystal and patches the page over a WebSocket. You write no JavaScript for it.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">event def</span> <span class="tok-v">add</span>(by : <span class="tok-t">Int32</span> = <span class="tok-n">1</span>)
+  self.count += by
+<span class="tok-d">end</span></pre>
+        <a class="more" href="{{root}}features/#build-reactive-ui">Reactive UI <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card bento-card">
         <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
-        <h3>Tests from your rules</h3>
-        <p><code>Contract.check</code> reads a request's <code>validate</code> rules, sends the endpoint cases at their edges, and shrinks a failure to the smallest one. The same seed gives the same cases.</p>
-        <pre class="bento-code" aria-hidden="true"><span class="tok-t">Azu::Contract</span>.check(
-  client, <span class="tok-t">SignUpRequest</span>,
-  <span class="tok-s">"POST"</span>, <span class="tok-s">"/sign_up"</span>, seed: <span class="tok-n">42</span>)</pre>
-        <a class="more" href="{{doc docs/reference/api/contracts.md}}#property-cases-azucontractproperties-and-azucontractcheck">Property cases <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card bento-card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></div>
-        <h3>Promises under lock</h3>
-        <p><code>azu.contracts.lock</code> pins every contract, every <code>validate</code> rule and the OpenAPI document. Loosen one and <code>azu verify</code> fails until <code>azu contracts:accept</code> records the change.</p>
-        <pre class="bento-code" aria-hidden="true"><span class="tok-c">changed SignUpRequest.name</span>
-- {presence: <span class="tok-k">true</span>, size: <span class="tok-n">2</span>..<span class="tok-n">50</span>}
-+ {presence: <span class="tok-k">true</span>, size: <span class="tok-n">1</span>..<span class="tok-n">500</span>}</pre>
-        <a class="more" href="{{docs_url}}cli/command-reference/azu-verify">azu verify <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-    </div>
-    <p class="sim">Contracts are opt-in: <code>require "azu/contract"</code>. They check the calls that run, with the values they run with; they do not prove a method correct.</p>
-  </div>
-</section>
-
-<section class="section" id="ai">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow amber">AI-ready</p>
-      <h2>Built for agents. Verified by the <span class="stroke amber">compiler<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 80 4, 150 12, 220 7 S 280 6, 296 10"/></svg></span>.</h2>
-      <p class="lead">A coding agent writes plausible code. Crystal refuses the part that is wrong before a request runs, and the toolkit gives the agent the rest as data it can read.</p>
-    </div>
-    <div class="bento reveal">
-      <article class="card bento-card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
-        <h3>Zero-drift contracts</h3>
-        <p>One <code>Endpoint(Request, Response)</code> gives the validation, the 422 document, the OpenAPI 3.1 schema and, with <code>mcp_tool</code>, the tool an agent calls. They are read from the same lines, so they cannot disagree.</p>
-        <pre class="bento-code" aria-hidden="true"><span class="tok-d">validate</span> title, size: <span class="tok-n">3</span>..<span class="tok-n">80</span>
-<span class="tok-c">→</span> <span class="tok-v">"minLength"</span>: <span class="tok-n">3</span>, <span class="tok-v">"maxLength"</span>: <span class="tok-n">80</span></pre>
-        <a class="more" href="{{root}}ecosystem/ai-agents/#pillars">Contracts as tools <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card bento-card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
-        <h3>MCP, and a CLI that answers in JSON</h3>
-        <p>Every new project has an <code>AGENTS.md</code>. <code>azu context --json</code> describes the project, <code>azu verify --json</code> says whether a change is done, and an MCP server gives an assistant the toolkit's source, docs and telemetry.</p>
+        <h3>Ready for coding agents</h3>
+        <p>Agents get machine-readable checks, endpoints as tools, and a simulator that replays a race from its seed.</p>
         <pre class="bento-code" aria-hidden="true"><span class="tok-d">azu</span> verify <span class="tok-y">--json</span>
 <span class="tok-c">→</span> <span class="tok-v">"failed_step"</span>: <span class="tok-s">"compile"</span></pre>
-        <a class="more" href="{{root}}ecosystem/ai-agents/#loop">The verification loop <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="more" href="{{root}}ecosystem/ai-agents/">AI-native Azu <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="card bento-card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
-        <h3>Run it, and prove it</h3>
-        <p>JoobQ workflows wait for a person's signal and survive a deploy. A tool call passes the route's scopes like any request. Azu Sim finds the race in seeded universes and replays it from its seed.</p>
-        <pre class="bento-code" aria-hidden="true"><span class="tok-d">bin/ledger_sim</span> <span class="tok-y">--seeds</span> 500
-<span class="tok-c">→</span> <span class="tok-v">"repro_cmd"</span>: <span class="tok-s">"--replay 0x1"</span></pre>
-        <a class="more" href="{{root}}ecosystem/ai-agents/#simulation">Deterministic simulation <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+        <h3>The app reports to your terminal</h3>
+        <p>Build, requests, queries, jobs and mail in one terminal screen, with the same data in the browser.</p>
+        <pre class="bento-code" aria-hidden="true"><span class="tok-d">azu</span> dev
+<span class="tok-c">→</span> rebuilds on save, keeps the
+  running app if a build fails</pre>
+        <a class="more" href="{{root}}dx/">Developer experience <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
     </div>
-    <p class="reveal mt-l"><a class="btn btn-primary" href="{{root}}ecosystem/ai-agents/">Azu for AI agents <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
-<section class="section" id="real-time">
+<section class="section section-alt" id="toolkit">
   <div class="wrap">
     <div class="section-head center reveal">
-      <p class="eyebrow amber">Real-time</p>
-      <h2>Live by <span class="stroke amber">default<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 8 C 70 13, 140 4, 210 9 S 275 11, 296 6"/></svg></span>, not by add-on</h2>
-      <p class="lead">Live components, WebSocket channels, pub/sub and presence ship with the framework. No second service, no JavaScript framework to wire up.</p>
+      <p class="eyebrow">The complete toolkit</p>
+      <h2>Bring one piece, or all of them</h2>
+      <p class="lead">Azu, and the open-source libraries around it. Each library also works without Azu; together they cover what a product needs in production.</p>
     </div>
-
-    <div class="demos">
-      <article class="window demo reveal" data-counter>
-        <div class="demo-intro">
-          <h3>Spark live components</h3>
-          <p>The state lives on the server. A click is a small event going up; the answer is only the HTML that changed.</p>
-        </div>
-        <div class="demo-body">
-          <div class="stage counter-stage">
-            <h4>Clicks: <b data-count>0</b></h4>
-            <button type="button" data-by="1">+1</button>
-            <button type="button" data-by="10">+10</button>
-          </div>
-          <ul class="wire" aria-label="What travels over the WebSocket" data-wire>
-            <li>connected: waiting for an event</li>
-          </ul>
-          <p class="sim">An illustration that runs in your browser. In an app the count is held by the <code>Counter</code> component on the server.</p>
-        </div>
-      </article>
-
-      <article class="window demo reveal" data-room>
-        <div class="demo-intro">
-          <h3>Channels and presence</h3>
-          <p>Subscribe a socket to a topic, broadcast to it, and know who is there, in one process or across many.</p>
-        </div>
-        <div class="demo-body">
-          <div class="room">
-            <div class="browser" data-client="Ada">
-              <div class="browser-bar"><i aria-hidden="true"></i> Ada's browser</div>
-              <ul class="people" aria-label="People in the room, as Ada sees them"></ul>
-              <ul class="msgs" aria-live="off"></ul>
-              <form class="say"><input aria-label="Message from Ada" placeholder="Say something" maxlength="60" autocomplete="off"><button type="submit">Send</button></form>
-            </div>
-            <div class="browser" data-client="Grace">
-              <div class="browser-bar"><i aria-hidden="true"></i> Grace's browser</div>
-              <ul class="people" aria-label="People in the room, as Grace sees them"></ul>
-              <ul class="msgs" aria-live="off"></ul>
-              <form class="say"><input aria-label="Message from Grace" placeholder="Say something" maxlength="60" autocomplete="off"><button type="submit">Send</button></form>
-            </div>
-          </div>
-          <p class="sim">Two pretend browsers on this page. Type in one and <code>broadcast</code> delivers it to both.</p>
-        </div>
-      </article>
+    <div class="kit kit-six reveal">
+{{toolkit_compact}}
     </div>
+    <p class="center-line reveal mt-l"><a class="btn btn-ghost" href="{{root}}ecosystem/">Explore the ecosystem <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
-<section class="section section-alt" id="box">
+<section class="section" id="dx">
   <div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">Everything in the box</p>
-      <h2>One framework, the whole <span class="stroke">workshop<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h2>
-      <p class="lead">What a web app needs on day one and on day five hundred, built to work together.</p>
-    </div>
-    <div class="cards reveal">
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg></div>
-        <h3>Routing</h3>
-        <p>Typed endpoints on a segment-tree router, with <code>scope</code>, <code>mount</code> and apps as values.</p>
-        <a class="more" href="{{doc docs/reference/api/router.md}}">Router <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-contract"/></svg></div>
-        <h3>Contracts</h3>
-        <p>Request structs with validation rules, typed params, uploads and 422 problem documents.</p>
-        <a class="more" href="{{doc docs/reference/api/request.md}}">Request <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg></div>
-        <h3>Responses</h3>
-        <p>Content negotiation, streaming and server-sent events, error classes and error pages.</p>
-        <a class="more" href="{{doc docs/reference/api/response.md}}">Response <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
-        <h3>Real-time</h3>
-        <p>Channels, pub/sub in memory or through Redis, presence and Spark live views.</p>
-        <a class="more" href="{{doc docs/reference/api/channel.md}}">Channel <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></div>
-        <h3>Templates</h3>
-        <p>Jinja templates preloaded at boot, with form, link, asset, date, number, HTML and i18n helpers.</p>
-        <a class="more" href="{{doc docs/reference/templates/helpers.md}}">Helpers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
-        <h3>Security</h3>
-        <p>CSRF, security headers, CORS, throttling, an IP spoofing guard, sessions and secrets.</p>
-        <a class="more" href="{{doc docs/reference/handlers/built-in.md}}">Handlers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
-        <h3>Operations</h3>
-        <p>Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown.</p>
-        <a class="more" href="{{doc docs/reference/api/cache.md}}">Cache <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></div>
-        <h3>Frontends</h3>
-        <p>Vite assets with hot reload in development, and Inertia pages in React, Vue or Svelte answered by typed endpoints.</p>
-        <a class="more" href="{{doc docs/reference/api/inertia.md}}">Inertia <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
-        <h3>Mail</h3>
-        <p>Mailers with Jinja bodies, SMTP delivery from <code>MAIL_URL</code>, background sending and a mailbox to assert on in specs.</p>
-        <a class="more" href="{{doc docs/reference/api/mail.md}}">Mail <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></div>
-        <h3>Feature flags</h3>
-        <p>Switches, percentage rollouts and per-user scopes, in memory or Redis, checked in endpoints and templates.</p>
-        <a class="more" href="{{doc docs/reference/api/features.md}}">Features <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></div>
-        <h3>Testing and docs</h3>
-        <p>A test client that goes through the real router, and OpenAPI 3.1 from your contracts.</p>
-        <a class="more" href="{{doc docs/reference/api/testing.md}}">Testing <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
-        <h3>Development</h3>
-        <p>A dashboard with requests, SQL, jobs, mail and flags, <code>.env</code> loading and a CLI that generates working apps.</p>
-        <a class="more" href="{{root}}features/#developer-experience">Developer experience <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-    </div>
-    <p class="reveal mt-l"><a class="btn btn-ghost" href="{{root}}features/">See every feature <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-  </div>
-</section>
-
-<section class="section" id="performance">
-  <div class="wrap bench">
-    <div class="reveal">
-      <p class="eyebrow">Performance</p>
-      <h2>Measured, with the caveats left in</h2>
-      <blockquote class="quote">Azu is not the fastest thing you can write in Crystal, and it does not claim to be.</blockquote>
-      <p class="muted">The repository has a reproducible benchmark suite that compares Azu with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. These numbers are one snapshot from {{bench_date}}, not a promise.</p>
-      <p class="muted">Templates are Azu's weak spot, and the chart shows that too.</p>
-      <p><a class="btn btn-ghost" href="{{root}}performance/">Read the full results <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    <div class="window bench-box reveal" data-bench-switch>
-      <div class="bench-chips" role="group" aria-label="Scenario">{{bench tabs-sqlite}}</div>
-      {{bench charts-sqlite}}
-      <ul class="legend" aria-hidden="true">
-        <li class="l-azu"><i></i> Azu, default stack</li>
-        <li class="l-min"><i></i> Azu, minimal stack</li>
-        <li><i></i> other frameworks</li>
-      </ul>
-      <p class="sim">Requests per second as a percentage of a hand-written server in the same scenario; longer is faster. One run on a shared 4 vCPU virtual machine: read differences of a few points as nothing. * the repetitions disagreed by more than 5 %.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt" id="dx">
-  <div class="wrap dx">
-    <div class="shots reveal">
-      <figure class="shot shot-a"><img src="{{root}}assets/img/dev-dashboard.png" width="1440" height="900" loading="lazy" alt="The Azu development dashboard: health score, uptime, memory, latency, traffic, errors and cache panels."></figure>
-      <figure class="shot shot-b"><img src="{{root}}assets/img/exception-page.png" width="1600" height="900" loading="lazy" alt="The Azu exception page: the error, its likely cause, the failing source line and the stack."></figure>
-    </div>
-    <div class="reveal">
       <p class="eyebrow amber">Developer experience</p>
-      <h2>Tools that explain themselves</h2>
-      <ul class="ticks">
-        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A dashboard while you develop.</strong> Routes, configuration, logs and timings at <code>/dev-dashboard</code>, and with CQL every query tied to its request, with N+1 detection. <a href="{{root}}ecosystem/developer-dashboard/">See the dashboard</a>.</span></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>An exception page that triages.</strong> The failing line, the likely cause and the request, with internal details kept out of production responses.</span></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A CLI that generates working apps.</strong> Projects, scaffolds, models, channels and authentication, plus <code>azu dev</code>, <code>azu routes</code> and <code>azu doctor</code>.</span></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A project coding agents can work in.</strong> Every new project has an <code>AGENTS.md</code>, the docs of the installed versions are on disk, and an MCP server gives an assistant the toolkit. <a href="{{root}}ecosystem/ai-agents/">Azu for AI agents</a>.</span></li>
-      </ul>
+      <h2>One command, and you can see the app <span class="stroke amber">think<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h2>
+      <p class="lead"><code>azu dev</code> opens a terminal dashboard fed by the running app. <code>/dev-dashboard</code> shows the same requests and queries in the browser.</p>
     </div>
-  </div>
-</section>
-
-<section class="section" id="toolkit">
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <p class="eyebrow">The toolkit</p>
-      <h2>Made to fit together</h2>
-      <p class="lead">Azu is the web framework of the Azu Toolkit. Each piece is its own shard, and each works on its own.</p>
+    <div class="kit-split kit-even reveal">
+      {{shot cli-dev-overview}}
+      {{shot dev-dashboard-overview}}
     </div>
-    <div class="kit reveal">
-{{toolkit_cards}}
-    </div>
-    <p class="lead reveal lead-bridge">And inside Azu itself, modules you opt into with one <code>require</code>. An app that does not ask for one pays nothing for it.</p>
-    <div class="kit reveal">
-      <article class="card">
-        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
-        <h3>Mail</h3>
-        <p>Mailers with Jinja bodies, SMTP delivery and a mailbox for specs.</p>
-        <p><code>require "azu/mail"</code></p>
-        <a class="more" href="{{doc docs/reference/api/mail.md}}">Mail <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div>
-        <h3>Vite</h3>
-        <p>Script and style tags from the dev server or the build manifest.</p>
-        <p><code>require "azu/vite"</code></p>
-        <a class="more" href="{{doc docs/reference/templates/vite.md}}">Vite <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></div>
-        <h3>Inertia</h3>
-        <p>React, Vue or Svelte pages answered by typed endpoints.</p>
-        <p><code>require "azu/inertia"</code></p>
-        <a class="more" href="{{doc docs/reference/api/inertia.md}}">Inertia <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon accent-teal"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></div>
-        <h3>Feature flags</h3>
-        <p>Switches and percentage rollouts, in memory or Redis.</p>
-        <p><code>require "azu/features"</code></p>
-        <a class="more" href="{{doc docs/reference/api/features.md}}">Feature flags <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></div>
-        <h3>Dev tools</h3>
-        <p>A dashboard for requests, SQL, jobs, mail and flags.</p>
-        <p><code>require "azu/dev"</code></p>
-        <a class="more" href="{{root}}ecosystem/developer-dashboard/">The dashboard <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-    </div>
-    <div class="section-head center reveal built-with">
-      <p class="eyebrow">Built with the toolkit</p>
-      <h3>What it looks like as an application</h3>
-      <p class="lead">An application that uses every piece, with its own documentation in the docs portal.</p>
-    </div>
-{{toolkit_showcase}}
-  </div>
-</section>
-
-<section class="section section-alt" id="start">
-  <div class="wrap start">
-    <div class="reveal">
-      <p class="eyebrow">Get started</p>
-      <h2>A working app in five minutes</h2>
-      <ol class="steps">
-        <li><span><strong>Install the CLI</strong>You need Crystal 1.22.1 or newer and a C toolchain.</span></li>
-        <li><span><strong>Generate a project and a scaffold</strong>A model, a migration, contracts, endpoints, pages and CSRF-protected forms.</span></li>
-        <li><span><strong>Run <code>azu dev</code></strong>It builds, serves, and rebuilds when you change code.</span></li>
-      </ol>
-      <a class="btn btn-primary" href="{{root}}get-started/">Read the guide <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="window reveal" data-copy>
-      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
-      {{code cli.sh}}
-    </div>
+    <p class="reveal mt-m"><a class="btn btn-ghost" href="{{root}}dx/">A day with the tools <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
 <section class="cta">
   <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
   <div class="wrap reveal">
-    <h2>Build something you are proud of</h2>
-    <p class="lead">Azu is open source under the MIT license. Read the docs, star the repository, or open your first pull request.</p>
+    <h2>Have an app running in five minutes</h2>
+    <p class="lead">Pick a JSON API, a live app or the full stack, and follow the commands.</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-ghost" href="{{docs_url}}">Read the docs</a>
-      <a class="btn btn-ghost" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg> Star on GitHub</a>
+      <a class="btn btn-ghost" href="{{docs_url}}">Explore docs</a>
+      <a class="btn btn-ghost" href="{{repo_url}}"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Azu on GitHub</a>
     </div>
   </div>
 </section>

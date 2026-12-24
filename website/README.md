@@ -14,6 +14,7 @@ node website/check.mjs            # links, anchors, snippets, no third-party req
 | On the site | Source | So that |
 |---|---|---|
 | Code samples | `src/snippets/`, which `check.mjs` requires to be code `README.md` shows | a sample is code CI compiles |
+| Code samples written for the site | `src/snippets/site/`, which nothing checks for you (see below) | the page shows the shortest true example |
 | Benchmark charts and tables | `benchmark/snapshots/*.json` (`lib/benchmarks.mjs`) | no number is typed by hand |
 | The features page | `docs/explanation/features.md` (`lib/features.mjs`) | the site lists what the docs list |
 | The version | `shard.yml` | it follows releases |
@@ -26,8 +27,20 @@ The page works without JavaScript; `assets/js/site.js` only adds to it. The demo
 that run in the browser and say so: nothing is sent anywhere, and the site loads nothing from another host (the
 fonts are in `src/assets/fonts`, under the SIL Open Font License).
 
-The HTTP/2 section (`{{bench charts-http2-frameworks}}`, `{{bench table-http2-servers}}`) reads a snapshot of
-`benchmark/http2`, which counts CPU time instead of requests per second.
+`{{bench absolute-sqlite}}` is the table of measured numbers, and `{{bench number-sqlite scenario="json" metric="rps"}}`
+one of them for the prose (`rps`, `p50`, `p99`, `rss`, `percent`; `metric="idle"` needs no scenario).
+The HTTP/2 section (`{{bench charts-http2}}`, `{{bench table-http2}}`) reads a snapshot of `benchmark/http2`, which counts
+CPU time instead of requests per second.
+
+`src/snippets/site/` holds samples written for the site. The Crystal was type-checked against azu and cql, and the
+projects of the get started tracks were generated and run with azu_cli 0.2.0, on 2026-12-24. When you change one, do the
+same from a checkout with the shards installed. `query-errors.txt` is what the compiler printed, wrapped.
+
+## No other frameworks
+
+The site describes Azu by what it does. It names no other web, API or UI framework and compares itself with none: the
+benchmark charts show Azu against a hand-written `HTTP::Server` and the bare http2 shard. `check.mjs` fails when a page
+names one (`FRAMEWORKS`). `features.md` is on the site too, so the rule holds there.
 
 To use a newer benchmark snapshot, change the file names at the top of `lib/benchmarks.mjs` and the versions in the
 prose of `src/pages/performance.html`.
@@ -106,22 +119,22 @@ light one. The choice is kept in `localStorage` (`azu-theme`) and applied by the
 ## Toolkit pages
 
 `lib/toolkit.mjs` has one entry per toolkit project (CQL, JoobQ, Authly, Session, Azu CLI). Each entry becomes a
-page under `ecosystem/<slug>/`, a card on the toolkit page (`grid()`, which puts a card for Azu first: its facts come
-from `shard.yml`), a smaller card on the home page (`cards()`) and a footer link. Their code
+page under `ecosystem/<slug>/` and a footer link. The cards of the ecosystem page (`grid()`) and the compact ones of
+the home page (`compact()`) come from `pieces()`, which also has Azu (its facts come from `shard.yml`), http2 and schema
+(no page of their own: they link to GitHub) and Vintage. Their code
 samples are in `src/snippets/toolkit/`, copied from each project's README (the "with Azu" samples from Azu's own
 docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
 project's README changes, update its entry and its snippets by hand.
 
-The same file has `showcase`: applications built with the toolkit (Vintage). An entry is not a shard, so it is not in
-the grid of modules: it gets a page under `ecosystem/<slug>/` (`showcasePage()`), a card with a screenshot in the
-"Built with the toolkit" section of the toolkit page and the home page (`showcaseGrid()`, the `{{toolkit_showcase}}`
+The same file has `showcase`: applications built with the toolkit (Vintage). An entry is not a shard, so it also gets a page under `ecosystem/<slug>/` (`showcasePage()`), a card with a screenshot in the
+"Built with the toolkit" section of the ecosystem page (`showcaseGrid()`, the `{{toolkit_showcase}}`
 variable) and a footer link. Its mark is `src/assets/img/<slug>-mark.svg` and the `i-<slug>` symbol in
 `src/partials/icons.html`; its accent is a colour pair in `site.css` (`--wine` for Vintage, dark and light).
 
-## The AI agents page
+## The AI-native page
 
-`src/pages/ai-agents.html` (`page: ai`, the "AI-Ready" item of the top navigation) stays at
-`ecosystem/ai-agents/`. The home page has a band for it after the tour, and the toolkit page a banner. Its samples
+`src/pages/ai-agents.html` (`page: ai`, the "AI-native" item of the top navigation) stays at
+`ecosystem/ai-agents/`. The home page has a card for it, and the ecosystem page a banner. Its samples
 are in `src/snippets/toolkit/`: the Crystal and the command output are copied from Azu's docs and from the
 references of azu_cli, joobq, mcp and ai-skills, and `mcp-tool.json` and `scope-refusal.json` are what Azu printed
 for the endpoint beside them. Every capability carries a badge (shipped, preview, in review); move a row of the
