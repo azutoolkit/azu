@@ -4,7 +4,8 @@ import { sources } from "./sources.mjs"
 
 test("every project but azu is a source, at the branch projects.mjs names", () => {
   const list = sources()
-  assert.deepEqual(list.map(source => source.repo), ["cql", "joobq", "joobqui", "authly", "session", "azu_cli", "vintage"])
-  assert.equal(list.find(source => source.repo === "vintage").branch, "main")
-  assert.ok(list.filter(source => source.repo !== "vintage").every(source => source.branch === undefined))
+  assert.deepEqual(list.map(source => source.repo), ["cql", "joobq", "joobqui", "authly", "session", "azu_cli", "authority", "vintage"])
+  const onMain = list.filter(source => source.branch === "main").map(source => source.repo)
+  assert.deepEqual(onMain, ["authority", "vintage"])
+  assert.ok(list.every(source => onMain.includes(source.repo) || source.branch === undefined))
 })

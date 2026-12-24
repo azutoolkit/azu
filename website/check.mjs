@@ -5,12 +5,14 @@
 //   - no page loads anything from another host
 //   - every code snippet is, character for character, code the README shows
 //     (README examples are compiled in CI), except the ones listed in OWN
+//   - every address that moved forwards to its new page
 //   - no page names another web, API or UI framework: Azu is described by what it does.
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
-import { BASE_PATH, CUSTOM_DOMAIN } from "./lib/site.mjs"
+import { MOVED } from "./lib/apps.mjs"
+import { BASE_PATH, CUSTOM_DOMAIN, SITE_URL } from "./lib/site.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -83,6 +85,16 @@ for (const file of walk(join(site, "assets")).filter(file => /\.(css|js)$/.test(
 // Each deploy replaces the whole branch, so the built site must carry the domain GitHub Pages serves it at.
 if (CUSTOM_DOMAIN && (!existsSync(join(site, "CNAME")) || readFileSync(join(site, "CNAME"), "utf8").trim() !== CUSTOM_DOMAIN)) {
   problems.push(`CNAME must hold ${CUSTOM_DOMAIN}, or the deploy removes the custom domain`)
+}
+
+// An address that moved leads to its new page, and search engines are told so.
+for (const [from, to] of Object.entries(MOVED)) {
+  const file = join(site, from, "index.html")
+  const html = existsSync(file) ? readFileSync(file, "utf8") : ""
+  const refresh = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1]
+  if (!refresh || join(dirname(file), refresh) !== join(site, to)) problems.push(`${from} must forward to ${to}`)
+  if (!html.includes(`rel="canonical" href="${SITE_URL}${to}"`)) problems.push(`${from} must name ${to} as its canonical address`)
+  if (readFileSync(join(site, "sitemap.xml"), "utf8").includes(`${SITE_URL}${from}<`)) problems.push(`${from} moved, so it must not be in the sitemap`)
 }
 
 const readme = readFileSync(join(repo, "README.md"), "utf8")

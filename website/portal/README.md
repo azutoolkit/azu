@@ -1,6 +1,6 @@
 # Docs portal
 
-<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session, the CLI and Vintage in one VitePress
+<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session, the CLI, Authority and Vintage in one VitePress
 site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this folder only builds them.
 
 ```bash
@@ -30,8 +30,8 @@ A new page appears once it is in its project's `SUMMARY.md`. A new project goes 
 
 Two optional keys of a project in `projects.mjs`: `branch`, the branch the portal reads the repository at (the
 workflow clones it, and "Edit this page" and links to files in the repository point at it; the default branch,
-`master`, when left out; Vintage uses `main`), and `api: false` for a project without crystal docs (Vintage is an
-application with no release tags: it is not in `scripts/api-docs.sh` and its sidebar has no API link).
+`master`, when left out; Authority and Vintage use `main`), and `api: false` for a project without crystal docs (they are
+applications: they are not in `scripts/api-docs.sh` and their sidebars have no API link).
 
 The workflow clones each repository anonymously, so a source must be public and have `docs/SUMMARY.md` on that
 branch before it is added: without it the Website build stops at the clone or at "SUMMARY.md not found".
