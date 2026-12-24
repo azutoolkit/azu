@@ -1,0 +1,35 @@
+# Authority 2.0.0
+
+## Authority
+
+- [Introduction](https://azutoolkit.org/docs/authority/): One sign-in for all your applications, on your own server.
+- [Tutorials](https://azutoolkit.org/docs/authority/tutorials/)
+- [Sign people in to your first application](https://azutoolkit.org/docs/authority/tutorials/first-application): Start Authority on your machine, register an application and sign in to it.
+- [How-to Guides](https://azutoolkit.org/docs/authority/how-to/)
+- [Run it with Docker Compose](https://azutoolkit.org/docs/authority/how-to/run-with-docker-compose): The server, its worker, PostgreSQL and Redis on one machine.
+- [Run it in production](https://azutoolkit.org/docs/authority/how-to/run-in-production): What the server needs, what to run and what to check before people depend on it.
+- [Move an application from Authority 1.x](https://azutoolkit.org/docs/authority/how-to/move-from-1x): What changes for the applications that used Authority 1.x.
+- [Sign in from a browser or mobile app](https://azutoolkit.org/docs/authority/how-to/browser-and-mobile-apps): Sign people in from an application that cannot keep a secret.
+- [Sign in from a device or command line](https://azutoolkit.org/docs/authority/how-to/devices): Sign people in where there is no browser, with a code they type on their phone.
+- [Call an API without a person](https://azutoolkit.org/docs/authority/how-to/machine-to-machine): A nightly job or a service that acts for itself.
+- [Protect your API](https://azutoolkit.org/docs/authority/how-to/protect-an-api): Check access tokens in your own API.
+- [Sign people out](https://azutoolkit.org/docs/authority/how-to/sign-out): End the session at Authority too, and bring people back.
+- [Let an application act for people](https://azutoolkit.org/docs/authority/how-to/act-for-people): Trade a person's token for one that lets another application act for them.
+- [Connect an AI agent](https://azutoolkit.org/docs/authority/how-to/connect-an-agent): Let an AI agent work on the server's accounts and applications, with a person deciding every change.
+- [Sign in with Google, GitHub and others](https://azutoolkit.org/docs/authority/how-to/social-sign-in): Let people sign in with an account they have elsewhere.
+- [Protect accounts](https://azutoolkit.org/docs/authority/how-to/protect-accounts): Second factors, locked and lost accounts, and people who leave.
+- [Change secrets and keys](https://azutoolkit.org/docs/authority/how-to/change-secrets-and-keys): Replace a secret or a key without signing everybody out, or at once when it leaked.
+- [Work on Authority itself](https://azutoolkit.org/docs/authority/how-to/develop): Set up a copy of the project, run it, test it and find your way with the Azu tools.
+- [Reference](https://azutoolkit.org/docs/authority/reference/)
+- [OAuth and OpenID Connect](https://azutoolkit.org/docs/authority/reference/oauth): The endpoints applications call, their parameters and their errors.
+- [Tokens and claims](https://azutoolkit.org/docs/authority/reference/tokens): What tokens contain, how long they last and what ends them.
+- [Administration API](https://azutoolkit.org/docs/authority/reference/administration-api): The JSON API behind the console.
+- [Tools for agents](https://azutoolkit.org/docs/authority/reference/agent-tools): The tools of the MCP server at /mcp.
+- [Roles](https://azutoolkit.org/docs/authority/reference/roles): What each role may do in the console and the administration API.
+- [Configuration](https://azutoolkit.org/docs/authority/reference/configuration): The environment of the server, and the settings an administrator changes while it runs.
+- [Command line](https://azutoolkit.org/docs/authority/reference/command-line): The tasks of the authority binary.
+- [Limits](https://azutoolkit.org/docs/authority/reference/limits): How often, how much and how long.
+- [Audit log](https://azutoolkit.org/docs/authority/reference/audit-log): What is recorded, and how to read and keep it.
+- [Explanation](https://azutoolkit.org/docs/authority/explanation/)
+- [How it is built](https://azutoolkit.org/docs/authority/explanation/architecture): The parts of Authority and why they are apart.
+- [What protects it](https://azutoolkit.org/docs/authority/explanation/security): The reasons behind the rules you run into.

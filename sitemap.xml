@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://azutoolkit.org/ecosystem/ai-agents/</loc></url>
+  <url><loc>https://azutoolkit.org/apps/</loc></url>
   <url><loc>https://azutoolkit.org/ecosystem/developer-dashboard/</loc></url>
   <url><loc>https://azutoolkit.org/dx/</loc></url>
   <url><loc>https://azutoolkit.org/ecosystem/</loc></url>
@@ -13,5 +14,7 @@
   <url><loc>https://azutoolkit.org/ecosystem/authly/</loc></url>
   <url><loc>https://azutoolkit.org/ecosystem/session/</loc></url>
   <url><loc>https://azutoolkit.org/ecosystem/cli/</loc></url>
-  <url><loc>https://azutoolkit.org/ecosystem/vintage/</loc></url>
+  <url><loc>https://azutoolkit.org/apps/authority/</loc></url>
+  <url><loc>https://azutoolkit.org/apps/vintage/</loc></url>
+  <url><loc>https://azutoolkit.org/apps/northstar-ledger/</loc></url>
 </urlset>

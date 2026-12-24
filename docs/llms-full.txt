@@ -48626,6 +48626,10 @@ end
 - A text column's `collation:`, a timestamp's `precision:` (when it is not the default CQL declares) and a column's
   `comment:` are written, and a table's comment as `table_comment "..."` at the top of its block. SQLite keeps no
   comment and no precision, and a collation on a SQLite column that is not text leaves a `#` comment instead.
+- On MySQL, where a plain `text` is `VARCHAR(255)`, a `TEXT` column is written with `sql_type: :text` and a `VARCHAR` of
+  another length with its `size:`. `TINYTEXT`, `MEDIUMTEXT` and `LONGTEXT` are written as `TEXT`, with a `#` comment
+  naming the type. The length of a string primary key and the default of a `TEXT` column are not kept, and leave a
+  `#` comment.
 - A PostgreSQL foreign key that is deferrable is written with `deferrable: :deferred` or `:immediate` (SQLite's is not
   read). A foreign key or check added with `validate: false` and not validated since is written like any other and
   leaves a `#` comment saying so.
@@ -56485,7 +56489,7 @@ database has, and `#table` is the name asked for.
 | Type | Fields |
 | :--- | :--- |
 | **`Table`** | `name`, `columns`, `column(name)` (nil when absent), `primary_key`, `indexes`, `foreign_keys`, `unique_constraints`, `checks`, `comment` (the table's comment; nil when it has none, always nil on SQLite; on CockroachDB it is read with PostgreSQL's `obj_description`, not verified against a CockroachDB server), `notes` |
-| **`Column`** | `name`; `type`, the name of the Crystal type CQL reads it as (`"Int64"`; `"String"` for a type it does not know); `null?`; `default`, as the database reports it, as text; `primary?`; `unique?`, under a one-column `UNIQUE` constraint; `auto_increment?`; `collation`, the collation the column names (nil for the database's or, on MySQL, the table's own; SQLite's `BINARY` is nil); `comment` (nil when it has none; always nil on SQLite); `precision`, the fractional digits of a timestamp (or of a `TIME` column) when they are not what CQL declares by default (6 on PostgreSQL and CockroachDB, 3 on MySQL; always nil on SQLite), or the digits a decimal column (`type` is `"BigDecimal"`) keeps in all; `scale`, the digits a decimal keeps after the point (both nil for a decimal declared without a size); `array?`, an array of `type` (PostgreSQL and CockroachDB, where `precision` and `scale` are the element's); `time_of_day?`, a `TIME` column (`type` is `"Time::Span"` on PostgreSQL and CockroachDB, `"String"` on SQLite; false on MySQL, whose `TIME` reads as an interval), with `precision` its fractional digits when not 6; `values`, the values of a MySQL `ENUM` column and nil for any other (elsewhere an enum column is a string column and a check, listed in `checks`); `enum_type`, the name of the PostgreSQL enum type the column (or the array's element) is of, `"audit.mood"` for a type of another namespace, nil for any other; such a column's `default` is the label alone (`"fine"`, not `'fine'::mood`; an array's is its literal, `"{sad,ok}"`). A column of a domain over an enum type is read as a plain string column. `generated` is the expression a generated column is computed from as the database keeps it (nil for a column that is written), and `stored?`, false for one computed when read |
+| **`Column`** | `name`; `type`, the name of the Crystal type CQL reads it as (`"Int64"`; `"String"` for a type it does not know); `null?`; `default`, as the database reports it, as text; `primary?`; `unique?`, under a one-column `UNIQUE` constraint; `auto_increment?`; `collation`, the collation the column names (nil for the database's or, on MySQL, the table's own; SQLite's `BINARY` is nil); `comment` (nil when it has none; always nil on SQLite); `precision`, the fractional digits of a timestamp (or of a `TIME` column) when they are not what CQL declares by default (6 on PostgreSQL and CockroachDB, 3 on MySQL; always nil on SQLite), or the digits a decimal column (`type` is `"BigDecimal"`) keeps in all; `scale`, the digits a decimal keeps after the point (both nil for a decimal declared without a size); `size`, the length of a MySQL `VARCHAR` when it is not the 255 CQL declares by default, nil for any other column; `sql_type`, `CQL::SQLType::Text` for a `TEXT` column on MySQL, PostgreSQL and CockroachDB (`Timestamptz` for a `TIMESTAMPTZ` on the last two), else nil; `array?`, an array of `type` (PostgreSQL and CockroachDB, where `precision` and `scale` are the element's); `time_of_day?`, a `TIME` column (`type` is `"Time::Span"` on PostgreSQL and CockroachDB, `"String"` on SQLite; false on MySQL, whose `TIME` reads as an interval), with `precision` its fractional digits when not 6; `values`, the values of a MySQL `ENUM` column and nil for any other (elsewhere an enum column is a string column and a check, listed in `checks`); `enum_type`, the name of the PostgreSQL enum type the column (or the array's element) is of, `"audit.mood"` for a type of another namespace, nil for any other; such a column's `default` is the label alone (`"fine"`, not `'fine'::mood`; an array's is its literal, `"{sad,ok}"`). A column of a domain over an enum type is read as a plain string column. `generated` is the expression a generated column is computed from as the database keeps it (nil for a column that is written), and `stored?`, false for one computed when read |
 | **`Index`** | `name`, `columns` (every key in order; an expression's text for an expression key), `unique?`, `where` (the condition of a partial index, as the database stores it, else nil), `expressions` (the keys that are expressions), `partial?`, `expression?` |
 | **`ForeignKey`** | `columns`, `references_table`, `references_columns`, `on_delete`, `on_update` (`"cascade"`, `"restrict"`, `"set_null"`, `"set_default"`, `"no_action"`); `name`, the constraint's name (nil on SQLite, which does not report it); `deferrable`, `"immediate"` or `"deferred"` for a deferrable key and nil otherwise (read on PostgreSQL; CockroachDB goes through the same query, which has not been run against a CockroachDB server; always nil on SQLite and MySQL) |
 | **`UniqueConstraint`** | `columns`, `name` (nil when the database gives none) |
@@ -92497,6 +92501,1492 @@ Don't bake `.env*` into an image (`.dockerignore` keeps them out), and don't put
 - `azu doctor` fails weak or placeholder secrets and warns about a `Dockerfile` when Docker isn't installed.
 
 </details>
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/ -->
+# Introduction
+
+Authority is an OAuth 2 and OpenID Connect server. People have one account and one place to sign in; your applications send them there and learn who they are, without ever seeing a password.
+
+![The console's overview](./images/overview.png)
+
+## What you get
+
+- **Sign-in pages** that work without JavaScript: password, second factor, password reset, sign-up when you allow it, and other providers such as Google and GitHub.
+- **The protocols**, in their modern form only: authorization code with PKCE, refresh tokens that rotate, device codes, client credentials, token exchange, pushed requests and DPoP. There is no implicit or password grant.
+- **A console** at `/ui/` for accounts, applications, scopes, sessions, permissions and settings, with an audit log.
+- **Tools for AI agents** at `/mcp`. An agent sees what its person may see, and every change it asks for waits until a person allows it.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  App[Your application] -->|sends people to /oauth/authorize| Server[Authority]
+  App -->|/oauth/token, /oauth/userinfo| Server
+  Console[Console at /ui/] -->|/api/v1| Server
+  Agent[AI agent] -->|/mcp| Server
+  Server --> PG[(PostgreSQL)]
+  Server --> Redis[(Redis)]
+  Worker[authority worker] --> PG
+  Worker --> Redis
+```
+
+Authority is written in Crystal on the [Azu toolkit](https://azutoolkit.org/): Azu for the web, CQL for the database, Authly for the protocols, JoobQ for the mail and the changes that wait.
+
+## Where to start
+
+- New here: [sign people in to your first application](/authority/tutorials/first-application).
+- Putting it on a server: [run it in production](/authority/how-to/run-in-production).
+- You have applications on Authority 1.x: [move them](/authority/how-to/move-from-1x).
+- Looking something up: the [reference](/authority/reference/).
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/tutorials/ -->
+# Tutorials
+
+One lesson from an empty machine to a working sign-in.
+
+- [Sign people in to your first application](/authority/tutorials/first-application)
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/tutorials/first-application -->
+# Sign people in to your first application
+
+You will start Authority, make yourself an account, register a small application and sign in to it. It takes about fifteen minutes, most of which the build takes.
+
+You need [Docker](https://docs.docker.com/get-docker/) with Compose, and [Node](https://nodejs.org/) 18 or newer for the sample application.
+
+## 1. Start the server
+
+```bash
+git clone https://github.com/azutoolkit/authority.git
+cd authority
+```
+
+Authority does not start without its secrets. Make them once:
+
+```bash
+cat > .env.compose <<END
+AUTHORITY_URL=http://localhost:4000
+POSTGRES_PASSWORD=$(openssl rand -hex 16)
+SESSION_SECRET=$(openssl rand -hex 32)
+AUTHORITY_SECRETS_KEY=$(openssl rand -hex 32)
+MAIL_URL=smtp://mailbox:1025?tls=none
+END
+```
+
+`MAIL_URL` names a mailbox that catches every mail, so nothing leaves your machine. Build and start:
+
+```bash
+docker compose --env-file .env.compose --profile mailbox up -d --build
+```
+
+The server is up when this answers `"status":"ok"`:
+
+```bash
+curl http://localhost:4000/ready
+```
+
+## 2. Make your account
+
+```bash
+docker compose --env-file .env.compose exec server ./authority accounts:create ada@example.com "Ada Lovelace"
+```
+
+It asks for a password of at least 12 characters and answers `Created ada@example.com (super_admin)`: the first account runs the server.
+
+## 3. Register the application
+
+Open <http://localhost:4000/ui/clients/new> and sign in.
+
+![The sign-in page](../images/sign-in.png)
+
+1. Leave the kind at **Web application**.
+2. Enter the name `Harbor`.
+3. Enter the redirect address `http://localhost:3000/callback`. Authority sends people back to this address and to no other.
+4. Select **Register**.
+
+The console shows the application's secret this one time. Copy it, close the dialog, and copy the **Client id** from the page of the application.
+
+## 4. Run the application
+
+[`docs/tutorials/first-app.mjs`](./first-app.mjs) is a whole web application in one file, without dependencies. Give it the two values:
+
+```bash
+CLIENT_ID=... CLIENT_SECRET=... node docs/tutorials/first-app.mjs
+```
+
+Open <http://localhost:3000> and select **Sign in with Authority**. You are signed in already, so it goes straight to the question:
+
+![Harbor asks for permission](../images/consent.png)
+
+Select **Allow**. You are back at the application, which now knows who you are:
+
+```json
+{
+  "sub": "01MAMWHDKHDDYH0G1EZBBSSZ8E",
+  "name": "Ada Lovelace",
+  "updated_at": 1798144833,
+  "email": "ada@example.com",
+  "email_verified": true
+}
+```
+
+## What happened
+
+1. The application made a random `state` and a `code_verifier`, and sent the browser to `/oauth/authorize` with the state and a hash of the verifier.
+2. You allowed it, and Authority sent the browser back with a `code` that works once, for a minute.
+3. The application traded the code, its secret and the verifier for tokens at `/oauth/token`. Somebody who stole the code could not have: they do not know the verifier.
+4. It asked `/oauth/userinfo` who you are, with the access token.
+
+`sub` never changes and is the value to store for a person. The email address may change.
+
+## Look around
+
+- **Permissions** in the console lists what you just allowed. Revoke it there, and the application's tokens stop working.
+- **Audit log** shows each step.
+
+Stop everything with `docker compose --env-file .env.compose --profile mailbox down`. Add `-v` to delete the data too.
+
+## Next
+
+- [Protect your API](/authority/how-to/protect-an-api) with the access tokens.
+- [Run it in production](/authority/how-to/run-in-production).
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/ -->
+# How-to Guides
+
+**Running the server**
+
+- [Run it with Docker Compose](/authority/how-to/run-with-docker-compose)
+- [Run it in production](/authority/how-to/run-in-production)
+- [Protect accounts](/authority/how-to/protect-accounts)
+- [Sign in with Google, GitHub and others](/authority/how-to/social-sign-in)
+- [Change secrets and keys](/authority/how-to/change-secrets-and-keys)
+
+**Building applications**
+
+- [Move an application from Authority 1.x](/authority/how-to/move-from-1x)
+- [Sign in from a browser or mobile app](/authority/how-to/browser-and-mobile-apps)
+- [Sign in from a device or command line](/authority/how-to/devices)
+- [Call an API without a person](/authority/how-to/machine-to-machine)
+- [Protect your API](/authority/how-to/protect-an-api)
+- [Sign people out](/authority/how-to/sign-out)
+
+**Agents**
+
+- [Let an application act for people](/authority/how-to/act-for-people)
+- [Connect an AI agent](/authority/how-to/connect-an-agent)
+
+**Contributing**
+
+- [Work on Authority itself](/authority/how-to/develop)
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/run-with-docker-compose -->
+# Run it with Docker Compose
+
+`compose.yml` in the repository starts everything Authority needs. It suits a trial and a small installation on one machine.
+
+| Service | What it is |
+| --- | --- |
+| `server` | The pages, the protocols, the API and the console, on `127.0.0.1:4000` |
+| `worker` | Sends the mail, makes the changes agents were allowed, deletes what has expired |
+| `postgres`, `redis` | The data, in the volumes `postgres` and `redis` |
+| `mailbox` | Catches mail instead of sending it, at `http://localhost:8025`. Only with `--profile mailbox` |
+
+## Start
+
+Write the secrets to `.env.compose`, which git ignores:
+
+```bash
+cat > .env.compose <<END
+AUTHORITY_URL=https://auth.example.com
+POSTGRES_PASSWORD=$(openssl rand -hex 16)
+SESSION_SECRET=$(openssl rand -hex 32)
+AUTHORITY_SECRETS_KEY=$(openssl rand -hex 32)
+MAIL_URL=smtp://user:password@smtp.example.com:587
+END
+```
+
+Any other variable of the [configuration](/authority/reference/configuration) may stand there too. Then:
+
+```bash
+docker compose --env-file .env.compose up -d --build
+```
+
+```bash
+docker compose --env-file .env.compose exec server ./authority accounts:create ada@example.com "Ada Lovelace"
+```
+
+The server applies its database migrations when it starts.
+
+## Put a proxy in front
+
+The server listens on this machine only, without a certificate. A proxy such as Caddy or nginx takes the `https` requests for `AUTHORITY_URL` and passes them to `127.0.0.1:4000`. Then tell Authority whose `X-Forwarded-For` to believe, or all visitors count as one address in the limits and the audit log:
+
+```bash
+docker network inspect authority_default --format '{{(index .IPAM.Config 0).Subnet}}'
+```
+
+Put the answer in `.env.compose` as `TRUSTED_PROXIES` and run the `up` command again.
+
+## Update
+
+```bash
+git pull
+```
+
+```bash
+docker compose --env-file .env.compose up -d --build
+```
+
+## Keep a copy
+
+Back up the database and, somewhere else, `AUTHORITY_SECRETS_KEY`: without it the signing keys and authenticator secrets in the backup cannot be read.
+
+```bash
+docker compose --env-file .env.compose exec postgres pg_dump -U authority authority > authority.sql
+```
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/run-in-production -->
+# Run it in production
+
+## What it needs
+
+- PostgreSQL and Redis. Turn on Redis' append-only file: queued mail and changes that wait for a person are kept there.
+- A mail server.
+- An `https` address of its own, such as `https://auth.example.com`, without a path. It becomes the issuer of every token, so choose one you can keep.
+
+## Build the image
+
+```bash
+docker build -t authority:2.0.0 .
+```
+
+The image runs as a user without privileges, listens on port 4000 and holds the console.
+
+## Set the environment
+
+With `CRYSTAL_ENV=production`, as in the image, the server refuses to start while one of these is missing:
+
+| Variable | Value |
+| --- | --- |
+| `AUTHORITY_URL` | The `https` address people use |
+| `DATABASE_URL` | `postgres://user:password@host:5432/authority` |
+| `MAIL_URL` | `smtp://user:password@host:587` (STARTTLS) or `smtps://user:password@host` |
+| `SESSION_SECRET` | `openssl rand -hex 32` |
+| `AUTHORITY_SECRETS_KEY` | `openssl rand -hex 32`. **Keep a copy away from the database** |
+
+Set these two as well:
+
+| Variable | Value |
+| --- | --- |
+| `REDIS_URL` | `redis://host:6379/0` |
+| `TRUSTED_PROXIES` | The address or range of your proxy, such as `10.0.0.0/8`. Without it every visitor counts as one address |
+
+The rest is in the [configuration reference](/authority/reference/configuration).
+
+## Run two processes
+
+Both use the same image and the same environment:
+
+```bash
+./authority
+```
+
+```bash
+./authority worker
+```
+
+Without a worker no mail is sent, and changes that agents were allowed do not happen. The image's health check asks the server's port, so turn it off for the worker.
+
+You may run several of each. They share PostgreSQL and Redis; the migrations run once, whoever starts first.
+
+## Check it
+
+| Address | Answers 200 when |
+| --- | --- |
+| `/health` | The process runs. For restarting it |
+| `/ready` | PostgreSQL and Redis answer too. For sending traffic to it |
+
+Then make the first account, which is a super admin:
+
+```bash
+./authority accounts:create ada@example.com "Ada Lovelace"
+```
+
+Before people depend on it:
+
+- [ ] `https://auth.example.com/.well-known/openid-configuration` names your address as `issuer`.
+- [ ] A password reset from the sign-in page arrives as mail.
+- [ ] The audit log shows your own address, not your proxy's.
+- [ ] Two people are super admins, each with a second factor.
+- [ ] **Second factor for the console** is on, in the settings.
+- [ ] A restored backup starts with your copy of `AUTHORITY_SECRETS_KEY`.
+
+## Update
+
+Start the new version of the server, then of the worker. Migrations are applied when the server starts. Take a backup first: a migration is not undone by starting the old version.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/move-from-1x -->
+# Move an application from Authority 1.x
+
+Authority 2 is a new server under the same name. It starts with an empty database: accounts, applications and permissions of 1.x do not come along, and nobody's tokens or password keep working.
+
+::: warning
+The `.env` files committed to the repository of 1.x held secrets. Whoever used one of those values must change it wherever else it is used.
+:::
+
+## Move the people
+
+1. Set up a [server of version 2](/authority/how-to/run-in-production) beside the old one, at its own address or at the old one on the day you switch.
+2. Invite people from **Users**. Each gets a mail with which they choose a password. The [administration API](/authority/reference/administration-api) does the same for many.
+3. People get a new `sub`. Match them to the records in your application by email address once, when `email_verified` is `true`, and store the new `sub`.
+
+## Move an application
+
+Register it again under **Applications**: it gets a new client id and secret. Then change these in its configuration. An application that reads `/.well-known/openid-configuration` finds the addresses by itself.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `/authorize` | `/oauth/authorize` |
+| `/token` | `/oauth/token` |
+| `/device/code`, `/device/token` | `/oauth/device/code`, and `/oauth/token` with the device grant |
+| `/activate` | `/device` |
+| Dashboard | `/ui/` |
+
+And these in its code:
+
+| 1.x | 2.0 |
+| --- | --- |
+| PKCE optional, `plain` accepted | PKCE required for every application, `S256` only |
+| Password grant | Gone. Send the person to `/oauth/authorize` |
+| Implicit grant | Gone. Use the authorization code with PKCE |
+| Tokens signed with a shared secret | `RS256`, checked with the keys at `/.well-known/jwks.json` |
+| One refresh token until it expires | A new refresh token with every renewal. Store it: using the old one again ends all of them |
+| Redirect addresses matched loosely | They match exactly, and are `https` except on `localhost` |
+| Anyone may register an application | An administrator registers it |
+
+## Try it before you switch
+
+- [ ] Someone new signs in and is asked for permission.
+- [ ] The access token expires (15 minutes) and the application renews it, twice.
+- [ ] Refusing the permission page ends in a friendly message, not an error.
+- [ ] [Signing out](/authority/how-to/sign-out) leads back to the application.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/browser-and-mobile-apps -->
+# Sign in from a browser or mobile app
+
+An application on a person's own device has no secret: anybody could read it there. It proves with PKCE that the one who trades the code is the one who asked for it.
+
+## Register it
+
+In **Applications**, choose the kind **Browser or mobile app**. Its redirect addresses may be:
+
+| Address | For |
+| --- | --- |
+| `https://app.example.com/callback` | A website, or a mobile app that claims the link |
+| `http://127.0.0.1/callback` | A program on a computer. It may listen on any port |
+| `com.example.app:/callback` | A mobile app with a scheme of its own. The scheme needs a dot |
+
+## Sign in
+
+Use a library for your platform (`oidc-client-ts`, AppAuth) and give it the issuer, the client id, the redirect address and `openid profile email` as scope. It does this:
+
+1. Makes a random `code_verifier` and `state`, and keeps both.
+2. Opens the browser at `/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `scope`, `state`, `code_challenge` and `code_challenge_method=S256`.
+3. Checks that `state` comes back unchanged, and trades the code:
+
+```bash
+curl https://auth.example.com/oauth/token \
+  -d grant_type=authorization_code -d client_id=$CLIENT_ID \
+  -d code=$CODE -d redirect_uri=https://app.example.com/callback -d code_verifier=$VERIFIER
+```
+
+Any website may call the endpoints for applications from a browser (CORS). They never read a cookie.
+
+## Stay signed in
+
+The access token works for 15 minutes. Renew it with the refresh token:
+
+```bash
+curl https://auth.example.com/oauth/token \
+  -d grant_type=refresh_token -d client_id=$CLIENT_ID -d refresh_token=$REFRESH_TOKEN
+```
+
+The answer has a **new** refresh token. Store it and forget the old one: when an old one is used again, somebody has a copy, and Authority refuses every refresh token of that sign-in from then on. The answer is `invalid_grant`: send the person to sign in again. Renew from one place at a time, or two tabs of one website will do this to each other.
+
+## Bind tokens to the device
+
+A stolen token is worthless to a thief when it is bound to a key that never leaves the device. Send a `DPoP` header with a proof ([RFC 9449](https://www.rfc-editor.org/rfc/rfc9449)) to `/oauth/token`; the tokens then only work with a proof of the same key.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/devices -->
+# Sign in from a device or command line
+
+Register the application with the kind **Device or command line**. It needs no secret and no redirect address.
+
+## 1. Ask for a code
+
+```bash
+curl https://auth.example.com/oauth/device/code -d client_id=$CLIENT_ID -d 'scope=openid profile'
+```
+
+```json
+{
+  "device_code": "3ebf734b…",
+  "user_code": "D555-PVHP",
+  "verification_uri": "https://auth.example.com/device",
+  "verification_uri_complete": "https://auth.example.com/device?user_code=D555-PVHP",
+  "expires_in": 900,
+  "interval": 5
+}
+```
+
+## 2. Show it
+
+Show `user_code` and `verification_uri`, and `verification_uri_complete` as a QR code. The person signs in there, compares the code with the one on the device, and allows it.
+
+![Connecting a device](../images/device.png)
+
+## 3. Ask until they decided
+
+Every `interval` seconds:
+
+```bash
+curl https://auth.example.com/oauth/token -d client_id=$CLIENT_ID -d device_code=$DEVICE_CODE \
+  -d grant_type=urn:ietf:params:oauth:grant-type:device_code
+```
+
+| Answer | Do |
+| --- | --- |
+| `authorization_pending` | Wait and ask again |
+| `slow_down` | Wait five seconds longer from now on |
+| `access_denied` | They refused. Stop |
+| `invalid_grant` | The code expired or was used. Start over with a new one |
+| `access_token`, … | Done |
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/machine-to-machine -->
+# Call an API without a person
+
+1. Add a scope for what the job may do, such as `reports:read`, under **Scopes**.
+2. Register the application with the kind **Machine to machine** and give it that scope. Keep the secret where the job reads its other secrets.
+3. Ask for a token:
+
+```bash
+curl https://auth.example.com/oauth/token -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=client_credentials -d scope=reports:read
+```
+
+```json
+{"access_token": "eyJ…", "token_type": "Bearer", "scope": "reports:read", "expires_in": 900, …}
+```
+
+4. Send it to your API as `Authorization: Bearer <token>`.
+
+There is no refresh token: ask for a new access token when this one is about to expire. Do not ask for one with every call.
+
+In such a token `sub` is the client id and `gty` is `client_credentials`. An API that also serves people tells them apart by it.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/protect-an-api -->
+# Protect your API
+
+Your API gets a token as `Authorization: Bearer <token>`. There are two ways to check it.
+
+| | Check it yourself | Ask Authority |
+| --- | --- | --- |
+| How | Verify the signature with the published keys | `POST /oauth/introspect` |
+| Cost | No request | A request for each check |
+| A revoked token | Is accepted until it expires, 15 minutes at most | Is refused at once |
+
+## Check it yourself
+
+Use a JWT library that reads keys from an address, and check all of these:
+
+- the signature, `RS256`, with a key from `https://auth.example.com/.well-known/jwks.json`;
+- `iss` is `https://auth.example.com`;
+- `aud` is `https://auth.example.com` too. Authority issues tokens for all your APIs together: tell them apart by scope;
+- `exp` has not passed;
+- `token_type` is `access_token`. Refresh tokens are signed with the same keys;
+- `scope`, a list separated by spaces, holds what the call needs.
+
+```javascript
+import { createRemoteJWKSet, jwtVerify } from 'jose'
+
+const issuer = 'https://auth.example.com'
+const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`))
+
+export async function check(token, scope) {
+  const { payload } = await jwtVerify(token, keys, { issuer, audience: issuer, algorithms: ['RS256'] })
+  if (payload.token_type !== 'access_token') throw new Error('not an access token')
+  if (!payload.scope.split(' ').includes(scope)) throw new Error(`needs ${scope}`)
+  return payload.sub
+}
+```
+
+Let the library keep the keys, and fetch them again when a token names one it does not know: they [change](/authority/how-to/change-secrets-and-keys).
+
+A token with a `cnf` claim is bound to a key. Accept it only with a DPoP proof of that key, or not at all.
+
+## Ask Authority
+
+Register your API as an application with a secret (**Machine to machine**), then:
+
+```bash
+curl https://auth.example.com/oauth/introspect -u "$CLIENT_ID:$CLIENT_SECRET" -d token=$TOKEN
+```
+
+```json
+{"active": true, "scope": "reports:read", "cid": "01MAM…", "exp": 1798145788, "sub": "01MAM…", "aud": "https://auth.example.com"}
+```
+
+A token that expired, was revoked, or whose person was disabled, answers `{"active": false}` and nothing else.
+
+## Decide what a token may do
+
+A scope says what the *application* may do for the person. What the *person* may do is your API's to decide, from `sub`. Check both.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/sign-out -->
+# Sign people out
+
+Ending the session in your application leaves people signed in at Authority: the next sign-in passes without a question. To end both:
+
+1. Register where people come back to under **Addresses after signing out**.
+2. End your own session.
+3. Send the browser there:
+
+```
+https://auth.example.com/oauth/logout?id_token_hint=<ID token>&post_logout_redirect_uri=https://app.example.com/&state=<state>
+```
+
+With the ID token of the person who is signed in, they are signed out at once. It may have expired. Without one, or with somebody else's, Authority asks first, or any website could sign people out. Pass `client_id` in that case, so that it knows the application.
+
+People go back only to an address that is registered. Otherwise they stay on Authority's sign-in page.
+
+## Give the tokens back
+
+Signing out ends the browser's session, not the tokens your application holds. Revoke the refresh token, so that nobody can renew them. Access tokens it gave out before work until they expire, 15 minutes at most; revoke those the same way when that is too long:
+
+```bash
+curl https://auth.example.com/oauth/revoke -u "$CLIENT_ID:$CLIENT_SECRET" -d token=$REFRESH_TOKEN
+```
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/act-for-people -->
+# Let an application act for people
+
+Your website passes work to another application, such as an agent, that calls an API for the person. Do not hand it the person's token: trade it for one that says who acts for whom ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)).
+
+## Register the application that acts
+
+It needs a secret, **Act for people**, and one way for people to allow it, such as **Sign in with a browser**. Give it the scopes it may use.
+
+## People allow it once
+
+Each person signs in to that application itself and allows the scopes. That the website holds a token of theirs is not enough: Authority refuses the trade until they did.
+
+## Trade
+
+The acting application sends the token it was given, with its own id and secret:
+
+```bash
+curl https://auth.example.com/oauth/token -u "$AGENT_ID:$AGENT_SECRET" \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  -d subject_token=$TOKEN_OF_THE_PERSON \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:access_token \
+  -d scope=reports:read
+```
+
+In the new token `sub` is the person and `act.sub` the application that acts. It gets no refresh token.
+
+An API that receives it should write both to its log, and may refuse some actions when `act` is there.
+
+## End it
+
+The person revokes the permission of the acting application under **Your account**, or an administrator does under **Permissions**. The tokens it got this way stop working at Authority at once.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/connect-an-agent -->
+# Connect an AI agent
+
+Authority offers its administration as tools over the Model Context Protocol (MCP) at `/mcp`. An agent acts for one person: it sees what they may see. When it wants to change something, the change waits in the console until a person allows it.
+
+## Give the agent a token
+
+For an agent on your own machine or server:
+
+1. Open **Agents**, then **Tokens**, and make a token. Choose **Read**, or **Read, and ask for changes**.
+2. Copy it. It starts with `agt_` and is shown once.
+3. Add the server to your agent. In Claude Code:
+
+```bash
+claude mcp add --transport http authority https://auth.example.com/mcp --header "Authorization: Bearer $AGENT_TOKEN"
+```
+
+Other clients take the same address and header.
+
+A token works for the days you chose, 365 at most. It ends sooner when you revoke it, change your password, are disabled or lose your role.
+
+## Or let people connect it themselves
+
+An application that signs people in may ask for the scope `authority:read`, or `authority:write` too. Its access token then opens `/mcp` for the person, as long as they allow the application. A token that is bound to a key (DPoP) is refused here.
+
+## Decide what it asks for
+
+![The Agents page](../images/agents.png)
+
+A change waits under **Agents**, with the agent's name, the tool and what it would do. **Allow** or **Decline** it, with a note the agent gets to read. The worker makes an allowed change a moment later, as the agent, if its token still stands then.
+
+- Someone who may manage the account or application in question decides; an agent never does.
+- A request nobody decides on ends after a day.
+- One agent may have 20 requests waiting.
+
+Both the request and the decision are in the audit log, with the agent and the person it acts for.
+
+## What it can never do
+
+Agents cannot change roles, passwords, secrets, settings, keys or second factors, and cannot delete anything. Only a person in the console can. All tools are in the [reference](/authority/reference/agent-tools).
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/social-sign-in -->
+# Sign in with Google, GitHub and others
+
+Authority knows Google, GitHub, Microsoft, Apple, Discord, LinkedIn and Facebook.
+
+## Set a provider up
+
+1. Register an application at the provider. As redirect address, give it
+
+   ```
+   https://auth.example.com/oauth/social/<name>/callback
+   ```
+
+   with `google`, `github`, `microsoft`, `apple`, `discord`, `linkedin` or `facebook` as the name.
+2. In the console, open **Settings**, **Sign-in providers**, and **Set up** the provider with the client id and secret it gave you. For Microsoft, `Tenant` limits it to your organization.
+
+The button is on the sign-in page at once. The secret is encrypted in the database and never shown again.
+
+## Who may come in
+
+By default, nobody gets an account this way. People who have one connect the provider under **Your account** and use it from then on.
+
+To make an account on the first sign-in, turn on **Sign up with another provider** in the settings.
+
+Authority never joins a provider to an existing account because the email addresses are the same: whoever controls that address elsewhere would get the account. Someone in that position signs in with their password and connects the provider themselves.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/protect-accounts -->
+# Protect accounts
+
+## Ask for a second factor
+
+People turn it on under **Your account**, **Security**, with any authenticator app. They get ten recovery codes, each good for one sign-in without the app.
+
+To require it of everyone who uses the console, turn on **Second factor for the console** in the settings. Whoever has none can do nothing else until they set it up. Set up your own first.
+
+## Somebody lost their phone
+
+They sign in with a recovery code. Without one, an administrator makes sure who is asking, by some way other than mail, opens the account under **Users** and turns the second factor off.
+
+## Somebody is locked out
+
+Five wrong passwords in a row lock an account for 15 minutes. **Unlock** it on its page, or from a shell:
+
+```bash
+./authority accounts:unlock ada@example.com
+```
+
+A password reset from the sign-in page also works while an account is locked.
+
+## No administrator can sign in
+
+From a shell of the server:
+
+```bash
+./authority accounts:password ada@example.com
+```
+
+```bash
+./authority accounts:role ada@example.com super_admin
+```
+
+## Somebody leaves
+
+**Disable** the account. Their sessions end, and applications can no longer use their tokens. The audit log keeps their name. **Delete** removes the account and what belongs to it for good.
+
+## An account was taken over
+
+1. **Disable** it, which ends the thief's access.
+2. Read what happened: open the audit log and filter by the account.
+3. **Enable** it and mail the owner a link for a new password. A new password ends every token issued before it.
+4. Check under the account which other providers it signs in with.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/change-secrets-and-keys -->
+# Change secrets and keys
+
+## The secret of an application
+
+Open the application and make a new secret. Choose how long the old one keeps working:
+
+- **a day or a week** for a planned change: put the new secret into the application before it ends;
+- **not at all** when it leaked.
+
+## The keys that sign tokens
+
+Tokens are signed with an RSA key from **Settings**, **Signing keys**. Only a super admin changes it.
+
+- **Planned.** The new key is published at once and signs 15 minutes later, so that APIs that keep a copy of the keys know it in time. The old one stays published until no token signed with it can be valid.
+- **It leaked.** Choose to stop the old keys at once. Every token signed before is worthless and people sign in again. APIs that keep a copy of the keys accept old tokens until they fetch the keys again.
+
+## `SESSION_SECRET`
+
+Put a new value into the environment and restart. Everybody signs in again. Nothing is lost.
+
+## `AUTHORITY_SECRETS_KEY`
+
+It encrypts the signing keys, authenticator secrets and provider secrets in the database. There is no tool to encrypt them anew: with another value the server cannot read them and does not start. If it leaked together with the database, treat all of them as known.
+
+## The token of an agent
+
+Revoke it under **Agents**, **Tokens**, and make a new one.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/develop -->
+# Work on Authority itself
+
+You need Crystal 1.22.3, Node 22 with pnpm, PostgreSQL, Redis and the [Azu CLI](https://github.com/azutoolkit/azu_cli). `AGENTS.md` holds the rules the code follows, for people and for AI agents.
+
+## Set up
+
+```bash
+shards install
+```
+
+Copy `.env.example` to `.env`, fill in the two secrets, and make the database role that `.env.development` names (`authority`, with the password `authority`). Then check the machine:
+
+```bash
+azu doctor
+```
+
+```bash
+azu db:setup
+```
+
+Build the console into `public/ui`:
+
+```bash
+cd frontend && pnpm install && pnpm deploy:local
+```
+
+## Run
+
+```bash
+azu dev
+```
+
+It builds, starts and rebuilds the server, and shows its requests, queries, jobs, sessions and routes. A build that fails keeps the running server. The panel **Console** evaluates Crystal in the project, such as `Authority::User.query.count`. In a browser, `http://localhost:4000/dev-dashboard` shows the same.
+
+Mail and allowed changes need the worker beside it:
+
+```bash
+bin/authority worker
+```
+
+Without `MAIL_URL` it writes the mail to its log.
+
+To work on the console alone, with made-up data and no server:
+
+```bash
+cd frontend && NUXT_PUBLIC_MOCK_MODE=true pnpm dev
+```
+
+## Test
+
+| Command | Checks |
+| --- | --- |
+| `azu verify` | Format, types, contracts, access rules, lint and the specs |
+| `azu test --filter NAME` | The examples that match |
+| `pnpm typecheck && pnpm test` in `frontend/` | The console's types and unit tests |
+| `pnpm test:e2e` in `frontend/` | Every page in a browser, both themes, on a phone, with axe |
+
+One code or refresh token used many times at once is tried in simulated universes, where the scheduler, clock and network come from a seed:
+
+```bash
+crystal build spec/sim/single_use.cr -Dazu_sim -o single_use_sim && ./single_use_sim --seeds 50
+```
+
+## Work with an AI agent
+
+`.mcp.json` starts `azu-mcp`, which lets a coding agent read the routes, queries, errors and schema of the running server. Install it from [azutoolkit/mcp](https://github.com/azutoolkit/mcp). `azu context --json` and `azu commands --json` describe the project and the CLI to any other tool.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/ -->
+# Reference
+
+- [OAuth and OpenID Connect](/authority/reference/oauth): the endpoints applications call.
+- [Tokens and claims](/authority/reference/tokens): what is in them and how long they last.
+- [Administration API](/authority/reference/administration-api): what the console calls.
+- [Tools for agents](/authority/reference/agent-tools): what an AI agent may do at `/mcp`.
+- [Roles](/authority/reference/roles): who may do what.
+- [Configuration](/authority/reference/configuration): every variable and setting.
+- [Command line](/authority/reference/command-line): the tasks of the `authority` binary.
+- [Limits](/authority/reference/limits): how often, how much and how long.
+- [Audit log](/authority/reference/audit-log): the actions it records.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/oauth -->
+# OAuth and OpenID Connect
+
+`/.well-known/openid-configuration` describes all of this for a program, and `/.well-known/oauth-authorization-server` is the same document.
+
+## Endpoints
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /oauth/authorize` | Signs a person in, asks for permission, returns a code |
+| `POST /oauth/par` | Takes the parameters of `/oauth/authorize` ahead ([RFC 9126](https://www.rfc-editor.org/rfc/rfc9126)). Answers a `request_uri`, good for 90 seconds |
+| `POST /oauth/token` | Gives tokens for a grant |
+| `GET /oauth/userinfo` | Says who the person of an access token is |
+| `POST /oauth/introspect` | Says whether a token counts ([RFC 7662](https://www.rfc-editor.org/rfc/rfc7662)). Only for applications with a secret |
+| `POST /oauth/revoke` | Ends a token ([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)) |
+| `POST /oauth/device/code` | Starts a device's sign-in ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)) |
+| `GET /oauth/logout` | Signs a person out |
+| `GET /.well-known/jwks.json` | The public keys that check tokens |
+
+`POST` takes a form (`application/x-www-form-urlencoded`) of at most 64 KiB. Every endpoint but `/oauth/authorize` and `/oauth/logout` may be called from any website and reads no cookie.
+
+## How an application proves who it is
+
+| Kind | How |
+| --- | --- |
+| With a secret | `Authorization: Basic`, or `client_id` and `client_secret` in the form |
+| Without | `client_id` in the form |
+
+## `/oauth/authorize`
+
+| Parameter | |
+| --- | --- |
+| `response_type` | `code`. Required |
+| `client_id` | Required |
+| `redirect_uri` | Required. Exactly as registered; on `localhost` the port may differ |
+| `code_challenge`, `code_challenge_method` | Required. The method is `S256` |
+| `scope` | Separated by spaces, from those the application is registered for |
+| `state` | Comes back unchanged. Always send one and check it |
+| `nonce` | Comes back in the ID token |
+| `prompt` | `none` (never show a page), `login` (sign in again), `consent` (ask again) |
+| `request_uri` | From `/oauth/par`. Then only `client_id` is needed besides |
+
+The browser comes back with `code` and `state`, or with `error` and `state`:
+
+| Error | Means |
+| --- | --- |
+| `access_denied` | The person refused |
+| `login_required` | `prompt=none`, and nobody is signed in |
+| `consent_required` | `prompt=none`, and the person has not allowed this yet |
+| `invalid_scope` | A scope the application is not registered for |
+| `invalid_target` | `resource` is not supported |
+
+A wrong `client_id` or `redirect_uri` is shown to the person as a page: Authority sends nobody to an address it does not know.
+
+Once allowed, a person is not asked again for the same scopes. An application on the person's own machine is the exception, because any program there can pretend to be it.
+
+## Grants at `/oauth/token`
+
+| `grant_type` | Send | Register it for |
+| --- | --- | --- |
+| `authorization_code` | `code`, `redirect_uri`, `code_verifier` | Sign in with a browser |
+| `refresh_token` | `refresh_token` | Stay signed in |
+| `urn:ietf:params:oauth:grant-type:device_code` | `device_code` | Sign in from a device |
+| `client_credentials` | `scope` | Act for itself. Needs a secret |
+| `urn:ietf:params:oauth:grant-type:token-exchange` | `subject_token`, `subject_token_type`, `scope` | Act for people. Needs a secret |
+
+Errors are JSON with the reason in `error`:
+
+| Error | Means |
+| --- | --- |
+| `invalid_client` | The id or secret is wrong, or the application is disabled |
+| `invalid_grant` | The code or refresh token is unknown, expired or used, or does not belong here |
+| `invalid_request` | Something is missing |
+| `unauthorized_client` | The application is not registered for this grant, or the person did not allow it to act for them |
+| `authorization_pending`, `slow_down`, `access_denied` | [Devices](/authority/how-to/devices) |
+| `invalid_dpop_proof` | The `DPoP` header does not prove the key |
+
+## Scopes
+
+| Scope | People read | Gives |
+| --- | --- | --- |
+| `openid` | Know who you are: your account, name and email address | An ID token, and everything below at `/oauth/userinfo` |
+| `profile` | See your name and picture | `name`, `picture`, `updated_at` |
+| `email` | See your email address | `email`, `email_verified` |
+| `offline_access` | Keep access while you are not using it | Nothing more: whether an application gets refresh tokens is part of its registration |
+| `authority:read` | Read accounts, applications and the audit log of this server for you, as far as you may | [Tools](/authority/reference/agent-tools) that read |
+| `authority:write` | Ask for changes to accounts and applications of this server for you; a person decides each one | All tools |
+
+Add your own under **Scopes** in the console: up to 100 letters, digits and `: . _ / -`, with a sentence people read when an application asks for it.
+
+## Not supported
+
+The implicit and password grants, `response_mode` other than `query`, `max_age`, `resource`, encrypted tokens, and registration of applications by themselves.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/tokens -->
+# Tokens and claims
+
+All are JWTs signed with `RS256`. The header names the key (`kid`) in `/.well-known/jwks.json`.
+
+## Access token
+
+```json
+{
+  "iss": "https://auth.example.com",
+  "aud": "https://auth.example.com",
+  "sub": "01MAMWHDKHDDYH0G1EZBBSSZ8E",
+  "cid": "01MAMWHMMEJ8T7VK37VP9JQRJ7",
+  "scope": "openid profile email",
+  "token_type": "access_token",
+  "jti": "9c756448…",
+  "iat": 1798144843,
+  "exp": 1798145743
+}
+```
+
+| Claim | |
+| --- | --- |
+| `sub` | The person. The application itself, when it acts for itself |
+| `cid` | The application |
+| `scope` | What was allowed, separated by spaces |
+| `gty` | `client_credentials`, only when the application acts for itself |
+| `act` | `{"sub": …}` with the application that acts for the person, after a [token exchange](/authority/how-to/act-for-people) |
+| `cnf` | `{"jkt": …}` with the key it is bound to, when it was asked for with DPoP |
+
+## ID token
+
+`iss`, `sub`, `aud` (the client id), `iat`, `exp`, and `nonce` when one was sent. It says who signed in and nothing more: read the name and address at `/oauth/userinfo`.
+
+## User information
+
+| Claim | |
+| --- | --- |
+| `sub` | Never changes. Store this for a person |
+| `name` | |
+| `picture` | Only when there is one |
+| `email`, `email_verified` | People go on to an application only with a verified address |
+| `updated_at` | Seconds since 1970 |
+
+## Lifetimes
+
+| | Lasts | Setting |
+| --- | --- | --- |
+| Code | 1 minute, one use | |
+| Access and ID token | 15 minutes | `access_token_minutes` |
+| Refresh token | 14 days, one use | `refresh_token_idle_days` |
+| Time without signing in, renewals included | 30 days | `refresh_token_days` |
+
+## What ends them early
+
+Authority's own endpoints refuse a token at once when
+
+- it was revoked,
+- the person was disabled or got a new password,
+- the person or an administrator took the permission back,
+- the application was disabled.
+
+An API that checks tokens by itself does not see this and accepts an access token until it expires. That is why they are short.
+
+Using a refresh token a second time ends every refresh token of that sign-in.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/administration-api -->
+# Administration API
+
+Everything the console does goes through `/api/v1`. `GET /api/v1/openapi.json` describes every request and answer (OpenAPI 3.1), for a signed-in viewer.
+
+## Calling it
+
+It is called with the browser's session: whoever is signed in at Authority may call what their [role](/authority/reference/roles) allows. There is no key for programs. A program that works for a person is an [agent](/authority/how-to/connect-an-agent); a program that needs accounts made from a shell uses the [command line](/authority/reference/command-line).
+
+Every change needs the header `X-Requested-With: authority`, which another website cannot make a browser send.
+
+## Lists
+
+A list answers `{"items": […], "next_cursor": …}`, newest first. Pass `next_cursor` as `cursor` for the next page, and `limit` for up to 200 entries.
+
+## Errors
+
+```json
+{"error": {"code": "unauthorized", "message": "Sign in first", "details": null, "request_id": "req_…"}}
+```
+
+| Status | When |
+| --- | --- |
+| 401 | Nobody is signed in |
+| 403 | The role does not allow it, a password typed to confirm is wrong (`password_required`), or a second factor has to be set up first (`two_factor_required`) |
+| 404 | There is no such thing |
+| 409 | It does not fit what is there now, such as deleting a scope that is in use |
+| 422 | A value is wrong. `details` names the fields |
+| 429 | Too often. `Retry-After` says when to come back |
+
+## Routes
+
+The role is the lowest that may call the route. Nobody manages an account above their own role.
+
+### Your own account
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /me` | Who is signed in | user |
+| `PATCH /me` | Change your name | user |
+| `PUT /me/email` | Change your address | user |
+| `PUT /me/password` | Change your password | user |
+| `GET /me/sessions` | List where you are signed in | user |
+| `DELETE /me/sessions` | Sign out everywhere else | user |
+| `DELETE /me/sessions/:id` | Sign out somewhere | user |
+| `GET /me/consents` | List the applications you allowed | user |
+| `DELETE /me/consents/:id` | Take a permission back | user |
+| `GET /me/identities` | List the other providers you sign in with | user |
+| `POST /me/identities/:id/disconnect` | Stop signing in with another provider | user |
+| `POST /me/two-factor` | Get a secret for an authenticator app | user |
+| `POST /me/two-factor/confirm` | Turn two-factor authentication on | user |
+| `POST /me/two-factor/recovery-codes` | Make new recovery codes | user |
+| `POST /me/two-factor/disable` | Turn two-factor authentication off | user |
+
+### Overview
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /overview` | Count accounts, applications and sign-ins | viewer |
+| `GET /openapi.json` | Describe this API | viewer |
+
+### Accounts
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /users` | List the accounts | viewer |
+| `POST /users` | Make an account and mail an invitation | admin |
+| `GET /users/:id` | Show an account | viewer |
+| `PATCH /users/:id` | Change the name or address of an account | admin |
+| `DELETE /users/:id` | Delete an account | admin |
+| `PUT /users/:id/role` | Give an account another role | admin |
+| `POST /users/:id/disable` | Disable an account and end its sessions | admin |
+| `POST /users/:id/enable` | Enable an account | admin |
+| `POST /users/:id/unlock` | Unlock an account | admin |
+| `POST /users/:id/password-link` | Mail a link to set a new password | admin |
+| `DELETE /users/:id/two-factor` | Turn off the second factor of an account | admin |
+| `DELETE /users/:id/sessions` | End the sessions of an account | admin |
+| `GET /users/:id/identities` | List the other providers an account signs in with | viewer |
+
+### Applications
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /clients` | List the applications | viewer |
+| `POST /clients` | Register an application | admin |
+| `GET /clients/:id` | Show an application | viewer |
+| `PUT /clients/:id` | Change an application | admin |
+| `DELETE /clients/:id` | Delete an application | admin |
+| `POST /clients/:id/secret` | Give an application a new secret | admin |
+| `POST /clients/:id/disable` | Disable an application | admin |
+| `POST /clients/:id/enable` | Enable an application | admin |
+| `GET /grant-types` | List what an application may be registered for | viewer |
+
+### Scopes
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /scopes` | List the scopes | viewer |
+| `POST /scopes` | Add a scope | admin |
+| `PATCH /scopes/:id` | Change the description of a scope | admin |
+| `DELETE /scopes/:id` | Delete a scope | admin |
+
+### Sessions and permissions
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /sessions` | List who is signed in | viewer |
+| `DELETE /sessions/:id` | End a session | admin |
+| `GET /consents` | List what people allowed applications | viewer |
+| `DELETE /consents/:id` | Take a permission back for someone | admin |
+
+### Audit log
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /audit-events` | Read the audit log | viewer |
+| `GET /audit-events/export` | Download the audit log | admin |
+
+### Agents
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `POST /me/agent-tokens` | Make a token for an agent of yours | viewer |
+| `DELETE /me/agent-tokens/:id` | Revoke a token of yours | viewer |
+| `GET /agent-tokens` | List the tokens of everyone's agents | viewer |
+| `DELETE /agent-tokens/:id` | Revoke the token of someone's agent | admin |
+| `GET /agent-requests` | List the changes agents asked for | viewer |
+| `POST /agent-requests/:id/allow` | Allow a change an agent asked for | admin |
+| `POST /agent-requests/:id/decline` | Decline a change an agent asked for | admin |
+
+### Settings, providers and keys
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /settings` | List the settings | viewer |
+| `PUT /settings/:name` | Change a setting | admin |
+| `DELETE /settings/:name` | Put a setting back to its default | admin |
+| `GET /identity-providers` | List the providers people may sign in with | viewer |
+| `PUT /identity-providers/:name` | Set a provider up | admin |
+| `DELETE /identity-providers/:name` | Remove a provider | admin |
+| `GET /signing-keys` | List the keys that sign tokens | viewer |
+| `POST /signing-keys` | Make a new signing key | super admin |
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/agent-tools -->
+# Tools for agents
+
+`POST /mcp` with `Authorization: Bearer <token>`, where the token is an [agent token or an access token](/authority/how-to/connect-an-agent). It speaks the protocol versions the [Azu MCP server](https://azutoolkit.org/docs/) does, over HTTP.
+
+| Tool | Does | Waits for a person |
+| --- | --- | --- |
+| `overview_show` | Count accounts, applications, sessions and the sign-ins of two weeks | |
+| `users_list`, `users_show` | List accounts, show one | |
+| `users_identities` | List the other providers an account signs in with | |
+| `applications_list`, `applications_show` | List applications, show one | |
+| `scopes_list` | List what applications may ask people for | |
+| `sessions_list` | List who is signed in | |
+| `permissions_list` | List what people allowed applications | |
+| `audit_list` | Read the audit log | |
+| `users_invite` | Make an account with the role `user` and mail its owner an invitation | Yes |
+| `users_unlock` | Unlock an account | Yes |
+| `users_end_sessions` | Sign an account out everywhere | Yes |
+| `applications_disable` | Disable an application | Yes |
+
+## What an agent may see and ask
+
+| Token | Acts as |
+| --- | --- |
+| **Read**, `authority:read` | Its person, but a viewer at most |
+| **Read, and ask for changes**, `authority:write` | Its person, but an administrator at most |
+
+An agent never has more than its person. Everything else the server can do is closed to agents, whatever their person's role.
+
+## A change that waits
+
+The call answers at once that it waits for a person. In the console it is **waiting** until somebody decides, then **done**, **declined**, **expired** or **failed**. Do not call the tool again meanwhile: that asks for the change twice.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/roles -->
+# Roles
+
+Every role may sign in to applications and manage their own account. Roles are about Authority itself; what somebody may do in your application is yours to decide.
+
+| | User | Viewer | Admin | Super admin |
+| --- | :-: | :-: | :-: | :-: |
+| Own account, sessions and permissions | ✓ | ✓ | ✓ | ✓ |
+| Read the console: accounts, applications, audit log | | ✓ | ✓ | ✓ |
+| Make tokens for their own agents | | ✓ | ✓ | ✓ |
+| Change accounts, applications, scopes, settings, providers | | | ✓ | ✓ |
+| Decide on what agents ask for | | | ✓ | ✓ |
+| Download the audit log | | | ✓ | ✓ |
+| Manage super admins, and make them | | | | ✓ |
+| Change the signing keys | | | | ✓ |
+
+- Nobody manages an account above their own role, or gives out a role above it.
+- The last super admin cannot be deleted, disabled or given another role.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/configuration -->
+# Configuration
+
+## Environment
+
+The server and the worker read the same variables. A file `.env` beside the server works too; the process environment wins over it. `.env.example` lists them all.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `AUTHORITY_URL` | `http://localhost:4000` | The address people reach the server at, without a path: the issuer of every token. `https`, except on `localhost`. **Required in production** |
+| `DATABASE_URL` | | PostgreSQL. **Required** |
+| `REDIS_URL` | `redis://localhost:6379/0` | |
+| `MAIL_URL` | Mail goes to the log | `smtp://user:password@host:587` or `smtps://…`. **Required in production** |
+| `MAIL_FROM` | `no-reply` at the host of `AUTHORITY_URL` | The sender, as `Name <address>` |
+| `SESSION_SECRET` | A new one at each start | Encrypts the browser's cookie. **Required in production** |
+| `AUTHORITY_SECRETS_KEY` | A new one at each start | Encrypts secrets in the database. **Required in production; keep a copy** |
+| `TRUSTED_PROXIES` | None | Addresses or ranges of the proxies whose `X-Forwarded-For` is believed, separated by commas |
+| `CRYSTAL_ENV` | `development` | `production` in the image. Production and staging refuse to start without their secrets |
+| `HOST`, `PORT` | `127.0.0.1`, `4000` | Where it listens. `0.0.0.0` in the image |
+| `LOG_LEVEL` | `INFO` | |
+| `DATABASE_POOL_SIZE` | `20` | Connections to PostgreSQL of each process |
+| `PERFORMANCE_MONITORING` | `false` | Records requests for `/dev-dashboard`, in development only |
+| `AUTHORITY_ACCOUNT_PASSWORD` | | Read by the [command line](/authority/reference/command-line) instead of asking |
+
+## Settings
+
+An administrator changes these in the console. All processes use the new value within five seconds.
+
+| Setting | Name | Default | |
+| --- | --- | --- | --- |
+| Shortest password | `password_min_length` | `12` | Characters a new password needs. Existing passwords keep working. 8 to 72. |
+| Failed sign-ins before a lock | `lockout_threshold` | `5` | Wrong passwords in a row that lock an account for a while. 3 to 100. |
+| Length of a lock in minutes | `lockout_minutes` | `15` | How long a locked account refuses every password. 1 to 1440. |
+| Second factor for the console | `two_factor_console` | `false` | Everyone who uses the console sets up an authenticator app before anything else. |
+| Session lifetime in hours | `session_hours` | `12` | A person signs in again after this long, whatever they do. 1 to 720. |
+| Idle time in minutes | `session_idle_minutes` | `120` | A session unused for this long ends. 5 to 43200. |
+| People may sign up | `sign_up` | `false` | Shows a sign-up page. Off, only administrators make accounts. |
+| Sign up with another provider | `social_sign_up` | `false` | Makes an account on the first sign-in with Google, GitHub and the like. Off, people connect one to an account they have. |
+| Access token lifetime in minutes | `access_token_minutes` | `15` | An application that checks tokens by itself accepts one until it expires, even when it was revoked here. 1 to 1440. |
+| Longest time without signing in, in days | `refresh_token_days` | `30` | An application that stays signed in sends the person back here after this long. 1 to 365. |
+| Idle time of an application in days | `refresh_token_idle_days` | `14` | An application that does not renew its access for this long sends the person back here. 1 to 365. |
+
+A variable named `AUTHORITY_` and the name in capitals, such as `AUTHORITY_SIGN_UP=true`, sets one from outside and locks it: the console shows the value and does not let anybody change it.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/command-line -->
+# Command line
+
+| Command | Does |
+| --- | --- |
+| `authority` | Starts the server, after applying pending migrations |
+| `authority worker` | Sends the mail, makes the changes agents were allowed, and deletes what has expired, every hour |
+| `authority accounts:create EMAIL NAME [--role ROLE]` | Makes an account with a verified address. The first one is a super admin unless `--role` says otherwise, later ones are users |
+| `authority accounts:role EMAIL ROLE` | Changes a role |
+| `authority accounts:password EMAIL` | Sets a password, unlocks the account and ends its sessions |
+| `authority accounts:unlock EMAIL` | Lifts a lock |
+| `authority db:migrate` | Applies pending migrations and stops |
+
+`ROLE` is `user`, `viewer`, `admin` or `super_admin`. The tasks need the same environment as the server and are recorded in the audit log.
+
+A password is asked for, or read from `AUTHORITY_ACCOUNT_PASSWORD` for scripts.
+
+| Exit code | |
+| --- | --- |
+| 0 | Done |
+| 1 | Refused. The reason is on standard error |
+| 2 | The command was wrong. Nothing changed |
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/limits -->
+# Limits
+
+| What | Limit | Counted for |
+| --- | --- | --- |
+| Sign-in attempts | 100 in 10 minutes | An address |
+| Wrong passwords in a row | 5, then a lock of 15 minutes ([settings](/authority/reference/configuration)) | An account |
+| Codes of a second factor | 10 in 15 minutes | An account |
+| Sign-ups | 20 an hour | An address |
+| Password resets asked for | 20 an hour | An address |
+| Mails with a link | 5 an hour | An account |
+| Passwords typed again to confirm a change | 10 in 15 minutes | An account |
+| Device sign-ins started | 60 in 10 minutes | An address |
+| Device codes typed | 10 in 15 minutes | An account |
+| Calls of an agent | 60 a minute | An agent |
+| Changes of an agent that wait | 20, for a day | An agent |
+| Live agent tokens | 20, for 365 days each | A person |
+| Body of a request to `/oauth/*` | 64 KiB | |
+| Entries of a page in the administration API | 200 | |
+
+Behind a proxy, addresses are right only with `TRUSTED_PROXIES`.
+
+## How long things are kept
+
+| What | Kept |
+| --- | --- |
+| Ended sessions | 30 days |
+| Ended agent tokens | 90 days |
+| Decided requests of agents | 30 days |
+| Audit log | For ever. Nothing deletes it |
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/reference/audit-log -->
+# Audit log
+
+Every sign-in and every change is recorded, with who did it, from which address, to what, and how it ended. Passwords, tokens, codes and keys are never in it.
+
+## Outcomes
+
+| Outcome | |
+| --- | --- |
+| `ok` | It happened |
+| `refused` | It was not allowed, or the password or code was wrong |
+| `failed` | Something broke |
+| `pending` | The server stopped in the middle. Check whether it happened |
+
+A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen.
+
+## Actions
+
+| Start | Actions |
+| --- | --- |
+| `session.` | `sign_in`, `sign_out`, `revoke`, `revoke_all` |
+| `user.` | `create`, `update`, `role`, `password`, `password_link`, `forgot_password`, `verify_email`, `unlock`, `disable`, `enable`, `delete` |
+| `mfa.` | `enable`, `disable`, `verify` (a wrong code), `recovery_codes`, `recovery_code_used` |
+| `identity.` | `connect`, `disconnect` |
+| `consent.` | `grant`, `revoke` |
+| `client.` | `create`, `update`, `secret`, `disable`, `enable`, `delete` |
+| `scope.` | `create`, `update`, `delete` |
+| `agent_token.` | `create`, `revoke` |
+| `agent_request.` | `allow`, `decline` |
+| `setting.` | `change`, `reset` |
+| `provider.` | `save`, `delete` |
+| `signing_key.` | `rotate` |
+| `audit.` | `export` |
+
+What an agent did names both the agent and the person it acted for.
+
+## Read and keep it
+
+![The audit log](../images/audit.png)
+
+The console filters by action, outcome, person and time, and the address of the page holds the filter, so you can send it to a colleague. An administrator downloads what is shown as CSV or JSON.
+
+Authority never deletes from the log. To limit how long you keep it, delete old rows of the table `audit_events` in PostgreSQL.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/explanation/ -->
+# Explanation
+
+- [How it is built](/authority/explanation/architecture): the parts, and why they are apart.
+- [What protects it](/authority/explanation/security): the choices behind the rules you run into.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/explanation/architecture -->
+# How it is built
+
+Authority is one program that runs in two ways: as the server, which answers requests, and as the worker, which does what nobody waits for.
+
+```mermaid
+flowchart TB
+  subgraph Server
+    Pages[Sign-in pages<br>/sign-in, /device, …]
+    OAuth[Protocols<br>/oauth/*, /.well-known/*]
+    API[Administration API<br>/api/v1]
+    UI[Console<br>/ui/, static files]
+    MCP[Tools for agents<br>/mcp]
+  end
+  Pages & OAuth & API & MCP --> Services[Services: accounts, applications, sessions, audit]
+  Worker --> Services
+  Services --> PG[(PostgreSQL)]
+  Services --> Redis[(Redis)]
+```
+
+## Four doors, one set of rules
+
+People, applications, the console and agents come in through different doors, and each door recognises its callers in one way only:
+
+| Door | Recognises | By |
+| --- | --- | --- |
+| Pages, administration API | A person | The browser's session |
+| `/oauth/*` | An application | Its id and secret, or PKCE |
+| `/mcp` | An agent | A bearer token. It never reads a cookie |
+
+Behind them are the same services. They check who asks, write the audit log and protect the last super admin, so a rule cannot hold at one door and be missing at another.
+
+## Why the sign-in pages are not part of the console
+
+The console is a Nuxt application of static files that draws itself in the browser. The pages where people sign in and allow applications are plain HTML from the server. They are what everybody sees, on every device, so they work without JavaScript and load nothing they do not need. Both use the same design.
+
+## What is kept where
+
+**PostgreSQL** holds everything that must last: accounts, applications, permissions, sessions, revoked tokens, signing keys, settings and the audit log. A restart of Redis brings no revoked token back.
+
+**Redis** holds what lives for minutes (counted attempts, parameters pushed ahead, the state of a sign-in elsewhere) and the work of the worker: mail that waits to be sent, and changes that wait for a person. That is why it should write to disk.
+
+**Access and refresh tokens** are kept nowhere. They are signed, so the server needs to remember only the ones that ended early.
+
+## What Authority does itself
+
+[Authly](https://github.com/azutoolkit/authly) speaks the protocols: it checks codes, secrets and proofs, and makes the tokens. Authority decides everything around that: who the people and applications are, what was allowed, and whether a token still stands. When it refuses a token, Authly sees one it does not know, so there is one way to say no.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/explanation/security -->
+# What protects it
+
+Whoever controls the sign-in controls every application behind it. These are the choices that follow.
+
+## Only the modern grants
+
+With the password grant an application sees the password. With the implicit grant a token travels in an address, where histories and logs keep it. Neither is needed any more, so neither exists. PKCE is required of every application, also of those with a secret: it costs nothing and makes a stolen code worthless.
+
+## Addresses must match exactly
+
+A code sent to the wrong address is a stolen account. So a redirect address is compared as a whole, without wildcards, and must be `https`. The exception is the person's own machine, where a program listens on whatever port is free.
+
+## Short access tokens, refresh tokens that work once
+
+An API that checks tokens by itself cannot know that one was revoked. Fifteen minutes is how long you accept that for. Refresh tokens change with every use: when a thief and the application both use the same one, the second use shows that there are two, and Authority refuses both from then on.
+
+## Secrets that cannot be read back
+
+Passwords are kept with bcrypt. Session tokens, application secrets, agent tokens, recovery codes and mailed links are random, and only their SHA-256 is kept: a copy of the database opens nothing. What must be read back, such as signing keys and authenticator secrets, is encrypted with `AUTHORITY_SECRETS_KEY`, which is not in the database. A stolen backup alone is not enough.
+
+## Sign-in says as little as it can
+
+A wrong password, an unknown address and a locked account get the same answer, in the same time. A password reset says the same whether or not there is an account. Somebody who tries addresses learns nothing about who is here.
+
+A lock ends by itself, because a lock that lasts would let anybody shut people out.
+
+## Never joined by email
+
+When somebody signs in with Google under an address that an account here has, it is tempting to join the two. But then whoever gets that address at any provider you allow gets the account. People connect a provider themselves, while they are signed in.
+
+## Asking again
+
+A browser left open is enough to read, but not to change what protects the account. For a new address, password, second factor or agent token, Authority asks for the password once more, or for a fresh sign-in from people who have none.
+
+## Agents ask, people decide
+
+An agent reads text that others wrote, and text can hold instructions. So no rule here depends on the agent's judgement:
+
+- it never has more than its person, and never a super admin's powers;
+- a change waits for a person, who sees which tool and which values;
+- roles, secrets, keys, settings and deletion are not tools at all;
+- the record names the agent and the person.
+
+When a change is allowed, the worker checks again that the agent's token and its person still stand. Between asking and deciding a lot can happen.
+
+## What is left to you
+
+- `AUTHORITY_SECRETS_KEY` and the database together are everything. Keep them apart.
+- An API behind Authority must check `aud`, `token_type` and scopes itself. [How](/authority/how-to/protect-an-api).
+- Require a second factor for the console, and keep super admins to two or three people.
 
 ---
 
