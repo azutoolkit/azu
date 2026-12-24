@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.23.0">
+<meta name="crystal_docs.project_version" content="1.24.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::LLM - azu 1.23.0</title>
+  <title>Azu::LLM - azu 1.24.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.23.0
+        1.24.0
       </span>
     </div>
   </div>
@@ -2147,6 +2147,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Spark/Task" data-name="azu::spark::task">
+      <a href="../Azu/Spark/Task.html">Task</a>
+      
+    </li>
+  
   <li class="parent " data-id="azu/Azu/Spark/Testing" data-name="azu::spark::testing">
       <a href="../Azu/Spark/Testing.html">Testing</a>
       
@@ -2380,8 +2385,8 @@
     Overview
   </h2>
 
-  <p>Model calls an application can account for. <code><a href="../Azu/LLM.html#call%28model%3AString%2Cprompt%2Ckey%3AString%7CNil%3Dnil%2C%26%3ACall-%3ET%29%3ATforallT-class-method">LLM.call</a></code> runs the block that asks the model (any client: azu ships
-none) and reports one <code><a href="../Azu/Instrumentation/LLMEvent.html">Instrumentation::LLMEvent</a></code>: the model, the SHA-256 of the prompt, the tokens, the time and
+  <p>Model calls an application can account for. <code><a href="../Azu/LLM.html#call%28model%3AString%2Cprompt%2Ckey%3AString%7CNil%3Dnil%2C%26%3ACall-%3ET%29%3ATforallT-class-method">LLM.call</a></code> runs the block that asks the model (<code>Azu::AI</code> or any
+other client) and reports one <code><a href="../Azu/Instrumentation/LLMEvent.html">Instrumentation::LLMEvent</a></code>: the model, the SHA-256 of the prompt, the tokens, the time and
 the outcome. The prompt's text and the answer are never recorded. Inside a run's step (<code>azu/runs</code>) the answer is
 memoized with <code>Runs.memo</code>, so a retried step gets the same answer without paying for the call again.</p>
 <pre><code class="language-crystal">summary <span class="o">=</span> <span class="t">Azu</span><span class="t">::</span><span class="t">LLM</span>.call(model: <span class="s">&quot;claude-sonnet-5-6&quot;</span>, prompt: prompt) <span class="k">do</span> <span class="o">|</span>call<span class="o">|</span>
@@ -2415,7 +2420,7 @@ memoized with <code>Runs.memo</code>, so a retried step gets the same answer wit
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/llm.cr#L19" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/llm.cr#L19" target="_blank">
         azu/llm.cr
       </a>
     
@@ -2490,13 +2495,14 @@ memoized with <code>Runs.memo</code>, so a retried step gets the same answer wit
           <p>Runs the block that calls <code>model</code> with <code>prompt</code> and returns its answer (T, which must round-trip through JSON
 inside a run). <code>key</code> names the call for <code>Runs.memo</code> (default: the model and the prompt's digest, so the same
 prompt in the same step is asked once); pass one of your own to ask the same prompt twice on purpose.
-An exception is reported with its class name only (its message may quote the prompt) and raised again.</p>
+An exception is reported with its class name only (its message may quote the prompt) and raised again. A block left
+with <code>break</code> or <code>return</code> is reported as &quot;stopped&quot;, and nothing is kept of it.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/llm.cr#L57" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/llm.cr#L60" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2517,7 +2523,7 @@ An exception is reported with its class name only (its message may quote the pro
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/llm.cr#L49" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/llm.cr#L51" target="_blank">View source</a>]
         
       </div>
     </div>

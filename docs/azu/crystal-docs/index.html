@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.23.0">
+<meta name="crystal_docs.project_version" content="1.24.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>azu 1.23.0</title>
+  <title>azu 1.24.0</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.23.0
+        1.24.0
       </span>
     </div>
   </div>
@@ -2147,6 +2147,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Spark/Task" data-name="azu::spark::task">
+      <a href="Azu/Spark/Task.html">Task</a>
+      
+    </li>
+  
   <li class="parent " data-id="azu/Azu/Spark/Testing" data-name="azu::spark::testing">
       <a href="Azu/Spark/Testing.html">Testing</a>
       
@@ -2470,6 +2475,35 @@ azu dev                                  # builds, serves, and rebuilds when you
   </svg>
 </a>A tour</h2>
 <p><strong>Contracts are checked before your code.</strong> A request that fails validation never reaches <code>call</code>: bad values get a <code>422</code> problem document, a request that cannot be built at all gets a <code>400</code>. See <a href="docs/how-to/validation/handle-validation-errors.md">Handle validation errors</a>.</p>
+<p><strong>Methods can make promises too.</strong> <code>require &quot;azu/contract&quot;</code> adds three lines to any type: <code>expects</code> is checked before a call, <code>ensures</code> after it, and <code>invariant</code> after every method that has a contract:</p>
+<!-- prelude -->
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;azu/contract&quot;</span>
+
+<span class="k">class</span> <span class="t">Account</span>
+  <span class="k">include</span> <span class="t">Azu</span><span class="t">::</span><span class="t">Contract</span>
+
+  getter balance : <span class="t">Int32</span> <span class="o">=</span> <span class="n">10</span>
+
+  expects(<span class="n">:withdraw</span>) { amount <span class="o">&gt;</span> <span class="n">0</span> }
+  ensures(<span class="n">:withdraw</span>, old: balance) { <span class="o">|</span>left, was<span class="o">|</span> left <span class="o">==</span> was <span class="o">-</span> amount }
+  invariant { balance <span class="o">&gt;=</span> <span class="n">0</span> }
+
+  <span class="k">def</span> <span class="m">withdraw</span>(amount : <span class="t">Int32</span>) : <span class="t">Int32</span>
+    @balance <span class="o">-=</span> amount
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p>A broken promise raises <code>Azu::Contract::Violation</code>, and the log names the contract and the values it saw:</p>
+<pre><code class="language-crystal">account <span class="o">=</span> <span class="t">Account</span>.new
+account.withdraw(<span class="n">3</span>) <span class="c"># =&gt; 7</span>
+
+account.withdraw(<span class="n">-1</span>)
+<span class="c"># raises Azu::Contract::Violation:</span>
+<span class="c"># Account#withdraw expects amount &gt; 0 did not hold</span>
+
+account.withdraw(<span class="n">50</span>)
+<span class="c"># raises Azu::Contract::Violation:</span>
+<span class="c"># Account invariant balance &gt;= 0 (after #withdraw) did not hold</span></code></pre>
+<p>It works on an endpoint's <code>call</code> as well, <code>Azu::Contract.check</code> tests an endpoint with cases made from its request's <code>validate</code> rules, and the text of every promise can be pinned in a lockfile, so loosening one shows up in review. Contracts check the calls that run; they do not prove a method correct. See <a href="docs/how-to/testing/guard-behavior-with-contracts.md">Guard behavior with contracts</a>.</p>
 <p><strong>Links and forms follow your routes.</strong> Each endpoint generates template helpers from its verb and type, so renaming a route updates every link:</p>
 <pre><code class="language-jinja">{{ link_to_get_posts_show(&quot;Read it&quot;, id=post.id) }}
 {{ form_for_patch_posts_update(id=post.id) }}
@@ -2549,6 +2583,7 @@ puts <span class="t">Azu</span><span class="t">::</span><span class="t">OpenAPI<
 |---|---|---|
 | Routing | Typed endpoints, segment-tree router, <code>scope</code>, <code>mount</code>, apps as values (<code><a href="Azu/App.html">Azu::App</a></code>) | <a href="docs/reference/api/router.md">Router</a>, <a href="docs/reference/api/app.md">App</a> |
 | Contracts | <code><a href="Azu/Request.html">Azu::Request</a></code> with validation rules, typed params, uploads, <code>422</code> problem documents | <a href="docs/reference/api/request.md">Request</a> |
+| Runtime contracts | <code>expects</code>, <code>ensures</code> and <code>invariant</code> on any method, property cases from <code>validate</code> rules, a lockfile of promises (<em>opt-in</em> <code>azu/contract</code>) | <a href="docs/reference/api/contracts.md">Runtime contracts</a> |
 | Responses | Content negotiation, streaming and server-sent events, error classes and pages | <a href="docs/reference/api/response.md">Response</a>, <a href="docs/reference/api/streaming.md">Streaming</a> |
 | Real-time | Channels, <code>PubSub</code> (memory or Redis), presence, Spark live views | <a href="docs/reference/api/channel.md">Channel</a>, <a href="docs/reference/api/presence.md">Presence</a>, <a href="docs/explanation/spark-live-views.md">Spark</a> |
 | Templates | Jinja (Crinja), preloaded at boot outside development, form, link, asset, date, number, HTML and i18n helpers | <a href="docs/reference/templates/helpers.md">Helpers</a> |

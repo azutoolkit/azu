@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.23.0">
+<meta name="crystal_docs.project_version" content="1.24.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Spark::Info - azu 1.23.0</title>
+  <title>Azu::Spark::Info - azu 1.24.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.23.0
+        1.24.0
       </span>
     </div>
   </div>
@@ -2147,6 +2147,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Spark/Task" data-name="azu::spark::task">
+      <a href="../../Azu/Spark/Task.html">Task</a>
+      
+    </li>
+  
   <li class="parent " data-id="azu/Azu/Spark/Testing" data-name="azu::spark::testing">
       <a href="../../Azu/Spark/Testing.html">Testing</a>
       
@@ -2382,7 +2387,8 @@
     Overview
   </h2>
 
-  <p>A message for <code>handle_info</code> of component <em>target</em>, produced by PubSub subscriptions and timers.</p>
+  <p>A message for <code>handle_info</code> of component <em>target</em>, produced by PubSub subscriptions and timers.
+One of a <em>task</em> is dropped once the task was stopped.</p>
 
 
 
@@ -2409,7 +2415,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/spark/session.cr#L18" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/spark/session.cr#L20" target="_blank">
         azu/spark/session.cr
       </a>
     
@@ -2432,7 +2438,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28target%3AString%2Cmessage%3APubSub%3A%3AMessage%29-class-method" class="signature"><strong>.new</strong>(target : String, message : PubSub::Message)</a>
+        <a href="#new%28target%3AString%2Cmessage%3APubSub%3A%3AMessage%2Ctask%3ATask%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(target : String, message : PubSub::Message, task : Task | Nil = <span class="n">nil</span>)</a>
         
       </li>
     
@@ -2460,7 +2466,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28target_target%3D%40target%2Cmessage_message%3D%40message%29-instance-method" class="signature"><strong>#copy_with</strong>(target _target = @target, message _message = @message)</a>
+        <a href="#copy_with%28target_target%3D%40target%2Cmessage_message%3D%40message%2Ctask_task%3D%40task%29-instance-method" class="signature"><strong>#copy_with</strong>(target _target = @target, message _message = @message, task _task = @task)</a>
         
       </li>
     
@@ -2471,6 +2477,11 @@
     
       <li class="entry-summary">
         <a href="#target%3AString-instance-method" class="signature"><strong>#target</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#task%3ATask%7CNil-instance-method" class="signature"><strong>#task</strong> : Task | Nil</a>
         
       </li>
     
@@ -2531,18 +2542,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(target:String,message:PubSub::Message)-class-method">
+    <div class="entry-detail" id="new(target:String,message:PubSub::Message,task:Task|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(target : String, message : <a href="../../Azu/PubSub/Message.html">PubSub::Message</a>)
+        def self.<strong>new</strong>(target : String, message : <a href="../../Azu/PubSub/Message.html">PubSub::Message</a>, task : <a href="../../Azu/Spark/Task.html">Task</a> | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28target%3AString%2Cmessage%3APubSub%3A%3AMessage%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28target%3AString%2Cmessage%3APubSub%3A%3AMessage%2Ctask%3ATask%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/spark/session.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/spark/session.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2574,23 +2585,23 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/spark/session.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/spark/session.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(target_target=@target,message_message=@message)-instance-method">
+    <div class="entry-detail" id="copy_with(target_target=@target,message_message=@message,task_task=@task)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(target _target = @target, message _message = @message)
+        def <strong>copy_with</strong>(target _target = @target, message _message = @message, task _task = @task)
 
-        <a class="method-permalink" href="#copy_with%28target_target%3D%40target%2Cmessage_message%3D%40message%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28target_target%3D%40target%2Cmessage_message%3D%40message%2Ctask_task%3D%40task%29-instance-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.23.0/src/azu/spark/session.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/spark/session.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2615,6 +2626,20 @@
         def <strong>target</strong> : String
 
         <a class="method-permalink" href="#target%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="task:Task|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>task</strong> : <a href="../../Azu/Spark/Task.html">Task</a> | Nil
+
+        <a class="method-permalink" href="#task%3ATask%7CNil-instance-method">#</a>
       </div>
       
       <br/>

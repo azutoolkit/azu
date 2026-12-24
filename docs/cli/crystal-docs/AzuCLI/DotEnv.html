@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.2.0">
+<meta name="crystal_docs.project_version" content="0.2.1">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::DotEnv - azu_cli 0.2.0</title>
+  <title>AzuCLI::DotEnv - azu_cli 0.2.1</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.2.0
+        0.2.1
       </span>
     </div>
   </div>
@@ -2441,6 +2441,13 @@ trust is still unsafe: <code>serve</code>, <code>test</code>, <code>db:*</code> 
       </li>
     
       <li class="entry-summary">
+        <a href="#applied-class-method" class="signature"><strong>.applied</strong></a>
+        
+          <div class="summary"><p>The names this process took from <code>.env</code> files.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#load%28path%3AString%3D%22.env%22%29%3AArray%28String%29-class-method" class="signature"><strong>.load</strong>(path : String = <span class="s">&quot;.env&quot;</span>) : Array(String)</a>
         
           <div class="summary"><p>Loads one file; returns the names it set.</p></div>
@@ -2456,6 +2463,13 @@ trust is still unsafe: <code>serve</code>, <code>test</code>, <code>db:*</code> 
     
       <li class="entry-summary">
         <a href="#parse%28source%3AString%2Corigin%3AString%3D%22%28string%29%22%29%3AHash%28String%2CString%29-class-method" class="signature"><strong>.parse</strong>(source : String, origin : String = <span class="s">&quot;(string)&quot;</span>) : Hash(String, String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#unloaded%28env%3AHash%28String%2CString%29%29%3AHash%28String%2CString%7CNil%29-class-method" class="signature"><strong>.unloaded</strong>(env : Hash(String, String)) : Hash(String, String | Nil)</a>
+        
+          <div class="summary"><p>For a program that reads the <code>.env</code> files itself: <code>env</code>, without what this process took from them.</p></div>
         
       </li>
     
@@ -2516,6 +2530,26 @@ trust is still unsafe: <code>serve</code>, <code>test</code>, <code>db:*</code> 
       </div>
     </div>
   
+    <div class="entry-detail" id="applied-class-method">
+      <div class="signature">
+        
+        def self.<strong>applied</strong>
+
+        <a class="method-permalink" href="#applied-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The names this process took from <code>.env</code> files. A program it starts would see them as set in the shell, where they
+win over the program's own <code>.env.&lt;environment&gt;</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="load(path:String=&quot;.env&quot;):Array(String)-class-method">
       <div class="signature">
         
@@ -2561,6 +2595,25 @@ trust is still unsafe: <code>serve</code>, <code>test</code>, <code>db:*</code> 
 
         <a class="method-permalink" href="#parse%28source%3AString%2Corigin%3AString%3D%22%28string%29%22%29%3AHash%28String%2CString%29-class-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="unloaded(env:Hash(String,String)):Hash(String,String|Nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>unloaded</strong>(env : Hash(String, String)) : Hash(String, String | Nil)
+
+        <a class="method-permalink" href="#unloaded%28env%3AHash%28String%2CString%29%29%3AHash%28String%2CString%7CNil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>For a program that reads the <code>.env</code> files itself: <code>env</code>, without what this process took from them.</p>
+        </div>
       
       <br/>
       <div>
