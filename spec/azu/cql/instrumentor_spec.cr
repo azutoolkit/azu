@@ -382,6 +382,36 @@ describe Azu::CQL do
     adapter.connection_source.should eq "crystal-db pool"
   end
 
+  it "describes the tables and the migrations of the attached schema" do
+    schema = build_schema
+    Azu::CQL::SchemaAdapter.new(schema).schema_snapshot.not_nil!["migrations"].as_a.should be_empty
+
+    schema.exec("CREATE TABLE cql_schema_migrations (id INTEGER PRIMARY KEY, name TEXT, version BIGINT, created_at TEXT, updated_at TEXT)")
+    schema.exec("INSERT INTO cql_schema_migrations (name, version, created_at) VALUES ('CreateAuthors', 1, '2026-01-01'), ('CreateBooks', 2, '2026-01-02')")
+    snapshot = Azu::CQL::SchemaAdapter.new(schema).schema_snapshot.not_nil!
+
+    snapshot["tables"].as_a.map(&.["name"].as_s).should eq ["authors", "books"]
+    snapshot["migration_version"].should eq "2"
+    snapshot["migrations"].as_a.map(&.["name"].as_s).should eq ["CreateBooks", "CreateAuthors"]
+    snapshot["migrations"][0].should eq({"version" => "2", "name" => "CreateBooks", "status" => "applied", "applied_at" => "2026-01-02"})
+  end
+
+  it "reads the migrations of a snapshot taken every second only now and then" do
+    schema = build_schema
+    adapter = Azu::CQL::SchemaAdapter.new(schema)
+    names = -> { adapter.schema_snapshot.not_nil!["migrations"].as_a.map(&.["name"].as_s) }
+
+    with_fake_clock do |clock|
+      names.call.should be_empty
+      schema.exec("CREATE TABLE cql_schema_migrations (id INTEGER PRIMARY KEY, name TEXT, version BIGINT, created_at TEXT, updated_at TEXT)")
+      schema.exec("INSERT INTO cql_schema_migrations (name, version) VALUES ('CreateAuthors', 1)")
+      names.call.should be_empty
+
+      clock.advance(Azu::CQL::SchemaAdapter::MIGRATIONS_AGE)
+      names.call.should eq ["CreateAuthors"]
+    end
+  end
+
   it "honours database.instrument = false" do
     schema = Azu::CQL.attach(build_schema)
     store.clear
