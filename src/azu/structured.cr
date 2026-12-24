@@ -76,6 +76,9 @@ module Azu
       Result(T).new(nil, [Problem.new(ex.attribute || "", ex.message || "The value does not match the contract")])
     rescue ex : JSON::ParseException
       Result(T).new(nil, [Problem.new("", "Not valid JSON: #{ex.message}")])
+    rescue ex : Time::Format::Error | ArgumentError
+      # A `Time` or `UUID` that does not parse raises its own error, which names no field.
+      Result(T).new(nil, [Problem.new("", "A value does not match the contract: #{ex.message}")])
     end
 
     # The JSON Schema (2020-12) of `type`, self-contained (`$defs`), as JSON.

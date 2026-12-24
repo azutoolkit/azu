@@ -1,5 +1,6 @@
 require "../../spec_helper"
 require "../../../src/azu/runs/runs"
+require "../../../src/azu/ai/testing"
 
 # Runs in a namespace of their own, so nothing else on the spec Redis is touched or seen, over a Redis pool of their
 # own: other specs kill the connections of JoobQ's shared pool (pub_sub_spec kills every client that last published).
@@ -69,6 +70,28 @@ class AzuSpecRunAsk
     raise "the post after the call failed" if self.class.attempts == 1
     answer
   end
+end
+
+struct AzuSpecRunTriage
+  include Azu::Request
+  getter severity : Int32
+  validate severity, gte: 1, lte: 4
+end
+
+# Asks for a typed answer, then fails once.
+class AzuSpecRunTyped
+  class_property attempts = 0
+
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : Int32
+    self.class.attempts += 1
+    severity = Azu::AI.ask(AzuSpecRunTriage, "My card is refused").severity
+    raise "the post after the call failed" if self.class.attempts == 1
+    severity
+  end
+end
+
+Azu::Runs.define "spec-typed", timeout: 1.minute do
+  step :triage, AzuSpecRunTyped, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
 end
 
 Azu::Runs.define "spec-ask", timeout: 1.minute do
@@ -162,6 +185,33 @@ describe Azu::Runs do
     ensure
       listening = false
     end
+  end
+
+  it "asks a model of azu/ai no second time when its step is retried, the correction included" do
+    model = Azu::AI.fake { |request| request.messages.size == 1 ? %({"severity": 9}) : %({"severity": 2}) }
+    with_worker do
+      id = Azu::Runs.start("spec-typed", nil, principal: ada)
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      Azu::Runs.output(id, principal: ada).not_nil!["triage"].should eq 2
+      AzuSpecRunTyped.attempts.should eq 2
+      model.requests.size.should eq 2
+    end
+  ensure
+    Azu::AI.unfake
+  end
+
+  it "asks again for a typed answer that was wrong twice when the step is retried" do
+    AzuSpecRunTyped.attempts = 1 # past the failure of its own
+    asked = 0
+    Azu::AI.fake { (asked += 1) < 3 ? %({"severity": 9}) : %({"severity": 2}) }
+    with_worker do
+      id = Azu::Runs.start("spec-typed", nil, principal: ada)
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      Azu::Runs.output(id, principal: ada).not_nil!["triage"].should eq 2
+      asked.should eq 3
+    end
+  ensure
+    Azu::AI.unfake
   end
 
   it "memoizes by step and key, and only inside a step" do

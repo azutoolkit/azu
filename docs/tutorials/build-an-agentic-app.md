@@ -156,9 +156,9 @@ Azu::Runs.approve(expense.run_id, "review", principal: principal!, approve: deci
 
 ## Step 5: The model step
 
-`Classify` calls the model through [`Azu::LLM.call`](../reference/api/llm.md). Azu ships no model client: the
-block calls whichever one the app has. Here it is `Expenses.model`, a stand-in that reads keywords, so the example
-runs without a key.
+`Classify` calls the model through [`Azu::LLM.call`](../reference/api/llm.md). The block calls
+any client the app has. Here it is `Expenses.model`, a stand-in that reads keywords, so the example runs without a
+key. To ask a real model, use [`Azu::AI`](../reference/api/ai.md).
 
 <!-- skip -->
 ```crystal
