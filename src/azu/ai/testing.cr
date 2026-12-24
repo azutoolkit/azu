@@ -40,13 +40,46 @@ module Azu
     # model.requests.first.system.should eq "You sort tickets."
     # ```
     def self.fake(&block : Request -> String | Answer | Reply) : Fake
-      fake = Fake.new(&block)
-      config.client = fake
-      fake
+      @@faked = Fake.new(&block)
+    end
+
+    # A fake's answer that asks for a tool, by the name the model is told:
+    #
+    # ```
+    # Azu::AI.fake do |request|
+    #   request.messages.last.results.empty? ? Azu::AI.use("expenses_submit", {amount_cents: 1250}) : "Filed."
+    # end
+    # ```
+    #
+    # `and_use` on the reply asks for another one in the same turn.
+    def self.use(tool : String, arguments = {} of String => String, text : String = "") : Reply
+      Reply.new(Answer.new(text), Stop::ToolUse).and_use(tool, arguments)
+    end
+
+    struct Reply
+      def and_use(tool : String, arguments = {} of String => String) : Reply
+        call = ToolCall.new("call_#{Random.rand(Int32::MAX)}", tool, JSON.parse(arguments.to_json).as_h)
+        Reply.new(answer, Stop::ToolUse, calls + [call])
+      end
     end
 
     def self.unfake : Nil
+      @@faked = nil
       config.client = nil
+    end
+
+    @@faked : Fake?
+
+    # :nodoc:
+    def self.faked? : Fake?
+      @@faked
+    end
+
+    class Configuration
+      # The fake answers for every app of the process: a request is served with the configuration of its own app.
+      def client : Client
+        AI.faked? || previous_def
+      end
     end
   end
 end

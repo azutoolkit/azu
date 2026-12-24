@@ -158,10 +158,12 @@ Azu::Runs.approve(expense.run_id, "review", principal: principal!, approve: deci
 
 `Classify` calls the model through [`Azu::LLM.call`](../reference/api/llm.md). The block calls
 any client the app has. Here it is `Expenses.model`, a stand-in that reads keywords, so the example runs without a
-key. To ask a real model, use [`Azu::AI`](../reference/api/ai.md).
+key. With `AI_API_KEY` set, `app.cr` drops the stand-in and the step asks a real model with
+[`Azu::AI.ask(Sorted, prompt)`](../reference/api/ai.md), whose answer can only be one of the categories.
 
 <!-- skip -->
 ```crystal
+# without a key
 category = Azu::LLM.call(model: "expenses-classifier", prompt: prompt) do |call|
   answer = Expenses.model.call(prompt)
   call.tokens(answer.tokens_in, answer.tokens_out)
@@ -195,7 +197,23 @@ end
 The page signs which expense it shows into the component's session (`session: {"expense" => id}`), so a browser
 cannot subscribe to another one.
 
-## Step 7: Test it
+## Step 7: A helper on your own page
+
+Agents outside the app use its tools over MCP. `helper.cr` lets ada use the same tools in plain words, through
+[`Azu::AI::Assistant`](../reference/api/ai.md#assistants):
+
+<!-- skip -->
+```crystal
+Azu::AI::Assistant.new(for: principal, context: context, app: app, id: "helper",
+  tools: ["expenses_submit", "expenses_get", "expenses_withdraw"],
+  confirm: ["expenses_withdraw"], system: HELPER_SYSTEM)
+```
+
+The endpoints see an agent called `helper` that acts for ada, so `require_delegation "expenses:submit"` holds for it: ada has that
+permission. It cannot approve anything, since `DecideEndpoint` is `humans_only!`. Withdrawing waits for ada's yes. The
+conversation is kept on the server, and `POST /helper/decision` goes on with it.
+
+## Step 8: Test it
 
 `spec/playground/agentic_app_spec.cr` drives the app the way an agent and a person do, with the
 [test client](../reference/api/testing.md) and a Redis namespace of its own. Three of its checks are worth
@@ -244,7 +262,7 @@ It finds a seed where the agent was told the withdrawal succeeded and the expens
 is moves the state to `Paying` under the lock before it calls the provider, so a withdrawal during the call is
 refused, and `bin/expenses_sim --seeds 200 --chaos` stays green. CI runs both.
 
-## Step 8: Run it
+## Step 9: Run it
 
 ```bash
 crystal run playground/agentic_app/app.cr
@@ -256,6 +274,13 @@ MCP client to `http://127.0.0.1:4000/mcp` with the agent's token, ask it to file
 ```bash
 curl -X POST -H "Authorization: Bearer $BOB" -H "Content-Type: application/json" \
   -d '{"approve":true}' http://127.0.0.1:4000/expenses/1/decision
+```
+
+With `AI_API_KEY` set, ada can ask the helper:
+
+```bash
+curl -X POST -H "Authorization: Bearer $ADA" -H "Content-Type: application/json" \
+  -d '{"text":"File my lunch, 12.50"}' http://127.0.0.1:4000/helper
 ```
 
 `GET /expenses/1`, with ada's or bob's token, is the status page: it keeps the state live over Spark.

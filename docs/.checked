@@ -37,6 +37,7 @@ docs/how-to/real-time/broadcast-messages.md
 docs/how-to/real-time/create-websocket-channel.md
 docs/how-to/real-time/build-live-component.md
 docs/how-to/real-time/stream-server-sent-events.md
+docs/how-to/real-time/let-a-model-use-your-app.md
 docs/how-to/real-time/stream-a-model-answer.md
 docs/tutorials/building-live-components.md
 docs/tutorials/adding-websockets.md

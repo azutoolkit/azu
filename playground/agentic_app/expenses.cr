@@ -5,6 +5,8 @@
 #   an agent acting for a person (`require_delegation`), with a request contract the tool's schema comes from;
 # - the durable run `expense-approval`: the model step through `Azu::LLM.call` (replayed, not asked again, when the
 #   step is retried), an `approval` only a person may give, the payment, and compensations when a later step fails;
+# - the helper on the app's own page (`helper.cr`): a person asks in plain words, and a model uses the same tools for
+#   them through `Azu::AI::Assistant`;
 # - a Spark component that shows the expense's state live;
 # - `sim.cr`, which finds the race between paying and withdrawing in the first version of `Book#pay`.
 #
@@ -13,6 +15,7 @@
 require "../../src/azu"
 require "../../src/azu/runs/runs"
 require "../../src/azu/mcp/mcp"
+require "../../src/azu/ai/ai"
 require "./book"
 
 module Expenses
@@ -21,9 +24,18 @@ module Expenses
 
   CATEGORIES = %w[travel meals equipment other]
 
-  # The model behind the `classify` step. The default is a stand-in that reads keywords, so the example runs without
-  # a key; set it to a real client (it gets the prompt and returns the category and the tokens).
-  class_property model : Proc(String, Answer) = ->(prompt : String) {
+  # What a model answers when it sorts an expense.
+  struct Sorted
+    include Azu::Request
+
+    getter category : String
+
+    validate category, in: CATEGORIES
+  end
+
+  # The model behind the `classify` step when there is no key: a stand-in that reads keywords, so the example runs for
+  # everybody. `app.cr` sets it to nil when `AI_API_KEY` is set, and `Azu::AI` is asked.
+  class_property model : Proc(String, Answer)? = ->(prompt : String) {
     text = prompt.downcase
     category = if text =~ /flight|train|taxi|hotel/
                  "travel"
@@ -198,11 +210,15 @@ module Expenses
     def perform(input : RunInput, context : JoobQPro::Workflows::ActivityContext) : String
       expense = Expenses.book.find(input.id) || raise JoobQPro::Workflows::NonRetryableError.new("no expense #{input.id}")
       prompt = "Sort this expense into one of #{CATEGORIES.join(", ")}: #{expense.description}"
-      category = Azu::LLM.call(model: "expenses-classifier", prompt: prompt) do |call|
-        answer = Expenses.model.call(prompt)
-        call.tokens(answer.tokens_in, answer.tokens_out)
-        answer.category
-      end
+      category = if stand_in = Expenses.model
+                   Azu::LLM.call(model: "expenses-classifier", prompt: prompt) do |call|
+                     answer = stand_in.call(prompt)
+                     call.tokens(answer.tokens_in, answer.tokens_out)
+                     answer.category
+                   end
+                 else
+                   Azu::AI.ask(Sorted, prompt).category
+                 end
       Expenses.book.categorize(input.id, CATEGORIES.includes?(category) ? category : "other")
       category
     end

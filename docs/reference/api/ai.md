@@ -1,5 +1,5 @@
 ---
-description: "Azu::AI: ask Claude, OpenAI, Gemini, Grok or a model server of your own, get typed answers checked by a request contract, and fake the model in specs."
+description: "Azu::AI: ask Claude, OpenAI, Gemini, Grok or a model server of your own, get typed answers checked by a request contract, let the model use your endpoints, and fake the model in specs."
 ---
 
 # AI
@@ -70,7 +70,8 @@ such as `claude-opus-5-5`.
 | `AI.ask(T, prompt, ...)` | `T` | `T` is an `Azu::Request`. The same options |
 | `AI::Message.user(text)`, `.assistant(text)` | `Message` | One turn of a conversation |
 
-An `Answer` has `text`, `model`, `tokens_in` and `tokens_out`.
+An `Answer` has `text`, `model`, `tokens_in` and `tokens_out`. `tokens_in` includes tokens the provider read from or wrote to its
+cache.
 
 ## Streaming
 
@@ -123,6 +124,70 @@ Providers accept only a part of JSON Schema, so the schema is changed before it 
 
 `@[Azu::Doc("...")]` on a field tells the model what belongs there.
 
+## Assistants
+
+`require "azu/ai/assistant"` (it loads `azu/ai` and `azu/mcp`) lets a model use the app's own
+[`mcp_tool`](mcp.md) endpoints for a person. [Let a model use your app](../../how-to/real-time/let-a-model-use-your-app.md) shows it
+in a page.
+
+<!-- skip -->
+```crystal
+helper = Azu::AI::Assistant.new(for: principal!, context: context, tools: ["expenses_submit", "expenses_get"])
+turn = helper.ask("File my lunch, 12.50")
+turn.text
+```
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `Assistant.new(for:, tools:, system: nil, confirm: [], context: nil, app: App.default, id: "assistant", model: nil, effort: nil, max_tokens: nil, limits: nil, key: nil)` | `Assistant` | Begins a conversation. `context` is the request, which the person's sign-in is checked with before each call. `id` is how the endpoints see the agent |
+| `Assistant.from_json(json, for:, context: nil, app: App.default, id: "assistant", limits: nil, key: nil)` | `Assistant` | Goes on with one, for the same person and provider |
+| `#ask(question) { \|call\| }` | `Turn` | The block, which may be left out, gets each call before it runs |
+| `#decide(question, approve:) { \|call\| }` | `Turn` | The person's answer to the calls that wait. `question` is `Turn#question` |
+| `#resume { \|call\| }` | `Turn` | Goes on after a limit or an error, with the limits counted anew |
+| `#calls` | `Array(Call)` | The calls since the last question, also after an error |
+| `#to_json` | `String` | The conversation. Keep it on the server |
+
+A `Turn` is `finished?`, `waiting?` or `limited?`. It has the `text`, the `calls`, the `pending` calls and their `question`, the
+`limit` that was reached, `tokens_in` and `tokens_out`. A `Call` has the `tool`, its `title`, the `arguments`, the `outcome` (`Open`,
+`Ok`, `Failed`, `Declined`, `Dropped`) and the `result`.
+
+- **Who calls.** The endpoints see an `Auth::Agent` with the person as its `delegator` and the person's roles and permissions (those that are also in
+  its scopes, where the person's token has fewer). It passes `require_delegation` for scopes the person has. It never counts as verified by a second factor, and `humans_only!` routes are no
+  tools. The person must be a person: not an agent, and not one who is still enrolling.
+- **Access rules need `config.auth`**, as for any request.
+- **Which tools.** Only those named. A name the model makes up, and arguments that break the contract, go back to it as an error it
+  can correct.
+- **Waiting for a person.** A tool with `confirm: true`, or named in `confirm:`, does not run before `decide`. The other calls of the
+  same turn run first. A decision counts once, for the calls that were shown, for `limits.decision_time`. All calls that wait are
+  decided together. A new question while one waits is a no.
+- **What runs.** Calls run one after another, and only when the model stopped to use tools: a declined or cut-off answer runs nothing.
+- **The conversation** goes back to the model as it was, its thinking included. It continues with the provider, the model, the instructions
+  and the tools it began with; a tool removed from the app since answers an error.
+- **Untrusted text.** What tools return can steer the model. Name few tools, and confirm what cannot be taken back.
+- **Log.** Each call is logged by the tool's name and its outcome, without arguments or results. When an endpoint raises, the path of
+  the call is logged with the error, as for any MCP call.
+- **In a run's step** finished model calls, tool calls and decisions are kept, so a retry does not repeat them; a call that
+  failed is kept as failed, and the model was told. A tool that was cut off halfway may run again: use tools there that can be
+  repeated. Several assistants in one step are told apart by the order they are made in. When that order can change on a retry
+  (fibers), give each a `key:`.
+
+### Limits
+
+`config.ai.limits`, or `limits:` for one assistant, is an `Azu::AI::Assistant::Limits`:
+
+| Limit | Default | For one question |
+| --- | --- | --- |
+| `steps` | 10 | Requests to the model |
+| `calls` | 50 | Tool calls |
+| `tokens` | 200,000 | Tokens in and out. The conversation counts again at every step, as the provider bills it |
+| `time` | 10 minutes | |
+| `result_size` | 50,000 | The characters of one tool's result the model is given. It is told of a cut |
+| `decision_time` | 1 day | How long a person has to decide |
+
+A limit is looked at between two steps, so the last step can go over it. `config.ai.decisions` is the cache store that counts
+decisions, by default in this process only: with several servers set an `Azu::Cache::RedisStore`. In a strict environment the app
+logs a warning at start while it is not set.
+
 ## Errors
 
 All inherit from `Azu::AI::Error`. No message holds the key. The message of `Unusable` may hold a sentence of the
@@ -136,6 +201,7 @@ provider's (200 characters at most), which may quote the request.
 | `Rejected` | The provider did not accept the key, or the key may not do what was asked |
 | `Unusable` | The provider refused the request (an unknown model, for example) or answered something that cannot be read |
 | `SchemaFailed` | An `Unusable`: twice, the model could not write an answer of the asked shape |
+| `Refused` | An [assistant](#assistants) does not go on: another person's conversation, a decision that came too late or twice, a sign-in that ended |
 | `Stopped` | A streamed answer was stopped with its handle |
 | `UnsupportedSchema` | See [Typed answers](#typed-answers) |
 | `NotConfigured` | A key, a model or an address is missing or wrong |
@@ -173,14 +239,16 @@ end
 give it a moment: `view.trigger("ask", question: "Hi").settle(50.milliseconds)`.
 
 The block gives the text of the answer, an `AI::Answer`, or an `AI::Reply` with the reason the model stopped. It may raise:
-`raise Azu::AI::Unavailable.new("busy")`. To ask a real model from a spec, set
-`config.ai.client = Azu::AI::Http.new(config.ai)`.
+`raise Azu::AI::Unavailable.new("busy")`. `Azu::AI.use("notes_write", {text: "Milk"})` is a reply that asks for a tool. The fake answers
+for every app of the process. To ask a real model from a spec, call `Azu::AI.unfake` and
+set `config.ai.client = Azu::AI::Http.new(config.ai)`.
 
 ## What it does not do
 
-- **Tools and agents:** the model cannot call anything.
-- **Images, files, prompt caching and embeddings.**
-- **A limit on spending:** it counts tokens and does not stop at a sum.
+- **Images, files and embeddings.** Prompt caching is used by assistants only.
+- **A limit on spending across questions:** an assistant stops at a number of tokens for one question.
+- **In an assistant:** text while it is written, tools in parallel, tools that are not endpoints, tools of other MCP servers,
+  shortening a long conversation.
 
 ## See also
 
