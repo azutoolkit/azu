@@ -1,0 +1,36 @@
+# Runs live/check.sh against the real Claude. On the test kit's branch only: it never lands on master.
+name: Live check
+on:
+  push:
+    branches: ["claude/azu-live-check-*"]
+permissions:
+  contents: read
+concurrency:
+  group: live-check
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: crystallang/crystal:1.22.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install tools and shards
+        run: |
+          apt-get update -qq && apt-get install -y -qq redis-server lld libsqlite3-dev >/dev/null
+          shards install
+      - name: Ask Claude
+        shell: bash
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+        run: |
+          if [ -n "$AI_API_KEY" ]; then live/check.sh; exit; fi
+          echo "::notice::The secret AI_API_KEY is not there yet. A made-up key shows that the rest works: Claude must refuse it."
+          AI_API_KEY=sk-ant-api03-made-up-key-0000 live/check.sh || code=$?
+          [ "${code:-0}" = 2 ] && grep -q "HTTP 401" live/out/report.txt
+      - name: Logs of a failed run
+        if: failure()
+        shell: bash
+        run: for f in live/out/*.log live/out/*.build; do echo "== $f"; tail -n 60 "$f"; done

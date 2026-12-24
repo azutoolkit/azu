@@ -7,6 +7,8 @@ approvals example). This branch is a test kit. It is not for review and does not
 AI_API_KEY=... live/check.sh
 ```
 
+In GitHub Actions `.github/workflows/live-check.yml` runs it on every push to this branch, with the repository secret `AI_API_KEY`.
+
 It needs Crystal and `redis-server`, takes port 4555 (the server) and 6399 (a Redis of its own), and costs well under a
 dollar with the default model. `AI_MODEL` and `AI_PROVIDER` work as in `docs/reference/api/ai.md`; what only Claude has
 (thinking blocks, the cache) is then reported as not checked. The key is never printed, and the last check looks for it in the logs.
