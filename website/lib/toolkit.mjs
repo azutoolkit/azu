@@ -242,10 +242,10 @@ export const projects = [
     short: "Creates projects and generates scaffolds, models, frontends, mailers and authentication.",
     tagline: "The command line for the Azu Toolkit.",
     lead: "It creates Azu projects, generates code, manages the CQL database and runs a development server that rebuilds when your sources change.",
-    facts: ["MIT", "Crystal 1.22.1+", "Web, API and CLI projects"],
+    facts: ["MIT", "Crystal 1.22.1+", "Web, API, CLI and agentic projects"],
     features: [
-      ["Project generator", "<code>azu new</code> creates a web, API or CLI project. <code>--docker</code> adds a multi-stage Dockerfile; a GitHub Actions workflow comes by default."],
-      ["Generators", "Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, jobs, mailers and feature flags."],
+      ["Project generator", "<code>azu new</code> creates a web, API or CLI project, or with <code>--type agentic</code> an app that AI agents use for the people who sign in. <code>--docker</code> adds a multi-stage Dockerfile; a GitHub Actions workflow comes by default."],
+      ["Generators", "Models, endpoints, CRUD scaffolds, migrations, services, requests, pages, channels, jobs, mailers and feature flags; policies, model questions, durable runs and MCP tools for what agents do."],
       ["Frontends", "<code>azu new --frontend</code> sets up Vite, or Inertia with the page components of your choice; <code>scaffold --inertia</code> writes the CRUD pages as components, and <code>azu dev</code> runs Vite beside the app."],
       ["Authentication", "<code>azu generate auth</code> writes session sign-in; <code>--social</code> adds sign-in with Google, GitHub and other providers through Authly."],
       ["Database commands", "Create, migrate, roll back, seed, reset and status, on CQL migrations."],
