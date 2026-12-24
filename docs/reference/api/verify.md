@@ -31,13 +31,19 @@ Azu::Verify.findings.each { |finding| puts finding.line }
 | `runs.ends` | error | A run whose `continue_as_new` has no `only_if` and no `max_runs`. Also runs that start each other as child workflows, in a cycle, with no condition on the way. Neither chain ever ends |
 | `runs.waits` | error | A `wait_for` or `approval` step with no `timeout:`, in a run with no timeout and outside a scope with one. It can wait forever |
 | `runs.compensation` | warning | In a run that declares any `compensate:`, an activity without one that runs before a later step. When the later step fails, what it did is not undone. The `<id>-decision` step azu adds after an approval is not counted |
-| `access.admin_mfa` | error | A route that needs a privileged role but not MFA. With `c.auth.roles` set, a role above a privileged one counts too |
+| `access.admin_mfa` | error | A route that needs a privileged role but not MFA. With `c.auth.roles` set in the app that declares the route, a role above a privileged one counts too |
 | `access.agent_writes` | warning | A `POST`, `PUT`, `PATCH` or `DELETE` route that invites agents (`agents_allowed!`, or an `mcp_tool`) without `require_delegation`. An agent can then make the change for no person |
 | `access.public_writes` | warning | A public write route that also skips the CSRF check (`csrf_exempt!`). Any page on the web can call it; make sure it checks a signature or a token itself |
 
 Each route is read with the requirement that applies to it. That is its own requirement, its scope's or its
 endpoint's, else the `c.auth` default for its verb (`Router::Route#effective_requirement`). The `HEAD` route azu adds
-beside each `GET` has the same rules, so it is not listed. The run checks find nothing when azu/runs is not loaded.
+beside each `GET` has the same rules, so it is not listed.
+
+A [mounted app](../../how-to/apps/mount-an-app.md) serves its routes with its own configuration, so they are read with
+that app's `c.auth`: its verb defaults and its role hierarchy, not those of the app it is mounted in.
+`privileged_roles` is one list for all of them.
+
+The run checks find nothing when azu/runs is not loaded.
 
 ## API
 
