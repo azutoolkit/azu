@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.3.1">
+<meta name="crystal_docs.project_version" content="0.4.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Generate - azu_cli 0.3.1</title>
+  <title>AzuCLI::Commands::Generate - azu_cli 0.4.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.3.1
+        0.4.0
       </span>
     </div>
   </div>
@@ -1187,6 +1187,46 @@
       
         <ul>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agentic" data-name="azucli::generate::agentic">
+      <a href="../../AzuCLI/Generate/Agentic.html">Agentic</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agentic/Refunds" data-name="azucli::generate::agentic::refunds">
+      <a href="../../AzuCLI/Generate/Agentic/Refunds.html">Refunds</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Agentic/Refunds/Tree" data-name="azucli::generate::agentic::refunds::tree">
+      <a href="../../AzuCLI/Generate/Agentic/Refunds/Tree.html">Tree</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agents" data-name="azucli::generate::agents">
+      <a href="../../AzuCLI/Generate/Agents.html">Agents</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Agents/Tree" data-name="azucli::generate::agents::tree">
+      <a href="../../AzuCLI/Generate/Agents/Tree.html">Tree</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/AI" data-name="azucli::generate::ai">
       <a href="../../AzuCLI/Generate/AI.html">AI</a>
       
@@ -1374,6 +1414,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Template" data-name="azucli::generate::template">
       <a href="../../AzuCLI/Generate/Template.html">Template</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/TemplateFiles" data-name="azucli::generate::templatefiles">
+      <a href="../../AzuCLI/Generate/TemplateFiles.html">TemplateFiles</a>
       
     </li>
   
@@ -2469,7 +2514,7 @@ generator runs: the resource generators have their own rules, these are the othe
       
     
       <dt class="entry-const" id="MENU">
-        <strong>MENU</strong> = <code>[{<span class="s">&quot;scaffold&quot;</span>, <span class="s">&quot;model, endpoints, requests, pages&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;model&quot;</span>, <span class="s">&quot;CQL model + its migration&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;endpoint&quot;</span>, <span class="s">&quot;Endpoint(Request, Response)&quot;</span>, <span class="s">&quot;posts index show&quot;</span>}, {<span class="s">&quot;service&quot;</span>, <span class="s">&quot;business logic&quot;</span>, <span class="s">&quot;post_publisher publish:Bool&quot;</span>}, {<span class="s">&quot;page&quot;</span>, <span class="s">&quot;page response + template&quot;</span>, <span class="s">&quot;post_card title:string&quot;</span>}, {<span class="s">&quot;request&quot;</span>, <span class="s">&quot;request contract&quot;</span>, <span class="s">&quot;post_search query:string&quot;</span>}, {<span class="s">&quot;component&quot;</span>, <span class="s">&quot;Static HTML component&quot;</span>, <span class="s">&quot;user_card name:string&quot;</span>}, {<span class="s">&quot;spark&quot;</span>, <span class="s">&quot;Spark live component&quot;</span>, <span class="s">&quot;counter count:int32 --page&quot;</span>}, {<span class="s">&quot;spark:scaffold&quot;</span>, <span class="s">&quot;Live database CRUD&quot;</span>, <span class="s">&quot;product name:string price_cents:int32&quot;</span>}, {<span class="s">&quot;channel&quot;</span>, <span class="s">&quot;WebSocket channel&quot;</span>, <span class="s">&quot;chat&quot;</span>}, {<span class="s">&quot;policy&quot;</span>, <span class="s">&quot;who may do what with a record&quot;</span>, <span class="s">&quot;post update destroy --owner user_id&quot;</span>}, {<span class="s">&quot;mcp_tool&quot;</span>, <span class="s">&quot;endpoint AI agents call&quot;</span>, <span class="s">&quot;search_posts query:string --read-only&quot;</span>}, {<span class="s">&quot;ai&quot;</span>, <span class="s">&quot;question to a model&quot;</span>, <span class="s">&quot;ticket_triage summary:string&quot;</span>}, {<span class="s">&quot;run&quot;</span>, <span class="s">&quot;durable run of steps&quot;</span>, <span class="s">&quot;refund prepare confirm:approval issue&quot;</span>}, {<span class="s">&quot;job&quot;</span>, <span class="s">&quot;JoobQ job&quot;</span>, <span class="s">&quot;publish_post post_id:int64&quot;</span>}, {<span class="s">&quot;migration&quot;</span>, <span class="s">&quot;schema change&quot;</span>, <span class="s">&quot;add_slug_to_posts slug:string&quot;</span>}, {<span class="s">&quot;mailer&quot;</span>, <span class="s">&quot;Azu::Mailer + templates&quot;</span>, <span class="s">&quot;user welcome&quot;</span>}, {<span class="s">&quot;feature&quot;</span>, <span class="s">&quot;feature flag&quot;</span>, <span class="s">&quot;new_checkout&quot;</span>}, {<span class="s">&quot;middleware&quot;</span>, <span class="s">&quot;HTTP handler&quot;</span>, <span class="s">&quot;request_timer&quot;</span>}, {<span class="s">&quot;auth&quot;</span>, <span class="s">&quot;session authentication&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;joobq&quot;</span>, <span class="s">&quot;JoobQ setup&quot;</span>, <span class="s">&quot;&quot;</span>}]</code>
+        <strong>MENU</strong> = <code>[{<span class="s">&quot;scaffold&quot;</span>, <span class="s">&quot;model, endpoints, requests, pages&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;model&quot;</span>, <span class="s">&quot;CQL model + its migration&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;endpoint&quot;</span>, <span class="s">&quot;Endpoint(Request, Response)&quot;</span>, <span class="s">&quot;posts index show&quot;</span>}, {<span class="s">&quot;service&quot;</span>, <span class="s">&quot;business logic&quot;</span>, <span class="s">&quot;post_publisher publish:Bool&quot;</span>}, {<span class="s">&quot;page&quot;</span>, <span class="s">&quot;page response + template&quot;</span>, <span class="s">&quot;post_card title:string&quot;</span>}, {<span class="s">&quot;request&quot;</span>, <span class="s">&quot;request contract&quot;</span>, <span class="s">&quot;post_search query:string&quot;</span>}, {<span class="s">&quot;component&quot;</span>, <span class="s">&quot;Static HTML component&quot;</span>, <span class="s">&quot;user_card name:string&quot;</span>}, {<span class="s">&quot;spark&quot;</span>, <span class="s">&quot;Spark live component&quot;</span>, <span class="s">&quot;counter count:int32 --page&quot;</span>}, {<span class="s">&quot;spark:scaffold&quot;</span>, <span class="s">&quot;Live database CRUD&quot;</span>, <span class="s">&quot;product name:string price_cents:int32&quot;</span>}, {<span class="s">&quot;channel&quot;</span>, <span class="s">&quot;WebSocket channel&quot;</span>, <span class="s">&quot;chat&quot;</span>}, {<span class="s">&quot;policy&quot;</span>, <span class="s">&quot;who may do what with a record&quot;</span>, <span class="s">&quot;post update destroy --owner user_id&quot;</span>}, {<span class="s">&quot;mcp_tool&quot;</span>, <span class="s">&quot;endpoint AI agents call&quot;</span>, <span class="s">&quot;search_posts query:string --read-only&quot;</span>}, {<span class="s">&quot;agents&quot;</span>, <span class="s">&quot;a person&#39;s own AI agents&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;ai&quot;</span>, <span class="s">&quot;question to a model&quot;</span>, <span class="s">&quot;ticket_triage summary:string&quot;</span>}, {<span class="s">&quot;run&quot;</span>, <span class="s">&quot;durable run of steps&quot;</span>, <span class="s">&quot;refund prepare confirm:approval issue&quot;</span>}, {<span class="s">&quot;job&quot;</span>, <span class="s">&quot;JoobQ job&quot;</span>, <span class="s">&quot;publish_post post_id:int64&quot;</span>}, {<span class="s">&quot;migration&quot;</span>, <span class="s">&quot;schema change&quot;</span>, <span class="s">&quot;add_slug_to_posts slug:string&quot;</span>}, {<span class="s">&quot;mailer&quot;</span>, <span class="s">&quot;Azu::Mailer + templates&quot;</span>, <span class="s">&quot;user welcome&quot;</span>}, {<span class="s">&quot;feature&quot;</span>, <span class="s">&quot;feature flag&quot;</span>, <span class="s">&quot;new_checkout&quot;</span>}, {<span class="s">&quot;middleware&quot;</span>, <span class="s">&quot;HTTP handler&quot;</span>, <span class="s">&quot;request_timer&quot;</span>}, {<span class="s">&quot;auth&quot;</span>, <span class="s">&quot;session authentication&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;joobq&quot;</span>, <span class="s">&quot;JoobQ setup&quot;</span>, <span class="s">&quot;&quot;</span>}]</code>
       </dt>
       
       <dd class="entry-const-doc">
@@ -2483,11 +2528,11 @@ generator runs: the resource generators have their own rules, these are the othe
       
     
       <dt class="entry-const" id="MIGRATION_GENERATORS">
-        <strong>MIGRATION_GENERATORS</strong> = <code>[<span class="s">&quot;model&quot;</span>, <span class="s">&quot;migration&quot;</span>, <span class="s">&quot;scaffold&quot;</span>, <span class="s">&quot;spark:scaffold&quot;</span>, <span class="s">&quot;api_resource&quot;</span>, <span class="s">&quot;api-resource&quot;</span>, <span class="s">&quot;auth&quot;</span>, <span class="s">&quot;authentication&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
+        <strong>MIGRATION_GENERATORS</strong> = <code>[<span class="s">&quot;model&quot;</span>, <span class="s">&quot;migration&quot;</span>, <span class="s">&quot;scaffold&quot;</span>, <span class="s">&quot;spark:scaffold&quot;</span>, <span class="s">&quot;api_resource&quot;</span>, <span class="s">&quot;api-resource&quot;</span>, <span class="s">&quot;auth&quot;</span>, <span class="s">&quot;authentication&quot;</span>, <span class="s">&quot;agents&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
       </dt>
       
       <dd class="entry-const-doc">
-        <p>The generators that write a schema migration (a model, its scaffold, the users and identities of auth).</p>
+        <p>The generators that write a schema migration (a model, its scaffold, the users and identities of auth, the agents).</p>
       </dd>
       
     

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.3.1">
+<meta name="crystal_docs.project_version" content="0.4.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>azu_cli 0.3.1</title>
+  <title>azu_cli 0.4.0</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.3.1
+        0.4.0
       </span>
     </div>
   </div>
@@ -1187,6 +1187,46 @@
       
         <ul>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agentic" data-name="azucli::generate::agentic">
+      <a href="AzuCLI/Generate/Agentic.html">Agentic</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agentic/Refunds" data-name="azucli::generate::agentic::refunds">
+      <a href="AzuCLI/Generate/Agentic/Refunds.html">Refunds</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Agentic/Refunds/Tree" data-name="azucli::generate::agentic::refunds::tree">
+      <a href="AzuCLI/Generate/Agentic/Refunds/Tree.html">Tree</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agents" data-name="azucli::generate::agents">
+      <a href="AzuCLI/Generate/Agents.html">Agents</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Agents/Tree" data-name="azucli::generate::agents::tree">
+      <a href="AzuCLI/Generate/Agents/Tree.html">Tree</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/AI" data-name="azucli::generate::ai">
       <a href="AzuCLI/Generate/AI.html">AI</a>
       
@@ -1374,6 +1414,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Template" data-name="azucli::generate::template">
       <a href="AzuCLI/Generate/Template.html">Template</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/TemplateFiles" data-name="azucli::generate::templatefiles">
+      <a href="AzuCLI/Generate/TemplateFiles.html">TemplateFiles</a>
       
     </li>
   
@@ -2352,8 +2397,8 @@ channels, session authentication, jobs and more), manages the CQL database and r
   </svg>
 </a>Features</h2>
 <ul>
-<li><strong>Project generator</strong> - <code>azu new</code> creates a web, API or CLI project; <code>--docker</code> adds a multi-stage Dockerfile, <code>--ci</code> a GitHub Actions workflow, <code>--frontend vite|inertia-react|inertia-vue|inertia-svelte</code> a Vite or Inertia frontend</li>
-<li><strong>Generators</strong> - models, endpoints, scaffolds (CRUD), migrations, services, requests, pages, channels, session authentication (with social sign-in: <code>--social github,google</code>), mailers, feature flags, jobs, and for AI: MCP tools, record policies, model questions and durable runs</li>
+<li><strong>Project generator</strong> - <code>azu new</code> creates a web, API or CLI project, or with <code>--type agentic</code> a web app AI agents use for the people who sign in; <code>--docker</code> adds a multi-stage Dockerfile, <code>--ci</code> a GitHub Actions workflow, <code>--frontend vite|inertia-react|inertia-vue|inertia-svelte</code> a Vite or Inertia frontend</li>
+<li><strong>Generators</strong> - models, endpoints, scaffolds (CRUD), migrations, services, requests, pages, channels, session authentication (with social sign-in: <code>--social github,google</code>), mailers, feature flags, jobs, and for AI: agents that people add and revoke, MCP tools, record policies, model questions and durable runs</li>
 <li><strong>Database commands</strong> - create, migrate, rollback, seed, reset, status (CQL migrations)</li>
 <li><strong>Development server</strong> - <code>azu dev</code> rebuilds (not a release build) and restarts when sources change; <code>azu serve</code> is the older <code>--production</code> variant</li>
 <li><strong>Diagnostics</strong> - <code>azu routes</code> lists the routes, <code>azu doctor</code> checks the environment, <code>azu console</code> opens Crystal's interpreter with the app loaded</li>
@@ -2424,6 +2469,7 @@ azu generate job SendEmail user_id:int64</code></pre>
 </a>Delivery</h2>
 <p>Generated web apps use <strong>daisyUI + Tailwind CSS</strong>, with ready-to-run local styles, light/dark themes, responsive navigation, CRUD forms, empty states and account avatars. Scaffolds and web index endpoints automatically add their sections to the shared navigation. Customize Jinja templates directly; use <code>npm ci</code> and <code>npm run watch:css</code> when changing styles. See <a href="docs/generators/ui.md">Generated UI and Navigation</a>.</p>
 <pre><code class="language-bash">azu new my_app --docker               # Dockerfile + .dockerignore (production image, non-root, /health check)
+azu new my_app --type agentic         # sign-in, AI agents over MCP, runs that wait for a person (needs Redis)
 azu new my_app --no-ci                # skip the GitHub Actions workflow
 azu new my_app --frontend inertia-react   # Vite + Inertia 3 (needs Node 22+)</code></pre>
 <p><code>scripts/e2e_generated_app.sh</code> and <code>scripts/e2e_docker.sh</code> (needs a docker daemon) build and boot generated projects; CI runs both.</p>

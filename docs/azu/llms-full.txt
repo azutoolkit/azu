@@ -3964,6 +3964,12 @@ through it file by file:
 - specs that send the request contract's edge cases, check the run and the access rules without running them, and a
   simulation that finds a race between paying and withdrawing.
 
+::: info
+Want an app to start from instead? The [Azu CLI](https://azutoolkit.org/docs/cli/getting-started/agentic-app) writes one: `azu new support --type agentic`
+has sign-in, a page where people add their agents, the gate, a durable run and a person's approval. This tutorial explains
+the parts.
+:::
+
 ## Prerequisites
 
 - [Getting started](/azu/tutorials/getting-started) and [Testing your app](/azu/tutorials/testing-your-app)
@@ -4054,13 +4060,13 @@ struct DecideEndpoint
 ## Step 3: The gate
 
 `server.cr` puts the handlers in front of the router. [`Handler::AgentGate`](/azu/reference/api/agents) guards
-`/mcp` and `/api/`: a request there gets in only with the bearer token of an agent it knows. The gate looks agents up
+`/mcp`, `/mcp/` (the MCP server answers at both) and `/api/`: a request there gets in only with the bearer token of an agent it knows. The gate looks agents up
 by the SHA-256 digest of their token, so the app never stores a token itself. `Handler::Authentication` signs people
 in with their bearer tokens, and keeps the principal the gate set.
 
 <!-- skip -->
 ```crystal
-gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "exp_") do |token, _context|
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/"], prefix: "exp_") do |token, _context|
   agents[Azu::Auth::AgentToken.digest(token)]?
 end
 mcp = Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("expenses", "1.0.0"),
@@ -8185,7 +8191,7 @@ principal. Put it before `Handler::Authentication`, which keeps that principal:
 AGENTS = {} of String => Azu::Auth::Agent # token digest => agent, in your database in practice
 
 app = Azu::App.default
-gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/v1/"], prefix: "app_",
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/v1/"], prefix: "app_",
   public_paths: ["/api/v1/openapi.json"]) do |token, _context|
   AGENTS[Azu::Auth::AgentToken.digest(token)]?
 end
@@ -20415,7 +20421,7 @@ returns the refusal code, or nil.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `paths` | `Enumerable(String)` | | The paths it guards. One ending in `/` is a prefix (`"/api/v1/"`); the others are exact (`"/mcp"`) |
+| `paths` | `Enumerable(String)` | | The paths it guards. One ending in `/` is a prefix (`"/api/v1/"`); the others are exact (`"/mcp"`). The MCP server also answers at `/mcp/`, so name both |
 | `lookup` (or a block) | `Proc(String, HTTP::Server::Context, Auth::Agent?)` | | The agent a bearer token belongs to, or nil |
 | `prefix` | `String?` | `nil` | With one, a token without this shape (`AgentToken.shaped?`) is refused before `lookup` runs |
 | `public_paths` | `Enumerable(String)` | `[]` | Exact paths inside `paths` that need no token (an OpenAPI document) |
@@ -20485,7 +20491,7 @@ app.config.auth.roles = [:member]
 app.config.auth.agents = :opt_in
 app.config.auth.authenticate { |_context| nil.as(Azu::Auth::Principal?) }
 
-gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/v1/"], prefix: "app_") do |token, _context|
+gate = Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/v1/"], prefix: "app_") do |token, _context|
   TOKENS[Azu::Auth::AgentToken.digest(token)]?
 end
 app.server(app.default_handlers([gate, Azu::Handler::Authentication.new(app.config)] of HTTP::Handler))
@@ -20507,6 +20513,9 @@ end
 ```
 
 `Azu::Policy` has the private helpers `agent?` and `human?`, which ask the principal.
+
+The [Azu CLI](https://azutoolkit.org/docs/cli/generators/agents) writes this for an app where people sign in: `azu generate agents` adds a page where
+each person creates and revokes agents of their own, a table with the digests of their tokens, and the gate.
 
 ## See also
 

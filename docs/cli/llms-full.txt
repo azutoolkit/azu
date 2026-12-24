@@ -487,6 +487,139 @@ azu db:status
 
 ---
 
+<!-- https://azutoolkit.org/docs/cli/getting-started/agentic-app -->
+# An app AI agents use
+
+`azu new --type agentic` creates a web app with sign-in, a page where people add their AI agents, an MCP server the agents
+connect to, and durable runs. It comes with one working example: an agent asks for a refund, a person approves it.
+
+## Overview & visual demo
+
+<figure><img src="../assets/agentic/refunds.png" alt="The refunds page: one refund waits with a model's assessment and the buttons Approve and Decline, another is issued"><figcaption><p>What the agent's person sees at <code>/refunds</code>.</p></figcaption></figure>
+
+```mermaid
+sequenceDiagram
+  participant Agent
+  participant App
+  participant Worker
+  participant Person
+  Agent->>App: request_refund (over MCP)
+  App->>Worker: starts the run
+  Worker->>Worker: a model assesses the reason
+  Person->>App: approves at /refunds
+  App->>Worker: the run goes on
+  Worker->>App: the refund is issued, once
+  Agent->>App: refund_status
+```
+
+No money moves. A comment in the run shows where your payment call goes.
+
+## Quickstart & command syntax
+
+### Create it and run it
+
+You need Crystal and a running Redis.
+
+```bash
+azu new support --type agentic
+cd support
+azu db:setup
+azu serve
+```
+
+In a second terminal, start the worker. It runs the steps of the runs; without it a refund stays "Being assessed".
+
+```bash
+azu jobs:worker
+```
+
+### Add an agent
+
+1. Open <http://localhost:4000/register>, sign up and sign in.
+2. Open **Agents**, give the agent a name and press **Create agent**.
+3. Copy the token. It is shown only this once.
+
+The page also shows the command for Claude Code. Any MCP client works: the address is `http://localhost:4000/mcp`, with the
+header `Authorization: Bearer <token>`.
+
+### Ask for a refund
+
+Tell your agent, for example: *"Ask for a refund of 12.50 for order A-1001. The mug arrived broken."* It calls the tool
+`request_refund`. Open **Refunds**: the request waits for you. Approve it, and the run marks it as issued. The agent sees
+that with `refund_status`.
+
+The agent cannot approve it. No tool does that, the page needs your session, and `RefundPolicy` and the run both refuse
+an agent. Another person does not see it, and neither do their agents.
+
+### The model's assessment
+
+Without a key the example works and shows no assessment. To get one, set the key of your provider in `.env` and restart the
+worker:
+
+```text
+AI_API_KEY=...
+```
+
+`src/initializers/ai.cr` names the provider and the model. The order number, the amount and the reason are sent to it. What
+it answers is shown as written by a model and decides nothing.
+
+::: warning
+In production the app does not boot without `AI_API_KEY` while the example is there. The project's README says how to
+take the model out.
+:::
+
+## Realistic output
+
+The tool `request_refund` answers the agent with:
+
+```json
+{"order_number":"A-1001","amount_cents":1250,"status":"requested"}
+```
+
+The status goes from `requested` to `approved` to `issued`, or ends as `declined`, or as `closed` when nobody answers within
+two days.
+
+Where things are:
+
+| File | What it does |
+|---|---|
+| `src/initializers/agents.cr` | Who gets in, and the MCP server |
+| `src/endpoints/agent_tools/` | The tools: `request_refund`, `refund_status` |
+| `src/runs/refund_run.cr` | The steps: assess, a person's approval, issue |
+| `src/ai/refund_assessment.cr` | The question to the model, and the rules its answer must keep |
+| `src/policies/refund_policy.cr` | Who may see and decide a refund |
+| `src/endpoints/refunds/` | The page and the decision |
+
+The specs beside them need no database, no Redis and no key.
+
+### Make it yours
+
+```bash
+azu generate mcp_tool FindOrder order_number:string --read-only
+azu generate run Onboarding prepare confirm:approval send
+azu generate policy Order cancel --owner user_id
+```
+
+Start without the refunds with `--no-example`. In a web app you already have, [`azu generate agents`](/cli/generators/agents)
+adds the agents page.
+
+## Do's and don'ts
+
+::: tip
+Do let a tool work only with the records of `AgentAccess.person(principal!)`, the person the agent works for.
+:::
+
+::: danger
+Don't offer a decision as a tool, and don't let code decide by what a model or an agent wrote.
+:::
+
+## See also
+
+- [Agents](/cli/generators/agents), [MCP tool](/cli/generators/mcp-tool), [Durable run](/cli/generators/run), [Model question](/cli/generators/ai), [Policy](/cli/generators/policy)
+- [azu runs:*](/cli/command-reference/azu-runs): look at a run, and cancel it, from the terminal
+
+---
+
 <!-- https://azutoolkit.org/docs/cli/getting-started/project-structure -->
 # Project structure
 
@@ -911,6 +1044,7 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `migration`  | A migration for a schema change                                         | [migration](/cli/generators/migration)            |
 | `policy`     | Who may do what with one record                                         | [policy](/cli/generators/policy)                  |
 | `mcp_tool`   | An endpoint AI agents call as a tool, behind a token                    | [MCP tool](/cli/generators/mcp-tool)              |
+| `agents`     | A page where a signed-in person creates and revokes their AI agents     | [agents](/cli/generators/agents)                  |
 | `ai`         | A question to a language model, with a checked answer                   | [model question](/cli/generators/ai)              |
 | `run`        | Steps that survive a restart and can wait for a person                  | [durable run](/cli/generators/run)                |
 | `component`, `validator`, `channel`, `mailer`, `feature`, `joobq`, `auth`, `api_resource`, `data:migration` | See each page | [component](/cli/generators/component), [custom validator](/cli/generators/custom-validator), [channel](/cli/generators/channel), [mailer](/cli/generators/mailer), [feature flag](/cli/generators/feature), [JoobQ](/cli/generators/joobq), [auth](/cli/generators/auth), [API resource](/cli/generators/api-resource), [data migration](/cli/generators/data-migration) |
@@ -4112,7 +4246,7 @@ require "azu/mcp"
 
 module AgentAccess
   # Every route of an agent's tool is below /agent/, so the gate covers it too.
-  PATHS = ["/mcp", "/agent/"]
+  PATHS = ["/mcp", "/mcp/", "/agent/"]
   # AGENT_TOKEN comes from the environment or the git-ignored .env. Development falls back to a random one that
   # nobody knows; production refuses to boot without it.
   DIGEST = Azu::Auth::AgentToken.digest(Azu::Env.secret("AGENT_TOKEN"))
@@ -4146,8 +4280,11 @@ mcp_tool "show_post", title: "Show a post"
 
 ### More than one agent
 
-`AgentAccess.find` gets a token and answers with the agent it belongs to. Replace its body with a lookup in a table to
-give each agent a token of its own.
+In a web project where people sign in, [`azu generate agents`](/cli/generators/agents) gives every person agents of their own, with a page
+to create and revoke them. The tools you generated keep working. After it, a new tool adds no `AGENT_TOKEN`, and
+`AgentAccess.person(principal!)` is the person the calling agent works for.
+
+Elsewhere, replace the body of `AgentAccess.find`: it gets a token and answers with the agent it belongs to.
 
 ## Do's and don'ts
 
@@ -4161,8 +4298,149 @@ Don't let a tool do what no agent should: ask a [policy](/cli/generators/policy)
 
 ## See also
 
+- [Agents](/cli/generators/agents)
 - [Policy](/cli/generators/policy)
 - [MCP reference](/azu/reference/api/mcp)
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/generators/agents -->
+# Agents
+
+`azu generate agents` gives the people of your app AI agents of their own. Each agent has a token, works for the person who
+added it, and stops working when that person revokes it.
+
+## Overview & visual demo
+
+<figure><img src="../assets/agentic/agents.png" alt="The agents page: a new token shown once with the command for Claude Code, a form to add an agent, and the list with Revoke buttons"><figcaption><p><code>/account/agents</code> right after creating an agent. This is the only time its token is shown.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  P["Signed-in person"] -- "creates, revokes" --> T["agents table<br/>(digest of the token)"]
+  A["AI agent"] -- "Bearer token" --> G["AgentGate"]
+  G -- "asks" --> T
+  G -- "unknown or revoked" --> X["401"]
+  G -- "agent, for its person" --> E["your tools"]
+```
+
+::: warning
+It is for web projects where people sign in: run [`azu generate auth`](/cli/generators/auth) first. In an API project, or without
+sign-in, the command writes nothing and says why.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g auth          # if people cannot sign in yet
+azu g agents
+azu db:migrate
+```
+
+It takes no name. Sign in, open `/account/agents` and add an agent. The page shows its token once, with the command that
+connects Claude Code. Any other MCP client connects to `https://<your host>/mcp` with the header
+`Authorization: Bearer <token>`.
+
+## Realistic output
+
+```text
+src/models/agent.cr                    the agent, with the digest of its token
+src/db/migrations/<version>_create_agents.cr
+src/db/schema.cr                       the table
+src/requests/agents/                   index, create, revoke
+src/pages/agents/index_page.cr
+src/endpoints/agents/                  /account/agents: index, create, revoke
+public/templates/<project>/agents/index_page.jinja
+src/initializers/agents.cr             who gets in, and the MCP server
+src/<project>.cr                       the gate and the MCP server in `handlers`, once
+public/templates/helpers/_sections.jinja   the link in the navigation
+spec/agents/agent_access_spec.cr
+spec/support/spec_agent.cr             the agent the specs use
+```
+
+```crystal [src/initializers/agents.cr]
+# AI agents: who gets in, and the MCP server that offers them the endpoints with `mcp_tool`. A signed-in person creates
+# an agent at /account/agents and gives its token to the client, which connects to /mcp with the header
+# `Authorization: Bearer <token>`. Without a known token nothing answers.
+require "azu/mcp"
+
+module AgentAccess
+  # The MCP server answers at /mcp and /mcp/. Every route of an agent's tool is below /agent/, so the gate covers it too.
+  PATHS = ["/mcp", "/mcp/", "/agent/"]
+  # What every token starts with, so that a leaked one is easy to recognise.
+  PREFIX = "agt_"
+
+  # The agent with this token digest, or nil. src/models/agent.cr puts the agents table here, and the specs an agent of
+  # their own (spec/support/spec_agent.cr), so they need no database. Until then nobody gets in.
+  class_property lookup : Proc(String, Azu::Auth::Agent?) = ->(_digest : String) { nil.as(Azu::Auth::Agent?) }
+
+  # The agent a token belongs to, or nil.
+  def self.find(token : String) : Azu::Auth::Agent?
+    lookup.call(Azu::Auth::AgentToken.digest(token))
+  end
+
+  # The person the calling agent works for. Use it in a tool to read and write what belongs to that person, and
+  # nothing else: 403 for anyone who acts for nobody.
+  def self.person(principal : Azu::Auth::Principal) : Azu::Auth::Principal
+    principal.as?(Azu::Auth::Agent).try(&.delegator) ||
+      raise Azu::Response::Error.new("An agent acting for a person is needed here", HTTP::Status::FORBIDDEN, [] of String)
+  end
+
+  def self.gate : Azu::Handler::AgentGate
+    Azu::Handler::AgentGate.new(paths: PATHS, prefix: PREFIX) { |token, _context| find(token) }
+  end
+
+  def self.mcp : Azu::MCP::Handler
+    Azu::MCP::Handler.new(Azu::App.default, info: Azu::MCP::Info.new("blog", "1.0.0"))
+  end
+end
+```
+
+### In a tool
+
+`AgentAccess.person` is the person the calling agent works for. Read and write only what belongs to that person:
+
+```crystal
+person = AgentAccess.person(principal!) # 403 for anyone who acts for nobody
+note = Note.new(user_id: person.id.to_i64, title: create_note_request.title)
+```
+
+### In a spec
+
+`SpecAgent::TOKEN` is the token of an agent that exists only in the specs, so they need no database:
+
+```crystal
+client = Azu::Testing::Client.new(handlers: chain).as_agent(SpecAgent::TOKEN)
+```
+
+### Moving from AGENT_TOKEN
+
+The first [`azu generate mcp_tool`](/cli/generators/mcp-tool) lets one agent in, by the `AGENT_TOKEN` of the environment. `azu generate
+agents` replaces that:
+
+- `src/initializers/agents.cr` is replaced when it is as `mcp_tool` wrote it. **The old token then opens nothing**: create an
+  agent on the page, give its token to the client, and remove `AGENT_TOKEN` from `.env`, `.env.example` and your deployment.
+- If you edited that file, it stays as it is and keeps deciding who gets in. What the table needs is written beside it, to
+  `src/initializers/agents_table.cr`, and the command says which line to change.
+- The specs of your tools are switched to `SpecAgent::TOKEN`.
+
+## Do's and don'ts
+
+::: tip
+Do leave decisions to people: let a [run](/cli/generators/run) wait at an `approval` step, and decide it in an endpoint a signed-in
+person calls.
+:::
+
+::: danger
+Don't log a token or store it. The app keeps its SHA-256 digest and last four characters; a lost token is replaced by a new agent.
+:::
+
+A person can have 20 agents at a time (`MOST` in `create_endpoint.cr`). Tokens do not expire.
+
+## See also
+
+- [An app AI agents use](/cli/getting-started/agentic-app): a new project with all of this and a worked example
+- [MCP tool](/cli/generators/mcp-tool)
+- [Policy](/cli/generators/policy)
 
 ---
 
@@ -5571,6 +5849,7 @@ azu new blog                 # the wizard on a terminal
 azu new blog --yes           # no prompts: the defaults
 azu new shop --type api --db postgresql --yes
 azu new file_tool --type cli --yes
+azu new support --type agentic --yes
 ```
 
 For a web or API app, the next steps are:
@@ -5603,6 +5882,21 @@ JSON endpoints. The main file is `src/api.cr`; `--api` is shorthand for `--type 
 ```bash
 azu new shop --api --yes
 ```
+
+</Tab>
+
+
+<Tab title="agentic">
+
+A web app that AI agents use for the people who sign in: accounts, a page where a person adds and revokes their agents, an
+MCP server at `/mcp`, durable runs, and a working example in which an agent asks for a refund and its person approves it.
+
+```bash
+azu new support --type agentic --yes
+```
+
+It needs Redis. `--no-example` leaves out the refunds; `--no-joobq`, `--test minitest` and the Inertia frontends are refused.
+Afterwards it is a web project like any other. See [An app AI agents use](/cli/getting-started/agentic-app).
 
 </Tab>
 
@@ -5660,7 +5954,7 @@ azu new shop --db mysql --yes
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--type TYPE` | `web`, `api` or `cli` | `web` |
+| `--type TYPE` | `web`, `api`, `cli` or `agentic` | `web` |
 | `--api` | Shorthand for `--type api` | off |
 | `--db DATABASE` | `sqlite`, `postgresql` or `mysql` | `sqlite` |
 | `--test TEST` | `spec` or `minitest` | `spec` |
@@ -5668,8 +5962,8 @@ azu new shop --db mysql --yes
 | `--docker`, `--no-docker` | `Dockerfile` and `.dockerignore` (web and api only) | off |
 | `--ci CI`, `--no-ci` | `"GitHub Actions"` or `"None"` | `GitHub Actions` |
 | `--git`, `--no-git` | `git init` and a first commit | on |
-| `--example`, `--no-example` | Example code (for web and api it only changes the `tasks` target in `shard.yml`) | on |
-| `--joobq`, `--no-joobq` | JoobQ background jobs (web and api only) | on |
+| `--example`, `--no-example` | Example code (for web and api it only changes the `tasks` target in `shard.yml`; for agentic, the refunds) | on |
+| `--joobq`, `--no-joobq` | JoobQ background jobs (web and api; agentic always has them) | on |
 | `--name NAME` | Project name; the positional argument works too | none |
 | `--module MODULE` | Module name | from the name: `my_app` becomes `MyApp` |
 | `--author`, `--email` | Written to `shard.yml` and `LICENSE` | your git config |
@@ -5756,7 +6050,7 @@ Don't commit `.env`. It holds the generated `CSRF_SECRET`, it is git-ignored and
 
 <summary>The wizard</summary>
 
-The wizard asks for the module, author, email, license, type, database, test framework, jobs and extras (Docker, GitHub Actions, git, example code). Steps that do not apply are skipped: a cli project has no database or jobs step. The review screen checks that `crystal`, `shards` and `git` are on the `PATH`, and prints the same choices as one `azu new … --yes` line.
+The wizard asks for the module, author, email, license, type, database, test framework, jobs and extras (Docker, GitHub Actions, git, example code). Steps that do not apply are skipped: a cli project has no database or jobs step, an agentic one no tests or jobs step. The review screen checks that `crystal`, `shards` and `git` are on the `PATH`, and prints the same choices as one `azu new … --yes` line.
 
 Keys: arrows (or `j` and `k`) move, Space toggles, Enter goes on, Shift-Tab goes back, Esc cancels. Esc writes nothing.
 
@@ -6081,6 +6375,7 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `mailer` | `<name> [methods]` | a mailer class |
 | `policy` | `<name> [questions] [--owner COLUMN]` | `src/policies/<name>_policy.cr`: who may do what with one record. See [Policy](/cli/generators/policy) |
 | `mcp_tool` | `<name> [arg:type] [--read-only]` | an endpoint AI agents call as a tool. See [MCP tool](/cli/generators/mcp-tool) |
+| `agents` | none | a page where a signed-in person creates and revokes their AI agents (web projects with `auth`). See [Agents](/cli/generators/agents) |
 | `ai` | `<name> [field:type]` | `src/ai/<name>.cr`: a question to a model. See [Model question](/cli/generators/ai) |
 | `run` | `<name> [step] [step:approval]` | `src/runs/<name>_run.cr`: a durable run. See [Durable run](/cli/generators/run) |
 | `auth` | none | sign up, sign in, sign out and a protected page (web, session cookie) |

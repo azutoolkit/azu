@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.3.1">
+<meta name="crystal_docs.project_version" content="0.4.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::McpTool - azu_cli 0.3.1</title>
+  <title>AzuCLI::Generate::McpTool - azu_cli 0.4.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.3.1
+        0.4.0
       </span>
     </div>
   </div>
@@ -1187,6 +1187,46 @@
       
         <ul>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agentic" data-name="azucli::generate::agentic">
+      <a href="../../AzuCLI/Generate/Agentic.html">Agentic</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agentic/Refunds" data-name="azucli::generate::agentic::refunds">
+      <a href="../../AzuCLI/Generate/Agentic/Refunds.html">Refunds</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Agentic/Refunds/Tree" data-name="azucli::generate::agentic::refunds::tree">
+      <a href="../../AzuCLI/Generate/Agentic/Refunds/Tree.html">Tree</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Generate/Agents" data-name="azucli::generate::agents">
+      <a href="../../AzuCLI/Generate/Agents.html">Agents</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Agents/Tree" data-name="azucli::generate::agents::tree">
+      <a href="../../AzuCLI/Generate/Agents/Tree.html">Tree</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/AI" data-name="azucli::generate::ai">
       <a href="../../AzuCLI/Generate/AI.html">AI</a>
       
@@ -1374,6 +1414,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Template" data-name="azucli::generate::template">
       <a href="../../AzuCLI/Generate/Template.html">Template</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/TemplateFiles" data-name="azucli::generate::templatefiles">
+      <a href="../../AzuCLI/Generate/TemplateFiles.html">TemplateFiles</a>
       
     </li>
   
@@ -2432,6 +2477,15 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
       </dt>
       
     
+      <dt class="entry-const" id="SPEC_TOKEN">
+        <strong>SPEC_TOKEN</strong> = <code><span class="s">&quot;Azu::Env.secret(\&quot;</span><span class="i">#{</span><span class="t">TOKEN</span><span class="i">}</span><span class="s">\&quot;)&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>How a spec comes by a token: the one in the environment, or the agent of spec/support/spec_agent.cr.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="TOKEN">
         <strong>TOKEN</strong> = <code><span class="s">&quot;AGENT_TOKEN&quot;</span></code>
       </dt>
@@ -2453,7 +2507,7 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28name%3AString%2Cattributes%3AHash%28String%2CString%29%2Capp_module%3AString%2Cread_only%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(name : String, attributes : Hash(String, String), app_module : String, read_only : Bool = <span class="n">false</span>)</a>
+        <a href="#new%28name%3AString%2Cattributes%3AHash%28String%2CString%29%2Capp_module%3AString%2Cread_only%3ABool%3Dfalse%2Croot%3AString%3D%22.%22%29-class-method" class="signature"><strong>.new</strong>(name : String, attributes : Hash(String, String), app_module : String, read_only : Bool = <span class="n">false</span>, root : String = <span class="s">&quot;.&quot;</span>)</a>
         
       </li>
     
@@ -2461,6 +2515,44 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
 
 
   
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#generated_initializer%3F%28text%3AString%2Capp_module%3AString%29%3ABool-class-method" class="signature"><strong>.generated_initializer?</strong>(text : String, app_module : String) : Bool</a>
+        
+          <div class="summary"><p>Whether <em>text</em> is the initializer as this or an earlier azu_cli wrote it: 0.3.0 left /mcp/ out of <code>PATHS</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#initializer_source%28app_module%3AString%29%3AString-class-method" class="signature"><strong>.initializer_source</strong>(app_module : String) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#install_handlers%28wiring%3AAppWiring%29%3ANil-class-method" class="signature"><strong>.install_handlers</strong>(wiring : AppWiring) : Nil</a>
+        
+          <div class="summary"><p>The gate before every other handler and the MCP server after them.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#server_name%28app_module%3AString%29%3AString-class-method" class="signature"><strong>.server_name</strong>(app_module : String) : String</a>
+        
+          <div class="summary"><p>The name the MCP server gives itself.</p></div>
+        
+      </li>
+    
+  </ul>
+
 
   
 
@@ -2474,6 +2566,13 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
     Instance Method Summary
   </h2>
   <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#agents_table%3F%3ABool-instance-method" class="signature"><strong>#agents_table?</strong> : Bool</a>
+        
+          <div class="summary"><p>Whether the project keeps its agents in a table (<code>azu generate agents</code>) instead of the one AGENT_TOKEN.</p></div>
+        
+      </li>
     
       <li class="entry-summary">
         <a href="#base_name%3AString-instance-method" class="signature"><strong>#base_name</strong> : String</a>
@@ -2494,11 +2593,6 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
         <a href="#files%3AHash%28String%2CString%29-instance-method" class="signature"><strong>#files</strong> : Hash(String, String)</a>
         
           <div class="summary"><p>Path =&gt; content.</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#initializer_source%3AString-instance-method" class="signature"><strong>#initializer_source</strong> : String</a>
         
       </li>
     
@@ -2626,13 +2720,97 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(name:String,attributes:Hash(String,String),app_module:String,read_only:Bool=false)-class-method">
+    <div class="entry-detail" id="new(name:String,attributes:Hash(String,String),app_module:String,read_only:Bool=false,root:String=&quot;.&quot;)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(name : String, attributes : Hash(String, String), app_module : String, read_only : Bool = <span class="n">false</span>)
+        def self.<strong>new</strong>(name : String, attributes : Hash(String, String), app_module : String, read_only : Bool = <span class="n">false</span>, root : String = <span class="s">&quot;.&quot;</span>)
 
-        <a class="method-permalink" href="#new%28name%3AString%2Cattributes%3AHash%28String%2CString%29%2Capp_module%3AString%2Cread_only%3ABool%3Dfalse%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28name%3AString%2Cattributes%3AHash%28String%2CString%29%2Capp_module%3AString%2Cread_only%3ABool%3Dfalse%2Croot%3AString%3D%22.%22%29-class-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="generated_initializer?(text:String,app_module:String):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>generated_initializer?</strong>(text : String, app_module : String) : Bool
+
+        <a class="method-permalink" href="#generated_initializer%3F%28text%3AString%2Capp_module%3AString%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <em>text</em> is the initializer as this or an earlier azu_cli wrote it: 0.3.0 left /mcp/ out of <code>PATHS</code>. <code><a href="../../AzuCLI/Generate/Agents.html">Agents</a></code>
+replaces only such a file, so after a change below the text before it has to be recognised here too.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="initializer_source(app_module:String):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>initializer_source</strong>(app_module : String) : String
+
+        <a class="method-permalink" href="#initializer_source%28app_module%3AString%29%3AString-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="install_handlers(wiring:AppWiring):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>install_handlers</strong>(wiring : <a href="../../AzuCLI/Generate/AppWiring.html">AppWiring</a>) : Nil
+
+        <a class="method-permalink" href="#install_handlers%28wiring%3AAppWiring%29%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The gate before every other handler and the MCP server after them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="server_name(app_module:String):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>server_name</strong>(app_module : String) : String
+
+        <a class="method-permalink" href="#server_name%28app_module%3AString%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The name the MCP server gives itself.</p>
+        </div>
       
       <br/>
       <div>
@@ -2645,8 +2823,6 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
   
 
   
-
-  
   <h2>
     <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -2655,6 +2831,25 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
 </a>
     Instance Method Detail
   </h2>
+  
+    <div class="entry-detail" id="agents_table?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>agents_table?</strong> : Bool
+
+        <a class="method-permalink" href="#agents_table%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the project keeps its agents in a table (<code>azu generate agents</code>) instead of the one AGENT_TOKEN.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="base_name:String-instance-method">
       <div class="signature">
@@ -2714,20 +2909,6 @@ src/initializers/agents.cr, the gate and the MCP server in the app's handlers, A
           
           <p>Path =&gt; content.</p>
         </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="initializer_source:String-instance-method">
-      <div class="signature">
-        
-        def <strong>initializer_source</strong> : String
-
-        <a class="method-permalink" href="#initializer_source%3AString-instance-method">#</a>
-      </div>
       
       <br/>
       <div>
