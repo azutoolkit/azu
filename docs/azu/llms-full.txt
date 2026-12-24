@@ -683,6 +683,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 
 - **Request contracts.** A struct that includes `Azu::Request` is built from the path, query string, form or JSON body, and validated before your endpoint runs. [Request](/azu/reference/api/request).
 - **Validation rules.** `presence`, `required`, `size`, `match`, `in`, `exclude`, `eq`, `gt`, `gte`, `lt` and `lte`, with custom messages. [Validate requests](/azu/how-to/validation/validate-requests).
+- **Runtime contracts (opt-in: `azu/contract`).** `expects`, `ensures` and `invariant` state what a method promises, and every call checks it. `Contract.check` tests an endpoint with cases made from its request's `validate` rules, and a lockfile pins the text of every promise. [Contracts](/azu/reference/api/contracts), [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts).
 - **Problem documents.** The endpoint answers a failed contract with `422` and the failing fields, as RFC 7807 JSON when the request accepts JSON. [Handle validation errors](/azu/how-to/validation/handle-validation-errors).
 - **Parameters and uploads.** Typed access to route, query and body parameters, and multipart uploads with size limits. [Handle parameters](/azu/how-to/endpoints/handle-parameters), [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads).
 
@@ -16539,6 +16540,48 @@ loosens a rule, the diff of that file shows the line that changed.
 </div>
 
 
+## How many specs to write
+
+Fewer than without contracts, but not none. A contract checks only the calls that happen, so specs still have to make
+those calls before production does. The specs exercise the code, and the contracts do much of the asserting.
+
+To decide where a rule goes: when it is true for every call, make it a contract. When it is true for one example, make
+it a spec.
+
+### Specs a contract replaces
+
+- **Validation edges.** One [`Contract.check`](/azu/reference/api/contracts#property-cases-azucontractproperties-and-azucontractcheck)
+  per endpoint that takes a JSON body sends cases at the edges of its `validate` rules. It does not generate from a
+  `match:` pattern: write those cases by hand.
+- **An assertion repeated in many specs.** State "the balance is never negative" once as an `invariant`, and every spec
+  that calls a method with a contract checks it.
+- **A relation between input and result.** "The new balance is the old one minus the amount" is an `ensures`.
+
+### Specs you still need
+
+- **The right answer for a known input.** For an accepted case, `Contract.check` fails only on a 5xx: a wrong total
+  with a 200 passes, unless an `ensures` covers it.
+- **Side effects:** the row was saved, the mail was sent, the job was queued.
+- **Access rules:** who gets a 401 or a 403.
+- **Refusals a user can cause.** Handle an overdraft in the code and answer a 4xx. A broken contract is a 500: it means
+  a bug in the program.
+- **Fixed bugs:** one regression spec each.
+- **Flows over several requests, and races.** For races, [simulate the app](/azu/how-to/testing/simulate-your-app).
+
+### A starting point
+
+These numbers are a rule of thumb, not a target:
+
+| Code | Contracts | Specs |
+|---|---|---|
+| Simple CRUD endpoint | Its `validate` rules only | One success, one per access rule, one `Contract.check` |
+| Service with business rules | One to three, on the methods that matter | One per distinct outcome, usually two to five |
+| Money, stock, permissions, state changes | `expects`, `ensures` and an `invariant` | The same, plus edge cases and concurrency |
+| Getters, formatting, glue | None | None, or covered by an endpoint's spec |
+
+Do not write a spec that only repeats a contract, or an `ensures` that copies the method's body: both repeat the same
+mistake.
+
 ## See also
 
 - [Contracts](/azu/reference/api/contracts)
@@ -20367,6 +20410,7 @@ their one sample value.
 ## See also
 
 - [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts)
+- [How many specs to write with contracts](/azu/how-to/testing/guard-behavior-with-contracts#how-many-specs-to-write)
 - [Request](/azu/reference/api/request)
 - [OpenAPI](/azu/reference/api/openapi)
 
