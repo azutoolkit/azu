@@ -92,6 +92,7 @@ A hint that is left out lets the client assume the cautious default.
 | `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
 | `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` and `server/discover` answers |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
+| `client_confirm` | `Azu::MCP::ClientConfirm?` | `nil` | Asks the person in the agent's client before a `confirm: true` call runs; see [Asking in the client](#asking-in-the-client). Not together with `approval` |
 | `on_initialize` | `Azu::MCP::OnInitialize?` | `nil` | `Proc(Client, HTTP::Server::Context, Nil)`, called on every `initialize` with `Client#name` and `Client#version` from the client's `clientInfo` |
 | `on_client` | `Azu::MCP::OnClient?` | `nil` | The same `Proc`, called on every request of protocol 2026-07-28, which has no `initialize`. The client may leave its name out |
 | `list_ttl` | `Time::Span` | `5.minutes` | How long a client of protocol 2026-07-28 may keep the `tools/list` and `server/discover` answers |
@@ -176,21 +177,22 @@ Mcp-Name: create_post
     "io.modelcontextprotocol/clientCapabilities": {}}}}
 ```
 
-- **Methods.** `server/discover`, `tools/list` and `tools/call`. `server/discover` answers `supportedVersions`,
+- **Methods.** `server/discover`, `tools/list`, `tools/call`, and with `azu/mcp/tasks` `tasks/get`, `tasks/update` and
+  `tasks/cancel`. `server/discover` answers `supportedVersions`,
   `capabilities` and `instructions`; a client may call it first or not at all.
-- **Results.** Every result has `resultType: "complete"` and names the server in
+- **Results.** Every result has a `resultType` (`complete`, `task` for a call that became a task, `input_required` for a
+  question) and names the server in
   `_meta["io.modelcontextprotocol/serverInfo"]`.
 - **Caching.** `tools/list` and `server/discover` carry `ttlMs` (from `list_ttl`) and `cacheScope: "private"`: a client
   may keep the answer, a cache shared by several people must not. The tools are sorted by name, so the list is the same
   text each time.
-- **Headers.** `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `Mcp-Name` repeat the body for proxies. The
+- **Headers.** `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` (the tool's name, or the `taskId`) repeat the body for
+  proxies. The
   server compares them with the body and refuses a request where they differ or are missing. A name that plain ASCII
   cannot carry is sent as `=?base64?<value>?=`.
 - **Who asks.** `clientInfo` is what the client says about itself. Use it (`on_client`) for a log or a page, never to
   decide what a caller may do.
-- **Tasks** are not offered to these clients yet. A `task: true` tool runs at once, and a `task` in the
-  call's `params` is ignored. When `azu/mcp/tasks` is loaded, a
-  `task: :required` tool answers a tool error that says so.
+- **Tasks** work differently for these clients: see [The tasks extension](#the-tasks-extension).
 
 | Problem | Status | JSON-RPC code |
 |---|---|---|
@@ -198,8 +200,37 @@ Mcp-Name: create_post
 | A version the server does not speak; `data.supported` lists the ones it does | 400 | `-32022` |
 | `protocolVersion` or `clientCapabilities` is missing from `_meta` | 400 | `-32602` |
 | `id` is `null` or a fraction | 400 | `-32600` |
-| An unknown method, `initialize`, `ping` and `tasks/*` included | 404 | `-32601` |
+| The answer needs something the client did not declare: the tasks extension or `elicitation`; `data.requiredCapabilities` names it | 400 | `-32021` |
+| An unknown method, `initialize`, `ping`, `tasks/result` and `tasks/list` included | 404 | `-32601` |
 | An unknown tool, or arguments that are not an object | 200 | `-32602` |
+
+### Asking in the client
+
+A client that can show its user a form (it declares `elicitation`) can ask before a `confirm: true` tool runs:
+
+```crystal
+app = Azu::App.default
+mcp = Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("blog", "1.0.0"),
+  client_confirm: Azu::MCP::ClientConfirm.new)
+```
+
+The call is answered with `resultType: "input_required"`, a question that shows the tool and its arguments, and a signed
+`requestState`. The client asks its user and sends the call again with the answer. Only `accept` runs the tool.
+Arguments longer than 4000 characters are a tool error: nobody can agree to what the question leaves out.
+
+> **This does not prove that a person agreed.** The answer comes from the agent's client, which could make it up. It
+> stops an honest agent from doing what its user did not want. Where a person must decide, use `approval`, or a tool that
+> runs as a task and waits for `Runs.approve` in your app. A tool declared both `confirm: true` and `task:` is never
+> run on the client's answer while `azu/mcp/tasks` is loaded: it becomes a task, or is refused for a client without tasks.
+
+| `ClientConfirm.new` | Type | Default | Meaning |
+|---|---|---|---|
+| `secret` | `String` | `MCP_SECRET` | Signs `requestState`; the same on every server. Unset, it is random in development and an error in production and staging (`Azu::Env.secret`) |
+| `ttl` | `Time::Span` | `5.minutes` | How long the question can be answered |
+| `store` | `Azu::Cache::Store` | a `MemoryStore` of its own | Remembers which questions were answered. With several servers give a `RedisStore`; otherwise an answer could be used once on each. A `NullStore` remembers nothing |
+
+An answer is good for one call: the same caller, tool and arguments, within `ttl`, once. Anything else gets `-32602`.
+Clients of the earlier protocol cannot be asked, so their `confirm: true` calls are refused as without an `approval`.
 
 ## Tasks
 
@@ -267,10 +298,28 @@ Azu::MCP::Tasks.approve_by = Azu::Access.role("editor")
   without a task.
 - **Retention.** Finished tasks stay until JoobQ's `Retention` removes them, so `ttl` is `null`.
 
+### The tasks extension
+
+A client of protocol 2026-07-28 says that it understands tasks by declaring the
+[extension](https://github.com/modelcontextprotocol/ext-tasks) `io.modelcontextprotocol/tasks` in its capabilities. The
+endpoints and the worker are the same as above. What the client sees differs:
+
+- **The server decides.** Each call of a `task:` tool by such a client is answered with a task
+  (`resultType: "task"`, `taskId`, `status`, `ttlMs`, `pollIntervalMs`); `params.task` is ignored. A `task: true` tool runs
+  at once for a client that does not declare the extension and for a caller who is not signed in. A `task: :required` tool
+  gets `-32021` without the extension.
+- **`tasks/get`** brings the outcome too: `result` for a `completed` task, `error` for a `failed` one. A tool that answered
+  an error is `completed` with `isError: true`; `failed` is a call that never ran (declined, no answer within a day, a
+  caller who may no longer act).
+- **`tasks/cancel`** is acknowledged with an empty result, also when the task has finished.
+- **`tasks/update`** is acknowledged and changes nothing: a task here never asks its client. A `confirm: true` task waits
+  for a person in your app, and its `statusMessage` says so.
+- There is no `tasks/result` and no `tasks/list`. A task is shown to its caller only, whichever protocol started it.
+
 ## Limits
 
-- Tools only: there are no resources, prompts, sampling, elicitation or `listChanged` notifications, and no
-  server-sent event stream (so no `notifications/tasks/status`: agents poll `tasks/get`).
+- Tools only: there are no resources, prompts, sampling or `listChanged` notifications, no elicitation besides `client_confirm`, and no
+  server-sent event stream (so no task notifications: agents poll `tasks/get`).
 - `tasks/result` waits at most `task_settings.wait`, not until the task ends: an HTTP request without a stream
   cannot be held open for hours.
 - A worker that stops during a task's call may make the call again on another worker: a tool that runs as a task

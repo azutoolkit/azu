@@ -72,6 +72,18 @@ module MCPModernSpec
     end
   end
 
+  # Asks for approval, and may run as a task.
+  struct PurgeEndpoint
+    include Azu::Endpoint(WeatherRequest, Weather)
+
+    mcp_tool "purge", confirm: true, task: true
+
+    def call : Weather
+      content_type "application/json"
+      Weather.new(weather_request.location)
+    end
+  end
+
   # Declared to run as a task.
   struct ForecastEndpoint
     include Azu::Endpoint(WeatherRequest, Weather)
@@ -84,7 +96,7 @@ module MCPModernSpec
     end
   end
 
-  # Stands in for `azu/mcp/tasks`, which needs Redis: enough to say that the server runs tasks.
+  # A task backend written for the earlier protocol only.
   class NoTasks < Azu::MCP::TaskBackend
     def attach(app : Azu::App) : Nil
     end
@@ -98,26 +110,44 @@ module MCPModernSpec
     end
   end
 
+  # Stands in for `azu/mcp/tasks`, which needs Redis: enough to say that the server runs tasks.
+  class ExtensionTasks < NoTasks
+    def extension? : Bool
+      true
+    end
+
+    def start_extension(tool : Azu::MCP::Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context, settings : Azu::MCP::TaskSettings) : Azu::OpenAPI::Map
+      Azu::OpenAPI::Map{"resultType" => "task", "taskId" => "task-1"}
+    end
+  end
+
+  # A store that is down.
+  class DownStore < Azu::Cache::MemoryStore
+    def increment(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
+    end
+  end
+
   def self.app : Azu::App
     app = Azu::App.new
     app.config.auth.enabled = true
-    app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new({"reader" => Azu::Auth::Identity.new("reader-1")})
+    app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new({"reader" => Azu::Auth::Identity.new("reader-1"), "other" => Azu::Auth::Identity.new("other-1")})
     app.routes do
       get "/weather", WeatherEndpoint, public: true
       post "/alerts", AlertEndpoint, public: false
       post "/forecasts", ForecastEndpoint, public: true
       post "/resets", ResetEndpoint, public: true
+      post "/purges", PurgeEndpoint, public: true
     end
     app
   end
 
-  def self.client(on_client : Azu::MCP::OnClient? = nil, list_ttl : Time::Span = 5.minutes, approval : Azu::MCP::Approval? = nil) : Azu::Testing::Client
+  def self.client(on_client : Azu::MCP::OnClient? = nil, list_ttl : Time::Span = 5.minutes, approval : Azu::MCP::Approval? = nil, client_confirm : Azu::MCP::ClientConfirm? = nil) : Azu::Testing::Client
     app = self.app
     handlers = [
       Azu::Handler::Rescuer.new,
       Azu::Handler::Authentication.new(app.config),
       Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("weather", "1.0.0"), instructions: "Ask about the weather",
-        on_client: on_client, list_ttl: list_ttl, approval: approval),
+        on_client: on_client, list_ttl: list_ttl, approval: approval, client_confirm: client_confirm),
     ] of HTTP::Handler
     Azu::Testing::Client.new(app, handlers)
   end
@@ -127,6 +157,10 @@ module MCPModernSpec
     headers["MCP-Protocol-Version"] = version if version
     headers["Mcp-Name"] = name if name
     headers
+  end
+
+  def self.meta(capabilities : String)
+    META.merge({"io.modelcontextprotocol/clientCapabilities" => JSON.parse(capabilities)})
   end
 
   # A body sent as it is written.
@@ -153,7 +187,36 @@ private def error_of(response, status : Int32) : JSON::Any
   response.json["error"]
 end
 
+private def with_task_backend(backend : Azu::MCP::TaskBackend?, &)
+  before = Azu::MCP.tasks
+  Azu::MCP.tasks = backend
+  yield
+ensure
+  Azu::MCP.tasks = before
+end
+
+# `client_confirm`: the call "reset" as a client that can show forms sends it.
+private def reset(client, extra = {} of String => JSON::Any, *, location = "x", token = "reader", capabilities = %({"elicitation": {}}), tool = "reset")
+  headers = MCPModernSpec.headers("tools/call", tool)
+  headers["Authorization"] = "Bearer #{token}"
+  params = {"name" => JSON::Any.new(tool), "arguments" => JSON.parse({location: location}.to_json)}
+  MCPModernSpec.rpc(client, "tools/call", params.merge(extra), meta: MCPModernSpec.meta(capabilities), headers: headers)
+end
+
+private def answering(state : JSON::Any, action : String?) : Hash(String, JSON::Any)
+  answer = {"requestState" => state}
+  answer["inputResponses"] = JSON.parse(%({"confirm": {"action": "#{action}", "content": {}}})) if action
+  answer
+end
+
+private def confirming(**options) : Azu::MCP::ClientConfirm
+  Azu::MCP::ClientConfirm.new("a secret of the specs, long enough", **options)
+end
+
 describe "MCP protocol 2026-07-28" do
+  # Whatever another spec file loaded: this server runs no tasks unless an example says so.
+  around_each { |example| with_task_backend(nil) { example.run } }
+
   describe "requests" do
     it "calls a tool without a handshake, as the signed-in caller" do
       response = MCPModernSpec.weather(MCPModernSpec.client)
@@ -189,7 +252,7 @@ describe "MCP protocol 2026-07-28" do
 
     it "lists the tools by name, for a private cache" do
       result = MCPModernSpec.rpc(MCPModernSpec.client(list_ttl: 1.second), "tools/list").json["result"]
-      result["tools"].as_a.map(&.["name"].as_s).should eq %w(alert build_forecast get_weather reset)
+      result["tools"].as_a.map(&.["name"].as_s).should eq %w(alert build_forecast get_weather purge reset)
       result["tools"].as_a.any?(&.as_h.has_key?("execution")).should be_false
       result["ttlMs"].should eq 1000
       result["cacheScope"].should eq "private"
@@ -229,16 +292,35 @@ describe "MCP protocol 2026-07-28" do
       result["structuredContent"]["location"].should eq "x"
     end
 
-    it "refuses a tool that runs only as a task, while the server runs tasks" do
-      before = Azu::MCP.tasks
-      begin
-        Azu::MCP.tasks = MCPModernSpec::NoTasks.new
-        result = MCPModernSpec.rpc(MCPModernSpec.client, "tools/call", {"name" => "build_forecast", "arguments" => {"location" => "x"}}).json["result"]
+    it "leaves a backend of the earlier protocol out: no tasks, and a tool that needs one says so" do
+      with_task_backend(MCPModernSpec::NoTasks.new) do
+        client = MCPModernSpec.client
+        meta = MCPModernSpec.meta(%({"extensions": {"io.modelcontextprotocol/tasks": {}}}))
+        MCPModernSpec.rpc(client, "server/discover", meta: meta).json["result"]["capabilities"].as_h.has_key?("extensions").should be_false
+        call = {"name" => "build_forecast", "arguments" => {"location" => "x"}}
+        result = MCPModernSpec.rpc(client, "tools/call", call, meta: meta).json["result"]
         result["isError"].should be_true
         result["content"][0]["text"].as_s.should contain "only as a task"
-      ensure
-        Azu::MCP.tasks = before
       end
+    end
+
+    it "tells a client without tasks that a tool runs only as one" do
+      with_task_backend(MCPModernSpec::ExtensionTasks.new) do
+        call = {"name" => "build_forecast", "arguments" => {"location" => "x"}}
+        error = error_of(MCPModernSpec.rpc(MCPModernSpec.client, "tools/call", call), 400)
+        error["code"].should eq -32021
+        error["data"]["requiredCapabilities"].should eq({"extensions" => {"io.modelcontextprotocol/tasks" => {} of String => String}})
+      end
+    end
+
+    it "has no tasks and says nothing of them when the server runs none" do
+      client = MCPModernSpec.client
+      meta = MCPModernSpec.meta(%({"extensions": {"io.modelcontextprotocol/tasks": {}}}))
+      MCPModernSpec.rpc(client, "server/discover", meta: meta).json["result"]["capabilities"].as_h.has_key?("extensions").should be_false
+      headers = MCPModernSpec.headers("tasks/get", "t")
+      error_of(MCPModernSpec.rpc(client, "tasks/get", {"taskId" => "t"}, meta: meta, headers: headers), 404)["code"].should eq -32601
+      call = {"name" => "build_forecast", "arguments" => {"location" => "x"}}
+      MCPModernSpec.rpc(client, "tools/call", call, meta: meta).json["result"]["resultType"].should eq "complete"
     end
   end
 
@@ -341,6 +423,142 @@ describe "MCP protocol 2026-07-28" do
       body = {"id" => 1, "method" => "tools/list", "params" => {"_meta" => MCPModernSpec::META}}
       response = MCPModernSpec.client.post("/mcp", headers: MCPModernSpec.headers("tools/list"), body: body.to_json)
       error_of(response, 400)["code"].should eq -32600
+    end
+  end
+
+  describe "client_confirm" do
+    it "asks the person in the client, and runs the tool once when they accept" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      asked = reset(client).json["result"]
+      asked["resultType"].should eq "input_required"
+      asked["_meta"]["io.modelcontextprotocol/serverInfo"]["name"].should eq "weather"
+      question = asked["inputRequests"]["confirm"]
+      question["method"].should eq "elicitation/create"
+      question["params"]["mode"].should eq "form"
+      question["params"]["message"].as_s.should contain %(Arguments: {"location":"x"})
+      asked["requestState"].as_s.should_not contain "reader-1"
+
+      accepted = reset(client, answering(asked["requestState"], "accept")).json["result"]
+      accepted["resultType"].should eq "complete"
+      accepted["structuredContent"]["location"].should eq "x"
+
+      again = reset(client, answering(asked["requestState"], "accept")).json["error"]
+      again["code"].should eq -32602
+      again["message"].as_s.should contain "already used"
+    end
+
+    it "does not run the tool when the person declines, nor after" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      %w(decline cancel).each do |action|
+        state = reset(client).json["result"]["requestState"]
+        refused = reset(client, answering(state, action)).json["result"]
+        refused["isError"].should be_true
+        refused["content"][0]["text"].as_s.should contain "did not allow"
+        reset(client, answering(state, "accept")).json["error"]["code"].should eq -32602
+      end
+    end
+
+    it "asks again when the answer is missing" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      state = reset(client).json["result"]["requestState"]
+      reset(client, answering(state, nil)).json["result"]["resultType"].should eq "input_required"
+      # An answer without the state of its question counts for nothing.
+      reset(client, {"inputResponses" => JSON.parse(%({"confirm": {"action": "accept"}}))}).json["result"]["resultType"].should eq "input_required"
+    end
+
+    it "refuses a state made for another caller, tool or arguments, or by another secret" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      state = reset(client).json["result"]["requestState"]
+      reset(client, answering(state, "accept"), token: "other").json["error"]["code"].should eq -32602
+      reset(client, answering(state, "accept"), location: "y").json["error"]["code"].should eq -32602
+      reset(client, answering(state, "accept"), tool: "purge").json["error"]["code"].should eq -32602
+
+      forged = MCPModernSpec.client(client_confirm: Azu::MCP::ClientConfirm.new("another secret"))
+      reset(client, answering(reset(forged).json["result"]["requestState"], "accept")).json["error"]["code"].should eq -32602
+      ["", "x.y", 7, nil].each do |junk|
+        reset(client, answering(JSON.parse(junk.to_json), "accept")).json["error"]["code"].should eq -32602
+      end
+      # None of these used the question up.
+      reset(client, answering(state, "accept")).json["result"]["isError"].should be_false
+    end
+
+    it "refuses an answer that comes too late" do
+      with_fake_clock do |clock|
+        client = MCPModernSpec.client(client_confirm: confirming(ttl: 1.minute))
+        state = reset(client).json["result"]["requestState"]
+        clock.advance(2.minutes)
+        reset(client, answering(state, "accept")).json["error"]["message"].as_s.should contain "expired"
+      end
+    end
+
+    it "takes the same arguments in another order for the same call" do
+      confirm = confirming
+      tool = Azu::MCP::Catalog.new(MCPModernSpec.app)["reset"]?.not_nil!
+      one = JSON.parse(%({"a": {"x": 1, "y": [{"p": 1, "q": 2}]}, "b": 2})).as_h
+      two = JSON.parse(%({"b": 2, "a": {"y": [{"q": 2, "p": 1}], "x": 1}})).as_h
+      state = JSON::Any.new(confirm.ask(tool, one, nil)["requestState"].as(String))
+      confirm.answer(state, JSON.parse(%({"confirm": {"action": "accept"}})), tool, two, nil).should be_true
+    end
+
+    it "refuses arguments too long to show, rather than hide part of them" do
+      refused = reset(MCPModernSpec.client(client_confirm: confirming), location: "z" * 4000).json["result"]
+      refused["isError"].should be_true
+      refused["content"][0]["text"].as_s.should contain "too long to show"
+      refused.as_h.has_key?("requestState").should be_false
+    end
+
+    it "runs the tool once for two answers at the same time, and never when the store is down" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      state = reset(client).json["result"]["requestState"]
+      answers = ::Channel(Bool).new(2)
+      2.times { spawn { answers.send(reset(client, answering(state, "accept")).json.as_h.has_key?("result")) } }
+      [answers.receive, answers.receive].count(true).should eq 1
+
+      down = MCPModernSpec.client(client_confirm: confirming(store: MCPModernSpec::DownStore.new))
+      state = reset(down).json["result"]["requestState"]
+      reset(down, answering(state, "accept")).json["error"]["code"].should eq -32602
+    end
+
+    it "needs a client that can show a form" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      [%({}), %({"elicitation": {"url": {}}})].each do |capabilities|
+        error = error_of(reset(client, capabilities: capabilities), 400)
+        error["code"].should eq -32021
+        error["data"]["requiredCapabilities"].should eq({"elicitation" => {} of String => String})
+      end
+      reset(client, capabilities: %({"elicitation": {"form": {}, "url": {}}})).json["result"]["resultType"].should eq "input_required"
+    end
+
+    it "never answers for the person a task waits for in the app" do
+      client = MCPModernSpec.client(client_confirm: confirming)
+      with_task_backend(MCPModernSpec::NoTasks.new) do
+        refused = reset(client, tool: "purge").json["result"]
+        refused["isError"].should be_true
+        refused["content"][0]["text"].as_s.should contain "approval"
+      end
+
+      client = MCPModernSpec.client(client_confirm: confirming)
+      with_task_backend(MCPModernSpec::ExtensionTasks.new) do
+        reset(client, tool: "purge").json["result"]["isError"].should be_true
+        both = %({"elicitation": {}, "extensions": {"io.modelcontextprotocol/tasks": {}}})
+        reset(client, tool: "purge", capabilities: both).json["result"]["resultType"].should eq "task"
+      end
+    end
+
+    it "leaves the earlier protocol's calls refused" do
+      call = {"jsonrpc" => "2.0", "id" => 1, "method" => "tools/call", "params" => {"name" => "reset", "arguments" => {"location" => "x"}}}
+      headers = HTTP::Headers{"Content-Type" => "application/json", "Authorization" => "Bearer reader"}
+      MCPModernSpec.client(client_confirm: confirming).post("/mcp", headers: headers, body: call.to_json).json["result"]["isError"].should be_true
+    end
+
+    it "is not combined with approval, and needs a secret" do
+      approve = Azu::MCP::Approval.new { |_tool, _arguments, _context| true }
+      expect_raises(ArgumentError, /not both/) { MCPModernSpec.client(approval: approve, client_confirm: confirming) }
+      expect_raises(ArgumentError, /not both/) do
+        app = MCPModernSpec.app
+        Azu::MCP::Server.new(app, Azu::MCP::Info.new("w", "1"), Azu::MCP::Catalog.new(app), approval: approve, client_confirm: confirming)
+      end
+      expect_raises(ArgumentError, /secret/) { Azu::MCP::ClientConfirm.new("") }
     end
   end
 
