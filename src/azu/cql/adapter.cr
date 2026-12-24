@@ -10,6 +10,12 @@ module Azu
       @provider : Proc(::CQL::Schema)?
       @mutex = Mutex.new
 
+      # How long the migrations read last are given again: a snapshot is taken every second.
+      MIGRATIONS_AGE = 5.seconds
+
+      private alias Applied = {version: String?, name: String?, status: String, applied_at: String?}
+      @migrations : {Time::Instant, Array(Applied)}? = nil
+
       def initialize(@schema : ::CQL::Schema)
         @provider = nil
       end
@@ -38,10 +44,13 @@ module Azu
         {columns, rows}
       end
 
+      # The declared tables, and the migrations the database has recorded.
       def schema_snapshot : JSON::Any?
-        JSON.parse({tables: schema.tables.first(100).map do |name, table|
+        tables = schema.tables.first(100).map do |name, table|
           {name: name.to_s, columns: table.columns.first(100).map { |column, definition| {name: column.to_s, type: definition.type.to_s} }}
-        end}.to_json)
+        end
+        history = migrations
+        JSON.parse({tables: tables, migration_version: history.first?.try(&.[:version]), migrations: history}.to_json)
       rescue
         nil
       end
@@ -86,6 +95,25 @@ module Azu
 
       private def schema : ::CQL::Schema
         @schema || @mutex.synchronize { @schema ||= @provider.not_nil!.call }
+      end
+
+      private def migrations : Array(Applied)
+        now = Clock.instant
+        if known = @migrations
+          return known[1] if now - known[0] < MIGRATIONS_AGE
+        end
+        found = applied_migrations
+        @migrations = {now, found}
+        found
+      end
+
+      # The newest first; none when the application keeps no migrations.
+      private def applied_migrations : Array(Applied)
+        table = schema.adapter.dialect.quote_identifier(::CQL.config.migrations_table.to_s)
+        _, rows = read_only("SELECT version, name, created_at FROM #{table} ORDER BY version DESC", 200)
+        rows.map { |(version, name, applied_at)| {version: version, name: name, status: "applied", applied_at: applied_at} }
+      rescue
+        [] of Applied
       end
 
       private def text(value) : String?

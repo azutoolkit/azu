@@ -237,7 +237,7 @@ warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THR
 
 `Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights, p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
 
-`azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata without adding a second CQL subscriber.
+`azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata, and the migrations the database has recorded (read again after five seconds), without adding a second CQL subscriber.
 
 Optional application integrations can report metadata through:
 

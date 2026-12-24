@@ -287,6 +287,20 @@ describe Azu::Components::DashboardDataProvider do
         routes.map { |route| "#{route["method"]} #{route["path"]}" }.should eq(["POST /alpha", "GET /alpha/:id", "GET /zeta", "OPTIONS /zeta"])
       end
     end
+
+    it "lists the routes of a mounted app in place of the mount" do
+      handler = Azu::Handler::RequestId.new
+      admin = Azu::App.new
+      admin.config.router.get "/users", handler
+      config = Azu::Configuration.new
+      config.router.get "/", handler
+      config.router.mount admin.config, at: "/admin"
+
+      Azu.with_config(config) do
+        routes = provider_for(Azu::PerformanceMetrics.new).routes
+        routes.map { |route| "#{route["method"]} #{route["path"]}" }.should eq(["GET /", "GET /admin/users"])
+      end
+    end
   end
 end
 
