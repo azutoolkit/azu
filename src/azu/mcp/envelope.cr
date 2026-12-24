@@ -5,7 +5,7 @@ module Azu::MCP
   # session, so every request names its protocol version, its client and what the client can do.
   #
   # Three HTTP headers repeat parts of the body, so that proxies can route without reading it: `MCP-Protocol-Version`,
-  # `Mcp-Method` and, for `tools/call`, `Mcp-Name`. `read` refuses a request whose headers and body disagree.
+  # `Mcp-Method` and, for `tools/call` and the methods of a task, `Mcp-Name`. `read` refuses a request whose headers and body disagree.
   struct Envelope
     PREFIX       = "io.modelcontextprotocol/"
     VERSION      = "#{PREFIX}protocolVersion"
@@ -13,11 +13,17 @@ module Azu::MCP
     CAPABILITIES = "#{PREFIX}clientCapabilities"
     SERVER_INFO  = "#{PREFIX}serverInfo"
 
+    # The extension for tasks (https://github.com/modelcontextprotocol/ext-tasks).
+    TASKS = "#{PREFIX}tasks"
+    # Methods whose `Mcp-Name` header repeats a parameter, and that parameter.
+    NAMED = {"tools/call" => "name", "tasks/get" => "taskId", "tasks/update" => "taskId", "tasks/cancel" => "taskId"}
+
     # JSON-RPC error codes the specification reserves.
     HEADER_MISMATCH     = -32020
+    MISSING_CAPABILITY  = -32021
     UNSUPPORTED_VERSION = -32022
 
-    # A request the server refuses before it looks at the method: status 400 and a JSON-RPC error.
+    # A request the server refuses for what it says about itself: status 400 and a JSON-RPC error.
     class Refused < Exception
       getter code : Int32
       getter data : OpenAPI::Map?
@@ -35,6 +41,22 @@ module Azu::MCP
     def initialize(@version : String, @client : Client, @capabilities : Hash(String, JSON::Any))
     end
 
+    # Whether the client can be answered with a task.
+    def tasks? : Bool
+      !@capabilities["extensions"]?.try(&.as_h?).try(&.[TASKS]?).try(&.as_h?).nil?
+    end
+
+    # Whether the client can show its user a form. A client that names no kind of elicitation means forms.
+    def forms? : Bool
+      kinds = @capabilities["elicitation"]?.try(&.as_h?) || return false
+      kinds.empty? || kinds.has_key?("form")
+    end
+
+    # Raises `Refused` for a request the server can only answer with something the client did not say it understands.
+    def self.missing_capability!(required : OpenAPI::Map) : NoReturn
+      raise Refused.new(MISSING_CAPABILITY, "Missing required client capability", OpenAPI::Map{"requiredCapabilities" => required})
+    end
+
     # Whether the message is to be read this way: its `_meta` or its header names a version that `initialize` does not
     # negotiate. Anything else is a message of an earlier protocol.
     def self.modern?(message : Hash(String, JSON::Any), headers : HTTP::Headers) : Bool
@@ -50,7 +72,7 @@ module Azu::MCP
       version = read_version(meta, headers["MCP-Protocol-Version"]?)
       capabilities = meta[CAPABILITIES]?.try(&.as_h?) || missing!(CAPABILITIES, "an object")
       check_header("Mcp-Method", headers["Mcp-Method"]?, method)
-      if method == "tools/call" && (name = params(message)["name"]?.try(&.as_s?))
+      if (field = NAMED[method]?) && (name = params(message)[field]?.try(&.as_s?))
         check_header("Mcp-Name", headers["Mcp-Name"]?.try { |value| decode(value) }, name)
       end
       new(version, Client.from(meta[CLIENT_INFO]?), capabilities)

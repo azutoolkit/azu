@@ -47,6 +47,24 @@ module Azu::MCP
     # Answers `tasks/get`, `tasks/result`, `tasks/cancel` and `tasks/list`; raises `TaskError`.
     abstract def handle(method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context,
                         settings : TaskSettings) : OpenAPI::Map
+
+    # Whether the backend also runs tasks of the extension (protocol 2026-07-28), with the two methods below. One that
+    # does not serves the earlier protocol only: for newer clients the server then has no tasks.
+    def extension? : Bool
+      false
+    end
+
+    # `start` for the extension: the task's own fields, with `resultType: "task"`.
+    def start_extension(tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context,
+                        settings : TaskSettings) : OpenAPI::Map
+      raise TaskError.new(Server::INTERNAL_ERROR, "#{self.class.name} runs no tasks of the extension")
+    end
+
+    # `handle` for the extension: `tasks/get`, `tasks/update` and `tasks/cancel`.
+    def handle_extension(method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context,
+                         settings : TaskSettings) : OpenAPI::Map
+      raise TaskError.new(Server::INTERNAL_ERROR, "#{self.class.name} runs no tasks of the extension")
+    end
   end
 
   # The JSON-RPC side of the server: one message in, one response out (`nil` for a notification). Stateless: no
@@ -66,7 +84,10 @@ module Azu::MCP
     def initialize(@app : App, @info : Info, @catalog : Catalog, @instructions : String? = nil, @approval : Approval? = nil,
                    @on_initialize : OnInitialize? = nil, @tasks : TaskBackend? = MCP.tasks,
                    @task_settings : TaskSettings = TaskSettings.new, @on_client : OnClient? = nil,
-                   @list_ttl : Time::Span = 5.minutes)
+                   @list_ttl : Time::Span = 5.minutes, @client_confirm : ClientConfirm? = nil)
+      if @approval && @client_confirm
+        raise ArgumentError.new("Give approval or client_confirm, not both: the client's answer never replaces the app's approval")
+      end
     end
 
     def handle(message : JSON::Any, context : HTTP::Server::Context) : OpenAPI::Map?

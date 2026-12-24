@@ -2,7 +2,8 @@
 #
 # A tool declared `mcp_tool task: true` can then be called as a task (MCP 2025-11-25): the call is answered at once
 # with a task, a worker (`Azu::Runs.worker`) makes it as a durable run, and the agent reads it with `tasks/get` and
-# `tasks/result`. See docs/reference/api/mcp.md.
+# `tasks/result`. A client of protocol 2026-07-28 that declares the tasks extension is given a task for such a tool
+# without asking for one, and `tasks/get` brings the result. See docs/reference/api/mcp.md.
 require "base64"
 require "./mcp"
 require "../runs/runs"
@@ -97,29 +98,68 @@ module Azu::MCP
 
       def start(tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context,
                 settings : TaskSettings) : OpenAPI::Map
+        OpenAPI::Map{"task" => Tasks.task(start_run(tool, arguments, context), settings)}
+      end
+
+      def extension? : Bool
+        true
+      end
+
+      def start_extension(tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context,
+                          settings : TaskSettings) : OpenAPI::Map
+        task = Tasks.extension_task(start_run(tool, arguments, context), settings)
+        task["resultType"] = "task"
+        task
+      end
+
+      private def start_run(tool : Tool, arguments : Hash(String, JSON::Any), context : HTTP::Server::Context) : JoobQPro::Workflows::State
         principal = context.principal? ||
                     raise TaskError.new(Server::INVALID_REQUEST, "A task belongs to its caller: sign in to call #{tool.name} as one")
         host = context.request.headers["Host"]? || "localhost"
         call = Call.new(tool.name, arguments, tool.confirm?, Runs::Snapshot.of(principal), host)
         id = Runs.start(RUN, call, principal: principal)
-        state = Runs.state(id) || raise TaskError.new(Server::INTERNAL_ERROR, "The task could not be started")
-        task = Tasks.task(state, settings)
-        OpenAPI::Map{"task" => task}
+        Runs.state(id) || raise TaskError.new(Server::INTERNAL_ERROR, "The task could not be started")
       end
 
       def handle(method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context,
                  settings : TaskSettings) : OpenAPI::Map
         # Tasks belong to their caller: without one there is no task to read (and none was started).
-        principal = context.principal? || raise TaskError.new(Server::INVALID_PARAMS, "No task: sign in to read your tasks")
+        principal = signed_in(context)
         return list(principal, params["cursor"]?.try(&.as_s?), settings) if method == "tasks/list"
 
-        id = params["taskId"]?.try(&.as_s?) || raise TaskError.new(Server::INVALID_PARAMS, "#{method} needs taskId")
-        state = owned(id, principal)
+        state = named(method, params, principal)
         case method
         when "tasks/get"    then Tasks.task(state, settings)
         when "tasks/result" then result(state, settings)
         else                     cancel(state, principal, settings)
         end
+      end
+
+      # A task here never asks its client for anything (a person decides in the app), so `tasks/update` has nothing to
+      # take in and is acknowledged. So is a cancel that comes too late.
+      def handle_extension(method : String, params : Hash(String, JSON::Any), context : HTTP::Server::Context,
+                           settings : TaskSettings) : OpenAPI::Map
+        principal = signed_in(context)
+        state = named(method, params, principal)
+        case method
+        when "tasks/get" then return Tasks.extension_task(state, settings, outcome: true)
+        when "tasks/update"
+          unless params["inputResponses"]?.try(&.as_h?)
+            raise TaskError.new(Server::INVALID_PARAMS, "tasks/update needs inputResponses, an object")
+          end
+        else
+          Runs.client.cancel(state.workflow_id, "cancelled by #{principal.id}") unless Tasks.terminal?(state)
+        end
+        OpenAPI::Map.new
+      end
+
+      private def signed_in(context : HTTP::Server::Context) : Auth::Principal
+        context.principal? || raise TaskError.new(Server::INVALID_PARAMS, "No task: sign in to read your tasks")
+      end
+
+      private def named(method : String, params : Hash(String, JSON::Any), principal : Auth::Principal) : JoobQPro::Workflows::State
+        id = params["taskId"]?.try(&.as_s?) || raise TaskError.new(Server::INVALID_PARAMS, "#{method} needs taskId")
+        owned(id, principal)
       end
 
       # The task `id` when `principal` made the call: an unknown id and another caller's task are answered alike.
@@ -185,6 +225,24 @@ module Azu::MCP
         "pollInterval"  => settings.poll_interval.total_milliseconds.to_i64,
       }
       message.try { |text| task["statusMessage"] = text }
+      task
+    end
+
+    # The task as the extension of protocol 2026-07-28 writes it. With `outcome`, a finished task brings its result: a
+    # call that ran is `completed` even when the tool answered an error, and one that never ran is `failed`.
+    def self.extension_task(state : JoobQPro::Workflows::State, settings : TaskSettings, outcome : Bool = false) : OpenAPI::Map
+      task = task(state, settings)
+      task["ttlMs"] = task.delete("ttl")
+      task["pollIntervalMs"] = task.delete("pollInterval")
+      ran = state.status.completed? && !state.cancel_requested
+      task["status"] = "completed" if ran
+      return task unless outcome
+      if ran
+        task["result"] = payload(state)
+      elsif task["status"] == "failed"
+        message = task["statusMessage"]? || "the task failed"
+        task["error"] = OpenAPI::Map{"code" => Server::INTERNAL_ERROR.to_i64, "message" => message}
+      end
       task
     end
 

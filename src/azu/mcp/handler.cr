@@ -35,7 +35,11 @@ module Azu::MCP
       @task_settings : TaskSettings = TaskSettings.new,
       @on_client : OnClient? = nil,
       @list_ttl : Time::Span = 5.minutes,
+      @client_confirm : ClientConfirm? = nil,
     )
+      if @approval && @client_confirm
+        raise ArgumentError.new("Give approval or client_confirm, not both: the client's answer never replaces the app's approval")
+      end
       raise ArgumentError.new("list_ttl must not be negative") if @list_ttl.negative?
       @path = path.rstrip('/')
       @path = "/" if @path.empty?
@@ -110,7 +114,7 @@ module Azu::MCP
           tasks = MCP.tasks
           tasks.try(&.attach(@app))
           Server.new(@app, @info, Catalog.new(@app), @instructions, @approval, @on_initialize, tasks, @task_settings,
-            @on_client, @list_ttl)
+            @on_client, @list_ttl, @client_confirm)
         end
       end
     end

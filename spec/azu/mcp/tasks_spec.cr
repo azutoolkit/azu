@@ -327,6 +327,146 @@ describe Azu::MCP::Tasks do
   end
 end
 
+# The tasks extension of protocol 2026-07-28: the server decides that a call is a task, and `tasks/get` brings the result.
+private def extension(client, method : String, params, token = "writer", capabilities = %({"extensions": {"io.modelcontextprotocol/tasks": {}}}), name : String? = nil)
+  params = JSON.parse(params.to_json).as_h
+  meta = {"io.modelcontextprotocol/protocolVersion"    => JSON::Any.new("2026-07-28"),
+          "io.modelcontextprotocol/clientCapabilities" => JSON.parse(capabilities)}
+  headers = HTTP::Headers{"Content-Type" => "application/json", "Authorization" => "Bearer #{token}",
+                          "MCP-Protocol-Version" => "2026-07-28", "Mcp-Method" => method}
+  (name || (params["taskId"]? || params["name"]?).try(&.as_s?)).try { |value| headers["Mcp-Name"] = value }
+  message = {"jsonrpc" => "2.0", "id" => 1, "method" => method, "params" => params.merge({"_meta" => JSON.parse(meta.to_json)})}
+  client.post("/mcp", headers: headers, body: message.to_json)
+end
+
+private def extension_task(client, tool : String, title : String, token = "writer") : String
+  extension(client, "tools/call", {name: tool, arguments: {title: title}}, token).json["result"]["taskId"].as_s
+end
+
+private def extension_until(client, id : String, token = "writer", & : JSON::Any -> Bool) : JSON::Any
+  deadline = Time.instant + 10.seconds
+  loop do
+    task = extension(client, "tasks/get", {taskId: id}, token).json["result"]
+    return task if yield task
+    raise "task #{id} is #{task}" if Time.instant > deadline
+    sleep 50.milliseconds
+  end
+end
+
+describe "MCP tasks extension (protocol 2026-07-28)" do
+  before_each do
+    Azu::Runs.store = JoobQPro::Workflows::Store.new(TRANSPORT.redis, namespace: NAMESPACE)
+    Azu::Runs.config.principal = nil
+    Azu::MCP::Tasks.approve_by = nil
+  end
+
+  it "is advertised by server/discover" do
+    result = extension(MCPTasksSpec.client, "server/discover", {} of String => String).json["result"]
+    result["capabilities"]["extensions"].should eq({"io.modelcontextprotocol/tasks" => {} of String => String})
+  end
+
+  it "answers a task the client did not ask for, and its result with tasks/get" do
+    client = MCPTasksSpec.client
+    created = extension(client, "tools/call", {name: "build_report", arguments: {title: "Q3"}}).json["result"]
+    created["resultType"].should eq "task"
+    created["status"].should eq "working"
+    created["ttlMs"].raw.should be_nil
+    created["pollIntervalMs"].should eq 500
+    created.as_h.has_key?("ttl").should be_false
+    created["_meta"]["io.modelcontextprotocol/serverInfo"]["name"].should eq "reports"
+
+    with_worker do
+      task = extension_until(client, created["taskId"].as_s) { |found| found["status"] == "completed" }
+      task["resultType"].should eq "complete"
+      task["result"]["isError"].should be_false
+      task["result"]["structuredContent"].should eq JSON.parse(%({"title":"Q3","by":"writer-1"}))
+    end
+  end
+
+  it "says completed for a tool's error, and failed for a call that never ran" do
+    client = MCPTasksSpec.client
+    broken = extension_task(client, "build_report", "broken")
+    declined = extension_task(client, "publish_report", "no", token: "agent")
+    with_worker do
+      task = extension_until(client, broken) { |found| found["status"] != "working" }
+      task["status"].should eq "completed"
+      task["result"]["isError"].should be_true
+      task["result"]["content"][0]["text"].as_s.should contain "no such report"
+
+      extension_until(client, declined, "agent") { |found| found["statusMessage"]? == "waiting for a person's approval" }["status"].should eq "working"
+      Azu::Runs.approve(declined, "confirm", principal: MCPTasksSpec::PERSON, approve: false, note: "not today")
+      failed = extension_until(client, declined, "agent") { |found| found["status"] != "working" }
+      failed["status"].should eq "failed"
+      failed["error"]["code"].should eq -32603
+      failed["error"]["message"].as_s.should contain "not today"
+      failed.as_h.has_key?("result").should be_false
+    end
+  end
+
+  it "acknowledges a cancel, a late one too, and an update" do
+    client = MCPTasksSpec.client
+    id = extension_task(client, "publish_report", "later", token: "agent")
+    update = extension(client, "tasks/update", {taskId: id, inputResponses: {confirm: {action: "accept"}}}, "agent").json["result"]
+    update.as_h.keys.sort.should eq %w(_meta resultType)
+    extension(client, "tasks/get", {taskId: id}, "agent").json["result"]["status"].should eq "working"
+    extension(client, "tasks/update", {taskId: id}, "agent").json["error"]["code"].should eq -32602
+
+    2.times do
+      ack = extension(client, "tasks/cancel", {taskId: id}, "agent").json["result"]
+      ack["resultType"].should eq "complete"
+      ack.as_h.has_key?("status").should be_false
+    end
+    cancelled = extension(client, "tasks/get", {taskId: id}, "agent").json["result"]
+    cancelled["status"].should eq "cancelled"
+    cancelled.as_h.has_key?("result").should be_false
+  end
+
+  it "shows a task to its caller only, whichever protocol started it" do
+    client = MCPTasksSpec.client
+    id = MCPTasksSpec.call(client, "build_report", {title: "mine"})["result"]["task"]["taskId"].as_s
+    extension(client, "tasks/get", {taskId: id}).json["result"]["taskId"].should eq id
+    {"tasks/get", "tasks/update", "tasks/cancel"}.each do |method|
+      error = extension(client, method, {taskId: id, inputResponses: {} of String => String}, "reader").json["error"]
+      error["code"].should eq -32602
+      error["message"].should eq "No task #{id}"
+    end
+    extension(client, "tasks/get", {} of String => String).json["error"]["code"].should eq -32602
+  end
+
+  it "tells an anonymous caller to sign in for a tool that runs only as a task" do
+    app = MCPTasksSpec.app
+    server = Azu::MCP::Server.new(app, Azu::MCP::Info.new("reports", "1.0.0"), Azu::MCP::Catalog.new(app))
+    headers = HTTP::Headers{"MCP-Protocol-Version" => "2026-07-28", "Mcp-Method" => "tools/call", "Mcp-Name" => "publish_report"}
+    anonymous = HTTP::Server::Context.new(HTTP::Request.new("POST", "/mcp", headers), HTTP::Server::Response.new(IO::Memory.new))
+    call = JSON.parse(%({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"publish_report","arguments":{"title":"x"},"_meta":{
+      "io.modelcontextprotocol/protocolVersion":"2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities":{"extensions":{"io.modelcontextprotocol/tasks":{}}}}}}))
+    _, reply = server.handle_modern(call.as_h, anonymous)
+    error = reply.not_nil!["error"].as(Azu::OpenAPI::Map)
+    error["code"].should eq -32600
+    error["message"].as(String).should contain "sign in"
+  end
+
+  it "refuses a client that does not declare the extension, and a task named wrongly in Mcp-Name" do
+    client = MCPTasksSpec.client
+    id = extension_task(client, "build_report", "x")
+    {"tasks/get", "tasks/update", "tasks/cancel"}.each do |method|
+      refused = extension(client, method, {taskId: id}, capabilities: "{}")
+      refused.status_code.should eq 400
+      refused.json["error"]["code"].should eq -32021
+    end
+    required = extension(client, "tools/call", {name: "publish_report", arguments: {title: "x"}}, capabilities: "{}")
+    required.status_code.should eq 400
+    required.json["error"]["code"].should eq -32021
+    now = extension(client, "tools/call", {name: "build_report", arguments: {title: "now"}}, capabilities: "{}").json["result"]
+    now["resultType"].should eq "complete"
+    now["structuredContent"]["title"].should eq "now"
+
+    extension(client, "tasks/get", {taskId: id}, name: "another").json["error"]["code"].should eq -32020
+    {"tasks/list", "tasks/result"}.each { |method| extension(client, method, {taskId: id}).status_code.should eq 404 }
+  end
+end
+
 describe Azu::Runs::Snapshot do
   it "rebuilds an agent with its delegator and a person with MFA, never with claims" do
     agent = Azu::Runs::Snapshot.of(MCPTasksSpec::AGENT).principal.as(Azu::Auth::Agent)
