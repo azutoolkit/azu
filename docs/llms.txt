@@ -405,7 +405,7 @@
 - [Publishing the SDKs to package registries](https://azutoolkit.org/docs/joobqui/maintainers/sdk-publishing): >-
 - [Runbook: pre-cutover recovery drill](https://azutoolkit.org/docs/joobqui/runbooks/recovery-drill)
 
-## Authly 2.3.4
+## Authly 2.3.5
 
 - [Welcome to Authly](https://azutoolkit.org/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
 - [Tutorials](https://azutoolkit.org/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
