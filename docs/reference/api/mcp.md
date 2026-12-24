@@ -87,30 +87,37 @@ A hint that is left out lets the client assume the cautious default.
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `app` | `Azu::App` | | The app whose routes are offered |
-| `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer |
+| `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer and in the `_meta` of every result of protocol 2026-07-28 |
 | `path` | `String` | `"/mcp"` | Where the server answers |
 | `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
-| `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` answer |
+| `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` and `server/discover` answers |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
 | `on_initialize` | `Azu::MCP::OnInitialize?` | `nil` | `Proc(Client, HTTP::Server::Context, Nil)`, called on every `initialize` with `Client#name` and `Client#version` from the client's `clientInfo` |
+| `on_client` | `Azu::MCP::OnClient?` | `nil` | The same `Proc`, called on every request of protocol 2026-07-28, which has no `initialize`. The client may leave its name out |
+| `list_ttl` | `Time::Span` | `5.minutes` | How long a client of protocol 2026-07-28 may keep the `tools/list` and `server/discover` answers |
 | `task_settings` | `Azu::MCP::TaskSettings` | `TaskSettings.new` | `poll_interval` (2 s), the `pollInterval` tasks suggest, and `wait` (30 s), how long `tasks/result` waits |
 
 ### `Azu::MCP`
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `PROTOCOL_VERSIONS` | `Array(String)` | `2025-11-25`, `2025-06-18`, `2025-03-26`, newest first |
+| `PROTOCOL_VERSIONS` | `Array(String)` | The versions `initialize` negotiates: `2025-11-25`, `2025-06-18`, `2025-03-26`, newest first |
+| `MODERN_VERSIONS` | `Array(String)` | The versions without a handshake: `2026-07-28` |
+| `SUPPORTED_VERSIONS` | `Array(String)` | Both, newest first |
 | `Catalog.new(app).tools` | `Array(Tool)` | The tools of `app`, as `tools/list` gives them |
 | `Tool#definition` | `OpenAPI::Map` | One tool's definition: name, description, `inputSchema`, `outputSchema`, annotations |
 
 ## Behavior
 
+- **Two protocols, one path.** A client that begins with `initialize` and a client of
+  [protocol 2026-07-28](#protocol-2026-07-28) use the same address, and each request is answered in the protocol it
+  is written in. The two points below are about the first kind; the rest of this section holds for both.
 - **Methods.** `initialize`, `ping`, `tools/list`, `tools/call`, and with `azu/mcp/tasks` the
   [task methods](#tasks). Any other method is answered with
   JSON-RPC error `-32601`. A notification (`notifications/initialized`) gets `202` and no body. A batch
   (a JSON array) is refused with `-32600`.
 - **Versions.** `initialize` answers with the client's `protocolVersion` when it is one of `PROTOCOL_VERSIONS`,
-  and with the newest otherwise. A request whose `MCP-Protocol-Version` header names another version gets `400`.
+  and with the newest otherwise. A request whose `MCP-Protocol-Version` header names a version the server does not speak gets `400`, with JSON-RPC error `-32022` that lists the ones it does.
 - **Transport.** Streamable HTTP without a stream. POST with `Content-Type: application/json` gets a JSON answer;
   another content type gets `415`, GET and DELETE get `405`, and a body over 1 MiB gets `413`. No session is
   kept, so any node of a cluster can answer any request.
@@ -145,6 +152,54 @@ A hint that is left out lets the client assume the cautious default.
 - **Approval.** A `confirm: true` tool runs only when `approval` returns `true`. Without an `approval` the call
   is refused with a message that asks the agent to have a person run it.
 - **Catalog.** The tool list is built by the first request and kept: routes added later do not appear.
+
+## Protocol 2026-07-28
+
+This version of MCP has no handshake: every request says which version it speaks, which client sends it and what that
+client can do. The server needs no setting for it. A request is read this way when its
+`_meta["io.modelcontextprotocol/protocolVersion"]`, or its `MCP-Protocol-Version` header, names a version that is not in
+`PROTOCOL_VERSIONS`.
+
+```http
+POST /mcp HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer <token>
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: create_post
+
+{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+  "name": "create_post", "arguments": {"title": "Hello"},
+  "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {"name": "ExampleClient", "version": "1.0.0"},
+    "io.modelcontextprotocol/clientCapabilities": {}}}}
+```
+
+- **Methods.** `server/discover`, `tools/list` and `tools/call`. `server/discover` answers `supportedVersions`,
+  `capabilities` and `instructions`; a client may call it first or not at all.
+- **Results.** Every result has `resultType: "complete"` and names the server in
+  `_meta["io.modelcontextprotocol/serverInfo"]`.
+- **Caching.** `tools/list` and `server/discover` carry `ttlMs` (from `list_ttl`) and `cacheScope: "private"`: a client
+  may keep the answer, a cache shared by several people must not. The tools are sorted by name, so the list is the same
+  text each time.
+- **Headers.** `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `Mcp-Name` repeat the body for proxies. The
+  server compares them with the body and refuses a request where they differ or are missing. A name that plain ASCII
+  cannot carry is sent as `=?base64?<value>?=`.
+- **Who asks.** `clientInfo` is what the client says about itself. Use it (`on_client`) for a log or a page, never to
+  decide what a caller may do.
+- **Tasks** are not offered to these clients yet. A `task: true` tool runs at once, and a `task` in the
+  call's `params` is ignored. When `azu/mcp/tasks` is loaded, a
+  `task: :required` tool answers a tool error that says so.
+
+| Problem | Status | JSON-RPC code |
+|---|---|---|
+| A header is missing or differs from the body | 400 | `-32020` |
+| A version the server does not speak; `data.supported` lists the ones it does | 400 | `-32022` |
+| `protocolVersion` or `clientCapabilities` is missing from `_meta` | 400 | `-32602` |
+| `id` is `null` or a fraction | 400 | `-32600` |
+| An unknown method, `initialize`, `ping` and `tasks/*` included | 404 | `-32601` |
+| An unknown tool, or arguments that are not an object | 200 | `-32602` |
 
 ## Tasks
 

@@ -9,14 +9,22 @@ require "./tool"
 require "./catalog"
 require "./invocation"
 require "./server"
+require "./envelope"
+require "./modern"
 require "./handler"
 require "./endpoint"
 
 module Azu
   module MCP
-    # The protocol versions this server speaks, newest first. `initialize` answers with the client's version
-    # when it is one of them, and with the newest otherwise.
+    # The protocol versions `initialize` negotiates, newest first: it answers with the client's version when it is one
+    # of them, and with the newest otherwise.
     PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
+
+    # The versions without a handshake, newest first: each request names its version (see `Envelope`).
+    MODERN_VERSIONS = ["2026-07-28"]
+
+    # Every version the server speaks, newest first.
+    SUPPORTED_VERSIONS = MODERN_VERSIONS + PROTOCOL_VERSIONS
 
     # What runs MCP tasks; `require "azu/mcp/tasks"` sets it. Nil: the server runs no tasks.
     class_property tasks : TaskBackend? = nil

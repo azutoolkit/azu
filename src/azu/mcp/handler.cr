@@ -12,6 +12,9 @@ module Azu::MCP
   # ] of HTTP::Handler, defaults: true)
   # ```
   #
+  # Clients of protocol 2026-07-28, which name themselves on every request, and clients that begin with `initialize` use
+  # the same path; each request is answered in the protocol it is written in.
+  #
   # A request from a browser page on another origin is refused (DNS rebinding): its `Origin` must be the host the
   # request was sent to, or one listed in `allowed_origins`. The catalog is built by the first request and kept.
   class Handler
@@ -30,7 +33,10 @@ module Azu::MCP
       @approval : Approval? = nil,
       @on_initialize : OnInitialize? = nil,
       @task_settings : TaskSettings = TaskSettings.new,
+      @on_client : OnClient? = nil,
+      @list_ttl : Time::Span = 5.minutes,
     )
+      raise ArgumentError.new("list_ttl must not be negative") if @list_ttl.negative?
       @path = path.rstrip('/')
       @path = "/" if @path.empty?
       @lock = Mutex.new
@@ -47,9 +53,6 @@ module Azu::MCP
         context.response.headers["Allow"] = "POST"
         return refuse(context, 405, "Send MCP messages with POST; this server opens no event stream")
       end
-      if (version = request.headers["MCP-Protocol-Version"]?) && !PROTOCOL_VERSIONS.includes?(version)
-        return refuse(context, 400, "Unsupported MCP-Protocol-Version #{version}; this server speaks #{PROTOCOL_VERSIONS.join(", ")}")
-      end
       unless request.headers["Content-Type"]?.try(&.downcase.starts_with?("application/json"))
         return refuse(context, 415, "MCP messages are application/json")
       end
@@ -64,6 +67,10 @@ module Azu::MCP
         JSON.parse(body)
       rescue JSON::ParseException
         return answer(context, 400, server.failure(nil, Server::PARSE_ERROR, "The body is not JSON"))
+      end
+      if (object = message.as_h?) && Envelope.modern?(object, context.request.headers)
+        status, answered = server.handle_modern(object, context)
+        return answered ? answer(context, status, answered) : (context.response.status_code = status)
       end
       if reply = server.handle(message, context)
         answer(context, reply.has_key?("error") && reply["id"]?.nil? ? 400 : 200, reply)
@@ -102,7 +109,8 @@ module Azu::MCP
         @server ||= begin
           tasks = MCP.tasks
           tasks.try(&.attach(@app))
-          Server.new(@app, @info, Catalog.new(@app), @instructions, @approval, @on_initialize, tasks, @task_settings)
+          Server.new(@app, @info, Catalog.new(@app), @instructions, @approval, @on_initialize, tasks, @task_settings,
+            @on_client, @list_ttl)
         end
       end
     end

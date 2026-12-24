@@ -6,11 +6,20 @@ module Azu::MCP
   # that asks the agent to have a person do it.
   alias Approval = Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)
 
-  # The client that sent `initialize`, as its `clientInfo` names it (`claude-code`, `2.1.0`).
-  record Client, name : String?, version : String?
+  # The client, as its `clientInfo` names it (`claude-code`, `2.1.0`). It says so itself: fit for a log or a page,
+  # not for deciding what it may do.
+  record Client, name : String?, version : String? do
+    def self.from(info : JSON::Any?) : self
+      fields = info.try(&.as_h?)
+      new(fields.try(&.["name"]?).try(&.as_s?), fields.try(&.["version"]?).try(&.as_s?))
+    end
+  end
 
   # Called on every `initialize`, with the client and the request: to record which program an agent uses.
   alias OnInitialize = Proc(Client, HTTP::Server::Context, Nil)
+
+  # Called on every request of protocol 2026-07-28 or later, which has no `initialize`, with the client and the request.
+  alias OnClient = Proc(Client, HTTP::Server::Context, Nil)
 
   # How tasks answer: the `pollInterval` they suggest and how long `tasks/result` waits for a task to finish.
   record TaskSettings, poll_interval : Time::Span = 2.seconds, wait : Time::Span = 30.seconds
@@ -56,17 +65,18 @@ module Azu::MCP
 
     def initialize(@app : App, @info : Info, @catalog : Catalog, @instructions : String? = nil, @approval : Approval? = nil,
                    @on_initialize : OnInitialize? = nil, @tasks : TaskBackend? = MCP.tasks,
-                   @task_settings : TaskSettings = TaskSettings.new)
+                   @task_settings : TaskSettings = TaskSettings.new, @on_client : OnClient? = nil,
+                   @list_ttl : Time::Span = 5.minutes)
     end
 
     def handle(message : JSON::Any, context : HTTP::Server::Context) : OpenAPI::Map?
       return failure(nil, INVALID_REQUEST, "Batches are not supported: send one message per request") if message.as_a?
       unless (object = message.as_h?) && object["jsonrpc"]? == "2.0" && (method = object["method"]?.try(&.as_s?))
-        return failure(id_of(message), INVALID_REQUEST, "Not a JSON-RPC 2.0 request")
+        return failure(id_of(message.as_h?.try(&.["id"]?)), INVALID_REQUEST, "Not a JSON-RPC 2.0 request")
       end
       return unless object.has_key?("id") # a notification (`notifications/initialized`, `notifications/cancelled`) is not answered
 
-      id = id_of(message)
+      id = id_of(object["id"]?)
       params = object["params"]?.try(&.as_h?) || {} of String => JSON::Any
       dispatch(id, method, params, context)
     end
@@ -94,22 +104,25 @@ module Azu::MCP
 
     private def announce(params : Hash(String, JSON::Any), context : HTTP::Server::Context) : Nil
       return unless hook = @on_initialize
-      info = params["clientInfo"]?.try(&.as_h?)
-      hook.call(Client.new(info.try(&.["name"]?).try(&.as_s?), info.try(&.["version"]?).try(&.as_s?)), context)
+      hook.call(Client.from(params["clientInfo"]?), context)
     end
 
     private def initialize_result(params : Hash(String, JSON::Any)) : OpenAPI::Map
       asked = params["protocolVersion"]?.try(&.as_s?)
       version = asked && PROTOCOL_VERSIONS.includes?(asked) ? asked : PROTOCOL_VERSIONS.first
-      server = OpenAPI::Map{"name" => @info.name, "version" => @info.version}
-      @info.title.try { |title| server["title"] = title }
       result = OpenAPI::Map{
         "protocolVersion" => version,
         "capabilities"    => capabilities,
-        "serverInfo"      => server,
+        "serverInfo"      => server_info,
       }
       @instructions.try { |text| result["instructions"] = text }
       result
+    end
+
+    private def server_info : OpenAPI::Map
+      server = OpenAPI::Map{"name" => @info.name, "version" => @info.version}
+      @info.title.try { |title| server["title"] = title }
+      server
     end
 
     # A tool's definition; without tasks, the server says nothing about them (`execution` is left out).
@@ -133,6 +146,14 @@ module Azu::MCP
     end
 
     private def call_tool(id : OpenAPI::Value, params : Hash(String, JSON::Any), context : HTTP::Server::Context) : OpenAPI::Map
+      with_tool(id, params) do |tool, arguments|
+        next task_call(id, tool, arguments, context) if params.has_key?("task")
+        call_now(id, tool, arguments, context)
+      end
+    end
+
+    # The tool a `tools/call` names and its arguments, or the error that says what is wrong with them.
+    private def with_tool(id : OpenAPI::Value, params : Hash(String, JSON::Any), & : Tool, Hash(String, JSON::Any) -> OpenAPI::Map) : OpenAPI::Map
       name = params["name"]?.try(&.as_s?)
       return failure(id, INVALID_PARAMS, "tools/call needs the tool's name") unless name
       return failure(id, INVALID_PARAMS, "Unknown tool: #{name}") unless tool = @catalog[name]?
@@ -140,8 +161,7 @@ module Azu::MCP
       arguments = raw.nil? || raw.raw.nil? ? {} of String => JSON::Any : raw.as_h?
       return failure(id, INVALID_PARAMS, "The arguments of #{name} must be an object") unless arguments
 
-      return task_call(id, tool, arguments, context) if params.has_key?("task")
-      call_now(id, tool, arguments, context)
+      yield tool, arguments
     end
 
     # A `tools/call` answered when the tool has run.
@@ -171,8 +191,8 @@ module Azu::MCP
       @approval.try(&.call(tool, arguments, context)) || false
     end
 
-    private def id_of(message : JSON::Any) : OpenAPI::Value
-      raw = message.as_h?.try(&.["id"]?).try(&.raw)
+    private def id_of(id : JSON::Any?) : OpenAPI::Value
+      raw = id.try(&.raw)
       raw if raw.is_a?(String) || raw.is_a?(Int64)
     end
 
@@ -180,8 +200,10 @@ module Azu::MCP
       OpenAPI::Map{"jsonrpc" => "2.0", "id" => id, "result" => result}
     end
 
-    def failure(id : OpenAPI::Value, code : Int32, message : String) : OpenAPI::Map
-      OpenAPI::Map{"jsonrpc" => "2.0", "id" => id, "error" => OpenAPI::Map{"code" => code.to_i64, "message" => message}}
+    def failure(id : OpenAPI::Value, code : Int32, message : String, data : OpenAPI::Map? = nil) : OpenAPI::Map
+      error = OpenAPI::Map{"code" => code.to_i64, "message" => message}
+      error["data"] = data if data
+      OpenAPI::Map{"jsonrpc" => "2.0", "id" => id, "error" => error}
     end
   end
 end

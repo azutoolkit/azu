@@ -85,6 +85,26 @@ describe "the expense approvals example" do
     ExpensesSpec.client(ExpensesSpec::ADA_TOKEN).post("/mcp", json: {jsonrpc: "2.0", id: 1, method: "tools/list"}).status_code.should eq 401
   end
 
+  it "answers a client of protocol 2026-07-28, behind the same gate" do
+    call = {jsonrpc: "2.0", id: 1, method: "tools/call", params: {
+      name: "expenses_submit", arguments: {amount_cents: 1_500, description: "train"},
+      _meta: {
+        "io.modelcontextprotocol/protocolVersion":    "2026-07-28",
+        "io.modelcontextprotocol/clientInfo":         {name: "ExampleClient", version: "1.0.0"},
+        "io.modelcontextprotocol/clientCapabilities": {} of String => String,
+      },
+    }}.to_json
+    headers = HTTP::Headers{"Content-Type" => "application/json", "MCP-Protocol-Version" => "2026-07-28",
+                            "Mcp-Method" => "tools/call", "Mcp-Name" => "expenses_submit"}
+
+    result = ExpensesSpec.client(ExpensesSpec::AGENT_TOKEN).post("/mcp", headers: headers, body: call).json["result"]
+    result["resultType"].should eq "complete"
+    result["isError"].should be_false
+    ExpensesSpec.status(result["structuredContent"]["id"].as_i64).should_not be_nil
+
+    ExpensesSpec.client.post("/mcp", headers: headers, body: call).status_code.should eq 401
+  end
+
   it "refuses an agent that acts for nobody, and never lets an agent decide" do
     result = ExpensesSpec.mcp(ExpensesSpec.client(ExpensesSpec::LONE_TOKEN), "tools/call",
       {name: "expenses_submit", arguments: {amount_cents: 100, description: "taxi"}})["result"]
