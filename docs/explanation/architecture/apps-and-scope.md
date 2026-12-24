@@ -104,7 +104,7 @@ What follows from that:
   nested mounts), so a link built inside the admin app is right. What the admin app reads from the request has no
   prefix: `current_path` in its templates is `/users`.
 - **Introspection.** `route_info` lists the mount's own routes, with `Azu::Router::Mount` as the handler, and not the
-  admin app's; the OpenAPI document walks into the mount and lists them below `/admin`.
+  admin app's; `route_table`, the dev dashboard and the OpenAPI document list them below `/admin`.
 
 An app is mounted once, because its links carry the one prefix it is mounted at; a second `mount` of it raises.
 

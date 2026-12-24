@@ -188,9 +188,10 @@ module Azu
 
       # --- Application ------------------------------------------------------
 
-      # Registered routes without the implicit HEAD, ordered by path then verb.
+      # Registered routes and those of mounted apps, without the implicit HEAD, ordered by path then verb.
       def routes : Array(Hash(String, String))
-        @routes ||= Azu.current_config.router.route_info
+        @routes ||= Azu.current_config.router.route_table
+          .map { |route| {"method" => route.method.to_s.upcase, "path" => route.pattern, "handler" => route.handler} }
           .reject { |route| IMPLICIT_VERBS.includes?(route["method"]) }
           .sort_by! { |route| {route["path"], VERB_ORDER.index(route["method"]) || VERB_ORDER.size} }
       end
