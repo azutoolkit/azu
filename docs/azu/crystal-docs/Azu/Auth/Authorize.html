@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.24.0">
+<meta name="crystal_docs.project_version" content="1.25.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Auth::Authorize - azu 1.24.0</title>
+  <title>Azu::Auth::Authorize - azu 1.25.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.24.0
+        1.25.0
       </span>
     </div>
   </div>
@@ -2435,7 +2435,7 @@ the endpoint action.</p>
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/handler/authentication.cr#L25" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.25.0/src/azu/handler/authentication.cr#L25" target="_blank">
         azu/handler/authentication.cr
       </a>
     
@@ -2458,7 +2458,9 @@ the endpoint action.</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28config%3AAzu%3A%3AConfiguration%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(config : Azu::Configuration | Nil = <span class="n">nil</span>)</a>
+        <a href="#new%28config%3AAzu%3A%3AConfiguration%7CNil%3Dnil%2Couter%3AAuthorize%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(config : Azu::Configuration | Nil = <span class="n">nil</span>, outer : Authorize | Nil = <span class="n">nil</span>)</a>
+        
+          <div class="summary"><p><em>outer</em> is the hook of the app this one is mounted on, for the defaults <em>config</em> does not set.</p></div>
         
       </li>
     
@@ -2561,18 +2563,23 @@ the endpoint action.</p>
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(config:Azu::Configuration|Nil=nil)-class-method">
+    <div class="entry-detail" id="new(config:Azu::Configuration|Nil=nil,outer:Authorize|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(config : <a href="../../Azu/Configuration.html">Azu::Configuration</a> | Nil = <span class="n">nil</span>)
+        def self.<strong>new</strong>(config : <a href="../../Azu/Configuration.html">Azu::Configuration</a> | Nil = <span class="n">nil</span>, outer : <a href="../../Azu/Auth/Authorize.html">Authorize</a> | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28config%3AAzu%3A%3AConfiguration%7CNil%3Dnil%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28config%3AAzu%3A%3AConfiguration%7CNil%3Dnil%2Couter%3AAuthorize%7CNil%3Dnil%29-class-method">#</a>
       </div>
+      
+        <div class="doc">
+          
+          <p><em>outer</em> is the hook of the app this one is mounted on, for the defaults <em>config</em> does not set.</p>
+        </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/handler/authentication.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.25.0/src/azu/handler/authentication.cr#L29" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2604,7 +2611,7 @@ the endpoint action.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.24.0/src/azu/handler/authentication.cr#L31" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.25.0/src/azu/handler/authentication.cr#L32" target="_blank">View source</a>]
         
       </div>
     </div>
