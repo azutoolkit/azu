@@ -1,0 +1,16 @@
+[package]
+name = "srv"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+axum = { version = "0.8", features = ["http2"] }
+axum-server = { version = "0.8", features = ["tls-rustls"] }
+rustls = { version = "0.23", features = ["tls12"] }
+http-body = "1"
+http-body-util = "0.1"
+bytes = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros"] }
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"

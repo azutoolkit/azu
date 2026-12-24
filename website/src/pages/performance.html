@@ -1,6 +1,6 @@
 <!--
 title: Azu benchmarks: Crystal web framework performance, with caveats
-description: A reproducible benchmark of Azu against a hand-written HTTP::Server, Kemal, Lucky and Athena, on SQLite and PostgreSQL, with the caveats left in.
+description: Reproducible benchmarks of Azu against Kemal, Lucky and Athena, and over HTTP/2 against Axum and Actix Web, with the caveats left in.
 out: performance/index.html
 page: performance
 -->
@@ -8,7 +8,7 @@ page: performance
   <div class="wrap">
     <p class="eyebrow">Performance</p>
     <h1 class="reveal">Measured, with the <span class="stroke amber">caveats<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 70 4, 140 13, 210 7 S 275 6, 296 10"/></svg></span> left in</h1>
-    <p class="lead">Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a reproducible benchmark suite that compares it with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. The numbers below are one snapshot, not a promise.</p>
+    <p class="lead">Azu is not the fastest thing you can write in Crystal, and it does not claim to be. The repository has a reproducible benchmark suite that compares it with a hand-written <code>HTTP::Server</code>, Kemal, Lucky and Athena: same machine, same responses, same load. A second suite compares it <a href="#http2">over HTTP/2</a> with Axum and Actix Web, two Rust frameworks. The numbers below are snapshots, not a promise.</p>
   </div>
 </section>
 
@@ -61,8 +61,47 @@ page: performance
           <li><strong>Nobody else uses an ORM here, by our choice.</strong> Lucky has one for PostgreSQL (Avram), but its app keeps the raw queries it uses on SQLite, so Azu is still the only app paying for an ORM.</li>
         </ul>
 
+        <h2 id="http2">Over HTTP/2</h2>
+        <p>With <code>azu/http2</code>, Azu speaks HTTP/2 through the toolkit's own <a href="https://github.com/azutoolkit/http2">http2 shard</a>. Here it runs next to Axum and Actix Web, two Rust frameworks, with the same four routes ({{bench date-http2-frameworks}} UTC: Azu 1.19.1 at commit <code>{{bench commit-http2-frameworks}}</code>, http2 0.2.3, Axum 0.8.9, Actix Web 4.24.2). Every server had one CPU, and h2load two others; medians of 5 runs. Request logging is off for all.</p>
+        <p>These charts count work per second of <strong>CPU time</strong>, because the load generator was close to its own limit against the fastest servers. The bare http2 shard, without a framework, is 100. Do not compare them with the HTTP/1.1 charts above.</p>
+      </div>
+      <div class="window bench-box reveal my-m">
+        {{bench charts-http2-frameworks}}
+        <ul class="legend" aria-hidden="true">
+          <li class="l-azu"><i></i> Azu, default stack without the request logger</li>
+          <li class="l-min"><i></i> Azu, minimal stack</li>
+          <li><i></i> other frameworks</li>
+        </ul>
+      </div>
+      {{bench table-http2-frameworks}}
+      <div class="prose">
+        <ul class="mt-m">
+          <li><strong>Ahead when requests come together.</strong> With 20 small requests at a time, the minimal stack does about twice the work of Axum and Actix Web for the same CPU time; the default stack without its logger does 1.2 to 1.3 times. A browser that loads a page over one connection sends requests this way.</li>
+          <li><strong>Behind on two loads.</strong> Axum and Actix Web need less CPU time for single small requests over TLS, and Axum for uploads.</li>
+          <li><strong>The default stack costs about 1 µs a request.</strong> It writes a request id and six security headers, which the other two do not send here. <strong>Azu's request logger adds another 1.4 µs,</strong> and with it Azu is behind both on small responses sent together.</li>
+          <li><strong>For more cores, start more processes.</strong> With <code>SERVER_THREADS=2</code> on two CPUs, the minimal stack served 1.4 times as many small responses and no more with 30 headers; a profile showed the threads waiting for the garbage collector's lock. Two processes on one port served 1.4 to 1.8 times as many. A second thread gave Actix Web 1.8 to 2.1 times as many and Axum about the same number, and we did not look into why.</li>
+        </ul>
+
+        <h2 id="http2-servers">The HTTP/2 server next to others</h2>
+        <p>The http2 shard without a framework, next to h2o (C), hyper (Rust, the server under Axum) and Go's <code>net/http</code>: h2o at commit <code>52a3476</code>, hyper 1.13.1 and Go 1.27.5, on the same machine the day before (UTC).</p>
+      </div>
+      <div class="window bench-box reveal my-m">
+        {{bench charts-http2-servers}}
+        <ul class="legend" aria-hidden="true">
+          <li class="l-azu"><i></i> http2 shard, written in Crystal</li>
+          <li><i></i> other servers</li>
+        </ul>
+      </div>
+      {{bench table-http2-servers}}
+      <div class="prose">
+        <ul class="mt-m">
+          <li><strong>h2o is the one to beat.</strong> It does about one and a half times the shard's work on small responses. With 30 headers and for uploads they are level.</li>
+          <li><strong>Go is far behind here.</strong> One difference we counted: with 20 requests at a time it writes to the socket about 1.6 times for every response, while hyper, h2o and the shard send 20 responses with one write. In an application that does real work, that matters much less.</li>
+          <li><strong>These handlers do almost nothing,</strong> on one shared virtual machine. The charts show what a server costs, not how fast your application will be.</li>
+        </ul>
+
         <h2 id="reproduce">Run it yourself</h2>
-        <p>The raw snapshots are committed, and one script reproduces them on your own machine. Method, fairness rules and known confounds are in the benchmark README.</p>
+        <p>The raw snapshots are committed, and one script reproduces the HTTP/1.1 ones on your own machine. Method, fairness rules and known confounds are in the benchmark README.</p>
         <div class="window" data-copy>
           <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
           {{code bench.sh}}
@@ -70,6 +109,7 @@ page: performance
         <ul>
           <li><a href="{{blob}}/benchmark/README.md">benchmark/README.md</a>: method, fairness rules, known confounds</li>
           <li><a href="{{blob}}/benchmark/snapshots/{{bench file-sqlite}}.md">The SQLite snapshot</a> and <a href="{{blob}}/benchmark/snapshots/{{bench file-postgres}}.md">the PostgreSQL snapshot</a>: every run, latency and memory (the SQLite snapshot's app table labels Kemal "1.9.0"; its shard list shows the 1.15.0 that was measured)</li>
+          <li><a href="{{blob}}/benchmark/http2/README.md">benchmark/http2/README.md</a>: the HTTP/2 servers, how to build and measure them, and <a href="{{blob}}/benchmark/snapshots/{{bench file-http2-servers}}.md">the HTTP/2 snapshot</a> with every load, downloads included</li>
           <li><a href="{{blob}}/README.md#performance">The README's performance section</a>: every caveat in full</li>
           <li><a href="{{doc docs/explanation/request-path-performance.md}}">Request-path performance</a>: typed endpoints, multi-core configuration and streaming tradeoffs</li>
         </ul>
@@ -82,6 +122,8 @@ page: performance
         <li><a href="#sqlite">Results</a></li>
         <li><a href="#reading">Good to know</a></li>
         <li><a href="#postgres">On PostgreSQL</a></li>
+        <li><a href="#http2">Over HTTP/2</a></li>
+        <li><a href="#http2-servers">The HTTP/2 server</a></li>
         <li><a href="#reproduce">Run it yourself</a></li>
       </ul>
     </aside>

@@ -26,6 +26,9 @@ The page works without JavaScript; `assets/js/site.js` only adds to it. The demo
 that run in the browser and say so: nothing is sent anywhere, and the site loads nothing from another host (the
 fonts are in `src/assets/fonts`, under the SIL Open Font License).
 
+The HTTP/2 section (`{{bench charts-http2-frameworks}}`, `{{bench table-http2-servers}}`) reads a snapshot of
+`benchmark/http2`, which counts CPU time instead of requests per second.
+
 To use a newer benchmark snapshot, change the file names at the top of `lib/benchmarks.mjs` and the versions in the
 prose of `src/pages/performance.html`.
 

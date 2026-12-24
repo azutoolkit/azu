@@ -1,0 +1,9 @@
+name: bench_http2
+version: 0.0.0
+crystal: ">= 1.22.1"
+dependencies:
+  azu:
+    path: ../../../..
+  http2:
+    github: azutoolkit/http2
+    version: 0.2.3

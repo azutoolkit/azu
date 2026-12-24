@@ -1,0 +1,1671 @@
+{
+ "environment": {
+  "date": "2026-12-24T00:44:00+00:00",
+  "sessions": "servers on 2026-12-23, the other sets on 2026-12-24 (UTC), on the same machine",
+  "git": "6aa44ce",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpus": 4,
+  "memory_mb": 16087,
+  "hypervisor": "yes (virtualised: expect noise)",
+  "container": "crystallang/crystal:1.22.1",
+  "h2load": "h2load nghttp2/1.68.0",
+  "crystal": "1.22.1",
+  "openssl": "3.5.5",
+  "versions": {
+   "http2": "0.2.3",
+   "azu": "1.19.1",
+   "axum": "0.8.9",
+   "axum-server": "0.8.0",
+   "actix-web": "4.24.2 (h2 0.3.27)",
+   "hyper": "1.13.1 (h2 0.4.21)",
+   "tokio": "1.55.0",
+   "rustls": "0.23.49",
+   "go": "1.27.5",
+   "h2o": "52a3476"
+  }
+ },
+ "sets": [
+  {
+   "name": "servers",
+   "label": "HTTP/2 servers, one core",
+   "connections": 10,
+   "threads": 1,
+   "cases": [
+    {
+     "case": "small-1",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 121010.4, "cpu_us": 8.04, "busy": 0.973, "load": 0.943 },
+        { "rate": 125940.6, "cpu_us": 7.8903, "busy": 0.994, "load": 0.946 },
+        { "rate": 126061.7, "cpu_us": 7.8741, "busy": 0.993, "load": 0.936 },
+        { "rate": 120382.2, "cpu_us": 8.2628, "busy": 0.995, "load": 0.896 },
+        { "rate": 128020.5, "cpu_us": 7.7664, "busy": 0.994, "load": 0.933 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 122669.3, "cpu_us": 8.1251, "busy": 0.997, "load": 1.012 },
+        { "rate": 120030.0, "cpu_us": 8.2082, "busy": 0.985, "load": 1.043 },
+        { "rate": 122152.3, "cpu_us": 8.1678, "busy": 0.998, "load": 1.014 },
+        { "rate": 139958.0, "cpu_us": 7.0612, "busy": 0.988, "load": 1.176 },
+        { "rate": 123498.7, "cpu_us": 8.0538, "busy": 0.995, "load": 1.062 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 105432.4, "cpu_us": 9.4197, "busy": 0.993, "load": 0.829 },
+        { "rate": 112747.5, "cpu_us": 8.852, "busy": 0.998, "load": 0.844 },
+        { "rate": 111766.2, "cpu_us": 8.9353, "busy": 0.999, "load": 0.836 },
+        { "rate": 112397.4, "cpu_us": 8.877, "busy": 0.998, "load": 0.852 },
+        { "rate": 98080.1, "cpu_us": 10.185, "busy": 0.999, "load": 0.753 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 33613.4, "cpu_us": 29.672, "busy": 0.997, "load": 0.494 },
+        { "rate": 34188.0, "cpu_us": 29.1697, "busy": 0.997, "load": 0.494 },
+        { "rate": 33613.4, "cpu_us": 29.6951, "busy": 0.998, "load": 0.498 },
+        { "rate": 34334.8, "cpu_us": 29.1126, "busy": 1.0, "load": 0.506 },
+        { "rate": 34042.6, "cpu_us": 29.2777, "busy": 0.997, "load": 0.491 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-20",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 711794.4, "cpu_us": 1.3723, "busy": 0.977, "load": 0.912 },
+        { "rate": 711908.4, "cpu_us": 1.3727, "busy": 0.977, "load": 0.861 },
+        { "rate": 773963.9, "cpu_us": 1.2684, "busy": 0.982, "load": 0.874 },
+        { "rate": 628663.9, "cpu_us": 1.5549, "busy": 0.977, "load": 0.864 },
+        { "rate": 683655.5, "cpu_us": 1.4195, "busy": 0.97, "load": 0.887 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 1339764.2, "cpu_us": 0.7315, "busy": 0.98, "load": 1.481 },
+        { "rate": 1402524.5, "cpu_us": 0.7029, "busy": 0.986, "load": 1.545 },
+        { "rate": 962973.7, "cpu_us": 1.0344, "busy": 0.996, "load": 1.272 },
+        { "rate": 982004.8, "cpu_us": 1.0114, "busy": 0.993, "load": 1.27 },
+        { "rate": 1059490.4, "cpu_us": 0.8778, "busy": 0.93, "load": 1.529 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 366972.5, "cpu_us": 2.7158, "busy": 0.997, "load": 0.516 },
+        { "rate": 357142.9, "cpu_us": 2.7965, "busy": 0.999, "load": 0.519 },
+        { "rate": 353982.3, "cpu_us": 2.8291, "busy": 1.001, "load": 0.538 },
+        { "rate": 350877.2, "cpu_us": 2.8571, "busy": 1.002, "load": 0.551 },
+        { "rate": 341880.3, "cpu_us": 2.9278, "busy": 1.001, "load": 0.554 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 31421.8, "cpu_us": 31.8004, "busy": 0.999, "load": 0.337 },
+        { "rate": 31446.5, "cpu_us": 31.76, "busy": 0.999, "load": 0.343 },
+        { "rate": 31055.9, "cpu_us": 32.1426, "busy": 0.998, "load": 0.345 },
+        { "rate": 28129.4, "cpu_us": 35.4942, "busy": 0.998, "load": 0.325 },
+        { "rate": 26178.0, "cpu_us": 38.1586, "busy": 0.999, "load": 0.323 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-100",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 862202.8, "cpu_us": 1.1269, "busy": 0.972, "load": 0.917 },
+        { "rate": 930873.3, "cpu_us": 1.0414, "busy": 0.969, "load": 0.926 },
+        { "rate": 869202.4, "cpu_us": 1.125, "busy": 0.978, "load": 0.849 },
+        { "rate": 908034.3, "cpu_us": 1.0557, "busy": 0.959, "load": 0.953 },
+        { "rate": 886210.6, "cpu_us": 1.094, "busy": 0.969, "load": 0.932 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 1699697.5, "cpu_us": 0.584, "busy": 0.993, "load": 1.584 },
+        { "rate": 1837424.7, "cpu_us": 0.4379, "busy": 0.805, "load": 1.942 },
+        { "rate": 1737800.6, "cpu_us": 0.5541, "busy": 0.963, "load": 1.863 },
+        { "rate": 1708642.3, "cpu_us": 0.5821, "busy": 0.995, "load": 1.692 },
+        { "rate": 1699119.9, "cpu_us": 0.5806, "busy": 0.987, "load": 1.524 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 335570.5, "cpu_us": 2.9671, "busy": 0.996, "load": 0.411 },
+        { "rate": 406504.1, "cpu_us": 2.4472, "busy": 0.995, "load": 0.459 },
+        { "rate": 387596.9, "cpu_us": 2.5739, "busy": 0.998, "load": 0.455 },
+        { "rate": 384615.4, "cpu_us": 2.5962, "busy": 0.999, "load": 0.453 },
+        { "rate": 333333.3, "cpu_us": 2.9865, "busy": 0.996, "load": 0.397 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 30211.5, "cpu_us": 33.0543, "busy": 0.999, "load": 0.261 },
+        { "rate": 33829.5, "cpu_us": 29.5146, "busy": 0.998, "load": 0.283 },
+        { "rate": 30845.2, "cpu_us": 32.3968, "busy": 0.999, "load": 0.264 },
+        { "rate": 30902.3, "cpu_us": 32.3208, "busy": 0.999, "load": 0.263 },
+        { "rate": 34891.8, "cpu_us": 28.6267, "busy": 0.999, "load": 0.276 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "headers-30",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 275933.1, "cpu_us": 3.563, "busy": 0.983, "load": 0.815 },
+        { "rate": 283002.8, "cpu_us": 3.489, "busy": 0.987, "load": 0.828 },
+        { "rate": 284921.9, "cpu_us": 3.4555, "busy": 0.985, "load": 0.83 },
+        { "rate": 304235.0, "cpu_us": 3.2293, "busy": 0.982, "load": 0.779 },
+        { "rate": 284430.3, "cpu_us": 3.4501, "busy": 0.981, "load": 0.846 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 201285.5, "cpu_us": 4.9609, "busy": 0.999, "load": 0.604 },
+        { "rate": 367314.0, "cpu_us": 2.7142, "busy": 0.997, "load": 0.983 },
+        { "rate": 292215.4, "cpu_us": 3.4124, "busy": 0.997, "load": 0.822 },
+        { "rate": 269963.8, "cpu_us": 3.6985, "busy": 0.998, "load": 0.773 },
+        { "rate": 384457.7, "cpu_us": 2.5944, "busy": 0.997, "load": 0.995 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 158328.1, "cpu_us": 6.2951, "busy": 0.997, "load": 0.476 },
+        { "rate": 154300.4, "cpu_us": 6.4701, "busy": 0.998, "load": 0.484 },
+        { "rate": 159301.6, "cpu_us": 6.2706, "busy": 0.999, "load": 0.474 },
+        { "rate": 159513.4, "cpu_us": 6.2529, "busy": 0.997, "load": 0.484 },
+        { "rate": 156615.4, "cpu_us": 6.367, "busy": 0.997, "load": 0.472 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 17502.9, "cpu_us": 57.0272, "busy": 0.998, "load": 0.256 },
+        { "rate": 14395.4, "cpu_us": 69.3828, "busy": 0.999, "load": 0.227 },
+        { "rate": 15641.3, "cpu_us": 63.8618, "busy": 0.999, "load": 0.236 },
+        { "rate": 17281.1, "cpu_us": 57.7895, "busy": 0.999, "load": 0.247 },
+        { "rate": 16094.4, "cpu_us": 62.0391, "busy": 0.998, "load": 0.245 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "body-100k",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 4734.0, "cpu_us": 210.6438, "busy": 0.997, "load": 0.826 },
+        { "rate": 4936.1, "cpu_us": 201.9507, "busy": 0.997, "load": 0.884 },
+        { "rate": 5449.9, "cpu_us": 182.5986, "busy": 0.995, "load": 0.924 },
+        { "rate": 5000.0, "cpu_us": 199.4865, "busy": 0.997, "load": 0.868 },
+        { "rate": 5182.7, "cpu_us": 192.1031, "busy": 0.996, "load": 0.901 },
+        { "rate": 5287.9, "cpu_us": 188.5335, "busy": 0.997, "load": 0.888 },
+        { "rate": 5745.5, "cpu_us": 173.3189, "busy": 0.996, "load": 0.929 },
+        { "rate": 5226.0, "cpu_us": 190.6579, "busy": 0.996, "load": 0.9 },
+        { "rate": 5450.8, "cpu_us": 182.2407, "busy": 0.993, "load": 0.929 },
+        { "rate": 4829.8, "cpu_us": 206.0333, "busy": 0.995, "load": 0.866 },
+        { "rate": 5634.8, "cpu_us": 176.4543, "busy": 0.994, "load": 0.959 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 4601.5, "cpu_us": 216.2806, "busy": 0.995, "load": 0.984 },
+        { "rate": 4547.5, "cpu_us": 218.7694, "busy": 0.995, "load": 0.911 },
+        { "rate": 3744.5, "cpu_us": 266.0113, "busy": 0.996, "load": 0.758 },
+        { "rate": 4926.4, "cpu_us": 201.7967, "busy": 0.994, "load": 0.923 },
+        { "rate": 4322.5, "cpu_us": 230.017, "busy": 0.994, "load": 0.958 },
+        { "rate": 4179.0, "cpu_us": 237.7548, "busy": 0.994, "load": 0.861 },
+        { "rate": 4539.3, "cpu_us": 219.4074, "busy": 0.996, "load": 0.897 },
+        { "rate": 4757.8, "cpu_us": 209.2663, "busy": 0.996, "load": 0.931 },
+        { "rate": 4454.7, "cpu_us": 223.5579, "busy": 0.996, "load": 0.874 },
+        { "rate": 4785.6, "cpu_us": 207.9558, "busy": 0.995, "load": 0.905 },
+        { "rate": 4669.0, "cpu_us": 213.0318, "busy": 0.995, "load": 0.922 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 3428.3, "cpu_us": 290.9079, "busy": 0.997, "load": 0.902 },
+        { "rate": 3348.2, "cpu_us": 297.9786, "busy": 0.998, "load": 0.793 },
+        { "rate": 3305.8, "cpu_us": 301.4546, "busy": 0.997, "load": 0.822 },
+        { "rate": 3390.5, "cpu_us": 294.1087, "busy": 0.997, "load": 0.824 },
+        { "rate": 3312.8, "cpu_us": 301.0308, "busy": 0.997, "load": 0.823 },
+        { "rate": 3380.7, "cpu_us": 295.2518, "busy": 0.998, "load": 0.812 },
+        { "rate": 3264.3, "cpu_us": 305.5496, "busy": 0.997, "load": 0.799 },
+        { "rate": 3287.3, "cpu_us": 290.8193, "busy": 0.956, "load": 0.801 },
+        { "rate": 3424.1, "cpu_us": 291.2282, "busy": 0.997, "load": 0.82 },
+        { "rate": 3538.1, "cpu_us": 281.302, "busy": 0.995, "load": 0.827 },
+        { "rate": 3480.0, "cpu_us": 285.7907, "busy": 0.995, "load": 0.833 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 1138.2, "cpu_us": 877.752, "busy": 0.999, "load": 0.491 },
+        { "rate": 1156.0, "cpu_us": 864.273, "busy": 0.999, "load": 0.497 },
+        { "rate": 1110.1, "cpu_us": 899.4214, "busy": 0.998, "load": 0.472 },
+        { "rate": 1134.3, "cpu_us": 880.0697, "busy": 0.998, "load": 0.482 },
+        { "rate": 833.3, "cpu_us": 1203.1882, "busy": 1.003, "load": 0.423 },
+        { "rate": 1121.3, "cpu_us": 891.0519, "busy": 0.999, "load": 0.484 },
+        { "rate": 1133.8, "cpu_us": 880.9643, "busy": 0.999, "load": 0.484 },
+        { "rate": 1105.5, "cpu_us": 903.5707, "busy": 0.999, "load": 0.48 },
+        { "rate": 1142.6, "cpu_us": 873.3027, "busy": 0.998, "load": 0.488 },
+        { "rate": 1130.7, "cpu_us": 883.4353, "busy": 0.999, "load": 0.482 },
+        { "rate": 1132.7, "cpu_us": 881.9459, "busy": 0.999, "load": 0.482 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "download",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 5184.2, "cpu_us": 191.9966, "busy": 0.995, "load": 0.768 },
+        { "rate": 6030.1, "cpu_us": 162.9944, "busy": 0.983, "load": 0.873 },
+        { "rate": 5267.9, "cpu_us": 187.3033, "busy": 0.987, "load": 0.788 },
+        { "rate": 7066.6, "cpu_us": 138.8518, "busy": 0.981, "load": 0.988 },
+        { "rate": 2970.3, "cpu_us": 335.6802, "busy": 0.997, "load": 0.531 },
+        { "rate": 5680.8, "cpu_us": 173.8263, "busy": 0.987, "load": 0.807 },
+        { "rate": 3858.4, "cpu_us": 257.4292, "busy": 0.993, "load": 0.63 },
+        { "rate": 3490.9, "cpu_us": 282.7831, "busy": 0.987, "load": 0.519 },
+        { "rate": 4124.0, "cpu_us": 241.2393, "busy": 0.995, "load": 0.707 },
+        { "rate": 5077.0, "cpu_us": 191.1917, "busy": 0.971, "load": 0.76 },
+        { "rate": 2596.9, "cpu_us": 382.7285, "busy": 0.994, "load": 0.429 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 4686.4, "cpu_us": 212.649, "busy": 0.997, "load": 0.747 },
+        { "rate": 6181.0, "cpu_us": 161.0252, "busy": 0.995, "load": 0.907 },
+        { "rate": 6130.6, "cpu_us": 162.5594, "busy": 0.997, "load": 0.912 },
+        { "rate": 6085.9, "cpu_us": 163.7413, "busy": 0.997, "load": 0.907 },
+        { "rate": 5341.0, "cpu_us": 186.4033, "busy": 0.996, "load": 0.855 },
+        { "rate": 3174.6, "cpu_us": 314.0034, "busy": 0.997, "load": 0.547 },
+        { "rate": 4205.7, "cpu_us": 236.991, "busy": 0.997, "load": 0.7 },
+        { "rate": 5865.6, "cpu_us": 169.8787, "busy": 0.996, "load": 0.891 },
+        { "rate": 4167.7, "cpu_us": 239.0863, "busy": 0.996, "load": 0.677 },
+        { "rate": 4426.6, "cpu_us": 225.243, "busy": 0.997, "load": 0.726 },
+        { "rate": 6064.6, "cpu_us": 164.3057, "busy": 0.996, "load": 0.916 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 3351.6, "cpu_us": 297.5881, "busy": 0.997, "load": 0.803 },
+        { "rate": 3176.0, "cpu_us": 313.9885, "busy": 0.997, "load": 0.803 },
+        { "rate": 3510.7, "cpu_us": 283.7101, "busy": 0.996, "load": 0.815 },
+        { "rate": 3282.9, "cpu_us": 303.9742, "busy": 0.998, "load": 0.813 },
+        { "rate": 3352.3, "cpu_us": 297.6743, "busy": 0.998, "load": 0.808 },
+        { "rate": 3227.8, "cpu_us": 306.6769, "busy": 0.99, "load": 0.79 },
+        { "rate": 3303.4, "cpu_us": 301.8919, "busy": 0.997, "load": 0.793 },
+        { "rate": 3487.5, "cpu_us": 285.9329, "busy": 0.997, "load": 0.815 },
+        { "rate": 3241.2, "cpu_us": 307.8069, "busy": 0.998, "load": 0.799 },
+        { "rate": 3311.6, "cpu_us": 300.9739, "busy": 0.997, "load": 0.812 },
+        { "rate": 3199.1, "cpu_us": 311.8464, "busy": 0.998, "load": 0.787 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 1694.9, "cpu_us": 591.2373, "busy": 1.002, "load": 0.566 },
+        { "rate": 1769.9, "cpu_us": 566.3272, "busy": 1.002, "load": 0.552 },
+        { "rate": 1785.7, "cpu_us": 559.3967, "busy": 0.999, "load": 0.558 },
+        { "rate": 1724.1, "cpu_us": 580.872, "busy": 1.002, "load": 0.547 },
+        { "rate": 1709.4, "cpu_us": 584.4511, "busy": 0.999, "load": 0.544 },
+        { "rate": 1724.1, "cpu_us": 577.0423, "busy": 0.995, "load": 0.546 },
+        { "rate": 1666.7, "cpu_us": 598.7141, "busy": 0.998, "load": 0.535 },
+        { "rate": 1739.1, "cpu_us": 574.864, "busy": 1.0, "load": 0.55 },
+        { "rate": 1739.1, "cpu_us": 571.4111, "busy": 0.994, "load": 0.53 },
+        { "rate": 1694.9, "cpu_us": 588.7758, "busy": 0.998, "load": 0.537 },
+        { "rate": 1626.0, "cpu_us": 613.0045, "busy": 0.997, "load": 0.526 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "upload",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 2937.0, "cpu_us": 310.9219, "busy": 0.913, "load": 0.995 },
+        { "rate": 2926.8, "cpu_us": 311.5495, "busy": 0.912, "load": 1.0 },
+        { "rate": 2789.7, "cpu_us": 320.8384, "busy": 0.895, "load": 0.987 },
+        { "rate": 2614.4, "cpu_us": 330.7905, "busy": 0.865, "load": 0.991 },
+        { "rate": 2477.9, "cpu_us": 343.1317, "busy": 0.85, "load": 0.994 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 1786.6, "cpu_us": 315.6815, "busy": 0.564, "load": 1.01 },
+        { "rate": 1986.9, "cpu_us": 269.7571, "busy": 0.536, "load": 1.023 },
+        { "rate": 1524.5, "cpu_us": 379.5204, "busy": 0.579, "load": 1.013 },
+        { "rate": 1751.6, "cpu_us": 313.9045, "busy": 0.55, "load": 1.01 },
+        { "rate": 1936.1, "cpu_us": 266.0284, "busy": 0.515, "load": 1.019 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 2102.2, "cpu_us": 259.3942, "busy": 0.545, "load": 1.019 },
+        { "rate": 2169.4, "cpu_us": 260.9882, "busy": 0.566, "load": 1.017 },
+        { "rate": 2248.2, "cpu_us": 255.1565, "busy": 0.574, "load": 1.014 },
+        { "rate": 2032.5, "cpu_us": 264.3395, "busy": 0.537, "load": 1.017 },
+        { "rate": 1518.8, "cpu_us": 334.7593, "busy": 0.508, "load": 1.005 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 2068.9, "cpu_us": 457.1359, "busy": 0.946, "load": 0.727 },
+        { "rate": 2043.0, "cpu_us": 465.3791, "busy": 0.951, "load": 0.736 },
+        { "rate": 2048.3, "cpu_us": 462.8731, "busy": 0.948, "load": 0.774 },
+        { "rate": 2027.3, "cpu_us": 469.2803, "busy": 0.951, "load": 0.784 },
+        { "rate": 1999.5, "cpu_us": 477.9885, "busy": 0.956, "load": 0.764 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-1-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 71245.4, "cpu_us": 13.9758, "busy": 0.996, "load": 0.889 },
+        { "rate": 82260.5, "cpu_us": 12.0932, "busy": 0.995, "load": 0.935 },
+        { "rate": 81063.6, "cpu_us": 12.2652, "busy": 0.994, "load": 0.937 },
+        { "rate": 81229.3, "cpu_us": 12.2208, "busy": 0.993, "load": 0.939 },
+        { "rate": 81838.6, "cpu_us": 12.1291, "busy": 0.993, "load": 0.905 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 100329.4, "cpu_us": 9.2236, "busy": 0.925, "load": 1.349 },
+        { "rate": 86192.0, "cpu_us": 11.543, "busy": 0.995, "load": 1.145 },
+        { "rate": 106970.9, "cpu_us": 9.3103, "busy": 0.996, "load": 1.302 },
+        { "rate": 85809.9, "cpu_us": 11.5897, "busy": 0.995, "load": 1.126 },
+        { "rate": 99517.3, "cpu_us": 9.9917, "busy": 0.994, "load": 1.204 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 93983.5, "cpu_us": 10.5476, "busy": 0.991, "load": 1.118 },
+        { "rate": 101636.3, "cpu_us": 9.7959, "busy": 0.996, "load": 1.152 },
+        { "rate": 91908.9, "cpu_us": 10.7616, "busy": 0.989, "load": 1.124 },
+        { "rate": 91317.3, "cpu_us": 10.8981, "busy": 0.995, "load": 1.078 },
+        { "rate": 91423.0, "cpu_us": 10.8674, "busy": 0.994, "load": 1.101 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 30456.9, "cpu_us": 32.7362, "busy": 0.997, "load": 0.65 },
+        { "rate": 28571.4, "cpu_us": 34.9643, "busy": 0.999, "load": 0.623 },
+        { "rate": 27027.0, "cpu_us": 36.8676, "busy": 0.996, "load": 0.595 },
+        { "rate": 23809.5, "cpu_us": 41.9942, "busy": 1.0, "load": 0.535 },
+        { "rate": 37974.7, "cpu_us": 26.27, "busy": 0.998, "load": 0.734 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-20-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 663322.4, "cpu_us": 1.4863, "busy": 0.986, "load": 0.947 },
+        { "rate": 569699.1, "cpu_us": 1.7093, "busy": 0.974, "load": 0.849 },
+        { "rate": 655589.9, "cpu_us": 1.499, "busy": 0.983, "load": 0.916 },
+        { "rate": 559802.7, "cpu_us": 1.7598, "busy": 0.985, "load": 0.907 },
+        { "rate": 588440.8, "cpu_us": 1.6675, "busy": 0.981, "load": 0.934 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 1229020.2, "cpu_us": 0.7876, "busy": 0.968, "load": 1.799 },
+        { "rate": 815598.3, "cpu_us": 1.2231, "busy": 0.998, "load": 1.227 },
+        { "rate": 858184.9, "cpu_us": 1.1457, "busy": 0.983, "load": 1.398 },
+        { "rate": 1052181.6, "cpu_us": 0.9336, "busy": 0.982, "load": 1.478 },
+        { "rate": 830176.9, "cpu_us": 1.1909, "busy": 0.989, "load": 1.272 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 332505.5, "cpu_us": 2.997, "busy": 0.997, "load": 0.592 },
+        { "rate": 346099.4, "cpu_us": 2.8721, "busy": 0.994, "load": 0.609 },
+        { "rate": 346819.6, "cpu_us": 2.875, "busy": 0.997, "load": 0.611 },
+        { "rate": 307692.3, "cpu_us": 3.2357, "busy": 0.996, "load": 0.616 },
+        { "rate": 333399.3, "cpu_us": 2.9908, "busy": 0.997, "load": 0.627 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 29520.3, "cpu_us": 33.8094, "busy": 0.998, "load": 0.435 },
+        { "rate": 29064.5, "cpu_us": 34.368, "busy": 0.999, "load": 0.434 },
+        { "rate": 29250.5, "cpu_us": 34.1283, "busy": 0.998, "load": 0.432 },
+        { "rate": 25682.2, "cpu_us": 38.8594, "busy": 0.998, "load": 0.415 },
+        { "rate": 28545.9, "cpu_us": 34.9849, "busy": 0.999, "load": 0.43 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "download-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 2892.6, "cpu_us": 335.5486, "busy": 0.971, "load": 0.889 },
+        { "rate": 3347.8, "cpu_us": 296.8358, "busy": 0.994, "load": 0.918 },
+        { "rate": 3303.6, "cpu_us": 301.0769, "busy": 0.995, "load": 0.909 },
+        { "rate": 3201.5, "cpu_us": 310.6221, "busy": 0.994, "load": 0.895 },
+        { "rate": 2991.2, "cpu_us": 332.8191, "busy": 0.996, "load": 0.857 },
+        { "rate": 3114.7, "cpu_us": 319.2091, "busy": 0.994, "load": 0.887 },
+        { "rate": 2999.6, "cpu_us": 331.7486, "busy": 0.995, "load": 0.867 },
+        { "rate": 2986.9, "cpu_us": 332.817, "busy": 0.994, "load": 0.898 },
+        { "rate": 3263.1, "cpu_us": 303.6018, "busy": 0.991, "load": 0.906 },
+        { "rate": 3065.3, "cpu_us": 324.2265, "busy": 0.994, "load": 0.876 },
+        { "rate": 3266.5, "cpu_us": 304.2117, "busy": 0.994, "load": 0.911 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 2662.3, "cpu_us": 373.2871, "busy": 0.994, "load": 0.85 },
+        { "rate": 2718.2, "cpu_us": 365.7947, "busy": 0.994, "load": 0.873 },
+        { "rate": 2676.7, "cpu_us": 371.9733, "busy": 0.996, "load": 0.853 },
+        { "rate": 2652.0, "cpu_us": 375.5108, "busy": 0.996, "load": 0.845 },
+        { "rate": 2698.4, "cpu_us": 369.0005, "busy": 0.996, "load": 0.854 },
+        { "rate": 2727.5, "cpu_us": 364.9647, "busy": 0.995, "load": 0.864 },
+        { "rate": 2551.0, "cpu_us": 388.2349, "busy": 0.99, "load": 0.845 },
+        { "rate": 2514.2, "cpu_us": 393.7181, "busy": 0.99, "load": 0.873 },
+        { "rate": 2699.8, "cpu_us": 368.5817, "busy": 0.995, "load": 0.862 },
+        { "rate": 2757.3, "cpu_us": 360.957, "busy": 0.995, "load": 0.866 },
+        { "rate": 2735.0, "cpu_us": 363.9529, "busy": 0.995, "load": 0.862 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 2669.9, "cpu_us": 353.7425, "busy": 0.944, "load": 0.995 },
+        { "rate": 2950.3, "cpu_us": 330.6971, "busy": 0.976, "load": 1.0 },
+        { "rate": 2976.3, "cpu_us": 323.2199, "busy": 0.962, "load": 1.004 },
+        { "rate": 3025.7, "cpu_us": 319.1962, "busy": 0.966, "load": 1.007 },
+        { "rate": 2956.4, "cpu_us": 326.4468, "busy": 0.965, "load": 1.003 },
+        { "rate": 2994.2, "cpu_us": 321.283, "busy": 0.962, "load": 1.006 },
+        { "rate": 2969.7, "cpu_us": 329.3962, "busy": 0.978, "load": 1.004 },
+        { "rate": 2901.2, "cpu_us": 332.9923, "busy": 0.966, "load": 1.003 },
+        { "rate": 2906.8, "cpu_us": 330.336, "busy": 0.96, "load": 1.005 },
+        { "rate": 2976.0, "cpu_us": 327.7224, "busy": 0.975, "load": 1.001 },
+        { "rate": 2916.3, "cpu_us": 325.0361, "busy": 0.948, "load": 1.003 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 1000.0, "cpu_us": 1000.5173, "busy": 1.001, "load": 0.699 },
+        { "rate": 990.1, "cpu_us": 1008.9298, "busy": 0.999, "load": 0.695 },
+        { "rate": 961.5, "cpu_us": 1033.2078, "busy": 0.993, "load": 0.649 },
+        { "rate": 970.9, "cpu_us": 1026.5393, "busy": 0.997, "load": 0.655 },
+        { "rate": 990.1, "cpu_us": 1007.2571, "busy": 0.997, "load": 0.679 },
+        { "rate": 961.5, "cpu_us": 1040.8851, "busy": 1.001, "load": 0.665 },
+        { "rate": 1052.7, "cpu_us": 947.889, "busy": 0.998, "load": 0.726 },
+        { "rate": 1017.6, "cpu_us": 980.7348, "busy": 0.998, "load": 0.72 },
+        { "rate": 1027.8, "cpu_us": 971.1577, "busy": 0.998, "load": 0.715 },
+        { "rate": 970.9, "cpu_us": 1025.4082, "busy": 0.996, "load": 0.67 },
+        { "rate": 1031.2, "cpu_us": 967.7022, "busy": 0.998, "load": 0.706 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "upload-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 1891.9, "cpu_us": 508.5356, "busy": 0.962, "load": 0.959 },
+        { "rate": 1765.5, "cpu_us": 524.9264, "busy": 0.927, "load": 1.003 },
+        { "rate": 1761.1, "cpu_us": 531.7067, "busy": 0.936, "load": 0.989 },
+        { "rate": 1763.8, "cpu_us": 530.2539, "busy": 0.935, "load": 1.006 },
+        { "rate": 1690.4, "cpu_us": 541.8664, "busy": 0.916, "load": 1.004 }
+       ]
+      },
+      {
+       "server": "h2o",
+       "runs": [
+        { "rate": 1276.9, "cpu_us": 510.8886, "busy": 0.652, "load": 1.004 },
+        { "rate": 1297.8, "cpu_us": 523.7738, "busy": 0.68, "load": 1.013 },
+        { "rate": 1408.5, "cpu_us": 510.4249, "busy": 0.719, "load": 1.003 },
+        { "rate": 1220.4, "cpu_us": 539.103, "busy": 0.658, "load": 1.013 },
+        { "rate": 1351.9, "cpu_us": 495.8895, "busy": 0.67, "load": 1.0 }
+       ]
+      },
+      {
+       "server": "hyper",
+       "runs": [
+        { "rate": 1458.2, "cpu_us": 507.2179, "busy": 0.74, "load": 1.012 },
+        { "rate": 1369.8, "cpu_us": 534.4628, "busy": 0.732, "load": 1.014 },
+        { "rate": 1387.8, "cpu_us": 542.2946, "busy": 0.753, "load": 1.015 },
+        { "rate": 1311.8, "cpu_us": 538.8463, "busy": 0.707, "load": 1.02 },
+        { "rate": 1381.9, "cpu_us": 527.6095, "busy": 0.729, "load": 1.014 }
+       ]
+      },
+      {
+       "server": "go",
+       "runs": [
+        { "rate": 1384.1, "cpu_us": 672.324, "busy": 0.931, "load": 0.776 },
+        { "rate": 1424.1, "cpu_us": 653.2987, "busy": 0.93, "load": 0.816 },
+        { "rate": 1415.6, "cpu_us": 654.7272, "busy": 0.927, "load": 0.774 },
+        { "rate": 1171.9, "cpu_us": 802.313, "busy": 0.94, "load": 0.751 },
+        { "rate": 1427.2, "cpu_us": 649.5386, "busy": 0.927, "load": 0.779 }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frameworks",
+   "label": "Web frameworks, one core",
+   "connections": 10,
+   "threads": 1,
+   "cases": [
+    {
+     "case": "small-1",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 128982.3, "cpu_us": 7.6918, "busy": 0.992, "load": 0.942 },
+        { "rate": 129575.6, "cpu_us": 7.6736, "busy": 0.994, "load": 0.96 },
+        { "rate": 130267.7, "cpu_us": 7.6287, "busy": 0.994, "load": 0.954 },
+        { "rate": 122228.8, "cpu_us": 8.1404, "busy": 0.995, "load": 0.924 },
+        { "rate": 119187.7, "cpu_us": 8.3229, "busy": 0.992, "load": 0.929 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 105612.0, "cpu_us": 9.3676, "busy": 0.989, "load": 0.83 },
+        { "rate": 106497.7, "cpu_us": 9.3468, "busy": 0.995, "load": 0.821 },
+        { "rate": 94895.8, "cpu_us": 10.481, "busy": 0.995, "load": 0.754 },
+        { "rate": 107232.9, "cpu_us": 9.2842, "busy": 0.996, "load": 0.82 },
+        { "rate": 93710.8, "cpu_us": 10.5537, "busy": 0.989, "load": 0.82 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 121710.0, "cpu_us": 8.168, "busy": 0.994, "load": 0.871 },
+        { "rate": 119844.8, "cpu_us": 8.2964, "busy": 0.994, "load": 0.881 },
+        { "rate": 112062.1, "cpu_us": 8.85, "busy": 0.992, "load": 0.896 },
+        { "rate": 118989.2, "cpu_us": 8.363, "busy": 0.995, "load": 0.867 },
+        { "rate": 104434.6, "cpu_us": 9.4907, "busy": 0.991, "load": 0.877 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 104203.3, "cpu_us": 9.5696, "busy": 0.997, "load": 0.782 },
+        { "rate": 108771.0, "cpu_us": 9.1825, "busy": 0.999, "load": 0.81 },
+        { "rate": 105733.4, "cpu_us": 9.4373, "busy": 0.998, "load": 0.798 },
+        { "rate": 110431.6, "cpu_us": 9.0381, "busy": 0.998, "load": 0.834 },
+        { "rate": 96028.0, "cpu_us": 10.3963, "busy": 0.998, "load": 0.779 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 104919.4, "cpu_us": 9.5156, "busy": 0.998, "load": 0.779 },
+        { "rate": 101589.9, "cpu_us": 9.8238, "busy": 0.998, "load": 0.785 },
+        { "rate": 99360.4, "cpu_us": 10.0423, "busy": 0.998, "load": 0.777 },
+        { "rate": 101194.1, "cpu_us": 9.8643, "busy": 0.998, "load": 0.779 },
+        { "rate": 85883.0, "cpu_us": 11.6195, "busy": 0.998, "load": 0.742 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-20",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 654172.0, "cpu_us": 1.4805, "busy": 0.968, "load": 0.866 },
+        { "rate": 707051.1, "cpu_us": 1.3794, "busy": 0.975, "load": 0.882 },
+        { "rate": 679405.5, "cpu_us": 1.4314, "busy": 0.972, "load": 0.874 },
+        { "rate": 749274.1, "cpu_us": 1.2969, "busy": 0.972, "load": 0.886 },
+        { "rate": 725439.3, "cpu_us": 1.3411, "busy": 0.973, "load": 0.898 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 325203.3, "cpu_us": 3.0462, "busy": 0.991, "load": 0.665 },
+        { "rate": 338983.1, "cpu_us": 2.9348, "busy": 0.995, "load": 0.657 },
+        { "rate": 350877.2, "cpu_us": 2.8302, "busy": 0.993, "load": 0.694 },
+        { "rate": 366972.5, "cpu_us": 2.7105, "busy": 0.995, "load": 0.679 },
+        { "rate": 350877.2, "cpu_us": 2.8353, "busy": 0.995, "load": 0.688 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 581818.2, "cpu_us": 1.7021, "busy": 0.99, "load": 0.719 },
+        { "rate": 574077.5, "cpu_us": 1.7266, "busy": 0.991, "load": 0.733 },
+        { "rate": 598300.8, "cpu_us": 1.655, "busy": 0.99, "load": 0.728 },
+        { "rate": 559933.9, "cpu_us": 1.7747, "busy": 0.994, "load": 0.689 },
+        { "rate": 597952.0, "cpu_us": 1.6563, "busy": 0.99, "load": 0.731 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 294117.6, "cpu_us": 3.3863, "busy": 0.996, "load": 0.449 },
+        { "rate": 305343.5, "cpu_us": 3.2621, "busy": 0.996, "load": 0.466 },
+        { "rate": 307692.3, "cpu_us": 3.251, "busy": 1.0, "load": 0.452 },
+        { "rate": 310077.5, "cpu_us": 3.2305, "busy": 1.002, "load": 0.445 },
+        { "rate": 303030.3, "cpu_us": 3.3049, "busy": 1.001, "load": 0.461 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 272108.8, "cpu_us": 3.6616, "busy": 0.996, "load": 0.443 },
+        { "rate": 273972.6, "cpu_us": 3.633, "busy": 0.995, "load": 0.447 },
+        { "rate": 279720.3, "cpu_us": 3.5703, "busy": 0.999, "load": 0.424 },
+        { "rate": 283687.9, "cpu_us": 3.5255, "busy": 1.0, "load": 0.423 },
+        { "rate": 275862.1, "cpu_us": 3.6104, "busy": 0.996, "load": 0.439 }
+       ]
+      },
+      {
+       "server": "azu-log",
+       "runs": [
+        { "rate": 223463.7, "cpu_us": 4.4737, "busy": 1.0, "load": 0.537 },
+        { "rate": 185185.2, "cpu_us": 5.3984, "busy": 1.0, "load": 0.45 },
+        { "rate": 240963.9, "cpu_us": 4.139, "busy": 0.997, "load": 0.526 },
+        { "rate": 245398.8, "cpu_us": 4.0718, "busy": 0.999, "load": 0.531 },
+        { "rate": 233918.1, "cpu_us": 4.2727, "busy": 0.999, "load": 0.552 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-100",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 864125.0, "cpu_us": 1.1258, "busy": 0.973, "load": 0.921 },
+        { "rate": 869807.3, "cpu_us": 1.1133, "busy": 0.968, "load": 0.882 },
+        { "rate": 913559.0, "cpu_us": 1.0597, "busy": 0.968, "load": 0.925 },
+        { "rate": 916321.5, "cpu_us": 1.0662, "busy": 0.977, "load": 0.883 },
+        { "rate": 863349.1, "cpu_us": 1.1294, "busy": 0.975, "load": 0.886 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 277777.8, "cpu_us": 3.5858, "busy": 0.996, "load": 0.449 },
+        { "rate": 378787.9, "cpu_us": 2.6214, "busy": 0.993, "load": 0.666 },
+        { "rate": 471698.1, "cpu_us": 2.1038, "busy": 0.992, "load": 0.729 },
+        { "rate": 462963.0, "cpu_us": 2.1571, "busy": 0.999, "load": 0.732 },
+        { "rate": 396825.4, "cpu_us": 2.5139, "busy": 0.998, "load": 0.661 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 632759.2, "cpu_us": 1.5751, "busy": 0.997, "load": 0.705 },
+        { "rate": 582268.8, "cpu_us": 1.7105, "busy": 0.996, "load": 0.636 },
+        { "rate": 648508.4, "cpu_us": 1.5372, "busy": 0.997, "load": 0.633 },
+        { "rate": 658093.9, "cpu_us": 1.5077, "busy": 0.992, "load": 0.68 },
+        { "rate": 657099.3, "cpu_us": 1.5147, "busy": 0.995, "load": 0.673 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 342465.8, "cpu_us": 2.9252, "busy": 1.002, "load": 0.39 },
+        { "rate": 344827.6, "cpu_us": 2.8995, "busy": 1.0, "load": 0.402 },
+        { "rate": 352112.7, "cpu_us": 2.8337, "busy": 0.998, "load": 0.387 },
+        { "rate": 347222.2, "cpu_us": 2.8693, "busy": 0.996, "load": 0.385 },
+        { "rate": 373134.3, "cpu_us": 2.684, "busy": 1.001, "load": 0.39 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 273224.0, "cpu_us": 3.6492, "busy": 0.997, "load": 0.342 },
+        { "rate": 270270.3, "cpu_us": 3.6864, "busy": 0.996, "load": 0.343 },
+        { "rate": 280898.9, "cpu_us": 3.556, "busy": 0.999, "load": 0.331 },
+        { "rate": 277777.8, "cpu_us": 3.5958, "busy": 0.999, "load": 0.331 },
+        { "rate": 274725.3, "cpu_us": 3.6392, "busy": 1.0, "load": 0.344 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "headers-30",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 303054.8, "cpu_us": 3.2806, "busy": 0.994, "load": 0.78 },
+        { "rate": 305002.0, "cpu_us": 3.2548, "busy": 0.993, "load": 0.798 },
+        { "rate": 347053.5, "cpu_us": 2.853, "busy": 0.99, "load": 0.788 },
+        { "rate": 331477.1, "cpu_us": 3.0049, "busy": 0.996, "load": 0.77 },
+        { "rate": 346925.1, "cpu_us": 2.8561, "busy": 0.991, "load": 0.783 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 170586.4, "cpu_us": 5.848, "busy": 0.998, "load": 0.613 },
+        { "rate": 138888.9, "cpu_us": 7.1578, "busy": 0.994, "load": 0.508 },
+        { "rate": 177309.2, "cpu_us": 5.623, "busy": 0.997, "load": 0.619 },
+        { "rate": 171008.4, "cpu_us": 5.8242, "busy": 0.996, "load": 0.596 },
+        { "rate": 166718.5, "cpu_us": 5.9768, "busy": 0.996, "load": 0.611 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 240704.8, "cpu_us": 4.1132, "busy": 0.99, "load": 0.7 },
+        { "rate": 241990.1, "cpu_us": 4.0892, "busy": 0.99, "load": 0.693 },
+        { "rate": 263291.9, "cpu_us": 3.7848, "busy": 0.996, "load": 0.659 },
+        { "rate": 242494.8, "cpu_us": 4.1019, "busy": 0.995, "load": 0.661 },
+        { "rate": 238617.9, "cpu_us": 4.1645, "busy": 0.994, "load": 0.691 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 133928.6, "cpu_us": 7.4704, "busy": 1.0, "load": 0.407 },
+        { "rate": 136363.6, "cpu_us": 7.3028, "busy": 0.996, "load": 0.413 },
+        { "rate": 137614.7, "cpu_us": 7.2491, "busy": 0.998, "load": 0.396 },
+        { "rate": 136363.6, "cpu_us": 7.3388, "busy": 1.001, "load": 0.406 },
+        { "rate": 135135.1, "cpu_us": 7.3922, "busy": 0.999, "load": 0.411 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 138888.9, "cpu_us": 7.2197, "busy": 1.003, "load": 0.437 },
+        { "rate": 140186.9, "cpu_us": 7.1256, "busy": 0.999, "load": 0.434 },
+        { "rate": 145631.1, "cpu_us": 6.8575, "busy": 0.999, "load": 0.424 },
+        { "rate": 142857.1, "cpu_us": 6.9632, "busy": 0.995, "load": 0.429 },
+        { "rate": 138888.9, "cpu_us": 7.1829, "busy": 0.998, "load": 0.444 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "body-100k",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 5595.0, "cpu_us": 177.9333, "busy": 0.996, "load": 0.911 },
+        { "rate": 5554.9, "cpu_us": 179.345, "busy": 0.996, "load": 0.906 },
+        { "rate": 4689.6, "cpu_us": 212.4934, "busy": 0.996, "load": 0.824 },
+        { "rate": 5579.4, "cpu_us": 178.745, "busy": 0.997, "load": 0.9 },
+        { "rate": 5557.4, "cpu_us": 179.2821, "busy": 0.996, "load": 0.894 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 5130.0, "cpu_us": 193.7697, "busy": 0.994, "load": 0.869 },
+        { "rate": 4639.7, "cpu_us": 214.5663, "busy": 0.996, "load": 0.831 },
+        { "rate": 4698.8, "cpu_us": 212.0455, "busy": 0.996, "load": 0.806 },
+        { "rate": 4013.5, "cpu_us": 248.5293, "busy": 0.997, "load": 0.73 },
+        { "rate": 5044.9, "cpu_us": 197.6615, "busy": 0.997, "load": 0.823 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 3930.2, "cpu_us": 253.4309, "busy": 0.996, "load": 0.736 },
+        { "rate": 5004.8, "cpu_us": 199.2219, "busy": 0.997, "load": 0.821 },
+        { "rate": 5022.6, "cpu_us": 198.5798, "busy": 0.997, "load": 0.837 },
+        { "rate": 4743.4, "cpu_us": 209.8665, "busy": 0.995, "load": 0.808 },
+        { "rate": 5051.8, "cpu_us": 197.198, "busy": 0.996, "load": 0.854 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 3096.8, "cpu_us": 321.9773, "busy": 0.997, "load": 0.811 },
+        { "rate": 3148.8, "cpu_us": 316.6307, "busy": 0.997, "load": 0.807 },
+        { "rate": 3081.3, "cpu_us": 323.8347, "busy": 0.998, "load": 0.759 },
+        { "rate": 3217.4, "cpu_us": 310.0023, "busy": 0.997, "load": 0.771 },
+        { "rate": 3224.0, "cpu_us": 309.536, "busy": 0.998, "load": 0.798 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 3216.2, "cpu_us": 310.1164, "busy": 0.997, "load": 0.832 },
+        { "rate": 3208.3, "cpu_us": 310.5187, "busy": 0.996, "load": 0.761 },
+        { "rate": 3116.5, "cpu_us": 320.2203, "busy": 0.998, "load": 0.785 },
+        { "rate": 3165.9, "cpu_us": 315.0186, "busy": 0.997, "load": 0.792 },
+        { "rate": 3176.2, "cpu_us": 313.8808, "busy": 0.997, "load": 0.753 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "download",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 4268.9, "cpu_us": 232.9253, "busy": 0.994, "load": 0.674 },
+        { "rate": 7428.0, "cpu_us": 131.3769, "busy": 0.976, "load": 1.0 },
+        { "rate": 3053.4, "cpu_us": 325.5799, "busy": 0.994, "load": 0.619 },
+        { "rate": 6754.9, "cpu_us": 140.5787, "busy": 0.95, "load": 0.985 },
+        { "rate": 6167.5, "cpu_us": 158.7466, "busy": 0.979, "load": 0.901 },
+        { "rate": 7410.4, "cpu_us": 131.482, "busy": 0.974, "load": 1.0 },
+        { "rate": 6002.8, "cpu_us": 163.1813, "busy": 0.98, "load": 0.872 },
+        { "rate": 7161.3, "cpu_us": 135.3233, "busy": 0.969, "load": 0.997 },
+        { "rate": 4564.8, "cpu_us": 217.1864, "busy": 0.991, "load": 0.727 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 7380.1, "cpu_us": 130.1633, "busy": 0.961, "load": 0.991 },
+        { "rate": 5497.1, "cpu_us": 180.0387, "busy": 0.99, "load": 0.808 },
+        { "rate": 7135.5, "cpu_us": 137.7238, "busy": 0.983, "load": 0.996 },
+        { "rate": 7088.7, "cpu_us": 138.0598, "busy": 0.979, "load": 0.98 },
+        { "rate": 5724.8, "cpu_us": 171.8384, "busy": 0.984, "load": 0.834 },
+        { "rate": 4586.2, "cpu_us": 216.9551, "busy": 0.995, "load": 0.721 },
+        { "rate": 4704.4, "cpu_us": 209.4042, "busy": 0.985, "load": 0.739 },
+        { "rate": 4801.3, "cpu_us": 206.7656, "busy": 0.993, "load": 0.756 },
+        { "rate": 2850.5, "cpu_us": 348.5863, "busy": 0.994, "load": 0.517 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 6706.2, "cpu_us": 146.5547, "busy": 0.983, "load": 0.95 },
+        { "rate": 7130.1, "cpu_us": 133.7865, "busy": 0.954, "load": 0.996 },
+        { "rate": 4249.4, "cpu_us": 234.2428, "busy": 0.995, "load": 0.67 },
+        { "rate": 7293.4, "cpu_us": 132.9367, "busy": 0.97, "load": 0.995 },
+        { "rate": 2551.3, "cpu_us": 389.9233, "busy": 0.995, "load": 0.515 },
+        { "rate": 7294.5, "cpu_us": 131.64, "busy": 0.96, "load": 0.995 },
+        { "rate": 5873.9, "cpu_us": 168.778, "busy": 0.991, "load": 0.874 },
+        { "rate": 4561.5, "cpu_us": 216.7264, "busy": 0.989, "load": 0.72 },
+        { "rate": 4744.5, "cpu_us": 208.6354, "busy": 0.99, "load": 0.729 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 3494.5, "cpu_us": 285.5642, "busy": 0.998, "load": 0.823 },
+        { "rate": 3418.5, "cpu_us": 291.57, "busy": 0.997, "load": 0.814 },
+        { "rate": 3150.1, "cpu_us": 316.2271, "busy": 0.996, "load": 0.788 },
+        { "rate": 3140.7, "cpu_us": 317.5393, "busy": 0.997, "load": 0.786 },
+        { "rate": 3086.8, "cpu_us": 322.945, "busy": 0.997, "load": 0.774 },
+        { "rate": 3666.2, "cpu_us": 270.9702, "busy": 0.993, "load": 0.827 },
+        { "rate": 3271.4, "cpu_us": 304.9496, "busy": 0.998, "load": 0.8 },
+        { "rate": 3429.2, "cpu_us": 290.4506, "busy": 0.996, "load": 0.776 },
+        { "rate": 4011.7, "cpu_us": 248.4148, "busy": 0.997, "load": 0.779 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 3256.0, "cpu_us": 306.5727, "busy": 0.998, "load": 0.786 },
+        { "rate": 3169.6, "cpu_us": 314.8083, "busy": 0.998, "load": 0.782 },
+        { "rate": 3079.8, "cpu_us": 323.2695, "busy": 0.996, "load": 0.758 },
+        { "rate": 3175.2, "cpu_us": 314.3495, "busy": 0.998, "load": 0.774 },
+        { "rate": 3069.0, "cpu_us": 325.0663, "busy": 0.998, "load": 0.768 },
+        { "rate": 3236.8, "cpu_us": 308.2998, "busy": 0.998, "load": 0.777 },
+        { "rate": 3052.7, "cpu_us": 326.8865, "busy": 0.998, "load": 0.77 },
+        { "rate": 3302.7, "cpu_us": 301.1878, "busy": 0.995, "load": 0.811 },
+        { "rate": 3796.1, "cpu_us": 262.6282, "busy": 0.997, "load": 0.709 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "upload",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 2819.0, "cpu_us": 313.7362, "busy": 0.884, "load": 0.998 },
+        { "rate": 2778.5, "cpu_us": 319.2463, "busy": 0.887, "load": 0.994 },
+        { "rate": 2597.3, "cpu_us": 327.7213, "busy": 0.851, "load": 0.986 },
+        { "rate": 2730.9, "cpu_us": 320.0432, "busy": 0.874, "load": 0.991 },
+        { "rate": 2866.4, "cpu_us": 311.5434, "busy": 0.893, "load": 0.977 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 2491.4, "cpu_us": 321.6881, "busy": 0.801, "load": 0.978 },
+        { "rate": 2514.7, "cpu_us": 318.9701, "busy": 0.802, "load": 0.979 },
+        { "rate": 2519.6, "cpu_us": 319.8206, "busy": 0.806, "load": 0.982 },
+        { "rate": 2587.1, "cpu_us": 319.7013, "busy": 0.827, "load": 0.978 },
+        { "rate": 2466.7, "cpu_us": 327.5993, "busy": 0.808, "load": 0.979 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 2491.7, "cpu_us": 318.761, "busy": 0.794, "load": 0.98 },
+        { "rate": 2541.0, "cpu_us": 319.25, "busy": 0.811, "load": 0.984 },
+        { "rate": 2506.0, "cpu_us": 321.8693, "busy": 0.807, "load": 0.983 },
+        { "rate": 2496.9, "cpu_us": 319.4333, "busy": 0.798, "load": 0.98 },
+        { "rate": 2611.9, "cpu_us": 314.4911, "busy": 0.821, "load": 0.977 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 2185.2, "cpu_us": 262.8224, "busy": 0.574, "load": 1.015 },
+        { "rate": 2227.3, "cpu_us": 275.6963, "busy": 0.614, "load": 1.014 },
+        { "rate": 2274.2, "cpu_us": 268.9864, "busy": 0.612, "load": 1.019 },
+        { "rate": 2090.4, "cpu_us": 296.8796, "busy": 0.621, "load": 1.014 },
+        { "rate": 2293.2, "cpu_us": 274.6081, "busy": 0.63, "load": 1.014 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 2228.9, "cpu_us": 307.6725, "busy": 0.686, "load": 1.012 },
+        { "rate": 2217.9, "cpu_us": 300.2404, "busy": 0.666, "load": 1.006 },
+        { "rate": 2207.0, "cpu_us": 312.8564, "busy": 0.69, "load": 0.99 },
+        { "rate": 2315.1, "cpu_us": 272.3903, "busy": 0.631, "load": 1.014 },
+        { "rate": 2329.3, "cpu_us": 298.6378, "busy": 0.696, "load": 1.014 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-1-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 94900.7, "cpu_us": 10.4851, "busy": 0.995, "load": 0.957 },
+        { "rate": 88689.2, "cpu_us": 11.1832, "busy": 0.992, "load": 0.949 },
+        { "rate": 94734.3, "cpu_us": 10.5002, "busy": 0.995, "load": 0.983 },
+        { "rate": 90153.7, "cpu_us": 11.0269, "busy": 0.994, "load": 0.948 },
+        { "rate": 88170.5, "cpu_us": 11.2727, "busy": 0.994, "load": 0.953 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 80206.4, "cpu_us": 12.3871, "busy": 0.994, "load": 0.855 },
+        { "rate": 84299.3, "cpu_us": 11.8188, "busy": 0.996, "load": 0.883 },
+        { "rate": 78727.8, "cpu_us": 12.6038, "busy": 0.992, "load": 0.851 },
+        { "rate": 79864.8, "cpu_us": 12.4674, "busy": 0.996, "load": 0.859 },
+        { "rate": 79561.9, "cpu_us": 12.5096, "busy": 0.995, "load": 0.887 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 81907.9, "cpu_us": 12.1309, "busy": 0.994, "load": 0.912 },
+        { "rate": 87968.8, "cpu_us": 11.3036, "busy": 0.994, "load": 0.912 },
+        { "rate": 77547.4, "cpu_us": 12.8386, "busy": 0.996, "load": 0.824 },
+        { "rate": 80044.8, "cpu_us": 12.4029, "busy": 0.993, "load": 0.886 },
+        { "rate": 84205.8, "cpu_us": 11.7903, "busy": 0.993, "load": 0.896 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 88414.7, "cpu_us": 11.2566, "busy": 0.995, "load": 0.999 },
+        { "rate": 102192.0, "cpu_us": 9.7224, "busy": 0.994, "load": 0.995 },
+        { "rate": 104895.1, "cpu_us": 9.461, "busy": 0.992, "load": 1.13 },
+        { "rate": 99011.5, "cpu_us": 10.035, "busy": 0.994, "load": 1.037 },
+        { "rate": 86897.3, "cpu_us": 11.4764, "busy": 0.997, "load": 0.941 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 96377.8, "cpu_us": 10.3344, "busy": 0.996, "load": 0.961 },
+        { "rate": 85161.9, "cpu_us": 11.705, "busy": 0.997, "load": 0.919 },
+        { "rate": 98737.8, "cpu_us": 10.0871, "busy": 0.996, "load": 1.033 },
+        { "rate": 101300.0, "cpu_us": 9.8395, "busy": 0.997, "load": 1.05 },
+        { "rate": 100494.1, "cpu_us": 9.8978, "busy": 0.995, "load": 1.034 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "small-20-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 607418.1, "cpu_us": 1.6263, "busy": 0.988, "load": 0.948 },
+        { "rate": 624219.7, "cpu_us": 1.5851, "busy": 0.989, "load": 0.935 },
+        { "rate": 588181.2, "cpu_us": 1.6715, "busy": 0.983, "load": 0.917 },
+        { "rate": 589753.0, "cpu_us": 1.6722, "busy": 0.986, "load": 0.856 },
+        { "rate": 673457.4, "cpu_us": 1.4702, "busy": 0.99, "load": 0.892 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 278260.9, "cpu_us": 3.5671, "busy": 0.993, "load": 0.699 },
+        { "rate": 217687.1, "cpu_us": 4.5916, "busy": 1.0, "load": 0.57 },
+        { "rate": 293578.0, "cpu_us": 3.3783, "busy": 0.992, "load": 0.694 },
+        { "rate": 280701.8, "cpu_us": 3.5566, "busy": 0.998, "load": 0.698 },
+        { "rate": 293578.0, "cpu_us": 3.3814, "busy": 0.993, "load": 0.677 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 520884.2, "cpu_us": 1.9076, "busy": 0.994, "load": 0.727 },
+        { "rate": 498333.7, "cpu_us": 1.9954, "busy": 0.994, "load": 0.746 },
+        { "rate": 530152.4, "cpu_us": 1.8747, "busy": 0.994, "load": 0.715 },
+        { "rate": 480762.0, "cpu_us": 2.067, "busy": 0.994, "load": 0.717 },
+        { "rate": 519674.6, "cpu_us": 1.9125, "busy": 0.994, "load": 0.732 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 280701.8, "cpu_us": 3.5596, "busy": 0.999, "load": 0.527 },
+        { "rate": 278260.9, "cpu_us": 3.5921, "busy": 1.0, "load": 0.51 },
+        { "rate": 285714.3, "cpu_us": 3.4968, "busy": 0.999, "load": 0.511 },
+        { "rate": 278260.9, "cpu_us": 3.5731, "busy": 0.994, "load": 0.513 },
+        { "rate": 288288.3, "cpu_us": 3.4616, "busy": 0.998, "load": 0.497 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 202531.6, "cpu_us": 4.9432, "busy": 1.001, "load": 0.434 },
+        { "rate": 256000.0, "cpu_us": 3.8934, "busy": 0.997, "load": 0.511 },
+        { "rate": 253968.3, "cpu_us": 3.9354, "busy": 0.999, "load": 0.522 },
+        { "rate": 258064.5, "cpu_us": 3.8699, "busy": 0.999, "load": 0.514 },
+        { "rate": 266666.7, "cpu_us": 3.736, "busy": 0.996, "load": 0.476 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "download-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 3040.3, "cpu_us": 323.4554, "busy": 0.983, "load": 0.933 },
+        { "rate": 3238.9, "cpu_us": 306.6243, "busy": 0.993, "load": 0.914 },
+        { "rate": 2280.0, "cpu_us": 435.1118, "busy": 0.992, "load": 0.75 },
+        { "rate": 2559.4, "cpu_us": 383.1022, "busy": 0.981, "load": 0.827 },
+        { "rate": 3205.6, "cpu_us": 306.9468, "busy": 0.984, "load": 0.9 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 2965.9, "cpu_us": 334.6356, "busy": 0.992, "load": 0.903 },
+        { "rate": 3258.4, "cpu_us": 304.3483, "busy": 0.992, "load": 0.905 },
+        { "rate": 2789.1, "cpu_us": 350.7064, "busy": 0.978, "load": 0.928 },
+        { "rate": 3250.6, "cpu_us": 305.6518, "busy": 0.994, "load": 0.919 },
+        { "rate": 2591.7, "cpu_us": 383.6894, "busy": 0.994, "load": 0.831 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 3268.0, "cpu_us": 302.5641, "busy": 0.989, "load": 0.917 },
+        { "rate": 1880.4, "cpu_us": 529.7124, "busy": 0.996, "load": 0.675 },
+        { "rate": 3338.8, "cpu_us": 297.9517, "busy": 0.995, "load": 0.91 },
+        { "rate": 3114.8, "cpu_us": 317.0618, "busy": 0.988, "load": 0.896 },
+        { "rate": 3207.5, "cpu_us": 309.9277, "busy": 0.994, "load": 0.919 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 2857.6, "cpu_us": 341.9518, "busy": 0.977, "load": 0.996 },
+        { "rate": 2575.7, "cpu_us": 370.319, "busy": 0.954, "load": 0.999 },
+        { "rate": 2960.2, "cpu_us": 329.2755, "busy": 0.975, "load": 1.001 },
+        { "rate": 2202.5, "cpu_us": 442.7403, "busy": 0.975, "load": 0.918 },
+        { "rate": 2552.5, "cpu_us": 376.1054, "busy": 0.96, "load": 0.974 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 2634.4, "cpu_us": 372.9184, "busy": 0.982, "load": 0.962 },
+        { "rate": 2679.1, "cpu_us": 357.8801, "busy": 0.959, "load": 0.978 },
+        { "rate": 2829.5, "cpu_us": 337.6734, "busy": 0.955, "load": 1.003 },
+        { "rate": 2934.7, "cpu_us": 331.9124, "busy": 0.974, "load": 0.999 },
+        { "rate": 2648.3, "cpu_us": 370.1397, "busy": 0.98, "load": 0.969 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "upload-tls",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 1794.8, "cpu_us": 520.4823, "busy": 0.934, "load": 1.009 },
+        { "rate": 1448.1, "cpu_us": 605.701, "busy": 0.877, "load": 1.006 },
+        { "rate": 1674.8, "cpu_us": 546.1008, "busy": 0.915, "load": 1.009 },
+        { "rate": 1734.4, "cpu_us": 510.1771, "busy": 0.885, "load": 1.009 },
+        { "rate": 1729.1, "cpu_us": 528.4864, "busy": 0.914, "load": 1.005 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 1587.5, "cpu_us": 577.2726, "busy": 0.916, "load": 0.997 },
+        { "rate": 1514.7, "cpu_us": 568.8356, "busy": 0.862, "load": 0.992 },
+        { "rate": 1824.7, "cpu_us": 519.9751, "busy": 0.949, "load": 0.957 },
+        { "rate": 1712.3, "cpu_us": 520.43, "busy": 0.891, "load": 0.993 },
+        { "rate": 1951.5, "cpu_us": 474.0847, "busy": 0.925, "load": 0.99 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 1610.0, "cpu_us": 558.4124, "busy": 0.899, "load": 0.993 },
+        { "rate": 1763.1, "cpu_us": 505.3316, "busy": 0.891, "load": 0.994 },
+        { "rate": 1751.3, "cpu_us": 515.5404, "busy": 0.903, "load": 0.995 },
+        { "rate": 1883.3, "cpu_us": 491.6851, "busy": 0.926, "load": 0.996 },
+        { "rate": 1489.2, "cpu_us": 593.5198, "busy": 0.884, "load": 0.988 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 1365.1, "cpu_us": 510.539, "busy": 0.697, "load": 1.004 },
+        { "rate": 1443.6, "cpu_us": 495.1356, "busy": 0.715, "load": 0.99 },
+        { "rate": 1313.8, "cpu_us": 509.6047, "busy": 0.67, "load": 1.014 },
+        { "rate": 1344.0, "cpu_us": 548.764, "busy": 0.738, "load": 1.013 },
+        { "rate": 1426.0, "cpu_us": 543.264, "busy": 0.775, "load": 1.016 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 1444.5, "cpu_us": 541.0041, "busy": 0.781, "load": 1.012 },
+        { "rate": 1440.4, "cpu_us": 546.3751, "busy": 0.787, "load": 1.003 },
+        { "rate": 1641.6, "cpu_us": 474.2371, "busy": 0.779, "load": 1.006 },
+        { "rate": 1623.6, "cpu_us": 497.06, "busy": 0.807, "load": 0.997 },
+        { "rate": 1560.9, "cpu_us": 539.9311, "busy": 0.843, "load": 1.016 }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one-core",
+   "label": "Web frameworks, 40 connections, one core",
+   "connections": 40,
+   "threads": 1,
+   "cases": [
+    {
+     "case": "small-20",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 725570.9, "cpu_us": 1.3716, "busy": 0.995, "load": 0.982 },
+        { "rate": 787975.5, "cpu_us": 1.2665, "busy": 0.998, "load": 1.01 },
+        { "rate": 659728.5, "cpu_us": 1.5129, "busy": 0.998, "load": 0.876 },
+        { "rate": 702296.5, "cpu_us": 1.418, "busy": 0.996, "load": 0.96 },
+        { "rate": 726533.0, "cpu_us": 1.3697, "busy": 0.995, "load": 0.967 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 322580.6, "cpu_us": 3.0857, "busy": 0.995, "load": 0.711 },
+        { "rate": 305343.5, "cpu_us": 3.2571, "busy": 0.995, "load": 0.623 },
+        { "rate": 320000.0, "cpu_us": 3.1228, "busy": 0.999, "load": 0.707 },
+        { "rate": 322580.6, "cpu_us": 3.0855, "busy": 0.995, "load": 0.615 },
+        { "rate": 268456.4, "cpu_us": 3.7196, "busy": 0.999, "load": 0.601 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 481852.2, "cpu_us": 2.0706, "busy": 0.998, "load": 0.691 },
+        { "rate": 440111.8, "cpu_us": 2.2698, "busy": 0.999, "load": 0.563 },
+        { "rate": 545026.0, "cpu_us": 1.832, "busy": 0.998, "load": 0.767 },
+        { "rate": 427716.0, "cpu_us": 2.335, "busy": 0.999, "load": 0.572 },
+        { "rate": 469500.1, "cpu_us": 2.1265, "busy": 0.998, "load": 0.624 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 294117.6, "cpu_us": 3.3986, "busy": 1.0, "load": 0.452 },
+        { "rate": 289855.1, "cpu_us": 3.4308, "busy": 0.994, "load": 0.451 },
+        { "rate": 298507.5, "cpu_us": 3.3423, "busy": 0.998, "load": 0.46 },
+        { "rate": 303030.3, "cpu_us": 3.3062, "busy": 1.002, "load": 0.462 },
+        { "rate": 303030.3, "cpu_us": 3.3042, "busy": 1.001, "load": 0.457 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 235294.1, "cpu_us": 4.2373, "busy": 0.997, "load": 0.394 },
+        { "rate": 209424.1, "cpu_us": 4.7632, "busy": 0.998, "load": 0.335 },
+        { "rate": 253164.6, "cpu_us": 3.9397, "busy": 0.997, "load": 0.39 },
+        { "rate": 202020.2, "cpu_us": 4.941, "busy": 0.998, "load": 0.314 },
+        { "rate": 194174.8, "cpu_us": 5.1571, "busy": 1.001, "load": 0.319 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "headers-30",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 305822.9, "cpu_us": 3.2599, "busy": 0.997, "load": 0.795 },
+        { "rate": 281288.7, "cpu_us": 3.545, "busy": 0.997, "load": 0.8 },
+        { "rate": 297229.8, "cpu_us": 3.3436, "busy": 0.994, "load": 0.736 },
+        { "rate": 311928.1, "cpu_us": 3.1953, "busy": 0.997, "load": 0.775 },
+        { "rate": 252304.4, "cpu_us": 3.9554, "busy": 0.998, "load": 0.664 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 179677.3, "cpu_us": 5.5551, "busy": 0.998, "load": 0.624 },
+        { "rate": 141509.4, "cpu_us": 7.0269, "busy": 0.994, "load": 0.554 },
+        { "rate": 106383.0, "cpu_us": 9.3857, "busy": 0.998, "load": 0.41 },
+        { "rate": 187396.9, "cpu_us": 5.3205, "busy": 0.997, "load": 0.601 },
+        { "rate": 189899.9, "cpu_us": 5.2566, "busy": 0.998, "load": 0.622 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 194502.1, "cpu_us": 5.1339, "busy": 0.999, "load": 0.58 },
+        { "rate": 193443.6, "cpu_us": 5.1108, "busy": 0.989, "load": 0.575 },
+        { "rate": 247741.4, "cpu_us": 4.0311, "busy": 0.999, "load": 0.725 },
+        { "rate": 238212.5, "cpu_us": 4.186, "busy": 0.997, "load": 0.683 },
+        { "rate": 244116.8, "cpu_us": 4.09, "busy": 0.998, "load": 0.647 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 128205.1, "cpu_us": 7.7516, "busy": 0.994, "load": 0.381 },
+        { "rate": 107142.9, "cpu_us": 9.3482, "busy": 1.002, "load": 0.347 },
+        { "rate": 128205.1, "cpu_us": 7.7653, "busy": 0.996, "load": 0.386 },
+        { "rate": 131578.9, "cpu_us": 7.5733, "busy": 0.996, "load": 0.387 },
+        { "rate": 131578.9, "cpu_us": 7.6151, "busy": 1.002, "load": 0.395 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 126050.4, "cpu_us": 7.9257, "busy": 0.999, "load": 0.394 },
+        { "rate": 125000.0, "cpu_us": 7.9676, "busy": 0.996, "load": 0.407 },
+        { "rate": 123966.9, "cpu_us": 8.0218, "busy": 0.994, "load": 0.411 },
+        { "rate": 131578.9, "cpu_us": 7.5717, "busy": 0.996, "load": 0.42 },
+        { "rate": 94936.7, "cpu_us": 10.5171, "busy": 0.998, "load": 0.319 }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two-cores",
+   "label": "Web frameworks, 40 connections, two threads on two cores",
+   "connections": 40,
+   "threads": 2,
+   "cases": [
+    {
+     "case": "small-20",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 887803.8, "cpu_us": 1.9258, "busy": 1.71, "load": 1.097 },
+        { "rate": 892737.6, "cpu_us": 1.926, "busy": 1.719, "load": 1.101 },
+        { "rate": 855541.8, "cpu_us": 2.0018, "busy": 1.713, "load": 1.082 },
+        { "rate": 833941.4, "cpu_us": 2.0847, "busy": 1.738, "load": 1.078 },
+        { "rate": 845290.7, "cpu_us": 2.0349, "busy": 1.72, "load": 1.095 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 294117.6, "cpu_us": 5.5816, "busy": 1.642, "load": 0.624 },
+        { "rate": 344827.6, "cpu_us": 4.9488, "busy": 1.706, "load": 0.711 },
+        { "rate": 388349.5, "cpu_us": 4.5642, "busy": 1.772, "load": 0.77 },
+        { "rate": 373831.8, "cpu_us": 4.6748, "busy": 1.748, "load": 0.807 },
+        { "rate": 336134.5, "cpu_us": 5.0709, "busy": 1.704, "load": 0.72 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 713343.1, "cpu_us": 2.4482, "busy": 1.746, "load": 0.893 },
+        { "rate": 710151.6, "cpu_us": 2.4338, "busy": 1.728, "load": 0.898 },
+        { "rate": 673956.6, "cpu_us": 2.5957, "busy": 1.749, "load": 0.874 },
+        { "rate": 672483.7, "cpu_us": 2.5974, "busy": 1.747, "load": 0.889 },
+        { "rate": 668985.8, "cpu_us": 2.6646, "busy": 1.783, "load": 0.879 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 275862.1, "cpu_us": 6.7621, "busy": 1.865, "load": 0.729 },
+        { "rate": 266666.7, "cpu_us": 7.019, "busy": 1.872, "load": 0.735 },
+        { "rate": 277777.8, "cpu_us": 6.745, "busy": 1.874, "load": 0.738 },
+        { "rate": 258064.5, "cpu_us": 7.2379, "busy": 1.868, "load": 0.725 },
+        { "rate": 291970.8, "cpu_us": 6.6278, "busy": 1.935, "load": 0.788 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 400789.6, "cpu_us": 4.9805, "busy": 1.996, "load": 0.584 },
+        { "rate": 572327.9, "cpu_us": 3.4838, "busy": 1.994, "load": 0.796 },
+        { "rate": 444286.5, "cpu_us": 4.1556, "busy": 1.846, "load": 0.674 },
+        { "rate": 439188.8, "cpu_us": 4.1915, "busy": 1.841, "load": 0.664 },
+        { "rate": 429290.5, "cpu_us": 4.3618, "busy": 1.872, "load": 0.671 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "headers-30",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 274057.7, "cpu_us": 5.946, "busy": 1.63, "load": 0.757 },
+        { "rate": 248950.3, "cpu_us": 6.3669, "busy": 1.585, "load": 0.698 },
+        { "rate": 232558.1, "cpu_us": 6.9788, "busy": 1.623, "load": 0.651 },
+        { "rate": 300330.4, "cpu_us": 5.4984, "busy": 1.651, "load": 0.84 },
+        { "rate": 206126.1, "cpu_us": 7.7166, "busy": 1.591, "load": 0.601 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 158532.2, "cpu_us": 10.4048, "busy": 1.649, "load": 0.605 },
+        { "rate": 154032.6, "cpu_us": 10.4483, "busy": 1.609, "load": 0.575 },
+        { "rate": 163077.2, "cpu_us": 10.1353, "busy": 1.653, "load": 0.604 },
+        { "rate": 151622.4, "cpu_us": 10.8098, "busy": 1.639, "load": 0.572 },
+        { "rate": 151582.5, "cpu_us": 10.7856, "busy": 1.635, "load": 0.577 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 222945.6, "cpu_us": 7.3352, "busy": 1.635, "load": 0.628 },
+        { "rate": 234547.2, "cpu_us": 7.1303, "busy": 1.672, "load": 0.688 },
+        { "rate": 240442.4, "cpu_us": 7.0841, "busy": 1.703, "load": 0.683 },
+        { "rate": 230103.7, "cpu_us": 7.2887, "busy": 1.677, "load": 0.656 },
+        { "rate": 227932.3, "cpu_us": 7.425, "busy": 1.692, "load": 0.683 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 131578.9, "cpu_us": 14.1182, "busy": 1.858, "load": 0.604 },
+        { "rate": 131578.9, "cpu_us": 14.0033, "busy": 1.843, "load": 0.597 },
+        { "rate": 152163.8, "cpu_us": 12.8984, "busy": 1.963, "load": 0.681 },
+        { "rate": 136363.6, "cpu_us": 13.6344, "busy": 1.859, "load": 0.618 },
+        { "rate": 126050.4, "cpu_us": 14.8542, "busy": 1.872, "load": 0.607 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 243214.3, "cpu_us": 8.1601, "busy": 1.985, "load": 0.773 },
+        { "rate": 246281.2, "cpu_us": 8.0895, "busy": 1.992, "load": 0.775 },
+        { "rate": 228296.6, "cpu_us": 8.4384, "busy": 1.926, "load": 0.725 },
+        { "rate": 197342.5, "cpu_us": 9.6198, "busy": 1.898, "load": 0.622 },
+        { "rate": 229413.9, "cpu_us": 8.2349, "busy": 1.889, "load": 0.735 }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one-core-repeat",
+   "label": "Web frameworks, 40 connections, one core, repeated in the session of the two processes",
+   "connections": 40,
+   "threads": 1,
+   "processes": 1,
+   "cases": [
+    {
+     "case": "small-20",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 801121.6, "cpu_us": 1.2456, "busy": 0.998, "load": 1.002 },
+        { "rate": 802165.8, "cpu_us": 1.2418, "busy": 0.996, "load": 0.956 },
+        { "rate": 798658.3, "cpu_us": 1.2471, "busy": 0.996, "load": 0.907 },
+        { "rate": 672088.2, "cpu_us": 1.4841, "busy": 0.997, "load": 0.841 },
+        { "rate": 826378.0, "cpu_us": 1.2026, "busy": 0.994, "load": 1.004 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 327868.9, "cpu_us": 3.0354, "busy": 0.995, "load": 0.679 },
+        { "rate": 388349.5, "cpu_us": 2.5747, "busy": 1.0, "load": 0.734 },
+        { "rate": 384615.4, "cpu_us": 2.594, "busy": 0.998, "load": 0.694 },
+        { "rate": 366972.5, "cpu_us": 2.7073, "busy": 0.994, "load": 0.729 },
+        { "rate": 357142.9, "cpu_us": 2.8062, "busy": 1.002, "load": 0.752 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 476037.5, "cpu_us": 2.0979, "busy": 0.999, "load": 0.508 },
+        { "rate": 572910.0, "cpu_us": 1.7429, "busy": 0.999, "load": 0.676 },
+        { "rate": 570515.7, "cpu_us": 1.7481, "busy": 0.997, "load": 0.694 },
+        { "rate": 475601.6, "cpu_us": 2.0976, "busy": 0.998, "load": 0.608 },
+        { "rate": 562793.7, "cpu_us": 1.7728, "busy": 0.998, "load": 0.766 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 294117.6, "cpu_us": 3.4032, "busy": 1.001, "load": 0.401 },
+        { "rate": 312500.0, "cpu_us": 3.1962, "busy": 0.999, "load": 0.427 },
+        { "rate": 307692.3, "cpu_us": 3.2394, "busy": 0.997, "load": 0.418 },
+        { "rate": 303030.3, "cpu_us": 3.2944, "busy": 0.998, "load": 0.445 },
+        { "rate": 310077.5, "cpu_us": 3.2214, "busy": 0.999, "load": 0.43 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 246913.6, "cpu_us": 4.0464, "busy": 0.999, "load": 0.377 },
+        { "rate": 196078.4, "cpu_us": 5.0903, "busy": 0.998, "load": 0.275 },
+        { "rate": 248447.2, "cpu_us": 4.0269, "busy": 1.0, "load": 0.357 },
+        { "rate": 238095.2, "cpu_us": 4.1887, "busy": 0.997, "load": 0.367 },
+        { "rate": 250000.0, "cpu_us": 3.9975, "busy": 0.999, "load": 0.364 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "headers-30",
+     "results": [
+      {
+       "server": "http2",
+       "runs": [
+        { "rate": 316235.5, "cpu_us": 3.1523, "busy": 0.997, "load": 0.81 },
+        { "rate": 295153.6, "cpu_us": 3.3789, "busy": 0.997, "load": 0.651 },
+        { "rate": 329844.3, "cpu_us": 3.0136, "busy": 0.994, "load": 0.792 },
+        { "rate": 304562.3, "cpu_us": 3.2762, "busy": 0.998, "load": 0.725 },
+        { "rate": 308896.2, "cpu_us": 3.2329, "busy": 0.999, "load": 0.789 }
+       ]
+      },
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 170054.5, "cpu_us": 5.8668, "busy": 0.998, "load": 0.491 },
+        { "rate": 160918.3, "cpu_us": 6.203, "busy": 0.998, "load": 0.537 },
+        { "rate": 180462.0, "cpu_us": 5.5398, "busy": 1.0, "load": 0.609 },
+        { "rate": 177131.2, "cpu_us": 5.6347, "busy": 0.998, "load": 0.529 },
+        { "rate": 178711.8, "cpu_us": 5.572, "busy": 0.996, "load": 0.544 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 249447.1, "cpu_us": 3.9959, "busy": 0.997, "load": 0.652 },
+        { "rate": 253267.1, "cpu_us": 3.9319, "busy": 0.996, "load": 0.665 },
+        { "rate": 266837.4, "cpu_us": 3.7399, "busy": 0.998, "load": 0.745 },
+        { "rate": 289776.7, "cpu_us": 3.4474, "busy": 0.999, "load": 0.635 },
+        { "rate": 270758.1, "cpu_us": 3.686, "busy": 0.998, "load": 0.663 }
+       ]
+      },
+      {
+       "server": "axum",
+       "runs": [
+        { "rate": 135135.1, "cpu_us": 7.4066, "busy": 1.001, "load": 0.371 },
+        { "rate": 133928.6, "cpu_us": 7.463, "busy": 1.0, "load": 0.387 },
+        { "rate": 132743.4, "cpu_us": 7.5413, "busy": 1.001, "load": 0.356 },
+        { "rate": 137614.7, "cpu_us": 7.2845, "busy": 1.002, "load": 0.359 },
+        { "rate": 132743.4, "cpu_us": 7.505, "busy": 0.996, "load": 0.386 }
+       ]
+      },
+      {
+       "server": "actix",
+       "runs": [
+        { "rate": 129310.3, "cpu_us": 7.7285, "busy": 0.999, "load": 0.39 },
+        { "rate": 133928.6, "cpu_us": 7.4561, "busy": 0.999, "load": 0.376 },
+        { "rate": 132743.4, "cpu_us": 7.5506, "busy": 1.002, "load": 0.399 },
+        { "rate": 130434.8, "cpu_us": 7.6413, "busy": 0.997, "load": 0.386 },
+        { "rate": 132743.4, "cpu_us": 7.5147, "busy": 0.998, "load": 0.407 }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two-processes",
+   "label": "Azu, 40 connections, two processes on one port, a core each",
+   "connections": 40,
+   "threads": 1,
+   "processes": 2,
+   "cases": [
+    {
+     "case": "small-20",
+     "results": [
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 583532.7, "cpu_us": 3.3426, "busy": 1.951, "load": 1.135 },
+        { "rate": 629901.4, "cpu_us": 2.6136, "busy": 1.646, "load": 1.042 },
+        { "rate": 746714.5, "cpu_us": 2.5641, "busy": 1.915, "load": 1.199 },
+        { "rate": 537699.5, "cpu_us": 3.4167, "busy": 1.837, "load": 0.97 },
+        { "rate": 596071.9, "cpu_us": 2.8364, "busy": 1.691, "load": 1.085 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 921234.5, "cpu_us": 1.7342, "busy": 1.598, "load": 1.079 },
+        { "rate": 1040068.6, "cpu_us": 1.5859, "busy": 1.649, "load": 1.158 },
+        { "rate": 934950.8, "cpu_us": 1.9623, "busy": 1.835, "load": 1.085 },
+        { "rate": 1003789.3, "cpu_us": 1.8291, "busy": 1.836, "load": 1.105 },
+        { "rate": 1026746.8, "cpu_us": 1.6845, "busy": 1.73, "load": 1.098 }
+       ]
+      }
+     ]
+    },
+    {
+     "case": "headers-30",
+     "results": [
+      {
+       "server": "azu",
+       "runs": [
+        { "rate": 238743.3, "cpu_us": 7.9207, "busy": 1.891, "load": 0.81 },
+        { "rate": 254647.3, "cpu_us": 6.2044, "busy": 1.58, "load": 0.849 },
+        { "rate": 283618.2, "cpu_us": 6.9334, "busy": 1.966, "load": 0.975 },
+        { "rate": 260996.7, "cpu_us": 7.1159, "busy": 1.857, "load": 0.951 },
+        { "rate": 265839.6, "cpu_us": 6.2744, "busy": 1.668, "load": 0.888 }
+       ]
+      },
+      {
+       "server": "azu-min",
+       "runs": [
+        { "rate": 411026.5, "cpu_us": 4.5181, "busy": 1.857, "load": 1.075 },
+        { "rate": 375403.6, "cpu_us": 4.4565, "busy": 1.673, "load": 0.93 },
+        { "rate": 379372.3, "cpu_us": 4.9488, "busy": 1.877, "load": 1.017 },
+        { "rate": 379372.3, "cpu_us": 5.0681, "busy": 1.923, "load": 1.009 },
+        { "rate": 408741.6, "cpu_us": 4.2299, "busy": 1.729, "load": 1.032 }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "The runs of the first four sets were made with an earlier form of run.py: the same servers, h2load options, CPU pinning and CPU counters. Its servers also answered /allocated, which was asked once before and once after a run.",
+  "The last two sets were measured later on 2026-12-24 with run.py as it is here, on commit 7f36cd7, which has the same src/ as 6aa44ce.",
+  "Writes to the socket, counted with strace for 20,000 small responses, 20 at a time on each of 10 connections: http2 shard 1,020, hyper 1,020, h2o 1,000, Go 31,481. strace slows a server down, so the counts can differ a little without it.",
+  "A profile of Azu (minimal) with two threads (perf, 30 headers) had 16 % of its samples in switches at a futex; the largest groups came from the lock of the garbage collector's allocator (GC_realloc, GC_malloc, GC_free).",
+  "Every server negotiated TLS 1.3 with TLS_AES_128_GCM_SHA256.",
+  "Downloads differ by up to 77 % between runs of one server: do not rank by them.",
+  "Every request succeeded."
+ ]
+}

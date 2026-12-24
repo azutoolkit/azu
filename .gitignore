@@ -32,3 +32,10 @@ dump.rdb
 
 # The website's build output (node website/build.mjs)
 website/_site/
+
+# HTTP/2 benchmark: built servers, their build directories, the test certificate and the result files
+/benchmark/http2/bin/
+/benchmark/http2/apps/azu/lib/
+/benchmark/http2/apps/*/target/
+/benchmark/http2/tmp/
+/benchmark/http2/results/
