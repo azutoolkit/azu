@@ -161,7 +161,51 @@ export const apps = [
       ["CQL", "{{root}}ecosystem/cql/", "The books: tables, migrations and queries on PostgreSQL. Each command is one transaction that first locks its company."],
       ["JoobQ", "{{root}}ecosystem/joobq/", "The worker on Redis. Reading a bill is a durable run that waits for the decision. PostgreSQL says what there is to do, so an empty Redis delays work and loses none."],
     ],
-    status: "Northstar Ledger's server is version 0.1.0. The pictures show its sample books, whose clock stands still on December 24, 2026. The source is on GitHub without a licence so far.",
+    status: "Northstar Ledger's server is version 0.1.0. The pictures show its sample books, whose clock stands still on December 24, 2026. It never sends money: payments are made at the bank and written down here. The source is on GitHub without a licence so far.",
+  },
+  {
+    slug: "joobqui",
+    name: "JoobQUI",
+    icon: "joobqui",
+    accent: "violet",
+    repo: `${GITHUB}/joobqui`,
+    docs: `${DOCS_URL}joobqui/`,
+    tagline: "The self-hosted operator console for JoobQ queues and workflows.",
+    lead: "JoobQUI shows what your background jobs are doing and lets the people on call act on it: queues, jobs, dead letters, schedules, workers and workflow runs in the browser, live. It works on the Redis your JoobQ workers already use, so an existing application needs no change.",
+    facts: ["MIT", "One binary", "PostgreSQL · Redis", "SDKs in nine languages"],
+    built: "Azu serves the REST API, the live WebSocket stream and the console's files; CQL keeps accounts, tokens and the audit log; JoobQ is what it operates, and sends its mail; Session signs people in.",
+    shot: "joobqui-overview",
+    features: [
+      ["Live numbers", "Throughput, queue depth and latency percentiles for all queues or one, over windows from one minute to seven days."],
+      ["Queues and jobs", "Pause, resume or clear a queue and change its concurrency. Open a job, retry it or delete it. Payload values whose keys look like secrets are masked."],
+      ["Dead letters", "See which error stopped each job, then re-drive or purge them one by one or in bulk, with the outcome of each reported."],
+      ["Workflow runs", "Each run is a live graph with its event history. Signal it, cancel it with its compensations, or retry the one step that failed."],
+      ["Alerts", "Rules on queue size, error rate, throughput or running workers, sent by email, Slack, PagerDuty or a signed webhook."],
+      ["Access control", "Viewer, operator and admin roles, an audit log, two-factor authentication, OpenID Connect single sign-on and API tokens with a role and an expiry."],
+    ],
+    sections: [
+      { eyebrow: "Queues", title: "Slow one down without a deploy",
+        lead: "Each queue has a card with what is waiting, running and dead. Pause it, change how many jobs run at once, or throttle it from the same card.",
+        more: ["Queue throttling and controls", "develop/throttling"], shot: "joobqui-queues" },
+      { eyebrow: "Dead letters", amber: true, title: "What failed, and why",
+        lead: "A job that ran out of retries waits here with its queue and its error. Fix the cause, then re-drive the jobs it stopped.",
+        more: ["Dead letters", "develop/dead-letters"], shot: "joobqui-dead-letters" },
+      { eyebrow: "Workflows", title: "A run you can follow",
+        lead: "The graph shows which steps are done, which is running and which are waiting. The history can be replayed event by event.",
+        more: ["Operating runs", "develop/workflows/operations"], shot: "joobqui-workflow" },
+      { eyebrow: "Run it", amber: true, title: "One container, then a setup page",
+        lead: "With PostgreSQL and Redis already running, the server is one container with one volume. Its setup page asks for the two connections and creates the tables.",
+        more: ["Quickstart", "quickstart"], code: { title: "terminal", file: "joobqui-run.sh" },
+        sim: docs => `From <a href="${docs}operate/deploy/container">A single container</a>; put the release you want in place of <code>vX.Y.Z</code>. The quickstart brings PostgreSQL, Redis and HTTPS with Docker Compose.` },
+    ],
+    // It does not use Authly.
+    pieces: [
+      ["Azu", "{{root}}features/", "The endpoints of the REST API, the channel behind the live stream, and the handler chain. The console itself is a JavaScript application, which Azu serves as static files."],
+      ["CQL", "{{root}}ecosystem/cql/", "Models and migrations on PostgreSQL: accounts, API tokens, settings, notification channels and the audit log."],
+      ["JoobQ", "{{root}}ecosystem/joobq/", "The queues and workflows it shows and operates, on Redis, and the jobs that send its own mail."],
+      ["Session", "{{root}}ecosystem/session/", "The signed-in session, kept in an encrypted cookie."],
+    ],
+    status: "JoobQUI is version 0.8.0, and its server and its nine SDKs share that version. Only the latest release is supported: fixes ship in new releases. <a href=\"{{docs}}operate/changelog\">The changelog</a> lists them.",
   },
 ]
 
@@ -185,11 +229,14 @@ ${words(part)}${codeWindow(part.code)}
       <p class="sim">${part.sim(app.docs)}</p>
     </div>`
 
+// Words beside a picture; without a picture, the code takes its place.
 const beside = (app, part) => `    <div>
 ${words(part)}${part.more ? `
-      <p><a class="btn btn-ghost btn-small" href="${app.docs}${part.more[1]}">${part.more[0]} ${arrow}</a></p>` : ""}${part.code ? codeWindow(part.code) : ""}
+      <p><a class="btn btn-ghost btn-small" href="${app.docs}${part.more[1]}">${part.more[0]} ${arrow}</a></p>` : ""}${part.shot && part.code ? codeWindow(part.code) : ""}
     </div>
-    ${shot(part.shot)}`
+${part.shot ? `    ${shot(part.shot)}` : `    <div>${codeWindow(part.code)}
+      <p class="sim">${part.sim(app.docs)}</p>
+    </div>`}`
 
 const section = app => part => `
 <section class="section-tight">
@@ -197,6 +244,9 @@ const section = app => part => `
 ${part.sides ? part.sides.map(half => side(app, half)).join("\n") : beside(app, part)}
   </div>
 </section>`
+
+const COUNT = { 3: "three pieces", 4: "four pieces" }
+const names = pieces => pieces.map(([piece]) => piece).filter(piece => piece !== "Azu CLI").join(", ").replace(/, ([^,]*)$/, " and $1")
 
 // The source of one application's page, in the same form as a file in src/pages.
 export function page(app) {
@@ -239,7 +289,7 @@ ${app.sections.map(section(app)).join("\n")}
   <div class="wrap reveal">
     <div class="section-head">
       <p class="eyebrow">Built with the toolkit</p>
-      <h2>One application, ${app.pieces.length < projects.length ? "three pieces" : "every piece"}</h2>
+      <h2>One application, ${COUNT[app.pieces.length] || "every piece"}</h2>
       <p class="lead">${name} is an Azu application written in Crystal. This is what each piece of the toolkit does in it.</p>
     </div>
     <div class="table-scroll" role="region" aria-label="What each piece of the toolkit does in ${name}" tabindex="0">
@@ -267,7 +317,7 @@ ${projects.map(card).join("\n")}
   return {
     meta: {
       title: app.seo ? app.seo.title : `${name} · Built with the Azu Toolkit`,
-      description: app.seo ? app.seo.description : `${app.tagline} An application built with Azu, CQL, JoobQ, Session and Authly.`,
+      description: app.seo ? app.seo.description : `${app.tagline} An application built with ${names(app.pieces)}.`,
       out: `${path(app)}index.html`,
       page: "apps",
     },
