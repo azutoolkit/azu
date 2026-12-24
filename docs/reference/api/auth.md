@@ -233,11 +233,20 @@ useless without the key.
   `Agent`.
 - `AuthlyAuthenticator` and `JWTAuthenticator` refuse a key-bound token sent with the `Bearer` scheme, even
   without `dpop_url`.
+- **Nonces.** With `Authly.config.require_dpop_nonce = true` (Authly 2.3.5 or later) a proof must also carry a
+  recent `nonce` this server gave out, so proofs cannot be signed in advance. A proof without one is refused
+  with `use_dpop_nonce`; the client signs a new proof with the nonce from the `DPoP-Nonce` header and sends the
+  request again. Once such a token's signature is verified, the answer carries the next nonce, accepted or
+  refused, and `Cache-Control: no-store` unless the endpoint sets its own. Servers behind one address must share
+  `dpop_nonce_secret` (or `secret_key`). A browser client on another origin can read the header only when your
+  CORS answer lists `DPoP-Nonce` in `Access-Control-Expose-Headers` (`expose_headers:` of `Handler::CORS`). Azu
+  gives out no nonces with a `dpop_verifier` of your own unless Authly is loaded with the setting on.
 
 | Request | Status | `error.code` | `WWW-Authenticate` |
 |---|---|---|---|
 | Key-bound token with `Bearer`, or a bearer token with `DPoP` | `401` | `invalid_token` | `Bearer realm="<realm>", error="invalid_token"` |
 | `DPoP` with a missing proof, an invalid one, one used before, or one by another key | `401` | `invalid_dpop_proof` | `DPoP realm="<realm>", error="invalid_dpop_proof", algs="ES256 EdDSA"` |
+| `DPoP` with a proof that lacks a current nonce, when Authly asks for one | `401` | `use_dpop_nonce` | `DPoP realm="<realm>", error="use_dpop_nonce", algs="ES256 EdDSA"`, and a nonce in `DPoP-Nonce` |
 | `DPoP` without `dpop_url` | `401` | as with no credentials | as with no credentials |
 
 ### Boot validation (`Configuration#check_auth_boot!`)

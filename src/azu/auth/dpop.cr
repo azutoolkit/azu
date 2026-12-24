@@ -10,6 +10,10 @@ module Azu
     # proof's `htu` names with the request path). With Authly (`azutoolkit/authly` 2.3.0 or later) loaded, the
     # proof is checked by `Authly::DPoP.verify_resource_request`; otherwise pass a `dpop_verifier`. Both
     # `AuthlyAuthenticator` and `JWTAuthenticator` refuse a key-bound token sent with the `Bearer` scheme.
+    #
+    # With `Authly.config.require_dpop_nonce` (Authly 2.3.5 or later) a proof must also carry a nonce this server
+    # gave out: a proof without one is refused with `use_dpop_nonce`, and the answer to a verified
+    # key-bound token has the next nonce in `DPoP-Nonce`.
     module DPoP
       SCHEME = "DPoP"
 
@@ -48,9 +52,34 @@ module Azu
         DEFAULT_ALGORITHMS
       end
 
-      # The `WWW-Authenticate` value of a refused proof (RFC 9449 section 7.1).
-      def self.challenge(realm : String) : String
-        %(DPoP realm="#{realm}", error="invalid_dpop_proof", algs="#{algorithms.join(' ')}")
+      # Puts the nonce for the client's next proof in the response's `DPoP-Nonce` (RFC 9449 section 9), when Authly
+      # has nonces and `require_dpop_nonce` is on.
+      def self.offer_nonce(context : HTTP::Server::Context) : Nil
+        {% if @top_level.has_constant?("Authly") %}
+          {% if Authly.has_constant?("DPoP") %}
+            {% if Authly::DPoP.has_constant?("NonceRequired") %}
+              Authly::DPoP.offer_nonce(context)
+            {% end %}
+          {% end %}
+        {% end %}
+      end
+
+      # Whether a verifier refused the proof only for want of a current nonce, so the client should retry with the
+      # one `offer_nonce` gave it.
+      def self.nonce_required?(error : Exception) : Bool
+        {% if @top_level.has_constant?("Authly") %}
+          {% if Authly.has_constant?("DPoP") %}
+            {% if Authly::DPoP.has_constant?("NonceRequired") %}
+              return error.is_a?(Authly::DPoP::NonceRequired)
+            {% end %}
+          {% end %}
+        {% end %}
+        false
+      end
+
+      # The `WWW-Authenticate` value of a refused proof (RFC 9449 sections 7.1 and 9).
+      def self.challenge(realm : String, error : String = "invalid_dpop_proof") : String
+        %(DPoP realm="#{realm}", error="#{error}", algs="#{algorithms.join(' ')}")
       end
     end
   end

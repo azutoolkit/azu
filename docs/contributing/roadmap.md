@@ -114,9 +114,8 @@ says so itself and its code agrees.
 ### Authly
 
 - **Implemented:** the OAuth 2.0 and OpenID Connect grants with PKCE, pushed authorization requests, mutual
-  TLS and DPoP; resource indicators; token exchange for delegation to agents; dynamic client registration and
-  the device flow; social sign-in; key rotation and JWKS.
-- **Pending:** server-provided DPoP nonces, and binding an authorization code to a key (`dpop_jkt`).
+  TLS and DPoP, with server nonces and codes bound to a key (`dpop_jkt`); resource indicators; token exchange for
+  delegation to agents; dynamic client registration and the device flow; social sign-in; key rotation and JWKS.
 - **Detail:** [FAPI and advanced security](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security).
 
 ### Session
