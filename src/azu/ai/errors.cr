@@ -32,6 +32,10 @@ module Azu
     class CutOff < Error
     end
 
+    # The answer was stopped before it was finished, with `Handle#stop`.
+    class Stopped < Error
+    end
+
     # The provider refused the request, or answered something that cannot be used.
     class Unusable < Error
     end

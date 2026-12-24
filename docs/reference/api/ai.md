@@ -52,8 +52,9 @@ true. The prompt is sent to the provider, so do not put into it what must not le
 | `fallback` | `true` | When Claude declines, another Claude model is asked inside the same call. `Answer#model` names the one that wrote the answer |
 | `retries` | `2` | How often a request is sent again when the provider is busy or cannot be reached |
 | `max_wait` | 30 seconds | The longest wait between two attempts. A provider that asks for more ends the call |
-| `deadline` | 5 minutes | For one request with its retries and waits. It is checked between attempts and as the answer arrives, so a server that trickles its answer can take up to about twice as long |
+| `deadline` | 5 minutes | For one request with its retries and waits. In a stream: the longest silence |
 | `connect_timeout` | 10 seconds | |
+| `stream_deadline` | 30 minutes | For one [streamed](#streaming) answer with its retries and waits |
 
 In a strict environment (production, staging) an app that requires `azu/ai` does not boot without a key, a model and a
 valid address, or a `config.ai.client` of its own. The key does not show in `inspect` or in an error.
@@ -70,6 +71,42 @@ such as `claude-opus-5-5`.
 | `AI::Message.user(text)`, `.assistant(text)` | `Message` | One turn of a conversation |
 
 An `Answer` has `text`, `model`, `tokens_in` and `tokens_out`.
+
+## Streaming
+
+`AI.stream` takes the options of `ask` and gives the block each piece of the text as the model writes it. It returns the
+whole `Answer`.
+
+<!-- skip -->
+```crystal
+answer = Azu::AI.stream("Explain this invoice: #{invoice}") { |text| print text }
+```
+
+| Method | Returns | For |
+| --- | --- | --- |
+| `AI.stream(prompt, ..., handle: nil) { \|text\| }` | `Answer` | Any code |
+| `AI.events(prompt, ..., heartbeat: 5.seconds)` | `Azu::Response::EventStream` | An endpoint, read by the browser's `EventSource` |
+| `AI.stream(socket, prompt, ...)` | `Azu::Spark::Task` | A Spark component, which gets `AI::Progress` in `handle_info` |
+
+[Stream a model's answer](../../how-to/real-time/stream-a-model-answer.md) shows the last two in a page.
+
+- **Stopping:** leave the block with `break`, or call `stop` on an `AI::Handle` given as `handle:` from another fiber.
+  The connection to the provider is closed at once, also while the model is still thinking (one that is only being opened,
+  after `connect_timeout` at the latest), and `AI.stream` raises `Stopped`
+  when a handle stopped it. `events` stops when the reader is gone, which it notices at the next piece or
+  heartbeat; a component's answer stops when the component is gone or asks something else.
+- **Errors can come after text.** A request is sent again only until the first piece was given. After `Declined`, throw away
+  what was shown.
+- **Time:** `deadline` is the longest silence in a stream, `stream_deadline` the longest answer.
+- **Accounting:** a stopped call is reported with the outcome `stopped` and the tokens known by then. The provider usually
+  tells the tokens of the answer at its end, so that count can be too low. When Claude declined and another model went
+  on, the count is that of the model which finished.
+- **In a run's step** a finished answer is kept, and a retry gets it in one piece. A stopped one is not kept.
+- **Typed answers are not streamed:** half a JSON document cannot be checked. Use `ask`.
+
+`AI::Progress` has `text` (everything so far), `state` (`writing?`, `done?`, `failed?`) and, when it failed, a `reason` and a
+`message` for the page. The reasons are `declined`, `cut_off`, `busy` and `failed`; `events` also has `interrupted`. The page is
+never told what the provider said; the log has it.
 
 ## Typed answers
 
@@ -99,6 +136,7 @@ provider's (200 characters at most), which may quote the request.
 | `Rejected` | The provider did not accept the key, or the key may not do what was asked |
 | `Unusable` | The provider refused the request (an unknown model, for example) or answered something that cannot be read |
 | `SchemaFailed` | An `Unusable`: twice, the model could not write an answer of the asked shape |
+| `Stopped` | A streamed answer was stopped with its handle |
 | `UnsupportedSchema` | See [Typed answers](#typed-answers) |
 | `NotConfigured` | A key, a model or an address is missing or wrong |
 
@@ -131,13 +169,16 @@ ensure
 end
 ```
 
+`AI.stream`, `AI.events` and a component get the fake's text word by word. Work of a component runs in a fiber of its own, so
+give it a moment: `view.trigger("ask", question: "Hi").settle(50.milliseconds)`.
+
 The block gives the text of the answer, an `AI::Answer`, or an `AI::Reply` with the reason the model stopped. It may raise:
 `raise Azu::AI::Unavailable.new("busy")`. To ask a real model from a spec, set
 `config.ai.client = Azu::AI::Http.new(config.ai)`.
 
 ## What it does not do
 
-- **Streaming, tools and agents:** an answer comes as a whole, and the model cannot call anything.
+- **Tools and agents:** the model cannot call anything.
 - **Images, files, prompt caching and embeddings.**
 - **A limit on spending:** it counts tokens and does not stop at a sum.
 

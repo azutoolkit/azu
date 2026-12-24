@@ -1,4 +1,5 @@
 require "../pub_sub"
+require "./task"
 
 module Azu
   module Spark
@@ -17,7 +18,9 @@ module Azu
       getter subscriptions = {} of String => PubSub::Subscription
       # Closed on unmount; stops the timers started for this component.
       getter retired = ::Channel(Nil).new
-      # Timers of this component that have not fired their last time (`send_after`, `every`).
+      # Work started with `Socket#start`, by name. :nodoc:
+      getter tasks = {} of String => Task
+      # Timers of this component that have not fired their last time (`send_after`, `every`), and its tasks that run.
       getter timers = Atomic(Int32).new(0)
 
       def initialize(@component : Component, @id : String, @parent_id : String?, @root_id : String, @depth : Int32)
@@ -35,6 +38,8 @@ module Azu
 
       def retire : Nil
         @retired.close unless @retired.closed?
+        tasks.each_value(&.stop)
+        tasks.clear
         subscriptions.each_value(&.cancel)
         subscriptions.clear
       end

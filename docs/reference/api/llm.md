@@ -51,7 +51,7 @@ asked once. Give a key of your own to ask the same prompt twice on purpose, for 
 | `model`, `prompt_sha256` | The model and the prompt's digest |
 | `tokens_in`, `tokens_out` | `Int64?`: what the block reported (a replayed call reports what the first attempt did) |
 | `duration` | `Time::Span` |
-| `outcome` | `ok`, `error`, or `replayed` when a retried step got the stored answer |
+| `outcome` | `ok`, `error`, `replayed` when a retried step got the stored answer, or `stopped` when the caller ended the call: it left the block with `break` or `return`, or set `call.stopped = true` and raised |
 | `error` | The exception's class name. Not its message, which may quote the prompt |
 | `request_id`, `run_id`, `step` | Where the call was made |
 
@@ -63,7 +63,7 @@ raised again.
 With `azu/dev`, development keeps the newest 200 calls (`Dev::LLMStore`). The telemetry `azu dev` reads has an `llm`
 section:
 - `calls`, `replayed` and `errors`;
-- `tokens_in` and `tokens_out`, counting calls with outcome `ok` only (a replayed call cost nothing);
+- `tokens_in` and `tokens_out`, counting calls with outcome `ok` or `stopped` (a replayed call cost nothing);
 - the newest calls as `recent`.
 
 `features.llm` reads `enabled` once a call was made. The exception page of a failing request has a **Model calls**

@@ -8,6 +8,7 @@ require "./connection_info"
 require "./entry"
 require "./instrumentation"
 require "./registry"
+require "./task"
 require "./rehydrator"
 require "./token"
 require "./update"
@@ -15,7 +16,8 @@ require "./update"
 module Azu
   module Spark
     # A message for `handle_info` of component *target*, produced by PubSub subscriptions and timers.
-    record Info, target : String, message : PubSub::Message
+    # One of a *task* is dropped once the task was stopped.
+    record Info, target : String, message : PubSub::Message, task : Task? = nil
 
     # The result of a join: the initial render and the generation of the page's state (nil when
     # nothing of it is persisted).
@@ -125,6 +127,12 @@ module Azu
         flush
       end
 
+      # Delivers what a subscription, a timer or a task sent.
+      def info(info : Info) : Update
+        return Update.new if info.task.try(&.stopped?)
+        info(info.target, info.message)
+      end
+
       # Unmounts the root *id* and everything below it.
       def leave(id : String) : Nil
         unmount_tree(id)
@@ -224,11 +232,35 @@ module Azu
         end
       end
 
+      # Runs the block in a fiber of its own for component *id*, in place of its running task of the same name.
+      #
+      # :nodoc:
+      def start_task(id : String, name : String, block : Task ->) : Task
+        task = Task.new { |running, message| @sink.call(Info.new(id, message, running)) }
+        entry = @registry[id]?
+        return task.tap(&.stop) unless entry
+        if entry.timers.add(1) >= MAX_TIMERS
+          refuse_timer(entry)
+          return task.tap(&.stop)
+        end
+        entry.tasks[name]?.try(&.stop)
+        entry.tasks[name] = task
+        Azu.spawn_scoped("azu-spark-task") do
+          block.call(task) unless task.stopped?
+        rescue ex
+          Log.for("Azu::Spark").error(exception: ex) { "Task #{name} of #{entry.component.class} failed" }
+        ensure
+          entry.timers.sub(1)
+          entry.tasks.delete(name) if entry.tasks[name]?.same?(task)
+        end
+        task
+      end
+
       # A component that starts a timer per event (an `every` in `handle_event`) would otherwise add a fiber for
       # each one until it unmounts.
       private def refuse_timer(entry : Entry) : Nil
         entry.timers.sub(1)
-        Log.for("Azu::Spark").warn { "#{entry.component.class} already has #{MAX_TIMERS} timers running: this one was not started" }
+        Log.for("Azu::Spark").warn { "#{entry.component.class} already has #{MAX_TIMERS} timers and tasks running: this one was not started" }
       end
 
       # :nodoc:

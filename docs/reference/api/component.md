@@ -188,6 +188,7 @@ end
 | `broadcast(topic, payload)` | Publish to a topic; non-string payloads are encoded as JSON. |
 | `send_info(payload)` | Queue a message for this component's `handle_info`. |
 | `send_after(delay, payload)`, `every(interval, payload)` | Timers delivering to `handle_info`; cancelled on unmount. A component runs at most 64 (`Azu::Spark::MAX_TIMERS`): past that a warning is logged and the timer is not started. |
+| `start(name) { \|task\| }` | Runs the block in a fiber of its own, for work that takes a while. It must not touch the component: `task.send(payload)` delivers to `handle_info`. The task is stopped on unmount and when another one of the same name starts; a long one asks `task.stopped?` or says with `task.on_stop { }` how it is ended. It counts as one of the 64 timers. |
 | `put_flash(kind, message)`, `clear_flash(kind = nil)`, `flash` | Short-lived messages the component can render. |
 | `push_event(name, payload)` | Dispatches the DOM event `spark:<name>` on the component's element. |
 | `redirect(to, replace = false)` | Navigates the browser to a path of this application. |

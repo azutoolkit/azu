@@ -89,8 +89,10 @@ module Azu
       # The longest wait between two attempts. A provider that asks for more ends the call.
       property max_wait : Time::Span = 30.seconds
       property connect_timeout : Time::Span = 10.seconds
-      # For one call with its retries and waits.
+      # For one call with its retries and waits. In a stream: the longest silence.
       property deadline : Time::Span = 5.minutes
+      # For one streamed answer, with its retries and waits.
+      property stream_deadline : Time::Span = 30.minutes
       setter client : Client?
       @api_key : Key?
 

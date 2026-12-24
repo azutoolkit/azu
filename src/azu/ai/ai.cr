@@ -2,10 +2,14 @@ require "../../azu"
 require "./errors"
 require "./message"
 require "./client"
+require "./http"
 require "./configuration"
 require "./anthropic"
 require "./chat_completions"
 require "./schema"
+require "./progress"
+require "./events"
+require "./live"
 
 module Azu
   # Asks a model: opt in with `require "azu/ai"`. `require "azu"` alone does not load it.
@@ -33,6 +37,42 @@ module Azu
     def self.ask(prompt : String | Array(Message), *, system : String? = nil, model : String? = nil, effort : String? = nil,
                  max_tokens : Int32? = nil, key : String? = nil) : Answer
       perform(request(prompt, system, model, effort, max_tokens), key)
+    end
+
+    # Asks as `ask` does and gives the block each piece of the text as the model writes it; then the whole answer.
+    #
+    # ```
+    # answer = Azu::AI.stream("Explain this invoice: #{invoice}") { |text| print text }
+    # ```
+    #
+    # Leave the block with `break`, or call `stop` on the *handle* from another fiber, and the connection to the provider
+    # is closed: `Handle#stop` raises `Stopped` here. An error can come after some of the text was given; `Declined` means
+    # that text is to be thrown away. In a run's step that is retried the kept answer comes as one piece.
+    def self.stream(prompt : String | Array(Message), *, system : String? = nil, model : String? = nil, effort : String? = nil,
+                    max_tokens : Int32? = nil, key : String? = nil, handle : Handle = Handle.new, & : String ->) : Answer
+      write(request(prompt, system, model, effort, max_tokens), key, handle) { |text| yield text }
+    end
+
+    private def self.write(request : Request, key : String?, handle : Handle, & : String ->) : Answer
+      client = config.client
+      given = false
+      answer = LLM.call(model: request.model, prompt: request, key: key) do |call|
+        reply = client.stream(request, handle) do |text|
+          given = true
+          yield text
+        end
+        call.tokens(handle.tokens_in, handle.tokens_out)
+        check(reply)
+        reply.answer
+      rescue ex : Stopped
+        call.stopped = true
+        raise ex
+      ensure
+        # Also of an answer that was not finished: it is paid for.
+        call.tokens(handle.tokens_in, handle.tokens_out) if handle.tokens_in > 0
+      end
+      yield answer.text unless given
+      answer
     end
 
     # Asks for a *type*, an `Azu::Request`, and gives one that passed its `validate` rules. An answer that breaks them
