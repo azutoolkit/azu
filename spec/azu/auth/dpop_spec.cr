@@ -42,6 +42,15 @@ module DPoPAuthSpec
     expect_raises(Azu::Response::AuthenticationError) { authenticator.authenticate(context) }
   end
 
+  # What spec/fixtures/dpop_nonce_app.cr prints, one line per request.
+  def nonce_app(flags : Array(String) = [] of String) : Array(String)
+    root = File.expand_path("../../..", __DIR__)
+    output, errors = IO::Memory.new, IO::Memory.new
+    status = Process.run("crystal", ["run", "--no-color"] + flags + ["spec/fixtures/dpop_nonce_app.cr"], output: output, error: errors, chdir: root)
+    fail errors.to_s unless status.success?
+    output.to_s.lines.select(/nonce=/)
+  end
+
   def hs256(payload : String, secret : String) : String
     encode = ->(data : String | Bytes) { Base64.urlsafe_encode(data, padding: false) }
     input = "#{encode.call(%({"alg":"HS256","typ":"JWT"}))}.#{encode.call(payload)}"
@@ -80,6 +89,27 @@ describe "Azu::Auth::AuthlyAuthenticator with DPoP" do
     error.code.should eq "invalid_dpop_proof"
     error.www_authenticate.should eq %(DPoP realm="api", error="invalid_dpop_proof", algs="ES256 EdDSA")
     DPoPAuthSpec.refusal(DPoPAuthSpec.authenticator, DPoPAuthSpec.context("DPoP bound")).code.should eq "invalid_dpop_proof"
+  end
+
+  it "asks for a nonce, and hands one out, when Authly wants proofs to carry it" do
+    DPoPAuthSpec.nonce_app.should eq [
+      %(401 nonce=nonce-2 DPoP realm="api", error="use_dpop_nonce", algs="ES256"),
+      "200 nonce=nonce-2",
+      %(401 nonce=nonce-2 DPoP realm="api", error="invalid_dpop_proof", algs="ES256"),
+      "200 nonce=",
+    ]
+  end
+
+  it "answers as before with an Authly that has no nonces" do
+    refused = %(401 nonce= DPoP realm="api", error="invalid_dpop_proof", algs="ES256")
+    DPoPAuthSpec.nonce_app(["-Dwithout_nonces"]).should eq [refused, "200 nonce=", refused, "200 nonce="]
+  end
+
+  it "gives no nonce with a verifier of its own and no Authly" do
+    context = DPoPAuthSpec.context("DPoP bound", "good-proof")
+    DPoPAuthSpec.authenticator.authenticate(context)
+    context.response.headers.has_key?("DPoP-Nonce").should be_false
+    Azu::Auth::DPoP.nonce_required?(Exception.new("nonce")).should be_false
   end
 
   it "refuses a key-bound token sent as a bearer token, with DPoP on or off" do

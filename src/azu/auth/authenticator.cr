@@ -354,7 +354,8 @@ module Azu
     # - DPoP (RFC 9449, see `Auth::DPoP`): a token bound to a key (`cnf.jkt`) is refused as a bearer token. With
     #   `dpop_url` (the app's public address) `Authorization: DPoP <token>` is taken too, and its proof checked by
     #   `dpop_verifier` (Authly's `Authly::DPoP.verify_resource_request` by default); a refused proof is 401
-    #   `invalid_dpop_proof` with a `DPoP` challenge. The identity's `auth_scheme` is then `:dpop`.
+    #   `invalid_dpop_proof` with a `DPoP` challenge, or `use_dpop_nonce` with a nonce in `DPoP-Nonce` when Authly's
+    #   `require_dpop_nonce` is on and the proof carries no current one. The identity's `auth_scheme` is then `:dpop`.
     class AuthlyAuthenticator(V) < Authenticator
       getter verifier : V
       getter realm : String
@@ -448,17 +449,23 @@ module Azu
         return unless dpop
 
         verifier = @dpop_verifier || reject!
+        DPoP.offer_nonce(context)
         begin
           verifier.call(context.request, token, claims)
         rescue ex : VerificationUnavailable
           raise ex
-        rescue
-          raise Response::AuthenticationError.new(
-            "Invalid DPoP proof",
-            code: "invalid_dpop_proof",
-            www_authenticate: DPoP.challenge(@realm)
-          )
+        rescue ex
+          refuse_proof!(ex)
         end
+      end
+
+      private def refuse_proof!(error : Exception) : NoReturn
+        message, code = if DPoP.nonce_required?(error)
+                          {"The DPoP proof must carry the nonce of the DPoP-Nonce header", "use_dpop_nonce"}
+                        else
+                          {"Invalid DPoP proof", "invalid_dpop_proof"}
+                        end
+        raise Response::AuthenticationError.new(message, code: code, www_authenticate: DPoP.challenge(@realm, code))
       end
 
       private def payload_of(verified) : Hash(String, JSON::Any)

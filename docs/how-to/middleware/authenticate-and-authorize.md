@@ -180,6 +180,8 @@ end
 ```
 
 A refused proof answers `401` with `code: "invalid_dpop_proof"` and `WWW-Authenticate: DPoP error="invalid_dpop_proof"`.
+With `Authly.config.require_dpop_nonce` on, a proof without a current nonce answers `use_dpop_nonce` and a nonce in
+`DPoP-Nonce` for the retry; see [DPoP](../../reference/api/auth.md#dpop-rfc-9449).
 Without Authly, pass `dpop_verifier:` to check proofs yourself.
 
 ### MFA via Authly challenge-response and Social Login
