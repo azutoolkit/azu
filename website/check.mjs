@@ -4,7 +4,8 @@
 //   - every link into this repository on GitHub points at a file that exists
 //   - no page loads anything from another host
 //   - every code snippet is, character for character, code the README shows
-//     (README examples are compiled in CI), except the ones listed in OWN.
+//     (README examples are compiled in CI), except the ones listed in OWN
+//   - no page names another web, API or UI framework: Azu is described by what it does.
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
@@ -18,6 +19,10 @@ const BLOB = "https://github.com/azutoolkit/azu/blob/master/"
 // Snippets that are not README code: commands of this repository's own scripts,
 // and the shard.yml whose version constraint the build fills in.
 const OWN = new Set(["bench.sh", "shard.yml"])
+
+// Names that must not appear in a page's text or metadata, as whole words with this capitalisation. Names that are
+// also ordinary words ("Express", "Remix") are listed only in the form that cannot be mistaken.
+const FRAMEWORKS = /\b(?:Kemal|Lucky|Athena|Amber|Marten|Rails|Sinatra|Hanami|Hotwire|Django|Flask|FastAPI|Starlette|Laravel|Livewire|Symfony|Phoenix|LiveView|Next\.js|Nuxt|NestJS|Express\.js|Fastify|Hono|React|Preact|Vue|Svelte|SvelteKit|SolidJS|Angular|Ember\.js|htmx|HTMX|Alpine\.js|Astro|Axum|Actix|Leptos|Spring Boot|Quarkus|Micronaut|Blazor|ASP\.NET)\b/g
 
 const problems = []
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]))
@@ -65,6 +70,8 @@ for (const file of pages) {
   }
   if (/<link[^>]+href="https?:[^"]+"[^>]+rel="stylesheet"|<link[^>]+rel="stylesheet"[^>]+href="https?:/.test(html)) problems.push(`${name}: stylesheet from another host`)
   if (/github\.com\/azutoolkit\/azu\/(?:blob|tree)\/master\/docs\//.test(html)) problems.push(`${name}: a documentation link goes to GitHub; use {{doc docs/<file>.md}} so it goes to the docs portal`)
+  const words = html.replace(/<script(?! type="application\/ld\+json")[\s\S]*?<\/script>/g, "")
+  for (const found of new Set(words.match(FRAMEWORKS) || [])) problems.push(`${name}: names ${found}; the site describes Azu without naming other frameworks`)
   if (/\{\{/.test(html.replace(/<pre[\s\S]*?<\/pre>/g, ""))) problems.push(`${name}: an unrendered {{...}} is left`)
 }
 
@@ -79,9 +86,10 @@ if (CUSTOM_DOMAIN && (!existsSync(join(site, "CNAME")) || readFileSync(join(site
 }
 
 const readme = readFileSync(join(repo, "README.md"), "utf8")
-// src/snippets/toolkit holds code from the other projects' READMEs, which are not checked out here.
+// src/snippets/toolkit holds code from the other projects' READMEs, which are not checked out here, and
+// src/snippets/site code written for the site (README.md here says how it was compiled and run).
 for (const name of readdirSync(join(here, "src", "snippets"))) {
-  if (OWN.has(name) || name === "toolkit") continue
+  if (OWN.has(name) || name === "toolkit" || name === "site") continue
   const snippet = readFileSync(join(here, "src", "snippets", name), "utf8")
   if (!readme.includes(snippet)) problems.push(`src/snippets/${name} is no longer code the README shows: update one of them`)
 }

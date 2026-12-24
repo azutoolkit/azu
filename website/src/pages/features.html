@@ -1,25 +1,266 @@
 <!--
-title: Features of the Azu web framework for Crystal
-description: Everything Azu ships today: typed endpoints, request contracts, real-time channels and live components, templates, security, operations and developer tools.
+title: Azu features: APIs, live UI, data, real-time, security and jobs
+description: What you build with Azu and how: typed endpoints, Spark live components, CQL queries, WebSockets, HTTP/2 and HTTP/3, sign-in, background jobs and contracts.
 out: features/index.html
 page: features
 -->
 <section class="page-hero">
   <div class="wrap">
-    <p class="eyebrow">Everything in the box</p>
-    <h1 class="reveal">{{features_count}} features, one <span class="stroke">framework<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
-    <p class="lead">What Azu ships today, grouped by what you are trying to do. A feature marked <strong>opt-in</strong> needs its own <code>require</code>; <code>require "azu"</code> alone does not load it.</p>
-    <nav class="bench-chips mt-m" aria-label="Feature groups">{{features_toc}}</nav>
+    <p class="eyebrow">Features</p>
+    <h1 class="reveal">Follow the work, from first route to <span class="stroke">production<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of {{features_count}} features follows.</p>
+    <nav class="bench-chips mt-m" aria-label="On this page">
+      <a class="chip" href="#build-apis">APIs and routing</a>
+      <a class="chip" href="#build-reactive-ui">Reactive UI</a>
+      <a class="chip" href="#build-data">Data</a>
+      <a class="chip" href="#build-real-time">Real-time and protocols</a>
+      <a class="chip" href="#build-security-jobs">Security and jobs</a>
+      <a class="chip" href="#build-contracts">Contracts</a>
+      <a class="chip" href="#all">Everything</a>
+    </nav>
   </div>
 </section>
-<section class="section-tight">
-  <div class="wrap">
-    {{features}}
-    <div class="feature-shot reveal">
-      <h2 id="dashboard">The dashboard, with data in it</h2>
-      <p class="lead">Developer experience is easier to show than to list. This is <code>/dev-dashboard</code> in an app the <a href="{{root}}ecosystem/cli/">Azu CLI</a> generated, after a few requests.</p>
-      {{shot dev-dashboard-database}}
+
+<section class="section" id="build-apis">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">APIs and routing</p>
+      <h2>An endpoint is a pair of types</h2>
+      <p class="lead"><code>Endpoint(Request, Response)</code> says what a route takes and gives. Azu builds the request from the path, query, form or JSON body, runs its rules, and only then calls your code.</p>
+      <ul class="ticks">
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>A mistyped or missing field</strong> answers 400; a broken rule answers 422 with every failing field, as an RFC 7807 document.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong><code>Response::Json</code></strong> writes the typed value straight to the buffered connection, without building the whole JSON string first.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Formats and streams.</strong> One endpoint can negotiate JSON, HTML, XML or text; binary bodies, streams and server-sent events have response types too.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Middleware is a list of handlers.</strong> Request ids, logging, errors, security headers and static files are the default; pass your own array to replace them.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>OpenAPI 3.1</strong> comes from the same types, so the document changes when the code does.</span></li>
+</ul>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/endpoint.md}}">Endpoint <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/router.md}}">Router <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/openapi.md}}">OpenAPI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
-    <p class="fine mt-l">This page is generated from <a href="{{doc docs/explanation/features.md}}">docs/explanation/features.md</a>.</p>
+    <div class="stack">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello.cr</span></div>
+{{code request.cr label="The request contract"}}
+{{code endpoint.cr label="The endpoint"}}
+</div>
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello_spec.cr</span></div>
+{{code testing.cr label="A spec through the real router"}}
+</div>
+      <p class="sim">The test client goes through the whole handler chain and the router, without opening a socket.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="build-reactive-ui">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">Reactive UI</p>
+      <h2>Interactive pages, written in Crystal</h2>
+      <p class="lead">A Spark component has <code>prop</code>s, <code>state</code> and events. The browser sends an event, the server runs the method and renders, and the client that ships with Azu applies the difference.</p>
+    </div>
+    <div class="kit-split kit-even reveal">
+      <div class="stack">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">counter.cr</span></div>
+{{code counter.cr label="A Spark component"}}
+</div>
+      </div>
+      <article class="window demo reveal" data-counter>
+        <div class="demo-intro">
+          <h3>Spark live components</h3>
+          <p>The state lives on the server. A click is a small event going up; the answer is only the HTML that changed.</p>
+        </div>
+        <div class="demo-body">
+          <div class="stage counter-stage">
+            <h4>Clicks: <b data-count>0</b></h4>
+            <button type="button" data-by="1">+1</button>
+            <button type="button" data-by="10">+10</button>
+          </div>
+          <ul class="wire" aria-label="What travels over the WebSocket" data-wire>
+            <li>connected: waiting for an event</li>
+          </ul>
+          <p class="sim">An illustration that runs in your browser. In an app the count is held by the <code>Counter</code> component on the server.</p>
+        </div>
+      </article>
+    </div>
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>Arguments keep their types</h3><p>An event's arguments arrive as the types its method declares. A method that is not an <code>event def</code> cannot be reached from the page.</p></article>
+      <article class="card"><h3>Signed to join</h3><p>A component is joined with a signed token that expires, and each connection has a rate limit and a frame size limit.</p></article>
+      <article class="card"><h3>Survives a dropped connection</h3><p>The client reconnects and the component comes back from a signed snapshot of its state.</p></article>
+    </div>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="{{doc docs/explanation/spark-live-views.md}}">How Spark works <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/how-to/real-time/build-live-component.md}}">Build a live component <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/templates/helpers.md}}">Templates and helpers <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="sim reveal">Prefer a client-side front end for some pages? <code>azu/vite</code> loads its assets and <code>azu/inertia</code> answers with page components and typed props.</p>
+  </div>
+</section>
+
+<section class="section" id="build-data">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Data and persistence</p>
+      <h2>The compiler reads your queries</h2>
+      <p class="lead">CQL is the toolkit's query builder and ORM. A table is declared once, and from then on its columns have types in queries, models and results.</p>
+      <ul class="ticks">
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Rows come back typed.</strong> <code>views</code> is an <code>Int32</code> in the query and on the model. There is no casting step.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Values are bound.</strong> Every value travels as a parameter, never inside the SQL text.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Four databases.</strong> SQLite, PostgreSQL, MySQL and CockroachDB. PostgreSQL uses CQL's own driver, with pooling, pipelining and <code>COPY</code>.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Migrations run both ways.</strong> Versioned classes that apply and roll back, with transactions, associations and optimistic locking on the models.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>N+1 findings.</strong> With <code>azu/cql</code>, each query is tied to the request that ran it.</span></li>
+</ul>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/cql/">CQL <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/how-to/database/query-data.md}}">Query data <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/cql-bridge.md}}">The CQL bridge <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div class="stack">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">popular.cr</span></div>
+{{code site/query.cr label="A model and a query"}}
+</div>
+<div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">crystal build</span></div>
+{{code site/query-errors.txt label="Two compile errors"}}
+</div>
+      <p class="sim">The errors Crystal 1.22 prints for a misspelled column and a value of the wrong type, wrapped to fit.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="build-real-time">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">Real-time and protocols</p>
+      <h2>Sockets, topics and newer HTTP, one application</h2>
+      <p class="lead">A channel is a class with callbacks. Broadcasts and presence work inside one process, or across many through Redis.</p>
+    </div>
+    <div class="kit-split kit-even reveal">
+      <div class="stack">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">room_channel.cr</span></div>
+{{code room.cr label="A channel with presence"}}
+</div>
+      </div>
+      <article class="window demo reveal" data-room>
+        <div class="demo-intro">
+          <h3>Channels and presence</h3>
+          <p>Subscribe a socket to a topic, broadcast to it, and know who is there, in one process or across many.</p>
+        </div>
+        <div class="demo-body">
+          <div class="room">
+            <div class="browser" data-client="Ada">
+              <div class="browser-bar"><i aria-hidden="true"></i> Ada's browser</div>
+              <ul class="people" aria-label="People in the room, as Ada sees them"></ul>
+              <ul class="msgs" aria-live="off"></ul>
+              <form class="say"><input aria-label="Message from Ada" placeholder="Say something" maxlength="60" autocomplete="off"><button type="submit">Send</button></form>
+            </div>
+            <div class="browser" data-client="Grace">
+              <div class="browser-bar"><i aria-hidden="true"></i> Grace's browser</div>
+              <ul class="people" aria-label="People in the room, as Grace sees them"></ul>
+              <ul class="msgs" aria-live="off"></ul>
+              <form class="say"><input aria-label="Message from Grace" placeholder="Say something" maxlength="60" autocomplete="off"><button type="submit">Send</button></form>
+            </div>
+          </div>
+          <p class="sim">Two pretend browsers on this page. Type in one and <code>broadcast</code> delivers it to both.</p>
+        </div>
+      </article>
+    </div>
+    <div class="kit-split reveal after-pair" id="http2">
+      <div>
+        <h3>HTTP/2, and HTTP/3 for the curious</h3>
+        <p class="muted">Both are opt-in, serve the same endpoints, and leave HTTP/1.1 clients alone.</p>
+        <ul class="ticks">
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>HTTP/2</strong> is one shard and one <code>require</code>. It is negotiated over TLS and passes the h2spec conformance suite. It is new since December 2026, so try it on one instance first.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>HTTP/3</strong> runs over QUIC beside the others. It is experimental, off until <code>HTTP3_ENABLED=true</code>, and needs OpenSSL 3.5.</span></li>
+</ul>
+        <p class="actions"><a class="btn btn-ghost btn-small" href="{{doc docs/how-to/deployment/enable-http2.md}}">Enable HTTP/2 <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/how-to/deployment/enable-http3.md}}">Enable HTTP/3 <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/channel.md}}">Channels <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/server.cr</span></div>
+{{code site/http2.cr label="Turning on HTTP/2"}}
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="build-security-jobs">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Security and jobs</p>
+      <h2>Who may call it, and what happens after</h2>
+      <p class="lead">Access rules sit on the endpoint, where a reviewer sees them. Work that should not hold up a response goes to a queue on your own Redis.</p>
+      <ul class="ticks">
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Roles, scopes and MFA</strong> are declared per route and checked before <code>call</code>. <code>Azu::Policy</code> decides about a single record.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Tokens from Authly.</strong> An OAuth 2.0 and OpenID Connect provider with JWT access tokens, PKCE and sign-in through other providers.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Defaults that hold.</strong> CSRF tokens are signed, CORS grants nothing until you list an origin, and production refuses to boot without its secrets.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Sessions</strong> in encrypted cookies, memory or Redis.</span></li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Jobs and workflows.</strong> JoobQ retries, schedules and keeps dead letters. A durable workflow continues after a crash or a deploy.</span></li>
+</ul>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/auth.md}}">Authentication <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{root}}ecosystem/authly/">Authly <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{root}}ecosystem/joobq/">JoobQ <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div class="stack">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">secrets_endpoint.cr</span></div>
+{{code toolkit/authly-azu.cr label="An endpoint with access rules"}}
+</div>
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">receipt_job.cr</span></div>
+{{code site/job.cr label="A background job"}}
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="build-contracts">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Type-safe contracts</p>
+      <h2>What is checked, and <span class="stroke">when<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h2>
+      <p class="lead">Types catch the wrong shape at build time. Validation catches bad input per request. <code>expects</code>, <code>ensures</code> and <code>invariant</code> catch the rest: a value of the right type that breaks a rule of yours.</p>
+    </div>
+    <div class="table-scroll reveal" tabindex="0" role="region" aria-label="What is checked when">
+      <table class="bench-table kit-table">
+        <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Build</th><td>Request fields, response types, event arguments, query columns</td><td>The binary is not produced</td></tr>
+          <tr><th scope="row">Boot</th><td>Duplicate routes; outside development also template syntax and missing secrets</td><td>The app does not start</td></tr>
+          <tr><th scope="row">Each request</th><td><code>validate</code> rules</td><td>422 with the failing fields; <code>call</code> never runs</td></tr>
+          <tr><th scope="row">Each call</th><td><code>expects</code>, <code>ensures</code>, <code>invariant</code></td><td>A violation with the values in the log; a client sees only a 500</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pair reveal after-pair">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">account.cr</span></div>
+{{code account.cr label="A class with contracts"}}
+</div>
+<div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">at run time</span></div>
+{{code account_calls.cr label="Calls that keep and break the contracts"}}
+<p class="tour-more"><code>withdraw</code> forgot the overdraft check. The invariant caught it.</p>
+</div>
+    </div>
+    <p class="sim reveal">Contracts are opt-in (<code>require "azu/contract"</code>) and run with the call; they do not prove a method correct. In production you choose whether a violation fails the request or is only logged.</p>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/contracts.md}}">Contracts reference <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/how-to/testing/guard-behavior-with-contracts.md}}">Guard behavior <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{root}}ecosystem/ai-agents/#contracts">Promises under lock <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section class="section-tight" id="all">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Everything</p>
+      <h2>The complete list</h2>
+      <p class="lead">What ships today, with its documentation. A feature marked <strong>opt-in</strong> needs its own <code>require</code>; <code>require "azu"</code> alone does not load it.</p>
+      <nav class="bench-chips mt-m" aria-label="Feature groups">{{features_toc}}</nav>
+    </div>
+    {{features}}
+    <p class="fine mt-l">This list is generated from <a href="{{doc docs/explanation/features.md}}">docs/explanation/features.md</a>.</p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
+  <div class="wrap reveal">
+    <h2>Try the part you need</h2>
+    <p class="lead">Each track on the next page builds one of these sections into a running app.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="{{root}}ecosystem/">See the ecosystem</a>
+    </div>
   </div>
 </section>

@@ -1,0 +1,2 @@
+$ azu console
+Azu console: Blog is loaded. Type Crystal code; `exit` leaves.

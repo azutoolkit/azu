@@ -1,15 +1,14 @@
 <!--
-title: AI-ready Azu: typed contracts, MCP tools and checks agents can run
-description: How coding agents work with Azu: contracts the Crystal compiler checks, endpoints as MCP tools, a CLI that answers in JSON, approvals by a person, and deterministic simulation that replays a failure.
+title: AI-native Azu: verifiable contracts, MCP tools and simulation
+description: How coding agents work with Azu: types the compiler checks, promises pinned in a lockfile, azu verify --json, endpoints as MCP tools, and simulation that replays a race.
 out: ecosystem/ai-agents/index.html
 page: ai
 -->
 <section class="page-hero">
   <div class="wrap">
-    <p class="crumbs"><a href="{{root}}ecosystem/">The toolkit</a> <span aria-hidden="true">/</span> AI agents</p>
-    <div class="ai-hero">
+        <div class="ai-hero">
       <div>
-      <p class="eyebrow">AI-ready</p>
+      <p class="eyebrow">AI-native</p>
       <h1 class="reveal">Built for agents. <span class="stroke">Verified<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span> by the compiler.</h1>
       <p class="lead">An agent writes plausible code quickly. Crystal's compiler refuses the part that is wrong: a field the contract does not have, a response of another type, a <code>nil</code> nobody handled. Around that check the toolkit gives an agent what it needs to work without guessing: endpoints as MCP tools, a CLI that answers in JSON, approval by a person, and a simulator that replays a failure from its seed.</p>
       <div class="ai-start">
@@ -26,7 +25,7 @@ page: ai
         <ol>
           <li><a href="#pillars"><strong>The four pillars</strong><span>Contracts, tooling, durable runs, identity: code beside what a machine reads</span></a></li>
           <li><a href="#setup"><strong>Set up</strong><span><code>AGENTS.md</code>, skills for your agent, the toolkit MCP server</span></a></li>
-          <li><a href="#verify"><strong>Verify</strong><span><code>azu verify</code> and deterministic simulation</span></a></li>
+          <li><a href="#verify"><strong>Verify</strong><span>Contracts under lock, <code>azu verify</code>, deterministic simulation</span></a></li>
           <li><a href="#practice"><strong>In practice</strong><span>Vintage: review and landing for what agents write</span></a></li>
           <li><a href="#status"><strong>Status</strong><span>What is shipped, in which release, and what is pending</span></a></li>
         </ol>
@@ -262,6 +261,33 @@ page: ai
 {{code toolkit/cli-verify.json label="The result of azu verify for a type error"}}
 </div>
     </div>
+  </div>
+</section>
+
+<section class="section-tight part-item" id="contracts">
+  <div class="wrap">
+    <div class="section-head sub reveal">
+      <div class="kicker"><p class="eyebrow">Contracts under lock</p><span class="badge badge-shipped">Shipped</span></div>
+      <h2>An agent cannot quietly move the goalposts</h2>
+      <p class="lead">When a check fails there are two ways to make it pass: fix the code, or loosen the check. Azu makes the second one visible, so a person decides.</p>
+    </div>
+    <div class="cards reveal">
+      <article class="card"><h3>The compiler goes first</h3><p>Fields, response types, <code>nil</code> and query columns are settled before anything runs. For an agent that is a precise error with a file and a line.</p></article>
+      <article class="card"><h3>Promises the types cannot state</h3><p><code>expects</code>, <code>ensures</code> and <code>invariant</code> are checked on each call, at run time. <code>Contract.check</code> sends an endpoint cases from the edges of its own <code>validate</code> rules.</p></article>
+      <article class="card"><h3>A lockfile for behavior</h3><p><code>azu.contracts.lock</code> holds a hash of every contract, every <code>validate</code> rule and the OpenAPI document. Change one and <code>azu verify</code> fails.</p></article>
+    </div>
+    <div class="pair reveal after-pair">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/lock.sh label="A changed promise and its acceptance"}}
+</div>
+<div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">account.cr</span></div>
+{{code site/verified.cr label="A type held to stricter rules"}}
+</div>
+    </div>
+    <p class="sim reveal"><code>@[Azu::Verified]</code> changes nothing at run time. It marks the types where a mistake costs most, and the <code>verified</code> step of <code>azu verify</code> reads their source for the constructs listed. None of this proves a method correct.</p>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/contracts.md}}">Contracts <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-verify">azu verify <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/verify.md}}">Model checks <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 

@@ -1,21 +1,21 @@
 <!--
-title: The Azu Toolkit: web, ORM, jobs and auth for Crystal
-description: The Azu Toolkit: Azu for the web, CQL for the database, JoobQ for background jobs, Authly for OAuth 2.0, Session, and a CLI that generates working apps.
+title: The Azu ecosystem: ORM, jobs, auth, HTTP/2 and CLI for Crystal
+description: Nine open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema, Session and Vintage. Use one shard alone, or all as one platform.
 out: ecosystem/index.html
 page: ecosystem
 -->
 <section class="page-hero">
   <div class="wrap">
-    <p class="eyebrow">The toolkit</p>
-    <h1 class="reveal">Made to fit <span class="stroke">together<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
-    <p class="lead">Azu is the web framework of the Azu Toolkit. Each piece is its own shard, open source and useful on its own; Azu has a bridge for each, so together they feel like one framework.</p>
+    <p class="eyebrow">Ecosystem</p>
+    <h1 class="reveal">One platform, <span class="stroke">separate<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span> parts</h1>
+    <p class="lead">The libraries around Azu install and work on their own in any Crystal program. In an Azu app, a bridge you opt into connects it: queries know their request, jobs wait for the response to succeed, sessions reach the endpoint.</p>
   </div>
 </section>
 
 <section class="section-tight">
   <div class="wrap">
     <h2 class="sr-only">The projects</h2>
-    <div class="kit-grid reveal">
+    <div class="kit-grid kit-pieces reveal">
 {{toolkit_grid}}
     </div>
   </div>
@@ -25,8 +25,8 @@ page: ecosystem
   <div class="wrap">
     <a class="ai-banner reveal" href="{{root}}ecosystem/ai-agents/">
       <span class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span>
-      <span class="ai-banner-text"><strong>Built for agents. Verified by the compiler.</strong><span>Endpoints as MCP tools, a CLI that answers in JSON, approvals by a person, deterministic simulation, and skills for Claude Code, Cursor and Codex.</span></span>
-      <span class="ai-banner-go">Azu for AI agents <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="ai-banner-text"><strong>The same pieces, seen by a coding agent</strong><span>Which of them an agent can call, check and simulate, and what a person still decides.</span></span>
+      <span class="ai-banner-go">AI-native Azu <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
     </a>
   </div>
 </section>
@@ -58,8 +58,8 @@ page: ecosystem
 <section class="cta">
   <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
   <div class="wrap reveal">
-    <h2>Start with all of it</h2>
-    <p class="lead"><code>azu new</code> generates a project with Azu, CQL and JoobQ already wired together.</p>
+    <h2>Start with the pieces connected</h2>
+    <p class="lead"><code>azu new</code> writes a project with Azu, CQL and JoobQ configured. Leave out what you do not need.</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-ghost" href="https://github.com/azutoolkit">The Azu Toolkit on GitHub</a>

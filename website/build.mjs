@@ -92,8 +92,11 @@ function snippet(file, attrs) {
   return `<pre class="code" data-lang="${lang}"${label} tabindex="0"><code>${highlight(code, lang)}</code></pre>`
 }
 
-// A generated section (lib/toolkit.mjs) may hold a screenshot too.
-const figures = html => html.replace(/\{\{shot\s+([\w-]+)\s*\}\}/g, (_, name) => shots.render(name))
+// A generated section (lib/toolkit.mjs) may hold a screenshot or a snippet too.
+const figures = html =>
+  html
+    .replace(/\{\{shot\s+([\w-]+)\s*\}\}/g, (_, name) => shots.render(name))
+    .replace(/\{\{code\s+(\S+?)((?:\s+\w+="[^"]*")*)\s*\}\}/g, (_, file, rest) => snippet(file, attributes(rest)))
 
 function attributes(text) {
   const attrs = {}
@@ -152,6 +155,7 @@ function build() {
         .replace(/\{\{doc\s+(\S+?)\s*\}\}/g, (_, target) => docPages.url(target))
         .replaceAll("{{root}}", root)
         .replaceAll("{{blob}}", blob)
+    const azu = { repo: REPO_URL, docs: `${DOCS_URL}azu/`, crystal, version }
     const vars = {
       title: meta.title,
       description: meta.description,
@@ -171,13 +175,13 @@ function build() {
       features: featureList.html,
       features_toc: featureList.toc,
       features_count: featureList.count,
-      toolkit_cards: local(toolkit.cards()),
+      toolkit_compact: local(toolkit.compact(azu)),
       toolkit_modules: local(toolkit.moduleGrid()),
-      toolkit_grid: local(toolkit.grid({ repo: REPO_URL, docs: DOCS_URL, crystal, version })),
+      toolkit_grid: local(toolkit.grid(azu)),
       toolkit_showcase: local(toolkit.showcaseGrid()),
       toolkit_footer: local(toolkit.footerLinks()),
     }
-    for (const key of ["home", "start", "features", "performance", "ecosystem", "ai"]) {
+    for (const key of ["home", "start", "features", "performance", "ecosystem", "ai", "dx"]) {
       vars[`current_${key}`] = meta.page === key ? ' aria-current="page"' : ""
     }
     vars.content = render(body, vars)

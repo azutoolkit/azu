@@ -9,10 +9,10 @@ page explains where Azu puts types, what the compiler checks with them, and what
 
 ## Errors at compile time
 
-In a dynamically typed framework, common errors only appear at runtime:
+In a dynamically typed language, common errors only appear at runtime:
 
 ```ruby
-# Ruby/Rails: the typo is found when a user calls this action
+# Ruby: the typo is found when a user calls this action
 def show
   user = User.find(params[:id])
   render json: user.to_josn

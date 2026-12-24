@@ -1,0 +1,134 @@
+<!--
+title: Azu developer experience: azu dev, console and dashboards
+description: From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, and /dev-dashboard in the browser.
+out: dx/index.html
+page: dx
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow amber">Developer experience</p>
+    <h1 class="reveal">From an idea to a change you can <span class="stroke amber">trust<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">The tools follow a working day: create, generate, run, look inside, check. They are one command-line program and one page in the browser, and both read the app that is actually running.</p>
+    <nav class="bench-chips mt-m" aria-label="On this page">
+      <a class="chip" href="#new">azu new</a>
+      <a class="chip" href="#generate">azu generate</a>
+      <a class="chip" href="#dev">azu dev</a>
+      <a class="chip" href="#console">azu console</a>
+      <a class="chip" href="#dashboard">/dev-dashboard</a>
+      <a class="chip" href="#verify">azu verify</a>
+    </nav>
+  </div>
+</section>
+
+<section class="section-tight" id="new">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">azu new</p>
+      <h2>A project that already builds</h2>
+      <p class="lead">Answer a short wizard, or pass <code>--yes</code>. You get files, a git repository, installed shards, random secrets in a git-ignored <code>.env</code>, and a type-check to show it all fits.</p>
+      <p class="muted">Web, API or command-line project; SQLite, PostgreSQL or MySQL; with a Dockerfile and a CI workflow if you ask for them.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-new">azu new <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot cli-new}}
+  </div>
+</section>
+
+<section class="section-tight" id="generate">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">azu generate</p>
+      <h2>Read the code before it is yours</h2>
+      <p class="lead">On a terminal, a generator shows every file it would create or change and type-checks the project with them. Enter writes exactly those files. Esc writes nothing.</p>
+      <p class="muted">Scaffolds, live scaffolds, API resources, authentication, jobs, mailers, channels and migrations are plain source files afterwards. <code>azu undo</code> takes the last run back.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-generate">azu generate <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot cli-generate}}
+  </div>
+</section>
+
+<section class="section section-alt" id="dev">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">azu dev</p>
+      <h2>A heads-up display for the running app</h2>
+      <p class="lead">It builds, serves and watches. The app sends the terminal a snapshot every second: health, requests, errors, queries, queues, cache, mail and flags, beside the build and the log.</p>
+    </div>
+    <div class="reveal">{{shot cli-dev-overview}}</div>
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>A failed build is not an outage</h3><p>The last good version keeps serving while you fix the error. Template changes need no build at all.</p></article>
+      <article class="card"><h3>Commands without leaving</h3><p>Migrations, specs, routes and the doctor run from a panel. Anything that changes the database asks first.</p></article>
+      <article class="card"><h3>Queues in view</h3><p>JoobQ queues, throughput and dead letters are panels too, and a dead letter can be sent back after you confirm.</p></article>
+    </div>
+    <div class="kit-split kit-even reveal after-pair">
+      {{shot cli-dev-build}}
+      {{shot cli-dev-commands}}
+    </div>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-dev">azu dev, panel by panel <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section class="section-tight" id="console">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">azu console</p>
+      <h2>Ask the app a question</h2>
+      <p class="lead">Crystal's interpreter opens with your models and configuration loaded. Try a query, call a service, leave with <code>exit</code>.</p>
+      <p class="muted">The same thing is a panel inside <code>azu dev</code>, where a snippet is compiled and its value printed.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-console">azu console <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+<div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/console.txt label="Opening the console"}}
+</div>
+      <p class="sim">Needs a Crystal that includes the interpreter. The packages from crystal-lang.org and Homebrew do; the official Docker images do not. Code you run here has the app's database access.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="dashboard">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow amber">/dev-dashboard</p>
+      <h2>Why was that request slow?</h2>
+      <p class="lead">In development the app serves a page about itself: routes and the handler chain, timings, every query with the request and source line behind it, N+1 findings, jobs, cache, mail and flags.</p>
+    </div>
+    <div class="reveal">{{shot dev-dashboard-database}}</div>
+    <div class="kit-split reveal after-pair">
+      <div>
+        <h3>And when it fails</h3>
+        <p class="muted">The exception page shows the failing line, the likely cause and the request. Production answers with an error page that gives none of that away.</p>
+        <p class="actions"><a class="btn btn-ghost btn-small" href="{{root}}ecosystem/developer-dashboard/">Tour the dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+      <figure class="shot"><img src="{{root}}assets/img/exception-page.png" width="1600" height="900" loading="lazy" alt="The Azu exception page: the error, its likely cause, the failing source line and the stack."></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" id="verify">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Before you push</p>
+      <h2>One answer to "is it done?"</h2>
+      <p class="lead"><code>azu verify</code> runs the checks in order and stops at the first that fails. The commands around it answer smaller questions.</p>
+      <p class="muted">Add <code>--json</code> and a script or a <a href="{{root}}ecosystem/ai-agents/#loop">coding agent</a> can read the result.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="{{docs_url}}cli/command-reference/azu-verify">azu verify <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{root}}ecosystem/cli/">Everything in the CLI <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/dx-commands.sh label="Commands for checking a project"}}
+</div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-mark" aria-hidden="true">{{> mark}}</div>
+  <div class="wrap reveal">
+    <h2>Spend the first five minutes building</h2>
+    <p class="lead">Install the CLI, choose a track, and leave <code>azu dev</code> open.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{root}}get-started/">Get started <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="{{docs_url}}cli/">CLI documentation</a>
+    </div>
+  </div>
+</section>

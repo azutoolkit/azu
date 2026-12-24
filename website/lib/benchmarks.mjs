@@ -1,9 +1,10 @@
 // Turns the committed benchmark snapshots into the charts and tables on the site.
 // Every number shown is computed here from benchmark/snapshots/*.json, the same
 // way the report does it: median requests per second as a percentage of the
-// baseline (a hand-written HTTP::Server) in the same scenario. The HTTP/2 sets
-// (benchmark/http2) compare the CPU time a request or a megabyte takes, with the
-// http2 shard as the baseline.
+// baseline (a hand-written HTTP::Server) in the same scenario. The HTTP/2 set
+// (benchmark/http2) compares the CPU time a request or a megabyte takes, with the
+// http2 shard as the baseline. The site shows Azu against those two baselines
+// only: the snapshots hold other projects' results too, and no page names them.
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -18,9 +19,6 @@ const HTTP2_SNAPSHOT = "2026-12-24-http2-0.2.3-azu1.19.1"
 const APPS = [
   { key: "azu", label: "Azu", note: "default stack", kind: "azu" },
   { key: "azu-min", label: "Azu", note: "minimal stack", kind: "azu-min" },
-  { key: "kemal", label: "Kemal", kind: "other" },
-  { key: "lucky", label: "Lucky", kind: "other" },
-  { key: "athena", label: "Athena", kind: "other" },
 ]
 
 const SCENARIOS = {
@@ -40,35 +38,17 @@ const SCENARIOS = {
 
 const HTTP2_SETS = {
   frameworks: {
-    title: "HTTP/2, web frameworks",
+    title: "HTTP/2",
     axis: 120,
     apps: [
       { key: "azu", label: "Azu", note: "default, no log", kind: "azu" },
       { key: "azu-min", label: "Azu", note: "minimal stack", kind: "azu-min" },
-      { key: "axum", label: "Axum", kind: "other" },
-      { key: "actix", label: "Actix Web", kind: "other" },
     ],
     cases: [
       ["small-20", "Small responses, 20 at a time"],
       ["headers-30", "30 response headers, 20 at a time"],
       ["body-100k", "100 KB responses", "MB"],
       ["small-1-tls", "Small responses, one at a time, TLS"],
-      ["upload", "Upload, 10 MB", "MB"],
-    ],
-  },
-  servers: {
-    title: "HTTP/2, servers",
-    axis: 175,
-    apps: [
-      { key: "http2", label: "http2 shard", kind: "azu" },
-      { key: "h2o", label: "h2o", note: "C", kind: "other" },
-      { key: "hyper", label: "hyper", note: "Rust", kind: "other" },
-      { key: "go", label: "net/http", note: "Go", kind: "other" },
-    ],
-    cases: [
-      ["small-20", "Small responses, 20 at a time"],
-      ["headers-30", "30 response headers, 20 at a time"],
-      ["small-20-tls", "Small responses, 20 at a time, TLS"],
       ["upload", "Upload, 10 MB", "MB"],
     ],
   },
@@ -92,18 +72,20 @@ function load(directory, set) {
       if (found.non2xx || found.socket_errors || found.invalid) throw new Error(`${set}/${name}/${app}: errors in the run`)
       return found
     }
-    const baseline = result("baseline").rps.median
+    const base = result("baseline")
+    const baseline = base.rps.median
     const cells = APPS.map(app => {
       const found = result(app.key)
       return { app, percent: Math.round((100 * found.rps.median) / baseline), noisy: Boolean(found.noisy) }
     })
-    return { name, label, baseline: Math.round(baseline), cells }
+    return { name, label, baseline: Math.round(baseline), cells, measured: { baseline: base, azu: result("azu"), "azu-min": result("azu-min") } }
   })
   return {
     set,
     date: snapshot.environment.date.slice(0, 10),
     commit: snapshot.environment.git,
     file: SNAPSHOTS[set],
+    idle: Object.fromEntries(snapshot.apps.map(app => [app.name, app.idle_rss_kb])),
     scenarios,
     apps: APPS,
     axis: AXIS_MAX,
@@ -146,7 +128,7 @@ function loadHttp2(directory, name) {
     return { name: key, label, unit, baseline: baseline.toPrecision(3), cells }
   })
   return {
-    set: `http2-${name}`,
+    set: "http2",
     date: snapshot.environment.date.slice(0, 10),
     commit: snapshot.environment.git,
     file: HTTP2_SNAPSHOT,
@@ -204,18 +186,49 @@ function table(data) {
   </table></div>`
 }
 
+const count = value => Math.round(value).toLocaleString("en-US")
+const megabytes = kb => `${Math.round(kb / 1024)} MB`
+
+// Requests per second, latency and memory of Azu's default stack, as measured (not relative to anything).
+function absolute(data) {
+  const body = data.scenarios
+    .map(({ label, measured: { azu } }) => `<tr><th scope="row">${escapeHtml(label)}</th><td data-kind="azu">${count(azu.rps.median)}${azu.noisy ? "*" : ""}</td><td>${azu.p50_ms.toFixed(2)} ms</td><td>${azu.p99_ms.toFixed(2)} ms</td><td>${megabytes(azu.rss_kb)}</td></tr>`)
+    .join("\n")
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="Measured numbers, ${data.title}">
+  <table class="bench-table">
+    <caption>Azu, default stack without the request logger. Memory is the resident size of the one process after the scenario, and it adds up over the rows.${data.scenarios.some(({ measured }) => measured.azu.noisy) ? " * the repetitions disagreed by more than 5 %." : ""}</caption>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Requests/s</th><th scope="col">Median</th><th scope="col">p99</th><th scope="col">Memory</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`
+}
+
+// One measured number for the prose: {{bench number-sqlite scenario="json" metric="rps"}}
+function number(data, { scenario: name, app = "azu", metric }) {
+  if (metric === "idle") return megabytes(data.idle[app])
+  const scenario = data.scenarios.find(candidate => candidate.name === name)
+  const result = scenario && scenario.measured[app]
+  if (!result) throw new Error(`benchmark number: no ${name}/${app}`)
+  if (metric === "rps") return count(result.rps.median)
+  if (metric === "percent") return String(scenario.cells.find(cell => cell.app.key === app).percent)
+  if (metric === "p50" || metric === "p99") return `${result[`${metric}_ms`].toFixed(2)} ms`
+  if (metric === "rss") return megabytes(result.rss_kb)
+  throw new Error(`benchmark number: unknown metric ${metric}`)
+}
+
 export function benchmarks(directory) {
-  const sets = { sqlite: load(directory, "sqlite"), postgres: load(directory, "postgres"), "http2-frameworks": loadHttp2(directory, "frameworks"), "http2-servers": loadHttp2(directory, "servers") }
+  const sets = { sqlite: load(directory, "sqlite"), postgres: load(directory, "postgres"), http2: loadHttp2(directory, "frameworks") }
   return {
     date: sets.sqlite.date,
     sets,
     render(what, attrs) {
-      // "charts-http2-servers": a kind, then the set
+      // "charts-sqlite": a kind, then the set
       const kind = what.split("-", 1)[0]
       const set = what.slice(kind.length + 1)
       const data = sets[set]
       if (!data) throw new Error(`unknown benchmark set in "${what}"`)
       if (kind === "table") return table(data)
+      if (kind === "absolute") return absolute(data)
+      if (kind === "number") return number(data, attrs)
       if (kind === "charts") {
         const only = attrs.only ? attrs.only.split(",") : null
         return data.scenarios
