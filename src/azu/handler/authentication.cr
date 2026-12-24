@@ -52,9 +52,9 @@ module Azu
         )
       end
 
-      # The access a route without `requires:` gets, and the roles it is read with: this app's default, else that of the
+      # :nodoc: The access a route without `requires:` gets, and the roles it is read with: this app's default, else that of the
       # app it is mounted on.
-      protected def default_access(method : Azu::Method) : {Access::Requirement, Array(String)}?
+      def default_access(method : Azu::Method) : {Access::Requirement, Array(String)}?
         if (auth = @config.try(&.auth)) && (req = auth.default_access_for(method))
           return {req, auth.roles}
         end
@@ -580,20 +580,27 @@ module Azu
     # Validates the authentication and authorization configuration at boot.
     # Raises `Configuration::BootError` on incomplete or inconsistent setup.
     #
-    # The routes of a mounted app are checked with that app's own `auth`, which is what decides about them when a
-    # request arrives, and with the *handlers* of this one, because a mounted app's own handlers do not run.
+    # The routes of a mounted app are checked with the `auth` that decides about them when a request arrives: that app's
+    # own, else the one of the app it is mounted on. The *handlers* are always this app's: a mounted one's do not run.
     def check_auth_boot!(handlers : Array(HTTP::Handler)? = nil) : Nil
-      check_own_auth!(handlers)
-      router.mounted.each(&.check_own_auth!(handlers))
+      check_auth(handlers, handlers || @handlers, Set(Configuration).new.compare_by_identity)
     end
 
-    protected def check_own_auth!(handlers : Array(HTTP::Handler)?) : Nil
+    # *outer* is the app that decides for the one this is mounted on.
+    protected def check_auth(handlers : Array(HTTP::Handler)?, pipeline : Array(HTTP::Handler), seen : Set(Configuration), outer : Configuration? = nil) : Nil
+      return unless seen.add?(self) # a mount cycle ends here
       install_preset_hooks! if @auth.enabled?
+      decides = outer && !@auth.enabled? ? outer : self
+      decides.check_routes!(router, handlers, pipeline)
+      router.each_mounted(&.check_auth(handlers, pipeline, seen, decides))
+    end
 
+    protected def check_routes!(router : Router, handlers : Array(HTTP::Handler)?, pipeline : Array(HTTP::Handler)) : Nil
       entries = router.route_table(include_mounts: false)
+      authorize = router.before_hooks.each.compact_map(&.as?(Auth::Authorize)).first?
       validate_known_roles!(entries)
-      validate_auth_pipeline!(entries, handlers)
-      validate_route_coverage!(entries)
+      validate_auth_pipeline!(entries, authorize, handlers, pipeline)
+      validate_route_coverage!(entries, authorize) if authorize
     end
 
     private def validate_known_roles!(entries : Array(Router::RouteEntry)) : Nil
@@ -620,24 +627,22 @@ module Azu
       end
     end
 
-    private def validate_auth_pipeline!(entries : Array(Router::RouteEntry), handlers : Array(HTTP::Handler)?) : Nil
+    private def validate_auth_pipeline!(entries : Array(Router::RouteEntry), authorize : Auth::Authorize?, handlers : Array(HTTP::Handler)?, pipeline : Array(HTTP::Handler)) : Nil
       has_route_requires = requires_configured?(entries)
-      has_authorize_hook = router.has_before_hook?(Auth::Authorize)
 
-      if (has_route_requires || @auth.enabled?) && !has_authorize_hook
+      if (has_route_requires || @auth.enabled?) && !authorize
         raise BootError.new("Routes declare `requires:` (or auth defaults are configured), but `Azu::Auth::Authorize` is not registered on the router")
       end
 
-      return unless has_authorize_hook || has_route_requires || @auth.enabled?
-      ensure_authentication_stage!(handlers)
+      return unless authorize || has_route_requires || @auth.enabled?
+      ensure_authentication_stage!(handlers, pipeline)
     end
 
     private def requires_configured?(entries : Array(Router::RouteEntry)) : Bool
       entries.any? { |entry| !entry.requires.nil? } || !@auth.default_access.nil? || !@auth.verb_defaults.empty?
     end
 
-    private def ensure_authentication_stage!(handlers : Array(HTTP::Handler)?) : Nil
-      pipeline = handlers || @handlers
+    private def ensure_authentication_stage!(handlers : Array(HTTP::Handler)?, pipeline : Array(HTTP::Handler)) : Nil
       has_stage_handler = pipeline.any? { |handler| handler.is_a?(Auth::AuthenticationStage) || handler.class.name == "Authly::Handler::Bearer" }
       if @auth.authenticator.nil? && !has_stage_handler
         raise BootError.new("Authorization is configured, but no `c.auth.authenticator` or `Azu::Auth::AuthenticationStage` handler is present")
@@ -647,12 +652,10 @@ module Azu
       end
     end
 
-    private def validate_route_coverage!(entries : Array(Router::RouteEntry)) : Nil
-      return unless router.has_before_hook?(Auth::Authorize)
-
+    private def validate_route_coverage!(entries : Array(Router::RouteEntry), authorize : Auth::Authorize) : Nil
       entries.each do |entry|
         next if entry.public?
-        effective = entry.requires || @auth.default_access_for(entry.method)
+        effective = entry.requires || @auth.default_access_for(entry.method) || authorize.default_access(entry.method)
         if effective.nil?
           raise BootError.new("Route #{entry.method.to_s.upcase} #{entry.pattern} is not marked `public: true` and has no `requires:` or default role configured")
         end

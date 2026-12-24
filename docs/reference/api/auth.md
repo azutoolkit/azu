@@ -257,7 +257,7 @@ Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#c
 3. `Azu::Auth::Authorize` is active, and a route is neither `public: true` nor covered by an explicit `requires:` or verb default.
 4. Any route or default references a role name not listed in `config.auth.roles` (when `config.auth.roles` is non-empty).
 
-The routes of a [mounted app](router.md#mounting-another-app) are checked with that app's own `config.auth`, and with the handler pipeline of the app that is started: a mounted app's own handlers do not run.
+The routes of a [mounted app](router.md#mounting-another-app) are checked with the `config.auth` that decides about them: that app's own when it is enabled, else the one of the app it is mounted on. The handler pipeline is always that of the app that is started: a mounted app's own handlers do not run.
 
 ## Limits
 

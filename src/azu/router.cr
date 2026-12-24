@@ -1040,11 +1040,6 @@ module Azu
       result
     end
 
-    # The configurations of the apps mounted here and of the apps mounted in those.
-    def mounted : Array(Configuration)
-      @mounts.flat_map { |mount| [mount.child] + mount.child.router.mounted }
-    end
-
     # Returns the low-cardinality route table for metrics labels, OpenAPI inspection, and boot checks.
     def route_table(include_mounts : Bool = true) : Array(RouteEntry)
       entries = [] of RouteEntry
