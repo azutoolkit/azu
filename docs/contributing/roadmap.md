@@ -45,7 +45,8 @@ Azu is at 1.x. [Everything in the box](../explanation/features.md) describes eac
 
 - Agent identity: `Azu::Auth::Agent`, `humans_only!`, `require_delegation` and `Handler::AgentGate`. See
   [Agents](../reference/api/agents.md).
-- Endpoints as MCP tools (`mcp_tool`), with long calls as tasks. See [MCP tools](../reference/api/mcp.md).
+- Endpoints as MCP tools (`mcp_tool`), for clients of protocol 2026-07-28 and of the versions before it;
+  the earlier ones can run long calls as tasks. See [MCP tools](../reference/api/mcp.md).
 - `Azu::Structured` reads model output and webhooks into a request contract. See
   [Structured input](../reference/api/structured.md).
 - Durable runs on JoobQ workflows, with approvals; `Runs.memo` keeps a step's answer for its retries. See
