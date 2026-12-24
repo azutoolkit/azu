@@ -261,7 +261,7 @@ Features marked *opt-in* need their own `require`. The [full list](docs/explanat
 |---|---|---|
 | Routing | Typed endpoints, segment-tree router, `scope`, `mount`, apps as values (`Azu::App`) | [Router](docs/reference/api/router.md), [App](docs/reference/api/app.md) |
 | Contracts | `Azu::Request` with validation rules, typed params, uploads, `422` problem documents | [Request](docs/reference/api/request.md) |
-| Runtime contracts | `expects`, `ensures` and `invariant` on any method, property cases from `validate` rules, a lockfile of promises (*opt-in* `azu/contract`) | [Contracts](docs/reference/api/contracts.md) |
+| Runtime contracts | `expects`, `ensures` and `invariant` on any method, property cases from `validate` rules, a lockfile of promises (*opt-in* `azu/contract`) | [Runtime contracts](docs/reference/api/contracts.md) |
 | Responses | Content negotiation, streaming and server-sent events, error classes and pages | [Response](docs/reference/api/response.md), [Streaming](docs/reference/api/streaming.md) |
 | Real-time | Channels, `PubSub` (memory or Redis), presence, Spark live views | [Channel](docs/reference/api/channel.md), [Presence](docs/reference/api/presence.md), [Spark](docs/explanation/spark-live-views.md) |
 | Templates | Jinja (Crinja), preloaded at boot outside development, form, link, asset, date, number, HTML and i18n helpers | [Helpers](docs/reference/templates/helpers.md) |

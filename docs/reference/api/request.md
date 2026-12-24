@@ -7,7 +7,8 @@ description: Request contracts define the expected shape of incoming request dat
 A request contract is a struct that includes `Azu::Request`: the typed fields an endpoint reads from the body, the
 query string and the path, and the validation rules they must pass. It comes with `require "azu"`. An endpoint
 builds and checks it before `call` runs; a request that breaks it never reaches `call`. It is not the
-`HTTP::Request` (that is `context.request`), and uploaded files are not part of it.
+`HTTP::Request` (that is `context.request`), and uploaded files are not part of it. "Request" and "request contract"
+mean the same struct: see [Requests, responses and contracts](../../explanation/concepts/contracts.md).
 
 ```crystal
 struct MyRequest

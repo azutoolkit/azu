@@ -132,7 +132,7 @@ end
 | API description | Written and maintained by hand | `Azu::OpenAPI` builds an OpenAPI 3.1 document from the contracts ([OpenAPI](reference/api/openapi.md)) |
 | Tests | Raw HTTP requests | `Azu::Testing::Client` drives the real handler chain and router without a socket ([Testing](reference/api/testing.md)) |
 
-Error bodies follow the `Accept` header: problem JSON, JSON, HTML or text. See [Handle validation errors](how-to/validation/handle-validation-errors.md) and [Contracts](explanation/concepts/contracts.md).
+Error bodies follow the `Accept` header: problem JSON, JSON, HTML or text. See [Handle validation errors](how-to/validation/handle-validation-errors.md) and [Requests, responses and contracts](explanation/concepts/contracts.md).
 
 ## Choosing a real-time primitive
 
@@ -215,7 +215,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Area | Pages |
 |---|---|
 | Core API | [App](reference/api/app.md) · [Router](reference/api/router.md) · [Handler pipeline](reference/api/handler-pipeline.md) · [Session adapter](reference/api/session-adapter.md) · [Endpoint](reference/api/endpoint.md) · [Authentication and authorization](reference/api/auth.md) · [Request](reference/api/request.md) · [Response](reference/api/response.md) |
-| HTTP | [Content negotiation](reference/api/content-negotiation.md) · [Streaming and SSE](reference/api/streaming.md) · [OpenAPI](reference/api/openapi.md) · [MCP tools](reference/api/mcp.md) · [Agents](reference/api/agents.md) · [Structured input](reference/api/structured.md) · [Contracts](reference/api/contracts.md) · [Runs](reference/api/runs.md) · [Verify](reference/api/verify.md) · [Built-in handlers](reference/handlers/built-in.md) · [Error types](reference/errors/error-types.md) |
+| HTTP | [Content negotiation](reference/api/content-negotiation.md) · [Streaming and SSE](reference/api/streaming.md) · [OpenAPI](reference/api/openapi.md) · [MCP tools](reference/api/mcp.md) · [Agents](reference/api/agents.md) · [Structured input](reference/api/structured.md) · [Runtime contracts](reference/api/contracts.md) · [Runs](reference/api/runs.md) · [Verify](reference/api/verify.md) · [Built-in handlers](reference/handlers/built-in.md) · [Error types](reference/errors/error-types.md) |
 | Real-time | [Channel](reference/api/channel.md) · [PubSub](reference/api/pubsub.md) · [Presence](reference/api/presence.md) · [Component](reference/api/component.md) · [Spark client and reconnects](reference/spark-client.md) · [Spark benchmarks](reference/spark-benchmarks.md) |
 | Configuration | [Configuration options](reference/configuration/options.md) · [Spark configuration](reference/configuration/spark.md) · [Environments](reference/configuration/environments.md) · [`Azu::Env`](reference/configuration/env.md) |
 | Templates | [Templates and Renderable](reference/templates/renderable.md) · [Template engine](reference/templates/engine.md) · [Template helpers](reference/templates/helpers.md) · [Vite](reference/templates/vite.md) |
@@ -230,7 +230,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 |---|---|
 | The whole box | [Everything in the box](explanation/features.md) |
 | Architecture | [Architecture overview](explanation/architecture/overview.md) · [Apps, configuration and scope](explanation/architecture/apps-and-scope.md) · [Request lifecycle](explanation/architecture/request-lifecycle.md) · [Type safety](explanation/architecture/type-safety.md) · [Performance design](explanation/architecture/performance-design.md) · [Request-path performance](explanation/request-path-performance.md) |
-| Building blocks | [Endpoints](explanation/concepts/endpoints.md) · [Contracts](explanation/concepts/contracts.md) · [Middleware](explanation/concepts/middleware.md) · [Real-time](explanation/concepts/real-time.md) · [Components](explanation/concepts/components.md) · [Spark live views](explanation/spark-live-views.md) · [Deterministic simulation](explanation/simulation.md) |
+| Building blocks | [Endpoints](explanation/concepts/endpoints.md) · [Requests, responses and contracts](explanation/concepts/contracts.md) · [Middleware](explanation/concepts/middleware.md) · [Real-time](explanation/concepts/real-time.md) · [Components](explanation/concepts/components.md) · [Spark live views](explanation/spark-live-views.md) · [Deterministic simulation](explanation/simulation.md) |
 
 ## Contributing
 

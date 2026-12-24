@@ -257,4 +257,4 @@ the app has.
 - [Publish your OpenAPI document](../../how-to/api/publish-openapi.md)
 - [Endpoint](endpoint.md)
 - [Request](request.md)
-- [Contracts](../../explanation/concepts/contracts.md)
+- [Requests, responses and contracts](../../explanation/concepts/contracts.md)

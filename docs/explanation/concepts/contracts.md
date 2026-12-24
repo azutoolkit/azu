@@ -1,19 +1,123 @@
 ---
-description: A contract is a type that states the shape of the data an endpoint takes or returns, so the compiler can check every use of it.
+description: "What Azu means by request, response and contract: a request and a response are structs, and the two an endpoint names are its contract."
 ---
 
-# Contracts
+# Requests, responses and contracts
 
-This page explains request and response contracts, what they give an application and what they cost.
+A **request** is a struct that says what an endpoint accepts. A **response** is a struct that says what it returns. The
+two together are the endpoint's **contract**: the promise it makes to whoever calls it.
 
-## What are contracts?
+So a request is not something different from a contract. It is the input half of one.
 
-Contracts are type definitions that specify the shape of data flowing through your application:
+## One example
 
-- **Request contracts** define expected input
-- **Response contracts** define expected output
+This endpoint creates a user. The first struct is the request, the second is the response, and the endpoint names
+both:
 
-Together, they define the endpoint's API, and the compiler enforces it.
+<!-- prelude -->
+```crystal
+# The request: what goes in
+struct CreateUserRequest
+  include Azu::Request
+
+  getter name : String
+  getter email : String
+  getter age : Int32? # Optional
+
+  def initialize(@name = "", @email = "", @age = nil)
+  end
+
+  validate name, presence: true, size: 2..100
+  validate email, presence: true, match: /@/
+end
+
+# The response: what comes out
+struct UserResponse
+  include Azu::Response
+
+  def initialize(@id : Int64, @name : String)
+  end
+
+  def render
+    {id: @id, name: @name}.to_json
+  end
+end
+
+# The endpoint: its contract is the pair (CreateUserRequest, UserResponse)
+struct CreateUserEndpoint
+  include Azu::Endpoint(CreateUserRequest, UserResponse)
+
+  post "/users"
+
+  def call : UserResponse
+    UserResponse.new(1_i64, create_user_request.name)
+  end
+end
+```
+
+You never build the request yourself. Azu builds it from what the client sent, checks it, and gives it to `call`
+under the name of its type: `CreateUserRequest` becomes `create_user_request`.
+
+## The words
+
+| Word | What it is | In the example |
+|---|---|---|
+| **Request** | A struct with `include Azu::Request`: the fields an endpoint accepts and their rules | `CreateUserRequest` |
+| **Rule** | A `validate` line in a request | `validate email, match: /@/` |
+| **Response** | A struct with `include Azu::Response`: what the endpoint returns | `UserResponse` |
+| **Contract** | The request and the response of an endpoint, taken together | `Endpoint(CreateUserRequest, UserResponse)` |
+
+These docs also say **request contract** and **response contract**. They are longer names for the same two structs: a
+"request contract" is a request.
+
+Two more things have similar names:
+
+- **The HTTP request** is the raw message from the client: method, path, headers, body. It is Crystal's
+  `HTTP::Request`, and an endpoint reads it as `context.request`. An Azu request is the typed struct made from it.
+- **A runtime contract** is a separate, optional feature, `Azu::Contract`. It states what one of *your methods*
+  promises. [Runtime contracts are something else](#runtime-contracts-are-something-else) compares the two.
+
+## What happens to a call
+
+```mermaid
+flowchart TB
+    client["Client sends POST /users"] --> build{"Do the values fit the field types?"}
+    build -->|"no"| bad["400: call does not run"]
+    build -->|"yes"| rules{"Do the validate rules hold?"}
+    rules -->|"no"| invalid["422 with the failing fields: call does not run"]
+    rules -->|"yes"| call["call runs with create_user_request"]
+    run --> response["UserResponse is rendered and sent"]
+```
+
+The same example with four bodies sent to `POST /users`:
+
+| The client sends | Azu answers | Why |
+|---|---|---|
+| `{"name": "Ada", "email": "ada@example.com"}` | `200` | It fits the types and the rules |
+| `{"name": "A", "email": "ada@example.com"}` | `422` | The types fit, but `name` breaks `size: 2..100` |
+| `{"name": "Ada", "email": "ada@example.com", "age": "old"}` | `400` | `"old"` is not an `Int32` |
+| `{"name": "Ada"}` | `400` | `email` is not optional and is missing |
+
+The response half is checked earlier, by the compiler: a `call` that returns anything but a `UserResponse` does not
+build.
+
+## Runtime contracts are something else
+
+`Azu::Contract` borrows the word for a different job. A request checks what a *client* sends. A runtime contract checks
+what *your own code* does, method by method, with `expects`, `ensures` and `invariant`.
+
+| | Request and response | Runtime contract |
+|---|---|---|
+| You write | `include Azu::Request`, `include Azu::Response` | `include Azu::Contract` |
+| It describes | What an endpoint accepts and returns | What a method needs and guarantees |
+| It guards against | Bad input from outside | A bug in the program |
+| When it breaks | `400` or `422`: the client must fix the call | `500`: you must fix the code |
+| Do you need it? | Yes, for an endpoint that takes input | No, it is opt-in: `require "azu/contract"` |
+
+Learn requests and responses first. Every endpoint uses them. Add runtime contracts later, where a mistake is costly:
+[Guard behavior with contracts](../../how-to/testing/guard-behavior-with-contracts.md).
+
+The rest of this page is about requests and responses only.
 
 ## The contract pattern
 
@@ -45,83 +149,43 @@ compile time, and a field is easy to miss.
 
 ### Contract approach
 
-With contracts, expectations are explicit:
+In Azu the input has a type of its own: the request. `CreateUserRequest` above answers every question the controller
+leaves open:
 
-<!-- prelude -->
-```crystal
-struct CreateUserRequest
-  include Azu::Request
+| Question | Where the request answers it |
+|---|---|
+| Which fields are allowed? | The `getter` lines |
+| What type is each one? | `String`, `Int32?` |
+| Which may be left out? | The ones whose type ends in `?`, or that have a default on the `getter` line |
+| What must be true of the values? | The `validate` lines |
 
-  getter name : String
-  getter email : String
-  getter age : Int32? # Optional
+The endpoint then names the request and the response, and that line is its contract:
+`include Azu::Endpoint(CreateUserRequest, UserResponse)`.
 
-  def initialize(@name = "", @email = "", @age = nil)
-  end
+## The request in detail
 
-  validate name, presence: true, size: 2..100
-  validate email, presence: true, match: /@/
-end
-```
+### Parts
 
-Everything about the input is in one place: the required fields, their types, the default values and the validation
-rules. The contract is:
-- Self-documenting
-- Validated automatically
-- Type-checked at compile time
+1. **Fields**: the `getter` lines, filled from what the client sent
+2. **Types**: Crystal types (`String`, `Int32`, and so on)
+3. **Optional fields**: a type that ends in `?`
+4. **Rules**: the `validate` lines, checked before `call` runs
 
-## Request contracts
+The `initialize` with defaults is there for you, not for the client: it lets a spec build a request by hand.
 
-A request contract defines what data an endpoint accepts. `CreateUserRequest` above has the four parts of one.
+### Where the values come from
 
-### Components
-
-1. **Fields** - Properties that will be populated
-2. **Types** - Crystal types (String, Int32, etc.)
-3. **Optionality** - Use `?` for optional fields
-4. **Validations** - Rules applied before processing
-
-### Parsing
-
-Request contracts are built from:
+Azu builds a request from:
 - JSON bodies (`application/json`)
 - Form data (`application/x-www-form-urlencoded`) and the query string
 
-Input that cannot be converted to the declared types is answered with `400` before `call` runs. Uploaded files of
-multipart forms are read from `params.files` in the endpoint rather than from the contract.
+Uploaded files of multipart forms are read from `params.files` in the endpoint rather than from the request.
 
-## Response contracts
+## The response in detail
 
-Response contracts define what endpoints return:
+A response is any struct that includes `Azu::Response` and has a `render` method, as `UserResponse` does.
 
-<!-- prelude -->
-```crystal
-struct User
-  getter id : Int64
-  getter name : String
-  getter email : String
-
-  def initialize(@id, @name, @email)
-  end
-end
-
-struct UserResponse
-  include Azu::Response
-
-  def initialize(@user : User)
-  end
-
-  def render
-    {
-      id:    @user.id,
-      name:  @user.name,
-      email: @user.email,
-    }.to_json
-  end
-end
-```
-
-### Components
+### Parts
 
 1. **Constructor** - Accepts data to render
 2. **Render method** - Produces output string
@@ -145,11 +209,11 @@ struct MyEndpoint
 end
 ```
 
-## Contract benefits
+## What you gain
 
 ### 1. Self-documentation
 
-Contracts document the API:
+A request documents the input of the API:
 
 ```crystal
 struct SearchRequest
@@ -238,7 +302,7 @@ end
 
 ### 4. Refactoring confidence
 
-Changing contracts triggers compile errors:
+Changing a request or a response triggers compile errors:
 
 <!-- skip -->
 ```crystal
@@ -246,7 +310,7 @@ Changing contracts triggers compile errors:
 struct UserResponse
   include Azu::Response
 
-  def initialize(@user : User)
+  def initialize(@id : Int64, @name : String)
   end
 end
 
@@ -254,7 +318,7 @@ end
 struct UserResponse
   include Azu::Response
 
-  def initialize(@user : User, @permissions : Array(String))
+  def initialize(@id : Int64, @name : String, @permissions : Array(String))
   end
 end
 
@@ -263,7 +327,7 @@ end
 
 ### 5. Testing
 
-A contract needs no server to test: construct it and ask `valid?` and `errors`.
+A request needs no server to test: construct it and ask `valid?` and `errors`.
 
 ```crystal
 require "spec"
@@ -282,9 +346,9 @@ describe CreateUserRequest do
 end
 ```
 
-## Empty contracts
+## Endpoints without input or output
 
-For endpoints without body data:
+An endpoint that reads nothing but its route parameters names the bare `Azu::Request`:
 
 ```crystal
 struct GetUserEndpoint
@@ -296,12 +360,12 @@ struct GetUserEndpoint
     # No request body to parse
     # Use params for route parameters
     id = params["id"].to_i64? || raise Azu::Response::NotFound.new("/users/#{params["id"]}")
-    UserResponse.new(User.new(id, "Ada", "ada@example.com"))
+    UserResponse.new(id, "Ada")
   end
 end
 ```
 
-For endpoints without response body:
+An endpoint that returns no body names `Azu::Response::Empty`:
 
 ```crystal
 struct DeleteUserEndpoint
@@ -319,9 +383,9 @@ end
 
 ## Composition
 
-Contracts can reference other types, as `CreateOrderRequest` does with `Array(OrderItem)`. A nested type includes
-both `JSON::Serializable` and `URI::Params::Serializable`, because a contract is built from JSON and from form input,
-and an endpoint that uses the contract does not compile without both.
+A request can hold other types, as `CreateOrderRequest` does with `Array(OrderItem)`. A nested type includes
+both `JSON::Serializable` and `URI::Params::Serializable`, because a request is built from JSON and from form input,
+and an endpoint that uses it does not compile without both.
 
 The endpoint reads the nested values with their types, with no casting, no string parsing and no `nil` surprises:
 
@@ -357,9 +421,9 @@ struct CreateOrderEndpoint
 end
 ```
 
-## Contract versioning
+## Versioning an API
 
-For API versioning, create separate contracts, and let each version's endpoints use their own:
+Write separate requests and responses for each version, and let each version's endpoints use their own:
 
 ```crystal
 module V1
@@ -435,7 +499,7 @@ Dynamic patterns are harder:
 params.permit!
 ```
 
-A contract must define all its fields. `JSON::Any` holds data that is truly dynamic:
+A request must define all its fields. `JSON::Any` holds data that is truly dynamic:
 
 ```crystal
 struct FlexibleRequest
@@ -451,7 +515,7 @@ end
 
 ### Comparison
 
-| Aspect | Implicit (params) | Explicit (contracts) |
+| Aspect | Implicit (params) | Explicit (request structs) |
 |--------|------------------|---------------------|
 | Discoverability | Low | High |
 | Type safety | None | Full |
@@ -464,11 +528,11 @@ end
 
 Contracts follow from Azu's goals: explicit code over implicit conventions, errors found at compile time rather than
 at runtime, documentation that is the code itself (types do not go out of date), and code that is easy to verify,
-since a contract can be tested on its own.
+since a request can be tested on its own.
 
 ## Best practices
 
-1. **One contract per use case**
+1. **One request per use case**
    ```text
    struct CreateUserRequest    # For creation
    struct UpdateUserRequest    # For updates (might have optional fields)
@@ -480,7 +544,7 @@ since a contract can be tested on its own.
    struct ProductListResponse    # Clear output
    ```
 
-3. **Keep contracts focused**
+3. **Keep responses focused**
    ```text
    # Good: focused response
    struct UserResponse
@@ -501,3 +565,5 @@ since a contract can be tested on its own.
 - [Type safety](../architecture/type-safety.md)
 - [Request](../../reference/api/request.md)
 - [Response](../../reference/api/response.md)
+- [Validate requests](../../how-to/validation/validate-requests.md)
+- [Runtime contracts](../../reference/api/contracts.md): `Azu::Contract`, for the promises of your own methods
