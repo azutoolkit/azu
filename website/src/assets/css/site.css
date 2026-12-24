@@ -433,6 +433,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .bar-star { color: var(--amber-text); text-decoration: none; cursor: help; }
 .bars::before { content: ""; position: absolute; top: -4px; bottom: 1.3rem; left: calc(9.5rem + 0.75rem + (100% - 9.5rem - 0.75rem - 3.6rem) * var(--base)); border-left: 2px dashed rgb(var(--tint) / 0.28); pointer-events: none; }
 .bars::after { content: "hand-written server = 100"; position: absolute; bottom: 0; left: calc(9.5rem + 0.75rem + (100% - 9.5rem - 0.75rem - 3.6rem) * var(--base)); transform: translateX(-50%); white-space: nowrap; font-size: 0.72rem; line-height: 1; color: var(--faint); }
+.bars[data-base]::after { content: attr(data-base); }
 .js .reveal .bar-fill { transform: scaleX(0); transition: transform 0.9s var(--ease) 0.2s; }
 .js .reveal.in .bar-fill { transform: none; }
 .bar-row:hover .bar-fill { filter: brightness(1.15); }

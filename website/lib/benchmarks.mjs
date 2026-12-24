@@ -1,7 +1,9 @@
 // Turns the committed benchmark snapshots into the charts and tables on the site.
 // Every number shown is computed here from benchmark/snapshots/*.json, the same
 // way the report does it: median requests per second as a percentage of the
-// baseline (a hand-written HTTP::Server) in the same scenario.
+// baseline (a hand-written HTTP::Server) in the same scenario. The HTTP/2 sets
+// (benchmark/http2) compare the CPU time a request or a megabyte takes, with the
+// http2 shard as the baseline.
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -11,6 +13,7 @@ const SNAPSHOTS = {
   sqlite: "2026-12-15-v1.5.3-cql1.1.2-cr1.22.1",
   postgres: "2026-12-16-v1.5.4-cql1.1.2-postgres16-cr1.22.1",
 }
+const HTTP2_SNAPSHOT = "2026-12-24-http2-0.2.3-azu1.19.1"
 
 const APPS = [
   { key: "azu", label: "Azu", note: "default stack", kind: "azu" },
@@ -35,6 +38,45 @@ const SCENARIOS = {
   ],
 }
 
+const HTTP2_SETS = {
+  frameworks: {
+    title: "HTTP/2, web frameworks",
+    axis: 120,
+    apps: [
+      { key: "azu", label: "Azu", note: "default, no log", kind: "azu" },
+      { key: "azu-min", label: "Azu", note: "minimal stack", kind: "azu-min" },
+      { key: "axum", label: "Axum", kind: "other" },
+      { key: "actix", label: "Actix Web", kind: "other" },
+    ],
+    cases: [
+      ["small-20", "Small responses, 20 at a time"],
+      ["headers-30", "30 response headers, 20 at a time"],
+      ["body-100k", "100 KB responses", "MB"],
+      ["small-1-tls", "Small responses, one at a time, TLS"],
+      ["upload", "Upload, 10 MB", "MB"],
+    ],
+  },
+  servers: {
+    title: "HTTP/2, servers",
+    axis: 175,
+    apps: [
+      { key: "http2", label: "http2 shard", kind: "azu" },
+      { key: "h2o", label: "h2o", note: "C", kind: "other" },
+      { key: "hyper", label: "hyper", note: "Rust", kind: "other" },
+      { key: "go", label: "net/http", note: "Go", kind: "other" },
+    ],
+    cases: [
+      ["small-20", "Small responses, 20 at a time"],
+      ["headers-30", "30 response headers, 20 at a time"],
+      ["small-20-tls", "Small responses, 20 at a time, TLS"],
+      ["upload", "Upload, 10 MB", "MB"],
+    ],
+  },
+}
+// A star marks a server whose runs spread by more than this: half the distance between the best and the worst run,
+// as a percentage of the median.
+const HTTP2_NOISY = 10
+
 // The axis runs to 120 so a bar above the baseline still fits.
 const AXIS_MAX = 120
 
@@ -57,7 +99,69 @@ function load(directory, set) {
     })
     return { name, label, baseline: Math.round(baseline), cells }
   })
-  return { set, date: snapshot.environment.date.slice(0, 10), commit: snapshot.environment.git, file: SNAPSHOTS[set], scenarios }
+  return {
+    set,
+    date: snapshot.environment.date.slice(0, 10),
+    commit: snapshot.environment.git,
+    file: SNAPSHOTS[set],
+    scenarios,
+    apps: APPS,
+    axis: AXIS_MAX,
+    title: set === "postgres" ? "PostgreSQL" : "SQLite",
+    measure: "requests per second as a percentage of a hand-written HTTP::Server",
+    baselineNote: scenario => `baseline ${scenario.baseline.toLocaleString("en-US")} req/s = 100`,
+    star: "The repetitions disagreed by more than 5 %: indicative only",
+    caption: "Requests per second as a percentage of the baseline in the same scenario. * the repetitions disagreed by more than 5 %.",
+    baselineHead: "Baseline req/s",
+  }
+}
+
+const median = values => {
+  const sorted = [...values].sort((a, b) => a - b)
+  const middle = sorted.length >> 1
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+// One set of the HTTP/2 snapshot: how much a server does in a second of CPU time, as a percentage of the http2 shard.
+function loadHttp2(directory, name) {
+  const snapshot = JSON.parse(readFileSync(join(directory, `${HTTP2_SNAPSHOT}.json`), "utf8"))
+  const { apps, cases, axis, title } = HTTP2_SETS[name]
+  const measured = snapshot.sets.find(candidate => candidate.name === name)
+  if (!measured) throw new Error(`http2: no set ${name}`)
+  const scenarios = cases.map(([key, label, unit = "request"]) => {
+    const found = measured.cases.find(candidate => candidate.case === key)
+    if (!found) throw new Error(`http2/${name}: no case ${key}`)
+    const cpu = server => {
+      const result = found.results.find(candidate => candidate.server === server)
+      if (!result || !result.runs.length) throw new Error(`http2/${name}/${key}: no result for ${server}`)
+      const times = result.runs.map(run => run.cpu_us)
+      const middle = median(times)
+      return { middle, noisy: ((Math.max(...times) - Math.min(...times)) / middle) * 50 > HTTP2_NOISY }
+    }
+    const baseline = cpu("http2").middle
+    const cells = apps.map(app => {
+      const { middle, noisy } = cpu(app.key)
+      return { app, percent: Math.round((100 * baseline) / middle), noisy }
+    })
+    return { name: key, label, unit, baseline: baseline.toPrecision(3), cells }
+  })
+  return {
+    set: `http2-${name}`,
+    date: snapshot.environment.date.slice(0, 10),
+    commit: snapshot.environment.git,
+    file: HTTP2_SNAPSHOT,
+    scenarios,
+    apps,
+    axis,
+    title,
+    baseLabel: "http2 shard = 100",
+    measure: "work per second of CPU time as a percentage of the http2 shard",
+    baselineNote: scenario => `http2 shard ${scenario.baseline} µs of CPU per ${scenario.unit} = 100`,
+    star: `The runs varied by more than ${HTTP2_NOISY} % around the median: indicative only`,
+    caption: `Work per second of CPU time as a percentage of the bare http2 shard in the same row. * the runs varied by more than ${HTTP2_NOISY} % around the median.`,
+    baselineHead: "http2 shard, CPU",
+    baselineCell: scenario => `${scenario.baseline} µs/${scenario.unit === "MB" ? "MB" : "req"}`,
+  }
 }
 
 const appName = app => (app.note ? `${app.label} <span class="bar-note">${app.note}</span>` : app.label)
@@ -65,48 +169,50 @@ const appName = app => (app.note ? `${app.label} <span class="bar-note">${app.no
 function chart(data, scenario) {
   const rows = scenario.cells
     .map(({ app, percent, noisy }) => {
-      const width = (percent / AXIS_MAX).toFixed(4)
-      const star = noisy ? '<abbr class="bar-star" title="The repetitions disagreed by more than 5 %: indicative only">*</abbr>' : ""
+      const width = (percent / data.axis).toFixed(4)
+      const star = noisy ? `<abbr class="bar-star" title="${data.star}">*</abbr>` : ""
       return `<div class="bar-row" data-kind="${app.kind}">
         <dt class="bar-label">${appName(app)}</dt>
         <dd class="bar-track"><span class="bar-fill" style="--f:${width}"></span><span class="bar-value">${percent}${star}</span></dd>
       </div>`
     })
     .join("\n")
-  const title = `${scenario.label}: requests per second as a percentage of a hand-written HTTP::Server`
+  const title = `${scenario.label}: ${data.measure}`
   return `<figure class="bench-panel" id="bench-${data.set}-${scenario.name}" data-bench-panel>
-    <figcaption class="bench-caption"><strong>${escapeHtml(scenario.label)}</strong><span>baseline ${scenario.baseline.toLocaleString("en-US")} req/s = 100</span></figcaption>
-    <dl class="bars" aria-label="${escapeHtml(title)}" style="--base:${(100 / AXIS_MAX).toFixed(4)}">
+    <figcaption class="bench-caption"><strong>${escapeHtml(scenario.label)}</strong><span>${data.baselineNote(scenario)}</span></figcaption>
+    <dl class="bars" aria-label="${escapeHtml(title)}"${data.baseLabel ? ` data-base="${data.baseLabel}"` : ""} style="--base:${(100 / data.axis).toFixed(4)}">
       ${rows}
     </dl>
   </figure>`
 }
 
 function table(data) {
-  const head = APPS.map(app => `<th scope="col">${appName(app)}</th>`).join("")
+  const head = data.apps.map(app => `<th scope="col">${appName(app)}</th>`).join("")
   const body = data.scenarios
     .map(scenario => {
       const cells = scenario.cells
         .map(({ app, percent, noisy }) => `<td data-kind="${app.kind}">${percent}${noisy ? "*" : ""}</td>`)
         .join("")
-      return `<tr><th scope="row">${escapeHtml(scenario.label)}</th>${cells}<td class="num-muted">${scenario.baseline.toLocaleString("en-US")}</td></tr>`
+      return `<tr><th scope="row">${escapeHtml(scenario.label)}</th>${cells}<td class="num-muted">${data.baselineCell ? data.baselineCell(scenario) : scenario.baseline.toLocaleString("en-US")}</td></tr>`
     })
     .join("\n")
-  return `<div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, ${data.set === "postgres" ? "PostgreSQL" : "SQLite"}">
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark table, ${data.title}">
   <table class="bench-table">
-    <caption>Requests per second as a percentage of the baseline in the same scenario. * the repetitions disagreed by more than 5 %.</caption>
-    <thead><tr><th scope="col">Scenario</th>${head}<th scope="col">Baseline req/s</th></tr></thead>
+    <caption>${data.caption}</caption>
+    <thead><tr><th scope="col">Scenario</th>${head}<th scope="col">${data.baselineHead}</th></tr></thead>
     <tbody>${body}</tbody>
   </table></div>`
 }
 
 export function benchmarks(directory) {
-  const sets = { sqlite: load(directory, "sqlite"), postgres: load(directory, "postgres") }
+  const sets = { sqlite: load(directory, "sqlite"), postgres: load(directory, "postgres"), "http2-frameworks": loadHttp2(directory, "frameworks"), "http2-servers": loadHttp2(directory, "servers") }
   return {
     date: sets.sqlite.date,
     sets,
     render(what, attrs) {
-      const [kind, set] = what.split("-")
+      // "charts-http2-servers": a kind, then the set
+      const kind = what.split("-", 1)[0]
+      const set = what.slice(kind.length + 1)
       const data = sets[set]
       if (!data) throw new Error(`unknown benchmark set in "${what}"`)
       if (kind === "table") return table(data)

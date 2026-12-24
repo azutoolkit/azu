@@ -2,7 +2,8 @@
 
 A reproducible suite that measures Azu next to other Crystal web frameworks on the same machine, with the
 same responses, the same compiler and the same load. It exists so that any statement about Azu's speed has a
-source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (Two runs are committed as snapshots under `benchmark/snapshots/`, and the repository README quotes them: one of the database scenarios on PostgreSQL (see [PostgreSQL](#postgresql)), and the main one: Azu 1.5.3 with CQL 1.1.2 on Crystal 1.22.1, from a clean tree at the commit the snapshot names, so `scripts/bench.sh` at that commit builds the same apps. The older snapshot beside it, Azu 0.5.123, is kept for the record and is not reproducible from a commit.) Numbers
+source: a command, a result file and a stated machine. **This page contains no numbers on purpose.** (Two runs are committed as snapshots under `benchmark/snapshots/`, and the repository README quotes them: one of the database scenarios on PostgreSQL (see [PostgreSQL](#postgresql)), and the main one: Azu 1.5.3 with CQL 1.1.2 on Crystal 1.22.1, from a clean tree at the commit the snapshot names, so `scripts/bench.sh` at that commit builds the same apps. The older snapshot beside it, Azu 0.5.123, is kept for the record and is not reproducible from a commit.) (The HTTP/2 comparison, with servers and frameworks outside Crystal, is a
+suite of its own: [`benchmark/http2`](http2/README.md).) Numbers
 belong to a result file (`benchmark/results/`, git-ignored) and to the machine that produced it. The suite
 does not declare winners: it reports medians with their spread, and says when a run was too noisy to quote.
 
