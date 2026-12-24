@@ -334,13 +334,16 @@ describe "Azu::Configuration#check_boot with azu/mail" do
     config.check_boot # CRYSTAL_ENV is test (or pipeline, in CI) here
 
     original = ENV["CRYSTAL_ENV"]?
+    ai_key = ENV["AI_API_KEY"]?
     ENV["CRYSTAL_ENV"] = "production"
+    ENV["AI_API_KEY"] = "unused" # with every spec in one program azu/ai is loaded too, and checks its own part
     begin
       expect_raises(Azu::Configuration::BootError, /MAIL_URL/) { config.check_boot }
       config.mail.transport = Azu::Mail::Transport::Smtp.new("smtp.example.com")
       config.check_boot
     ensure
       ENV["CRYSTAL_ENV"] = original
+      ENV["AI_API_KEY"] = ai_key
     end
   end
 end
