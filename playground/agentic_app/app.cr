@@ -7,7 +7,10 @@
 # playground, not a place to keep credentials.
 require "./server"
 
-ada = Azu::Auth::Identity.new("ada")
+# With a key the model sorts the expenses and the helper answers; without one keywords sort them and the helper says 503.
+Expenses.model = nil if ENV["AI_API_KEY"]?.presence
+
+ada = Azu::Auth::Identity.new("ada", permissions: ["expenses:submit"])
 bob = Azu::Auth::Identity.new("bob", roles: ["approver"])
 agent = Azu::Auth::Agent.new("expense-agent", permissions: ["expenses:submit"], delegator: ada)
 
@@ -29,6 +32,8 @@ puts "ada (the agent's person):  #{ada_token}"
 puts "bob (approver):            #{bob_token}"
 puts "decide: curl -X POST -H 'Authorization: Bearer <bob>' -H 'Content-Type: application/json' " \
      "-d '{\"approve\":true}' http://#{app.config.host}:#{app.config.port}/expenses/1/decision"
+puts "ask the helper: curl -X POST -H 'Authorization: Bearer <ada>' -H 'Content-Type: application/json' " \
+     "-d '{\"text\":\"File my lunch, 12.50\"}' http://#{app.config.host}:#{app.config.port}/helper"
 
 begin
   app.start(handlers)

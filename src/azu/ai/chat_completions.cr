@@ -21,9 +21,10 @@ module Azu
                 if system = request.system
                   {"role" => "system", "content" => system}.to_json(json)
                 end
-                request.messages.each(&.to_json(json))
+                request.messages.each { |message| write(json, message) }
               end
             end
+            tools(json, request)
             response_format(json, request)
             if stream
               json.field "stream", true
@@ -31,6 +32,27 @@ module Azu
             end
           end
         end
+      end
+
+      private def self.write(json : JSON::Builder, message : Message) : Nil
+        if raw = message.raw
+          raw.to_json(json)
+        elsif message.results.empty?
+          message.write_text(json)
+        else
+          # This format has no mark for an error, so the text says it.
+          message.results.each do |result|
+            {"role" => "tool", "tool_call_id" => result.id, "content" => result.error ? "Error: #{result.text}" : result.text}.to_json(json)
+          end
+        end
+      end
+
+      private def self.tools(json : JSON::Builder, request : Request) : Nil
+        return if request.tools.empty?
+        tools = request.tools.map do |tool|
+          {"type" => "function", "function" => {"name" => tool.name, "description" => tool.description, "parameters" => tool.schema}}
+        end
+        json.field "tools", tools
       end
 
       private def self.response_format(json : JSON::Builder, request : Request) : Nil
@@ -51,7 +73,24 @@ module Azu
         answer = Answer.new(message["content"]?.try(&.as_s?) || "", doc["model"]?.try(&.as_s?) || request.model,
           AI.count(usage, "prompt_tokens"), AI.count(usage, "completion_tokens"))
         refused = message["refusal"]?.try(&.as_s?).presence
-        Reply.new(answer, refused ? Stop::Declined : stop(choice["finish_reason"]?.try(&.as_s?)))
+        calls = message["tool_calls"]?.try(&.as_a?).try(&.map { |call| call(call) }) || [] of ToolCall
+        reason = refused ? Stop::Declined : stop(choice["finish_reason"]?.try(&.as_s?))
+        # Some servers say `stop` beside the tools they ask for. The answer is whole either way.
+        reason = Stop::ToolUse if reason.finished? && !calls.empty?
+        Reply.new(answer, reason, calls, message)
+      end
+
+      # The arguments come as a text the model wrote, which need not be JSON.
+      private def self.call(call : JSON::Any) : ToolCall
+        function = call["function"]
+        written = function["arguments"].as_s
+        arguments = begin
+          # Some servers write nothing for a tool without arguments.
+          written.blank? ? {} of String => JSON::Any : JSON.parse(written).as_h?
+        rescue JSON::ParseException
+          nil
+        end
+        ToolCall.new(call["id"].as_s, function["name"].as_s, arguments)
       end
 
       # Reads a streamed answer, a chunk at a time.
@@ -79,6 +118,7 @@ module Azu
         when "stop"           then Stop::Finished
         when "length"         then Stop::CutOff
         when "content_filter" then Stop::Declined
+        when "tool_calls"     then Stop::ToolUse
         else                       Stop::Other
         end
       end

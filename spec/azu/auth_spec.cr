@@ -358,6 +358,93 @@ describe Azu::Auth do
     end
   end
 
+  describe "the routes of a mounted app" do
+    member = Azu::Auth::Identity.new("m1", roles: ["member"])
+    admin = Azu::Auth::Identity.new("a1", roles: ["admin"])
+    tokens = {"member" => member, "admin" => admin}
+    ask = ->(app : Azu::App, path : String, token : String) do
+      call_app(app, app.default_handlers, "GET", path, HTTP::Headers{"Authorization" => "Bearer #{token}"})[0]
+    end
+    admin_app = -> do
+      app = Azu::App.new
+      app.router.get "/users", AuthSpecGetEndpoint.new, requires: Azu::Access.role(:admin)
+      app.router.get "/open", AuthSpecGetEndpoint.new, public: true
+      app
+    end
+    site = ->(child : Azu::App) do
+      app = Azu::App.new
+      app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new(tokens)
+      app.config.auth.enabled = true
+      app.router.mount child.config, at: "/admin"
+      app
+    end
+
+    it "keep their requires: under the authentication of the app that serves them" do
+      app = site.call(admin_app.call)
+      ask.call(app, "/admin/users", "member").should eq 403
+      ask.call(app, "/admin/users", "admin").should eq 200
+      ask.call(app, "/admin/users", "nobody").should eq 401
+      ask.call(app, "/admin/open", "nobody").should eq 200
+    end
+
+    it "keep it with authentication of their own, and in a mount below the mount" do
+      own = admin_app.call
+      own.config.auth.enabled = true
+      ask.call(site.call(own), "/admin/users", "member").should eq 403
+
+      middle = Azu::App.new
+      middle.router.mount admin_app.call.config, at: "/deep"
+      app = site.call(middle)
+      ask.call(app, "/admin/deep/users", "member").should eq 403
+      ask.call(app, "/admin/deep/users", "admin").should eq 200
+    end
+
+    it "get the serving app's defaults where the mounted app's own authentication sets none" do
+      own = Azu::App.new
+      own.config.auth.enabled = true
+      own.router.get "/stats", AuthSpecGetEndpoint.new
+      own.router.get "/open", AuthSpecGetEndpoint.new, public: true
+      app = site.call(own)
+      app.config.auth.roles = [:member, :admin]
+      app.config.auth.default_access = Azu::Access.role(:admin)
+      ask.call(app, "/admin/stats", "member").should eq 403
+      ask.call(app, "/admin/stats", "admin").should eq 200
+
+      app = site.call(Azu::App.new.tap do |child|
+        child.config.auth.enabled = true
+        child.router.get "/stats", AuthSpecGetEndpoint.new, requires: Azu::Access.authenticated
+      end)
+      app.config.auth.agents = :opt_in
+      agent = {"agent" => Azu::Auth::Agent.new("a-1").as(Azu::Auth::Principal)}
+      app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new(agent)
+      ask.call(app, "/admin/stats", "agent").should eq 403
+    end
+
+    it "keep the serving app's order of roles under a hook without a configuration" do
+      app = Azu::App.new
+      app.config.auth.roles = [:member, :admin]
+      app.router.before_dispatch(Azu::Auth::Authorize.new)
+      child = Azu::App.new
+      child.router.get "/news", AuthSpecGetEndpoint.new, requires: Azu::Access.role(:member)
+      app.router.mount child.config, at: "/admin"
+      app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new(tokens)
+      handlers = [Azu::Handler::Authentication.new(app.config)] of HTTP::Handler
+      call_app(app, handlers, "GET", "/admin/news", HTTP::Headers{"Authorization" => "Bearer admin"})[0].should eq 200
+    end
+
+    it "keep it under a hook the app registered itself" do
+      app = Azu::App.new
+      app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new(tokens)
+      app.router.before_dispatch(Azu::Auth::Authorize.new(app.config))
+      app.router.mount admin_app.call.config, at: "/admin"
+      handlers = -> { [Azu::Handler::Authentication.new(app.config)] of HTTP::Handler }
+      headers = HTTP::Headers{"Authorization" => "Bearer member"}
+      call_app(app, handlers.call, "GET", "/admin/users", headers)[0].should eq 403
+      headers = HTTP::Headers{"Authorization" => "Bearer admin"}
+      call_app(app, handlers.call, "GET", "/admin/users", headers)[0].should eq 200
+    end
+  end
+
   describe "pinned check-order contract (401 -> 404/405 -> 403 -> 413/415 -> 400/422 -> action)" do
     it "enforces the exact check order across pre-routing and post-routing stages" do
       viewer = Azu::Auth::Identity.new("v1", roles: ["viewer"])

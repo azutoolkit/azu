@@ -33,7 +33,7 @@ is built, at `require "azu"`. The variable is `CRYSTAL_ENV`; `AZU_ENV` is not re
 
 ### The default environment
 
-An unset (or blank) `CRYSTAL_ENV` means `Development`, as in Rails. Because development switches debugging aids on (the
+An unset (or blank) `CRYSTAL_ENV` means `Development`. Because development switches debugging aids on (the
 exception page with the request context, the dev dashboard where an app mounts it), the default bind address in
 development is `127.0.0.1`, not `0.0.0.0`: a process that forgot its `CRYSTAL_ENV` is reachable from the machine only.
 

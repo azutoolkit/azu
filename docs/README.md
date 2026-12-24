@@ -76,6 +76,17 @@ curl "http://127.0.0.1:3000/hello?name=Ada"  # Hello, Ada!
 - `MyApp.start` serves the default stack: request id, logging, error pages, security headers and static files. An array passed to it is used exactly as given (see [App](reference/api/app.md#start)).
 - The project setup (`shard.yml`, a test, templates) is in [Getting started](tutorials/getting-started.md). To have a project generated for you, see [Get started in 5 minutes](https://github.com/azutoolkit/azu#get-started-in-5-minutes).
 
+## Choose a track
+
+Each one goes from an empty folder to a running app. The commands are on the
+[get started page](https://azutoolkit.org/get-started/); the pages here go deeper.
+
+| You want | Start with | Then read |
+|---|---|---|
+| A high-throughput JSON API | [Track 1](https://azutoolkit.org/get-started/#api) | [Building a user API](tutorials/building-a-user-api.md), [OpenAPI](reference/api/openapi.md) |
+| A real-time reactive app with Spark | [Track 2](https://azutoolkit.org/get-started/#live) | [Building live components](tutorials/building-live-components.md), [Adding WebSockets](tutorials/adding-websockets.md) |
+| PostgreSQL, sign-in and background jobs | [Track 3](https://azutoolkit.org/get-started/#full) | [Working with databases](tutorials/working-with-databases.md), [Authentication](reference/api/auth.md), [Background jobs](how-to/jobs/background-jobs.md) |
+
 ## Design pillars
 
 | Pillar | You write | Azu enforces | When |
@@ -202,7 +213,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 | Errors | [Handle errors gracefully](how-to/errors/handle-errors-gracefully.md) · [Create custom errors](how-to/errors/create-custom-errors.md) · [Debug exceptions](how-to/errors/debug-exceptions.md) |
 | Middleware | [Create custom middleware](how-to/middleware/create-custom-middleware.md) · [Add logging](how-to/middleware/add-logging.md) · [Use sessions](how-to/middleware/use-sessions.md) · [Authenticate and authorize requests](how-to/middleware/authenticate-and-authorize.md) · [Protect forms and APIs](how-to/middleware/protect-forms-and-apis.md) · [Identify AI agents](how-to/middleware/identify-agents.md) |
 | Templates | [Render HTML templates](how-to/templates/render-html-templates.md) · [Enable hot reload](how-to/templates/enable-hot-reload.md) · [Localize your app](how-to/templates/localize-your-app.md) · [Use Vite](how-to/templates/use-vite.md) |
-| Real-time | [Create a WebSocket channel](how-to/real-time/create-websocket-channel.md) · [Broadcast messages](how-to/real-time/broadcast-messages.md) · [Build a live component](how-to/real-time/build-live-component.md) · [Stream server-sent events](how-to/real-time/stream-server-sent-events.md) · [Stream a model's answer](how-to/real-time/stream-a-model-answer.md) |
+| Real-time | [Create a WebSocket channel](how-to/real-time/create-websocket-channel.md) · [Broadcast messages](how-to/real-time/broadcast-messages.md) · [Build a live component](how-to/real-time/build-live-component.md) · [Stream server-sent events](how-to/real-time/stream-server-sent-events.md) · [Stream a model's answer](how-to/real-time/stream-a-model-answer.md) · [Let a model use your app](how-to/real-time/let-a-model-use-your-app.md) |
 | Database | [Create models](how-to/database/create-models.md) · [Run migrations](how-to/database/run-migrations.md) · [Query data](how-to/database/query-data.md) · [Handle transactions](how-to/database/handle-transactions.md) |
 | Caching and jobs | [Set up a memory cache](how-to/caching/setup-memory-cache.md) · [Set up a Redis cache](how-to/caching/setup-redis-cache.md) · [Run background jobs](how-to/jobs/background-jobs.md) · [Run agent work durably](how-to/jobs/run-agent-work-durably.md) · [Send email](how-to/mail/send-email.md) |
 | Testing | [Test endpoints](how-to/testing/test-endpoints.md) · [Test WebSockets](how-to/testing/test-websockets.md) · [Simulate your app](how-to/testing/simulate-your-app.md) · [Guard behavior with contracts](how-to/testing/guard-behavior-with-contracts.md) |
@@ -235,4 +246,4 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 ## Contributing
 
 - [Development setup](contributing/setup.md) · [Code standards](contributing/standards.md) · [Documentation style](contributing/docs-style.md) · [Roadmap](contributing/roadmap.md)
-- [Benchmarks](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md): how Azu is measured against other frameworks.
+- [Benchmarks](https://github.com/azutoolkit/azu/blob/master/benchmark/README.md): how Azu is measured, and how to repeat it.

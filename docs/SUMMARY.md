@@ -53,6 +53,7 @@
 * [Build a live component](how-to/real-time/build-live-component.md)
 * [Stream server-sent events](how-to/real-time/stream-server-sent-events.md)
 * [Stream a model's answer](how-to/real-time/stream-a-model-answer.md)
+* [Let a model use your app](how-to/real-time/let-a-model-use-your-app.md)
 * [Create models](how-to/database/create-models.md)
 * [Run migrations](how-to/database/run-migrations.md)
 * [Query data](how-to/database/query-data.md)

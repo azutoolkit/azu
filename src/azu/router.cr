@@ -391,6 +391,11 @@ module Azu
       @mounts.each(&.child.router.freeze)
     end
 
+    # :nodoc: The configuration of each app mounted here.
+    def each_mounted(& : Configuration ->) : Nil
+      @mounts.each { |mount| yield mount.child }
+    end
+
     # True once `freeze` ran.
     def frozen? : Bool
       @frozen.get

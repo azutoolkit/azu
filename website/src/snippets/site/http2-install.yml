@@ -1,0 +1,4 @@
+dependencies:
+  http2:
+    github: azutoolkit/http2
+    version: ~> 0.2.0

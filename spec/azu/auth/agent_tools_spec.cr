@@ -96,4 +96,16 @@ describe "Agent rules in MCP tools and OpenAPI" do
     paths["/agent-tools/status"]["get"]["x-agent-access"].should eq "allowed"
     paths["/agent-tools/items"]["get"]["x-agent-access"]?.should be_nil
   end
+
+  it "checks a call in a process that never built a server, as a runs worker is" do
+    app = AgentToolsSpec.app
+    app.config.auth.enabled = true
+    tool = Azu::MCP::Catalog.new(app)["list_items"]?.not_nil!
+    call = ->(role : String) do
+      caller = Azu::Auth::Identity.new("c1", roles: [role])
+      Azu::MCP::Invocation.call(app, tool, {} of String => JSON::Any, principal: caller, headers: HTTP::Headers.new)["isError"]
+    end
+    call.call("stranger").should be_true
+    call.call("member").should be_false
+  end
 end

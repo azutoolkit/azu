@@ -1,0 +1,4 @@
+dependencies:
+  azu:
+    github: azutoolkit/azu
+    version: ~> {{minor}}

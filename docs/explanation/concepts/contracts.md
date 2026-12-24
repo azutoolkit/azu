@@ -123,11 +123,10 @@ The rest of this page is about requests and responses only.
 
 ### Traditional approach
 
-In many frameworks, request handling is implicit. In a Rails controller the shape of the input is spread over the
-file:
+Request handling is often implicit: the handler takes a hash of parameters, and the shape of the input is spread
+over the file:
 
 ```ruby
-# Rails controller
 def create
   @user = User.new(user_params)
   # What is user_params? What fields are allowed?

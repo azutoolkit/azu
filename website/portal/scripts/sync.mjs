@@ -7,7 +7,7 @@ import { dirname, join, posix, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { convert } from "./convert.mjs"
 import { css } from "./tokens.mjs"
-import { DOCS_BASE, DOCS_URL } from "../../lib/site.mjs"
+import { DOCS_BASE, DOCS_URL, SITE_URL } from "../../lib/site.mjs"
 import { GROUPS, MODULE_ORDER, azuModule, groupOf, projects } from "../projects.mjs"
 
 const portal = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -198,6 +198,23 @@ const TASKS = [
   ["Deploy to production", "azu", "tutorials/deploying-to-production.md"],
 ]
 
+// The three ways in, the same as the tracks of the site's get started page: what it builds, then its pages in order.
+const TRACKS = [
+  ["Build a high-throughput JSON API", "Typed endpoints, validation and an OpenAPI document.", "api", [
+    ["Building a user API", "azu", "tutorials/building-a-user-api.md"],
+    ["OpenAPI", "azu", "reference/api/openapi.md"],
+  ]],
+  ["Build a real-time app with Spark", "Server-rendered components that update in place.", "live", [
+    ["Building live components", "azu", "tutorials/building-live-components.md"],
+    ["Adding WebSockets", "azu", "tutorials/adding-websockets.md"],
+  ]],
+  ["Add PostgreSQL, sign-in and jobs", "CQL for data, Authly for identity, JoobQ for background work.", "full", [
+    ["Working with databases", "azu", "tutorials/working-with-databases.md"],
+    ["OAuth sign-in", "authly", "tutorials/authorization-code-pkce.md"],
+    ["Background jobs", "azu", "how-to/jobs/background-jobs.md"],
+  ]],
+]
+
 // A sidebar group's first page: where "Tutorials" or "Reference" of a project starts.
 const firstLink = item => item.link || (item.items || []).map(firstLink).find(Boolean)
 
@@ -214,11 +231,17 @@ export function overview(list, summaries) {
     <nav aria-label="${p.name} sections">${sections.join("")}</nav>
   </article>`
   }).join("\n")
-  const tasks = TASKS.map(([task, slug, file]) => {
-    const project = list.find(p => p.slug === slug)
+  const address = (slug, file) => {
     if (!summaries.get(slug)?.some(entry => entry.file === file)) throw new Error(`landing page: ${slug}/docs/${file} is not in its SUMMARY.md`)
-    return `  <a class="kit-task" href="${DOCS_BASE.replace(/\/$/, "")}${route(slug, file)}"><span>${task}</span><small>${project.name}</small></a>`
-  }).join("\n")
+    return `${DOCS_BASE.replace(/\/$/, "")}${route(slug, file)}`
+  }
+  const tasks = TASKS.map(([task, slug, file]) =>
+    `  <a class="kit-task" href="${address(slug, file)}"><span>${task}</span><small>${list.find(p => p.slug === slug).name}</small></a>`).join("\n")
+  const tracks = TRACKS.map(([title, text, anchor, pages]) => `  <article class="kit-card">
+    <h3><a class="kit-card-title" href="${SITE_URL}get-started/#${anchor}">${title}</a></h3>
+    <p>${text}</p>
+    <nav aria-label="${title}: pages">${pages.map(([label, slug, file]) => `<a href="${address(slug, file)}">${label}</a>`).join("")}</nav>
+  </article>`).join("\n")
   const azu = list.find(p => p.slug === "azu")
   const pages = list.reduce((sum, p) => sum + p.pages, 0)
   return `---
@@ -240,6 +263,13 @@ editLink: false
     <span class="kit-hint">Press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd> to search every project</span>
   </div>
 </header>
+
+<section aria-labelledby="tracks">
+  <h2 id="tracks">From concept to running app</h2>
+  <div class="kit-grid">
+${tracks}
+  </div>
+</section>
 
 <section aria-labelledby="projects">
   <h2 id="projects">Projects</h2>

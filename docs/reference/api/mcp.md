@@ -331,6 +331,7 @@ endpoints and the worker are the same as above. What the client sees differs:
 ## See also
 
 - [OpenAPI](openapi.md)
+- [Let a model use your app](../../how-to/real-time/let-a-model-use-your-app.md): the same tools for a model on your own page
 - [Structured input](structured.md)
 - [Authentication and authorization](auth.md)
 - [Agents](agents.md): `humans_only!` routes are not tools, and `Handler::AgentGate` gives agents tokens of their own

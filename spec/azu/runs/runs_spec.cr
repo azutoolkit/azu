@@ -1,6 +1,7 @@
 require "../../spec_helper"
 require "../../../src/azu/runs/runs"
 require "../../../src/azu/ai/testing"
+require "../../../src/azu/ai/assistant"
 
 # Runs in a namespace of their own, so nothing else on the spec Redis is touched or seen, over a Redis pool of their
 # own: other specs kill the connections of JoobQ's shared pool (pub_sub_spec kills every client that last published).
@@ -100,6 +101,55 @@ class AzuSpecRunStream
     raise "the post after the call failed" if @@pieces.size == 1
     answer.text
   end
+end
+
+# An assistant in a step that fails once after it is done: the retry repeats neither the model's calls nor the tool's.
+struct AzuSpecRunTool
+  include Azu::Endpoint(Azu::BareRequest, Azu::Response::Empty)
+  class_property calls = 0
+  mcp_tool "spec_run_tool"
+
+  def call : Azu::Response::Empty
+    self.class.calls += 1
+    status 204
+    Azu::Response::Empty.new
+  end
+end
+
+class AzuSpecRunAssistant
+  class_getter app : Azu::App { Azu::App.new.tap(&.router.post("/spec-run-tool", AzuSpecRunTool)) }
+  class_property attempts = 0
+
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : String
+    ada = Azu::Auth::Identity.new("ada")
+    # The same question twice in one step: two calls of the tool, not one that is told twice.
+    Azu::AI::Assistant.new(for: ada, tools: ["spec_run_tool"], app: AzuSpecRunAssistant.app).ask("Do it")
+    turn = Azu::AI::Assistant.new(for: ada, tools: ["spec_run_tool"], app: AzuSpecRunAssistant.app).ask("Do it")
+    raise "failed after the assistant" if (AzuSpecRunAssistant.attempts += 1) == 1
+    turn.text
+  end
+end
+
+Azu::Runs.define "spec-assistant", timeout: 1.minute do
+  step :help, AzuSpecRunAssistant, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
+end
+
+# A person's yes, carried out in a step that fails afterwards: the retry is the same decision, not a second one.
+class AzuSpecRunDecision
+  class_property saved = ""
+  class_property question = ""
+  class_property attempts = 0
+
+  def perform(input : JSON::Any, context : JoobQPro::Workflows::ActivityContext) : String
+    assistant = Azu::AI::Assistant.from_json(AzuSpecRunDecision.saved, for: Azu::Auth::Identity.new("ada"), app: AzuSpecRunAssistant.app)
+    turn = assistant.decide(AzuSpecRunDecision.question, approve: true)
+    raise "failed after the decision" if (AzuSpecRunDecision.attempts += 1) == 1
+    turn.text
+  end
+end
+
+Azu::Runs.define "spec-decision", timeout: 1.minute do
+  step :decide, AzuSpecRunDecision, retry: retry_policy(attempts: 3, initial: 10.milliseconds)
 end
 
 Azu::Runs.define "spec-stream", timeout: 1.minute do
@@ -223,6 +273,33 @@ describe Azu::Runs do
       Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
       AzuSpecRunStream.pieces.should eq [["One ", "two"], ["One two"]]
       model.requests.size.should eq 1
+    end
+  ensure
+    Azu::AI.unfake
+  end
+
+  it "repeats nothing an assistant did when its step is retried" do
+    model = Azu::AI.fake { |request| request.messages.last.results.empty? ? Azu::AI.use("spec_run_tool") : "Done" }
+    with_worker do
+      id = Azu::Runs.start("spec-assistant", nil, principal: ada)
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      Azu::Runs.output(id, principal: ada).not_nil!["help"].should eq "Done"
+      {AzuSpecRunAssistant.attempts, model.requests.size, AzuSpecRunTool.calls}.should eq({2, 4, 2})
+    end
+  ensure
+    Azu::AI.unfake
+  end
+
+  it "takes the retry of a decision as the same decision" do
+    AzuSpecRunTool.calls = 0
+    Azu::AI.fake { |request| request.messages.last.results.empty? ? Azu::AI.use("spec_run_tool") : "Done" }
+    assistant = Azu::AI::Assistant.new(for: ada, tools: ["spec_run_tool"], confirm: ["spec_run_tool"], app: AzuSpecRunAssistant.app)
+    AzuSpecRunDecision.question = assistant.ask("Do it").question.not_nil!
+    AzuSpecRunDecision.saved = assistant.to_json
+    with_worker do
+      id = Azu::Runs.start("spec-decision", nil, principal: ada)
+      Azu::Runs.wait(id, principal: ada, timeout: 10.seconds).status.should eq "completed"
+      {AzuSpecRunDecision.attempts, AzuSpecRunTool.calls}.should eq({2, 1})
     end
   ensure
     Azu::AI.unfake

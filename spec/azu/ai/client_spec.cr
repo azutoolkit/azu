@@ -69,7 +69,7 @@ describe Azu::AI::Anthropic do
     {reply.answer.text, reply.answer.model, reply.answer.tokens_in, reply.answer.tokens_out}.should eq({"Hello you", "claude-opus-4-8", 12, 3})
     Azu::AI::Anthropic.read(JSON.parse(CLAUDE), request(schema: SCHEMA)).answer.text.should eq " you"
     {"end_turn" => "Finished", "stop_sequence" => "Finished", "max_tokens" => "CutOff", "model_context_window_exceeded" => "CutOff",
-     "refusal" => "Declined", "schema_enforcement_failed" => "SchemaFailed", "tool_use" => "Other"}.each do |reason, stop|
+     "refusal" => "Declined", "schema_enforcement_failed" => "SchemaFailed", "tool_use" => "ToolUse"}.each do |reason, stop|
       Azu::AI::Anthropic.read(JSON.parse(%({"content":[],"stop_reason":"#{reason}"})), request).stop.to_s.should eq stop
     end
   end
@@ -91,7 +91,7 @@ describe Azu::AI::ChatCompletions do
   it "reads the reply and why it stopped" do
     reply = Azu::AI::ChatCompletions.read(JSON.parse(CHAT), request)
     {reply.answer.text, reply.answer.model, reply.answer.tokens_in, reply.stop.to_s}.should eq({"Hello", "m-1", 5, "Finished"})
-    {"length" => "CutOff", "content_filter" => "Declined", "tool_calls" => "Other"}.each do |reason, stop|
+    {"length" => "CutOff", "content_filter" => "Declined", "tool_calls" => "ToolUse"}.each do |reason, stop|
       doc = JSON.parse(%({"choices":[{"message":{"content":null},"finish_reason":"#{reason}"}]}))
       Azu::AI::ChatCompletions.read(doc, request).stop.to_s.should eq stop
     end
@@ -207,5 +207,12 @@ describe Azu::AI::Http do
       later = Azu::AI::Http.retry_after(HTTP.format_time(clock.now + 1.minute)).not_nil!
       (58.seconds..60.seconds).should contain later
     end
+  end
+end
+
+describe "Azu::AI::ChatCompletions tool calls" do
+  it "reads a call for which the server wrote no arguments" do
+    doc = JSON.parse(%({"choices":[{"message":{"tool_calls":[{"id":"c","type":"function","function":{"name":"ping","arguments":""}}]},"finish_reason":"tool_calls"}]}))
+    Azu::AI::ChatCompletions.read(doc, Azu::AI::Request.new("m", [Azu::AI::Message.user("Hi")])).calls.first.arguments.should eq({} of String => JSON::Any)
   end
 end

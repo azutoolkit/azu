@@ -132,12 +132,13 @@ module Azu
       end
     end
 
-    # Why the model stopped is looked at before what it wrote.
-    private def self.check(reply : Reply) : Nil
+    # :nodoc: Why the model stopped is looked at before what it wrote.
+    def self.check(reply : Reply) : Nil
       case reply.stop
       in Stop::Declined     then raise Declined.new("The model declined to answer")
       in Stop::CutOff       then raise CutOff.new("The answer was cut off before it was finished: raise max_tokens or ask for less")
       in Stop::SchemaFailed then raise SchemaFailed.new("The model could not write an answer of the asked shape")
+      in Stop::ToolUse      then raise Unusable.new("The model asked for a tool where none was offered")
       in Stop::Other        then raise Unusable.new("The model stopped for a reason this client does not know")
       in Stop::Finished
         raise Unusable.new("The model answered without any text") if reply.answer.text.blank?

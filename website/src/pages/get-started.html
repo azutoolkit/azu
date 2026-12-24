@@ -1,42 +1,77 @@
 <!--
-title: Get started with Azu, a Crystal web framework
-description: Generate a working Azu app with the CLI in five minutes, or write your first typed endpoint by hand in one file.
+title: Get started with Azu: a running Crystal web app in five minutes
+description: Install the Azu CLI and choose a track: a JSON API, a real-time app with Spark, or PostgreSQL with sign-in and background jobs. Every command is on the page.
 out: get-started/index.html
 page: start
 -->
 <section class="page-hero">
   <div class="wrap">
     <p class="eyebrow">Get started</p>
-    <h1 class="reveal">From nothing to a running app in <span class="stroke amber">five minutes<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 9 C 70 4, 140 13, 210 7 S 275 6, 296 10"/></svg></span></h1>
-    <p class="lead">Two ways in: let the CLI generate a whole project, or write one file by hand to see how a contract works.</p>
+    <h1 class="reveal">From concept to running app in <span class="stroke amber">five minutes<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
+    <p class="lead">Install the CLI once, then take the track that looks like what you want to build. They use the same project layout, so you can add the others later.</p>
+    <div class="cards mt-l">
+      <article class="card"><div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></div><h3>A JSON API</h3><p>Typed endpoints, validation and SQLite. The shortest track.</p><a class="more" href="#api">Build an API <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+      <article class="card"><div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></div><h3>A real-time app</h3><p>Live CRUD with Spark: change a row in one window, see it in another.</p><a class="more" href="#live">Build it live <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+      <article class="card"><div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></div><h3>The full stack</h3><p>PostgreSQL with CQL, sign-in with Authly, background jobs with JoobQ.</p><a class="more" href="#full">Add the stack <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+    </div>
   </div>
 </section>
 
 <section class="section-tight">
   <div class="wrap split">
     <div class="prose prose-wide">
-      <h2 id="before">Before you start</h2>
-      <p>You need <a href="https://crystal-lang.org/install/">Crystal</a> 1.22.1 or newer with <code>shards</code>, a C toolchain, and the development libraries Crystal and the CLI link against. On Debian or Ubuntu those are <code>build-essential</code>, <code>libreadline-dev</code>, <code>libevent-dev</code>, <code>libssl-dev</code>, <code>libxml2-dev</code>, <code>libyaml-dev</code>, <code>libgmp-dev</code> and <code>libsqlite3-dev</code>.</p>
-
-      <h2 id="cli">The quick way: the Azu CLI</h2>
-      <p>The <a href="https://github.com/azutoolkit/azu_cli">Azu CLI</a> generates a working app: a project, a scaffold and a development server.</p>
+      <h2 id="before" class="mt-0">Before you start</h2>
+      <p>You need <a href="https://crystal-lang.org/install/">Crystal</a> 1.22.1 or newer, which brings <code>shards</code>, and a C toolchain. On Debian or Ubuntu also install <code>libsqlite3-dev</code>, <code>libevent-dev</code>, <code>libssl-dev</code>, <code>libxml2-dev</code>, <code>libyaml-dev</code> and <code>libgmp-dev</code>. Then the CLI, for Linux or macOS:</p>
       <div class="window" data-copy>
-        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
-        {{code cli.sh}}
-      </div>
-      <p>The first <code>azu dev</code> build takes a minute or so. Then open <code>http://localhost:4000/posts</code>.</p>
-      {{shot cli-dev-build}}
-      <p>The scaffold gave you a model, a migration, request contracts, endpoints, pages, templates and CSRF-protected forms, named <code>Blog::Posts::CreateEndpoint</code>, <code>Blog::Posts::CreateRequest</code> and so on. <code>azu routes</code> lists them with their contract types.</p>
-      <div class="window">
-        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">what you get</span></div>
-        {{code tree.txt}}
-      </div>
-      <p>While it runs in development, the app also serves a dashboard of its own at <code>http://localhost:4000/dev-dashboard</code>: routes, logs, request timings and every query, in the browser.</p>
-      {{shot dev-dashboard-overview}}
-      <div class="note"><strong>Good to know.</strong> <code>azu new</code> uses SQLite unless you pass <code>--db postgresql</code> or <code>--db mysql</code>, so the first app needs no database server. The JoobQ job queue it includes by default needs Redis; <code>--no-joobq</code> leaves it out. All commands are in the <a href="https://github.com/azutoolkit/azu_cli/blob/master/CLI_REFERENCE.md">CLI reference</a>.</div>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">install the azu CLI</span></div>
+{{code site/install.sh label="Installing the Azu CLI"}}
+</div>
+      <p>Other ways, from source included, are in the <a href="{{docs_url}}cli/getting-started/installation">installation guide</a>. The first build of each project compiles everything and takes a minute or so; later ones are quicker.</p>
 
-      <h2 id="by-hand">The slow way: one file, by hand</h2>
-      <p>An Azu endpoint is <code>Endpoint(Request, Response)</code>: the request contract it accepts and the response it returns. Put this in <code>hello.cr</code>:</p>
+      <h2 id="api">Track 1: a high-throughput JSON API</h2>
+      <p>An API project, one resource, and five routes with typed requests and responses.</p>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/track-api.sh label="Creating the API"}}
+</div>
+      <p>In a second terminal, send one good request and one bad one:</p>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/track-api-call.sh label="Calling the API"}}
+</div>
+      <p>The second request never reached the endpoint. The rule it broke is in <code>src/requests/products/create_request.cr</code>, and <code>azu routes</code> lists every route with its types.</p>
+      <p><strong>Next:</strong> <a href="{{doc docs/tutorials/building-a-user-api.md}}">Building a user API</a>, <a href="{{doc docs/reference/api/openapi.md}}">an OpenAPI document</a>, and <a href="{{root}}performance/">what the request path costs</a>.</p>
+
+      <h2 id="live">Track 2: a real-time app with Spark</h2>
+      <p>A web project and a live scaffold. The table, the form and the paging are a Spark component backed by the database.</p>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/track-live.sh label="Creating the live app"}}
+</div>
+      <p>Save a product in one window and the other refreshes: the service that writes the row announces it, and every open component reloads its page. The component is <code>src/components/products/live_component.cr</code>. The ordinary HTML forms are still there for a browser without a connection.</p>
+      <p><strong>Next:</strong> <a href="{{doc docs/tutorials/building-live-components.md}}">Building live components</a>, <a href="{{doc docs/tutorials/adding-websockets.md}}">Adding WebSockets</a>.</p>
+
+      <h2 id="full">Track 3: PostgreSQL, sign-in and jobs</h2>
+      <p>This one needs a PostgreSQL server and Redis on their default ports. The generated <code>DATABASE_URL</code> signs in as <code>postgres</code> without a password; change it in <code>.env.development</code> if yours differs.</p>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/track-full.sh label="Creating the full-stack app"}}
+</div>
+      <p>Open <code>http://localhost:4000/register</code> to make an account. GitHub sign-in turns on once <code>GITHUB_CLIENT_ID</code> and <code>GITHUB_CLIENT_SECRET</code> are in <code>.env</code>.</p>
+      <p>A job runs once a queue is told about it. Add two lines, enqueue it from any endpoint, and start a worker with <code>azu jobs:worker</code>:</p>
+      <div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Crystal</span></div>
+{{code site/track-full-job.cr label="Registering and enqueueing the job"}}
+</div>
+      <p><strong>Next:</strong> <a href="{{doc docs/tutorials/working-with-databases.md}}">Working with databases</a>, <a href="{{doc docs/reference/api/auth.md}}">Authentication and authorization</a>, <a href="{{doc docs/how-to/jobs/background-jobs.md}}">Background jobs</a>.</p>
+
+      <h2 id="look">Look inside</h2>
+      <p>Whichever track you took, <code>azu dev</code> shows the build and the app's requests in the terminal, and <code>http://localhost:4000/dev-dashboard</code> has the routes, timings and queries.</p>
+      {{shot cli-dev-build}}
+      <p>The <a href="{{root}}dx/">developer experience page</a> goes through the rest of the tools.</p>
+
+      <h2 id="by-hand">Or one file, by hand</h2>
+      <p>To see how a contract works without a generator: an Azu endpoint is <code>Endpoint(Request, Response)</code>: the request contract it accepts and the response it returns. Put this in <code>hello.cr</code>:</p>
       <div class="window" data-copy>
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">hello.cr</span></div>
         {{code hello.cr}}
@@ -66,7 +101,10 @@ page: start
       <h2>On this page</h2>
       <ul>
         <li><a href="#before">Before you start</a></li>
-        <li><a href="#cli">The Azu CLI</a></li>
+        <li><a href="#api">1. A JSON API</a></li>
+        <li><a href="#live">2. A real-time app</a></li>
+        <li><a href="#full">3. The full stack</a></li>
+        <li><a href="#look">Look inside</a></li>
         <li><a href="#by-hand">One file, by hand</a></li>
         <li><a href="#next">Where to go next</a></li>
       </ul>
