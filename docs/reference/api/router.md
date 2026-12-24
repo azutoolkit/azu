@@ -73,6 +73,7 @@ without a receiver. Each returns `Nil`.
 | `mounted_as` | `Router::Mount?` | The mount this router's app is served through; nil when it is not mounted. `mount` sets it |
 | `mount_prefix` | `String` | What precedes every path of this router in a URL: the mount paths of every level, `""` when not mounted |
 | `route_info` | `Array(Hash(String, String))` | One hash per route, in declaration order: `"method"`, `"path"`, `"resource"` (the route key, method and path: `/get/users`), `"handler"` (the class name, or the channel's), `"description"` |
+| `mounted` | `Array(Configuration)` | The configurations of the apps mounted on this router and of those mounted in them |
 | `route_table(include_mounts = true)` | `Array(Router::RouteEntry)` | Low-cardinality route table (including mounted apps) with `method`, `pattern`, `handler`, and `options` (`requires`, `public?`, `summary`, etc.) |
 | `registered_routes` | `Array(Router::Route)` | The routes in declaration order; a `Route` has `target` (a `Router::Target`: `endpoint_class_name`, `unwrap`), `method`, `path`, `resource`, and `options` |
 
