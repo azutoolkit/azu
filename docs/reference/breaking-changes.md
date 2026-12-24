@@ -14,6 +14,18 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
+`humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
+also when both apps had `auth.enabled`. They are enforced now, by the mounted app's own `config.auth` when that is
+enabled and by the serving app's otherwise. Callers without the role get `403`. A mounted app with `auth.enabled` under
+an app that authenticates nobody answers `401` to everything that is not `public: true`: enable authentication on the
+serving app. The CSRF header guard, body limits and audit events set on a mounted app's `config` now apply to its
+routes too. See [Mount an app](../how-to/apps/mount-an-app.md#access-rules-in-the-mounted-app).
+
+**A tool call in a worker process keeps the route's access rules (security fix).** An MCP task run by a process that only
+calls `Azu::Runs.worker`, without building a server, did not check the tool's `requires:`. It does now, as the
+web process always did.
+
 **`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
 `shards update http2 http3`. Applications that use neither have nothing to do. See
 [Enable HTTP/2](../how-to/deployment/enable-http2.md#add-the-shard).
