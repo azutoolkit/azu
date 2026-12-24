@@ -348,8 +348,8 @@ export const projects = [
 ]
 
 // Applications built with the toolkit. They are not shards, so they are not in `projects`: each gets a page under
-// ecosystem/<slug>/, a card in the "Built with the toolkit" section of the toolkit page and of the home page, and
-// a space in the docs portal (website/portal/projects.mjs). The words come from the application's own README and
+// ecosystem/<slug>/, a card in the "Built with the toolkit" section of the toolkit page and a footer
+// link. `docs` is its space in the docs portal (website/portal/projects.mjs) or, without one, its repository. The words come from the application's own README and
 // docs, and the screenshots from the running application (lib/shots.mjs).
 export const showcase = [
   {
@@ -536,6 +536,155 @@ ${bar("terminal")}
   </div>
 </section>`,
   },
+  {
+    slug: "authority",
+    name: "Authority",
+    icon: "shield",
+    accent: "violet",
+    mark: "authority-mark.svg",
+    shot: "authority-overview",
+    stack: "An application built with Azu, CQL, JoobQ, Session and Authly.",
+    repo: `${GITHUB}/authority`,
+    docs: `${GITHUB}/authority/blob/main/docs/`,
+    short: "One sign-in for all your applications, on your own server.",
+    tagline: "One sign-in for all your applications, on your own server.",
+    lead: "Authority is an OAuth 2 and OpenID Connect server. People have one account and one place to sign in; your applications send them there and learn who they are, without ever seeing a password. Administrators get a console, and AI agents get tools that a person keeps in hand.",
+    facts: ["MIT", "OAuth 2 · OpenID Connect", "PostgreSQL · Redis", "MCP for agents"],
+    built: "Azu serves the pages, the administration API and the MCP tools; CQL holds accounts and the audit log; Authly speaks the protocols; Session keeps the browser signed in; JoobQ sends the mail.",
+    features: [
+      ["Sign-in pages", "Password, second factor, password reset and other providers such as Google and GitHub. The pages work without JavaScript."],
+      ["Modern OAuth only", "Authorization code with PKCE, rotating refresh tokens, device codes, client credentials, token exchange, pushed requests and DPoP. No implicit or password grant."],
+      ["A console", "Accounts, applications, scopes, sessions, permissions, settings and signing keys in one place."],
+      ["An audit log", "Every change of who may do what, and every sign-in, with who did it and how it ended."],
+      ["Tools for agents", "Fourteen tools over MCP. Reading answers at once; the four that change something wait for a person."],
+      ["Never the last word", "Agents cannot change roles, passwords, secrets, settings or keys, and cannot delete anything."],
+    ],
+    // From Authority's README and docs/explanation/architecture.md.
+    pieces: [
+      ["Azu", "{{root}}features/", "The sign-in pages, the administration API with its OpenAPI document, the MCP server, and the durable runs in which an agent's change waits for a person."],
+      ["CQL", "{{root}}ecosystem/cql/", "Accounts, applications, permissions, sessions, signing keys and the audit log on PostgreSQL."],
+      ["Authly", "{{root}}ecosystem/authly/", "The protocols: it checks codes, secrets and proofs, and makes the tokens."],
+      ["Session", "{{root}}ecosystem/session/", "The browser's signed cookie."],
+      ["JoobQ", "{{root}}ecosystem/joobq/", "The worker on Redis: mail, and the changes agents were allowed to make."],
+    ],
+    piecesTitle: "What each piece does here",
+    status: ({ name, docs }) => `${name} is version 2.0.0, a new server with an empty database and other addresses than 1.x. <a href="${docs}how-to/move-from-1x.md">Move an application from 1.x</a> says what to change.`,
+    sections: ({ docs }) => `<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Permission</p>
+      <h2>People see what they allow</h2>
+      <p class="lead">An application asks for scopes, and the person reads them in plain words before allowing any. They can take the permission back later.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}tutorials/first-application.md">Sign people in to an application <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot authority-consent}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Agents</p>
+      <h2>An agent asks, a person decides</h2>
+      <p class="lead">Agents connect over MCP and see at most what their person may see. When one wants to invite, unlock, sign out or disable, the change waits here until somebody allows it.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}how-to/connect-an-agent.md">Connect an agent <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot authority-agents}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Run it</p>
+      <h2>On your computer first</h2>
+      <p class="lead">The Compose file starts the server, its worker, PostgreSQL and Redis, and here a mailbox that catches the mail. One more command makes the first account.</p>
+      <p><a class="btn btn-ghost btn-small" href="${docs}tutorials/first-application.md">The tutorial <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/authority-run.sh}}
+</div>
+      <p class="sim">From the Authority README, in a checkout of the repository. <a href="${docs}how-to/run-in-production.md">Run it in production</a> says what changes on a server.</p>
+    </div>
+  </div>
+</section>`,
+  },
+  {
+    slug: "northstar",
+    name: "Northstar Ledger",
+    icon: "northstar",
+    accent: "teal",
+    mark: "northstar-mark.svg",
+    shot: "northstar-queue",
+    stack: "An application whose server is built with Azu, CQL and JoobQ.",
+    repo: `${GITHUB}/northstar-ledger`,
+    docs: `${GITHUB}/northstar-ledger#readme`,
+    docsButton: "Read the README",
+    short: "Bookkeeping where agents prepare the entries and a person decides.",
+    tagline: "Bookkeeping where agents prepare the entries and a person decides.",
+    lead: "Northstar Ledger keeps the books of small companies: bills, invoices, the bank, the monthly close and the reports. A bill is read and proposed as an entry, the queue says what is odd about it, and only balanced entries are posted.",
+    facts: ["Version 0.1.0", "Double entry", "PostgreSQL · Redis", "Runs on sample books"],
+    built: "Azu serves the API and runs the reading of a bill as a durable workflow; CQL keeps the books in PostgreSQL; JoobQ carries the work that follows a change.",
+    features: [
+      ["A queue of decisions", "Bills that were stopped come first, each with the reason: a closed month, a different bank account, a number already in the books."],
+      ["Posted means posted", "An entry needs equal debits and credits and an open period. It never changes afterwards: a correction is a new entry."],
+      ["Two people where it counts", "A large bill or a vendor's changed bank account needs two approvals, from two different people."],
+      ["Bills read from files", "The worker has Claude read a PDF or an image, checks the answer strictly and proposes a bill. The first bill of a new vendor always waits for a person."],
+      ["Invoices and the bank", "Send an invoice by mail or as a private link, then match the bank line that pays it."],
+      ["Reports and the close", "Income statement, balance sheet and cash flow for any period. Months are locked in order, for good."],
+    ],
+    // From the READMEs of the repository and of its server/. It uses neither Session nor Authly.
+    pieces: [
+      ["Azu", "{{root}}features/", "The API with its OpenAPI document, contracts on what an invoice is owed, mail, and the durable run that reads, proposes and posts a bill. The interface is a JavaScript application of its own."],
+      ["CQL", "{{root}}ecosystem/cql/", "The books on PostgreSQL, where triggers refuse an unbalanced entry or a changed one."],
+      ["JoobQ", "{{root}}ecosystem/joobq/", "What follows from a change, on Redis: reading bills, matching bank lines, sending mail. PostgreSQL says what is done, so an empty Redis loses no work."],
+    ],
+    piecesTitle: "What each piece does here",
+    status: ({ name }) => `${name} is version 0.1.0. It never sends money: payments are made at the bank and recorded here.`,
+    sections: ({ repo }) => `<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Overview</p>
+      <h2>Where the company stands</h2>
+      <p class="lead">Cash, what customers owe, what is owed to vendors, what needs attention, and the next 30 days if everybody pays on time.</p>
+      <p><a class="btn btn-ghost btn-small" href="${repo}#rules">The rules it follows <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot northstar-overview}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Bank</p>
+      <h2>Every line explained</h2>
+      <p class="lead">A bank line is matched to payments, to open invoices or bills, or to an account such as bank fees. It settles by itself only when one payment has that exact amount.</p>
+      <p><a class="btn btn-ghost btn-small" href="${repo}/tree/main/server#work">What the worker does <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot northstar-bank}}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow">Run it</p>
+      <h2>Try it with sample books</h2>
+      <p class="lead">The interface runs on sample books kept in the browser, without a server. The Crystal server keeps real ones in PostgreSQL, and its README says how to connect the two.</p>
+      <p><a class="btn btn-ghost btn-small" href="${repo}/tree/main/server#readme">The server <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div>
+      <div class="window" data-copy>
+${bar("terminal")}
+{{code toolkit/northstar-run.sh}}
+</div>
+      <p class="sim">From the Northstar Ledger README, in a checkout of the repository.</p>
+    </div>
+  </div>
+</section>`,
+  },
 ]
 
 const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
@@ -653,7 +802,7 @@ export function showcasePage(app) {
     <p class="kit-tagline">${app.tagline}</p>
     <p class="lead">${app.lead}</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="${app.docs}">Documentation <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-primary" href="${app.docs}">${app.docsButton || "Documentation"} <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-ghost" href="${app.repo}">${icon("github")} ${name} on GitHub</a>
     </div>
     <ul class="hero-meta">${app.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>

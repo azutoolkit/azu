@@ -1,6 +1,7 @@
 // The screenshots in src/assets/img/shots: real output of the CLI and of a generated app; the joobqui-* ones are
 // the JoobQUI console in its mock mode (synthetic data, stated in the image and the caption)
-// and the vintage-* ones are Vintage running on its demo seed
+// the vintage-* ones are Vintage running on its demo seed, and the authority-* and northstar-* ones those applications
+// with made-up data
 // (README.md says how to retake them). `{{shot name}}` in a page becomes the figure below.
 // width and height are the file's pixels, so the page reserves the space before it loads.
 const term = { kind: "term" }
@@ -183,6 +184,56 @@ export const shots = {
     title: "Vintage · Default policy",
     alt: "The default policy page in Vintage: four rules in words, such as security-sensitive or logic changes in files matching auth need one approval from the security team; a form to try the policy on an open review; and the policy as YAML.",
     caption: "The organization's policy in words, a trial on an open review, and the YAML it is written in.",
+  },
+  // Authority (azutoolkit/authority): the pictures of its own documentation, made-up accounts.
+  "authority-overview": {
+    ...web,
+    width: 2560,
+    height: 1600,
+    title: "Authority · Overview",
+    alt: "The Overview page of the Authority console: 6 users, 3 applications, 2 sessions and 1 permission, a chart of sign-ins over 14 days with two signed in and one refused on December 24, and the newest entries of the audit log.",
+    caption: "The console's Overview, with the made-up accounts of Authority's documentation.",
+  },
+  "authority-agents": {
+    ...web,
+    width: 2560,
+    height: 1600,
+    title: "Authority · Agents",
+    alt: "The Agents page of the Authority console: under Waiting for a person, a Support assistant asks on behalf of ada@example.com to sign the account mary@example.com out everywhere, with the buttons Allow and Decline.",
+    caption: "A change an agent asked for, waiting for a person: what it is, on whose behalf, and about which account.",
+  },
+  "authority-consent": {
+    ...web,
+    width: 1800,
+    height: 1280,
+    title: "Authority · Allow an application",
+    alt: "The permission page of Authority: Allow Harbor? You are signed in as ada@example.com. It will be able to know who you are, see your name and picture, and see your email address, with the buttons Refuse and Allow.",
+    caption: "The page a person sees before an application learns anything about them.",
+  },
+  // Northstar Ledger (azutoolkit/northstar-ledger) on its sample books, dark theme.
+  "northstar-queue": {
+    ...web,
+    width: 2560,
+    height: 1720,
+    title: "Northstar Ledger · Queue",
+    alt: "The queue of Northstar Ledger: three bills under Stopped, one dated in a closed month, one asking for payment to a different bank account and one with the number of a bill already in the books; and six under Needs your decision, each with a short reason, the amount and how long it has waited.",
+    caption: "The queue on the sample books of a made-up company: what was stopped and why, then what needs a decision.",
+  },
+  "northstar-overview": {
+    ...web,
+    width: 2560,
+    height: 1720,
+    title: "Northstar Ledger · Overview",
+    alt: "The Overview of Northstar Ledger: cash 178,839.98, customers owe 15,569.52, you owe 14,410.70, 51,113.13 left over in December; five things that need attention; and the start of a chart of cash in the next 30 days.",
+    caption: "The company at a glance, on the sample books: the numbers on top, then what needs attention.",
+  },
+  "northstar-bank": {
+    ...web,
+    width: 2560,
+    height: 1720,
+    title: "Northstar Ledger · Bank",
+    alt: "The Bank page of Northstar Ledger: 187,709.32 in the bank, 8,869.34 more than the ledger, and five lines to match, among them a payment for invoices 1006 and 1009 in full and one that nothing explains yet.",
+    caption: "Five bank lines to match on the sample books, each with what the ledger makes of it.",
   },
 }
 

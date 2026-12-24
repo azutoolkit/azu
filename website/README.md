@@ -94,6 +94,10 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    Playwright at 1280 px wide, `deviceScaleFactor: 2`, `colorScheme: "dark"`, on a review, the inbox, a repository's
    landing page and the organization's default policy; saved as WebP. The data is the seed's, and no page that
    shows a token is photographed.
+8. `authority-overview`, `-agents` and `-consent` (the Authority page) are `docs/images/*.png` of
+   `azutoolkit/authority`, saved as WebP quality 90. `northstar-queue`, `-overview` and `-bank` are
+   `azutoolkit/northstar-ledger` on its sample books: `npm run build && npm start`, then Playwright at 1280x860,
+   `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/`, `/overview` and `/bank`; WebP quality 90.
 
 The files are 41 to 207 KB, about 2.4 MB together. Keep a new one under about 250 KB.
 
@@ -126,11 +130,11 @@ samples are in `src/snippets/toolkit/`, copied from each project's README (the "
 docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
 project's README changes, update its entry and its snippets by hand.
 
-The same file has `showcase`: applications built with the toolkit (Vintage and JoobQUI). An entry is not a shard, so it also gets a page under `ecosystem/<slug>/` (`showcasePage()`), a card with a screenshot in the
+The same file has `showcase`: applications built with the toolkit (Vintage, JoobQUI, Authority and Northstar Ledger). An entry is not a shard, so it also gets a page under `ecosystem/<slug>/` (`showcasePage()`), a card with a screenshot in the
 "Built with the toolkit" section of the ecosystem page (`showcaseGrid()`, the `{{toolkit_showcase}}`
 variable) and a footer link. Its mark is `src/assets/img/<slug>-mark.svg` and the `i-<slug>` symbol in
-`src/partials/icons.html`; its accent is a colour pair in `site.css` (`--wine` for Vintage, dark and light; JoobQUI
-shares JoobQ's amber). `shot` names the screenshot of the card and of the top of the page, and `sections()` is the part
+`src/partials/icons.html`; its accent is a colour pair in `site.css` (`--wine` for Vintage, dark and light; the
+others share the site's amber, violet and teal; Authority uses the `i-shield` symbol). `shot` names the screenshot of the card and of the top of the page, and `sections()` is the part
 of the page that only this application has.
 
 ## The AI-native page
