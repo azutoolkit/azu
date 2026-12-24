@@ -257,6 +257,8 @@ Before binding a socket (`App#start`, `App#validate_pipeline!`, `Configuration#c
 3. `Azu::Auth::Authorize` is active, and a route is neither `public: true` nor covered by an explicit `requires:` or verb default.
 4. Any route or default references a role name not listed in `config.auth.roles` (when `config.auth.roles` is non-empty).
 
+The routes of a [mounted app](router.md#mounting-another-app) are checked with that app's own `config.auth`, and with the handler pipeline of the app that is started: a mounted app's own handlers do not run.
+
 ## Limits
 
 - `Azu::Auth::JWTAuthenticator` verifies HMAC (`HS256`, `HS384`, `HS512`) tokens using Crystal's standard library. For asymmetric algorithms (`RS256`, `ES256`, `EdDSA`), JWKS key rotation, opaque tokens, and OAuth 2.0 / OIDC grants, use `config.auth.authly` with [Authly](https://github.com/azutoolkit/authly).

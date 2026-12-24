@@ -299,6 +299,63 @@ describe Azu::Auth do
         app.validate_pipeline!(app.default_handlers)
       end
     end
+
+    describe "with a mounted app" do
+      api = ->(role : Symbol) do
+        Azu::App.new.tap do |app|
+          app.config.auth.enabled = true
+          app.config.auth.roles = [:viewer, :admin]
+          app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new({"t" => Azu::Auth::Identity.new("1", roles: ["admin"])})
+          app.router.get "/people", AuthSpecGetEndpoint.new, requires: Azu::Access.role(role)
+        end
+      end
+
+      it "starts a site without authorization of its own that mounts a protected app" do
+        site, mounted = Azu::App.new, api.call(:admin)
+        site.router.get "/", AuthSpecGetEndpoint.new
+        site.routes { mount mounted, at: "/api" }
+
+        site.config.check_auth_boot!([Azu::Handler::Authentication.new(mounted.config)] of HTTP::Handler)
+        mounted.config.router.has_before_hook?(Azu::Auth::Authorize).should be_true
+      end
+
+      it "does not ask the site's roles of the mounted app's routes" do
+        site = api.call(:viewer)
+        site.config.auth.roles = [:viewer]
+        site.routes { mount api.call(:admin), at: "/api" }
+
+        site.config.check_auth_boot!([Azu::Handler::Authentication.new(site.config)] of HTTP::Handler)
+      end
+
+      it "fails when the mounted app's own setup is wrong" do
+        site = Azu::App.new
+        site.routes { mount api.call(:superadmin), at: "/api" }
+
+        expect_raises(Azu::Configuration::BootError, /Unknown role "superadmin" on route GET \/api\/people/) do
+          site.config.check_auth_boot!([Azu::Handler::Authentication.new(site.config)] of HTTP::Handler)
+        end
+      end
+
+      it "checks an app two mounts down" do
+        site, middle, inner = Azu::App.new, Azu::App.new, api.call(:superadmin)
+        site.routes { mount middle, at: "/v1" }
+        middle.routes { mount inner, at: "/admin" }
+        site.router.mounted.should eq [middle.config, inner.config]
+
+        expect_raises(Azu::Configuration::BootError, /Unknown role "superadmin"/) do
+          site.config.check_auth_boot!([Azu::Handler::Authentication.new(inner.config)] of HTTP::Handler)
+        end
+      end
+
+      it "fails when nothing in the pipeline of the site authenticates" do
+        site = Azu::App.new
+        site.routes { mount api.call(:admin), at: "/api" }
+
+        expect_raises(Azu::Configuration::BootError, /handler is in the middleware pipeline/) do
+          site.config.check_auth_boot!([] of HTTP::Handler)
+        end
+      end
+    end
   end
 
   describe "the routes of a mounted app" do

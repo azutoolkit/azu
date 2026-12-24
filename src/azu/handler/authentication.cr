@@ -579,10 +579,18 @@ module Azu
 
     # Validates the authentication and authorization configuration at boot.
     # Raises `Configuration::BootError` on incomplete or inconsistent setup.
+    #
+    # The routes of a mounted app are checked with that app's own `auth`, which is what decides about them when a
+    # request arrives, and with the *handlers* of this one, because a mounted app's own handlers do not run.
     def check_auth_boot!(handlers : Array(HTTP::Handler)? = nil) : Nil
+      check_own_auth!(handlers)
+      router.mounted.each(&.check_own_auth!(handlers))
+    end
+
+    protected def check_own_auth!(handlers : Array(HTTP::Handler)?) : Nil
       install_preset_hooks! if @auth.enabled?
 
-      entries = router.route_table
+      entries = router.route_table(include_mounts: false)
       validate_known_roles!(entries)
       validate_auth_pipeline!(entries, handlers)
       validate_route_coverage!(entries)
