@@ -118,6 +118,48 @@ loosens a rule, the diff of that file shows the line that changed.
 {% endstep %}
 {% endstepper %}
 
+## How many specs to write
+
+Fewer than without contracts, but not none. A contract checks only the calls that happen, so specs still have to make
+those calls before production does. The specs exercise the code, and the contracts do much of the asserting.
+
+To decide where a rule goes: when it is true for every call, make it a contract. When it is true for one example, make
+it a spec.
+
+### Specs a contract replaces
+
+- **Validation edges.** One [`Contract.check`](../../reference/api/contracts.md#property-cases-azucontractproperties-and-azucontractcheck)
+  per endpoint that takes a JSON body sends cases at the edges of its `validate` rules. It does not generate from a
+  `match:` pattern: write those cases by hand.
+- **An assertion repeated in many specs.** State "the balance is never negative" once as an `invariant`, and every spec
+  that calls a method with a contract checks it.
+- **A relation between input and result.** "The new balance is the old one minus the amount" is an `ensures`.
+
+### Specs you still need
+
+- **The right answer for a known input.** For an accepted case, `Contract.check` fails only on a 5xx: a wrong total
+  with a 200 passes, unless an `ensures` covers it.
+- **Side effects:** the row was saved, the mail was sent, the job was queued.
+- **Access rules:** who gets a 401 or a 403.
+- **Refusals a user can cause.** Handle an overdraft in the code and answer a 4xx. A broken contract is a 500: it means
+  a bug in the program.
+- **Fixed bugs:** one regression spec each.
+- **Flows over several requests, and races.** For races, [simulate the app](simulate-your-app.md).
+
+### A starting point
+
+These numbers are a rule of thumb, not a target:
+
+| Code | Contracts | Specs |
+|---|---|---|
+| Simple CRUD endpoint | Its `validate` rules only | One success, one per access rule, one `Contract.check` |
+| Service with business rules | One to three, on the methods that matter | One per distinct outcome, usually two to five |
+| Money, stock, permissions, state changes | `expects`, `ensures` and an `invariant` | The same, plus edge cases and concurrency |
+| Getters, formatting, glue | None | None, or covered by an endpoint's spec |
+
+Do not write a spec that only repeats a contract, or an `ensures` that copies the method's body: both repeat the same
+mistake.
+
 ## See also
 
 - [Contracts](../../reference/api/contracts.md)
