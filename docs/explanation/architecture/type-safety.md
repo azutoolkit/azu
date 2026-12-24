@@ -54,7 +54,7 @@ end
 The contract is the documentation of the expected input, and the compiler holds the code to it: every use of `name`
 is a `String`, and `age` is checked for `nil` before use. At runtime Azu parses the request into those types and
 answers `400` for input that cannot be converted, then runs the `validate` rules and answers `422` for input that
-breaks them, both before `call` runs. [Contracts](../concepts/contracts.md) explains the pattern in full.
+breaks them, both before `call` runs. [Requests, responses and contracts](../concepts/contracts.md) explains the pattern in full.
 
 ## Responses
 
@@ -279,6 +279,6 @@ generic code instead of checking types at runtime (for measurements, see
 
 ## See also
 
-- [Contracts](../concepts/contracts.md)
+- [Requests, responses and contracts](../concepts/contracts.md)
 - [Request](../../reference/api/request.md)
 - [Response](../../reference/api/response.md)

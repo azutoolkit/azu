@@ -2,7 +2,12 @@
 description: "Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile."
 ---
 
-# Contracts
+# Runtime contracts
+
+{% hint style="info" %}
+This page is about `Azu::Contract`, for the methods you write. For what an endpoint accepts and returns, see
+[Requests, responses and contracts](../../explanation/concepts/contracts.md).
+{% endhint %}
 
 `require "azu/contract"` lets a type state what its methods promise: `expects` before a call, `ensures` after it,
 and `invariant` after every call that has a contract. A broken promise raises `Azu::Contract::Violation`, a 500

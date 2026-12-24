@@ -7,6 +7,9 @@ description: Write down what a service or endpoint promises, have every call che
 A spec checks the cases someone wrote down. A contract checks every call, in development, in the specs and in
 production, and its text is pinned so that weakening it is a visible change.
 
+These are runtime contracts, `Azu::Contract`: promises about your own methods. What an endpoint accepts and returns is
+its request and response: see [Requests, responses and contracts](../../explanation/concepts/contracts.md).
+
 {% stepper %}
 {% step %}
 #### Load contracts
@@ -162,6 +165,6 @@ mistake.
 
 ## See also
 
-- [Contracts](../../reference/api/contracts.md)
+- [Runtime contracts](../../reference/api/contracts.md)
 - [Validate requests](../validation/validate-requests.md)
 - [Test endpoints](test-endpoints.md)

@@ -67,7 +67,7 @@ Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 - [Mail](../reference/api/mail.md), [Vite](../reference/templates/vite.md), [Inertia](../reference/api/inertia.md)
   and [Feature flags](../reference/api/features.md).
 - The [CQL bridge](../reference/api/cql-bridge.md) and the [JoobQ bridge](../reference/api/joobq-bridge.md).
-- Runtime [Contracts](../reference/api/contracts.md) (`expects`, `ensures`, `invariant`), their lock file, and
+- [Runtime contracts](../reference/api/contracts.md) (`expects`, `ensures`, `invariant`), their lock file, and
   property cases built from a request contract's `validate` rules (`Contract.check`).
 
 ### Testing and debugging

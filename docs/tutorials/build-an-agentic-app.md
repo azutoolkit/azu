@@ -265,4 +265,4 @@ curl -X POST -H "Authorization: Bearer $BOB" -H "Content-Type: application/json"
 - [Agents](../reference/api/agents.md): delegated tokens, DPoP and `c.auth.agents = :opt_in`
 - [MCP tools](../reference/api/mcp.md): tasks, so an agent can call a long tool and come back for the result
 - [Runs](../reference/api/runs.md) and [LLM calls](../reference/api/llm.md)
-- [Contracts](../reference/api/contracts.md), [Verify](../reference/api/verify.md) and [Simulation](../reference/api/sim.md)
+- [Runtime contracts](../reference/api/contracts.md), [Verify](../reference/api/verify.md) and [Simulation](../reference/api/sim.md)

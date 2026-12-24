@@ -79,5 +79,5 @@ panel with the calls that request made, by digest.
 
 - [AI](ai.md): the client Azu ships
 - [Runs](runs.md)
-- [Contracts](contracts.md)
+- [Runtime contracts](contracts.md)
 - [Build an agentic app](../../tutorials/build-an-agentic-app.md): a model step in a durable run, end to end

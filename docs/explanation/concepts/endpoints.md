@@ -498,6 +498,6 @@ end
 
 ## See also
 
-- [Contracts](contracts.md)
+- [Requests, responses and contracts](contracts.md)
 - [Endpoint Reference](../../reference/api/endpoint.md)
 - [How to Create an Endpoint](../../how-to/endpoints/create-endpoint.md)

@@ -208,4 +208,4 @@ writes the file.
 
 - [OpenAPI](../../reference/api/openapi.md): what the document contains and what it cannot describe
 - [Built-in handlers](../../reference/handlers/built-in.md): `SecurityHeaders` and `CORS`
-- [Contracts](../../explanation/concepts/contracts.md)
+- [Requests, responses and contracts](../../explanation/concepts/contracts.md)
