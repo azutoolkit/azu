@@ -129,7 +129,7 @@
       <article class="card"><h3>Intent before the diff</h3><p>A review opens with what the change does, why, and the author's claims. Each claim that points at a line shows "In the diff" or "Not in the diff".</p></article>
       <article class="card"><h3>The diff ordered by risk</h3><p>Every hunk is tagged: security sensitive, public API, logic, tests, moved, generated, formatting, comments. What must be read closely comes first, and mechanical changes are folded.</p></article>
       <article class="card"><h3>Policies</h3><p>Who has to approve which kind of change, as a short YAML file per organization. A repository adds rules of its own, read at the commit the change started from.</p></article>
-      <article class="card"><h3>Agents as authors</h3><p>A coding agent opens reviews in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve. <a href="../../ecosystem/ai-agents/">Azu and AI agents</a>.</p></article>
+      <article class="card"><h3>Agents as authors</h3><p>A coding agent opens reviews in its own name over MCP or HTTP, answers the instructions reviewers leave in threads, and asks for its change to land. It cannot approve its own change. <a href="../../ecosystem/ai-agents/">Azu and AI agents</a>.</p></article>
       <article class="card"><h3>A landing queue</h3><p>Approved reviews are squashed, one commit each, and tested together on a branch. The default branch moves only to the commit that was tested.</p></article>
       <article class="card"><h3>Pull requests, if you want them</h3><p>Per repository, a review and a GitHub pull request can be two views of one change, with a <code>vintage/review</code> commit status.</p></article>
     </div>
@@ -224,7 +224,7 @@
     <div>
       <p class="eyebrow amber">Connect an agent</p>
       <h2>Claude Code, or anything that speaks MCP</h2>
-      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has eleven tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
+      <p class="lead">An owner makes the agent under Settings, Agents, and its token is shown once. The agent then has thirteen tools, among them: open a review, read the diff and the feedback, wait for work, report progress, reply, and ask to land.</p>
       <div class="window" data-copy>
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
 <pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">export</span> VINTAGE_TOKEN=vtg_...

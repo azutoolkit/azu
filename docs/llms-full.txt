@@ -5447,10 +5447,13 @@ contracts: [Publish your OpenAPI document](/azu/how-to/api/publish-openapi).
 azu verify --json
 ```
 
-It runs the format check, a type check, the linter and the specs in that order, and stops at the first
-failure. The document names the step that failed (`failed_step`) and carries that step's diagnostics: the
-files to format, the compiler's file, line and message, the lint issues or the failing examples. Exit code
-`0` means every step passed.
+With Azu CLI 0.1.81 or newer it runs seven steps in this order and stops at the first failure: `format`,
+`compile` (a type check), `contracts` (the promises pinned in `azu.contracts.lock`), `models`
+([Verify](/azu/reference/api/verify) on the durable runs and the routes' access rules), `verified`
+(stricter rules for types marked `@[Azu::Verified]`), `lint` and `specs`. A step the project has nothing for
+is skipped, with the reason. The document names the step that failed (`failed_step`) and carries that step's
+diagnostics: the files to format, the compiler's file, line and message, the findings, the lint issues or the
+failing examples. Exit code `0` means every step passed.
 
 ## Verify
 
@@ -37514,7 +37517,7 @@ says so itself and its code agrees.
 Vintage is an application built with the toolkit, not a library.
 
 - **Implemented:** risk tags per change, organization and repository policies, the landing queue, pull
-  requests kept in step with reviews, eleven agent tools over `azu/mcp`, proof-carrying changes and the landing
+  requests kept in step with reviews, thirteen agent tools over `azu/mcp`, proof-carrying changes and the landing
   simulation.
 - **Pending:** a strict Content-Security-Policy; proofs declared by people (only agents declare them); sign-in
   attempts counted across processes; MCP batch requests.
