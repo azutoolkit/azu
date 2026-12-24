@@ -125,7 +125,7 @@ end
 | API description | Written and maintained by hand | `Azu::OpenAPI` builds an OpenAPI 3.1 document from the contracts ([OpenAPI](/azu/reference/api/openapi)) |
 | Tests | Raw HTTP requests | `Azu::Testing::Client` drives the real handler chain and router without a socket ([Testing](/azu/reference/api/testing)) |
 
-Error bodies follow the `Accept` header: problem JSON, JSON, HTML or text. See [Handle validation errors](/azu/how-to/validation/handle-validation-errors) and [Contracts](/azu/explanation/concepts/contracts).
+Error bodies follow the `Accept` header: problem JSON, JSON, HTML or text. See [Handle validation errors](/azu/how-to/validation/handle-validation-errors) and [Requests, responses and contracts](/azu/explanation/concepts/contracts).
 
 ## Choosing a real-time primitive
 
@@ -195,7 +195,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
-| Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) |
+| Real-time | [Create a WebSocket channel](/azu/how-to/real-time/create-websocket-channel) · [Broadcast messages](/azu/how-to/real-time/broadcast-messages) · [Build a live component](/azu/how-to/real-time/build-live-component) · [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events) · [Stream a model's answer](/azu/how-to/real-time/stream-a-model-answer) |
 | Database | [Create models](/azu/how-to/database/create-models) · [Run migrations](/azu/how-to/database/run-migrations) · [Query data](/azu/how-to/database/query-data) · [Handle transactions](/azu/how-to/database/handle-transactions) |
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Run agent work durably](/azu/how-to/jobs/run-agent-work-durably) · [Send email](/azu/how-to/mail/send-email) |
 | Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) · [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts) |
@@ -208,7 +208,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Area | Pages |
 |---|---|
 | Core API | [App](/azu/reference/api/app) · [Router](/azu/reference/api/router) · [Handler pipeline](/azu/reference/api/handler-pipeline) · [Session adapter](/azu/reference/api/session-adapter) · [Endpoint](/azu/reference/api/endpoint) · [Authentication and authorization](/azu/reference/api/auth) · [Request](/azu/reference/api/request) · [Response](/azu/reference/api/response) |
-| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Contracts](/azu/reference/api/contracts) · [Runs](/azu/reference/api/runs) · [Verify](/azu/reference/api/verify) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
+| HTTP | [Content negotiation](/azu/reference/api/content-negotiation) · [Streaming and SSE](/azu/reference/api/streaming) · [OpenAPI](/azu/reference/api/openapi) · [MCP tools](/azu/reference/api/mcp) · [Agents](/azu/reference/api/agents) · [Structured input](/azu/reference/api/structured) · [Runtime contracts](/azu/reference/api/contracts) · [Runs](/azu/reference/api/runs) · [Verify](/azu/reference/api/verify) · [Built-in handlers](/azu/reference/handlers/built-in) · [Error types](/azu/reference/errors/error-types) |
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
@@ -223,7 +223,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 |---|---|
 | The whole box | [Everything in the box](/azu/explanation/features) |
 | Architecture | [Architecture overview](/azu/explanation/architecture/overview) · [Apps, configuration and scope](/azu/explanation/architecture/apps-and-scope) · [Request lifecycle](/azu/explanation/architecture/request-lifecycle) · [Type safety](/azu/explanation/architecture/type-safety) · [Performance design](/azu/explanation/architecture/performance-design) · [Request-path performance](/azu/explanation/request-path-performance) |
-| Building blocks | [Endpoints](/azu/explanation/concepts/endpoints) · [Contracts](/azu/explanation/concepts/contracts) · [Middleware](/azu/explanation/concepts/middleware) · [Real-time](/azu/explanation/concepts/real-time) · [Components](/azu/explanation/concepts/components) · [Spark live views](/azu/explanation/spark-live-views) · [Deterministic simulation](/azu/explanation/simulation) |
+| Building blocks | [Endpoints](/azu/explanation/concepts/endpoints) · [Requests, responses and contracts](/azu/explanation/concepts/contracts) · [Middleware](/azu/explanation/concepts/middleware) · [Real-time](/azu/explanation/concepts/real-time) · [Components](/azu/explanation/concepts/components) · [Spark live views](/azu/explanation/spark-live-views) · [Deterministic simulation](/azu/explanation/simulation) |
 
 ## Contributing
 
@@ -683,7 +683,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 
 - **Request contracts.** A struct that includes `Azu::Request` is built from the path, query string, form or JSON body, and validated before your endpoint runs. [Request](/azu/reference/api/request).
 - **Validation rules.** `presence`, `required`, `size`, `match`, `in`, `exclude`, `eq`, `gt`, `gte`, `lt` and `lte`, with custom messages. [Validate requests](/azu/how-to/validation/validate-requests).
-- **Runtime contracts (opt-in: `azu/contract`).** `expects`, `ensures` and `invariant` state what a method promises, and every call checks it. `Contract.check` tests an endpoint with cases made from its request's `validate` rules, and a lockfile pins the text of every promise. [Contracts](/azu/reference/api/contracts), [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts).
+- **Runtime contracts (opt-in: `azu/contract`).** `expects`, `ensures` and `invariant` state what a method promises, and every call checks it. `Contract.check` tests an endpoint with cases made from its request's `validate` rules, and a lockfile pins the text of every promise. [Runtime contracts](/azu/reference/api/contracts), [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts).
 - **Problem documents.** The endpoint answers a failed contract with `422` and the failing fields, as RFC 7807 JSON when the request accepts JSON. [Handle validation errors](/azu/how-to/validation/handle-validation-errors).
 - **Parameters and uploads.** Typed access to route, query and body parameters, and multipart uploads with size limits. [Handle parameters](/azu/how-to/endpoints/handle-parameters), [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads).
 
@@ -768,7 +768,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Flight Recorder (opt-in: `azu/flight_recorder`).** A ring buffer of scrubbed requests and job triggers, written out as a Replay Bundle when a request fails, for the simulator to replay. [Flight Recorder](/azu/reference/api/flight-recorder).
 - **OpenAPI.** An OpenAPI 3.1 document generated from your contracts, served by `Azu::OpenAPI::Handler`, with an optional HTML reference page. [OpenAPI](/azu/reference/api/openapi).
 - **MCP tools (opt-in: `azu/mcp`).** `mcp_tool` offers an endpoint to AI agents as a Model Context Protocol tool. Its arguments are the request contract and its `validate` rules, and each call goes through the router with the caller's permissions. `confirm: true` asks for a person's approval first. Clients of protocol 2026-07-28 and earlier ones use the same path. [MCP tools](/azu/reference/api/mcp), [Work with coding agents](/azu/how-to/ai/work-with-coding-agents).
-- **Asking a model (opt-in: `azu/ai`).** `Azu::AI.ask` asks Claude, OpenAI, Gemini, Grok or a model server of your own. An answer can be a request contract, checked by its `validate` rules and sent back once when it breaks one. Calls are counted, busy providers are asked again, and specs use a fake. [AI](/azu/reference/api/ai).
+- **Asking a model (opt-in: `azu/ai`).** `Azu::AI.ask` asks Claude, OpenAI, Gemini, Grok or a model server of your own. An answer can be a request contract, checked by its `validate` rules and sent back once when it breaks one. `AI.stream` shows an answer while it is written, in an event stream or a Spark component, and stops the call when the reader leaves. Calls are counted, busy providers are asked again, and specs use a fake. [AI](/azu/reference/api/ai).
 - **Agent identity.** An AI agent is a principal of its own, `Azu::Auth::Agent`: with a token the app gave it, checked by `Handler::AgentGate`, or acting for a person with a delegated token (RFC 8693 `act`). `humans_only!` keeps a route for people, and `require_delegation` lets an agent in only for a person who gave it the scopes. The rules apply over HTTP and MCP, and they appear in OpenAPI (`x-agent-access`) and in audit events. [Agents](/azu/reference/api/agents), [Identify AI agents](/azu/how-to/middleware/identify-agents).
 - **Structured input.** `Azu::Structured.parse` reads a model's JSON output into a request contract and checks its rules, and `Azu::Structured.schema` gives the contract as JSON Schema. [Structured input](/azu/reference/api/structured).
 - **`.env` files.** `Azu::Env.load_all` loads `.env`, `.env.<environment>` and `.env.local`, and `Azu::Env` has typed accessors. `require "azu"` already loads `azu/env`, but configuration reads `PORT`, `HOST` and `CRYSTAL_ENV` when `azu` is required, so call it first, as generated apps do: `require "azu/env"`, `Azu::Env.load_all`, then `require "azu"`. [Azu::Env](/azu/reference/configuration/env).
@@ -4200,7 +4200,7 @@ curl -X POST -H "Authorization: Bearer $BOB" -H "Content-Type: application/json"
 - [Agents](/azu/reference/api/agents): delegated tokens, DPoP and `c.auth.agents = :opt_in`
 - [MCP tools](/azu/reference/api/mcp): tasks, so an agent can call a long tool and come back for the result
 - [Runs](/azu/reference/api/runs) and [LLM calls](/azu/reference/api/llm)
-- [Contracts](/azu/reference/api/contracts), [Verify](/azu/reference/api/verify) and [Simulation](/azu/reference/api/sim)
+- [Runtime contracts](/azu/reference/api/contracts), [Verify](/azu/reference/api/verify) and [Simulation](/azu/reference/api/sim)
 
 ---
 
@@ -5262,7 +5262,7 @@ writes the file.
 
 - [OpenAPI](/azu/reference/api/openapi): what the document contains and what it cannot describe
 - [Built-in handlers](/azu/reference/handlers/built-in): `SecurityHeaders` and `CORS`
-- [Contracts](/azu/explanation/concepts/contracts)
+- [Requests, responses and contracts](/azu/explanation/concepts/contracts)
 
 ---
 
@@ -10199,7 +10199,8 @@ end
 
 `mount` runs on the HTTP render (`socket.connected?` is false, so `subscribe` and timers do nothing yet)
 and again when the browser joins. `handle_info` receives PubSub broadcasts, timers (`every`,
-`send_after`) and messages sent with `send_info`.
+`send_after`), messages sent with `send_info`, and what a task (`socket.start`) sends. To show a model's answer as it is
+written, see [Stream a model's answer](/azu/how-to/real-time/stream-a-model-answer).
 
 ## Push updates from anywhere
 
@@ -10563,6 +10564,144 @@ serve the app on a port (`app.server(...).bind_unused_port`) and read the stream
 - [Streaming and server-sent events](/azu/reference/api/streaming)
 - [PubSub](/azu/reference/api/pubsub)
 - [Real-time](/azu/explanation/concepts/real-time)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/real-time/stream-a-model-answer -->
+# Stream a model's answer
+
+A long answer takes a model many seconds. `Azu::AI` can give it to the page as it is written. Use an event stream for a page
+with a little script of its own, and a Spark component when the page is live already.
+
+Both need `require "azu/ai"` and a key, see [AI](/azu/reference/api/ai#configuration).
+
+::: warning
+Every question costs you money. Let only signed-in people ask, and limit how often with
+[`Azu::Handler::Throttle`](/azu/reference/handlers/built-in#handlerthrottle).
+:::
+
+## With server-sent events
+
+`Azu::AI.events` asks the model and returns the event stream:
+
+```crystal
+require "azu"
+require "azu/ai"
+
+struct AskRequest
+  include Azu::Request
+
+  getter question : String
+
+  validate question, presence: true, size: 1..2000
+end
+
+struct AskEndpoint
+  include Azu::Endpoint(AskRequest, Azu::Response::EventStream)
+
+  get "/ask"
+
+  def call : Azu::Response::EventStream
+    Azu::AI.events(ask_request.question, system: "Answer briefly, in plain text.")
+  end
+end
+```
+
+The browser gets a `start` event, which needs no listener, `text` events with the next piece, then one `done` or `failed`:
+
+```html
+<p id="answer"></p>
+<script>
+  function ask(question) {
+    const answer = document.getElementById("answer")
+    const events = new EventSource("/ask?question=" + encodeURIComponent(question))
+    answer.textContent = ""
+    events.addEventListener("text", (event) => { answer.textContent += JSON.parse(event.data).text })
+    events.addEventListener("done", () => events.close())
+    events.addEventListener("failed", (event) => {
+      events.close()
+      const { reason, message } = JSON.parse(event.data)
+      if (reason === "declined") answer.textContent = ""
+      answer.append(" " + message)
+    })
+  }
+</script>
+```
+
+- **Close the stream on `done` and `failed`.** An `EventSource` connects again when a stream ends. If the connection breaks
+  in the middle of an answer the browser does so by itself; it then gets `failed` with the reason `interrupted`, and nothing is
+  asked again.
+- **Write the text with `textContent`.** What a model writes is untrusted, so never put it into `innerHTML`.
+- When the reader leaves, the call to the provider is stopped at the next piece or heartbeat (every 5 seconds).
+
+## In a Spark component
+
+`Azu::AI.stream(socket, ...)` asks in the background and tells the component how the answer is getting on:
+
+```crystal
+require "azu"
+require "azu/ai"
+
+class Assistant < Azu::Spark::Component
+  mountable
+
+  state answer : String = ""
+  state note : String = ""
+
+  event def ask(question : String) : Nil
+    return if question.blank?
+    self.answer = ""
+    self.note = "Thinking..."
+    Azu::AI.stream(socket, question, system: "Answer briefly, in plain text.")
+  end
+
+  def handle_info(message : Azu::PubSub::Message, socket : Azu::Spark::Socket) : Nil
+    return unless progress = Azu::AI::Progress.from?(message)
+    self.answer = progress.reason == "declined" ? "" : progress.text
+    self.note = progress.message || ""
+  end
+
+  def render
+    form(**spark_submit(:ask)) do
+      input type: "text", name: "question"
+      button "Ask", type: "submit"
+    end
+    div answer
+    div note
+  end
+end
+```
+
+- Each `Progress` has the whole text so far and comes at most every 100 ms.
+- A component has one answer at a time: another question stops the one before. The call also stops when the page is
+  closed.
+- For a stop button, keep the `Azu::Spark::Task` that `AI.stream` returns and call `stop` on it. The component hears nothing more of
+  that answer.
+
+## Test it
+
+A fake gives its text word by word:
+
+<!-- skip -->
+```crystal
+require "azu/ai/testing"
+
+it "shows the answer" do
+  Azu::AI.fake { "Forty two" }
+  Azu::Spark::Testing.mount(Assistant) do |view|
+    view.trigger("ask", question: "What is it?").settle(50.milliseconds)
+    view.html.should contain "Forty two"
+  end
+ensure
+  Azu::AI.unfake
+end
+```
+
+## See also
+
+- [AI](/azu/reference/api/ai#streaming)
+- [Stream server-sent events](/azu/how-to/real-time/stream-server-sent-events)
+- [Spark live views](/azu/explanation/spark-live-views)
 
 ---
 
@@ -16411,6 +16550,9 @@ A fixed `--seed` makes the run repeatable; a nightly run without it explores new
 A spec checks the cases someone wrote down. A contract checks every call, in development, in the specs and in
 production, and its text is pinned so that weakening it is a visible change.
 
+These are runtime contracts, `Azu::Contract`: promises about your own methods. What an endpoint accepts and returns is
+its request and response: see [Requests, responses and contracts](/azu/explanation/concepts/contracts).
+
 <div class="steps">
 
 <div class="step">
@@ -16584,7 +16726,7 @@ mistake.
 
 ## See also
 
-- [Contracts](/azu/reference/api/contracts)
+- [Runtime contracts](/azu/reference/api/contracts)
 - [Validate requests](/azu/how-to/validation/validate-requests)
 - [Test endpoints](/azu/how-to/testing/test-endpoints)
 
@@ -18510,7 +18652,8 @@ Available as private methods inside `call` and action hooks:
 A request contract is a struct that includes `Azu::Request`: the typed fields an endpoint reads from the body, the
 query string and the path, and the validation rules they must pass. It comes with `require "azu"`. An endpoint
 builds and checks it before `call` runs; a request that breaks it never reaches `call`. It is not the
-`HTTP::Request` (that is `context.request`), and uploaded files are not part of it.
+`HTTP::Request` (that is `context.request`), and uploaded files are not part of it. "Request" and "request contract"
+mean the same struct: see [Requests, responses and contracts](/azu/explanation/concepts/contracts).
 
 ```crystal
 struct MyRequest
@@ -19605,7 +19748,7 @@ the app has.
 - [Publish your OpenAPI document](/azu/how-to/api/publish-openapi)
 - [Endpoint](/azu/reference/api/endpoint)
 - [Request](/azu/reference/api/request)
-- [Contracts](/azu/explanation/concepts/contracts)
+- [Requests, responses and contracts](/azu/explanation/concepts/contracts)
 
 ---
 
@@ -20231,7 +20374,12 @@ result.problems.map(&.field)  # => ["severity"]
 ---
 
 <!-- https://azutoolkit.org/docs/azu/reference/api/contracts -->
-# Contracts
+# Runtime contracts
+
+::: info
+This page is about `Azu::Contract`, for the methods you write. For what an endpoint accepts and returns, see
+[Requests, responses and contracts](/azu/explanation/concepts/contracts).
+:::
 
 `require "azu/contract"` lets a type state what its methods promise: `expects` before a call, `ensures` after it,
 and `invariant` after every call that has a contract. A broken promise raises `Azu::Contract::Violation`, a 500
@@ -20691,8 +20839,9 @@ true. The prompt is sent to the provider, so do not put into it what must not le
 | `fallback` | `true` | When Claude declines, another Claude model is asked inside the same call. `Answer#model` names the one that wrote the answer |
 | `retries` | `2` | How often a request is sent again when the provider is busy or cannot be reached |
 | `max_wait` | 30 seconds | The longest wait between two attempts. A provider that asks for more ends the call |
-| `deadline` | 5 minutes | For one request with its retries and waits. It is checked between attempts and as the answer arrives, so a server that trickles its answer can take up to about twice as long |
+| `deadline` | 5 minutes | For one request with its retries and waits. In a stream: the longest silence |
 | `connect_timeout` | 10 seconds | |
+| `stream_deadline` | 30 minutes | For one [streamed](#streaming) answer with its retries and waits |
 
 In a strict environment (production, staging) an app that requires `azu/ai` does not boot without a key, a model and a
 valid address, or a `config.ai.client` of its own. The key does not show in `inspect` or in an error.
@@ -20709,6 +20858,42 @@ such as `claude-opus-5-5`.
 | `AI::Message.user(text)`, `.assistant(text)` | `Message` | One turn of a conversation |
 
 An `Answer` has `text`, `model`, `tokens_in` and `tokens_out`.
+
+## Streaming
+
+`AI.stream` takes the options of `ask` and gives the block each piece of the text as the model writes it. It returns the
+whole `Answer`.
+
+<!-- skip -->
+```crystal
+answer = Azu::AI.stream("Explain this invoice: #{invoice}") { |text| print text }
+```
+
+| Method | Returns | For |
+| --- | --- | --- |
+| `AI.stream(prompt, ..., handle: nil) { \|text\| }` | `Answer` | Any code |
+| `AI.events(prompt, ..., heartbeat: 5.seconds)` | `Azu::Response::EventStream` | An endpoint, read by the browser's `EventSource` |
+| `AI.stream(socket, prompt, ...)` | `Azu::Spark::Task` | A Spark component, which gets `AI::Progress` in `handle_info` |
+
+[Stream a model's answer](/azu/how-to/real-time/stream-a-model-answer) shows the last two in a page.
+
+- **Stopping:** leave the block with `break`, or call `stop` on an `AI::Handle` given as `handle:` from another fiber.
+  The connection to the provider is closed at once, also while the model is still thinking (one that is only being opened,
+  after `connect_timeout` at the latest), and `AI.stream` raises `Stopped`
+  when a handle stopped it. `events` stops when the reader is gone, which it notices at the next piece or
+  heartbeat; a component's answer stops when the component is gone or asks something else.
+- **Errors can come after text.** A request is sent again only until the first piece was given. After `Declined`, throw away
+  what was shown.
+- **Time:** `deadline` is the longest silence in a stream, `stream_deadline` the longest answer.
+- **Accounting:** a stopped call is reported with the outcome `stopped` and the tokens known by then. The provider usually
+  tells the tokens of the answer at its end, so that count can be too low. When Claude declined and another model went
+  on, the count is that of the model which finished.
+- **In a run's step** a finished answer is kept, and a retry gets it in one piece. A stopped one is not kept.
+- **Typed answers are not streamed:** half a JSON document cannot be checked. Use `ask`.
+
+`AI::Progress` has `text` (everything so far), `state` (`writing?`, `done?`, `failed?`) and, when it failed, a `reason` and a
+`message` for the page. The reasons are `declined`, `cut_off`, `busy` and `failed`; `events` also has `interrupted`. The page is
+never told what the provider said; the log has it.
 
 ## Typed answers
 
@@ -20738,6 +20923,7 @@ provider's (200 characters at most), which may quote the request.
 | `Rejected` | The provider did not accept the key, or the key may not do what was asked |
 | `Unusable` | The provider refused the request (an unknown model, for example) or answered something that cannot be read |
 | `SchemaFailed` | An `Unusable`: twice, the model could not write an answer of the asked shape |
+| `Stopped` | A streamed answer was stopped with its handle |
 | `UnsupportedSchema` | See [Typed answers](#typed-answers) |
 | `NotConfigured` | A key, a model or an address is missing or wrong |
 
@@ -20770,13 +20956,16 @@ ensure
 end
 ```
 
+`AI.stream`, `AI.events` and a component get the fake's text word by word. Work of a component runs in a fiber of its own, so
+give it a moment: `view.trigger("ask", question: "Hi").settle(50.milliseconds)`.
+
 The block gives the text of the answer, an `AI::Answer`, or an `AI::Reply` with the reason the model stopped. It may raise:
 `raise Azu::AI::Unavailable.new("busy")`. To ask a real model from a spec, set
 `config.ai.client = Azu::AI::Http.new(config.ai)`.
 
 ## What it does not do
 
-- **Streaming, tools and agents:** an answer comes as a whole, and the model cannot call anything.
+- **Tools and agents:** the model cannot call anything.
 - **Images, files, prompt caching and embeddings.**
 - **A limit on spending:** it counts tokens and does not stop at a sum.
 
@@ -20838,7 +21027,7 @@ asked once. Give a key of your own to ask the same prompt twice on purpose, for 
 | `model`, `prompt_sha256` | The model and the prompt's digest |
 | `tokens_in`, `tokens_out` | `Int64?`: what the block reported (a replayed call reports what the first attempt did) |
 | `duration` | `Time::Span` |
-| `outcome` | `ok`, `error`, or `replayed` when a retried step got the stored answer |
+| `outcome` | `ok`, `error`, `replayed` when a retried step got the stored answer, or `stopped` when the caller ended the call: it left the block with `break` or `return`, or set `call.stopped = true` and raised |
 | `error` | The exception's class name. Not its message, which may quote the prompt |
 | `request_id`, `run_id`, `step` | Where the call was made |
 
@@ -20850,7 +21039,7 @@ raised again.
 With `azu/dev`, development keeps the newest 200 calls (`Dev::LLMStore`). The telemetry `azu dev` reads has an `llm`
 section:
 - `calls`, `replayed` and `errors`;
-- `tokens_in` and `tokens_out`, counting calls with outcome `ok` only (a replayed call cost nothing);
+- `tokens_in` and `tokens_out`, counting calls with outcome `ok` or `stopped` (a replayed call cost nothing);
 - the newest calls as `recent`.
 
 `features.llm` reads `enabled` once a call was made. The exception page of a failing request has a **Model calls**
@@ -20866,7 +21055,7 @@ panel with the calls that request made, by digest.
 
 - [AI](/azu/reference/api/ai): the client Azu ships
 - [Runs](/azu/reference/api/runs)
-- [Contracts](/azu/reference/api/contracts)
+- [Runtime contracts](/azu/reference/api/contracts)
 - [Build an agentic app](/azu/tutorials/build-an-agentic-app): a model step in a durable run, end to end
 
 ---
@@ -27178,6 +27367,7 @@ end
 | `broadcast(topic, payload)` | Publish to a topic; non-string payloads are encoded as JSON. |
 | `send_info(payload)` | Queue a message for this component's `handle_info`. |
 | `send_after(delay, payload)`, `every(interval, payload)` | Timers delivering to `handle_info`; cancelled on unmount. A component runs at most 64 (`Azu::Spark::MAX_TIMERS`): past that a warning is logged and the timer is not started. |
+| `start(name) { \|task\| }` | Runs the block in a fiber of its own, for work that takes a while. It must not touch the component: `task.send(payload)` delivers to `handle_info`. The task is stopped on unmount and when another one of the same name starts; a long one asks `task.stopped?` or says with `task.on_stop { }` how it is ended. It counts as one of the 64 timers. |
 | `put_flash(kind, message)`, `clear_flash(kind = nil)`, `flash` | Short-lived messages the component can render. |
 | `push_event(name, payload)` | Dispatches the DOM event `spark:<name>` on the component's element. |
 | `redirect(to, replace = false)` | Navigates the browser to a path of this application. |
@@ -34568,25 +34758,129 @@ end
 
 ## See also
 
-- [Contracts](/azu/explanation/concepts/contracts)
+- [Requests, responses and contracts](/azu/explanation/concepts/contracts)
 - [Endpoint Reference](/azu/reference/api/endpoint)
 - [How to Create an Endpoint](/azu/how-to/endpoints/create-endpoint)
 
 ---
 
 <!-- https://azutoolkit.org/docs/azu/explanation/concepts/contracts -->
-# Contracts
+# Requests, responses and contracts
 
-This page explains request and response contracts, what they give an application and what they cost.
+A **request** is a struct that says what an endpoint accepts. A **response** is a struct that says what it returns. The
+two together are the endpoint's **contract**: the promise it makes to whoever calls it.
 
-## What are contracts?
+So a request is not something different from a contract. It is the input half of one.
 
-Contracts are type definitions that specify the shape of data flowing through your application:
+## One example
 
-- **Request contracts** define expected input
-- **Response contracts** define expected output
+This endpoint creates a user. The first struct is the request, the second is the response, and the endpoint names
+both:
 
-Together, they define the endpoint's API, and the compiler enforces it.
+<!-- prelude -->
+```crystal
+# The request: what goes in
+struct CreateUserRequest
+  include Azu::Request
+
+  getter name : String
+  getter email : String
+  getter age : Int32? # Optional
+
+  def initialize(@name = "", @email = "", @age = nil)
+  end
+
+  validate name, presence: true, size: 2..100
+  validate email, presence: true, match: /@/
+end
+
+# The response: what comes out
+struct UserResponse
+  include Azu::Response
+
+  def initialize(@id : Int64, @name : String)
+  end
+
+  def render
+    {id: @id, name: @name}.to_json
+  end
+end
+
+# The endpoint: its contract is the pair (CreateUserRequest, UserResponse)
+struct CreateUserEndpoint
+  include Azu::Endpoint(CreateUserRequest, UserResponse)
+
+  post "/users"
+
+  def call : UserResponse
+    UserResponse.new(1_i64, create_user_request.name)
+  end
+end
+```
+
+You never build the request yourself. Azu builds it from what the client sent, checks it, and gives it to `call`
+under the name of its type: `CreateUserRequest` becomes `create_user_request`.
+
+## The words
+
+| Word | What it is | In the example |
+|---|---|---|
+| **Request** | A struct with `include Azu::Request`: the fields an endpoint accepts and their rules | `CreateUserRequest` |
+| **Rule** | A `validate` line in a request | `validate email, match: /@/` |
+| **Response** | A struct with `include Azu::Response`: what the endpoint returns | `UserResponse` |
+| **Contract** | The request and the response of an endpoint, taken together | `Endpoint(CreateUserRequest, UserResponse)` |
+
+These docs also say **request contract** and **response contract**. They are longer names for the same two structs: a
+"request contract" is a request.
+
+Two more things have similar names:
+
+- **The HTTP request** is the raw message from the client: method, path, headers, body. It is Crystal's
+  `HTTP::Request`, and an endpoint reads it as `context.request`. An Azu request is the typed struct made from it.
+- **A runtime contract** is a separate, optional feature, `Azu::Contract`. It states what one of *your methods*
+  promises. [Runtime contracts are something else](#runtime-contracts-are-something-else) compares the two.
+
+## What happens to a call
+
+```mermaid
+flowchart TB
+    client["Client sends POST /users"] --> build{"Do the values fit the field types?"}
+    build -->|"no"| bad["400: call does not run"]
+    build -->|"yes"| rules{"Do the validate rules hold?"}
+    rules -->|"no"| invalid["422 with the failing fields: call does not run"]
+    rules -->|"yes"| call["call runs with create_user_request"]
+    run --> response["UserResponse is rendered and sent"]
+```
+
+The same example with four bodies sent to `POST /users`:
+
+| The client sends | Azu answers | Why |
+|---|---|---|
+| `{"name": "Ada", "email": "ada@example.com"}` | `200` | It fits the types and the rules |
+| `{"name": "A", "email": "ada@example.com"}` | `422` | The types fit, but `name` breaks `size: 2..100` |
+| `{"name": "Ada", "email": "ada@example.com", "age": "old"}` | `400` | `"old"` is not an `Int32` |
+| `{"name": "Ada"}` | `400` | `email` is not optional and is missing |
+
+The response half is checked earlier, by the compiler: a `call` that returns anything but a `UserResponse` does not
+build.
+
+## Runtime contracts are something else
+
+`Azu::Contract` borrows the word for a different job. A request checks what a *client* sends. A runtime contract checks
+what *your own code* does, method by method, with `expects`, `ensures` and `invariant`.
+
+| | Request and response | Runtime contract |
+|---|---|---|
+| You write | `include Azu::Request`, `include Azu::Response` | `include Azu::Contract` |
+| It describes | What an endpoint accepts and returns | What a method needs and guarantees |
+| It guards against | Bad input from outside | A bug in the program |
+| When it breaks | `400` or `422`: the client must fix the call | `500`: you must fix the code |
+| Do you need it? | Yes, for an endpoint that takes input | No, it is opt-in: `require "azu/contract"` |
+
+Learn requests and responses first. Every endpoint uses them. Add runtime contracts later, where a mistake is costly:
+[Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts).
+
+The rest of this page is about requests and responses only.
 
 ## The contract pattern
 
@@ -34618,83 +34912,43 @@ compile time, and a field is easy to miss.
 
 ### Contract approach
 
-With contracts, expectations are explicit:
+In Azu the input has a type of its own: the request. `CreateUserRequest` above answers every question the controller
+leaves open:
 
-<!-- prelude -->
-```crystal
-struct CreateUserRequest
-  include Azu::Request
+| Question | Where the request answers it |
+|---|---|
+| Which fields are allowed? | The `getter` lines |
+| What type is each one? | `String`, `Int32?` |
+| Which may be left out? | The ones whose type ends in `?`, or that have a default on the `getter` line |
+| What must be true of the values? | The `validate` lines |
 
-  getter name : String
-  getter email : String
-  getter age : Int32? # Optional
+The endpoint then names the request and the response, and that line is its contract:
+`include Azu::Endpoint(CreateUserRequest, UserResponse)`.
 
-  def initialize(@name = "", @email = "", @age = nil)
-  end
+## The request in detail
 
-  validate name, presence: true, size: 2..100
-  validate email, presence: true, match: /@/
-end
-```
+### Parts
 
-Everything about the input is in one place: the required fields, their types, the default values and the validation
-rules. The contract is:
-- Self-documenting
-- Validated automatically
-- Type-checked at compile time
+1. **Fields**: the `getter` lines, filled from what the client sent
+2. **Types**: Crystal types (`String`, `Int32`, and so on)
+3. **Optional fields**: a type that ends in `?`
+4. **Rules**: the `validate` lines, checked before `call` runs
 
-## Request contracts
+The `initialize` with defaults is there for you, not for the client: it lets a spec build a request by hand.
 
-A request contract defines what data an endpoint accepts. `CreateUserRequest` above has the four parts of one.
+### Where the values come from
 
-### Components
-
-1. **Fields** - Properties that will be populated
-2. **Types** - Crystal types (String, Int32, etc.)
-3. **Optionality** - Use `?` for optional fields
-4. **Validations** - Rules applied before processing
-
-### Parsing
-
-Request contracts are built from:
+Azu builds a request from:
 - JSON bodies (`application/json`)
 - Form data (`application/x-www-form-urlencoded`) and the query string
 
-Input that cannot be converted to the declared types is answered with `400` before `call` runs. Uploaded files of
-multipart forms are read from `params.files` in the endpoint rather than from the contract.
+Uploaded files of multipart forms are read from `params.files` in the endpoint rather than from the request.
 
-## Response contracts
+## The response in detail
 
-Response contracts define what endpoints return:
+A response is any struct that includes `Azu::Response` and has a `render` method, as `UserResponse` does.
 
-<!-- prelude -->
-```crystal
-struct User
-  getter id : Int64
-  getter name : String
-  getter email : String
-
-  def initialize(@id, @name, @email)
-  end
-end
-
-struct UserResponse
-  include Azu::Response
-
-  def initialize(@user : User)
-  end
-
-  def render
-    {
-      id:    @user.id,
-      name:  @user.name,
-      email: @user.email,
-    }.to_json
-  end
-end
-```
-
-### Components
+### Parts
 
 1. **Constructor** - Accepts data to render
 2. **Render method** - Produces output string
@@ -34718,11 +34972,11 @@ struct MyEndpoint
 end
 ```
 
-## Contract benefits
+## What you gain
 
 ### 1. Self-documentation
 
-Contracts document the API:
+A request documents the input of the API:
 
 ```crystal
 struct SearchRequest
@@ -34811,7 +35065,7 @@ end
 
 ### 4. Refactoring confidence
 
-Changing contracts triggers compile errors:
+Changing a request or a response triggers compile errors:
 
 <!-- skip -->
 ```crystal
@@ -34819,7 +35073,7 @@ Changing contracts triggers compile errors:
 struct UserResponse
   include Azu::Response
 
-  def initialize(@user : User)
+  def initialize(@id : Int64, @name : String)
   end
 end
 
@@ -34827,7 +35081,7 @@ end
 struct UserResponse
   include Azu::Response
 
-  def initialize(@user : User, @permissions : Array(String))
+  def initialize(@id : Int64, @name : String, @permissions : Array(String))
   end
 end
 
@@ -34836,7 +35090,7 @@ end
 
 ### 5. Testing
 
-A contract needs no server to test: construct it and ask `valid?` and `errors`.
+A request needs no server to test: construct it and ask `valid?` and `errors`.
 
 ```crystal
 require "spec"
@@ -34855,9 +35109,9 @@ describe CreateUserRequest do
 end
 ```
 
-## Empty contracts
+## Endpoints without input or output
 
-For endpoints without body data:
+An endpoint that reads nothing but its route parameters names the bare `Azu::Request`:
 
 ```crystal
 struct GetUserEndpoint
@@ -34869,12 +35123,12 @@ struct GetUserEndpoint
     # No request body to parse
     # Use params for route parameters
     id = params["id"].to_i64? || raise Azu::Response::NotFound.new("/users/#{params["id"]}")
-    UserResponse.new(User.new(id, "Ada", "ada@example.com"))
+    UserResponse.new(id, "Ada")
   end
 end
 ```
 
-For endpoints without response body:
+An endpoint that returns no body names `Azu::Response::Empty`:
 
 ```crystal
 struct DeleteUserEndpoint
@@ -34892,9 +35146,9 @@ end
 
 ## Composition
 
-Contracts can reference other types, as `CreateOrderRequest` does with `Array(OrderItem)`. A nested type includes
-both `JSON::Serializable` and `URI::Params::Serializable`, because a contract is built from JSON and from form input,
-and an endpoint that uses the contract does not compile without both.
+A request can hold other types, as `CreateOrderRequest` does with `Array(OrderItem)`. A nested type includes
+both `JSON::Serializable` and `URI::Params::Serializable`, because a request is built from JSON and from form input,
+and an endpoint that uses it does not compile without both.
 
 The endpoint reads the nested values with their types, with no casting, no string parsing and no `nil` surprises:
 
@@ -34930,9 +35184,9 @@ struct CreateOrderEndpoint
 end
 ```
 
-## Contract versioning
+## Versioning an API
 
-For API versioning, create separate contracts, and let each version's endpoints use their own:
+Write separate requests and responses for each version, and let each version's endpoints use their own:
 
 ```crystal
 module V1
@@ -35008,7 +35262,7 @@ Dynamic patterns are harder:
 params.permit!
 ```
 
-A contract must define all its fields. `JSON::Any` holds data that is truly dynamic:
+A request must define all its fields. `JSON::Any` holds data that is truly dynamic:
 
 ```crystal
 struct FlexibleRequest
@@ -35024,7 +35278,7 @@ end
 
 ### Comparison
 
-| Aspect | Implicit (params) | Explicit (contracts) |
+| Aspect | Implicit (params) | Explicit (request structs) |
 |--------|------------------|---------------------|
 | Discoverability | Low | High |
 | Type safety | None | Full |
@@ -35037,11 +35291,11 @@ end
 
 Contracts follow from Azu's goals: explicit code over implicit conventions, errors found at compile time rather than
 at runtime, documentation that is the code itself (types do not go out of date), and code that is easy to verify,
-since a contract can be tested on its own.
+since a request can be tested on its own.
 
 ## Best practices
 
-1. **One contract per use case**
+1. **One request per use case**
    ```text
    struct CreateUserRequest    # For creation
    struct UpdateUserRequest    # For updates (might have optional fields)
@@ -35053,7 +35307,7 @@ since a contract can be tested on its own.
    struct ProductListResponse    # Clear output
    ```
 
-3. **Keep contracts focused**
+3. **Keep responses focused**
    ```text
    # Good: focused response
    struct UserResponse
@@ -35074,6 +35328,8 @@ since a contract can be tested on its own.
 - [Type safety](/azu/explanation/architecture/type-safety)
 - [Request](/azu/reference/api/request)
 - [Response](/azu/reference/api/response)
+- [Validate requests](/azu/how-to/validation/validate-requests)
+- [Runtime contracts](/azu/reference/api/contracts): `Azu::Contract`, for the promises of your own methods
 
 ---
 
@@ -36433,7 +36689,7 @@ end
 The contract is the documentation of the expected input, and the compiler holds the code to it: every use of `name`
 is a `String`, and `age` is checked for `nil` before use. At runtime Azu parses the request into those types and
 answers `400` for input that cannot be converted, then runs the `validate` rules and answers `422` for input that
-breaks them, both before `call` runs. [Contracts](/azu/explanation/concepts/contracts) explains the pattern in full.
+breaks them, both before `call` runs. [Requests, responses and contracts](/azu/explanation/concepts/contracts) explains the pattern in full.
 
 ## Responses
 
@@ -36658,7 +36914,7 @@ generic code instead of checking types at runtime (for measurements, see
 
 ## See also
 
-- [Contracts](/azu/explanation/concepts/contracts)
+- [Requests, responses and contracts](/azu/explanation/concepts/contracts)
 - [Request](/azu/reference/api/request)
 - [Response](/azu/reference/api/response)
 
@@ -37723,7 +37979,8 @@ Azu is at 1.x. [Everything in the box](/azu/explanation/features) describes each
   [Runs](/azu/reference/api/runs).
 - `Azu::LLM.call` accounts for each model call by the prompt's digest, never its text, and replays its answer in a
   retried step. See [LLM calls](/azu/reference/api/llm).
-- `Azu::AI` asks Claude, OpenAI, Gemini, Grok or a model server of your own, with answers typed by a request contract.
+- `Azu::AI` asks Claude, OpenAI, Gemini, Grok or a model server of your own, with answers typed by a request contract,
+  or streamed to the page as they are written.
   See [AI](/azu/reference/api/ai).
 - Model checks that read the durable runs and the routes' access rules without running them: a wait with no
   timeout, a missing compensation, a write an agent can make for no person. See [Verify](/azu/reference/api/verify).
@@ -37737,7 +37994,7 @@ Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 - [Mail](/azu/reference/api/mail), [Vite](/azu/reference/templates/vite), [Inertia](/azu/reference/api/inertia)
   and [Feature flags](/azu/reference/api/features).
 - The [CQL bridge](/azu/reference/api/cql-bridge) and the [JoobQ bridge](/azu/reference/api/joobq-bridge).
-- Runtime [Contracts](/azu/reference/api/contracts) (`expects`, `ensures`, `invariant`), their lock file, and
+- [Runtime contracts](/azu/reference/api/contracts) (`expects`, `ensures`, `invariant`), their lock file, and
   property cases built from a request contract's `validate` rules (`Contract.check`).
 
 ### Testing and debugging

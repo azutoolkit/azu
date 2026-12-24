@@ -153,7 +153,7 @@
 <li>
           <h3>Runtime contracts <span class="tag">opt-in: azu/contract</span></h3>
           <p><code>expects</code>, <code>ensures</code> and <code>invariant</code> state what a method promises, and every call checks it. <code>Contract.check</code> tests an endpoint with cases made from its request's <code>validate</code> rules, and a lockfile pins the text of every promise.</p>
-          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/contracts">Contracts</a> <a href="https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts">Guard behavior with contracts</a></p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/contracts">Runtime contracts</a> <a href="https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts">Guard behavior with contracts</a></p>
         </li>
 <li>
           <h3>Problem documents</h3>
@@ -503,7 +503,7 @@
         </li>
 <li>
           <h3>Asking a model <span class="tag">opt-in: azu/ai</span></h3>
-          <p><code>Azu::AI.ask</code> asks Claude, OpenAI, Gemini, Grok or a model server of your own. An answer can be a request contract, checked by its <code>validate</code> rules and sent back once when it breaks one. Calls are counted, busy providers are asked again, and specs use a fake.</p>
+          <p><code>Azu::AI.ask</code> asks Claude, OpenAI, Gemini, Grok or a model server of your own. An answer can be a request contract, checked by its <code>validate</code> rules and sent back once when it breaks one. <code>AI.stream</code> shows an answer while it is written, in an event stream or a Spark component, and stops the call when the reader leaves. Calls are counted, busy providers are asked again, and specs use a fake.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/ai">AI</a></p>
         </li>
 <li>
