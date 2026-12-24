@@ -528,7 +528,7 @@ describe "Azu::AI.events" do
   {1, 3}.each do |threads|
     it "stops the call when the reader leaves (#{threads} server threads)" do
       thinker = Azu::AI.config.client = StreamSpec::Thinker.new
-      server = Azu::ThreadedServer.new(Azu::App.default.dispatcher(Azu::Testing::Client.default_handlers), threads)
+      server = Azu::ThreadedServer.new(Azu::App.default.dispatcher(Azu::Testing::Client.default_handlers), threads).as(HTTP::Server)
       address = server.bind_tcp("127.0.0.1", 0)
       spawn { server.listen }
       reader = TCPSocket.new("127.0.0.1", address.port)
