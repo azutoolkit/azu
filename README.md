@@ -124,6 +124,44 @@ blog/
 
 **Contracts are checked before your code.** A request that fails validation never reaches `call`: bad values get a `422` problem document, a request that cannot be built at all gets a `400`. See [Handle validation errors](docs/how-to/validation/handle-validation-errors.md).
 
+**Methods can make promises too.** `require "azu/contract"` adds three lines to any type: `expects` is checked before a call, `ensures` after it, and `invariant` after every method that has a contract:
+
+<!-- prelude -->
+```crystal
+require "azu/contract"
+
+class Account
+  include Azu::Contract
+
+  getter balance : Int32 = 10
+
+  expects(:withdraw) { amount > 0 }
+  ensures(:withdraw, old: balance) { |left, was| left == was - amount }
+  invariant { balance >= 0 }
+
+  def withdraw(amount : Int32) : Int32
+    @balance -= amount
+  end
+end
+```
+
+A broken promise raises `Azu::Contract::Violation`, and the log names the contract and the values it saw:
+
+```crystal
+account = Account.new
+account.withdraw(3) # => 7
+
+account.withdraw(-1)
+# raises Azu::Contract::Violation:
+# Account#withdraw expects amount > 0 did not hold
+
+account.withdraw(50)
+# raises Azu::Contract::Violation:
+# Account invariant balance >= 0 (after #withdraw) did not hold
+```
+
+It works on an endpoint's `call` as well, `Azu::Contract.check` tests an endpoint with cases made from its request's `validate` rules, and the text of every promise can be pinned in a lockfile, so loosening one shows up in review. Contracts check the calls that run; they do not prove a method correct. See [Guard behavior with contracts](docs/how-to/testing/guard-behavior-with-contracts.md).
+
 **Links and forms follow your routes.** Each endpoint generates template helpers from its verb and type, so renaming a route updates every link:
 
 ```jinja
@@ -223,6 +261,7 @@ Features marked *opt-in* need their own `require`. The [full list](docs/explanat
 |---|---|---|
 | Routing | Typed endpoints, segment-tree router, `scope`, `mount`, apps as values (`Azu::App`) | [Router](docs/reference/api/router.md), [App](docs/reference/api/app.md) |
 | Contracts | `Azu::Request` with validation rules, typed params, uploads, `422` problem documents | [Request](docs/reference/api/request.md) |
+| Runtime contracts | `expects`, `ensures` and `invariant` on any method, property cases from `validate` rules, a lockfile of promises (*opt-in* `azu/contract`) | [Contracts](docs/reference/api/contracts.md) |
 | Responses | Content negotiation, streaming and server-sent events, error classes and pages | [Response](docs/reference/api/response.md), [Streaming](docs/reference/api/streaming.md) |
 | Real-time | Channels, `PubSub` (memory or Redis), presence, Spark live views | [Channel](docs/reference/api/channel.md), [Presence](docs/reference/api/presence.md), [Spark](docs/explanation/spark-live-views.md) |
 | Templates | Jinja (Crinja), preloaded at boot outside development, form, link, asset, date, number, HTML and i18n helpers | [Helpers](docs/reference/templates/helpers.md) |
