@@ -83,7 +83,7 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    chart's `svg` is in the page.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
    that are in the image.
-6. `joobqui-overview`, `-queues`, `-dead-letters` and `-workflow` (the JoobQ page) are the JoobQUI console from
+6. `joobqui-overview`, `-queues`, `-dead-letters` and `-workflow` (the JoobQ and JoobQUI pages) are the JoobQUI console from
    `azutoolkit/joobqui` in mock mode, the way its own `docs/scripts/screenshots.mjs` takes them:
    `NUXT_PUBLIC_MOCK_MODE=true pnpm dev --port 3311` in `frontend/`, then Playwright at 1440x920,
    `deviceScaleFactor: 2`, dark (`localStorage` `joobqui.theme` = `dark`), on `/`, `/queues`, `/dlq` and the Graph tab
