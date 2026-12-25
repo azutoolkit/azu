@@ -16,7 +16,15 @@ use tauri::Manager;
 
 /// Held while the app is open. The system lets go of it when the shell ends, however it ends.
 pub struct Instance {
-    _lock: fs::File,
+    lock: fs::File,
+}
+
+impl Drop for Instance {
+    fn drop(&mut self) {
+        // closing the file is not enough while a program that is being started still has a copy of it
+        // SAFETY: the file is open
+        unsafe { libc::flock(self.lock.as_raw_fd(), libc::LOCK_UN) };
+    }
 }
 
 /// Makes this the one open app of its data folder. If another is open, that one's window comes to the front instead.
@@ -24,9 +32,7 @@ pub fn claim(data: &Path, run: &Path, app: &tauri::AppHandle) -> Result<Option<I
     let app = app.clone();
     claim_with(data, run, move || {
         if let Some(window) = app.get_webview_window("main") {
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
+            let _ = crate::features::show(&window);
         }
     })
 }
@@ -50,7 +56,7 @@ fn claim_with(data: &Path, run: &Path, on_second: impl Fn() + Send + 'static) ->
     lock.rewind()?;
     lock.write_all(path.as_os_str().as_bytes())?;
     std::thread::spawn(move || listener.incoming().flatten().for_each(|_| on_second()));
-    Ok(Some(Instance { _lock: lock }))
+    Ok(Some(Instance { lock }))
 }
 
 #[cfg(test)]
@@ -69,6 +75,8 @@ mod tests {
         assert!(first.is_some());
         assert!(claim_with(home.path(), &two, || {}).unwrap().is_none());
         told.recv_timeout(Duration::from_secs(5)).unwrap();
+        // a program that is being started has a copy of every open file for a moment
+        let _copy = first.as_ref().unwrap().lock.try_clone().unwrap();
         drop(first);
         assert!(claim_with(home.path(), &two, || {}).unwrap().is_some());
     }

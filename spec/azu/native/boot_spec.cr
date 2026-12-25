@@ -14,6 +14,7 @@ private def installed(&)
   yield data
 ensure
   before.try &.each { |name, value| ENV[name] = value }
+  Azu::Native.person_environment = nil
   FileUtils.rm_rf(data) if data
 end
 
@@ -61,6 +62,20 @@ describe "Azu::Native.boot" do
       Azu::Native.boot(secrets: ["SPEC_SECRET"])
       ENV["DATABASE_URL"].should eq "sqlite3://./db/dev.db"
       ENV["SPEC_SECRET"]?.should be_nil
+    end
+  end
+
+  it "keeps the person's environment apart from the app's, for the programs the app starts" do
+    installed do
+      ENV["DATABASE_URL"] = "postgres://the-persons-own/db"
+      ENV.delete("CRYSTAL_ENV")
+      Azu::Native.boot(secrets: ["SPEC_SECRET"])
+      theirs = Azu::Native.person_environment
+      theirs["DATABASE_URL"].should eq "postgres://the-persons-own/db"
+      theirs["PATH"].should eq ENV["PATH"]
+      theirs.has_key?("SPEC_SECRET").should be_false
+      theirs.has_key?("CRYSTAL_ENV").should be_false
+      theirs.keys.select(&.starts_with?("AZU_NATIVE_")).should be_empty
     end
   end
 

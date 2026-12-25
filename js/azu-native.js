@@ -1,16 +1,31 @@
 // What a page needs in the desktop shell of a native Azu app (native/shell). It is loaded before the page's own code.
 //
-// The page lives at the private address app://localhost, where a webview leaves four things out. They are filled in
+// The page lives at the private address app://localhost, where a webview leaves a few things out. They are filled in
 // here with the browser's own interfaces, so the page's code is the same as on the web:
 //
 // - a file, blob or form as the body of a request (WebKitGTK crashes on one): it is sent as bytes;
 // - WebSocket: carried by the shell;
 // - EventSource, and fetch of an event stream: carried by the shell too, as a webview hands over a private address's
-//   response only when it is complete.
+//   response only when it is complete;
+// - alert and confirm on macOS, where a webview shows nothing and every question is answered with no.
 (() => {
   if (window.top !== window || !window.__TAURI__) return;
   const { invoke, Channel } = window.__TAURI__.core;
   const isOurs = (url) => url.host === location.host && ["app:", "ws:", "wss:"].includes(url.protocol);
+
+  // --- questions ---
+
+  if (navigator.platform.startsWith("Mac")) {
+    // only a synchronous request can hold up the page's code until the person has answered
+    const ask = (kind, text) => {
+      const request = new XMLHttpRequest();
+      request.open("POST", `/_azu/${kind}`, false);
+      request.send(String(text ?? ""));
+      return request.responseText === "true";
+    };
+    window.alert = (text) => void ask("alert", text);
+    window.confirm = (text) => ask("confirm", text);
+  }
 
   // --- bodies ---
 

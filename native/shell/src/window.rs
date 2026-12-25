@@ -2,7 +2,7 @@ use crate::{
     assets::Assets,
     backend::{message, Backend, PAGE},
     cookies::Jar,
-    failure,
+    dialogs, failure,
     files::RunDir,
     instance::Instance,
     process,
@@ -128,8 +128,7 @@ impl Serving {
 
     async fn answer(&self, request: Request<Vec<u8>>) -> Response<Vec<u8>> {
         let path = request.uri().path().to_string();
-        // a frame of another site must not act as the page
-        if request.headers().get(header::ORIGIN).is_some_and(|origin| origin != PAGE && origin != "null") {
+        if is_foreign(&request) {
             return message(403, "Only the app's own pages may ask.");
         }
         match self.ready().await {
@@ -169,9 +168,30 @@ pub fn protocol(serving: Arc<Serving>) -> Protocol {
                 request.headers_mut().insert(header::REFERER, page);
             }
         }
-        let serving = serving.clone();
-        tauri::async_runtime::spawn(async move { responder.respond(serving.answer(request).await) });
+        let (serving, app) = (serving.clone(), context.app_handle().clone());
+        tauri::async_runtime::spawn(async move {
+            responder.respond(match request.uri().path() {
+                path @ ("/_azu/alert" | "/_azu/confirm") if !is_foreign(&request) => {
+                    ask(&app, path == "/_azu/confirm", request.body()).await
+                }
+                _ => serving.answer(request).await,
+            })
+        });
     })
+}
+
+/// Whether a frame of another site asks. It must not act as the page.
+fn is_foreign(request: &Request<Vec<u8>>) -> bool {
+    request.headers().get(header::ORIGIN).is_some_and(|origin| origin != PAGE && origin != "null")
+}
+
+/// `alert` and `confirm` of a page on macOS, where a webview leaves them to its program (see `js/azu-native.js`).
+async fn ask(app: &AppHandle, is_question: bool, text: &[u8]) -> Response<Vec<u8>> {
+    let button = |text: &str| is_question.then(|| text.to_owned());
+    let text = String::from_utf8_lossy(text).into_owned();
+    let asked = dialogs::Message { text, ok: button("OK"), cancel: button("Cancel"), ..Default::default() };
+    let is_agreed = dialogs::message(app, asked).await.unwrap_or(false);
+    message(200, if is_agreed { "true" } else { "false" })
 }
 
 /// Opens the first window of `tauri.conf.json` at the app's home page.

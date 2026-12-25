@@ -5,7 +5,7 @@ description: "Azu::Native: run an Azu application as a native desktop app on mac
 # Native apps
 
 {% hint style="warning" %}
-Native apps are **experimental**. The parts described here work on Linux; macOS is built and tested in CI only.
+Native apps are **experimental**. It was tried in real windows on Linux; on macOS only its tests run, in CI.
 {% endhint %}
 
 `require "azu/native"` lets an application run in a desktop window. A desktop shell, the Rust crate in
@@ -51,13 +51,105 @@ decide where its data goes. In development the project's own values are kept.
 | `Azu::Native.data_dir` | `Path` | the folder for this person's files; raises `Native::Error` outside the shell |
 | `Azu::Native.call(name, arguments, timeout)` | `JSON::Any` | asks the shell; `timeout: nil` waits, as for a person |
 | `Azu::Native.on(event) { \|data\| }` | `Nil` | calls the block for each event of the shell |
+| `Azu::Native.on_ready { }` | `Nil` | calls the block once the shell is there; never without one |
+| `Azu::Native.available?` | `Bool` | whether native calls can be made: in the shell, or in `Native.fake` |
+| `Azu::Native.quit` | `Nil` | closes the app |
 
 `config.native.call_timeout` (10 seconds) is the default timeout.
 
 A call raises `Native::Unsupported` when there is no shell or it does not know the call, `Native::Failed` when it tried
 and could not, `Native::TimeoutError`, or `Native::Disconnected` when the shell has closed.
 
-### The shell
+## Native features
+
+They work in any endpoint, job or channel. What belongs to the whole app is set in `on_ready`: an initializer runs before
+the shell is connected.
+
+```crystal
+require "azu"
+require "azu/native"
+
+Azu::Native.on_ready do
+  Azu::Native.menu do |bar|
+    bar.submenu "File" do |file|
+      file.item("New note", keys: "CmdOrCtrl+N") { Azu::Native::Window.visit("/notes/new") }
+      file.separator
+      file.role :quit
+    end
+    bar.submenu("Edit", &.roles(:undo, :redo, :separator, :cut, :copy, :paste, :select_all))
+  end
+  Azu::Native.tray("Notes", &.item("Open") { Azu::Native::Window.show })
+  Azu::Native.shortcut("CmdOrCtrl+Shift+N") { Azu::Native::Window.show }
+end
+```
+
+| Call | Notes |
+|---|---|
+| `Native::Dialog.open(title, multiple:, directory:, types:)` | the chosen files as `Array(Path)`, empty when cancelled |
+| `Native::Dialog.folder(title, directory:)`, `.save(title, name:, directory:, types:)` | a `Path`, or nil |
+| `Native::Dialog.message(text, title:, kind:)`, `.confirm(text, title:, kind:, ok:, cancel:)` | `confirm` is a `Bool`; closing the window is a no |
+| `Native.notify(title, body)` | plain text |
+| `Native.menu { }`, `Native.tray(tooltip) { }`, `Native.remove_tray` | call again to change them |
+| `Native.shortcut(keys) { }`, `Native.remove_shortcut(keys)` | keys that work while another program is in front |
+| `Native::Window.show`, `.hide`, `.title=`, `.visit(path)` | `visit` opens a page of the app |
+| `Native::Keychain.get(name)`, `.set(name, value)`, `.delete(name)` | the system's store for secrets |
+| `Native::Updater.check`, `.install { \|percent\| }`, `.restart` | signed updates |
+
+On macOS, put the entries of the Edit menu in the menu as above: without them Cmd+C and Cmd+V do not work in the window.
+
+### Terminal
+
+`Native::Terminal` runs a program on a terminal of its own; `Native::TerminalChannel` connects one to a page.
+
+```crystal
+require "azu"
+require "azu/native"
+
+class ShellChannel < Azu::Native::TerminalChannel
+  ws "/terminal"
+
+  def start(columns : Int32, rows : Int32) : Azu::Native::Terminal
+    Azu::Native::Terminal.new(directory: Path.home, columns: columns, rows: rows)
+  end
+end
+```
+
+The page connects with `?columns=120&rows=40`. Binary messages are the terminal's bytes, both ways. Text messages are
+JSON:
+
+| From | Message | Meaning |
+|---|---|---|
+| page | `{"ack": 1}` | so many binary messages were drawn |
+| page | `{"resize": [120, 40]}` | the new size, in cells |
+| app | `{"exit": 0}`, `{"exit": null, "signal": "HUP"}` | the program has ended |
+| app | `{"error": "..."}` | it did not start |
+
+A page has to send `ack`: after 16 messages without one the output waits, so a program that prints without end does not
+fill memory. With [xterm.js](https://xtermjs.org):
+
+```javascript
+socket.binaryType = "arraybuffer";
+socket.onmessage = ({ data }) => {
+  if (typeof data !== "string") terminal.write(new Uint8Array(data), () => socket.send('{"ack":1}'));
+};
+terminal.onData((text) => socket.send(new TextEncoder().encode(text)));
+terminal.onResize(({ cols, rows }) => socket.send(JSON.stringify({ resize: [cols, rows] })));
+```
+
+Closing the page ends the programs in its terminal. They run in the environment the person opened the app with, without
+the app's secrets. Outside the desktop shell a terminal raises `Native::Unsupported`: a web server must not offer one by
+mistake.
+
+### Where a feature is missing
+
+| Feature | Where |
+|---|---|
+| Global shortcuts | `Unsupported` on Linux with Wayland |
+| Tray | not shown by every Linux desktop, GNOME without an extension among them |
+| Keychain | on Linux `Failed` without a keyring service; nothing is written to a file instead |
+| Updates | `Unsupported` without `plugins.updater` in `tauri.conf.json`: `pubkey` and `endpoints`, as for any Tauri app |
+
+## The shell
 
 The shell reads `plugins.azu` in its `tauri.conf.json`:
 
@@ -79,6 +171,7 @@ started in the resource folder `app`, where it finds its `public/`.
 | Client address | none: `Handler::Throttle` lets requests pass, with one warning |
 | Event streams | `EventSource`, or `fetch` with `Accept: text/event-stream`; another streamed response arrives when it is complete |
 | Links to other sites | open in the person's browser |
+| `alert`, `confirm` | the system's dialog; `prompt` does nothing on macOS |
 
 ## Security
 
