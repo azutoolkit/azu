@@ -140,11 +140,14 @@ describe Azu::Native::Terminal do
   end
 
   it "shows the program none of the app's own files" do
-    file = File.open(__FILE__)
-    file.fd.should be > 2
-    terminal = shell("ls /dev/fd | tr '\\n' ' '; echo done.")
-    read_until(terminal, "done.").should eq "0 1 2 3 done.\r\n" # 3 is the folder `ls` reads
-    file.close
+    list = "ls /dev/fd | tr '\\n' ' '; echo done."
+    # what the app was started with goes to every program; CI's macOS machines have such files
+    inherited = IO::Memory.new
+    Process.run("/bin/bash", ["-c", list], input: Process::Redirect::Close, output: inherited, error: Process::Redirect::Close)
+    files = Array.new(20) { File.open(__FILE__) }
+    terminal = shell(list)
+    read_until(terminal, "done.").split.should eq inherited.to_s.split
+    files.each(&.close)
   end
 
   it "says what cannot be started" do
