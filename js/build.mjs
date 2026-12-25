@@ -1,10 +1,11 @@
-// Builds the shipped Spark client from the readable source.
+// Builds the shipped browser scripts from the readable sources: the Spark client, and the page script of the
+// desktop shell (native/shell).
 //
-//   node build.mjs           write ../src/azu/spark/client/azu_spark.js
-//   node build.mjs --check   build in memory and fail when the checked-in script differs
+//   node build.mjs           write every artifact of SCRIPTS
+//   node build.mjs --check   build in memory and fail when a checked-in script differs
 //
-// The output is a minified ES2022 IIFE whose first line records the SHA-256 of azu-spark.js; a
-// Crystal spec compares that hash with the source, so a script that was not rebuilt after an edit
+// Each output is a minified ES2022 IIFE whose first line records the SHA-256 of its source; Crystal specs
+// compare that hash with the source, so a script that was not rebuilt after an edit
 // fails `crystal spec` without node. esbuild is pinned in package.json/package-lock.json, which
 // keeps the output reproducible. Application developers never run this: the result is checked in.
 import { createHash } from "node:crypto";
@@ -14,10 +15,13 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const source = resolve(here, "azu-spark.js");
-const artifact = resolve(here, "../src/azu/spark/client/azu_spark.js");
+const SCRIPTS = {
+  "azu-spark": "src/azu/spark/client/azu_spark.js",
+  "azu-native": "native/shell/page/azu_native.js",
+};
 
-export async function render() {
+export async function render(name = "azu-spark") {
+  const source = resolve(here, `${name}.js`);
   const sha = createHash("sha256").update(readFileSync(source)).digest("hex");
   const { outputFiles } = await build({
     entryPoints: [source],
@@ -27,23 +31,26 @@ export async function render() {
     target: "es2022",
     legalComments: "none",
     write: false,
-    outfile: "azu_spark.js",
+    outfile: `${name}.js`,
   });
-  return `/*! azu-spark src-sha256:${sha} (built from js/azu-spark.js by js/build.mjs; do not edit) */\n${outputFiles[0].text}`;
+  return `/*! ${name} src-sha256:${sha} (built from js/${name}.js by js/build.mjs; do not edit) */\n${outputFiles[0].text}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const built = await render();
-  if (process.argv.includes("--check")) {
-    let current = "";
-    try { current = readFileSync(artifact, "utf8"); } catch { /* missing counts as different */ }
-    if (current !== built) {
-      console.error("src/azu/spark/client/azu_spark.js is stale: run `npm run build` in js/ and commit the result");
-      process.exit(1);
+  for (const [name, path] of Object.entries(SCRIPTS)) {
+    const artifact = resolve(here, "..", path);
+    const built = await render(name);
+    if (process.argv.includes("--check")) {
+      let current = "";
+      try { current = readFileSync(artifact, "utf8"); } catch { /* missing counts as different */ }
+      if (current !== built) {
+        console.error(`${path} is stale: run \`npm run build\` in js/ and commit the result`);
+        process.exit(1);
+      }
+      console.log(`${path} is up to date`);
+    } else {
+      writeFileSync(artifact, built);
+      console.log(`wrote ${artifact} (${built.length} bytes)`);
     }
-    console.log("azu_spark.js is up to date");
-  } else {
-    writeFileSync(artifact, built);
-    console.log(`wrote ${artifact} (${built.length} bytes)`);
   }
 }

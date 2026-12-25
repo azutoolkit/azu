@@ -33,6 +33,7 @@ jobs:
       code: ${{ steps.classify.outputs.code }}
       docs: ${{ steps.classify.outputs.docs }}
       spark: ${{ steps.classify.outputs.spark }}
+      native: ${{ steps.classify.outputs.native }}
     steps:
       - id: classify
         env:
@@ -43,16 +44,18 @@ jobs:
           SHA: ${{ github.sha }}
           REF: ${{ github.ref }}
         run: |
-          code=false; docs=false; spark=false; files=""
-          # Sets code, docs and spark from a list of changed paths, one per line.
+          code=false; docs=false; spark=false; native=false; files=""
+          # Sets code, docs, spark and native from a list of changed paths, one per line.
           classify() {
             while IFS= read -r f; do
               case "$f" in
                 # The website has its own workflow (website.yml), which builds and checks it.
                 website/*|.github/workflows/website.yml) ;;
-                .github/workflows/*) code=true; docs=true; spark=true ;;
+                .github/workflows/*) code=true; docs=true; spark=true; native=true ;;
                 docs/*|README.md|scripts/check_doc*|scripts/mermaid/*) docs=true ;;
+                js/azu-native.js|js/test/native*) spark=true; native=true ;;
                 js/*) spark=true ;;
+                native/*) native=true; spark=true; code=true ;;
                 src/azu/spark/client/*) spark=true; code=true ;;
                 .claude/*|.github/ISSUE_TEMPLATE/*|.github/*.md|LICENSE) ;;
                 */*) code=true ;;
@@ -69,21 +72,21 @@ jobs:
           # GitHub lists at most 300 files of a comparison: a longer list is incomplete, so everything runs.
           [ "$(grep -c . <<< "$files")" -ge 300 ] && files=""
           if [ -z "$files" ]; then
-            code=true; docs=true; spark=true
+            code=true; docs=true; spark=true; native=true
           else
             classify "$files"
           fi
           # Code that no release covers yet makes this push code too, so it is tested and released. Only `code` is
-          # taken from it: docs and the Spark client run for what this push changed. Without a release, or on an
+          # taken from it: docs, the Spark client and the desktop shell run for what this push changed. Without a release, or on an
           # API error, nothing is added.
           if [ "$code" = false ] && [ "$EVENT" = push ] && [ "$REF" = refs/heads/master ]; then
             released=$(gh api "repos/$REPO/releases/latest" --jq '.tag_name') || released=""
             if [ -n "$released" ]; then
               unreleased=$(gh api --paginate "repos/$REPO/compare/$released...$SHA" --jq '.files[].filename') || unreleased=""
               if [ -n "$unreleased" ]; then
-                saved_docs=$docs; saved_spark=$spark
+                saved_docs=$docs; saved_spark=$spark; saved_native=$native
                 classify "$unreleased"
-                docs=$saved_docs; spark=$saved_spark
+                docs=$saved_docs; spark=$saved_spark; native=$saved_native
                 [ "$code" = true ] && echo "code merged since $released is not released yet"
               fi
             fi
@@ -91,12 +94,18 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
           echo "spark=$spark" >> "$GITHUB_OUTPUT"
-          echo "code=$code docs=$docs spark=$spark"
+          echo "native=$native" >> "$GITHUB_OUTPUT"
+          echo "code=$code docs=$docs spark=$spark native=$native"
 
   spark-client:
     needs: changes
     if: needs.changes.outputs.spark == 'true'
     uses: ./.github/workflows/spark-client.yml
+
+  native-shell:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/native-shell.yml
 
   test:
     needs: changes
@@ -396,7 +405,7 @@ jobs:
   # A job the diff skipped does not hold it back.
   ci-passed:
     name: ci-passed
-    needs: [changes, spark-client, test, test-latest, test-mt, docs, docs-diagrams]
+    needs: [changes, spark-client, native-shell, test, test-latest, test-mt, docs, docs-diagrams]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -423,6 +432,7 @@ jobs:
     needs:
       - changes
       - spark-client
+      - native-shell
       - test
       - test-latest
       - test-mt

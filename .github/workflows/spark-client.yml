@@ -1,9 +1,9 @@
 name: Spark client
 
-# Rebuilds the Spark browser client from js/azu-spark.js and fails when the checked-in script
+# Rebuilds the Spark browser client (and the desktop shell's page script, js/azu-native.js) and fails when the checked-in script
 # (src/azu/spark/client/azu_spark.js) or the typings differ, and runs the node unit tests. The
 # Crystal suite needs no node. Crystal CI calls this workflow, and only when the client or its tooling changed
-# (js/**, src/azu/spark/client/**, or a workflow); it has no push trigger of its own, which ran it twice.
+# (js/**, src/azu/spark/client/**, native/**, or a workflow); it has no push trigger of its own, which ran it twice.
 on:
   workflow_call:
   workflow_dispatch:
@@ -35,4 +35,4 @@ jobs:
       - name: Rebuild the script and typings; fail on a diff
         run: |
           npm run build
-          git diff --exit-code -- . ../src/azu/spark/client
+          git diff --exit-code -- . ../src/azu/spark/client ../native/shell/page
