@@ -223,7 +223,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
-| Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [AI](/azu/reference/api/ai) · [LLM calls](/azu/reference/api/llm) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Inertia](/azu/reference/api/inertia) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
+| Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [AI](/azu/reference/api/ai) · [LLM calls](/azu/reference/api/llm) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Inertia](/azu/reference/api/inertia) · [Native apps](/azu/reference/api/native) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
 | Testing | [Testing](/azu/reference/api/testing) · [Simulation](/azu/reference/api/sim) · [Flight Recorder](/azu/reference/api/flight-recorder) |
 | Development | [Dev tools](/azu/reference/dev/azu-dev) (`azu/dev`) · [Database dashboard](/azu/reference/database-dashboard) |
 | Releases | [Breaking changes](/azu/reference/breaking-changes): what changed in each version and how to adapt |
@@ -720,6 +720,7 @@ A feature marked **opt-in** needs its own `require`; `require "azu"` alone does 
 - **Built-in helpers.** Forms with CSRF fields, links, assets, dates, numbers and HTML filters; register your own with `Azu::Helpers.filter` and `.function`. [Template helpers](/azu/reference/templates/helpers).
 - **Vite (opt-in: `azu/vite`).** `vite_tags` loads scripts and styles from the Vite dev server, with hot module replacement, in development and from the build's manifest elsewhere; a deploy without the entries it declares refuses to boot. [Vite](/azu/reference/templates/vite), [Use Vite](/azu/how-to/templates/use-vite).
 - **Inertia (opt-in: `azu/inertia`).** Endpoints answer with a JavaScript page component and typed props; the handler covers asset versions, redirects and partial reloads, and a failed request contract comes back to the form as `props.errors`. [Inertia](/azu/reference/api/inertia), [Build Inertia pages](/azu/how-to/endpoints/build-inertia-pages).
+- **Native apps (opt-in: `azu/native`, experimental).** The same application runs in a desktop window on macOS and Linux: a shell in `native/shell` passes the window's requests to it over a private Unix socket, and no network port is opened. [Native apps](/azu/reference/api/native).
 - **Internationalization.** `t` and `l` helpers over YAML locale files, and `Handler::Locale` to pick the locale from `Accept-Language`. [i18n helpers](/azu/reference/templates/helpers#i18n-helpers).
 - **Markup components.** `Azu::Component` and the `Azu::Markup` DSL write static HTML in plain Crystal (live, stateful ones are Spark components). [Component](/azu/reference/api/component).
 
@@ -21760,6 +21761,113 @@ shows how to give them an identity.
 
 * [Simulation](/azu/reference/api/sim)
 * [Deterministic simulation](/azu/explanation/simulation)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/native -->
+# Native apps
+
+::: warning
+Native apps are **experimental**. The parts described here work on Linux; macOS is built and tested in CI only.
+:::
+
+`require "azu/native"` lets an application run in a desktop window. A desktop shell, the Rust crate in
+`native/shell`, opens the window at `app://localhost/`, starts the application and passes the window's requests to it
+over a private Unix socket. **No network port is opened.** The router, handlers, sessions, channels and pages stay as
+they are.
+
+Without the shell the module changes nothing: the same program is a web server.
+
+```crystal
+require "azu/env"
+require "azu/native/boot"
+
+Azu::Native.boot(secrets: ["CSRF_SECRET", "SESSION_SECRET"])
+Azu::Env.load_all
+
+require "azu"
+require "azu/native"
+```
+
+## What an installed app gets
+
+An installed app has no deployment to configure it, so `Azu::Native.boot` prepares what a server gets from one. Call it
+before `require "azu"`, which reads the environment.
+
+| Value | In an installed app |
+|---|---|
+| `CRYSTAL_ENV` | `production` |
+| the names in `secrets:` | random, made on the first start and kept in `secrets.json` (mode 0600) in the data folder |
+| `DATABASE_URL` | the SQLite file `database:` (default `app.db`) in the data folder; `database: nil` leaves it alone |
+
+These replace variables of the same name: a `DATABASE_URL` exported in the terminal an app is started from does not
+decide where its data goes. In development the project's own values are kept.
+
+## API
+
+### `Azu::Native`
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Azu::Native.boot(secrets = [], database = "app.db")` | `Nil` | does nothing outside the shell |
+| `Azu::Native.running?` | `Bool` | whether the shell started this program |
+| `Azu::Native.data_dir` | `Path` | the folder for this person's files; raises `Native::Error` outside the shell |
+| `Azu::Native.call(name, arguments, timeout)` | `JSON::Any` | asks the shell; `timeout: nil` waits, as for a person |
+| `Azu::Native.on(event) { \|data\| }` | `Nil` | calls the block for each event of the shell |
+
+`config.native.call_timeout` (10 seconds) is the default timeout.
+
+A call raises `Native::Unsupported` when there is no shell or it does not know the call, `Native::Failed` when it tried
+and could not, `Native::TimeoutError`, or `Native::Disconnected` when the shell has closed.
+
+### The shell
+
+The shell reads `plugins.azu` in its `tauri.conf.json`:
+
+| Setting | Meaning |
+|---|---|
+| `server` | the application's program, as named in `bundle.externalBin` |
+| `arguments` | what it is started with |
+| `assets`, `forward` | for a user interface built to files: its resource folder, and the paths that still go to the application, such as `/v1/` |
+
+Without `assets` every request goes to the application, as Inertia and Jinja pages need. A bundled application is
+started in the resource folder `app`, where it finds its `public/`.
+
+## What differs from a browser
+
+| | In the window |
+|---|---|
+| Cookies | kept by the shell (mode 0600) until they expire, also session cookies; `document.cookie` is empty |
+| Redirects | followed by the shell; `response.url` and `response.redirected` of `fetch` do not show them |
+| Client address | none: `Handler::Throttle` lets requests pass, with one warning |
+| Event streams | `EventSource`, or `fetch` with `Accept: text/event-stream`; another streamed response arrives when it is complete |
+| Links to other sites | open in the person's browser |
+
+## Security
+
+* The sockets are in a folder only this user can open; the application refuses to start in any other.
+* `Origin`, `Host`, `Cookie` and `X-Forwarded-*` headers of a page are replaced by the shell's own.
+* Files in `assets` get a content policy that runs only the scripts they were built with. For pages the application
+  renders, `Handler::SecurityHeaders` decides, as on the web.
+* HTTP/3 opens a port, so an application that turns it on does not start in the shell.
+
+## Testing
+
+`Azu::Native.fake` puts a stand-in in place of the shell:
+
+```crystal
+require "azu"
+require "azu/native/testing"
+
+Azu::Native.fake do |shell|
+  shell.answer("app.info") { {name: "Notes"} }
+  Azu::Native.call("app.info")["name"] # => "Notes"
+  shell.calls.map(&.name)              # => ["app.info"]
+  shell.emit("menu", {id: "new"})
+end
+```
+
+`shell.fail(call, message)` lets a call fail. A call without an answer is `Unsupported`.
 
 ---
 

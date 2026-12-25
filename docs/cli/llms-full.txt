@@ -2968,6 +2968,10 @@ Name each migration for one change, and put indexes in their own `add_index_to_<
 `index` and `unique` on an `add_` migration are ignored. `slug:string:index` writes a plain `add_column :posts, :slug, String, null: true`. Add the index with `azu g migration add_index_to_posts slug:string`.
 :::
 
+::: info
+A `text` field is written with `sql_type: :text`, because CQL's `String` is a `VARCHAR(255)` on MySQL. `text:index` leaves it out: MySQL cannot index a whole `TEXT`.
+:::
+
 ::: danger
 A `delete_` migration (`drop_table` without the table's block) and a `change_` migration (`change_column` without `from:`) cannot be undone as generated: `azu db:rollback` raises CQL's `IrreversibleMigration` and changes nothing. Give `drop_table` the table's block, or `change_column` its `from: OldType`, to make them reversible. A dropped table's data is gone either way.
 :::
