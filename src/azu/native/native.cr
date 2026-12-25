@@ -11,6 +11,13 @@ require "../../azu"
 require "./boot"
 require "./bridge"
 require "./configuration"
+require "./dialog"
+require "./menu"
+require "./window"
+require "./shortcut"
+require "./keychain"
+require "./updater"
+require "./terminal_channel"
 
 module Azu
   module Native
@@ -21,6 +28,7 @@ module Azu
 
     @@bridge : Bridge?
     @@listeners = Hash(String, Array(Bridge::Listener)).new
+    @@on_ready = [] of ->
     @@lock = Mutex.new
 
     # Asks the desktop shell to do something. The features of `Azu::Native` are built on it; an app needs it only for
@@ -30,6 +38,23 @@ module Azu
     def self.call(name : String, arguments = NamedTuple.new, timeout : Time::Span? = Azu.current_config.native.call_timeout) : JSON::Any
       bridge = @@lock.synchronize { @@bridge } || raise Unsupported.new("#{name} needs the desktop shell: this program runs without one")
       bridge.call(name, arguments, timeout)
+    end
+
+    # Whether native calls can be made: the app runs in the desktop shell, or in a spec's `Native.fake`.
+    def self.available? : Bool
+      running? || @@lock.synchronize { !@@bridge.nil? }
+    end
+
+    # Calls the block once the shell is there, just before the app is ready. An initializer runs earlier than that:
+    # set the menu, the tray and the shortcuts here. Without the shell the block is never called.
+    #
+    # ```
+    # Azu::Native.on_ready do
+    #   Azu::Native.shortcut("CmdOrCtrl+Shift+N") { Azu::Native::Window.show }
+    # end
+    # ```
+    def self.on_ready(&block : ->) : Nil
+      @@lock.synchronize { @@on_ready << block }
     end
 
     # Calls the block for each *event* of the shell, in a fiber of its own.
@@ -42,6 +67,19 @@ module Azu
       bridge = Bridge.new(io, ->dispatch(String, JSON::Any), on_close)
       @@lock.synchronize { @@bridge = bridge }
       bridge
+    end
+
+    # :nodoc:
+    #
+    # In fibers of their own: the app starts without waiting for them, and a failing one is a line in the log.
+    def self.ready : Nil
+      @@lock.synchronize { @@on_ready.dup }.each do |block|
+        spawn(name: "azu-native-ready") do
+          block.call
+        rescue error
+          LOG.error(exception: error) { "A block of Azu::Native.on_ready failed" }
+        end
+      end
     end
 
     # :nodoc:
@@ -110,6 +148,7 @@ module Azu
     private def connect_native_bridge : Nil
       return unless Native.running? && (path = ENV[Native::BRIDGE_VARIABLE]?.presence)
       Native.connect(UNIXSocket.new(path), ->native_shell_closed)
+      Native.ready
     end
 
     private def native_shell_closed : Nil

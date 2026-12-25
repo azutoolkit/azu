@@ -12,12 +12,17 @@ globalThis.CloseEvent ??= class extends Event {
 const soon = () => new Promise((done) => setTimeout(done, 5));
 
 /** Loads the script in a page of its own. *answers* maps a command to what the shell does. */
-function page(answers = {}) {
-  const calls = [], fetched = [], sent = [];
+function page(answers = {}, platform = "Linux x86_64") {
+  const calls = [], fetched = [], sent = [], asked = [];
   class XMLHttpRequest extends EventTarget {
-    open() {} abort() { this.aborted = true; }
+    open(method, path, later) { this.asks = later === false && `${method} ${path}`; }
+    abort() { this.aborted = true; }
     setRequestHeader(name, value) { (this.headers ??= {})[name] = value; }
-    send(body) { sent.push({ body, headers: this.headers ?? {} }); }
+    send(body) {
+      if (!this.asks) return void sent.push({ body, headers: this.headers ?? {} });
+      asked.push([this.asks, body]);
+      this.responseText = String(body === "yes?");
+    }
   }
   class Channel { onmessage = null; }
   const invoke = async (name, given, options) => {
@@ -26,14 +31,15 @@ function page(answers = {}) {
   };
   const plain = class { static CLOSED = 3; constructor(url) { this.plain = String(url); } };
   const globals = {
+    navigator: { platform }, alert: "the browser's", confirm: "the browser's",
     location: { href: "app://localhost/posts/", host: "localhost", origin: "app://localhost" },
     XMLHttpRequest, WebSocket: plain, EventSource: plain, __TAURI__: { core: { invoke, Channel } },
     fetch: async (input, init) => { fetched.push({ input, init }); return new Response("plain"); },
   };
   globals.window = globals.top = globals;
-  const names = ["window", "location", "XMLHttpRequest"];
+  const names = ["window", "location", "navigator", "XMLHttpRequest"];
   new Function(...names, source)(...names.map((name) => globals[name]));
-  return { page: globals, calls, fetched, sent, named: (name) => calls.filter((call) => call.name === name) };
+  return { page: globals, calls, fetched, sent, asked, named: (name) => calls.filter((call) => call.name === name) };
 }
 
 test("files and forms are sent as bytes with their type; other bodies are left alone", async () => {
@@ -171,4 +177,13 @@ test("the page's code runs unchanged in a browser", () => {
   window.top = window;
   new Function("window", source)(window);
   assert.equal(window.fetch, 1);
+});
+
+test("the shell asks the page's questions on macOS, before the page goes on", () => {
+  const { page: at, asked } = page({}, "MacIntel");
+  assert.equal(at.confirm("yes?"), true);
+  assert.equal(at.confirm("no?"), false);
+  assert.equal(at.alert("done"), undefined);
+  assert.deepEqual(asked, [["POST /_azu/confirm", "yes?"], ["POST /_azu/confirm", "no?"], ["POST /_azu/alert", "done"]]);
+  assert.equal(page().page.confirm, "the browser's");
 });

@@ -56,6 +56,7 @@ jobs:
                 js/azu-native.js|js/test/native*) spark=true; native=true ;;
                 js/*) spark=true ;;
                 native/*) native=true; spark=true; code=true ;;
+                src/azu/native/*|spec/azu/native/*) native=true; code=true ;;
                 src/azu/spark/client/*) spark=true; code=true ;;
                 .claude/*|.github/ISSUE_TEMPLATE/*|.github/*.md|LICENSE) ;;
                 */*) code=true ;;

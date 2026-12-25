@@ -24,9 +24,7 @@ pub fn claim(data: &Path, run: &Path, app: &tauri::AppHandle) -> Result<Option<I
     let app = app.clone();
     claim_with(data, run, move || {
         if let Some(window) = app.get_webview_window("main") {
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
+            let _ = crate::features::show(&window);
         }
     })
 }

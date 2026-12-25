@@ -17,8 +17,13 @@ module Azu
     # `true` when `azu dev` started the shell: the project's own `.env` files win over the values of `boot`.
     DEVELOPMENT_VARIABLE = "AZU_NATIVE_DEV"
 
-    # Variables only the app itself may see: a program it starts must not inherit them. `boot` adds its secrets.
-    class_getter private_variables : Set(String) = Set{SOCKET_VARIABLE, BRIDGE_VARIABLE, DATA_VARIABLE, DEVELOPMENT_VARIABLE}
+    @@person_environment : Hash(String, String)?
+
+    # The environment of the person who opened the app: what it was started with, before `boot` and the project's
+    # `.env` files added to it. A program the app starts for that person gets this one, without the app's secrets.
+    def self.person_environment : Hash(String, String)
+      (@@person_environment || ENV.to_h).reject { |name, _| name.starts_with?("AZU_NATIVE_") }
+    end
 
     # Whether the desktop shell started this program. The same program is a web server otherwise.
     def self.running? : Bool
@@ -59,6 +64,7 @@ module Azu
     def self.boot(secrets : Array(String) = [] of String, database : String? = "app.db") : Nil
       return unless running?
 
+      @@person_environment = ENV.to_h
       folder = data_dir
       Dir.mkdir_p(folder, 0o700)
       File.chmod(folder, 0o700)
@@ -66,7 +72,6 @@ module Azu
 
       ENV["CRYSTAL_ENV"] = "production"
       ENV["DATABASE_URL"] = database_url(folder, database) if database
-      private_variables.concat(secrets)
       kept_secrets(folder, secrets).each { |name, value| ENV[name] = value }
     end
 

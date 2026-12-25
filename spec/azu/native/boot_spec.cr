@@ -64,6 +64,20 @@ describe "Azu::Native.boot" do
     end
   end
 
+  it "keeps the person's environment apart from the app's, for the programs the app starts" do
+    installed do
+      ENV["DATABASE_URL"] = "postgres://the-persons-own/db"
+      ENV.delete("CRYSTAL_ENV")
+      Azu::Native.boot(secrets: ["SPEC_SECRET"])
+      theirs = Azu::Native.person_environment
+      theirs["DATABASE_URL"].should eq "postgres://the-persons-own/db"
+      theirs["PATH"].should eq ENV["PATH"]
+      theirs.has_key?("SPEC_SECRET").should be_false
+      theirs.has_key?("CRYSTAL_ENV").should be_false
+      theirs.keys.select(&.starts_with?("AZU_NATIVE_")).should be_empty
+    end
+  end
+
   it "does not replace secrets it cannot read" do
     installed do |data|
       Dir.mkdir_p(data)

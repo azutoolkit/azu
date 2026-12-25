@@ -13,12 +13,17 @@ mod assets;
 mod backend;
 mod bridge;
 mod cookies;
+mod dialogs;
 mod failure;
+mod features;
 mod files;
 mod instance;
+mod keychain;
+mod menu;
 mod process;
 mod settings;
 mod streams;
+mod updates;
 mod window;
 
 use std::sync::Arc;
@@ -30,7 +35,12 @@ type Problem = Box<dyn std::error::Error + Send + Sync>;
 pub fn run(context: tauri::Context) {
     let serving = Arc::new(window::Serving::default());
     let running = serving.clone();
-    let app = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if updates::is_configured(context.config()) {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    }
+    let app = builder
+        .on_menu_event(menu::clicked)
         .register_asynchronous_uri_scheme_protocol("app", window::protocol(serving.clone()))
         .manage(streams::Streams::default())
         .manage(serving.clone())

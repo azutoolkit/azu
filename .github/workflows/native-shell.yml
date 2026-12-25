@@ -1,6 +1,7 @@
 name: Desktop shell
 
-# The Rust crate behind azu/native. `crystal.yml` calls it when native/ or its page script changes.
+# The Rust crate behind azu/native, and azu/native itself on macOS. `crystal.yml` calls it when either changes; its own
+# test jobs run the specs of azu/native on Linux.
 on:
   workflow_call:
   workflow_dispatch:
@@ -42,3 +43,19 @@ jobs:
 
       - name: Test
         run: cargo test --locked
+
+  # The terminal's system calls have other numbers on macOS
+  macos-specs:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Crystal
+        run: brew install crystal
+
+      - name: Install dependencies
+        run: shards install
+
+      - name: Specs of azu/native
+        run: crystal spec spec/azu/native
