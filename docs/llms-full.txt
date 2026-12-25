@@ -48656,6 +48656,8 @@ end
   that is the name the DSL gives it. PostgreSQL reports a check as it stores it (`(price > 0)`). MySQL has one
   object for a unique index and a `UNIQUE` constraint: on one column it is written `unique: true`, on several
   `unique`. The migrations table is dumped like any other.
+- A primary key the database does not number is written with `auto_increment: false`: a string key, an integer key
+  without `AUTO_INCREMENT` on MySQL, and on SQLite any key not declared exactly `INTEGER`.
 - What the table DSL cannot write is not dropped in silence; each leaves a `#` comment in the table's block and a
   warning in the log: a descending, NULLS FIRST, prefix, `INCLUDE` or non-B-tree index
   (and any PostgreSQL exclusion constraint), one with an operator class or collation of its own, an index on a SQLite
@@ -84628,7 +84630,7 @@ class CreatePosts < CQL::Migration(20261027205952_i64)
     create_table :posts do
       primary :id, Int64, auto_increment: true
       text :title
-      text :body
+      text :body, sql_type: :text
       boolean :published, default: false
       timestamps
     end
@@ -84835,7 +84837,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 
 | Type                 | Crystal type | Column                                      |
 | -------------------- | ------------ | ------------------------------------------- |
-| `string`, `text`     | `String`     | `text :name`                                |
+| `string`             | `String`     | `text :name`: up to 255 characters on MySQL, any length on the others |
+| `text`               | `String`     | `text :name, sql_type: :text`: long text on every database. With `:unique` or `:index` it is the column of `string`, since MySQL cannot index a whole text |
 | `int32`, `integer`   | `Int32`      | `column :name, Int32`                       |
 | `int64`              | `Int64`      | `column :name, Int64`                       |
 | `float32`            | `Float32`    | `column :name, Float32`                     |
@@ -84902,7 +84905,7 @@ class CreatePosts < CQL::Migration(20261027120000_i64)
     create_table :posts do
       primary :id, Int64, auto_increment: true
       text :title
-      text :body
+      text :body, sql_type: :text
       boolean :published, default: false
       timestamps
     end
@@ -86229,7 +86232,7 @@ class CreateComments < CQL::Migration(20261218032631_i64)
   def change
     create_table :comments do
       primary :id, Int64, auto_increment: true
-      text :body
+      text :body, sql_type: :text
       column :post_id, Int64
       timestamps
       foreign_key [:post_id], references: :posts, references_columns: [:id]
@@ -86243,7 +86246,7 @@ end
 ```crystal [src/db/schema.cr (the block appended by create_comments)]
   table :comments do
     primary :id, Int64, auto_increment: true
-    text :body
+    text :body, sql_type: :text
     column :post_id, Int64
     timestamps
     foreign_key [:post_id], references: :posts, references_columns: [:id]
@@ -88237,7 +88240,7 @@ class CreateArticles < CQL::Migration(20261027210011_i64)
     create_table :articles do
       primary :id, Int64, auto_increment: true
       text :title
-      text :body
+      text :body, sql_type: :text
       timestamps
     end
   end
@@ -89254,7 +89257,9 @@ azu new shop --db postgresql --yes
 
 <Tab title="MySQL">
 
-`--db mysql`. Start the server before `azu db:setup`.
+`--db mysql`, for MySQL 8.0 or later. Start the server before `azu db:setup`.
+
+`.env.development` and `.env.test` connect as `root` without a password and with `ssl-mode=required`: encrypted, but without checking the certificate a local server makes for itself. In production, leave `ssl-mode` out of `DATABASE_URL`: the app then verifies the server's certificate and host name. `ssl-ca=/path/ca.pem` names a certificate authority of your own.
 
 ```bash
 azu new shop --db mysql --yes
@@ -89412,7 +89417,7 @@ dependencies:
     version: ">= 1.25.0, < 2.0"
   cql:
     github: azutoolkit/cql
-    version: ">= 1.2.1, < 2.0"
+    version: ">= 1.2.8, < 2.0"
   session:
     github: azutoolkit/session
     version: ~> 1.1
@@ -89505,7 +89510,7 @@ dependencies:
     version: ">= 1.25.0, < 2.0"
   cql:
     github: azutoolkit/cql
-    version: ">= 1.2.1, < 2.0"
+    version: ">= 1.2.8, < 2.0"
   sqlite3:
     github: crystal-lang/crystal-sqlite3
     version: ~> 0.24.0
@@ -91290,7 +91295,7 @@ The first of these that is set wins:
 
 | Source                                                       | Used for                                            |
 | ------------------------------------------------------------ | --------------------------------------------------- |
-| `DATABASE_URL`                                               | The whole connection. Its path is the database name |
+| `DATABASE_URL`                                               | The whole connection. Its path is the database name; its options (`?sslmode=...` on PostgreSQL, `?ssl-mode=...` on MySQL) apply to every `db:` command |
 | `AZU_DATABASE_URL`                                           | The same, when `DATABASE_URL` is not set            |
 | `AZU_DB_HOST`, `AZU_DB_PORT`, `AZU_DB_USER`, `AZU_DB_PASSWORD`, `AZU_DB_NAME` | The parts, when no URL is set. `DATABASE_NAME`, `DATABASE_USER` and `DATABASE_PASSWORD` are read as fallbacks |
 | `AZU_DB_ADAPTER`                                             | The adapter. Without it, the driver in `shard.yml` decides (`pg`, then `sqlite3` or `mysql`) |
@@ -91348,7 +91353,7 @@ azu db:migrate --dry-run
 | `--verbose`         |       | Show the database details                                            | off         |
 | `--env ENV`         | `-e`  | As for `db:create`                                                   | environment |
 
-Before it runs anything, it validates the migration files; an error stops the run unless `--skip-validation` is set. For SQLite, a missing file is created. For PostgreSQL or MySQL the database must exist. The migrations are the `.cr` files in `src/db/migrations/`. When `src/db/schema.cr` declares the schema with `Azu::CQL.schema`, CQL's migrator regenerates it from the database after migrating (and after `db:rollback`), under the same declaration: edit the database with a migration, not that file, since hand edits are replaced. A schema file written another way is left alone, and so is the file in a project whose cql is older than 1.2.1 (`shards update cql` after requiring `>= 1.2.1, < 2.0`). `db:verify` and `--test-rollback` never rewrite it.
+Before it runs anything, it validates the migration files; an error stops the run unless `--skip-validation` is set. For SQLite, a missing file is created. For PostgreSQL or MySQL the database must exist. The migrations are the `.cr` files in `src/db/migrations/`. When `src/db/schema.cr` declares the schema with `Azu::CQL.schema`, CQL's migrator regenerates it from the database after migrating (and after `db:rollback`), under the same declaration: edit the database with a migration, not that file, since hand edits are replaced. A schema file written another way is left alone, and so is the file in a project whose cql is older than 1.2.1 (`shards update cql` after requiring `>= 1.2.8, < 2.0`). `db:verify` and `--test-rollback` never rewrite it.
 
 ### azu db:rollback
 
@@ -91497,7 +91502,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `>= 1.25.0, < 2.0`, CQL `>= 1.2.1, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.25.0, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.
@@ -91902,7 +91907,7 @@ azu openapi:generate openapi.yaml --force
 | `--models-only`      | Only the models from the component schemas                | off     |
 | `--endpoints-only`   | Only the endpoints, requests and pages from the paths     | off     |
 
-It writes `src/models/` (from schemas), and `src/endpoints/<resource>/`, `src/requests/<resource>/` and `src/pages/<resource>/` (from paths and bodies). The resource is the first path segment that is not `api`, a version like `v1`, or a parameter. An existing file is skipped with a warning unless you pass `--force`. Exit `0` on success, `1` when the spec is missing or generation fails.
+It writes `src/models/` (from schemas), and `src/endpoints/<resource>/`, `src/requests/<resource>/` and `src/pages/<resource>/` (from paths and bodies). The resource is the first path segment that is not `api`, a version like `v1`, or a parameter. An existing file is skipped with a warning unless you pass `--force`. The files it wrote are then formatted with `crystal tool format`; if that fails, they stay as written and a warning gives the command to run. Exit `0` on success, `1` when the spec is missing or generation fails.
 
 Generated models are JSON data-transfer structs. Required constructor arguments precede optional arguments even when the schema lists them in a different order. JSON field names such as `displayName` remain unchanged on the wire while Crystal accessors use `display_name`. Responses have typed constructors; array responses accept a `data` array and render it directly. The generator resolves the 200 response first, then another documented 2xx response such as 201.
 
