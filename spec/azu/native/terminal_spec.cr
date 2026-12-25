@@ -34,8 +34,23 @@ private def children(pid) : Array({Int64, String})
   `ps -A -o ppid=,pid=,stat=`.lines.map(&.split).select { |row| row[0] == pid.to_s }.map { |row| {row[1].to_i64, row[2]} }
 end
 
+# A program that has ended counts as gone, also where nobody collects it: the first process of CI's containers does not.
 private def exists?(pid) : Bool
-  Process.exists?(pid.to_i64)
+  state = `ps -o stat= -p #{pid}`.strip
+  !state.empty? && !state.starts_with?('Z')
+end
+
+# How *terminal*'s program ended. The rest of its output is read: on macOS a program is not gone before that.
+private def ending(terminal) : Process::Status
+  ended = ::Channel(Process::Status).new(1)
+  spawn { terminal.each_output { } }
+  spawn { ended.send(terminal.wait) }
+  select
+  when status = ended.receive
+    status
+  when timeout(5.seconds)
+    fail "the terminal's program did not end"
+  end
 end
 
 private def eventually(& : -> Bool) : Nil
@@ -50,21 +65,21 @@ describe Azu::Native::Terminal do
     terminal = shell("test -t 0 && test -t 1 && stty size; echo $TERM; pwd; ps -o tty= -p $$", directory: "/", columns: 101, rows: 33)
     all = read_until(terminal, "xterm-256color\r\n/\r\n")
     all.should start_with "33 101\r\n"
-    terminal.wait.exit_code.should eq 0
+    ending(terminal).exit_code.should eq 0
   end
 
   it "passes typing on, and reports how the program ended" do
     terminal = shell("read line; echo got $line; exit 7")
     terminal.write("hello\r")
     read_until(terminal, "got hello")
-    terminal.wait.exit_code.should eq 7
+    ending(terminal).exit_code.should eq 7
     terminal.ended?.should be_true
     terminal.write("too late")
   end
 
   it "keeps the last output of a program that has ended" do
     terminal = shell("echo last")
-    terminal.wait
+    sleep 300.milliseconds
     read_until(terminal, "last")
   end
 
@@ -80,7 +95,7 @@ describe Azu::Native::Terminal do
     terminal = shell("trap 'echo stopped; exit 3' INT; echo up; while :; do sleep 0.05; done")
     read_until(terminal, "up")
     terminal.write("\u{3}")
-    terminal.wait.exit_code.should eq 3
+    ending(terminal).exit_code.should eq 3
   end
 
   it "ends everything that runs in it when it is closed, also what ignores being told" do
@@ -89,7 +104,7 @@ describe Azu::Native::Terminal do
     exists?(child).should be_true
     terminal.close
     terminal.close
-    terminal.wait.exit_signal?.should eq Signal::KILL
+    ending(terminal).exit_signal?.should eq Signal::KILL
     eventually { !exists?(child) }
     terminal.resize(80, 24)
   end
@@ -120,7 +135,7 @@ describe Azu::Native::Terminal do
 
   it "leaves no ended program behind" do
     terminals = Array.new(10) { shell("exit 0") }
-    terminals.each(&.wait)
+    terminals.each { |terminal| ending(terminal) }
     children(Process.pid).count { |_, state| state.starts_with?('Z') }.should eq 0
   end
 

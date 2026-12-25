@@ -14,6 +14,7 @@ private def installed(&)
   yield data
 ensure
   before.try &.each { |name, value| ENV[name] = value }
+  Azu::Native.person_environment = nil
   FileUtils.rm_rf(data) if data
 end
 

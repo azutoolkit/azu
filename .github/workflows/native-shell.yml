@@ -58,4 +58,6 @@ jobs:
         run: shards install
 
       - name: Specs of azu/native
-        run: crystal spec spec/azu/native
+        timeout-minutes: 8
+        # `script` gives it a terminal: the names of the examples show up as they run, also of one that hangs
+        run: script -q /dev/null crystal spec -v --no-color spec/azu/native

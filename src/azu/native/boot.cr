@@ -25,6 +25,10 @@ module Azu
       (@@person_environment || ENV.to_h).reject { |name, _| name.starts_with?("AZU_NATIVE_") }
     end
 
+    # :nodoc:
+    def self.person_environment=(@@person_environment : Hash(String, String)?)
+    end
+
     # Whether the desktop shell started this program. The same program is a web server otherwise.
     def self.running? : Bool
       !socket_path.nil?

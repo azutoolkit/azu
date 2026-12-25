@@ -69,7 +69,8 @@ module Azu
         @lock.synchronize { Pty.resize(@io.fd, columns, rows) unless @closed }
       end
 
-      # Waits until the command has ended. The status of one that was closed says by which signal.
+      # Waits until the command has ended. Something has to read its output meanwhile: a program that waits for its
+      # reader does not end, and on macOS none ends before its last output was read. The status of one that was closed says by which signal.
       def wait : ::Process::Status
         @done.receive?
         @status || raise Error.new("The terminal's program ended without a status")
