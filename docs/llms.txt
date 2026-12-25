@@ -142,7 +142,7 @@
 - [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which block to use for what.
 - [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): What is implemented and what is pending in Azu and the rest of the toolkit, and where contributions help most.
 
-## CQL 1.2.7
+## CQL 1.2.8
 
 - [CQL (Crystal Query Language)](https://azutoolkit.org/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
 - [Installation](https://azutoolkit.org/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
@@ -258,7 +258,7 @@
 - [Frequently Asked Questions](https://azutoolkit.org/docs/cql/resources/faq): Short answers, each linking to the page that covers the task.
 - [Contributing](https://azutoolkit.org/docs/cql/resources/contributing): How to report a bug, the checks CI runs, and the conventions a pull request is reviewed against.
 
-## JoobQ 0.9.1
+## JoobQ 0.9.2
 
 - [Introduction](https://azutoolkit.org/docs/joobq/): Background jobs, durable workflows and a self-hosted operations console for Crystal applications.
 - [Tutorials](https://azutoolkit.org/docs/joobq/tutorials/): Lessons that take you from an empty project to a working result, one step at a time.

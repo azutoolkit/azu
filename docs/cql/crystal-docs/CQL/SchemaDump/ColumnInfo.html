@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.7">
+<meta name="crystal_docs.project_version" content="1.2.8">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::SchemaDump::ColumnInfo - cql 1.2.7</title>
+  <title>CQL::SchemaDump::ColumnInfo - cql 1.2.8</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.7
+        1.2.8
       </span>
     </div>
   </div>
@@ -2795,7 +2795,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28name%3AString%2Ctype%3AString%2Cnullable%3ABool%3Dfalse%2Cdefault%3AString%7CNil%3Dnil%2Cprimary_key%3ABool%3Dfalse%2Cunique%3ABool%3Dfalse%2Csql_type%3ASQLType%7CNil%3Dnil%2Cauto_increment%3ABool%3Dtrue%2Ccollation%3AString%7CNil%3Dnil%2Ccomment%3AString%7CNil%3Dnil%2Cprecision%3AInt32%7CNil%3Dnil%2Cscale%3AInt32%7CNil%3Dnil%2Carray%3ABool%3Dfalse%2Ctime_of_day%3ABool%3Dfalse%2Cvalues%3AArray%28String%29%7CNil%3Dnil%2Cenum_type%3AString%7CNil%3Dnil%2Cgenerated%3AString%7CNil%3Dnil%2Cstored%3ABool%3Dtrue%29-class-method" class="signature"><strong>.new</strong>(name : String, type : String, nullable : Bool = <span class="n">false</span>, default : String | Nil = <span class="n">nil</span>, primary_key : Bool = <span class="n">false</span>, unique : Bool = <span class="n">false</span>, sql_type : SQLType | Nil = <span class="n">nil</span>, auto_increment : Bool = <span class="n">true</span>, collation : String | Nil = <span class="n">nil</span>, comment : String | Nil = <span class="n">nil</span>, precision : Int32 | Nil = <span class="n">nil</span>, scale : Int32 | Nil = <span class="n">nil</span>, array : Bool = <span class="n">false</span>, time_of_day : Bool = <span class="n">false</span>, values : Array(String) | Nil = <span class="n">nil</span>, enum_type : String | Nil = <span class="n">nil</span>, generated : String | Nil = <span class="n">nil</span>, stored : Bool = <span class="n">true</span>)</a>
+        <a href="#new%28name%3AString%2Ctype%3AString%2Cnullable%3ABool%3Dfalse%2Cdefault%3AString%7CNil%3Dnil%2Cprimary_key%3ABool%3Dfalse%2Cunique%3ABool%3Dfalse%2Csql_type%3ASQLType%7CNil%3Dnil%2Cauto_increment%3ABool%3Dtrue%2Ccollation%3AString%7CNil%3Dnil%2Ccomment%3AString%7CNil%3Dnil%2Cprecision%3AInt32%7CNil%3Dnil%2Cscale%3AInt32%7CNil%3Dnil%2Carray%3ABool%3Dfalse%2Ctime_of_day%3ABool%3Dfalse%2Cvalues%3AArray%28String%29%7CNil%3Dnil%2Cenum_type%3AString%7CNil%3Dnil%2Cgenerated%3AString%7CNil%3Dnil%2Cstored%3ABool%3Dtrue%2Csize%3AInt32%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(name : String, type : String, nullable : Bool = <span class="n">false</span>, default : String | Nil = <span class="n">nil</span>, primary_key : Bool = <span class="n">false</span>, unique : Bool = <span class="n">false</span>, sql_type : SQLType | Nil = <span class="n">nil</span>, auto_increment : Bool = <span class="n">true</span>, collation : String | Nil = <span class="n">nil</span>, comment : String | Nil = <span class="n">nil</span>, precision : Int32 | Nil = <span class="n">nil</span>, scale : Int32 | Nil = <span class="n">nil</span>, array : Bool = <span class="n">false</span>, time_of_day : Bool = <span class="n">false</span>, values : Array(String) | Nil = <span class="n">nil</span>, enum_type : String | Nil = <span class="n">nil</span>, generated : String | Nil = <span class="n">nil</span>, stored : Bool = <span class="n">true</span>, size : Int32 | Nil = <span class="n">nil</span>)</a>
         
       </li>
     
@@ -2980,6 +2980,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#size%3AInt32%7CNil-instance-method" class="signature"><strong>#size</strong> : Int32 | Nil</a>
+        
+          <div class="summary"><p>The declared length of a MySQL <code>VARCHAR</code> when it is not the 255 CQL declares by default, nil for any other column.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#size%3D%28size%3AInt32%7CNil%29-instance-method" class="signature"><strong>#size=</strong>(size : Int32 | Nil)</a>
+        
+          <div class="summary"><p>The declared length of a MySQL <code>VARCHAR</code> when it is not the 255 CQL declares by default, nil for any other column.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#sql_type%3ASQLType%7CNil-instance-method" class="signature"><strong>#sql_type</strong> : SQLType | Nil</a>
         
       </li>
@@ -3116,12 +3130,12 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(name:String,type:String,nullable:Bool=false,default:String|Nil=nil,primary_key:Bool=false,unique:Bool=false,sql_type:SQLType|Nil=nil,auto_increment:Bool=true,collation:String|Nil=nil,comment:String|Nil=nil,precision:Int32|Nil=nil,scale:Int32|Nil=nil,array:Bool=false,time_of_day:Bool=false,values:Array(String)|Nil=nil,enum_type:String|Nil=nil,generated:String|Nil=nil,stored:Bool=true)-class-method">
+    <div class="entry-detail" id="new(name:String,type:String,nullable:Bool=false,default:String|Nil=nil,primary_key:Bool=false,unique:Bool=false,sql_type:SQLType|Nil=nil,auto_increment:Bool=true,collation:String|Nil=nil,comment:String|Nil=nil,precision:Int32|Nil=nil,scale:Int32|Nil=nil,array:Bool=false,time_of_day:Bool=false,values:Array(String)|Nil=nil,enum_type:String|Nil=nil,generated:String|Nil=nil,stored:Bool=true,size:Int32|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(name : String, type : String, nullable : Bool = <span class="n">false</span>, default : String | Nil = <span class="n">nil</span>, primary_key : Bool = <span class="n">false</span>, unique : Bool = <span class="n">false</span>, sql_type : SQLType | Nil = <span class="n">nil</span>, auto_increment : Bool = <span class="n">true</span>, collation : String | Nil = <span class="n">nil</span>, comment : String | Nil = <span class="n">nil</span>, precision : Int32 | Nil = <span class="n">nil</span>, scale : Int32 | Nil = <span class="n">nil</span>, array : Bool = <span class="n">false</span>, time_of_day : Bool = <span class="n">false</span>, values : Array(String) | Nil = <span class="n">nil</span>, enum_type : String | Nil = <span class="n">nil</span>, generated : String | Nil = <span class="n">nil</span>, stored : Bool = <span class="n">true</span>)
+        def self.<strong>new</strong>(name : String, type : String, nullable : Bool = <span class="n">false</span>, default : String | Nil = <span class="n">nil</span>, primary_key : Bool = <span class="n">false</span>, unique : Bool = <span class="n">false</span>, sql_type : SQLType | Nil = <span class="n">nil</span>, auto_increment : Bool = <span class="n">true</span>, collation : String | Nil = <span class="n">nil</span>, comment : String | Nil = <span class="n">nil</span>, precision : Int32 | Nil = <span class="n">nil</span>, scale : Int32 | Nil = <span class="n">nil</span>, array : Bool = <span class="n">false</span>, time_of_day : Bool = <span class="n">false</span>, values : Array(String) | Nil = <span class="n">nil</span>, enum_type : String | Nil = <span class="n">nil</span>, generated : String | Nil = <span class="n">nil</span>, stored : Bool = <span class="n">true</span>, size : Int32 | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28name%3AString%2Ctype%3AString%2Cnullable%3ABool%3Dfalse%2Cdefault%3AString%7CNil%3Dnil%2Cprimary_key%3ABool%3Dfalse%2Cunique%3ABool%3Dfalse%2Csql_type%3ASQLType%7CNil%3Dnil%2Cauto_increment%3ABool%3Dtrue%2Ccollation%3AString%7CNil%3Dnil%2Ccomment%3AString%7CNil%3Dnil%2Cprecision%3AInt32%7CNil%3Dnil%2Cscale%3AInt32%7CNil%3Dnil%2Carray%3ABool%3Dfalse%2Ctime_of_day%3ABool%3Dfalse%2Cvalues%3AArray%28String%29%7CNil%3Dnil%2Cenum_type%3AString%7CNil%3Dnil%2Cgenerated%3AString%7CNil%3Dnil%2Cstored%3ABool%3Dtrue%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28name%3AString%2Ctype%3AString%2Cnullable%3ABool%3Dfalse%2Cdefault%3AString%7CNil%3Dnil%2Cprimary_key%3ABool%3Dfalse%2Cunique%3ABool%3Dfalse%2Csql_type%3ASQLType%7CNil%3Dnil%2Cauto_increment%3ABool%3Dtrue%2Ccollation%3AString%7CNil%3Dnil%2Ccomment%3AString%7CNil%3Dnil%2Cprecision%3AInt32%7CNil%3Dnil%2Cscale%3AInt32%7CNil%3Dnil%2Carray%3ABool%3Dfalse%2Ctime_of_day%3ABool%3Dfalse%2Cvalues%3AArray%28String%29%7CNil%3Dnil%2Cenum_type%3AString%7CNil%3Dnil%2Cgenerated%3AString%7CNil%3Dnil%2Cstored%3ABool%3Dtrue%2Csize%3AInt32%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
@@ -3590,6 +3604,46 @@ the digits it keeps in all. Both are nil for a decimal declared without them.</p
           
           <p>The digits a decimal column (<code><a href="../../CQL/SchemaDump/ColumnInfo.html#type%3AString-instance-method">#type</a></code> is <code>&quot;BigDecimal&quot;</code>) keeps after the point; its <code><a href="../../CQL/SchemaDump/ColumnInfo.html#precision%3AInt32%7CNil-instance-method">#precision</a></code> is
 the digits it keeps in all. Both are nil for a decimal declared without them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="size:Int32|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>size</strong> : Int32 | Nil
+
+        <a class="method-permalink" href="#size%3AInt32%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The declared length of a MySQL <code>VARCHAR</code> when it is not the 255 CQL declares by default, nil for any
+other column.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="size=(size:Int32|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>size=</strong>(size : Int32 | Nil)
+
+        <a class="method-permalink" href="#size%3D%28size%3AInt32%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The declared length of a MySQL <code>VARCHAR</code> when it is not the 255 CQL declares by default, nil for any
+other column.</p>
         </div>
       
       <br/>
