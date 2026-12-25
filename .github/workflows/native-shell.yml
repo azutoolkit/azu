@@ -1,0 +1,44 @@
+name: Desktop shell
+
+# The Rust crate behind azu/native. `crystal.yml` calls it when native/ or its page script changes.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS is only ever tested here: its webview, sockets and signals differ from Linux's
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: native/shell
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the webview's headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            native/shell/target
+          key: ${{ runner.os }}-native-shell-${{ hashFiles('native/shell/Cargo.lock') }}
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked

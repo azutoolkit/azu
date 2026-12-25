@@ -127,6 +127,7 @@
 * [JoobQ bridge](reference/api/joobq-bridge.md)
 * [Mail](reference/api/mail.md)
 * [Inertia](reference/api/inertia.md)
+* [Native apps](reference/api/native.md)
 * [Feature flags](reference/api/features.md)
 * [Dev tools](reference/dev/azu-dev.md)
 * [Database dashboard](reference/database-dashboard.md)

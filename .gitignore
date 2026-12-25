@@ -39,3 +39,6 @@ website/_site/
 /benchmark/http2/apps/*/target/
 /benchmark/http2/tmp/
 /benchmark/http2/results/
+
+# The desktop shell: its build
+/native/shell/target/
