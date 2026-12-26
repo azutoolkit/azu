@@ -18,6 +18,9 @@ require "./dev_dashboard/features_section"
 require "./dev_dashboard/cache_section"
 require "./dev_dashboard/components_section"
 require "./dev_dashboard/config_section"
+require "./dev_dashboard/cql_section"
+require "./dev_dashboard/rest_section"
+require "./dev_dashboard/tasks_section"
 
 module Azu
   module Components
@@ -48,7 +51,8 @@ module Azu
     # The server renders every tab up front, so the data needs no script (without it
     # a `<noscript>` rule simply stacks all panels). `dashboard.js` keeps one `state` object (active tab,
     # filter text, verb and level toggles, auto-refresh) and a soft refresh swaps
-    # only the `[data-live]` regions, so a refresh never loses the open tab or filters.
+    # only the `[data-live]` regions, so a refresh never loses the open tab or filters. Inside those, a node with
+    # `data-keep` (and an id) is carried over as it is: the forms and results of the Tools tabs.
     # Theme and sidebar choices persist in localStorage (guarded, so blocked storage
     # simply means defaults).
     #
@@ -78,6 +82,9 @@ module Azu
       include Dashboard::CacheSection
       include Dashboard::ComponentsSection
       include Dashboard::ConfigSection
+      include Dashboard::CQLSection
+      include Dashboard::RestSection
+      include Dashboard::TasksSection
 
       alias Status = Dashboard::Status
 
@@ -96,6 +103,9 @@ module Azu
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
+        Tab.new("cql", "CQL Runner", "terminal", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
+        Tab.new("rest", "REST Client", "send", "Tools", "Call this app's routes through its real handler chain"),
+        Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks the app defines with Azu::Dev.task"),
         Tab.new("config", "Config", "config", "System", "Operational switches of the running app"),
       ]
 
@@ -298,6 +308,16 @@ module Azu
         when "database" then render_database
         when "jobs"     then render_jobs
         when "cache"    then render_cache
+        else                 render_tool_tab(id)
+        end
+      end
+
+      # The tabs of the "Tools" group.
+      private def render_tool_tab(id : String) : Nil
+        case id
+        when "cql"   then render_cql
+        when "rest"  then render_rest
+        when "tasks" then render_tasks
         end
       end
 

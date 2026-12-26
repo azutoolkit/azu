@@ -1,0 +1,140 @@
+require "../../spec_helper"
+require "file_utils"
+require "sqlite3"
+require "../../../src/azu/dev/dev"
+require "../../../src/azu/dev/cql_runner/program"
+
+private FIXTURES = "spec/fixtures/cql_runner"
+
+private class Attached < Azu::DatabaseAdapter
+  def read_only(sql : String, limit : Int32) : {Array(String), Array(Array(String?))}
+    {[] of String, [] of Array(String?)}
+  end
+
+  def pool : Azu::PoolSnapshot?
+  end
+
+  def dialect : String
+    "sqlite"
+  end
+end
+
+private struct Row
+  def initialize(@id : Int32)
+  end
+
+  def attributes
+    {:id => @id, :name => nil} of Symbol => Int32?
+  end
+end
+
+private def runner_config : Azu::Configuration
+  config = Azu::Configuration.new
+  config.cql_runner.requires = ["#{FIXTURES}/config.cr", "#{FIXTURES}/schema.cr", "#{FIXTURES}/models/**"]
+  config
+end
+
+describe Azu::Dev::CQLRunner do
+  previous = nil.as(Azu::DatabaseAdapter?)
+  before_each do
+    previous = Azu::QueryStore.instance.adapter
+    Azu::QueryStore.instance.adapter = Attached.new
+  end
+  after_each { Azu::QueryStore.instance.adapter = previous }
+
+  describe ".unavailable" do
+    it "names what is missing" do
+      config = runner_config
+      Azu::Dev::CQLRunner.unavailable(config).should be_nil
+
+      config.cql_runner.requires = ["src/initializers/nope.cr"]
+      Azu::Dev::CQLRunner.unavailable(config).to_s.should contain "src/initializers/nope.cr does not exist"
+      config.cql_runner.enabled = false
+      Azu::Dev::CQLRunner.unavailable(config).to_s.should contain "switched off"
+      expect_raises(Azu::Dev::CQLRunner::Unavailable, "switched off") { Azu::Dev::CQLRunner.run("1", config: config) }
+
+      Azu::QueryStore.instance.adapter = nil
+      Azu::Dev::CQLRunner.unavailable(runner_config).to_s.should contain "No database is attached"
+    end
+  end
+
+  it "leaves out a models directory the app does not have" do
+    source = Azu::Dev::CQLRunner.program("1", Dir.current, ["#{FIXTURES}/config.cr", "#{FIXTURES}/none/**"])
+    source.should contain %(require "#{FIXTURES}/config.cr")
+    source.should_not contain "none"
+  end
+
+  # One example, since every run compiles a program.
+  it "runs snippets against the app's models, keeping their changes only on commit" do
+    database = File.tempname("azu-cql-runner", ".db")
+    DB.open("sqlite3://#{database}") { |db| db.exec "CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT NOT NULL)" }
+    ENV["CQL_RUNNER_DB"] = "sqlite3://#{database}"
+    people = -> { DB.open("sqlite3://#{database}", &.query_all("SELECT name FROM people", as: String)) }
+    config = runner_config
+
+    outcome = Azu::Dev::CQLRunner.run(%(puts "hi"\nPerson.create!(name: "Ada")\nPerson.where(name: "Ada")), config: config)
+    outcome.error.should be_nil
+    outcome.stage.should eq "done"
+    outcome.output.should eq "hi\n"
+    result = outcome.result.not_nil!
+    result["error"].raw.should be_nil
+    result["value"]["columns"].as_a.should contain "name"
+    result["value"]["rows"].as_a.size.should eq 1
+    result["statements"].as_a.map(&.["sql"].as_s).join.should contain "INSERT INTO people"
+    result["committed"].as_bool.should be_false
+    people.call.should be_empty
+
+    outcome = Azu::Dev::CQLRunner.run(%(Person.create!(name: "Lost")\nraise "stop"), commit: true, config: config)
+    outcome.result.not_nil!["error"].as_s.should eq "Exception: stop"
+    outcome.result.not_nil!["committed"].as_bool.should be_false
+    people.call.should be_empty
+
+    outcome = Azu::Dev::CQLRunner.run(%(Person.create!(name: "Kept")\nPerson.count), commit: true, config: config)
+    outcome.result.not_nil!["value"]["text"].as_s.should eq "1"
+    outcome.result.not_nil!["committed"].as_bool.should be_true
+    people.call.should eq ["Kept"]
+
+    outcome = Azu::Dev::CQLRunner.run("Person.count\nPerson.nope", config: config)
+    outcome.stage.should eq "compile"
+    outcome.line.should eq 2
+    outcome.error.to_s.should contain "undefined method 'nope'"
+
+    outcome = Azu::Dev::CQLRunner.run("Person.count", config: config, compile_timeout: 5.milliseconds)
+    outcome.stage.should eq "compile"
+    outcome.error.to_s.should contain "took more than"
+  ensure
+    ENV.delete("CQL_RUNNER_DB")
+    FileUtils.rm_rf(["#{database}", "#{database}-wal", "#{database}-shm"]) if database
+  end
+
+  it "refuses a second run while one is in progress" do
+    busy = Channel(Exception?).new
+    spawn { Azu::Dev::CQLRunner.run("1", config: runner_config, compile_timeout: 200.milliseconds); busy.send(nil) }
+    Fiber.yield
+    expect_raises(Azu::Dev::CQLRunner::Busy) { Azu::Dev::CQLRunner.run("1", config: runner_config) }
+    busy.receive
+  end
+end
+
+describe Azu::Dev::CQLProgram do
+  it "makes a table of records, named tuples and hashes" do
+    value = Azu::Dev::CQLProgram.describe([Row.new(1), Row.new(2)])
+    value.columns.should eq ["id", "name"]
+    value.rows.should eq [["1", nil], ["2", nil]]
+    Azu::Dev::CQLProgram.describe(Row.new(3)).rows.should eq [["3", nil]]
+    Azu::Dev::CQLProgram.describe([{a: 1, b: Bytes.new(3)}]).rows.should eq [["1", "<3 bytes>"]]
+    Azu::Dev::CQLProgram.describe({"a" => 1}).columns.should eq ["a"]
+  end
+
+  it "shows other values as text, and cuts long ones" do
+    Azu::Dev::CQLProgram.describe(nil).text.should eq "nil"
+    Azu::Dev::CQLProgram.describe("plain").text.should eq "plain"
+    Azu::Dev::CQLProgram.describe([1, 2]).text.should eq "[1,\n 2]"
+    Azu::Dev::CQLProgram.describe([] of Row).text.should eq "No rows"
+    Azu::Dev::CQLProgram.describe("x" * 30_000).truncated.should be_true
+
+    many = Azu::Dev::CQLProgram.describe((1..).each.map { |id| Row.new(id) })
+    many.rows.not_nil!.size.should eq Azu::Dev::CQLProgram::MAX_ROWS
+    many.truncated.should be_true
+  end
+end

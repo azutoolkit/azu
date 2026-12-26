@@ -15,6 +15,8 @@ module PostgresDemo
   configure do |c|
     c.port = 4000
     c.env = Azu::Environment::Development
+    # What the dashboard's CQL Runner compiles a snippet with; an app `azu new` made needs no setting.
+    c.cql_runner.requires = %w[initializers/** db/** models.cr].map { |file| "playground/azu_cql_postgres/#{file}" }
     c.database.slow_query_ms = 50 # statements over this are logged and flagged in the dashboard
   end
 
@@ -123,6 +125,14 @@ module PostgresDemo
       content_type "application/json"
       JsonOut.new({dashboard: "/__dev#database", try: ["GET /users", "GET /users/n_plus_one", "POST /users?name=Ada", "POST /transfer?commit=false", "GET /slow"]}.to_json)
     end
+  end
+end
+
+# Offered on the dashboard's Task Runner tab.
+Azu::Dev.task "users:create", "Create five users" do |task|
+  5.times do |i|
+    user = PostgresDemo.create_user("Task user #{i + 1}", "task#{Random.rand(1_000_000)}@example.com")
+    task.puts "created #{user.name}"
   end
 end
 

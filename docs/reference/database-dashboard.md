@@ -371,6 +371,7 @@ end
 
 * The store is one per process and in memory: the last 2,000 statements and 200 transactions. N+1 detection sees only
   those.
+* The playground takes SQL and never writes. To run CQL, or to change data, use the [CQL Runner](dev/azu-dev.md#tools).
 * The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients only.
 * `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older

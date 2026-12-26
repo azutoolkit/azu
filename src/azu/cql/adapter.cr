@@ -44,6 +44,12 @@ module Azu
         {columns, rows}
       end
 
+      # Runs the block in a transaction of the attached schema: committed when it returns, rolled back when it raises.
+      # The dashboard's CQL runner runs a snippet in it.
+      def transaction(&) : Nil
+        schema.transaction { |_tx| yield }
+      end
+
       # The declared tables, and the migrations the database has recorded.
       def schema_snapshot : JSON::Any?
         tables = schema.tables.first(100).map do |name, table|
