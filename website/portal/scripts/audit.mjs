@@ -1,11 +1,12 @@
 // Browser checks of the built portal: no horizontal overflow at 390px and 768px, the theme is shared with the
-// website, Ctrl+K search finds the core tasks, and every project page loads without console errors.
+// website, Ctrl+K search finds the core tasks, every project page loads without console errors, and a click on a link
+// to the website or to crystal docs leaves the portal.
 //   node scripts/audit.mjs [screenshot dir]
 
 import { createRequire } from "node:module"
 import { mkdirSync } from "node:fs"
 import { serve } from "./serve.mjs"
-import { BASE_PATH, DOCS_BASE } from "../../lib/site.mjs"
+import { BASE_PATH, DOCS_BASE, DOCS_URL, SITE_URL } from "../../lib/site.mjs"
 
 const { chromium } = createRequire(import.meta.url)("playwright")
 const shots = process.argv[2]
@@ -51,6 +52,25 @@ try {
     if (!hits) problems.push(`search "${query}" finds nothing`)
     else console.log(`audit: "${query}" -> ${hits} results, first: ${(await page.locator(".VPLocalSearchBox .result .titles").first().innerText()).replace(/\s+/g, " ").slice(0, 70)}`)
   }
+
+  // At the site's own address: links to the website and the crystal docs are on the same host only there.
+  await context.route(`${SITE_URL}**`, async route =>
+    route.fulfill({ response: await route.fetch({ url: route.request().url().replace(new URL(SITE_URL).origin, "http://127.0.0.1:4175") }) }))
+  const click = async (from, href, loads) => {
+    const visitor = await context.newPage()
+    await visitor.goto(DOCS_URL + from, { waitUntil: "networkidle" })
+    await visitor.evaluate(() => { window.sameDocument = true })
+    await visitor.locator(`.VPContent a[href="${href}"]`).first().click()
+    await visitor.waitForURL(url => url.href === new URL(href, SITE_URL).href)
+    await visitor.waitForLoadState("networkidle")
+    if (await visitor.evaluate(() => window.sameDocument !== true) !== loads) problems.push(`${from || "/"}: a click on ${href} ${loads ? "stays in the portal" : "reloads the page"}`)
+    await visitor.close()
+  }
+  await click("", `${SITE_URL}get-started/#api`, true)
+  await click("", `${DOCS_URL}azu/crystal-docs/`, true)
+  await click("cql/reference/", `${DOCS_URL}cql/crystal-docs/`, true)
+  await click("", `${DOCS_BASE}azu/`, false)
+
   if (shots) {
     await page.screenshot({ path: `${shots}/search.png` })
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
@@ -66,4 +86,4 @@ if (problems.length) {
   console.error(problems.join("\n"))
   process.exit(1)
 }
-console.log("audit: no overflow, theme shared with the website, search finds every task")
+console.log("audit: no overflow, theme shared with the website, search finds every task, links out of the portal load")
