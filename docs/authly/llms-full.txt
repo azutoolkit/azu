@@ -19,22 +19,22 @@
 <tr>
 <td><strong>🎓 Tutorials</strong></td>
 <td>Step-by-step guided lessons that take you from a blank Crystal project to a working OAuth2 server and protected API.</td>
-<td><a href="/authly/tutorials/">tutorials/README.md</a></td>
+<td><a href="/docs/authly/tutorials/">tutorials/README.md</a></td>
 </tr>
 <tr>
 <td><strong>🛠️ How-To Guides</strong></td>
 <td>Goal-oriented recipes for Redis stores, scope enforcement, PAR, JARM, mTLS, key rotation, and Dynamic Client Registration.</td>
-<td><a href="/authly/how-to/">how-to/README.md</a></td>
+<td><a href="/docs/authly/how-to/">how-to/README.md</a></td>
 </tr>
 <tr>
 <td><strong>📖 Reference</strong></td>
 <td>Complete technical specifications for <code>Authly::Configuration</code>, HTTP endpoints, Crystal interfaces, and error codes.</td>
-<td><a href="/authly/reference/">reference/README.md</a></td>
+<td><a href="/docs/authly/reference/">reference/README.md</a></td>
 </tr>
 <tr>
 <td><strong>💡 Explanation</strong></td>
 <td>Deep dives into Authly's architecture, refresh token rotation families, atomic single-use credentials, and threat model.</td>
-<td><a href="/authly/explanation/">explanation/README.md</a></td>
+<td><a href="/docs/authly/explanation/">explanation/README.md</a></td>
 </tr>
 </tbody>
 </table>

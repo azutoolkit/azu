@@ -8169,7 +8169,7 @@ flowchart LR
 
 <p class="diagram-caption">The chain the example's <code>loop</code> workflow makes. Each finished run's
 <code>continued_to</code> names the next one; <code>workflow_result</code> answers for the run at the end of the chain
-(<a href="/joobqui/develop/workflows/queries">Queries and client reads</a>).</p>
+(<a href="/docs/joobqui/develop/workflows/queries">Queries and client reads</a>).</p>
 
 ---
 

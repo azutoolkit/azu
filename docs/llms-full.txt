@@ -176,10 +176,10 @@ Multi-node setup: [Real-time across processes](/azu/how-to/deployment/scale-hori
 ## Documentation map
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Tutorials</strong></td><td>Learn by building, in order. Start with a validated endpoint in about 15 minutes.</td><td><a href="/azu/tutorials/getting-started">getting-started.md</a></td></tr>
-<tr><td><strong>How-to guides</strong></td><td>One task per page: endpoints, validation, templates, real-time, data, deployment.</td><td><a href="/azu/how-to/endpoints/create-endpoint">create-endpoint.md</a></td></tr>
-<tr><td><strong>Reference</strong></td><td>Exact signatures, options, defaults and behavior.</td><td><a href="/azu/reference/api/endpoint">endpoint.md</a></td></tr>
-<tr><td><strong>Concepts</strong></td><td>Why Azu works the way it does, and how the parts fit.</td><td><a href="/azu/explanation/architecture/overview">overview.md</a></td></tr>
+<tr><td><strong>Tutorials</strong></td><td>Learn by building, in order. Start with a validated endpoint in about 15 minutes.</td><td><a href="/docs/azu/tutorials/getting-started">getting-started.md</a></td></tr>
+<tr><td><strong>How-to guides</strong></td><td>One task per page: endpoints, validation, templates, real-time, data, deployment.</td><td><a href="/docs/azu/how-to/endpoints/create-endpoint">create-endpoint.md</a></td></tr>
+<tr><td><strong>Reference</strong></td><td>Exact signatures, options, defaults and behavior.</td><td><a href="/docs/azu/reference/api/endpoint">endpoint.md</a></td></tr>
+<tr><td><strong>Concepts</strong></td><td>Why Azu works the way it does, and how the parts fit.</td><td><a href="/docs/azu/explanation/architecture/overview">overview.md</a></td></tr>
 </tbody></table>
 
 Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything in the box](/azu/explanation/features) (every feature, with its guide) · [FAQ and troubleshooting](/azu/faq) · [Migrate to 1.0](/azu/how-to/migrate-to-1.0) · [Migrate to 0.6](/azu/how-to/migrate-to-0.6) · [Breaking changes](/azu/reference/breaking-changes)
@@ -39073,12 +39073,12 @@ User.where(name: "Ada").count # => 1   SELECT COUNT(*) FROM users WHERE users.na
 ## Start Here
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Installation</strong></td><td>Add the shards for your database and check the connection.</td><td><a href="/cql/installation">installation.md</a></td></tr>
-<tr><td><strong>Tutorials</strong></td><td>Learn CQL step by step, from a first app to a full blog.</td><td><a href="/cql/tutorials/">tutorials/README.md</a></td></tr>
-<tr><td><strong>How-to Guides</strong></td><td>One task per page: models, queries, migrations, caching, PostgreSQL.</td><td><a href="/cql/how-to/">how-to/README.md</a></td></tr>
-<tr><td><strong>Reference</strong></td><td>Every setting, DSL method, callback, validator and error.</td><td><a href="/cql/reference/">reference/README.md</a></td></tr>
-<tr><td><strong>Explanation</strong></td><td>How CQL works and why: Active Record, guardrails, performance.</td><td><a href="/cql/explanation/">explanation/README.md</a></td></tr>
-<tr><td><strong>Resources</strong></td><td>FAQ and how to contribute.</td><td><a href="/cql/resources/">resources/README.md</a></td></tr>
+<tr><td><strong>Installation</strong></td><td>Add the shards for your database and check the connection.</td><td><a href="/docs/cql/installation">installation.md</a></td></tr>
+<tr><td><strong>Tutorials</strong></td><td>Learn CQL step by step, from a first app to a full blog.</td><td><a href="/docs/cql/tutorials/">tutorials/README.md</a></td></tr>
+<tr><td><strong>How-to Guides</strong></td><td>One task per page: models, queries, migrations, caching, PostgreSQL.</td><td><a href="/docs/cql/how-to/">how-to/README.md</a></td></tr>
+<tr><td><strong>Reference</strong></td><td>Every setting, DSL method, callback, validator and error.</td><td><a href="/docs/cql/reference/">reference/README.md</a></td></tr>
+<tr><td><strong>Explanation</strong></td><td>How CQL works and why: Active Record, guardrails, performance.</td><td><a href="/docs/cql/explanation/">explanation/README.md</a></td></tr>
+<tr><td><strong>Resources</strong></td><td>FAQ and how to contribute.</td><td><a href="/docs/cql/resources/">resources/README.md</a></td></tr>
 </tbody></table>
 
 Source, issues and releases: [azutoolkit/cql](https://github.com/azutoolkit/cql) on GitHub. CQL is available under the MIT license.
@@ -39246,8 +39246,8 @@ For another database, change `adapter:` and `uri:` and the `require` lines to th
 ## Getting Started
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Your First CQL App</strong></td><td>Connect, migrate, model and query SQLite.</td><td><a href="/cql/tutorials/getting-started/your-first-cql-app">getting-started/your-first-cql-app.md</a></td></tr>
-<tr><td><strong>Adding CQL to an Existing Project</strong></td><td>Map existing tables and adopt CQL gradually.</td><td><a href="/cql/tutorials/getting-started/adding-cql-to-existing-project">getting-started/adding-cql-to-existing-project.md</a></td></tr>
+<tr><td><strong>Your First CQL App</strong></td><td>Connect, migrate, model and query SQLite.</td><td><a href="/docs/cql/tutorials/getting-started/your-first-cql-app">getting-started/your-first-cql-app.md</a></td></tr>
+<tr><td><strong>Adding CQL to an Existing Project</strong></td><td>Map existing tables and adopt CQL gradually.</td><td><a href="/docs/cql/tutorials/getting-started/adding-cql-to-existing-project">getting-started/adding-cql-to-existing-project.md</a></td></tr>
 </tbody></table>
 
 ## Building a Blog
@@ -39255,11 +39255,11 @@ For another database, change `adapter:` and `uri:` and the `require` lines to th
 One project in five parts; each part continues the code of the one before.
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Part 1: Project Setup</strong></td><td>Create the project, add CQL and connect.</td><td><a href="/cql/tutorials/building-a-blog/01-project-setup">building-a-blog/01-project-setup.md</a></td></tr>
-<tr><td><strong>Part 2: Database Schema</strong></td><td>Tables, indexes and foreign keys through migrations.</td><td><a href="/cql/tutorials/building-a-blog/02-database-schema">building-a-blog/02-database-schema.md</a></td></tr>
-<tr><td><strong>Part 3: Models and Relationships</strong></td><td>Models, associations and preloading.</td><td><a href="/cql/tutorials/building-a-blog/03-models-and-relationships">building-a-blog/03-models-and-relationships.md</a></td></tr>
-<tr><td><strong>Part 4: CRUD Operations</strong></td><td>Create, read, update and delete posts and comments.</td><td><a href="/cql/tutorials/building-a-blog/04-crud-operations">building-a-blog/04-crud-operations.md</a></td></tr>
-<tr><td><strong>Part 5: Adding Features</strong></td><td>Validations, callbacks, transactions and seed data.</td><td><a href="/cql/tutorials/building-a-blog/05-adding-features">building-a-blog/05-adding-features.md</a></td></tr>
+<tr><td><strong>Part 1: Project Setup</strong></td><td>Create the project, add CQL and connect.</td><td><a href="/docs/cql/tutorials/building-a-blog/01-project-setup">building-a-blog/01-project-setup.md</a></td></tr>
+<tr><td><strong>Part 2: Database Schema</strong></td><td>Tables, indexes and foreign keys through migrations.</td><td><a href="/docs/cql/tutorials/building-a-blog/02-database-schema">building-a-blog/02-database-schema.md</a></td></tr>
+<tr><td><strong>Part 3: Models and Relationships</strong></td><td>Models, associations and preloading.</td><td><a href="/docs/cql/tutorials/building-a-blog/03-models-and-relationships">building-a-blog/03-models-and-relationships.md</a></td></tr>
+<tr><td><strong>Part 4: CRUD Operations</strong></td><td>Create, read, update and delete posts and comments.</td><td><a href="/docs/cql/tutorials/building-a-blog/04-crud-operations">building-a-blog/04-crud-operations.md</a></td></tr>
+<tr><td><strong>Part 5: Adding Features</strong></td><td>Validations, callbacks, transactions and seed data.</td><td><a href="/docs/cql/tutorials/building-a-blog/05-adding-features">building-a-blog/05-adding-features.md</a></td></tr>
 </tbody></table>
 
 For single tasks, see the [How-to Guides](/cql/how-to/).
@@ -41492,19 +41492,19 @@ The how-to guides cover each feature as a task:
 New to CQL? Start with the [tutorials](/cql/tutorials/); for every option and method, see the [reference](/cql/reference/).
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Models</strong></td><td>Declare models, validate them and hook into their lifecycle.</td><td><a href="/cql/how-to/models/define-model">models/define-model.md</a></td></tr>
-<tr><td><strong>Relationships</strong></td><td>Connect models and load associated records.</td><td><a href="/cql/how-to/relationships/belongs-to">relationships/belongs-to.md</a></td></tr>
-<tr><td><strong>Querying</strong></td><td>Find, filter, page through and inspect records.</td><td><a href="/cql/how-to/querying/find-records">querying/find-records.md</a></td></tr>
-<tr><td><strong>Advanced SQL</strong></td><td>SQL features beyond simple filters, on <code>CQL::Query</code>.</td><td><a href="/cql/how-to/advanced-sql/ctes">advanced-sql/ctes.md</a></td></tr>
-<tr><td><strong>Data Operations</strong></td><td>Write, change and remove rows, alone or in bulk.</td><td><a href="/cql/how-to/data-operations/create">data-operations/create.md</a></td></tr>
-<tr><td><strong>Migrations</strong></td><td>Evolve the schema and keep its file in sync.</td><td><a href="/cql/how-to/migrations/create-migration">migrations/create-migration.md</a></td></tr>
-<tr><td><strong>Configuration</strong></td><td>Connect to a database and set CQL up per environment.</td><td><a href="/cql/how-to/configuration/configure-cql">configuration/configure-cql.md</a></td></tr>
-<tr><td><strong>Native PostgreSQL Driver</strong></td><td>CQL's own PostgreSQL wire-protocol driver.</td><td><a href="/cql/how-to/postgres-native/">postgres-native/README.md</a></td></tr>
-<tr><td><strong>Caching</strong></td><td>Cache query results in memory, in Redis or per request.</td><td><a href="/cql/how-to/caching/query-cache">caching/query-cache.md</a></td></tr>
-<tr><td><strong>Performance</strong></td><td>Send fewer, cheaper queries and measure the result.</td><td><a href="/cql/how-to/performance/optimize-queries">performance/optimize-queries.md</a></td></tr>
-<tr><td><strong>Observability</strong></td><td>See every statement, profile queries and watch production.</td><td><a href="/cql/how-to/observability/telemetry">observability/telemetry.md</a></td></tr>
-<tr><td><strong>Testing</strong></td><td>Run model specs against a disposable database.</td><td><a href="/cql/how-to/testing/test-database">testing/test-database.md</a></td></tr>
-<tr><td><strong>Troubleshooting</strong></td><td>Read an error message, find the cause, apply the fix.</td><td><a href="/cql/how-to/troubleshooting/connection-errors">troubleshooting/connection-errors.md</a></td></tr>
+<tr><td><strong>Models</strong></td><td>Declare models, validate them and hook into their lifecycle.</td><td><a href="/docs/cql/how-to/models/define-model">models/define-model.md</a></td></tr>
+<tr><td><strong>Relationships</strong></td><td>Connect models and load associated records.</td><td><a href="/docs/cql/how-to/relationships/belongs-to">relationships/belongs-to.md</a></td></tr>
+<tr><td><strong>Querying</strong></td><td>Find, filter, page through and inspect records.</td><td><a href="/docs/cql/how-to/querying/find-records">querying/find-records.md</a></td></tr>
+<tr><td><strong>Advanced SQL</strong></td><td>SQL features beyond simple filters, on <code>CQL::Query</code>.</td><td><a href="/docs/cql/how-to/advanced-sql/ctes">advanced-sql/ctes.md</a></td></tr>
+<tr><td><strong>Data Operations</strong></td><td>Write, change and remove rows, alone or in bulk.</td><td><a href="/docs/cql/how-to/data-operations/create">data-operations/create.md</a></td></tr>
+<tr><td><strong>Migrations</strong></td><td>Evolve the schema and keep its file in sync.</td><td><a href="/docs/cql/how-to/migrations/create-migration">migrations/create-migration.md</a></td></tr>
+<tr><td><strong>Configuration</strong></td><td>Connect to a database and set CQL up per environment.</td><td><a href="/docs/cql/how-to/configuration/configure-cql">configuration/configure-cql.md</a></td></tr>
+<tr><td><strong>Native PostgreSQL Driver</strong></td><td>CQL's own PostgreSQL wire-protocol driver.</td><td><a href="/docs/cql/how-to/postgres-native/">postgres-native/README.md</a></td></tr>
+<tr><td><strong>Caching</strong></td><td>Cache query results in memory, in Redis or per request.</td><td><a href="/docs/cql/how-to/caching/query-cache">caching/query-cache.md</a></td></tr>
+<tr><td><strong>Performance</strong></td><td>Send fewer, cheaper queries and measure the result.</td><td><a href="/docs/cql/how-to/performance/optimize-queries">performance/optimize-queries.md</a></td></tr>
+<tr><td><strong>Observability</strong></td><td>See every statement, profile queries and watch production.</td><td><a href="/docs/cql/how-to/observability/telemetry">observability/telemetry.md</a></td></tr>
+<tr><td><strong>Testing</strong></td><td>Run model specs against a disposable database.</td><td><a href="/docs/cql/how-to/testing/test-database">testing/test-database.md</a></td></tr>
+<tr><td><strong>Troubleshooting</strong></td><td>Read an error message, find the cause, apply the fix.</td><td><a href="/docs/cql/how-to/troubleshooting/connection-errors">troubleshooting/connection-errors.md</a></td></tr>
 </tbody></table>
 
 ## Models
@@ -51089,11 +51089,11 @@ For TLS errors see [TLS, poolers and timeouts](/cql/how-to/postgres-native/tls-a
 # Native PostgreSQL Driver
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>AsyncEngine and pool options</strong></td><td>Connect, size the pool, run queries and transactions.</td><td><a href="/cql/how-to/postgres-native/async-engine">async-engine.md</a></td></tr>
-<tr><td><strong>A Schema on the engine's pool</strong></td><td>Run models, migrations and <code>schema.transaction</code> on the engine's pool.</td><td><a href="/cql/how-to/postgres-native/schema-on-engine">schema-on-engine.md</a></td></tr>
-<tr><td><strong>Streaming and pipelining</strong></td><td>Read large results in batches, send many statements in one round trip.</td><td><a href="/cql/how-to/postgres-native/streaming-and-pipelining">streaming-and-pipelining.md</a></td></tr>
-<tr><td><strong>COPY and binary parameters</strong></td><td>Bulk load and export, send parameters in binary.</td><td><a href="/cql/how-to/postgres-native/copy-and-binary-params">copy-and-binary-params.md</a></td></tr>
-<tr><td><strong>TLS, poolers and timeouts</strong></td><td>Secure connections, PgBouncer and friends, cancel, <code>LISTEN</code>/<code>NOTIFY</code>, isolation levels.</td><td><a href="/cql/how-to/postgres-native/tls-and-poolers">tls-and-poolers.md</a></td></tr>
+<tr><td><strong>AsyncEngine and pool options</strong></td><td>Connect, size the pool, run queries and transactions.</td><td><a href="/docs/cql/how-to/postgres-native/async-engine">async-engine.md</a></td></tr>
+<tr><td><strong>A Schema on the engine's pool</strong></td><td>Run models, migrations and <code>schema.transaction</code> on the engine's pool.</td><td><a href="/docs/cql/how-to/postgres-native/schema-on-engine">schema-on-engine.md</a></td></tr>
+<tr><td><strong>Streaming and pipelining</strong></td><td>Read large results in batches, send many statements in one round trip.</td><td><a href="/docs/cql/how-to/postgres-native/streaming-and-pipelining">streaming-and-pipelining.md</a></td></tr>
+<tr><td><strong>COPY and binary parameters</strong></td><td>Bulk load and export, send parameters in binary.</td><td><a href="/docs/cql/how-to/postgres-native/copy-and-binary-params">copy-and-binary-params.md</a></td></tr>
+<tr><td><strong>TLS, poolers and timeouts</strong></td><td>Secure connections, PgBouncer and friends, cancel, <code>LISTEN</code>/<code>NOTIFY</code>, isolation levels.</td><td><a href="/docs/cql/how-to/postgres-native/tls-and-poolers">tls-and-poolers.md</a></td></tr>
 </tbody></table>
 
 ## Pick an Entry Point
@@ -54643,16 +54643,16 @@ Spec `valid?` and `errors` on records built with `new`, not with the class-level
 For step-by-step tasks see the [How-to Guides](/cql/how-to/); for the reasons behind the design see [Explanation](/cql/explanation/).
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Quick Reference</strong></td><td>The most used calls, one line each, and the core terms.</td><td><a href="/cql/reference/quick-reference">quick-reference.md</a></td></tr>
-<tr><td><strong>Configuration Reference</strong></td><td>Every CQL.configure setting, its default per environment, and the environment variables CQL reads.</td><td><a href="/cql/reference/configuration">configuration.md</a></td></tr>
-<tr><td><strong>Migration DSL</strong></td><td>Table and alter-table builders, column options and types, Migrator and MigratorConfig.</td><td><a href="/cql/reference/api/migration-dsl">api/migration-dsl.md</a></td></tr>
-<tr><td><strong>Validation Options</strong></td><td>Every validate predicate with its default message, plus custom validators.</td><td><a href="/cql/reference/api/validation-options">api/validation-options.md</a></td></tr>
-<tr><td><strong>Database Introspection</strong></td><td>schema.database: tables, columns, keys, indexes and constraints of the live database.</td><td><a href="/cql/reference/api/database-introspection">api/database-introspection.md</a></td></tr>
-<tr><td><strong>Callback Hooks</strong></td><td>The lifecycle callbacks, their order, and which calls run them.</td><td><a href="/cql/reference/api/callback-hooks">api/callback-hooks.md</a></td></tr>
-<tr><td><strong>Database Support</strong></td><td>Feature and SQL differences across SQLite, PostgreSQL, MySQL and CockroachDB.</td><td><a href="/cql/reference/database-support">database-support.md</a></td></tr>
-<tr><td><strong>Error Codes</strong></td><td>Every error class CQL raises, and when.</td><td><a href="/cql/reference/error-codes">error-codes.md</a></td></tr>
-<tr><td><strong>Deprecations</strong></td><td>Every deprecated name, its replacement, and how to find the calls.</td><td><a href="/cql/reference/deprecations">deprecations.md</a></td></tr>
-<tr><td><strong>ActiveRecord Parity</strong></td><td>Which ActiveRecord features CQL has, feature by feature, with the specs that prove each one.</td><td><a href="/cql/reference/parity">parity.md</a></td></tr>
+<tr><td><strong>Quick Reference</strong></td><td>The most used calls, one line each, and the core terms.</td><td><a href="/docs/cql/reference/quick-reference">quick-reference.md</a></td></tr>
+<tr><td><strong>Configuration Reference</strong></td><td>Every CQL.configure setting, its default per environment, and the environment variables CQL reads.</td><td><a href="/docs/cql/reference/configuration">configuration.md</a></td></tr>
+<tr><td><strong>Migration DSL</strong></td><td>Table and alter-table builders, column options and types, Migrator and MigratorConfig.</td><td><a href="/docs/cql/reference/api/migration-dsl">api/migration-dsl.md</a></td></tr>
+<tr><td><strong>Validation Options</strong></td><td>Every validate predicate with its default message, plus custom validators.</td><td><a href="/docs/cql/reference/api/validation-options">api/validation-options.md</a></td></tr>
+<tr><td><strong>Database Introspection</strong></td><td>schema.database: tables, columns, keys, indexes and constraints of the live database.</td><td><a href="/docs/cql/reference/api/database-introspection">api/database-introspection.md</a></td></tr>
+<tr><td><strong>Callback Hooks</strong></td><td>The lifecycle callbacks, their order, and which calls run them.</td><td><a href="/docs/cql/reference/api/callback-hooks">api/callback-hooks.md</a></td></tr>
+<tr><td><strong>Database Support</strong></td><td>Feature and SQL differences across SQLite, PostgreSQL, MySQL and CockroachDB.</td><td><a href="/docs/cql/reference/database-support">database-support.md</a></td></tr>
+<tr><td><strong>Error Codes</strong></td><td>Every error class CQL raises, and when.</td><td><a href="/docs/cql/reference/error-codes">error-codes.md</a></td></tr>
+<tr><td><strong>Deprecations</strong></td><td>Every deprecated name, its replacement, and how to find the calls.</td><td><a href="/docs/cql/reference/deprecations">deprecations.md</a></td></tr>
+<tr><td><strong>ActiveRecord Parity</strong></td><td>Which ActiveRecord features CQL has, feature by feature, with the specs that prove each one.</td><td><a href="/docs/cql/reference/parity">parity.md</a></td></tr>
 <tr><td><strong>API Reference</strong></td><td>Every public type and method, generated from the doc comments in the source for each release.</td><td><a href="https://azutoolkit.org/docs/cql/crystal-docs/">https://azutoolkit.org/docs/cql/crystal-docs/</a></td></tr>
 </tbody></table>
 
@@ -57639,10 +57639,10 @@ Post.destroy_callbacks?          # => true
 For step-by-step tasks, see the [How-to Guides](/cql/how-to/).
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Active Record Pattern</strong></td><td>The pattern CQL models follow, and where CQL differs.</td><td><a href="/cql/explanation/active-record-pattern">active-record-pattern.md</a></td></tr>
-<tr><td><strong>Repository Pattern</strong></td><td>CQL::Repository and repositories written around a model.</td><td><a href="/cql/explanation/repository-pattern">repository-pattern.md</a></td></tr>
-<tr><td><strong>Safety Guardrails</strong></td><td>Parameter binding, identifier validation, compile-time checks, and personal data in logs and errors.</td><td><a href="/cql/explanation/safety-guardrails">safety-guardrails.md</a></td></tr>
-<tr><td><strong>How CQL Keeps Queries Fast</strong></td><td>The stages of a query, what is off by default, and what is computed once.</td><td><a href="/cql/explanation/performance-design">performance-design.md</a></td></tr>
+<tr><td><strong>Active Record Pattern</strong></td><td>The pattern CQL models follow, and where CQL differs.</td><td><a href="/docs/cql/explanation/active-record-pattern">active-record-pattern.md</a></td></tr>
+<tr><td><strong>Repository Pattern</strong></td><td>CQL::Repository and repositories written around a model.</td><td><a href="/docs/cql/explanation/repository-pattern">repository-pattern.md</a></td></tr>
+<tr><td><strong>Safety Guardrails</strong></td><td>Parameter binding, identifier validation, compile-time checks, and personal data in logs and errors.</td><td><a href="/docs/cql/explanation/safety-guardrails">safety-guardrails.md</a></td></tr>
+<tr><td><strong>How CQL Keeps Queries Fast</strong></td><td>The stages of a query, what is off by default, and what is computed once.</td><td><a href="/docs/cql/explanation/performance-design">performance-design.md</a></td></tr>
 </tbody></table>
 
 ---
@@ -58126,8 +58126,8 @@ The ActiveRecord layer picks the query that does the least work:
 # Resources
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>FAQ</strong></td><td>Short answers to common questions, each linked to the page that covers it.</td><td><a href="/cql/resources/faq">faq.md</a></td></tr>
-<tr><td><strong>Contributing</strong></td><td>The checks CI runs and the conventions a pull request follows.</td><td><a href="/cql/resources/contributing">contributing.md</a></td></tr>
+<tr><td><strong>FAQ</strong></td><td>Short answers to common questions, each linked to the page that covers it.</td><td><a href="/docs/cql/resources/faq">faq.md</a></td></tr>
+<tr><td><strong>Contributing</strong></td><td>The checks CI runs and the conventions a pull request follows.</td><td><a href="/docs/cql/resources/contributing">contributing.md</a></td></tr>
 </tbody></table>
 
 Source code, issues and releases: [azutoolkit/cql](https://github.com/azutoolkit/cql) on GitHub.
@@ -62551,12 +62551,12 @@ JoobQ has two controls for "not too fast". Core's queue throttle spaces job star
 
 ```mermaid
 flowchart LR
-  subgraph Core throttle, per process
+  subgraph Core["Core throttle, per process"]
     C1[worker] --> T{last start in this process less than period/limit ago?}
     T -->|yes| Sleep[sleep the rest] --> Run1[perform]
     T -->|no| Run1
   end
-  subgraph Pro rate limit, all processes
+  subgraph Pro["Pro rate limit, all processes"]
     P1[worker in any process] --> L{Redis window for the key has room?}
     L -->|yes| Run2[perform]
     L -->|no| Later[(delayed set, retry after the window)]
@@ -71663,7 +71663,7 @@ flowchart LR
 
 <p class="diagram-caption">The chain the example's <code>loop</code> workflow makes. Each finished run's
 <code>continued_to</code> names the next one; <code>workflow_result</code> answers for the run at the end of the chain
-(<a href="/joobqui/develop/workflows/queries">Queries and client reads</a>).</p>
+(<a href="/docs/joobqui/develop/workflows/queries">Queries and client reads</a>).</p>
 
 ---
 
@@ -77013,22 +77013,22 @@ the revocation in section 3) from the written instructions alone, and signs thei
 <tr>
 <td><strong>🎓 Tutorials</strong></td>
 <td>Step-by-step guided lessons that take you from a blank Crystal project to a working OAuth2 server and protected API.</td>
-<td><a href="/authly/tutorials/">tutorials/README.md</a></td>
+<td><a href="/docs/authly/tutorials/">tutorials/README.md</a></td>
 </tr>
 <tr>
 <td><strong>🛠️ How-To Guides</strong></td>
 <td>Goal-oriented recipes for Redis stores, scope enforcement, PAR, JARM, mTLS, key rotation, and Dynamic Client Registration.</td>
-<td><a href="/authly/how-to/">how-to/README.md</a></td>
+<td><a href="/docs/authly/how-to/">how-to/README.md</a></td>
 </tr>
 <tr>
 <td><strong>📖 Reference</strong></td>
 <td>Complete technical specifications for <code>Authly::Configuration</code>, HTTP endpoints, Crystal interfaces, and error codes.</td>
-<td><a href="/authly/reference/">reference/README.md</a></td>
+<td><a href="/docs/authly/reference/">reference/README.md</a></td>
 </tr>
 <tr>
 <td><strong>💡 Explanation</strong></td>
 <td>Deep dives into Authly's architecture, refresh token rotation families, atomic single-use credentials, and threat model.</td>
-<td><a href="/authly/explanation/">explanation/README.md</a></td>
+<td><a href="/docs/authly/explanation/">explanation/README.md</a></td>
 </tr>
 </tbody>
 </table>
@@ -88992,7 +88992,7 @@ Your app is configured by environment variables, loaded from `.env` files. There
 
 Configure the CLI separately from the application it runs. This guide explains the supported configuration files, environment values, and command overrides so a local setup stays predictable.
 
-<figure><img src="../assets/terminal-ui/14-doctor.png" alt="azu doctor checking the database, env, secrets and port"><figcaption><p><code>azu doctor</code> reads the same environment your app does: the database URL, every variable <code>.env.example</code> lists, the secrets and the port. <a href="/cli/command-reference/azu-config"><code>azu config</code></a> prints what the app ends up using.</p></figcaption></figure>
+<figure><img src="../assets/terminal-ui/14-doctor.png" alt="azu doctor checking the database, env, secrets and port"><figcaption><p><code>azu doctor</code> reads the same environment your app does: the database URL, every variable <code>.env.example</code> lists, the secrets and the port. <a href="/docs/cli/command-reference/azu-config"><code>azu config</code></a> prints what the app ends up using.</p></figcaption></figure>
 
 ```mermaid
 flowchart TD

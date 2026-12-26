@@ -176,10 +176,10 @@ Multi-node setup: [Real-time across processes](/azu/how-to/deployment/scale-hori
 ## Documentation map
 
 <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody>
-<tr><td><strong>Tutorials</strong></td><td>Learn by building, in order. Start with a validated endpoint in about 15 minutes.</td><td><a href="/azu/tutorials/getting-started">getting-started.md</a></td></tr>
-<tr><td><strong>How-to guides</strong></td><td>One task per page: endpoints, validation, templates, real-time, data, deployment.</td><td><a href="/azu/how-to/endpoints/create-endpoint">create-endpoint.md</a></td></tr>
-<tr><td><strong>Reference</strong></td><td>Exact signatures, options, defaults and behavior.</td><td><a href="/azu/reference/api/endpoint">endpoint.md</a></td></tr>
-<tr><td><strong>Concepts</strong></td><td>Why Azu works the way it does, and how the parts fit.</td><td><a href="/azu/explanation/architecture/overview">overview.md</a></td></tr>
+<tr><td><strong>Tutorials</strong></td><td>Learn by building, in order. Start with a validated endpoint in about 15 minutes.</td><td><a href="/docs/azu/tutorials/getting-started">getting-started.md</a></td></tr>
+<tr><td><strong>How-to guides</strong></td><td>One task per page: endpoints, validation, templates, real-time, data, deployment.</td><td><a href="/docs/azu/how-to/endpoints/create-endpoint">create-endpoint.md</a></td></tr>
+<tr><td><strong>Reference</strong></td><td>Exact signatures, options, defaults and behavior.</td><td><a href="/docs/azu/reference/api/endpoint">endpoint.md</a></td></tr>
+<tr><td><strong>Concepts</strong></td><td>Why Azu works the way it does, and how the parts fit.</td><td><a href="/docs/azu/explanation/architecture/overview">overview.md</a></td></tr>
 </tbody></table>
 
 Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything in the box](/azu/explanation/features) (every feature, with its guide) · [FAQ and troubleshooting](/azu/faq) · [Migrate to 1.0](/azu/how-to/migrate-to-1.0) · [Migrate to 0.6](/azu/how-to/migrate-to-0.6) · [Breaking changes](/azu/reference/breaking-changes)
