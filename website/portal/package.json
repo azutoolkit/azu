@@ -11,11 +11,12 @@
     "audit": "node scripts/audit.mjs"
   },
   "devDependencies": {
-    "mermaid": "^11.17.2",
+    "mermaid": "^12.2.0",
     "vitepress": "^1.6.4"
   },
   "overrides": {
-    "vite": "^6.4.6",
-    "katex": "^0.18.2"
+    "vitepress": {
+      "vite": "^6.4.6"
+    }
   }
 }

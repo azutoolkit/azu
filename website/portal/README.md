@@ -13,6 +13,9 @@ node scripts/lighthouse.mjs       # accessibility and SEO >= 95 (needs a build)
 scripts/api-docs.sh <sources>     # crystal docs of each latest tag -> dist/<project>/crystal-docs/
 ```
 
+`package.json` overrides VitePress's vite with 6.4.6 or a later 6.x: VitePress 1 asks for vite 5, which has no release
+with the fixes for its security alerts. Remove the override when the portal moves to VitePress 2.
+
 The repositories are read from `DOCS_SOURCES` (default: the folder holding this checkout).
 
 | File | Does |
