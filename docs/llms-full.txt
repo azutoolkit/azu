@@ -4272,19 +4272,20 @@ their computer, and opens no network port. You write it as any Azu app: endpoint
 azu new jotter --native
 cd jotter
 npm install
-azu doctor
 ```
 
-`azu doctor` checks Rust, Node.js and WebKitGTK. The project is a web project with
-[Inertia](/azu/reference/api/inertia) pages and SQLite, plus `src-tauri/`, which describes the window.
+The project is a web project with [Inertia](/azu/reference/api/inertia) pages and SQLite, plus `src-tauri/`, which describes the window.
 
 ## Step 2: Add notes
 
 ```bash
 azu generate scaffold Note title:string body:text --inertia
 azu db:setup
+azu doctor
 azu dev --native
 ```
+
+`azu doctor` names what is missing on your computer: Rust, Node.js or WebKitGTK, for example.
 
 The first start builds the window, which takes some minutes. Then it opens. Its first page is the welcome page, so send
 people to their notes instead, in `src/endpoints/welcome/index_endpoint.cr`:
