@@ -1,0 +1,18 @@
+[package]
+name = "native_terminal-desktop"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+# The shell of azu/native, at the version of the project's azu (`shards install` puts it there).
+azu-shell = { path = "../lib/azu/native/shell" }
+tauri = { version = "2.13", features = [] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+strip = true

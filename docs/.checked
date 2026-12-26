@@ -133,3 +133,5 @@ docs/reference/api/llm.md
 docs/reference/api/ai.md
 docs/tutorials/build-an-agentic-app.md
 docs/how-to/jobs/run-agent-work-durably.md
+docs/how-to/native/publish-updates.md
+docs/tutorials/build-a-desktop-app.md

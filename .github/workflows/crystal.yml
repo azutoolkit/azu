@@ -55,6 +55,7 @@ jobs:
                 docs/*|README.md|scripts/check_doc*|scripts/mermaid/*) docs=true ;;
                 js/azu-native.js|js/test/native*) spark=true; native=true ;;
                 js/*) spark=true ;;
+                playground/native_terminal/frontend/*|playground/native_terminal/package*) spark=true; code=true ;;
                 native/*) native=true; spark=true; code=true ;;
                 src/azu/native/*|spec/azu/native/*) native=true; code=true ;;
                 src/azu/spark/client/*) spark=true; code=true ;;
@@ -201,6 +202,14 @@ jobs:
           shards install --frozen
           crystal spec -Dsession_spec
           crystal build --no-codegen src/app.cr
+
+      # A project of its own, as `azu new --native` makes them, on this repository's azu.
+      - name: Verify the native terminal example
+        working-directory: playground/native_terminal
+        run: |
+          shards install
+          crystal spec
+          crystal build --no-codegen src/server.cr
 
       # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
       # (the files are empty without the flag). The ledger example must find its planted race, replay the
@@ -351,6 +360,14 @@ jobs:
           shards install --frozen
           crystal spec -Dsession_spec
           crystal build --no-codegen src/app.cr
+
+      # A project of its own, as `azu new --native` makes them, on this repository's azu.
+      - name: Verify the native terminal example
+        working-directory: playground/native_terminal
+        run: |
+          shards install
+          crystal spec
+          crystal build --no-codegen src/server.cr
 
       # azu/sim replaces the clock and the scheduler of the whole program, so its specs are their own build
       # (the files are empty without the flag). The ledger example must find its planted race, replay the

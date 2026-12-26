@@ -201,6 +201,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 6. [Testing your app](tutorials/testing-your-app.md): endpoints, contracts, channels and components.
 7. [Deploying to production](tutorials/deploying-to-production.md): configuration, secrets and a running service.
 8. [Build an agentic app](tutorials/build-an-agentic-app.md): MCP tools for agents, a durable approval run with a model step, and the checks that keep it safe.
+9. [Build a desktop app](tutorials/build-a-desktop-app.md): a window for macOS and Linux, a menu, a file dialog and an installer.
 
 ## How-to guides
 
@@ -208,6 +209,7 @@ Also: [Examples](examples.md) (runnable apps in `playground/`) · [Everything in
 |---|---|
 | Endpoints | [Create an endpoint](how-to/endpoints/create-endpoint.md) · [Handle parameters](how-to/endpoints/handle-parameters.md) (path, query, form, JSON) · [Return different formats](how-to/endpoints/return-different-formats.md) · [Build Inertia pages](how-to/endpoints/build-inertia-pages.md) |
 | Apps and APIs | [Mount an app under a prefix](how-to/apps/mount-an-app.md) · [Run several apps in one process](how-to/apps/run-several-apps.md) · [Publish your OpenAPI document](how-to/api/publish-openapi.md) · [Work with coding agents](how-to/ai/work-with-coding-agents.md) |
+| Desktop apps | [Build and sign](how-to/native/build-and-sign.md) · [Publish updates](how-to/native/publish-updates.md) · [Use pages built to files](how-to/native/use-built-pages.md) |
 | Validation | [Validate requests](how-to/validation/validate-requests.md) · [Handle validation errors](how-to/validation/handle-validation-errors.md) |
 | Files | [Handle file uploads](how-to/file-handling/handle-file-uploads.md) · [Validate file types](how-to/file-handling/validate-file-types.md) |
 | Errors | [Handle errors gracefully](how-to/errors/handle-errors-gracefully.md) · [Create custom errors](how-to/errors/create-custom-errors.md) · [Debug exceptions](how-to/errors/debug-exceptions.md) |

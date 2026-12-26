@@ -1,0 +1,17 @@
+{
+  "productName": "Native Terminal",
+  "mainBinaryName": "native_terminal",
+  "identifier": "com.example.native-terminal",
+  "build": { "frontendDist": "./blank" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "Native Terminal", "width": 1280, "height": 820, "create": false }],
+    "security": { "csp": null }
+  },
+  "plugins": { "azu": { "server": "native_terminal-server" } },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns"],
+    "linux": { "deb": { "depends": ["tzdata"] } }
+  }
+}

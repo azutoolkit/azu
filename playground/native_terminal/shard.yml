@@ -1,0 +1,13 @@
+name: native_terminal
+version: 0.1.0
+crystal: ">= 1.22.1"
+license: MIT
+
+targets:
+  native_terminal:
+    main: src/server.cr
+
+dependencies:
+  # The azu this example is part of. A project of your own has `github: azutoolkit/azu` with `version: ">= 1.27.0, < 2.0"`.
+  azu:
+    path: ../..
