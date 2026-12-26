@@ -1,6 +1,6 @@
 <!--
 title: Azu developer experience: azu dev, console and dashboards
-description: From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, and /dev-dashboard in the browser.
+description: From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, /dev-dashboard in the browser, and the same app in a desktop window.
 out: dx/index.html
 page: dx
 -->
@@ -16,6 +16,7 @@ page: dx
       <a class="chip" href="#console">azu console</a>
       <a class="chip" href="#dashboard">/dev-dashboard</a>
       <a class="chip" href="#verify">azu verify</a>
+      <a class="chip" href="#native">Azu Native</a>
     </nav>
   </div>
 </section>
@@ -118,6 +119,34 @@ page: dx
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
 {{code site/dx-commands.sh label="Commands for checking a project"}}
 </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="native">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker"><p class="eyebrow amber">Azu Native</p><span class="badge badge-preview">Experimental</span></div>
+      <h2>The same app, in a window of its own</h2>
+      <p class="lead">Add <code>--native</code> and the project is a desktop app for macOS and Linux. Endpoints, sessions, channels and pages stay as they are. The window reaches them over a private socket, so no network port is opened.</p>
+    </div>
+    <div class="reveal">{{shot native-window}}</div>
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>The desktop, from Crystal</h3><p>Menus, file dialogs, notifications, a tray icon, global shortcuts, the keychain and terminals are calls you make in Crystal.</p></article>
+      <article class="card"><h3>Ready on first start</h3><p>An installed app makes its own secrets and keeps its SQLite file in the person's data folder. Nobody has to configure it.</p></article>
+      <article class="card"><h3>An installer to hand over</h3><p><code>azu native:build</code> makes it for the system it runs on. Whoever installs it needs no Crystal, Rust or Node.js.</p></article>
+    </div>
+    <div class="kit-split kit-even reveal after-pair">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+{{code site/native.sh label="From a new project to an installer"}}
+</div>
+<div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/initializers/native.cr</span></div>
+{{code site/native.cr label="A menu entry and a global shortcut"}}
+</div>
+    </div>
+    <p class="sim mt-m">Building the window needs Rust and Node.js 22 or newer, and WebKitGTK on Linux. Azu Native was tried in real windows on Linux; on macOS only its tests run, in CI. Windows is not supported.</p>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="{{doc docs/tutorials/build-a-desktop-app.md}}">Build a desktop app <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/native.md}}">Azu Native reference <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
