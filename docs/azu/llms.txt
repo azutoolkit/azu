@@ -1,4 +1,4 @@
-# Azu 1.27.0
+# Azu 1.27.1
 
 ## Azu
 
@@ -16,11 +16,15 @@
 - [Testing your app](https://azutoolkit.org/docs/azu/tutorials/testing-your-app): Write tests for an Azu application: endpoints, request contracts, WebSocket channels and live components.
 - [Deploying to production](https://azutoolkit.org/docs/azu/tutorials/deploying-to-production): Deploy an Azu application to a production environment.
 - [Build an agentic app](https://azutoolkit.org/docs/azu/tutorials/build-an-agentic-app): Build an app that AI agents use safely: MCP tools behind an agent gate, a durable approval run with a model step and compensations, a live status page, property checks, model checks and a simulation.
+- [Build a desktop app](https://azutoolkit.org/docs/azu/tutorials/build-a-desktop-app): Build a desktop app for macOS and Linux with the Azu CLI: pages in React, SQLite on the person's computer, a menu, a file dialog and an installer.
 - [Create an endpoint](https://azutoolkit.org/docs/azu/how-to/endpoints/create-endpoint): Create type-safe HTTP endpoints in Azu.
 - [Handle parameters](https://azutoolkit.org/docs/azu/how-to/endpoints/handle-parameters): Extract and work with request parameters.
 - [Return different formats](https://azutoolkit.org/docs/azu/how-to/endpoints/return-different-formats): Return JSON, HTML, text, and other response formats.
 - [Publish your OpenAPI document](https://azutoolkit.org/docs/azu/how-to/api/publish-openapi): Serve your app's OpenAPI document, show it in Swagger UI, keep a copy in git that CI checks, and add what Azu cannot infer.
 - [Work with coding agents](https://azutoolkit.org/docs/azu/how-to/ai/work-with-coding-agents): Set an Azu project up for AI coding agents: AGENTS.md, the Azu MCP server in Claude Code or Cursor, request contracts offered to agents as tools and schemas, and azu verify as the last step.
+- [Build and sign a desktop app](https://azutoolkit.org/docs/azu/how-to/native/build-and-sign): Build installers for macOS and Linux in CI, and sign and notarize the macOS app so that it opens on other computers.
+- [Publish updates for a desktop app](https://azutoolkit.org/docs/azu/how-to/native/publish-updates): Let an installed desktop app find, verify and install its next version with Azu::Native::Updater.
+- [Use pages built to files in a desktop app](https://azutoolkit.org/docs/azu/how-to/native/use-built-pages): Give a desktop window to an app whose user interface is built to static files and talks to an Azu API.
 - [Validate requests](https://azutoolkit.org/docs/azu/how-to/validation/validate-requests): Add validation to your request contracts.
 - [Handle file uploads](https://azutoolkit.org/docs/azu/how-to/file-handling/handle-file-uploads): Accept and process file uploads in Azu.
 - [Validate file types](https://azutoolkit.org/docs/azu/how-to/file-handling/validate-file-types): Validate uploaded file types for security.

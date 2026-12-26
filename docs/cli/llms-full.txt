@@ -620,6 +620,124 @@ Don't offer a decision as a tool, and don't let code decide by what a model or a
 
 ---
 
+<!-- https://azutoolkit.org/docs/cli/getting-started/desktop-app -->
+# A desktop app
+
+## Overview & visual demo
+
+An azu app can run in a window of its own instead of a browser. The window and the app talk over a private socket: an
+installed app opens no network port. The person who installs it needs no Crystal, Rust or Node.
+
+<figure><img src="../assets/native/window.png" alt="The list of posts of a generated app in a desktop window with its menu"><figcaption><p>A scaffold's list in the window of an installed app, on Linux.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu new notes --native"] --> B["azu dev --native"]
+  B --> C["azu native:build"]
+  C --> D[".deb, .app, .dmg"]
+  D --> E["Installed: window, private socket, server, SQLite file"]
+```
+
+### What you need
+
+- Crystal, and Node.js 22 or later
+- [Rust](https://rustup.rs): the window is a small Rust program from azu itself, built with [Tauri](https://tauri.app)
+- on Linux, WebKitGTK 4.1's development files: `apt install libwebkit2gtk-4.1-dev` on Debian and Ubuntu
+- macOS or Linux. Windows is not supported.
+
+## Quickstart
+
+```bash
+azu new notes --native
+cd notes
+npm install
+azu db:setup
+azu dev --native
+```
+
+The first run builds the window, which takes some minutes. After that, a change of a page shows at once, and a change of
+the Crystal code opens the window again. `azu dev` without `--native` still serves the app to a browser.
+
+`azu new --native` makes a web project with `inertia-react` (choose another with `--frontend`), SQLite and no JoobQ. Everything
+else is as in any web project, generators included:
+
+```bash
+azu generate scaffold Post title:string body:text --inertia
+azu db:migrate
+```
+
+`azu doctor` says what is missing on your computer.
+
+## Realistic output
+
+```text
+$ azu native:build
+[02:10:04] [INFO ] Assets...
+[02:10:05] [INFO ] Server...
+[02:14:31] [INFO ] Files...
+[02:14:31] [INFO ] Bundle...
+src-tauri/target/release/bundle/deb/Notes_0.1.0_amd64.deb (32.0MiB)
+```
+
+### An existing project
+
+```bash
+azu generate native
+```
+
+This adds the window to a web project and prints what it could not wire in by itself. The window works in development with
+any database. To be installed, the app has to keep its data in SQLite, and jobs do not run there, since a person's
+computer has no Redis.
+
+## What is in the project
+
+| File | Holds |
+| --- | --- |
+| `src-tauri/tauri.conf.json` | The app's name, identifier, icons and window size |
+| `src-tauri/icons/` | The icons. Make yours with `npx tauri icon my-icon.png` |
+| `src/initializers/native.cr` | The menu; also the place for a tray icon, shortcuts and notifications |
+| `src/db/native_migrations.cr` | Brings an installed app's database up to date |
+
+Commit `src-tauri/Cargo.lock` once it is there: it pins the versions the window is built with.
+
+::: warning
+Choose your own `identifier` in `src-tauri/tauri.conf.json` before anyone installs the app. The person's data is kept
+under it, so changing it later starts them with an empty app.
+:::
+
+What the app can do with the computer (dialogs, notifications, the keychain, terminals, updates) is in
+`lib/azu/docs/reference/api/native.md`.
+
+## Build the installer
+
+```bash
+azu native:build
+```
+
+This makes a `.deb` on Linux, and an `.app` and a `.dmg` on macOS. See [azu native:build](/cli/command-reference/azu-native-build).
+
+## What happens on a person's computer
+
+- The database, the app's secrets and its log are in the person's data folder: `~/.local/share/<identifier>` on Linux,
+  `~/Library/Application Support/<identifier>` on macOS.
+- After an update, the app applies the new migrations before it opens. It first copies the database to `copies/`, and
+  keeps the last three copies.
+- If a migration fails, the window says so and names the copy.
+- If the database is from a newer version of the app, the window says so and changes nothing.
+
+::: info
+To see why an installed app does not work, read `logs/app.log` in that folder.
+:::
+
+## Do's and don'ts
+
+- Do write the app's files below `Azu::Native.data_dir`. An installed app may not write beside its program.
+- Don't edit a migration once it was in a released version: people have applied it.
+- Do raise the version in `shard.yml` for every release.
+- Don't enqueue jobs in an app that people install.
+
+---
+
 <!-- https://azutoolkit.org/docs/cli/getting-started/project-structure -->
 # Project structure
 
@@ -1045,6 +1163,7 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `policy`     | Who may do what with one record                                         | [policy](/cli/generators/policy)                  |
 | `mcp_tool`   | An endpoint AI agents call as a tool, behind a token                    | [MCP tool](/cli/generators/mcp-tool)              |
 | `agents`     | A page where a signed-in person creates and revokes their AI agents     | [agents](/cli/generators/agents)                  |
+| `native`     | A desktop window for macOS and Linux                                    | [A desktop app](/cli/getting-started/desktop-app) |
 | `ai`         | A question to a language model, with a checked answer                   | [model question](/cli/generators/ai)              |
 | `run`        | Steps that survive a restart and can wait for a person                  | [durable run](/cli/generators/run)                |
 | `component`, `validator`, `channel`, `mailer`, `feature`, `joobq`, `auth`, `api_resource`, `data:migration` | See each page | [component](/cli/generators/component), [custom validator](/cli/generators/custom-validator), [channel](/cli/generators/channel), [mailer](/cli/generators/mailer), [feature flag](/cli/generators/feature), [JoobQ](/cli/generators/joobq), [auth](/cli/generators/auth), [API resource](/cli/generators/api-resource), [data migration](/cli/generators/data-migration) |
@@ -5740,6 +5859,7 @@ azu serve
 | `azu generate <type> <name>` (`g`) | Generate models, endpoints, pages, migrations, scaffolds | [generate](/cli/command-reference/azu-generate) |
 | `azu undo` | Revert the files of the last `azu generate` | [generate](/cli/command-reference/azu-generate) |
 | `azu dev` | Run the app, rebuilding and restarting it on change | [dev](/cli/command-reference/azu-dev) |
+| `azu native:build` | Build the installer of a desktop app | [native:build](/cli/command-reference/azu-native-build) |
 | `azu serve` (`server`, `s`) | Compile and run the app, restarting on change | [serve](/cli/command-reference/azu-serve) |
 | `azu routes` | List the routes and their request and response types | [routes](/cli/command-reference/azu-routes) |
 | `azu config` | Show the effective configuration of the app, secrets masked | [config](/cli/command-reference/azu-config) |
@@ -5965,6 +6085,7 @@ azu new shop --db mysql --yes
 | `--api` | Shorthand for `--type api` | off |
 | `--db DATABASE` | `sqlite`, `postgresql` or `mysql` | `sqlite` |
 | `--test TEST` | `spec` or `minitest` | `spec` |
+| `--native` | A [desktop app](/cli/getting-started/desktop-app) for macOS and Linux: `inertia-react` unless `--frontend` says else, SQLite, no JoobQ. Asks nothing | off |
 | `--frontend FRONTEND` | `tailwind`, `vite`, `inertia-react`, `inertia-vue` or `inertia-svelte` (web only), see [Frontend](#frontend) | `tailwind` |
 | `--docker`, `--no-docker` | `Dockerfile` and `.dockerignore` (web and api only) | off |
 | `--ci CI`, `--no-ci` | `"GitHub Actions"` or `"None"` | `GitHub Actions` |
@@ -6383,6 +6504,7 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `policy` | `<name> [questions] [--owner COLUMN]` | `src/policies/<name>_policy.cr`: who may do what with one record. See [Policy](/cli/generators/policy) |
 | `mcp_tool` | `<name> [arg:type] [--read-only]` | an endpoint AI agents call as a tool. See [MCP tool](/cli/generators/mcp-tool) |
 | `agents` | none | a page where a signed-in person creates and revokes their AI agents (web projects with `auth`). See [Agents](/cli/generators/agents) |
+| `native` | none | a desktop window for macOS and Linux (web projects). See [A desktop app](/cli/getting-started/desktop-app) |
 | `ai` | `<name> [field:type]` | `src/ai/<name>.cr`: a question to a model. See [Model question](/cli/generators/ai) |
 | `run` | `<name> [step] [step:approval]` | `src/runs/<name>_run.cr`: a durable run. See [Durable run](/cli/generators/run) |
 | `auth` | none | sign up, sign in, sign out and a protected page (web, session cookie) |
@@ -6557,6 +6679,7 @@ azu dev --port 3000 --env test --ui plain
 | `--port PORT` | `PORT` for the app | your environment or `.env`, else the app's 4000 |
 | `--host HOST` | `HOST` for the app | your environment or `.env`, else the app's own |
 | `--env NAME` | `CRYSTAL_ENV` for the app | your environment or `.env`, else `development` |
+| `--native` | Run the app in its [desktop window](/cli/getting-started/desktop-app) instead of on a port | off |
 | `--debounce MS` | Quiet time before a change is acted on | `300` |
 | `--interval MS` | How often the files are polled | `250` |
 | `--ui MODE` | `rich` or `mission` (same workspace HUD), or `plain` (lines) | the workspace HUD on a terminal of at least 60x16 |
@@ -8437,6 +8560,90 @@ could not be loaded; `2` invalid usage, no terminal for `runs:approve`, or no `-
 The commands load the application's own code and use its Redis: run them in a checkout you trust, against the
 environment you mean (`CRYSTAL_ENV`, `REDIS_URL`).
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-native-build -->
+# azu native:build
+
+## Overview & visual demo
+
+Makes the files a person installs, for the system the command runs on. It needs a project with a desktop window
+([azu new --native](/cli/command-reference/azu-new), or `azu generate native`), its packages (`npm install`) and Rust. `azu doctor` checks them.
+
+<figure><img src="../assets/native/window.png" alt="The list of posts of a generated app in a desktop window with its menu"><figcaption><p>What the installer puts on a person's computer.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["npm run build"] --> D["Tauri bundler"]
+  B["Server, libraries included"] --> D
+  C["public/"] --> D
+  D --> E[".deb / .app and .dmg"]
+```
+
+## Quickstart & options
+
+```bash
+azu native:build
+azu native:build --bundles deb,appimage
+azu native:build --fast --json
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--bundles LIST` | `deb`, `appimage`, `rpm` on Linux; `app`, `dmg` on macOS | `deb`; `app,dmg` |
+| `--fast` | Leave the server unoptimized: a quick build to try the installer with | off |
+
+With `--json` stdout is one document: `{v, files: [{path, bytes}], seconds}`.
+
+## Realistic output
+
+```text
+$ azu native:build --bundles deb,appimage
+[02:10:04] [INFO ] Assets...
+[02:10:05] [INFO ] Server...
+[02:14:31] [INFO ] Files...
+[02:14:31] [INFO ] Bundle...
+src-tauri/target/release/bundle/appimage/Notes_0.1.0_amd64.AppImage (98.4MiB)
+src-tauri/target/release/bundle/deb/Notes_0.1.0_amd64.deb (32.0MiB)
+```
+
+Exit codes: `0` done; `1` a step failed, or something the build needs is missing; `2` invalid usage, such as `--bundles dmg` on
+Linux.
+
+## What it does
+
+1. Builds the pages' assets (`npm run build`).
+2. Builds the server from the first target in `shard.yml`. Its libraries are included in the program. The command stops
+   and names the ones it could not include; installing their static versions solves that.
+3. Copies `public/` into the bundle. `.env` files are never copied.
+4. Builds the window and the installer. The version is the one in `shard.yml`.
+
+::: info
+A program built on a new Linux does not start on an older one. Build on the oldest release you support.
+:::
+
+## Updates on Linux
+
+The app can replace itself only as an AppImage, so build it with `--bundles appimage`. The bundler downloads the tools for it.
+A `.deb` is updated by installing the next one.
+
+## Signing
+
+Signing is Tauri's, which reads its own environment variables: `APPLE_SIGNING_IDENTITY` and the `APPLE_*` variables for macOS,
+`TAURI_SIGNING_PRIVATE_KEY` for updates. This command passes them on, and never asks for a key, stores one or prints one. See
+Tauri's guides for [macOS](https://tauri.app/distribute/sign/macos/) and [updates](https://tauri.app/plugin/updater/).
+
+::: warning
+An unsigned macOS app opens on the computer that built it. macOS stops it on others.
+:::
+
+## Do's and don'ts
+
+- Do set `version` in `shard.yml` and your own `identifier` in `src-tauri/tauri.conf.json` before a release.
+- Don't put a key in the project or in `.env`: give it to the one command, or keep it in your CI's secrets.
+- Do build once per system: a `.deb` needs Linux, a `.dmg` needs macOS.
+- Don't release what `--fast` made.
 
 ---
 

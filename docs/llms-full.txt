@@ -194,6 +194,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 6. [Testing your app](/azu/tutorials/testing-your-app): endpoints, contracts, channels and components.
 7. [Deploying to production](/azu/tutorials/deploying-to-production): configuration, secrets and a running service.
 8. [Build an agentic app](/azu/tutorials/build-an-agentic-app): MCP tools for agents, a durable approval run with a model step, and the checks that keep it safe.
+9. [Build a desktop app](/azu/tutorials/build-a-desktop-app): a window for macOS and Linux, a menu, a file dialog and an installer.
 
 ## How-to guides
 
@@ -201,6 +202,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 |---|---|
 | Endpoints | [Create an endpoint](/azu/how-to/endpoints/create-endpoint) · [Handle parameters](/azu/how-to/endpoints/handle-parameters) (path, query, form, JSON) · [Return different formats](/azu/how-to/endpoints/return-different-formats) · [Build Inertia pages](/azu/how-to/endpoints/build-inertia-pages) |
 | Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
+| Desktop apps | [Build and sign](/azu/how-to/native/build-and-sign) · [Publish updates](/azu/how-to/native/publish-updates) · [Use pages built to files](/azu/how-to/native/use-built-pages) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
 | Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
@@ -588,6 +590,7 @@ development and listen on `127.0.0.1`.
 | [CQL on SQLite](https://github.com/azutoolkit/azu/blob/master/playground/azu_cql_demo.cr) | The dashboard's Database tab: queries tagged with their request, an N+1 pattern, transactions, a slow query, the SQL playground | `crystal run playground/azu_cql_demo.cr` | <http://127.0.0.1:4000/__dev> |
 | [CQL on PostgreSQL](https://github.com/azutoolkit/azu/blob/master/playground/azu_cql_postgres/app.cr) | The same on PostgreSQL, laid out like an `azu new` project | `crystal run playground/azu_cql_postgres/app.cr` | <http://127.0.0.1:4000/__dev> |
 | [Spark demo](https://github.com/azutoolkit/azu/blob/master/playground/spark_demo/app.cr) | Live components: a counter, a field the server follows as you type, a 150-row table, a chat room every tab shares | `crystal run playground/spark_demo/app.cr` | <http://127.0.0.1:3000> |
+| [Native terminal](https://github.com/azutoolkit/azu/blob/master/playground/native_terminal/README.md) | A desktop app: terminals in tabs, a menu, a system-wide shortcut, a key in the keychain, a model that answers beside the terminal | see its README | its own window |
 
 ## Example app
 
@@ -4248,6 +4251,143 @@ curl -X POST -H "Authorization: Bearer $ADA" -H "Content-Type: application/json"
 
 ---
 
+<!-- https://azutoolkit.org/docs/azu/tutorials/build-a-desktop-app -->
+# Build a desktop app
+
+## What you'll build
+
+You'll build Jotter, a notebook a person installs and opens from their menu. It has a window of its own, keeps its data on
+their computer, and opens no network port. You write it as any Azu app: endpoints in Crystal, pages in React.
+
+## Prerequisites
+
+- [Getting started](/azu/tutorials/getting-started)
+- The [Azu CLI](https://azutoolkit.org/docs/cli/), Crystal 1.22.1 or newer, and Node.js 22 or newer
+- [Rust](https://rustup.rs), which the window is built with. You will not write any
+- On Linux: `apt install libwebkit2gtk-4.1-dev` on Debian and Ubuntu
+
+## Step 1: Make the project
+
+```bash
+azu new jotter --native
+cd jotter
+npm install
+azu doctor
+```
+
+`azu doctor` checks Rust, Node.js and WebKitGTK. The project is a web project with
+[Inertia](/azu/reference/api/inertia) pages and SQLite, plus `src-tauri/`, which describes the window.
+
+## Step 2: Add notes
+
+```bash
+azu generate scaffold Note title:string body:text --inertia
+azu db:setup
+azu dev --native
+```
+
+The first start builds the window, which takes some minutes. Then it opens. Its first page is the welcome page, so send
+people to their notes instead, in `src/endpoints/welcome/index_endpoint.cr`:
+
+<!-- skip -->
+```crystal
+module Jotter
+  struct Welcome::IndexEndpoint
+    include Azu::Endpoint(Welcome::IndexRequest, Azu::Response::Empty)
+
+    get "/"
+
+    def call : Azu::Response::Empty
+      redirect to: "/notes", status: 303
+    end
+  end
+end
+```
+
+Save it, and the window opens again on the notes. Change a page in `frontend/pages/Notes/`, and it changes in place.
+
+## Step 3: Give the menu something to do
+
+The menu is in `src/initializers/native.cr`. Add a menu after the app's own:
+
+<!-- skip -->
+```crystal
+bar.submenu "Notes" do |notes|
+  notes.item("New note", keys: "CmdOrCtrl+N") { Azu::Native::Window.visit("/notes/new") }
+end
+```
+
+`visit` opens a page of the app, as a link would.
+
+## Step 4: Save a note to a file
+
+A dialog of the system asks where. Add `src/endpoints/notes/export_endpoint.cr`:
+
+<!-- skip -->
+```crystal
+module Jotter
+  struct Notes::ExportRequest
+    include Azu::Request
+
+    getter id : Int64
+  end
+
+  struct Notes::ExportEndpoint
+    include Azu::Endpoint(Notes::ExportRequest, Azu::Response::Empty)
+
+    post "/notes/:id/export"
+
+    def call : Azu::Response::Empty
+      note = Note.find!(export_request.id)
+      if path = Azu::Native::Dialog.save("Export the note", name: "note.txt")
+        File.write(path, "#{note.title}\n\n#{note.body}\n")
+      end
+      redirect to: "/notes/#{note.id}", status: 303
+    end
+  end
+end
+```
+
+Then a button in `frontend/pages/Notes/Show.jsx`, beside Edit. The page sends JSON, so the id goes into the body:
+
+```jsx
+<button className="btn" onClick={() => router.post(`/notes/${record.id}/export`, { id: record.id })}>Export</button>
+```
+
+The other calls (notifications, the keychain, terminals, shortcuts) work the same way:
+[Native features](/azu/reference/api/native#native-features).
+
+## Step 5: Build the installer
+
+Choose your own `identifier` in `src-tauri/tauri.conf.json` first. People's data is kept under it, so it must not change
+later. Then:
+
+```bash
+azu native:build
+```
+
+This makes a `.deb` on Linux, and an `.app` and a `.dmg` on macOS. Whoever installs it needs no Crystal, Rust or Node.js.
+
+## Step 6: Change it later
+
+Add a field with a migration, as in any app, and raise `version` in `shard.yml`:
+
+```bash
+azu generate migration add_tag_to_notes tag:string?
+azu db:migrate
+azu native:build
+```
+
+On the first start after the update the app copies the person's database and applies the migration, before the window shows a page.
+
+## Next steps
+
+- [Build and sign a desktop app](/azu/how-to/native/build-and-sign)
+- [Publish updates for a desktop app](/azu/how-to/native/publish-updates)
+- [`playground/native_terminal/`](https://github.com/azutoolkit/azu/tree/master/playground/native_terminal), a terminal with tabs and an assistant
+
+---
+
 <!-- https://azutoolkit.org/docs/azu/how-to/endpoints/create-endpoint -->
 # Create an endpoint
 
@@ -5514,6 +5654,235 @@ failing examples. Exit code `0` means every step passed.
 - [MCP tools](/azu/reference/api/mcp)
 - [Structured input](/azu/reference/api/structured)
 - [Simulate your app](/azu/how-to/testing/simulate-your-app), whose binary serves its runs to agents with `--mcp`
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/native/build-and-sign -->
+# Build and sign a desktop app
+
+This guide is for a project made with `azu new --native` or `azu generate native`.
+
+::: warning
+Signing with an Apple certificate and notarizing were not tried by the Azu project itself. Both are done by
+[Tauri](https://tauri.app/distribute/sign/macos/), whose guide is the reference.
+:::
+
+## Before the first release
+
+1. In `src-tauri/tauri.conf.json` set `identifier` to a name of your own, such as `com.yourcompany.notes`. The person's data
+   is kept under it, so it can never change.
+2. Make the icons from one square PNG of 1024 pixels: `npx tauri icon my-icon.png`.
+3. Commit `src-tauri/Cargo.lock`.
+
+## Build each system on its own
+
+A `.deb` needs Linux and a `.dmg` needs macOS. On Linux, build on the oldest release you support: a program does not start on
+a system older than the one it was built on. A GitHub Actions job:
+
+```yaml
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libsqlite3-dev libssl-dev libyaml-dev libxml2-dev libevent-dev
+      - if: runner.os == 'macOS'
+        run: brew install openssl@3 bdw-gc pcre2 libyaml
+      - run: shards install && npm ci
+      # `azu` installed as its documentation says
+      - run: azu native:build
+```
+
+`azu native:build` puts the server's libraries into the program. It stops, and names them, when some would be missing on another
+computer.
+
+## Sign the macOS app
+
+macOS stops an app from the internet that is not signed and notarized. You need a paid Apple developer account and a
+"Developer ID Application" certificate. Give these to the build, from your CI's secrets:
+
+| Variable | Holds |
+| --- | --- |
+| `APPLE_CERTIFICATE` | the certificate with its key, a `.p12` file in base64 |
+| `APPLE_CERTIFICATE_PASSWORD` | the password of that file |
+| `APPLE_SIGNING_IDENTITY` | its name, such as `Developer ID Application: Your Company (TEAMID)` |
+| `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | the account that notarizes. The password is an app-specific one |
+
+The window and the server inside it are both signed. On your own computer the certificate is in the keychain, and
+`APPLE_SIGNING_IDENTITY` is enough to sign.
+
+Check the result on a Mac:
+
+```bash
+codesign --verify --deep --strict --verbose=2 "Notes.app"
+spctl --assess --type execute --verbose "Notes.app"
+```
+
+::: danger
+Never put a certificate, a password or a signing key into the repository or into `.env`.
+:::
+
+## See also
+
+- [Publish updates for a desktop app](/azu/how-to/native/publish-updates)
+- [Native apps](/azu/reference/api/native)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/native/publish-updates -->
+# Publish updates for a desktop app
+
+An installed app can replace itself with a newer version. It takes one only when it is signed with your key. On macOS
+that works for the `.app`. On Linux it works for an AppImage; a `.deb` is updated by installing the next one.
+
+## 1. Make a key
+
+```bash
+npx tauri signer generate -w ~/.tauri/notes.key
+```
+
+Keep the private key and its password outside the repository, with a backup. Without the key you cannot update the
+apps people have: they would have to install a new one by hand.
+
+## 2. Tell the app where to look
+
+In `src-tauri/tauri.conf.json` add the public key, which is not a secret, and the address:
+
+```json
+{
+  "bundle": { "createUpdaterArtifacts": true },
+  "plugins": {
+    "azu": { "server": "notes-server" },
+    "updater": {
+      "pubkey": "the content of notes.key.pub",
+      "endpoints": ["https://example.com/notes/latest.json"]
+    }
+  }
+}
+```
+
+Do this before the first release: a version without it cannot update itself.
+
+## 3. Offer the update
+
+```crystal
+require "azu"
+require "azu/native"
+
+Azu::Native.on_ready do
+  next unless Azu::CONFIG.env.production? # an installed app, not `azu dev --native`
+  if update = Azu::Native::Updater.check
+    if Azu::Native::Dialog.confirm("Version #{update.version} is ready. Install it now?", ok: "Install", cancel: "Later")
+      Azu::Native::Updater.install
+      Azu::Native::Updater.restart
+    end
+  end
+rescue error : Azu::Native::Error
+  Log.info { "No update: #{error.message}" } # without a network, for example
+end
+```
+
+After an update the app applies its migrations, with a copy of the database made
+first.
+
+## 4. Release a version
+
+1. Raise `version` in `shard.yml`.
+2. Build on each system with the key:
+
+   ```bash
+   export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/notes.key)"
+   export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="..."
+   azu native:build --bundles appimage   # on Linux
+   azu native:build --bundles app,dmg    # on macOS
+   ```
+
+   Beside each update there is a `.sig` file: `Notes_1.1.0_amd64.AppImage.sig`, `Notes.app.tar.gz.sig`.
+3. Upload the files over HTTPS.
+4. Upload `latest.json` last. `signature` is the content of the `.sig` file, not its address:
+
+```json
+{
+  "version": "1.1.0",
+  "notes": "Notes can have tags.",
+  "pub_date": "2026-12-01T10:00:00Z",
+  "platforms": {
+    "linux-x86_64": { "url": "https://example.com/notes/Notes_1.1.0_amd64.AppImage", "signature": "..." },
+    "darwin-aarch64": { "url": "https://example.com/notes/Notes.app.tar.gz", "signature": "..." }
+  }
+}
+```
+
+Try it once before you rely on it: install the old version, publish the new one, and update.
+
+## See also
+
+- [Build and sign a desktop app](/azu/how-to/native/build-and-sign)
+- [Tauri's updater](https://tauri.app/plugin/updater/), which reads these settings
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/native/use-built-pages -->
+# Use pages built to files in a desktop app
+
+Some apps have a user interface of their own, built to HTML and JavaScript files, that calls an Azu API. In the window
+the shell answers with those files itself, and passes only the API's paths to the app.
+
+## 1. Add the window
+
+```bash
+azu generate native
+```
+
+It does its work in a project made with `azu new`. What it cannot find it leaves alone, and prints what to add.
+
+## 2. Name the files and the API
+
+Say the built files are in `site/`. In `src-tauri/tauri.conf.json`:
+
+```json
+{
+  "plugins": {
+    "azu": { "server": "notes-server", "assets": "site", "forward": ["/v1/", "/health"] }
+  },
+  "bundle": { "resources": { "../site": "site" } }
+}
+```
+
+- `assets` is the folder's name in the bundle. In development it is read from the project's folder, so give both the same name.
+- `forward` lists the beginnings of the paths that go to the app. Everything else is a file.
+
+## 3. Check how the pages call the API
+
+- **Same address.** Call `/v1/notes`, not `https://api.example.com/v1/notes`: the page and the API are both
+  `app://localhost`. Cookies then work as on one site, and CORS is not involved.
+- **Pages by address.** `/bills` is answered with `bills`, `bills.html` or `bills/index.html`. Another address gets `404.html`,
+  with status 404. For a single-page app, copy `index.html` to `404.html` after the build.
+- **Scripts.** The shell sends a content policy that runs only the scripts the pages were built with. Pages that load
+  scripts from another site do not get them.
+
+## 4. Run it
+
+Build the files, then start the window:
+
+```bash
+npm run build
+azu dev --native
+```
+
+There is no hot reload for built files: build again, and open the page again.
+
+## See also
+
+- [The shell's settings](/azu/reference/api/native#the-shell)
+- [Build and sign a desktop app](/azu/how-to/native/build-and-sign)
 
 ---
 
@@ -21778,6 +22147,9 @@ they are.
 
 Without the shell the module changes nothing: the same program is a web server.
 
+[Build a desktop app](/azu/tutorials/build-a-desktop-app) makes one with the Azu CLI: `azu new --native`,
+`azu dev --native`, `azu native:build`. This page is the reference for what is in it.
+
 ```crystal
 require "azu/env"
 require "azu/native/boot"
@@ -21859,6 +22231,9 @@ end
 | `Native::Updater.check`, `.install { \|percent\| }`, `.restart` | signed updates |
 
 On macOS, put the entries of the Edit menu in the menu as above: without them Cmd+C and Cmd+V do not work in the window.
+On Linux the same roles take Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z, and `minimize`, `close_window` and `quit` take
+Ctrl+M, Ctrl+W and Ctrl+Q. A page with a [terminal](#terminal) needs those keys for itself, so leave the roles out there:
+`flag?(:darwin)` in a macro tells the systems apart.
 
 ### Terminal
 
@@ -84137,6 +84512,124 @@ Don't offer a decision as a tool, and don't let code decide by what a model or a
 
 ---
 
+<!-- https://azutoolkit.org/docs/cli/getting-started/desktop-app -->
+# A desktop app
+
+## Overview & visual demo
+
+An azu app can run in a window of its own instead of a browser. The window and the app talk over a private socket: an
+installed app opens no network port. The person who installs it needs no Crystal, Rust or Node.
+
+<figure><img src="../assets/native/window.png" alt="The list of posts of a generated app in a desktop window with its menu"><figcaption><p>A scaffold's list in the window of an installed app, on Linux.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu new notes --native"] --> B["azu dev --native"]
+  B --> C["azu native:build"]
+  C --> D[".deb, .app, .dmg"]
+  D --> E["Installed: window, private socket, server, SQLite file"]
+```
+
+### What you need
+
+- Crystal, and Node.js 22 or later
+- [Rust](https://rustup.rs): the window is a small Rust program from azu itself, built with [Tauri](https://tauri.app)
+- on Linux, WebKitGTK 4.1's development files: `apt install libwebkit2gtk-4.1-dev` on Debian and Ubuntu
+- macOS or Linux. Windows is not supported.
+
+## Quickstart
+
+```bash
+azu new notes --native
+cd notes
+npm install
+azu db:setup
+azu dev --native
+```
+
+The first run builds the window, which takes some minutes. After that, a change of a page shows at once, and a change of
+the Crystal code opens the window again. `azu dev` without `--native` still serves the app to a browser.
+
+`azu new --native` makes a web project with `inertia-react` (choose another with `--frontend`), SQLite and no JoobQ. Everything
+else is as in any web project, generators included:
+
+```bash
+azu generate scaffold Post title:string body:text --inertia
+azu db:migrate
+```
+
+`azu doctor` says what is missing on your computer.
+
+## Realistic output
+
+```text
+$ azu native:build
+[02:10:04] [INFO ] Assets...
+[02:10:05] [INFO ] Server...
+[02:14:31] [INFO ] Files...
+[02:14:31] [INFO ] Bundle...
+src-tauri/target/release/bundle/deb/Notes_0.1.0_amd64.deb (32.0MiB)
+```
+
+### An existing project
+
+```bash
+azu generate native
+```
+
+This adds the window to a web project and prints what it could not wire in by itself. The window works in development with
+any database. To be installed, the app has to keep its data in SQLite, and jobs do not run there, since a person's
+computer has no Redis.
+
+## What is in the project
+
+| File | Holds |
+| --- | --- |
+| `src-tauri/tauri.conf.json` | The app's name, identifier, icons and window size |
+| `src-tauri/icons/` | The icons. Make yours with `npx tauri icon my-icon.png` |
+| `src/initializers/native.cr` | The menu; also the place for a tray icon, shortcuts and notifications |
+| `src/db/native_migrations.cr` | Brings an installed app's database up to date |
+
+Commit `src-tauri/Cargo.lock` once it is there: it pins the versions the window is built with.
+
+::: warning
+Choose your own `identifier` in `src-tauri/tauri.conf.json` before anyone installs the app. The person's data is kept
+under it, so changing it later starts them with an empty app.
+:::
+
+What the app can do with the computer (dialogs, notifications, the keychain, terminals, updates) is in
+`lib/azu/docs/reference/api/native.md`.
+
+## Build the installer
+
+```bash
+azu native:build
+```
+
+This makes a `.deb` on Linux, and an `.app` and a `.dmg` on macOS. See [azu native:build](/cli/command-reference/azu-native-build).
+
+## What happens on a person's computer
+
+- The database, the app's secrets and its log are in the person's data folder: `~/.local/share/<identifier>` on Linux,
+  `~/Library/Application Support/<identifier>` on macOS.
+- After an update, the app applies the new migrations before it opens. It first copies the database to `copies/`, and
+  keeps the last three copies.
+- If a migration fails, the window says so and names the copy.
+- If the database is from a newer version of the app, the window says so and changes nothing.
+
+::: info
+To see why an installed app does not work, read `logs/app.log` in that folder.
+:::
+
+## Do's and don'ts
+
+- Do write the app's files below `Azu::Native.data_dir`. An installed app may not write beside its program.
+- Don't edit a migration once it was in a released version: people have applied it.
+- Do raise the version in `shard.yml` for every release.
+- Don't enqueue jobs in an app that people install.
+
+---
+
 <!-- https://azutoolkit.org/docs/cli/getting-started/project-structure -->
 # Project structure
 
@@ -84562,6 +85055,7 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `policy`     | Who may do what with one record                                         | [policy](/cli/generators/policy)                  |
 | `mcp_tool`   | An endpoint AI agents call as a tool, behind a token                    | [MCP tool](/cli/generators/mcp-tool)              |
 | `agents`     | A page where a signed-in person creates and revokes their AI agents     | [agents](/cli/generators/agents)                  |
+| `native`     | A desktop window for macOS and Linux                                    | [A desktop app](/cli/getting-started/desktop-app) |
 | `ai`         | A question to a language model, with a checked answer                   | [model question](/cli/generators/ai)              |
 | `run`        | Steps that survive a restart and can wait for a person                  | [durable run](/cli/generators/run)                |
 | `component`, `validator`, `channel`, `mailer`, `feature`, `joobq`, `auth`, `api_resource`, `data:migration` | See each page | [component](/cli/generators/component), [custom validator](/cli/generators/custom-validator), [channel](/cli/generators/channel), [mailer](/cli/generators/mailer), [feature flag](/cli/generators/feature), [JoobQ](/cli/generators/joobq), [auth](/cli/generators/auth), [API resource](/cli/generators/api-resource), [data migration](/cli/generators/data-migration) |
@@ -89257,6 +89751,7 @@ azu serve
 | `azu generate <type> <name>` (`g`) | Generate models, endpoints, pages, migrations, scaffolds | [generate](/cli/command-reference/azu-generate) |
 | `azu undo` | Revert the files of the last `azu generate` | [generate](/cli/command-reference/azu-generate) |
 | `azu dev` | Run the app, rebuilding and restarting it on change | [dev](/cli/command-reference/azu-dev) |
+| `azu native:build` | Build the installer of a desktop app | [native:build](/cli/command-reference/azu-native-build) |
 | `azu serve` (`server`, `s`) | Compile and run the app, restarting on change | [serve](/cli/command-reference/azu-serve) |
 | `azu routes` | List the routes and their request and response types | [routes](/cli/command-reference/azu-routes) |
 | `azu config` | Show the effective configuration of the app, secrets masked | [config](/cli/command-reference/azu-config) |
@@ -89482,6 +89977,7 @@ azu new shop --db mysql --yes
 | `--api` | Shorthand for `--type api` | off |
 | `--db DATABASE` | `sqlite`, `postgresql` or `mysql` | `sqlite` |
 | `--test TEST` | `spec` or `minitest` | `spec` |
+| `--native` | A [desktop app](/cli/getting-started/desktop-app) for macOS and Linux: `inertia-react` unless `--frontend` says else, SQLite, no JoobQ. Asks nothing | off |
 | `--frontend FRONTEND` | `tailwind`, `vite`, `inertia-react`, `inertia-vue` or `inertia-svelte` (web only), see [Frontend](#frontend) | `tailwind` |
 | `--docker`, `--no-docker` | `Dockerfile` and `.dockerignore` (web and api only) | off |
 | `--ci CI`, `--no-ci` | `"GitHub Actions"` or `"None"` | `GitHub Actions` |
@@ -89900,6 +90396,7 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `policy` | `<name> [questions] [--owner COLUMN]` | `src/policies/<name>_policy.cr`: who may do what with one record. See [Policy](/cli/generators/policy) |
 | `mcp_tool` | `<name> [arg:type] [--read-only]` | an endpoint AI agents call as a tool. See [MCP tool](/cli/generators/mcp-tool) |
 | `agents` | none | a page where a signed-in person creates and revokes their AI agents (web projects with `auth`). See [Agents](/cli/generators/agents) |
+| `native` | none | a desktop window for macOS and Linux (web projects). See [A desktop app](/cli/getting-started/desktop-app) |
 | `ai` | `<name> [field:type]` | `src/ai/<name>.cr`: a question to a model. See [Model question](/cli/generators/ai) |
 | `run` | `<name> [step] [step:approval]` | `src/runs/<name>_run.cr`: a durable run. See [Durable run](/cli/generators/run) |
 | `auth` | none | sign up, sign in, sign out and a protected page (web, session cookie) |
@@ -90074,6 +90571,7 @@ azu dev --port 3000 --env test --ui plain
 | `--port PORT` | `PORT` for the app | your environment or `.env`, else the app's 4000 |
 | `--host HOST` | `HOST` for the app | your environment or `.env`, else the app's own |
 | `--env NAME` | `CRYSTAL_ENV` for the app | your environment or `.env`, else `development` |
+| `--native` | Run the app in its [desktop window](/cli/getting-started/desktop-app) instead of on a port | off |
 | `--debounce MS` | Quiet time before a change is acted on | `300` |
 | `--interval MS` | How often the files are polled | `250` |
 | `--ui MODE` | `rich` or `mission` (same workspace HUD), or `plain` (lines) | the workspace HUD on a terminal of at least 60x16 |
@@ -91954,6 +92452,90 @@ could not be loaded; `2` invalid usage, no terminal for `runs:approve`, or no `-
 The commands load the application's own code and use its Redis: run them in a checkout you trust, against the
 environment you mean (`CRYSTAL_ENV`, `REDIS_URL`).
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-native-build -->
+# azu native:build
+
+## Overview & visual demo
+
+Makes the files a person installs, for the system the command runs on. It needs a project with a desktop window
+([azu new --native](/cli/command-reference/azu-new), or `azu generate native`), its packages (`npm install`) and Rust. `azu doctor` checks them.
+
+<figure><img src="../assets/native/window.png" alt="The list of posts of a generated app in a desktop window with its menu"><figcaption><p>What the installer puts on a person's computer.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["npm run build"] --> D["Tauri bundler"]
+  B["Server, libraries included"] --> D
+  C["public/"] --> D
+  D --> E[".deb / .app and .dmg"]
+```
+
+## Quickstart & options
+
+```bash
+azu native:build
+azu native:build --bundles deb,appimage
+azu native:build --fast --json
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--bundles LIST` | `deb`, `appimage`, `rpm` on Linux; `app`, `dmg` on macOS | `deb`; `app,dmg` |
+| `--fast` | Leave the server unoptimized: a quick build to try the installer with | off |
+
+With `--json` stdout is one document: `{v, files: [{path, bytes}], seconds}`.
+
+## Realistic output
+
+```text
+$ azu native:build --bundles deb,appimage
+[02:10:04] [INFO ] Assets...
+[02:10:05] [INFO ] Server...
+[02:14:31] [INFO ] Files...
+[02:14:31] [INFO ] Bundle...
+src-tauri/target/release/bundle/appimage/Notes_0.1.0_amd64.AppImage (98.4MiB)
+src-tauri/target/release/bundle/deb/Notes_0.1.0_amd64.deb (32.0MiB)
+```
+
+Exit codes: `0` done; `1` a step failed, or something the build needs is missing; `2` invalid usage, such as `--bundles dmg` on
+Linux.
+
+## What it does
+
+1. Builds the pages' assets (`npm run build`).
+2. Builds the server from the first target in `shard.yml`. Its libraries are included in the program. The command stops
+   and names the ones it could not include; installing their static versions solves that.
+3. Copies `public/` into the bundle. `.env` files are never copied.
+4. Builds the window and the installer. The version is the one in `shard.yml`.
+
+::: info
+A program built on a new Linux does not start on an older one. Build on the oldest release you support.
+:::
+
+## Updates on Linux
+
+The app can replace itself only as an AppImage, so build it with `--bundles appimage`. The bundler downloads the tools for it.
+A `.deb` is updated by installing the next one.
+
+## Signing
+
+Signing is Tauri's, which reads its own environment variables: `APPLE_SIGNING_IDENTITY` and the `APPLE_*` variables for macOS,
+`TAURI_SIGNING_PRIVATE_KEY` for updates. This command passes them on, and never asks for a key, stores one or prints one. See
+Tauri's guides for [macOS](https://tauri.app/distribute/sign/macos/) and [updates](https://tauri.app/plugin/updater/).
+
+::: warning
+An unsigned macOS app opens on the computer that built it. macOS stops it on others.
+:::
+
+## Do's and don'ts
+
+- Do set `version` in `shard.yml` and your own `identifier` in `src-tauri/tauri.conf.json` before a release.
+- Don't put a key in the project or in `.env`: give it to the one command, or keep it in your CI's secrets.
+- Do build once per system: a `.deb` needs Linux, a `.dmg` needs macOS.
+- Don't release what `--fast` made.
 
 ---
 
