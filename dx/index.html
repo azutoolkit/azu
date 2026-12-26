@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azu developer experience: azu dev, console and dashboards</title>
-<meta name="description" content="From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, and /dev-dashboard in the browser.">
+<meta name="description" content="From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, /dev-dashboard in the browser, and the same app in a desktop window.">
 
 <link rel="canonical" href="https://azutoolkit.org/dx/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="Azu developer experience: azu dev, console and dashboards">
-<meta property="og:description" content="From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, and /dev-dashboard in the browser.">
+<meta property="og:description" content="From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, /dev-dashboard in the browser, and the same app in a desktop window.">
 <meta property="og:url" content="https://azutoolkit.org/dx/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Azu developer experience: azu dev, console and dashboards">
-<meta name="twitter:description" content="From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, and /dev-dashboard in the browser.">
+<meta name="twitter:description" content="From azu new to azu verify: reviewed code generation, rebuilds on save, a terminal dashboard fed by the running app, a console, /dev-dashboard in the browser, and the same app in a desktop window.">
 
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -109,6 +109,7 @@
       <a class="chip" href="#console">azu console</a>
       <a class="chip" href="#dashboard">/dev-dashboard</a>
       <a class="chip" href="#verify">azu verify</a>
+      <a class="chip" href="#native">Azu Native</a>
     </nav>
   </div>
 </section>
@@ -252,6 +253,56 @@ Azu console: Blog is loaded. Type Crystal code; `exit` leaves.</code></pre>
 <span class="tok-d">azu</span> doctor    <span class="tok-c"># nine read-only checks</span>
 <span class="tok-d">azu</span> verify    <span class="tok-c"># format, build, contracts, lint, specs</span></code></pre>
 </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="native">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker"><p class="eyebrow amber">Azu Native</p><span class="badge badge-preview">Experimental</span></div>
+      <h2>The same app, in a window of its own</h2>
+      <p class="lead">Add <code>--native</code> and the project is a desktop app for macOS and Linux. Endpoints, sessions, channels and pages stay as they are. The window reaches them over a private socket, so no network port is opened.</p>
+    </div>
+    <div class="reveal"><figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">an installed app</span></div>
+    <a class="capture-link" href="../assets/img/shots/native-window.webp"><img src="../assets/img/shots/native-window.webp" width="1280" height="560" loading="lazy" decoding="async" alt="A desktop window with a menu bar (My Notes, Edit, Window) above a generated page: a list of three posts with Show, Edit and Delete links and a New post button."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>A generated scaffold in the window of an installed app, on Linux. The menu is the app's own.</figcaption>
+</figure></div>
+    <div class="cards reveal after-pair">
+      <article class="card"><h3>The desktop, from Crystal</h3><p>Menus, file dialogs, notifications, a tray icon, global shortcuts, the keychain and terminals are calls you make in Crystal.</p></article>
+      <article class="card"><h3>Ready on first start</h3><p>An installed app makes its own secrets and keeps its SQLite file in the person's data folder. Nobody has to configure it.</p></article>
+      <article class="card"><h3>An installer to hand over</h3><p><code>azu native:build</code> makes it for the system it runs on. Whoever installs it needs no Crystal, Rust or Node.js.</p></article>
+    </div>
+    <div class="kit-split kit-even reveal after-pair">
+<div class="window" data-copy>
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+<pre class="code" data-lang="sh" aria-label="From a new project to an installer" tabindex="0"><code><span class="tok-d">azu</span> new notes <span class="tok-y">--native</span>   <span class="tok-c"># pages, SQLite and a window</span>
+<span class="tok-d">cd</span> notes &amp;&amp; npm install
+<span class="tok-d">azu</span> db:setup
+<span class="tok-d">azu</span> dev <span class="tok-y">--native</span>         <span class="tok-c"># the app in its window</span>
+<span class="tok-d">azu</span> native:build         <span class="tok-c"># .deb, or .app and .dmg</span></code></pre>
+</div>
+<div class="window">
+<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/initializers/native.cr</span></div>
+<pre class="code" data-lang="cr" aria-label="A menu entry and a global shortcut" tabindex="0"><code><span class="tok-t">Azu</span>::<span class="tok-t">Native</span>.on_ready <span class="tok-k">do</span>
+  <span class="tok-t">Azu</span>::<span class="tok-t">Native</span>.menu <span class="tok-k">do</span> |bar|
+    bar.submenu <span class="tok-s">&quot;File&quot;</span> <span class="tok-k">do</span> |file|
+      file.item(<span class="tok-s">&quot;New note&quot;</span>, keys: <span class="tok-s">&quot;CmdOrCtrl+N&quot;</span>) <span class="tok-k">do</span>
+        <span class="tok-t">Azu</span>::<span class="tok-t">Native</span>::<span class="tok-t">Window</span>.visit(<span class="tok-s">&quot;/notes/new&quot;</span>)
+      <span class="tok-k">end</span>
+      file.role <span class="tok-y">:quit</span>
+    <span class="tok-k">end</span>
+  <span class="tok-k">end</span>
+  <span class="tok-t">Azu</span>::<span class="tok-t">Native</span>.shortcut(<span class="tok-s">&quot;CmdOrCtrl+Shift+N&quot;</span>) <span class="tok-k">do</span>
+    <span class="tok-t">Azu</span>::<span class="tok-t">Native</span>::<span class="tok-t">Window</span>.show
+  <span class="tok-k">end</span>
+<span class="tok-k">end</span></code></pre>
+</div>
+    </div>
+    <p class="sim mt-m">Building the window needs Rust and Node.js 22 or newer, and WebKitGTK on Linux. Azu Native was tried in real windows on Linux; on macOS only its tests run, in CI. Windows is not supported.</p>
+    <p class="actions reveal"><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/tutorials/build-a-desktop-app">Build a desktop app <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/api/native">Azu Native reference <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
