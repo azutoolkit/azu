@@ -35,6 +35,7 @@ CPU time instead of requests per second.
 `src/snippets/site/` holds samples written for the site. The Crystal was type-checked against azu and cql, and the
 projects of the get started tracks were generated and run with azu_cli 0.2.0, on 2026-12-24. When you change one, do the
 same from a checkout with the shards installed. `query-errors.txt` is what the compiler printed, wrapped.
+`native.cr` is a shortened example of `docs/reference/api/native.md`, and `native.sh` follows azu_cli 0.4.7's docs.
 
 ## No other frameworks
 
@@ -102,8 +103,10 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
 9. `northstar-queue`, `-overview`, `-stopped` and `-bank` are `azutoolkit/northstar-ledger` with its server and
    `NORTHSTAR_SAMPLE=true`, on the sample company that `POST /v1/sample` makes: Playwright at 1280x900 (`-stopped` and
    `-bank`, which are about the panel on the right, at 920x900), `deviceScaleFactor: 2`, `colorScheme: "dark"`.
+10. `native-window` is `docs/assets/native/window.png` of `azutoolkit/azu_cli` (an installed app on Linux), saved as
+    lossless WebP. When that image is retaken, convert it again.
 
-The files are 31 to 207 KB, about 3.2 MB together. Keep a new one under about 250 KB.
+The files are 9 to 207 KB, about 3.2 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 

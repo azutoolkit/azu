@@ -151,6 +151,15 @@ export const shots = {
     alt: "The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons.",
     caption: "A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.",
   },
+  // An installed desktop app on Linux: the image of azu_cli's docs (docs/assets/native/window.png).
+  "native-window": {
+    ...web,
+    width: 1280,
+    height: 560,
+    title: "an installed app",
+    alt: "A desktop window with a menu bar (My Notes, Edit, Window) above a generated page: a list of three posts with Show, Edit and Delete links and a New post button.",
+    caption: "A generated scaffold in the window of an installed app, on Linux. The menu is the app's own.",
+  },
   // Vintage (azutoolkit/vintage) on its demo seed, dark theme: taken from the running application.
   "vintage-review": {
     ...web,
