@@ -106,6 +106,7 @@ Inside a request, `Azu.current_config.env` is the environment of the app serving
 | Profiler and memory monitor (`azu/dev`) default | on | off | off | off | off |
 | `Handler::DevDashboard` (`azu/dev`) serves | yes | no, passes through | no, passes through | no, passes through | no, passes through |
 | Database SQL playground of the dashboard | allowed | no | no | no | no |
+| CQL and task runners of the dashboard | allowed | no | no | no | no |
 | Default bind host (when neither `HOST` nor `config.host` is set) | `127.0.0.1` | `0.0.0.0` | `0.0.0.0` | `0.0.0.0` | `0.0.0.0` |
 
 Notes on the rows:

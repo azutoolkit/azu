@@ -7,6 +7,7 @@
  *   views    small functions that apply `state` to the DOM (tabs, filters, theme, ...)
  *   palette  the Ctrl/Cmd+K command palette (a native modal <dialog>, so focus is trapped)
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
+ *   tools    the CQL runner, REST client and task runner; their forms are `[data-keep]`, so a refresh leaves them alone
  *   wiring   one delegated click handler (data-action), one keydown and one input handler
  *
  * All server data is read from the DOM and written back with textContent / DOM
@@ -365,7 +366,13 @@
       const next = new DOMParser().parseFromString(await response.text(), 'text/html');
       $$('[data-live]').forEach((el) => {
         const fresh = next.getElementById(el.id);
-        if (fresh) el.replaceWith(document.importNode(fresh, true));
+        if (!fresh) return;
+        const clone = document.importNode(fresh, true);
+        $$('[data-keep]', clone).forEach((node) => {
+          const kept = document.getElementById(node.id);
+          if (kept) node.replaceWith(kept); // moved, with what was typed and shown in it
+        });
+        el.replaceWith(clone);
       });
       selectTab(state.tab, { hash: false });
       syncToggles();
@@ -399,17 +406,21 @@
     if (!result) return;
 
     out.append(sqlNode('p', `${result.rows.length} row(s) in ${result.duration_ms.toFixed(2)} ms${result.truncated ? ' (truncated)' : ''}`, 'azd-muted'));
+    out.append(resultTable(result.columns, result.rows));
+  }
+
+  function resultTable(columns, rows) {
     const table = sqlNode('table', '', 'azd-table');
     const head = table.createTHead().insertRow();
-    result.columns.forEach((column) => { const th = sqlNode('th', column); th.scope = 'col'; head.append(th); });
+    columns.forEach((column) => { const th = sqlNode('th', column); th.scope = 'col'; head.append(th); });
     const body = table.createTBody();
-    result.rows.forEach((row) => {
+    rows.forEach((row) => {
       const tr = body.insertRow();
       row.forEach((value) => tr.append(sqlNode('td', value === null ? 'NULL' : value, 'azd-mono azd-wrap')));
     });
     const scroll = sqlNode('div', '', 'azd-scroll');
     scroll.append(table);
-    out.append(scroll);
+    return scroll;
   }
 
   async function runSql(mode) {
@@ -434,6 +445,280 @@
     renderSql();
   }
 
+  // ---------- tools: shared ----------
+  const HISTORY = 20;
+
+  // Calls one of the dashboard's own endpoints; throws the server's reason when it refuses.
+  async function callTool(path, body) {
+    const response = await fetch(`${location.pathname}/${path}`, {
+      method: body ? 'POST' : 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'azu-dashboard', ...(body && { 'Content-Type': 'application/json' }) },
+      body: body && JSON.stringify(body),
+    });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(answer.error || `HTTP ${response.status}`);
+    return answer;
+  }
+
+  function readHistory(key) {
+    try { const list = JSON.parse(store.get(key)); return Array.isArray(list) ? list : []; } catch { return []; }
+  }
+
+  function remember(key, entry) {
+    const same = JSON.stringify(entry);
+    store.set(key, JSON.stringify([entry, ...readHistory(key).filter((old) => JSON.stringify(old) !== same)].slice(0, HISTORY)));
+  }
+
+  // Fills a history <select>, whose first option is its title.
+  function renderHistory(select, key, label) {
+    if (!select) return;
+    select.replaceChildren(select.options[0], ...readHistory(key).map((entry, i) => new Option(label(entry).slice(0, 80), i)));
+    select.selectedIndex = 0;
+  }
+
+  const output = (text) => { const node = sqlNode('pre', text, 'azd-output'); node.tabIndex = 0; return node; };
+
+  // ---------- tools: CQL runner ----------
+  const cqlHistory = () => renderHistory($('#azd-cql-history'), 'cql', (code) => code.replace(/\s+/g, ' '));
+
+  async function runCql() {
+    const code = $('#azd-cql-code')?.value;
+    const button = $('[data-action="cql-run"]');
+    if (!code?.trim() || button.disabled) return;
+    const commit = $('#azd-cql-commit').checked;
+    const out = $('#azd-cql-result');
+    remember('cql', code);
+    cqlHistory();
+    button.disabled = true;
+    out.replaceChildren(sqlNode('p', 'Compiling and running. The first run takes longest.', 'azd-muted'));
+    try {
+      showCql(out, await callTool('cql', { code, commit }));
+    } catch (error) {
+      out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
+    }
+    button.disabled = false;
+  }
+
+  function showCql(out, run) {
+    const result = run.result;
+    const error = run.error || result?.error;
+    const times = [`compiled in ${(run.compile_ms / 1000).toFixed(1)} s`];
+    if (result) times.unshift(result.committed ? 'Committed' : 'Rolled back', `ran in ${result.ms.toFixed(1)} ms`);
+    out.replaceChildren(sqlNode('p', times.join(', '), 'azd-muted'));
+    if (error) out.append(sqlNode('p', run.line ? `Line ${run.line}: ${error}` : error, 'azd-sql-error'));
+    const value = result?.value;
+    if (value?.columns) {
+      out.append(sqlNode('p', `${value.rows.length} row(s)${value.truncated ? ', more were left out' : ''}`, 'azd-muted'));
+      out.append(resultTable(value.columns, value.rows));
+    } else if (value) {
+      out.append(output(value.text + (value.truncated ? '\n... (cut)' : '')));
+    }
+    if (run.output) out.append(sqlNode('h4', 'Printed'), output(run.output));
+    if (result?.statements.length) {
+      const more = result.statement_count - result.statements.length;
+      out.append(sqlNode('h4', `SQL${more > 0 ? ` (the first ${result.statements.length} of ${result.statement_count})` : ''}`));
+      out.append(resultTable(['Statement', 'Time'], result.statements.map((s) => [s.error ? `${s.sql}\n${s.error}` : s.sql, `${s.ms.toFixed(2)} ms`])));
+    }
+  }
+
+  // ---------- tools: REST client ----------
+  const REST_SHOWN = 1000000; // characters of a response body that are shown
+  let restAbort = null;
+  const restField = (name) => $(`#azd-rest-${name}`);
+  const restHistory = () => renderHistory(restField('history'), 'rest', (entry) => `${entry.method} ${entry.path}`);
+
+  // One input per `:param` or `*glob` in the path; values already typed stay.
+  function renderRestParams() {
+    const box = restField('params');
+    if (!box) return;
+    const typed = Object.fromEntries($$('input', box).map((input) => [input.dataset.param, input.value]));
+    const names = [...restField('path').value.matchAll(/\/([:*]\w+)/g)].map((found) => found[1]);
+    if (names.join() === Object.keys(typed).join()) return;
+    box.replaceChildren(...names.map((name) => {
+      const field = sqlNode('div', '', 'azd-rest-field');
+      const title = sqlNode('label', name);
+      const input = document.createElement('input');
+      input.id = `azd-rest-param-${name.slice(1)}`;
+      input.className = 'azd-input azd-mono';
+      input.dataset.param = name;
+      input.value = typed[name] || '';
+      title.htmlFor = input.id;
+      field.append(title, input);
+      return field;
+    }));
+  }
+
+  function fillRest({ method, path, query = '', body = '' }) {
+    restField('method').value = method;
+    restField('path').value = path;
+    restField('query').value = query;
+    restField('body').value = body;
+    renderRestParams();
+  }
+
+  function tryRoute(button) {
+    selectTab('rest');
+    fillRest({ method: button.dataset.verb, path: button.dataset.path });
+    restField('route').value = `${button.dataset.verb} ${button.dataset.path}`;
+    ($('input', restField('params')) || restField('path')).focus();
+  }
+
+  const lines = (text, separator) => text.split('\n').filter((line) => line.trim()).map((line) => {
+    const at = line.indexOf(separator);
+    return at < 0 ? [line.trim(), ''] : [line.slice(0, at).trim(), line.slice(at + 1).trim()];
+  });
+
+  // The request the form describes; throws with what is wrong with it.
+  function restRequest() {
+    const method = restField('method').value;
+    const params = Object.fromEntries($$('input', restField('params')).map((input) => [input.dataset.param, input.value]));
+    const path = restField('path').value.trim().replace(/\/([:*]\w+)/g, (_, name) => {
+      if (!params[name]) throw new Error(`Give ${name} a value`);
+      return `/${name[0] === '*' ? params[name].split('/').map(encodeURIComponent).join('/') : encodeURIComponent(params[name])}`;
+    });
+    const url = new URL(path, location.origin);
+    if (!path.startsWith('/') || url.origin !== location.origin) throw new Error('The path must start with / and stay in this app');
+    lines(restField('query').value, '=').forEach(([name, value]) => url.searchParams.append(name, value));
+    const headers = new Headers(lines(restField('headers').value, ':'));
+    const text = restField('body').value;
+    const body = text && !['GET', 'HEAD'].includes(method) ? text : undefined;
+    if (body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+    return { method, url, headers, body };
+  }
+
+  async function sendRest() {
+    if (restAbort) return;
+    const out = restField('result');
+    let request;
+    try {
+      request = restRequest();
+    } catch (error) {
+      out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
+      return;
+    }
+    remember('rest', Object.fromEntries(['method', 'path', 'query', 'body'].map((name) => [name, restField(name).value])));
+    restHistory();
+    restAbort = new AbortController();
+    restButtons();
+    out.replaceChildren(sqlNode('p', 'Sending', 'azd-muted'));
+    const cookies = restField('cookies').checked;
+    try {
+      if (cookies && restField('csrf')?.checked && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+        const { header, token } = await callTool('csrf.json');
+        if (header && !request.headers.has(header)) request.headers.set(header, token);
+      }
+      const started = performance.now();
+      const response = await fetch(request.url, {
+        method: request.method, headers: request.headers, body: request.body, cache: 'no-store',
+        credentials: cookies ? 'same-origin' : 'omit', signal: restAbort.signal,
+      });
+      await showResponse(out, response, started);
+    } catch (error) {
+      const stopped = error.name === 'AbortError';
+      if (!stopped || !$('.azd-output', out)) out.replaceChildren();
+      out.append(sqlNode('p', stopped ? 'Stopped' : error.message, stopped ? 'azd-muted' : 'azd-sql-error'));
+    }
+    restAbort = null;
+    restButtons();
+  }
+
+  function restButtons() {
+    $('[data-action="rest-send"]').disabled = !!restAbort;
+    $('[data-action="rest-stop"]').disabled = !restAbort;
+  }
+
+  // Shows the status and headers at once and the body as it arrives, so an event stream can be watched.
+  async function showResponse(out, response, started) {
+    const summary = sqlNode('p', '');
+    const badge = sqlNode('strong', `${response.status} ${response.statusText}`.trim(), response.ok ? '' : 'azd-sql-error');
+    const facts = sqlNode('span', '', 'azd-muted');
+    summary.append(badge, facts);
+    const body = output('');
+    out.replaceChildren(summary);
+    if (response.redirected) out.append(sqlNode('p', `Redirected to ${response.url}`, 'azd-muted'));
+    out.append(sqlNode('h4', 'Body'), body, sqlNode('h4', 'Headers'), resultTable(['Name', 'Value'], [...response.headers]));
+
+    const type = response.headers.get('Content-Type') || '';
+    const readable = !type || /^text\/|json|xml|javascript|x-www-form-urlencoded/i.test(type);
+    const decoder = new TextDecoder();
+    let text = '';
+    let size = 0;
+    const measure = () => { facts.textContent = ` in ${Math.round(performance.now() - started)} ms, ${size} bytes`; };
+    measure();
+    const reader = response.body?.getReader();
+    while (reader) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      measure();
+      if (!readable || text.length >= REST_SHOWN) continue;
+      text += decoder.decode(value, { stream: true });
+      body.textContent = text;
+    }
+    if (!readable) text = `${size} bytes of ${type}`;
+    else if (text.length > REST_SHOWN) text = `${text.slice(0, REST_SHOWN)}\n... (cut)`;
+    else if (/json/i.test(type)) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch { /* shown as it came */ } }
+    body.textContent = text || '(empty)';
+  }
+
+  async function copyAsCommand() {
+    const quote = (text) => `'${text.replaceAll("'", "'\\''")}'`;
+    try {
+      const { method, url, headers, body } = restRequest();
+      const parts = ['curl', method === 'HEAD' ? '--head' : `-X ${method}`, quote(url.href)];
+      headers.forEach((value, name) => parts.push(`-H ${quote(`${name}: ${value}`)}`));
+      if (body) parts.push(`--data-raw ${quote(body)}`);
+      toast((await copyText(parts.join(' '))) ? 'Copied as curl' : 'Copy failed');
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  // ---------- tools: task runner ----------
+  let taskShown = null; // the run whose output is on screen
+
+  function showTask(run) {
+    const seconds = `${(run.duration_ms / 1000).toFixed(1)} s`;
+    const summary = run.state === 'running' ? `${run.task} has been running for ${seconds}` : `${run.task}: ${run.state} in ${seconds}`;
+    const out = $('#azd-task-result');
+    const before = $('.azd-output', out);
+    const follow = !before || before.scrollTop + before.clientHeight >= before.scrollHeight - 4;
+    const top = before?.scrollTop;
+    const printed = output(run.output + (run.truncated ? '\n... (the rest was dropped)' : '') || '(no output)');
+    out.replaceChildren(sqlNode('p', summary, 'azd-muted'));
+    if (run.error) out.append(sqlNode('p', run.error, 'azd-sql-error'));
+    out.append(printed);
+    printed.scrollTop = follow ? printed.scrollHeight : top;
+  }
+
+  async function followTask(id) {
+    taskShown = id;
+    try {
+      while (taskShown === id) {
+        const run = await callTool(`tasks/runs/${id}`);
+        if (taskShown !== id) return;
+        showTask(run);
+        if (run.state !== 'running') break;
+        await new Promise((resolve) => { setTimeout(resolve, 500); });
+      }
+    } catch (error) {
+      if (taskShown === id) $('#azd-task-result').replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
+    }
+  }
+
+  async function runTask(name) {
+    try {
+      const { id } = await callTool('tasks/run', { name });
+      refresh(true);
+      await followTask(id);
+      refresh(true);
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
   async function clearMetrics() {
     if (!confirm('Clear all recorded metrics? This resets request, cache and component history.')) return;
     await fetch(`${location.pathname}?clear=true`, { redirect: 'manual' });
@@ -451,6 +736,13 @@
     refresh: () => refresh(true),
     clear: clearMetrics,
     'sql-run': (el) => runSql(el.dataset.mode),
+    'cql-run': runCql,
+    'rest-try': tryRoute,
+    'rest-send': sendRest,
+    'rest-stop': () => restAbort?.abort(),
+    'rest-curl': copyAsCommand,
+    'task-run': (el) => runTask(el.dataset.task),
+    'task-show': (el) => followTask(el.dataset.run),
     copy: copyFrom,
     level: (el) => { toggleSet(state.levelsOff, el.dataset.level); syncToggles(); },
     method: (el) => { toggleSet(state.methods, el.dataset.method); syncToggles(); applyFilters(); },
@@ -471,6 +763,9 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette.dialog.open ? palette.dialog.close() : openPalette();
+    } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && event.target.closest?.('#azd-cql, #azd-rest')) {
+      event.preventDefault();
+      event.target.closest('#azd-cql') ? runCql() : sendRest();
     } else if (event.target === palette.input) {
       paletteKey(event);
     } else if (event.target.matches?.('[role="tab"]') && tabKey(event)) {
@@ -491,6 +786,24 @@
       renderPalette();
     } else if (event.target.id === 'azd-sql') {
       state.sql.text = event.target.value;
+    } else if (event.target.id === 'azd-rest-path') {
+      renderRestParams();
+    }
+  });
+
+  document.addEventListener('change', (event) => {
+    const { id, value } = event.target;
+    if (!value) return;
+    if (id === 'azd-cql-history') {
+      $('#azd-cql-code').value = readHistory('cql')[value] ?? '';
+      event.target.selectedIndex = 0;
+    } else if (id === 'azd-rest-history') {
+      const entry = readHistory('rest')[value];
+      if (entry) fillRest(entry);
+      event.target.selectedIndex = 0;
+    } else if (id === 'azd-rest-route') {
+      const [method, path] = value.split(' ');
+      fillRest({ method, path });
     }
   });
 
@@ -513,6 +826,8 @@
   selectTab(document.getElementById(`tab-${location.hash.slice(1)}`) ? location.hash.slice(1) : 'overview', { hash: false });
   renderStatus();
   renderSql();
+  cqlHistory();
+  restHistory();
   setInterval(renderStatus, 1000);
   setInterval(() => { if (state.auto) refresh(); }, REFRESH_MS);
 })();

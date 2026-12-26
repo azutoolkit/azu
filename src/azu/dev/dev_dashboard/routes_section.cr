@@ -103,7 +103,12 @@ module Azu
               render_path(path)
             end
             span route["handler"], class: "azd-handler"
-            copy_button "endpoint #{verb} #{path}", "#{verb} #{path}"
+            div class: "azd-route-actions" do
+              if Widgets::VERBS.includes?(verb)
+                icon_button "Try #{verb} #{path} in the REST client", "send", "rest-try", data_verb: verb, data_path: path
+              end
+              copy_button "endpoint #{verb} #{path}", "#{verb} #{path}"
+            end
           end
         end
 

@@ -53,6 +53,8 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
 | `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs` and the kept mail deliveries, then `302` with `Location: {path}` and an empty body |
 | `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
+| `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
+| `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | Any other path | Passed to the next handler |
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
@@ -63,6 +65,55 @@ Two tabs show the opt-in subsystems when the app loads them:
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
+
+### Tools
+
+Three tabs act on the running app. What is typed and shown in them survives the live refresh.
+
+**CQL Runner** runs Crystal CQL against the attached database (`Azu::CQL.attach`): an expression such as
+`User.where(name: "Ada")`, or several lines, of which the last value is shown. Records, named tuples and hashes show as
+a table of at most 200 rows, anything else as text, followed by what the snippet printed and the SQL it ran.
+
+* The snippet runs in a transaction that is **rolled back unless "Commit changes" is on**. An error or a timeout always
+  rolls back. This covers the attached schema only: mail, jobs, files, Redis or a second database keep what was done to
+  them, and MySQL commits DDL whatever the transaction does.
+* Crystal has no eval, so every run compiles a small program: tens of seconds the first time, some seconds after that. It
+  needs the `crystal` compiler on the app's `PATH` and the source of the app and its shards; the tab says what is
+  missing. Compiling may take 120 seconds and running 30, and one snippet runs at a time.
+* The program loads the files of `config.cql_runner.requires`, relative to the directory the app runs in. The default is
+  the layout `azu new` writes: `src/initializers/cql_config.cr`, `src/db/schema.cr` and `src/models/**`. Never list the
+  file that starts the server.
+* It is a process of its own, so an in-memory SQLite database (`sqlite3::memory:`) is empty there. Snippets and the
+  compiler's cache are kept in a private directory under `$XDG_CACHE_HOME` or `~/.cache`; the snippet is deleted after
+  the run.
+
+**REST Client** sends a request from the browser to this app, through its real handler chain, so it also shows up in the
+Logs tab. Pick a route (or press the arrow next to one on the Routes tab), fill in its parameters, query, headers and
+body, and read the status, headers and body. A browser does not let a page set `Cookie`, `Host` or `Origin`: use "Copy as
+curl" for those. Recent requests are kept in the browser with their path, query and body, never their headers.
+
+**Task Runner** runs the tasks the app defines:
+
+```crystal
+require "azu"
+require "azu/dev"
+
+Azu::Dev.task "users:seed", "Create ten demo users" do |task|
+  10.times { |i| task.puts "created user #{i}" }
+end
+```
+
+* The block runs in a fiber of the app, under the configuration of the app being served, one run of a task at a time. Its
+  SQL is tagged with the task in the Database tab.
+* `task` is an `IO`: what is written to it shows as it comes, up to 256 KB. A plain `puts` goes to the terminal. An
+  exception marks the run failed. The last 20 runs are kept.
+* A run cannot be stopped, and one that computes without waiting for IO holds up the app's requests.
+* A task is offered in development only. A name can be defined once; a second definition raises `ArgumentError`.
+
+The two runners execute code, so they answer only the dashboard's own page in a browser on the machine that runs the
+app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
+address of another machine in `X-Forwarded-For` or `Forwarded`. Everyone else gets `403`. That includes a browser outside
+the container the app runs in.
 
 ### `Handler::PerformanceMonitor`
 
@@ -184,6 +235,8 @@ than 50 MB allocated since the last collection.
 | `performance_monitor` | `Handler::PerformanceMonitor?` | built on the first call while `performance_enabled?` is true, `nil` otherwise | |
 | `performance_profiling_enabled?` | `Bool` | `true` in development, `false` elsewhere | `PERFORMANCE_PROFILING` |
 | `performance_memory_monitoring?` | `Bool` | `true` in development, `false` elsewhere | `PERFORMANCE_MEMORY_MONITORING` |
+| `cql_runner.enabled?` | `Bool` | `true` | `AZU_CQL_RUNNER`: offer the dashboard's [CQL Runner](#tools) |
+| `cql_runner.requires` | `Array(String)` | `src/initializers/cql_config.cr`, `src/db/schema.cr`, `src/models/**` | The files a snippet is compiled with, in order |
 | `development_tools` | `DevelopmentTools` | | |
 
 `performance_enabled=` and `performance_monitor=` set the first two from code. The monitor's slow-request and memory

@@ -395,6 +395,28 @@
 .azd .azd-sql-actions .azd-btn:disabled { opacity: 0.55; cursor: progress; }
 .azd .azd-sql-error { margin: 0; color: var(--bad); font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; }
 
+/* Tools tabs: the CQL runner, REST client and task runner share the playground's editor and result styles. */
+.azd .azd-input {
+  box-sizing: border-box; min-width: 0; height: 34px; padding: 0 10px; font-size: 13px; color: var(--text); background: var(--glass-solid);
+  border: 1px solid var(--border-strong); border-radius: 8px;
+}
+.azd .azd-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.azd .azd-history { max-width: 280px; margin-left: auto; }
+.azd .azd-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.azd .azd-rest-line { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+.azd .azd-rest-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.azd .azd-rest-fields:empty { display: none; }
+.azd .azd-rest-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.azd .azd-rest-field label { color: var(--muted); font-size: 12px; }
+.azd .azd-rest-field .azd-sql-editor { min-height: 64px; }
+.azd .azd-route-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.azd .azd-sql-result { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.azd .azd-sql-result h4 { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.azd .azd-output {
+  max-height: 480px; margin: 0; padding: 10px 12px; overflow: auto; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--hover); border: 1px solid var(--border); border-radius: 8px;
+}
+
 /* Errors tab: one row per failure, with a strip of its occurrences over the last hour. */
 .azd .azd-err { display: flex; flex-direction: column; gap: 2px; min-width: 220px; max-width: 420px; }
 .azd .azd-err-class { color: var(--bad); font: 600 12.5px var(--font-mono); overflow-wrap: anywhere; }

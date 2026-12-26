@@ -6,6 +6,9 @@ require "../cache"
 require "../handler/csrf"
 require "./dev_dashboard_component"
 require "./error_store"
+require "./local_request"
+require "./tasks"
+require "./cql_runner"
 
 module Azu
   module Handler
@@ -51,6 +54,9 @@ module Azu
         # environment: the handler is built before the app that will serve it is known, and the exemption only matters
         # if the dashboard serves, which `call` allows in development only.
         CSRF.exempt("#{@path}/sql")
+        # Guarded by `Dev::LocalRequest`, the same way.
+        CSRF.exempt("#{@path}/cql")
+        CSRF.exempt("#{@path}/tasks/run")
         if !serving?
           @log.warn { "Handler::DevDashboard was built in the #{Azu.current_config.env.to_s.downcase} environment: it only serves in development and passes every request on" }
         elsif monitored.nil?
@@ -66,10 +72,15 @@ module Azu
         when @path                  then render_dashboard(context)
         when "#{@path}/sql"         then run_playground(context)
         when "#{@path}/mermaid.js"  then respond_mermaid(context)
+        when "#{@path}/cql"         then run_cql(context)
+        when "#{@path}/csrf.json"   then respond_csrf(context)
+        when "#{@path}/tasks/run"   then run_task(context)
         when "#{@path}/errors.json" then respond_json(context, 200, @errors.groups.map { |group| group_json(group) })
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
+          elsif id = path.lchop?("#{@path}/tasks/runs/")
+            respond_task_run(context, id)
           else
             call_next(context)
           end
@@ -187,6 +198,75 @@ module Azu
         respond_json(context, 422, {error: Azu.current_config.show_database_params? ? (ex.message || ex.class.name) : QueryAnalysis.safe_error(ex)})
       end
 
+      # Compiles and runs a CQL snippet (`Dev::CQLRunner`).
+      private def run_cql(context : HTTP::Server::Context) : Nil
+        return unless input = local_input(context)
+        code = input["code"]?.try(&.as_s?) || ""
+        return respond_json(context, 400, {error: "Write a CQL expression first"}) if code.blank?
+
+        result = Dev::CQLRunner.run(code, commit: input["commit"]?.try(&.as_bool?) || false)
+        respond_json(context, 200, result)
+      rescue ex : Dev::CQLRunner::Busy
+        respond_json(context, 409, {error: ex.message})
+      rescue ex : Dev::CQLRunner::Unavailable
+        respond_json(context, 404, {error: ex.message})
+      end
+
+      private def run_task(context : HTTP::Server::Context) : Nil
+        return unless input = local_input(context)
+        respond_json(context, 202, Dev::Tasks.instance.start(input["name"]?.try(&.as_s?) || ""))
+      rescue ex : Dev::Tasks::Unknown
+        respond_json(context, 404, {error: ex.message})
+      rescue ex : Dev::Tasks::Running
+        respond_json(context, 409, {error: ex.message})
+      end
+
+      private def respond_task_run(context : HTTP::Server::Context, id : String) : Nil
+        return if refused?(context)
+        if run = Dev::Tasks.instance.run(id)
+          respond_json(context, 200, run)
+        else
+          respond_json(context, 404, {error: "This run is no longer kept"})
+        end
+      end
+
+      # A CSRF token for the REST client, asked for right before a request: a page opened in between may have replaced
+      # the token cookie. Another origin cannot read the answer.
+      private def respond_csrf(context : HTTP::Server::Context) : Nil
+        token = CSRF.token(context) if CSRF.in_use?
+        context.response.headers["Cache-Control"] = "no-store"
+        respond_json(context, 200, {header: CSRF.in_use? ? CSRF.header_name : nil, token: token})
+      end
+
+      TOOL_MAX_BODY = 100_000
+
+      # The JSON object a tool posted, or nil after the request was answered with why not.
+      private def local_input(context : HTTP::Server::Context) : JSON::Any?
+        return if refused?(context)
+        unless context.request.method == "POST"
+          respond_json(context, 405, {error: "POST required"})
+          return
+        end
+        body = context.request.body.try { |io| IO::Sized.new(io, TOOL_MAX_BODY.to_i64 + 1).gets_to_end } || ""
+        if body.bytesize > TOOL_MAX_BODY
+          respond_json(context, 413, {error: "At most #{TOOL_MAX_BODY} bytes"})
+          return
+        end
+        input = JSON.parse(body)
+        return input if input.as_h?
+        respond_json(context, 400, {error: "Invalid JSON body"})
+        nil
+      rescue JSON::ParseException
+        respond_json(context, 400, {error: "Invalid JSON body"})
+        nil
+      end
+
+      private def refused?(context : HTTP::Server::Context) : Bool
+        return false unless refusal = Dev::LocalRequest.refusal(context.request)
+        respond_json(context, 403, {error: refusal})
+        true
+      end
+
       private def playground_allowed?(context : HTTP::Server::Context) : Bool
         return false unless Azu.current_config.database.playground? && serving?
         address = context.request.remote_address
@@ -194,11 +274,7 @@ module Azu
       end
 
       private def same_origin?(request : HTTP::Request) : Bool
-        return false unless request.headers["X-Requested-With"]? == "azu-dashboard"
-        return true unless origin = request.headers["Origin"]?
-        uri = URI.parse(origin)
-        origin_host = uri.port ? "#{uri.host}:#{uri.port}" : uri.host
-        origin_host.try(&.downcase) == request.headers["Host"]?.try(&.downcase)
+        Dev::LocalRequest.same_origin?(request)
       end
 
       private def respond_json(context : HTTP::Server::Context, status : Int32, payload) : Nil
