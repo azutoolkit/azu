@@ -158,7 +158,7 @@ export function sync() {
         cpSync(path, out)
         continue
       }
-      const result = convert(readFileSync(path, "utf8"), { rewriteLink: linkRewriter(project, file) })
+      const result = convert(readFileSync(path, "utf8"), { rewriteLink: linkRewriter(project, file), base: DOCS_BASE })
       warnings.push(...result.warnings.map(warning => `${project.repo}/docs/${file}: ${warning}`))
       writeFileSync(out, result.text)
     }

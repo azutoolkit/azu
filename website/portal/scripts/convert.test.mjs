@@ -54,3 +54,9 @@ test("a front matter value YAML would misread is quoted", () => {
   assert.equal(run("---\ndescription: From render.yaml: one \"web\" service\ntitle: Plain\nother: 'a: b'\n---\n# T"),
     "---\ndescription: \"From render.yaml: one \\\"web\\\" service\"\ntitle: Plain\nother: 'a: b'\n---\n# T")
 })
+
+test("an HTML link within the portal gets the base, which VitePress adds to Markdown links only", () => {
+  const rewriteLink = target => target.replace(/^(\w+)\.md$/, "/cql/$1")
+  const { text } = convert('<td><a href="setup.md">a</a> <a href="https://x.io/">b</a> <a href="#c">c</a></td>\n[d](setup.md)', { rewriteLink, base: "/docs/" })
+  assert.equal(text, '<td><a href="/docs/cql/setup">a</a> <a href="https://x.io/">b</a> <a href="#c">c</a></td>\n[d](/cql/setup)')
+})

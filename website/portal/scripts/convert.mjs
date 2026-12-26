@@ -3,7 +3,8 @@
 // Code fences are copied untouched (Jinja `{% if %}` in a template example stays). Outside them:
 // hint -> ::: container, tabs/tab -> <Tabs>/<Tab>, stepper/step -> numbered steps, code title -> fence title,
 // content-ref -> link card, raw -> dropped. `{{` and tags that are not HTML are escaped so Vue does not compile them,
-// and every link goes through `rewriteLink`.
+// and every link goes through `rewriteLink`. VitePress adds the site's base to Markdown links only: the address of an
+// HTML `<a href>` within the portal gets `base` here.
 
 const HINTS = { info: "info", success: "tip", tip: "tip", warning: "warning", danger: "danger" }
 
@@ -41,7 +42,8 @@ function frontMatter(text) {
 }
 
 // Escapes what Vue would compile and rewrites links, outside inline code spans.
-export function inline(line, rewriteLink) {
+export function inline(line, rewriteLink, base = "/") {
+  const withBase = target => (/^\/(?!\/)/.test(target) && !target.startsWith(base) ? base + target.slice(1) : target)
   return line.split(/(`+[^`]*`+)/).map((part, index) => {
     if (index % 2) return part
     return part
@@ -50,11 +52,12 @@ export function inline(line, rewriteLink) {
       .replace(/(\]\()(<[^>]+>|[^)\s]+)((?:\s+"[^"]*")?\))/g, (whole, open, target, close) =>
         `${open}${rewriteLink(target.replace(/^<|>$/g, ""))}${close}`)
       .replace(/^(\s*\[[^\]]+\]:\s+)(\S+)/, (whole, open, target) => `${open}${rewriteLink(target)}`)
-      .replace(/(\b(?:href|src)=")([^"]+)(")/g, (whole, open, target, close) => `${open}${rewriteLink(target)}${close}`)
+      .replace(/(\bsrc=")([^"]+)(")/g, (whole, open, target, close) => `${open}${rewriteLink(target)}${close}`)
+      .replace(/(\bhref=")([^"]+)(")/g, (whole, open, target, close) => `${open}${withBase(rewriteLink(target))}${close}`)
   }).join("")
 }
 
-export function convert(text, { rewriteLink = target => target } = {}) {
+export function convert(text, { rewriteLink = target => target, base = "/" } = {}) {
   const { head, body } = frontMatter(text.replace(/\r\n/g, "\n"))
   const out = []
   const warnings = []
@@ -83,7 +86,7 @@ export function convert(text, { rewriteLink = target => target } = {}) {
 
     const tag = line.match(/^(\s*)\{%-?\s*(\/?[\w-]+)([^%]*?)-?%\}\s*$/)
     if (!tag) {
-      out.push(inline(line, rewriteLink))
+      out.push(inline(line, rewriteLink, base))
       return
     }
     const [, indent, name, rest] = tag
@@ -131,7 +134,7 @@ export function convert(text, { rewriteLink = target => target } = {}) {
         break
       default:
         warnings.push(`line ${index + 1}: unknown block {% ${name} %}`)
-        out.push(inline(line, rewriteLink))
+        out.push(inline(line, rewriteLink, base))
     }
   })
 

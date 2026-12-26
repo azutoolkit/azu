@@ -6,9 +6,9 @@ site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this f
 ```bash
 cd website/portal && npm ci
 npm run build     # sync + vitepress build + llms.txt + forwarded addresses -> dist/
-npm run check     # links, anchors, cross-project version pins
-npm test          # the block converter
-npm run audit     # browser: themes, search, no overflow at 390/768/1280 (needs a build)
+npm run check     # links (to the website too: node ../build.mjs first), anchors, cross-project version pins
+npm test          # the block converter and the other scripts
+npm run audit     # browser: themes, search, links out of the portal, no overflow at 390/768/1280 (needs a build)
 node scripts/lighthouse.mjs       # accessibility and SEO >= 95 (needs a build)
 scripts/api-docs.sh <sources>     # crystal docs of each latest tag -> dist/<project>/crystal-docs/
 ```
@@ -25,6 +25,8 @@ The repositories are read from `DOCS_SOURCES` (default: the folder holding this 
 | `scripts/sync.mjs` | copies each `docs/`, converts it, writes the sidebars from `SUMMARY.md` |
 | `scripts/convert.mjs` | the docs' block tags (`hint`, `tabs`, `stepper`, `code`, `content-ref`) to VitePress |
 | `scripts/tokens.mjs` | colours and code theme from `website/src/assets/css/site.css` |
+| `scripts/leaves.mjs` | which addresses on the site's host are not portal pages (the website, crystal docs): the theme loads them instead of routing to them |
+| `scripts/api-docs.sh` | crystal docs of each latest tag; a project whose docs fail gets a page that says so, and the run a warning |
 | `scripts/llms.mjs` | `llms.txt` and `llms-full.txt`, per project and for the portal |
 | `scripts/redirects.mjs` | pages that forward a moved or short address to its page |
 
