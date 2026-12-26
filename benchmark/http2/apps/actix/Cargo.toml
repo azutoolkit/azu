@@ -3,7 +3,8 @@ name = "srv"
 version = "0.1.0"
 edition = "2021"
 [dependencies]
-actix-web = { version = "4", features = ["rustls-0_23"] }
+# The default features without "cookies": the server uses none, and actix-web's cookie 0.16 has a known vulnerability.
+actix-web = { version = "4", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "http2", "unicode", "compat", "ws", "rustls-0_23"] }
 bytes = "1"
 futures-util = "0.3"
 rustls = "0.23"

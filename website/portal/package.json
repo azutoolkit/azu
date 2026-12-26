@@ -13,5 +13,9 @@
   "devDependencies": {
     "mermaid": "^11.17.2",
     "vitepress": "^1.6.4"
+  },
+  "overrides": {
+    "vite": "^6.4.6",
+    "katex": "^0.18.2"
   }
 }
