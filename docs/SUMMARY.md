@@ -20,6 +20,7 @@
 * [Testing your app](tutorials/testing-your-app.md)
 * [Deploying to production](tutorials/deploying-to-production.md)
 * [Build an agentic app](tutorials/build-an-agentic-app.md)
+* [Build a desktop app](tutorials/build-a-desktop-app.md)
 
 ## How-to guides
 
@@ -31,6 +32,9 @@
 * [Work with coding agents](how-to/ai/work-with-coding-agents.md)
 * [Mount an app under a prefix](how-to/apps/mount-an-app.md)
 * [Run several apps in one process](how-to/apps/run-several-apps.md)
+* [Build and sign a desktop app](how-to/native/build-and-sign.md)
+* [Publish updates for a desktop app](how-to/native/publish-updates.md)
+* [Use pages built to files in a desktop app](how-to/native/use-built-pages.md)
 * [Validate requests](how-to/validation/validate-requests.md)
 * [Handle validation errors](how-to/validation/handle-validation-errors.md)
 * [Handle file uploads](how-to/file-handling/handle-file-uploads.md)

@@ -1,0 +1,23 @@
+/docs/
+/.env
+/.env.local
+/lib/
+/bin/
+/.shards/
+/.vscode/
+*.dwarf
+/shard.lock
+# scratch files of `azu routes`, `azu config` and `azu console` (removed when the command ends)
+/tmp_routes_*.cr
+/tmp_config_*.cr
+/.azu_console_*.cr
+/.azu_console.cr
+/node_modules/
+# Vite: the dev server's address and the production build
+/public/hot
+/public/build/
+# the desktop window (azu generate native): what `azu dev --native` and `azu native:build` make
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/bin/
+/src-tauri/app/

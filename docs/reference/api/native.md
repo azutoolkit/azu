@@ -15,6 +15,9 @@ they are.
 
 Without the shell the module changes nothing: the same program is a web server.
 
+[Build a desktop app](../../tutorials/build-a-desktop-app.md) makes one with the Azu CLI: `azu new --native`,
+`azu dev --native`, `azu native:build`. This page is the reference for what is in it.
+
 ```crystal
 require "azu/env"
 require "azu/native/boot"
@@ -96,6 +99,9 @@ end
 | `Native::Updater.check`, `.install { \|percent\| }`, `.restart` | signed updates |
 
 On macOS, put the entries of the Edit menu in the menu as above: without them Cmd+C and Cmd+V do not work in the window.
+On Linux the same roles take Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z, and `minimize`, `close_window` and `quit` take
+Ctrl+M, Ctrl+W and Ctrl+Q. A page with a [terminal](#terminal) needs those keys for itself, so leave the roles out there:
+`flag?(:darwin)` in a macro tells the systems apart.
 
 ### Terminal
 

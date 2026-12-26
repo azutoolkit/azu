@@ -23,6 +23,7 @@ development and listen on `127.0.0.1`.
 | [CQL on SQLite](https://github.com/azutoolkit/azu/blob/master/playground/azu_cql_demo.cr) | The dashboard's Database tab: queries tagged with their request, an N+1 pattern, transactions, a slow query, the SQL playground | `crystal run playground/azu_cql_demo.cr` | <http://127.0.0.1:4000/__dev> |
 | [CQL on PostgreSQL](https://github.com/azutoolkit/azu/blob/master/playground/azu_cql_postgres/app.cr) | The same on PostgreSQL, laid out like an `azu new` project | `crystal run playground/azu_cql_postgres/app.cr` | <http://127.0.0.1:4000/__dev> |
 | [Spark demo](https://github.com/azutoolkit/azu/blob/master/playground/spark_demo/app.cr) | Live components: a counter, a field the server follows as you type, a 150-row table, a chat room every tab shares | `crystal run playground/spark_demo/app.cr` | <http://127.0.0.1:3000> |
+| [Native terminal](https://github.com/azutoolkit/azu/blob/master/playground/native_terminal/README.md) | A desktop app: terminals in tabs, a menu, a system-wide shortcut, a key in the keychain, a model that answers beside the terminal | see its README | its own window |
 
 ## Example app
 

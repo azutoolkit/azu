@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Native Terminal</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <script src="/assets/theme.js"></script>
+  {{ csrf_meta() }}
+  {{ vite_react_refresh() }}
+  {{ vite_tags("frontend/app.jsx") }}
+</head>
+<body class="h-screen overflow-hidden bg-base-200 text-base-content antialiased">
+  {{ inertia_root }}
+</body>
+</html>
