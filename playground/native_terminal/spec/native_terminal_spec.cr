@@ -11,6 +11,11 @@ private def client : Azu::Testing::Client
   Terminal.client.with_csrf # a page that was read renewed the token
 end
 
+# As the page's own client asks, which needs no built pages (`npm run build`).
+private def visit : Azu::Testing::Response
+  client.get("/", headers: Azu::Inertia.headers)
+end
+
 # A shell with a keychain that holds *entries*.
 private def with_keychain(entries = {} of String => String, &)
   Azu::Native.fake do |shell|
@@ -24,12 +29,12 @@ end
 describe NativeTerminal do
   it "tells the page whether there is a key, and never the key" do
     with_keychain({"ai-key" => "sk-secret"}) do
-      response = client.get "/"
+      response = visit
       response.inertia.component.should eq "Terminal/Index"
       response.inertia.props["key_kept"].should be_true
       response.body.should_not contain "sk-secret"
     end
-    with_keychain { client.get("/").inertia.props["key_kept"].should be_false }
+    with_keychain { visit.inertia.props["key_kept"].should be_false }
   end
 
   it "keeps the key in the keychain, and forgets it" do
@@ -45,7 +50,7 @@ describe NativeTerminal do
     Azu::Native.fake do |shell|
       shell.fail("keychain.get", "No keyring service")
       shell.fail("keychain.set", "No keyring service")
-      client.get("/").inertia.props["keychain_problem"].as_s.should contain "No keyring service"
+      visit.inertia.props["keychain_problem"].as_s.should contain "No keyring service"
       response = client.put("/key", json: {key: "sk-new"})
       response.status_code.should eq 422
       response.body.should contain "No keyring service"
