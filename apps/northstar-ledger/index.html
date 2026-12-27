@@ -108,10 +108,10 @@
     <p class="kit-tagline">Agents prepare the entries, a person decides, and only balanced entries are posted.</p>
     <p class="lead">Northstar Ledger keeps a company's books: bills, invoices, the bank, the ledger and its reports. A bill is read and checked against what the books already know. If the evidence is incomplete, it stops and says why.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="https://github.com/azutoolkit/northstar-ledger#readme">Read the README <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-primary" href="https://azutoolkit.org/docs/northstar-ledger/">Documentation <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-ghost" href="https://github.com/azutoolkit/northstar-ledger"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Northstar Ledger on GitHub</a>
     </div>
-    <ul class="hero-meta"><li class="pill">Source on GitHub</li><li class="pill">Crystal 1.22.1+</li><li class="pill">PostgreSQL · Redis</li><li class="pill">Double-entry</li></ul>
+    <ul class="hero-meta"><li class="pill">MIT</li><li class="pill">Crystal 1.22.1+</li><li class="pill">PostgreSQL · Redis</li><li class="pill">Double-entry</li></ul>
   </div>
 </section>
 
@@ -147,6 +147,7 @@
       <p class="eyebrow">Stopped</p>
       <h2>The bill looks normal. The bank account is new</h2>
       <p class="lead">A changed account is a common sign of invoice fraud. This bill waits until somebody has called the vendor on a number the company already had, and two people have approved it. The entry it would post and everything that was checked are beside the decision.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/northstar-ledger/reference/bills">Bills <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -164,6 +165,7 @@
       <p class="eyebrow amber">Bank</p>
       <h2>One deposit, two invoices</h2>
       <p class="lead">A line from the bank is matched to payments on their way, to open invoices or bills, or to an account such as bank fees. One line may pay several, and the entries it posts are shown before it is matched.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/northstar-ledger/reference/bank">Bank <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -181,6 +183,7 @@
       <p class="eyebrow">Overview</p>
       <h2>Where the company stands</h2>
       <p class="lead">Cash, what customers owe, what the company owes and what needs attention, then the cash of the next 30 days. Below the forecast is what it does not count: late invoices and bills nobody has decided on.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/northstar-ledger/reference/reports">Overview, reports and aging <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
@@ -203,7 +206,7 @@
 <pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">npm</span> install
 <span class="tok-d">npm</span> run dev     <span class="tok-c"># http://localhost:3000</span></code></pre>
 </div>
-      <p class="sim">From the Northstar Ledger README. It needs Node.js 22 or newer.</p>
+      <p class="sim">From <a href="https://azutoolkit.org/docs/northstar-ledger/tutorials/getting-started">Getting started</a>, which goes on with the server. It needs Node.js 22 or newer.</p>
     </div>
     <div>
       <p class="eyebrow amber">Keep real books</p>
@@ -241,7 +244,7 @@
         </tbody>
       </table>
     </div>
-    <div class="note"><strong>Status.</strong> Northstar Ledger's server is version 0.1.0. The pictures show its sample books, whose clock stands still on December 24, 2026. It never sends money: payments are made at the bank and written down here. The source is on GitHub without a licence so far.</div>
+    <div class="note"><strong>Status.</strong> Northstar Ledger's server is version 0.1.0. The pictures show its sample books, whose clock stands still on December 24, 2026. Bills are paid at your bank and written down here, or paid from here with a bank file or through Plaid: <a href="https://azutoolkit.org/docs/northstar-ledger/reference/paying-bills">Paying bills</a> says who has to agree. Its connections to payment services, banks and accounting software are tested against stand-ins, not yet with real accounts.</div>
   </div>
 </section>
 

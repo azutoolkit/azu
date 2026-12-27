@@ -100853,3 +100853,714 @@ runs differ, so a green replay is the same universe as the failing one.
 CI builds the simulation and runs 20 seeds with faults in a job of its own, beside the specs. It also runs it with a bug planted
 on purpose (`LANDING_SIM_PLANTED=1`: the orchestrator takes every commit for passed) and expects a failure,
 so a simulation that stopped finding anything does not pass unnoticed.
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/ -->
+# Northstar Ledger
+
+Northstar Ledger keeps the books of a small company: bills, invoices, the bank, the ledger and its reports. Bills are read and
+checked against what the books already know. What is unusual stops and says why.
+
+## Start here
+
+| Page | What it covers |
+|---|---|
+| [Getting started](/northstar-ledger/tutorials/getting-started) | Run Northstar Ledger on your machine, first in the browser alone and then with its server. |
+
+## Reference
+
+| Page | What it covers |
+|---|---|
+| [Bills](/northstar-ledger/reference/bills) | How a bill gets from a file to an entry, and what stops it. |
+| [Paying bills](/northstar-ledger/reference/paying-bills) | Paying vendors from here, with a bank file or through Plaid, and who has to agree. |
+| [Vendors, customers and credits](/northstar-ledger/reference/vendors-and-credits) | The page of a vendor or customer, statements for customers, who gets a 1099, and what to do with a credit from a vendor. |
+| [Invoices](/northstar-ledger/reference/invoices) | From a draft to the last payment, and how to correct what was sent. |
+| [Repeating invoices](/northstar-ledger/reference/repeating-invoices) | Invoices that come back, as drafts or sent by themselves. |
+| [Deposits](/northstar-ledger/reference/deposits) | Money a customer pays ahead: asking for it, using it, and paying it back. |
+| [Bank](/northstar-ledger/reference/bank) | Matching what the bank says with what the books say. |
+| [Connections](/northstar-ledger/reference/connections) | Square, PayPal, your bank, QuickBooks Online, Xero and NetSuite. |
+| [Accounts and entries](/northstar-ledger/reference/accounts) | The company's own list of accounts, and what holds for every entry. |
+| [Months and opening balances](/northstar-ledger/reference/months) | Locking a month for good, and bringing along what there was before. |
+| [Overview, reports and aging](/northstar-ledger/reference/reports) | What each figure counts, and what the statements leave out. |
+| [People and limits](/northstar-ledger/reference/people-and-limits) | Who may do what, and when it takes an owner or a second person. |
+| [Keys](/northstar-ledger/reference/keys) | Every key, by where it works. |
+
+## Explanation
+
+| Page | What it covers |
+|---|---|
+| [How it is built](/northstar-ledger/explanation/how-it-is-built) | The folders of the interface, how it stays instant, and how its rules and the server's are kept the same. |
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/tutorials/getting-started -->
+# Getting started
+
+## In the browser alone
+
+You need Node.js 22 or newer.
+
+```bash
+git clone https://github.com/azutoolkit/northstar-ledger
+cd northstar-ledger
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. You are in the books of a made-up coffee company, and the browser keeps them. The clock is
+fixed at December 24, 2026, so the sample always reads the same.
+
+Try this first:
+
+1. Open a stopped bill in the **Queue** and read why it stopped.
+2. Open the bill of Tidewater Packaging under **Needs your decision** and approve it with `A`.
+3. Take that back with `Z` while the note about it is still on the screen. The **Ledger** now has the entry and a second
+   one that reverses it, because nothing is ever removed.
+4. Open **Bank** and match a line with `M`.
+
+The name at the bottom left opens the sample settings: act as another person (large bills need two), change the theme,
+simulate an outage, or start over.
+
+## With the server
+
+The server keeps the books in PostgreSQL. Only with it can bills and contracts be added as files, invoices be sent, and
+Square, PayPal, a bank or accounting software be connected. It needs Crystal 1.22.1 or newer, PostgreSQL and Redis 6.2 or newer.
+Reading files also needs an API key for Claude.
+
+```bash
+cd server
+shards install
+cp .env.development.example .env   # then set DATABASE_URL to an empty database, and NORTHSTAR_SECRET
+shards build
+bin/northstar migrate
+bin/northstar serve                # http://127.0.0.1:4000
+```
+
+In a second terminal, start the worker. It reads files and does what follows from changes:
+
+```bash
+cd server
+bin/northstar work
+```
+
+In a third, start the interface against the server:
+
+```bash
+NORTHSTAR_API_URL=http://127.0.0.1:4000 npm run dev
+```
+
+Open <http://localhost:3000> and choose **Try the sample company**. The server makes a copy that only your browser can open.
+
+For real books, follow [In production](https://github.com/azutoolkit/northstar-ledger/blob/main/server/README.md#in-production).
+
+## See also
+
+- [Bills](/northstar-ledger/reference/bills)
+- [Keys](/northstar-ledger/reference/keys)
+- [How it is built](/northstar-ledger/explanation/how-it-is-built)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/bills -->
+# Bills
+
+A bill is read, checked against what the books already know, and proposed as an entry. It waits in the **Queue** until
+a person decides, unless everything about it is as usual and the company allows it to post by itself.
+
+## Typing one in
+
+**Type in a bill**, in the queue, under **Bills** and on a vendor's page, is for a bill without a file. Each line has an
+account and an amount, and the bill comes to their sum. Without another due date it follows the vendor's days to pay, or
+30 days.
+
+It takes the same way as an uploaded one, with the same checks and a second person above the limit. It never posts by
+itself, the queue says that no document is behind it, and the point for a document that adds up is missing. The accounts
+that were typed in win over the vendor's usual one. Typing in needs the server.
+
+## What stops a bill
+
+- A duplicate can only be rejected. A closed period needs another posting date, and no bill is posted ahead of time.
+- A bill that names no bank account, that looks like one already recorded, waiting or rejected, or whose vendor
+  differs from a known one only in being an LLC or an Inc. never posts by itself. Neither does one whose usual account
+  was retired. The screen says why.
+- A changed bank account needs a call to the vendor and two people, at any amount, also when the known one was taken
+  back. Undoing the bill brings the old account back. The first account of a new vendor needs the call and one person.
+
+## Who approves
+
+- In the sample, up to 1,000.00 with a score of 90 or more is posted automatically, and above 10,000.00 two people
+  must approve. **Settings**, **General** changes both.
+- Whoever adds bills of one vendor cannot approve them alone once they pass the limit for two people together within
+  30 days.
+- Vendors only they know count together the same way: those of which nobody else has approved a bill yet. Once somebody
+  else has approved one, that vendor counts on its own. A bill that posted by itself does not count as anybody's approval.
+- Credits are added up apart from bills.
+- Where only one person may approve, that person is enough, except above the limit.
+
+## Splitting
+
+A bill can be split over up to 20 accounts, and the parts have to come to its total. It is never posted automatically,
+and changing the parts takes back earlier approvals.
+
+## The score
+
+The score comes from the evidence in the books, never from the agent's own claim.
+
+## See also
+
+- [Vendors, customers and credits](/northstar-ledger/reference/vendors-and-credits)
+- [Paying bills](/northstar-ledger/reference/paying-bills)
+- [People and limits](/northstar-ledger/reference/people-and-limits)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/paying-bills -->
+# Paying bills
+
+Bills can be paid at your bank and written down here, or paid from here. Either way, the payment is matched to a line
+of the bank statement once the money has moved.
+
+## Paid elsewhere
+
+A payment to a vendor that was made elsewhere is written down on the bill, whole or in part. It can be taken back
+until it is matched to the bank.
+
+## Paid from here
+
+- **Pay bills** pays up to 100 bills together, with a file for the company's own bank (NACHA) or through Plaid.
+  Nothing leaves before somebody releases it, with a code if they use an authenticator app. Above the limit for bills
+  it takes a second person, and what one person released alone within a day counts together. **Payments** lists what
+  became of each.
+- A bill in a payment that waits cannot be paid in any other way. One that comes back is owed again, and the owners
+  get a mail.
+
+## Where a vendor is paid
+
+A vendor is paid only on bank details that somebody else confirmed, by calling the vendor and typing both numbers
+again. They have to end like the account on the vendor's approved bills. If they change, payments that wait stop.
+
+## With a bank file
+
+A bank file always holds the same, however often it is downloaded. Its bills count as paid once somebody says that it
+was uploaded. This also works in the browser alone, with made-up numbers.
+
+## Through Plaid
+
+Plaid pays from money that lies there, account 1015. What is missing moves from the bank first, which takes about four
+business days. This needs the server, and works for one company only: the one of whoever runs it. What lay there
+before, Plaid's fees and payments made in its dashboard show as a difference, until an owner says what they were.
+
+## See also
+
+- [Bank](/northstar-ledger/reference/bank)
+- [Bills](/northstar-ledger/reference/bills)
+- [People and limits](/northstar-ledger/reference/people-and-limits)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/vendors-and-credits -->
+# Vendors, customers and credits
+
+**Vendors** and **Customers** are the people behind the bills and invoices, with everything there ever was between
+them and the company.
+
+## Vendors and customers
+
+**Customers** and **Vendors** list what is open with each, and how much of it is late. A customer's page has their
+address, email and days to pay, which count for new invoices, and all their invoices, [repeating
+invoices](/northstar-ledger/reference/repeating-invoices), [deposits](/northstar-ledger/reference/deposits) and requests for one. A vendor's page has their contact
+and bank details, their 1099, and all their bills and credits. A vendor's name never changes, because bills are
+recognized by it.
+
+The first bill of a vendor adds them. **Add a vendor** does so before that. The list shows what each was paid this year.
+
+## 1099
+
+A vendor's page says which form they get for a year: **None**, **Services** (1099-NEC) or **Rent** (1099-MISC).
+**Undecided** is not the same as none: the [1099 report](/northstar-ledger/reference/reports#1099) asks about them when they were paid for what
+forms are often for.
+
+- With a form go the legal name and the tax number, both from the vendor's W-9. The address is the vendor's own.
+- A tax number is stored encrypted, and only its last four digits are shown again. It needs the server.
+- Choosing **None** or **Undecided** deletes the tax number. Its last four digits stay in the record of what was done, which is never changed.
+
+## Credits from vendors
+
+A credit from a vendor is uploaded like a bill and waits in the queue, or is typed in under **Bills**. It is never
+posted automatically. Northstar suggests where to use it, and a person decides: on bills of the same vendor, whole or
+in part. If the vendor sends the money instead, the bank line is matched to the credit. Using it can be taken back.
+
+## Statements for customers
+
+**Statement**, on a customer's page, shows their account for any days, a year at most: what they owed before, each
+invoice, payment and credit, and what they owe after, with how late that is. What they owe after is always what
+[aging](/northstar-ledger/reference/reports#aging) says for that day.
+
+- Something taken back within the same days is left out, together with what took it back.
+- Deposits not used yet are shown below it, and are not taken off what is owed.
+- It can be printed or downloaded as CSV. With the server it is also a PDF, and **Send** mails it with a message of your
+  own. No statement goes out by itself, and there is no link to one.
+
+## See also
+
+- [Bills](/northstar-ledger/reference/bills)
+- [Invoices](/northstar-ledger/reference/invoices)
+- [Overview, reports and aging](/northstar-ledger/reference/reports)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/invoices -->
+# Invoices
+
+An invoice starts as a draft, typed in or taken from a contract. Finalizing it gives it a number and posts it.
+
+## Drafts
+
+- A contract, a quote, an order or an invoice from another tool can be uploaded under **Invoices**, as a PDF or a
+  picture. It lists the payments it asks for, and a person chooses which become drafts now. The rest stay listed.
+  Nothing is numbered, posted or sent by itself, and a new customer is added only when somebody says so. A payment is
+  on one invoice at a time. This needs the server.
+- A draft may have a date still to come, and is finalized from that day on.
+- An item on an invoice can go to a revenue account of the company's own. Otherwise it goes to Sales Revenue.
+
+## Finalizing and correcting
+
+An invoice is a draft until it is finalized: then it gets the next number, posts to receivables and cannot be edited.
+An invoice can be paid from a [deposit](/northstar-ledger/reference/deposits) the customer made. Corrections are credit notes, a reversed payment or, while nothing is paid, voiding it.
+
+## Sending
+
+A finalized invoice can be sent: by mail with a PDF, or as a private link that opens without an account and can be
+replaced. **Settings**, **Invoices** has the logo, address, color and payment instructions on it, for owners only,
+because they say where money goes. Sending, links and PDFs need the server.
+
+## See also
+
+- [Repeating invoices](/northstar-ledger/reference/repeating-invoices)
+- [Deposits](/northstar-ledger/reference/deposits)
+- [Statements for customers](/northstar-ledger/reference/vendors-and-credits#statements-for-customers)
+- [Bank](/northstar-ledger/reference/bank)
+- [Connections](/northstar-ledger/reference/connections)
+- [Vendors, customers and credits](/northstar-ledger/reference/vendors-and-credits)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/repeating-invoices -->
+# Repeating invoices
+
+An invoice that comes back is set up once, on the customer's page or under **Invoices**, **Repeating**. Northstar then
+writes one for each of its days. This needs the server and its worker.
+
+## The days
+
+- It comes back every week, month, quarter or year from a first day on, and may have a last day. The first day cannot
+  have passed.
+- The 31st is the last day of a shorter month, and the 31st again after it.
+- No day is billed twice. Days missed while the server was down are made up. If the month is locked by then, the invoice
+  gets today's date. The days to pay count from the day it is written.
+
+## As a draft, or sent by itself
+
+Each one is set to write **drafts** for a person to finalize, which is what it starts with, or to finalize and mail the
+invoice without asking. Whoever switches that on allows it. Above the
+[limit](/northstar-ledger/reference/people-and-limits#above-the-limit-without-a-bill) only an owner may, and changing one counts as allowing it
+again.
+
+It stays a draft after all, posts nothing and says why on the overview and on the draft, if
+
+- the customer has no email address, or another one than when sending was allowed,
+- the sales tax rate changed, or an account on it was retired,
+- the limit was lowered below its amount, or
+- whoever allowed it may no longer do so.
+
+## Pausing and stopping
+
+Days that pass while it is paused are not billed later. Stopping it is for good. The invoices it wrote stay.
+
+## See also
+
+- [Invoices](/northstar-ledger/reference/invoices)
+- [People and limits](/northstar-ledger/reference/people-and-limits)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/deposits -->
+# Deposits
+
+A deposit is money a customer paid before there was an invoice for it. The company owes it until it is used or paid back,
+so it is no revenue, and it is kept in 2300 Customer Deposits.
+
+## Keeping a deposit
+
+When a bank line is matched, what came in can be kept as a deposit for a customer: all of it, or the rest after the
+invoices it pays. A person says so. No line becomes a deposit by itself.
+
+## Asking for one
+
+A customer's page has **Ask for a deposit**. A request has a number of its own, a date to pay by, a PDF and a private
+page, and goes out by mail like an [invoice](/northstar-ledger/reference/invoices#sending). It changes nothing in the books until it is paid, by
+bank transfer or [online](/northstar-ledger/reference/connections#being-paid-online). While it is unpaid it can be withdrawn, but not changed. Sending,
+links and PDFs need the server.
+
+## Using it
+
+An open invoice offers **Use deposit** when its customer has one, for all of it or a part. A person decides, and can take
+it back. The invoice then says how much of it was paid from a deposit.
+
+## Paying it back
+
+- When the money goes back from the bank, the outgoing line is matched to the deposit. Above the
+  [limit](/northstar-ledger/reference/people-and-limits#above-the-limit-without-a-bill) only an owner may do that.
+- A refund or a dispute at Square or PayPal lowers the deposit it was paid as. If too little of it is left, a use has to
+  be taken back first.
+
+## What has to be undone first
+
+A deposit that was used or paid back in part cannot be unmatched at the bank before that is taken back. Unmatching the
+deposit of a request opens that request again, so its page can be paid once more: withdraw it if nobody should. An invoice with a
+deposit on it cannot be voided before that either.
+
+## What is posted
+
+| What happens | Debit | Credit |
+|---|---|---|
+| It arrives at the bank | 1010 Cash | 2300 Customer Deposits |
+| It is paid online | 1030 AR Clearing | 2300 Customer Deposits |
+| It is used on an invoice | 2300 Customer Deposits | 1020 Accounts Receivable |
+| It is paid back from the bank | 2300 Customer Deposits | 1010 Cash |
+| It is refunded at Square or PayPal | 2300 Customer Deposits | 1030 AR Clearing |
+
+Sales tax is booked with the invoice and not with the deposit. Some states tax a deposit when it arrives: ask your
+accountant.
+
+Deposits from before these books cannot be brought along.
+
+## See also
+
+- [Invoices](/northstar-ledger/reference/invoices)
+- [Bank](/northstar-ledger/reference/bank)
+- [Vendors, customers and credits](/northstar-ledger/reference/vendors-and-credits)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/bank -->
+# Bank
+
+Every line of the bank statement is explained by something in the books: a payment, an invoice, a bill, a credit or an
+account.
+
+## On the way to the bank
+
+A payment waits in AR Clearing, or AP Clearing for bills, until a bank line is matched to it. Nobody can pay or credit
+more than is owed.
+
+## Matching
+
+- A bank line is matched to payments on their way, to open invoices or bills (one line can pay several, and may leave
+  the last one partly paid) or to an account such as bank fees. It settles by itself only when one payment has that
+  exact amount.
+- What is for no invoice can be kept as a [deposit](/northstar-ledger/reference/deposits) of a customer, and money that goes back is matched to it.
+- A payment that falls short is a fee only when a person accepts it, and never above 10%.
+- What separates the bank balance from Cash is always exactly the lines not matched yet. Undoing a match posts the
+  opposite entries. A line from a locked month is explained with today's date.
+
+## Lines that cancel each other out
+
+Two lines of opposite amounts can cancel each other out, although the bank does not say that they belong together.
+Above the limit for bills only an owner may say so. When a whole bank file comes back in one line, undo the match of
+the file, take back its payments, and let the two lines cancel each other out.
+
+## See also
+
+- [Connections](/northstar-ledger/reference/connections)
+- [Paying bills](/northstar-ledger/reference/paying-bills)
+- [Months and opening balances](/northstar-ledger/reference/months)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/connections -->
+# Connections
+
+An owner connects the company's own accounts, by signing in at the service or with a key made there. All of this needs
+the server.
+
+## Being paid online
+
+- Under **Settings**, **Connections**, an owner connects the company's own Square or PayPal account. The page of an
+  invoice or a deposit request then has a button to pay what is due at that service, and the payment comes into the books by itself. Its
+  fee and the payout to the bank follow. Nothing is given back from here: a refund is made at the service, and appears
+  here. This needs the server.
+- A payout is matched to one bank line with everything in it: payments, refunds and fees. Refunds, disputes, payments
+  no invoice was waiting for and sales from the company's own shop are in no account until a person says what they
+  were. Accounting software needs a counterpart for 2300 Customer Deposits before the first entry with it can go there. The overview, **Close** and **Bank** list them.
+
+## The bank
+
+Under **Settings**, **Connections**, an owner connects one bank account: at most banks in the United States by signing
+in there, or at Mercury with a token that can only read. Its lines then come in by themselves, and those the books
+already have are recognized. If the bank takes a line back, an opposite one comes in, and nothing is ever removed.
+**Bank** shows what the bank says it holds beside its lines here. Statements cannot be imported meanwhile. This needs
+the server.
+
+## Accounting software
+
+**Accounting export** (from **Reports**, or from **Settings**, **Connections**) sends every posted entry to QuickBooks
+Online, Xero or NetSuite within minutes, once, unchanged and with its own date. An owner chooses the first month and
+which account belongs to which. What the other side refuses, such as an entry in a month closed there, waits with its
+reason until somebody tries again. Nothing comes back from there. This needs the server. The journal can always be
+downloaded as CSV.
+
+## See also
+
+- [Invoices](/northstar-ledger/reference/invoices)
+- [Bank](/northstar-ledger/reference/bank)
+- [How the server does it](https://github.com/azutoolkit/northstar-ledger/blob/main/server/README.md#work)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/accounts -->
+# Accounts and entries
+
+Everything in Northstar ends in entries, and every entry names accounts.
+
+## Entries
+
+- Money is whole cents. An entry needs equal debits and credits and an open period.
+- A posted entry never changes. Undoing an approval posts a reversing entry.
+
+## The list of accounts
+
+**Accounts** is the company's own list. An owner adds accounts, renames any and retires those not in use. The first
+digit of the number says what an account is: 1 asset, 2 liability, 3 equity, 4 revenue, 5 to 9 expense. Number and
+kind never change, because statements of closed months would change with them. A retired account keeps its past and
+cannot be chosen, and one that nothing names can be removed. The accounts Northstar posts to by itself can only be
+renamed.
+
+## What always agrees
+
+Open invoices always add up to Accounts Receivable, open bills less unused credits to
+Accounts Payable, and unused [deposits](/northstar-ledger/reference/deposits) to 2300 Customer Deposits.
+
+## See also
+
+- [Months and opening balances](/northstar-ledger/reference/months)
+- [Overview, reports and aging](/northstar-ledger/reference/reports)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/months -->
+# Months and opening balances
+
+A month is open until an owner closes it under **Close**.
+
+## Closing
+
+Months are locked for good, in order, by an owner, once they are over and while the ledger agrees with its documents.
+
+## Opening balances
+
+Books may begin with what the company had and owed before: an owner brings it along under **Settings**, **General**,
+on the server only. Money that was on its way then stays an open invoice or an unpaid bill until it reaches the bank.
+
+## See also
+
+- [Accounts and entries](/northstar-ledger/reference/accounts)
+- [Overview, reports and aging](/northstar-ledger/reference/reports)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/reports -->
+# Overview, reports and aging
+
+The overview says where the company stands today. The reports say it for any span of days.
+
+## Overview
+
+**Overview** shows where the company stands: cash, what is owed, what needs attention, the next 30 days, the last
+months, and the switches for what happens without a person. The cash ahead assumes that everybody pays on the day it
+is due, and leaves out late invoices and undecided bills. What is left over in a month is no profit: stock is an asset
+here, and using it is never posted.
+
+## Statements
+
+**Reports** has the income statement, balance sheet and cash flow for a month, a quarter, a year or days of your own,
+to print or as CSV. It says itself what is missing from them: stock used and wear are never posted here, so profit is
+too high for a company that sells stock.
+
+## Aging
+
+**Aging**, also under **Reports**, shows who owes the company and whom it owes, by how many days late: 1–30, 31–60,
+61–90 and over 90. A customer or vendor opens to its invoices or bills. It can be read as of any earlier day, and its
+total is always what Accounts Receivable or Accounts Payable held on that day. Credits not used yet have a column of
+their own. One customer's account over time is on their [statement](/northstar-ledger/reference/vendors-and-credits#statements-for-customers).
+
+## 1099
+
+**1099**, also under **Reports**, shows what went to each vendor in a year, by the day of the payment, and who gets a
+form.
+
+- The limit is 600.00 up to 2025, 2,000.00 for 2026 and 2,100.00 for 2027. Whoever reaches it gets a form. For later
+  years the page says that the limit has to be checked.
+- What the bank showed first counts by the bank's day, also when December was already locked and the payment is posted to
+  January. One typed in that late counts on the day it was written down.
+- Payments by card, or by PayPal for goods and services, do not count, because the card company or PayPal reports them.
+  Money sent through PayPal as to a friend does count. Northstar cannot tell, so
+  open a vendor and mark them. A payment sent from here to a bank account cannot be marked.
+  Undoing the match of a payment at the bank removes the payment, and its mark with it.
+- A payment that was taken back or came back does not count, and neither does a credit. What a vendor sent back is shown
+  beside the total, for a person to judge.
+- **Check these** has undecided vendors who were paid from 5020 Rent, 5040 Professional Services, 5070 Marketing,
+  5080 Repairs & Maintenance or an expense account of your own, or for a bill from before these books. Vendors paid only for
+  something else, such as equipment, are not asked about.
+- Medical and health care belongs in a box of its own on the 1099-MISC, which Northstar does not have.
+
+The page says itself what it cannot know. Nothing is sent to the IRS from here.
+
+The spreadsheet has the last four digits of each tax number. The file with full numbers holds only vendors who reached
+the limit. It is for owners, takes their password and the code of their authenticator app if they use one, and each time
+is written down for good: owners see the list below the report. A sample company has no such file.
+
+## See also
+
+- [Accounts and entries](/northstar-ledger/reference/accounts)
+- [Months and opening balances](/northstar-ledger/reference/months)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/people-and-limits -->
+# People and limits
+
+There are owners, bookkeepers and viewers. Large amounts take a second person or an owner.
+
+## Who does what
+
+- Owners decide who is in the company, its limits, and what may happen without a person. Bookkeepers do the daily
+  work. Viewers only look.
+- After signing in, owners start on the overview and everybody else on the queue, unless a link led somewhere.
+
+## Above the limit without a bill
+
+Without a bill behind it, only an owner may go above the limit: a credit note, a write-off, a credit from a vendor
+that was typed in, voiding an invoice, paying back a deposit, letting a repeating
+invoice go out by itself, a bank fee or a bank line put straight on an account. A write-off counts what
+was credited before.
+
+## Tax numbers of vendors
+
+Owners and bookkeepers enter them, and nobody sees more than the last four digits. Only an owner can take out the
+[file with full numbers](/northstar-ledger/reference/reports#1099), after their password.
+
+## Above the limit for bills
+
+Bills one person adds count together, so splitting them up or spreading them over new vendors does not get around the
+limit. See [Bills](/northstar-ledger/reference/bills#who-approves) and [Paying bills](/northstar-ledger/reference/paying-bills#paid-from-here).
+
+## See also
+
+- [Bills](/northstar-ledger/reference/bills)
+- [Paying bills](/northstar-ledger/reference/paying-bills)
+- [Signing in](https://github.com/azutoolkit/northstar-ledger/blob/main/server/README.md#signing-in)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/reference/keys -->
+# Keys
+
+`?` lists the keys of the screen you are on.
+
+| Where | Key | What it does |
+|---|---|---|
+| Everywhere | `Cmd` or `Ctrl` + `K` | Search the books, or run a command |
+| | `Z` | Undo the last decision, while the note about it is on the screen |
+| | `N` | New invoice |
+| Lists | `J` `K` | Next and previous row |
+| | `Enter` | Open |
+| Bill or credit in the queue | `A` `E` `R` | Approve, edit, reject |
+| Bill | `P` | Record a payment |
+| Invoice | `P` `C` `S` | Record a payment, credit, send |
+| Bank line | `M` | Match |
+
+These change the section:
+
+| Key | Section | Key | Section |
+|---|---|---|---|
+| `0` | Overview | `6` | Close |
+| `1` | Queue | `7` | Reports |
+| `2` | Ledger | `8` | Settings |
+| `3` | Bills | `9` | Accounts |
+| `4` | Invoices | `V` | Vendors |
+| `5` | Bank | `U` | Customers |
+
+## See also
+
+- [Getting started](/northstar-ledger/tutorials/getting-started)
+
+---
+
+<!-- https://azutoolkit.org/docs/northstar-ledger/explanation/how-it-is-built -->
+# How it is built
+
+The interface (Next.js) is in `src/`, the server (Crystal, with Azu, CQL and JoobQ) in `server/`. The rules exist twice: in the
+interface, so an answer is instant, and on the server, which decides.
+
+## Structure
+
+| Folder | What it holds | May import |
+|---|---|---|
+| `src/ledger` | The rules, as pure functions | nothing |
+| `src/ui` | Buttons, sheets, toasts and theme | nothing |
+| `src/data` | The client, sample books and hooks | `ledger` |
+| `src/features` | Queue, ledger, accounts, bills, vendors, invoices, customers, bank, close, settings, signing in, command palette, shell | all of the above |
+| `src/app` | Routes | features |
+
+ESLint enforces the table and refuses `any`. The folders of the server are in
+[its README](https://github.com/azutoolkit/northstar-ledger/blob/main/server/README.md#structure).
+
+A decision shows at once: the screen is the confirmed books with every unconfirmed command applied on top. When one
+fails it leaves the pile, so there is nothing to roll back, and trying again reuses the same key and cannot post twice.
+
+## The two clients
+
+`src/data/client.ts` is all the interface asks of whoever keeps the books. `mock-client.ts` answers from the browser,
+`http-client.ts` from the server. The rules in `src/ledger` make an answer instant; the server applies its own copy and
+decides. `src/data/server-fixtures.test.ts` writes 6,000 commands with the answers this side gives, and the server's specs
+fail unless it gives the same ones. After changing a rule, run `npx vitest run -u` and then change the server.
+
+`src/proxy.ts` gives every page a policy that lets only its own scripts run and lets no other site show it.
+
+With the server, `src/app/(auth)` holds the screens for signing in, and `src/data/session.tsx` who is signed in.
+
+`load` answers with the working set (`src/ledger/working-set.ts`): the work that is open and whatever the rules need to
+judge it, with every account's balance. It grows with open work and not with the years. Lists that go back further come
+50 rows at a time (`src/ledger/history.ts`), a drawer asks for its own document, and the palette searches everything.
+`use-ledger.tsx` lays these parts over each other, so commands and Undo work on all of them alike.
+
+## Checks
+
+```bash
+npm run typecheck
+npm run lint
+npm test          # rules, including random sequences of decisions and invoice and bank commands
+npm run build && npm run e2e
+```
+
+The browser tests run against whichever client was built. To run them against the server:
+
+- Build with `NEXT_PUBLIC_BOOKS=server`, and set `NORTHSTAR_API_URL` for the tests. `tests/front-door.mjs` stands in for Caddy.
+- Leave the server and its worker running, both with the same `NORTHSTAR_SECRET`, and with `TRIES_PER_ADDRESS=2000`,
+  `MAIL_FROM=books@northstar.example`, `ANTHROPIC_API_KEY=any` and `ANTHROPIC_BASE_URL=http://127.0.0.1:4180`.
+- Start the stand-ins. Each says at its top which variables it needs.
+
+| Stand-in | Answers instead of |
+|---|---|
+| `node tests/stand-in-reader.mjs` | Claude |
+| `node tests/stand-in-payments.mjs` | Square, PayPal, Plaid and Mercury |
+| `node tests/stand-in-ledgers.mjs` | QuickBooks, Xero and NetSuite |
+
+The server's own checks are in [its README](https://github.com/azutoolkit/northstar-ledger/blob/main/server/README.md#checks).
+
+## See also
+
+- [Getting started](/northstar-ledger/tutorials/getting-started)
+- [The server](https://github.com/azutoolkit/northstar-ledger/blob/main/server/README.md)

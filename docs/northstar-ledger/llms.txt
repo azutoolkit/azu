@@ -1,0 +1,20 @@
+# Northstar Ledger 0.1.0
+
+## Northstar Ledger
+
+- [Northstar Ledger](https://azutoolkit.org/docs/northstar-ledger/): Bookkeeping where agents prepare the entries, a person decides, and only balanced entries are posted.
+- [Getting started](https://azutoolkit.org/docs/northstar-ledger/tutorials/getting-started): Run Northstar Ledger on your machine, first in the browser alone and then with its server.
+- [Bills](https://azutoolkit.org/docs/northstar-ledger/reference/bills): How a bill gets from a file or from typing to an entry, and what stops it.
+- [Paying bills](https://azutoolkit.org/docs/northstar-ledger/reference/paying-bills): Paying vendors from here, with a bank file or through Plaid, and who has to agree.
+- [Vendors, customers and credits](https://azutoolkit.org/docs/northstar-ledger/reference/vendors-and-credits): The page of a vendor or customer, who gets a 1099, and what to do with a credit from a vendor.
+- [Invoices](https://azutoolkit.org/docs/northstar-ledger/reference/invoices): From a draft to the last payment, and how to correct what was sent.
+- [Repeating invoices](https://azutoolkit.org/docs/northstar-ledger/reference/repeating-invoices): Invoices that come back every week, month, quarter or year, as drafts or sent by themselves.
+- [Deposits](https://azutoolkit.org/docs/northstar-ledger/reference/deposits): Money a customer pays ahead: asking for it, keeping it, using it on an invoice, and paying it back.
+- [Bank](https://azutoolkit.org/docs/northstar-ledger/reference/bank): Matching what the bank says with what the books say.
+- [Connections](https://azutoolkit.org/docs/northstar-ledger/reference/connections): Square, PayPal, your bank, QuickBooks Online, Xero and NetSuite.
+- [Accounts and entries](https://azutoolkit.org/docs/northstar-ledger/reference/accounts): The company's own list of accounts, and what holds for every entry.
+- [Months and opening balances](https://azutoolkit.org/docs/northstar-ledger/reference/months): Locking a month for good, and bringing along what there was before.
+- [Overview, reports and aging](https://azutoolkit.org/docs/northstar-ledger/reference/reports): What each figure counts, what the statements leave out, and who gets a 1099.
+- [People and limits](https://azutoolkit.org/docs/northstar-ledger/reference/people-and-limits): Who may do what, and when it takes an owner or a second person.
+- [Keys](https://azutoolkit.org/docs/northstar-ledger/reference/keys): Every key, by where it works.
+- [How it is built](https://azutoolkit.org/docs/northstar-ledger/explanation/how-it-is-built): The folders of the interface, how it stays instant, and how its rules and the server's are kept the same.
