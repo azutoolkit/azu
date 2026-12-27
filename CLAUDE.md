@@ -103,7 +103,7 @@ src/azu/
 │   ├── mail_store.cr           # Dev::MailStore: recent azu/mail deliveries for the Mail tab (fed by Instrumentation.on_mail; metadata only). The Features tab reads `Instrumentation.feature_flags`, which azu/features sets
 │   ├── local_request.cr        # Dev::LocalRequest: who may reach the endpoints that run code (loopback client and Host, same origin, no forwarded client)
 │   ├── tasks.cr                # `Azu::Dev.task "name", "what" { |task| }` and its runs, for the Task Runner tab
-│   ├── cql_runner.cr + cql_runner/program.cr  # The CQL Runner tab: a snippet compiled with `config.cql_runner.requires` in a directory that stays the same (Crystal caches by path) and run as a child process, rolled back unless committed; program.cr is the child's half and is loaded by nothing else
+│   ├── cql_runner.cr + cql_runner/program.cr  # The CQL Runner tab: a snippet compiled with `config.cql_runner.requires` in a directory that stays the same (Crystal caches by path) and run as a child process, rolled back unless committed; `Mode` explain and explain_analyze show the plan of each statement it sent and never commit; program.cr is the child's half and is loaded by nothing else
 │   ├── exception_signals.cr    # The exception page's "Performance context" panel
 │   └── dev_dashboard_component.cr + dev_dashboard/  # The dashboard page and its sections
 └── helpers/            # Template helpers DSL

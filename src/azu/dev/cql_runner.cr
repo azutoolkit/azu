@@ -24,6 +24,14 @@ module Azu
       # Variables that connect the app to the process that started it, which the child must not answer to.
       DROPPED_ENV = {"AZU_TELEMETRY_SOCKET" => nil, "AZU_NATIVE_SOCKET" => nil} of String => String?
 
+      # What a run is for: its result, or the database's plan for each statement it sent. The two explain modes run the
+      # snippet as well and never commit.
+      enum Mode
+        Run
+        Explain
+        ExplainAnalyze
+      end
+
       class Unavailable < Exception
       end
 
@@ -67,11 +75,12 @@ module Azu
 
       # Raises `Unavailable`, or `Busy` while another run is in progress.
       def self.run(code : String, commit : Bool = false, config : Configuration = Azu.current_config,
-                   compile_timeout : Time::Span = COMPILE_TIMEOUT, run_timeout : Time::Span = RUN_TIMEOUT) : Outcome
+                   compile_timeout : Time::Span = COMPILE_TIMEOUT, run_timeout : Time::Span = RUN_TIMEOUT, mode : Mode = Mode::Run) : Outcome
         unavailable(config).try { |reason| raise Unavailable.new(reason) }
         raise Busy.new if @@running.swap(true)
         begin
-          within_workspace { |directory| execute(directory, code, commit, config.cql_runner, compile_timeout, run_timeout) }
+          env = {"AZU_CQL_COMMIT" => (commit && mode.run?).to_s, "AZU_CQL_MODE" => mode.to_s.underscore} of String => String?
+          within_workspace { |directory| execute(directory, code, env, config.cql_runner, compile_timeout, run_timeout) }
         ensure
           @@running.set(false)
         end
@@ -88,7 +97,7 @@ module Azu
         end
       end
 
-      private def self.execute(directory : String, code : String, commit : Bool, settings : Settings, compile_timeout : Time::Span, run_timeout : Time::Span) : Outcome
+      private def self.execute(directory : String, code : String, env : Hash(String, String?), settings : Settings, compile_timeout : Time::Span, run_timeout : Time::Span) : Outcome
         source, binary, report = %w[snippet.cr snippet report.json].map { |name| File.join(directory, name) }
         remove(source, binary, report)
         File.write(source, program(code, directory, settings.requires), perm: 0o600)
@@ -99,7 +108,7 @@ module Azu
           return Outcome.new("compile", message, line, nil, "", compiled.ms, 0.0)
         end
 
-        ran = capture(binary, [] of String, run_timeout, {"AZU_CQL_REPORT" => report, "AZU_CQL_COMMIT" => commit.to_s} of String => String?)
+        ran = capture(binary, [] of String, run_timeout, env.merge({"AZU_CQL_REPORT" => report} of String => String?))
         result = JSON.parse(File.read(report)) if ran.status.try(&.success?) && File.exists?(report)
         return Outcome.new("done", nil, nil, result, ran.output, compiled.ms, ran.ms) if result
         Outcome.new("run", crash(ran, run_timeout), nil, nil, ran.output, compiled.ms, ran.ms)

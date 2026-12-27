@@ -153,6 +153,18 @@ describe "Dev dashboard tools" do
       html.should contain "id='azd-rest' class='azd-sql' data-keep"
     end
 
+    it "offers the three ways to run CQL, and refuses any other" do
+      adapter = Azu::QueryStore.instance.adapter
+      Azu::QueryStore.instance.adapter = nil
+      status, answer = send("/dev-dashboard/cql", %({"code":"1","mode":"drop"}))
+      status.should eq 400
+      answer.should contain "explain_analyze"
+      send("/dev-dashboard/cql", %({"code":"1","mode":3}))[0].should eq 400
+      send("/dev-dashboard/cql", %({"code":"1","mode":"explain_analyze"}))[0].should eq 404 # accepted, but no database
+    ensure
+      Azu::QueryStore.instance.adapter = adapter
+    end
+
     it "says why the CQL runner is not available" do
       adapter = Azu::QueryStore.instance.adapter
       Azu::QueryStore.instance.adapter = nil

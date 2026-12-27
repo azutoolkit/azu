@@ -204,7 +204,10 @@ module Azu
         code = input["code"]?.try(&.as_s?) || ""
         return respond_json(context, 400, {error: "Write a CQL expression first"}) if code.blank?
 
-        result = Dev::CQLRunner.run(code, commit: input["commit"]?.try(&.as_bool?) || false)
+        mode = input["mode"]? ? Dev::CQLRunner::Mode.parse?(input["mode"].as_s? || "") : Dev::CQLRunner::Mode::Run
+        return respond_json(context, 400, {error: "The mode is run, explain or explain_analyze"}) unless mode
+
+        result = Dev::CQLRunner.run(code, commit: input["commit"]?.try(&.as_bool?) || false, mode: mode)
         respond_json(context, 200, result)
       rescue ex : Dev::CQLRunner::Busy
         respond_json(context, 409, {error: ex.message})

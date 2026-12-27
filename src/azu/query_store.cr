@@ -271,7 +271,7 @@ module Azu
 
     # The statement the dashboard playground executes for `mode` ("run", "explain",
     # "explain_analyze"), or nil when `sql` is not allowed. EXPLAIN only wraps SELECT / WITH
-    # (EXPLAIN ANALYZE would execute it); SQLite has no ANALYZE, so it explains the plan.
+    # (EXPLAIN ANALYZE would execute it).
     def playground_sql(sql : String, mode : String, dialect : String) : String?
       statement = sql.strip.rchop(';').strip
       return unless read_only?(statement)
@@ -279,12 +279,20 @@ module Azu
       when "run" then statement
       when "explain", "explain_analyze"
         return unless statement.matches?(/\A(?:select|with)\b/i)
-        case dialect
-        when "sqlite"   then "EXPLAIN QUERY PLAN #{statement}"
-        when "postgres" then mode == "explain_analyze" ? "EXPLAIN (ANALYZE, BUFFERS) #{statement}" : "EXPLAIN #{statement}"
-        else                 "EXPLAIN #{statement}"
-        end
+        explain_sql(statement, mode == "explain_analyze", dialect)
       end
+    end
+
+    # The statement that asks for the plan of `statement`. With `analyze`, PostgreSQL runs it and reports real times;
+    # elsewhere it is the plan alone (`analyzes?`).
+    def explain_sql(statement : String, analyze : Bool, dialect : String) : String
+      return "EXPLAIN QUERY PLAN #{statement}" if dialect == "sqlite"
+      analyze && analyzes?(dialect) ? "EXPLAIN (ANALYZE, BUFFERS) #{statement}" : "EXPLAIN #{statement}"
+    end
+
+    # Whether `explain_sql` can run a statement and time it on this database.
+    def analyzes?(dialect : String) : Bool
+      dialect == "postgres"
     end
   end
 

@@ -483,32 +483,51 @@
   // ---------- tools: CQL runner ----------
   const cqlHistory = () => renderHistory($('#azd-cql-history'), 'cql', (code) => code.replace(/\s+/g, ' '));
 
-  async function runCql() {
+  async function runCql(mode = 'run') {
     const code = $('#azd-cql-code')?.value;
-    const button = $('[data-action="cql-run"]');
-    if (!code?.trim() || button.disabled) return;
+    const buttons = $$('[data-action="cql-run"]');
+    if (!code?.trim() || buttons[0].disabled) return;
     const commit = $('#azd-cql-commit').checked;
     const out = $('#azd-cql-result');
     remember('cql', code);
     cqlHistory();
-    button.disabled = true;
+    const focused = document.activeElement;
+    buttons.forEach((button) => { button.disabled = true; });
     out.replaceChildren(sqlNode('p', 'Compiling and running. The first run takes longest.', 'azd-muted'));
     try {
-      showCql(out, await callTool('cql', { code, commit }));
+      showCql(out, await callTool('cql', { code, commit, mode }), mode);
     } catch (error) {
       out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
     }
-    button.disabled = false;
+    buttons.forEach((button) => { button.disabled = false; });
+    if (document.activeElement === document.body && buttons.includes(focused)) focused.focus(); // disabling took it away
   }
 
-  function showCql(out, run) {
+  // The database's plan for each statement the snippet sent.
+  function showPlans(out, result, mode) {
+    const analyze = mode === 'explain_analyze';
+    if (analyze && !result.analyzes) out.append(sqlNode('p', 'The runner can only time statements on PostgreSQL. This is the plan without times.', 'azd-muted'));
+    if (!result.plans.length) out.append(sqlNode('p', 'The snippet sent no statement that has a plan.', 'azd-muted'));
+    for (const plan of result.plans) {
+      out.append(sqlNode('h4', plan.count > 1 ? `Plan (sent ${plan.count} times)` : 'Plan'), sqlNode('code', plan.sql, 'azd-plan-sql'));
+      if (analyze && result.analyzes && !plan.analyzed && !plan.error) out.append(sqlNode('p', 'Not timed: only a read is run a second time.', 'azd-muted'));
+      if (plan.error) out.append(sqlNode('p', plan.error, 'azd-sql-error'));
+      else out.append(plan.text ? output(plan.text) : sqlNode('p', 'The database has no steps to show for it.', 'azd-muted'));
+    }
+    const more = result.plan_count - result.plans.length;
+    if (more > 0) out.append(sqlNode('p', `${more} more statement(s) were not explained.`, 'azd-muted'));
+  }
+
+  function showCql(out, run, mode) {
     const result = run.result;
     const error = run.error || result?.error;
     const times = [`compiled in ${(run.compile_ms / 1000).toFixed(1)} s`];
-    if (result) times.unshift(result.committed ? 'Committed' : 'Rolled back', `ran in ${result.ms.toFixed(1)} ms`);
+    if (result && !result.plans) times.unshift(`ran in ${result.ms.toFixed(1)} ms`); // with plans, the time to explain is in it
+    if (result) times.unshift(result.committed ? 'Committed' : 'Rolled back');
     out.replaceChildren(sqlNode('p', times.join(', '), 'azd-muted'));
     if (error) out.append(sqlNode('p', run.line ? `Line ${run.line}: ${error}` : error, 'azd-sql-error'));
-    const value = result?.value;
+    if (result?.plans) showPlans(out, result, mode);
+    const value = result?.plans ? null : result?.value; // the plans are what was asked for
     if (value?.columns) {
       out.append(sqlNode('p', `${value.rows.length} row(s)${value.truncated ? ', more were left out' : ''}`, 'azd-muted'));
       out.append(resultTable(value.columns, value.rows));
@@ -736,7 +755,7 @@
     refresh: () => refresh(true),
     clear: clearMetrics,
     'sql-run': (el) => runSql(el.dataset.mode),
-    'cql-run': runCql,
+    'cql-run': (el) => runCql(el.dataset.mode),
     'rest-try': tryRoute,
     'rest-send': sendRest,
     'rest-stop': () => restAbort?.abort(),
