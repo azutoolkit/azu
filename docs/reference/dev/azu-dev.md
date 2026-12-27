@@ -74,6 +74,12 @@ Three tabs act on the running app. What is typed and shown in them survives the 
 `User.where(name: "Ada")`, or several lines, of which the last value is shown. Records, named tuples and hashes show as
 a table of at most 200 rows, anything else as text, followed by what the snippet printed and the SQL it ran.
 
+* **Explain** and **Explain analyze** run the snippet too, and show the database's plan for each `SELECT`, `INSERT`,
+  `UPDATE`, `DELETE` and `WITH` it sent, with the values it sent. They never commit, whatever "Commit changes" says.
+  Statements with the same SQL show one plan and how often they were sent, and at most 20 plans are shown.
+* **Explain analyze** gives real times, rows and buffers on PostgreSQL, for which it runs each read a second time: a
+  `SELECT` that calls `nextval` or a function that writes does so twice. A write gets its plan without times, and so does
+  every statement on SQLite and MySQL.
 * The snippet runs in a transaction that is **rolled back unless "Commit changes" is on**. An error or a timeout always
   rolls back. This covers the attached schema only: mail, jobs, files, Redis or a second database keep what was done to
   them, and MySQL commits DDL whatever the transaction does.

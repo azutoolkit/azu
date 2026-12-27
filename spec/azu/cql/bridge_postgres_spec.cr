@@ -3,6 +3,7 @@ require "../../../src/azu/dev/dev"
 require "../../support/postgres"
 require "../../support/integration_helpers"
 require "../../../src/azu/cql"
+require "../../../src/azu/dev/cql_runner/program"
 
 include IntegrationHelpers
 
@@ -216,6 +217,45 @@ end
         refused, _ = BridgePostgresSpec.playground(%({"sql":"DELETE FROM bridge_authors","mode":"explain_analyze"}))
         refused.response.status_code.should eq 400
       end
+    end
+
+    it "explains the statements of a CQL snippet, timing the reads" do
+      PostgresSpec.require!
+      schema = BridgePostgresSpec.rebuild
+      adapter = Azu::CQL::SchemaAdapter.new(schema)
+      authors = -> { schema.query.from(:bridge_authors).select(:name) }
+      plans = Azu::Dev::CQLProgram::Plans.new(adapter, analyze: true)
+      found = [] of Azu::Dev::CQLProgram::Plan
+
+      schema.transaction do
+        plans.watch do
+          schema.exec("INSERT INTO bridge_authors (name) VALUES ('Ada')")
+          schema.exec("CREATE TEMPORARY TABLE bridge_gone (id int)")
+          schema.exec("SELECT id FROM bridge_gone")
+          schema.exec("DROP TABLE bridge_gone")
+          schema.exec("WITH gone AS (DELETE FROM bridge_books RETURNING *) SELECT count(*) FROM gone")
+          2.times { authors.call.where(name: "Ada").all(String) }
+          schema.exec("(SELECT 1) UNION (SELECT 2)")
+        end
+        found = plans.explain
+        authors.call.all(String).should eq ["Ada"] # the insert was not run again, and the transaction still works
+        raise DB::Rollback.new
+      end
+
+      insert, gone, writing, read, union = found
+      plans.size.should eq 5 # what defines tables has no plan
+      insert.analyzed.should be_false
+      insert.text.to_s.should contain "Insert on bridge_authors"
+      gone.text.should be_nil
+      gone.error.to_s.should_not be_empty
+      writing.analyzed.should be_false
+      writing.text.to_s.should contain "Delete on bridge_books"
+      union.analyzed.should be_true
+      read.count.should eq 2
+      read.analyzed.should be_true
+      read.text.to_s.should contain "Execution Time"
+      read.text.to_s.should contain "rows=1" # the bound value found the row
+      CQL::Telemetry.subscribed?("azu-cql-plans").should be_false
     end
 
     it "renders the Database tab from Postgres-backed queries" do

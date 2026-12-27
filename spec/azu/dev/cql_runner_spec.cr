@@ -1,8 +1,11 @@
 require "../../spec_helper"
 require "file_utils"
 require "sqlite3"
+require "../../support/integration_helpers"
 require "../../../src/azu/dev/dev"
 require "../../../src/azu/dev/cql_runner/program"
+
+include IntegrationHelpers
 
 private FIXTURES = "spec/fixtures/cql_runner"
 
@@ -32,6 +35,20 @@ private def runner_config : Azu::Configuration
   config = Azu::Configuration.new
   config.cql_runner.requires = ["#{FIXTURES}/config.cr", "#{FIXTURES}/schema.cr", "#{FIXTURES}/models/**"]
   config
+end
+
+# What the dashboard answers this machine's browser, for an app whose files are those of *config*.
+private def run_in_dashboard(body : String, config : Azu::Configuration) : String
+  settings = Azu::CONFIG.cql_runner
+  requires = settings.requires
+  settings.requires = config.cql_runner.requires
+  headers = HTTP::Headers{"Host" => "127.0.0.1:4000", "Origin" => "http://127.0.0.1:4000", "X-Requested-With" => "azu-dashboard"}
+  context, io = create_context("POST", "/dev-dashboard/cql", headers, body)
+  context.request.remote_address = Socket::IPAddress.new("127.0.0.1", 0)
+  with_azu_env(Azu::Environment::Development) { Azu::Handler::DevDashboard.new.call(context) }
+  get_response_body(context, io)
+ensure
+  settings.requires = requires if settings && requires
 end
 
 describe Azu::Dev::CQLRunner do
@@ -94,6 +111,34 @@ describe Azu::Dev::CQLRunner do
     outcome.result.not_nil!["committed"].as_bool.should be_true
     people.call.should eq ["Kept"]
 
+    snippet = <<-CRYSTAL
+      Person.create!(name: "Grace")
+      2.times { Person.where(name: "Grace").all }
+      Person.where(name: "Kept")
+      CRYSTAL
+    outcome = Azu::Dev::CQLRunner.run(snippet, commit: true, config: config, mode: :explain)
+    result = outcome.result.not_nil!
+    result["error"].raw.should be_nil
+    result["committed"].as_bool.should be_false
+    plans = result["plans"].as_a
+    plans.size.should eq 3 # `create!` reads its row back
+    result["plan_count"].as_i.should eq 3
+    plans[0]["sql"].as_s.should contain "INSERT INTO people"
+    plans[0]["error"]?.should be_nil
+    plans[2]["count"].as_i.should eq 3 # `all` twice, and the relation the snippet ends with
+    plans[2]["text"].as_s.should contain "SCAN people"
+    people.call.should eq ["Kept"]
+
+    # Through the dashboard: SQLite has no ANALYZE, so the plan comes without times.
+    outcome = JSON.parse(run_in_dashboard(%({"code":"Person.count","commit":true,"mode":"explain_analyze"}), config))
+    outcome["result"]["analyzes"].as_bool.should be_false
+    outcome["result"]["plans"][0]["analyzed"].as_bool.should be_false
+    outcome["result"]["plans"][0]["text"].as_s.should contain "people"
+
+    outcome = Azu::Dev::CQLRunner.run(%(Person.count\nraise "stop"), config: config, mode: :explain)
+    outcome.result.not_nil!["error"].as_s.should eq "Exception: stop"
+    outcome.result.not_nil!["plans"].raw.should be_nil
+
     outcome = Azu::Dev::CQLRunner.run("Person.count\nPerson.nope", config: config)
     outcome.stage.should eq "compile"
     outcome.line.should eq 2
@@ -136,5 +181,28 @@ describe Azu::Dev::CQLProgram do
     many = Azu::Dev::CQLProgram.describe((1..).each.map { |id| Row.new(id) })
     many.rows.not_nil!.size.should eq Azu::Dev::CQLProgram::MAX_ROWS
     many.truncated.should be_true
+  end
+end
+
+describe Azu::Dev::CQLProgram::Plans do
+  it "explains what has a plan, however it is written, and at most 20 statements" do
+    schema = Azu::CQL.schema(:plans, "sqlite3::memory:") { }
+    plans = Azu::Dev::CQLProgram::Plans.new(Azu::CQL::SchemaAdapter.new(schema), analyze: true)
+    schema.transaction do
+      plans.watch do
+        schema.exec("CREATE TABLE plans (id INTEGER)")
+        schema.exec("/* tagged */ -- by hand\nSELECT 0 FROM plans")
+        schema.exec("WITH all_plans AS (SELECT id FROM plans) SELECT id FROM all_plans")
+        expect_raises(Exception) { schema.exec("SELECT nope FROM plans") }
+        21.times { |i| schema.exec("SELECT #{i + 1} FROM plans") }
+      end
+      found = plans.explain
+      plans.size.should eq 23
+      found.size.should eq Azu::Dev::CQLProgram::Plans::MAX
+      found.first.sql.should contain "tagged"
+      found.map(&.error).uniq!.should eq [nil]
+      found.all?(&.text.to_s.includes?("SCAN")).should be_true
+      found.none?(&.analyzed).should be_true
+    end
   end
 end

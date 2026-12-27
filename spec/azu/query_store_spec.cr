@@ -6,6 +6,13 @@ private def add_query(store : Azu::QueryStore, sql : String, request_id : String
 end
 
 describe Azu::QueryAnalysis do
+  it "asks for a plan in each database's words, timing it on PostgreSQL only" do
+    Azu::QueryAnalysis.explain_sql("SELECT 1", true, "postgres").should eq "EXPLAIN (ANALYZE, BUFFERS) SELECT 1"
+    Azu::QueryAnalysis.explain_sql("SELECT 1", false, "postgres").should eq "EXPLAIN SELECT 1"
+    Azu::QueryAnalysis.explain_sql("SELECT 1", true, "mysql").should eq "EXPLAIN SELECT 1"
+    Azu::QueryAnalysis.explain_sql("SELECT 1", true, "sqlite").should eq "EXPLAIN QUERY PLAN SELECT 1"
+  end
+
   it "normalizes literals, bindings and IN lists" do
     Azu::QueryAnalysis.normalize("SELECT * FROM posts WHERE user_id = 42 AND title = 'it''s' AND id IN (1, 2, 3)")
       .should eq "SELECT * FROM posts WHERE user_id = ? AND title = ? AND id IN (?)"

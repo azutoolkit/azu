@@ -23,10 +23,12 @@ module Azu
             textarea id: "azd-cql-code", class: "azd-sql-editor azd-mono", rows: "7", spellcheck: "false", autocomplete: "off",
               placeholder: CQL_HINT
             div class: "azd-sql-actions" do
-              button type: "button", class: "azd-btn azd-btn-primary", data_action: "cql-run", aria_keyshortcuts: "Control+Enter Meta+Enter" do
+              button type: "button", class: "azd-btn azd-btn-primary", data_action: "cql-run", data_mode: "run", aria_keyshortcuts: "Control+Enter Meta+Enter" do
                 icon "play"
                 text "Run"
               end
+              button "Explain", type: "button", class: "azd-btn", data_action: "cql-run", data_mode: "explain"
+              button "Explain analyze", type: "button", class: "azd-btn", data_action: "cql-run", data_mode: "explain_analyze"
               label class: "azd-check" do
                 input id: "azd-cql-commit", type: "checkbox"
                 text "Commit changes"

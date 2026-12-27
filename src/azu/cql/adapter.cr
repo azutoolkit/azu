@@ -44,6 +44,21 @@ module Azu
         {columns, rows}
       end
 
+      # The database's plan for `sql` with its bound values, one line per plan row. `analyze` runs the statement where
+      # `QueryAnalysis.analyzes?`. Not counted as an application query.
+      def explain(sql : String, params : Array(DB::Any), analyze : Bool) : String
+        name = dialect
+        statement = QueryAnalysis.explain_sql(sql, analyze, name)
+        ::CQL::Execution.run(schema, statement, params, :explain, track: false) do |connection|
+          connection.query(statement, args: params) do |rows|
+            lines = [] of String
+            lines << rows.column_names.join(" | ") if name == "mysql" # its plan is a table
+            rows.each { lines << schema.adapter.dialect.format_plan_row(Array.new(rows.column_count) { rows.read.to_s }) }
+            lines.join('\n')
+          end
+        end
+      end
+
       # Runs the block in a transaction of the attached schema: committed when it returns, rolled back when it raises.
       # The dashboard's CQL runner runs a snippet in it.
       def transaction(&) : Nil

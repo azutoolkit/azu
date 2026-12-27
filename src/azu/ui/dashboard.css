@@ -424,6 +424,7 @@
 .azd .azd-route-actions { display: flex; gap: 4px; justify-content: flex-end; }
 .azd .azd-sql-result { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .azd .azd-sql-result h4 { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.azd .azd-plan-sql { font: 12.5px/1.5 var(--font-mono); overflow-wrap: anywhere; }
 .azd .azd-output {
   max-height: 480px; margin: 0; padding: 10px 12px; overflow: auto; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere;
   background: var(--hover); border: 1px solid var(--border); border-radius: var(--radius-sm);
