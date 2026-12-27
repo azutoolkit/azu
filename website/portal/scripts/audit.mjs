@@ -13,7 +13,7 @@ const shots = process.argv[2]
 if (shots) mkdirSync(shots, { recursive: true })
 const server = await serve(4175)
 const ROOT = `http://127.0.0.1:4175${DOCS_BASE}`
-const PAGES = ["", "azu/", "azu/tutorials/getting-started", "azu/reference/api/endpoint", "cql/", "joobq/", "authly/", "session/", "cli/", "authority/", "authority/how-to/connect-an-agent", "vintage/", "vintage/explanation/how-a-change-moves"]
+const PAGES = ["", "azu/", "azu/tutorials/getting-started", "azu/reference/api/endpoint", "cql/", "joobq/", "authly/", "session/", "cli/", "authority/", "authority/how-to/connect-an-agent", "vintage/", "vintage/explanation/how-a-change-moves", "northstar-ledger/", "northstar-ledger/reference/bills"]
 const SEARCHES = { endpoint: "/azu/", validate: "/azu/", migration: "/", spark: "/azu/", deploy: "/" }
 const problems = []
 
