@@ -42964,6 +42964,25 @@ pen.delete!
 
 `reload!`, `==` and `hash` use the key tuple, so two records of the same row compare equal.
 
+### A Key Column Named `id`
+
+A table shared by several organisations is often keyed by `(org_id, id)`. Declare `id` like any other key column:
+
+```crystal
+class Bill
+  include CQL::ActiveRecord::Model({Int64, String})
+  db_context AppDB, :bills, primary_key: [:org_id, :id]
+
+  property org_id : Int64 = 0_i64
+  property id : String = ""
+  property amount : Int64 = 0_i64
+end
+```
+
+On such a model `id` is the column, for a record and in a query: `bill.id` is the text, also before the record is
+saved, and `Bill.where { id == "a" }`, `select(:id)` and `pluck { id }` name `bills.id`. The key of the record's row is
+`bill.id!` (or `bill.id?`, nil until it has a row), and `bill.primary_key_value` is the key its properties hold now.
+
 ## Change Many Rows
 
 ```crystal
@@ -43008,7 +43027,7 @@ Not supported yet on a composite-key model:
 - associations on it or to it (`has_many`, `has_one`, `belongs_to`, `many_to_many`): a compile error says so; read
   related rows with `where(order_id: ...)`;
 - calls that need one key column raise `ArgumentError`: `ids`, `cache_version`, `id` in a typed column lookup
-  (`order_by(id: :asc)`: name the key's columns), and `after_cursor` / `before_cursor` (page with
+  (`order_by(id: :asc)`: name the key's columns; a key column named `id` is that column), and `after_cursor` / `before_cursor` (page with
   `order_by(order_id: :asc, line: :asc)` and `where` instead).
 :::
 
@@ -45675,9 +45694,9 @@ Post.group(:status, :year).grouped_count(keys: Tuple(String, Int32)) # => {{"liv
 Product.group(:category).grouped_average(:price, keys: String, as: BigDecimal) # with require "cql/decimal"
 ```
 
-Without `keys:` the key is a `DB::Any`; without `as:` the value is `Int64 | Int32 | Float64`, which fits SQLite and
-integer sums and extremes. PostgreSQL's averages and sums of `bigint`, and MySQL's sums and averages, are decimals:
-read them with `as: BigDecimal`. `calculate` refuses a grouped query.
+Without `keys:` the key is a `DB::Any`; without `as:` the value is `Int64 | Int32 | Float64`, which fits SQLite, and
+the sums, averages and extremes of integer columns on PostgreSQL. MySQL's sums and averages, and those of a decimal
+column, are decimals: read them with `as: BigDecimal`. `calculate` refuses a grouped query.
 
 For other row shapes, group on `CQL::Query` (`AppDB.query`) and give `all` the row shape:
 
@@ -49056,10 +49075,11 @@ schema.alter :events do
   add_column :payload, String, null: true, sql_type: :text
   change_column :observed_at, Time, sql_type: :timestamptz
   add_column :correlation_id, UUID, null: true
+  add_column :due_on, CQL::Date, null: true, sql_type: :date
 end
 ```
 
-`:text` requires String without a size; `:timestamptz` requires Time and PostgreSQL or CockroachDB. The same option works with `column`, `text`, `timestamp`, `timestamps`, and `primary`. Bound declarations, ALTER rollback metadata, and PostgreSQL schema dumps preserve the option.
+`:text` requires String without a size; `:timestamptz` requires Time and PostgreSQL or CockroachDB. `:date` requires Time and declares `DATE` on every database, as `date` does in a table block: `CQL::Date` is another name for `Time`, so `add_column :due_on, CQL::Date` alone adds a timestamp. To roll back a `remove_column` or a `change_column` of a date, say so there too: `remove_column :due_on, CQL::Date, sql_type: :date`, `change_column :due_on, Time, from: Time, from_sql_type: :date`. A column that defaults to the current time loses that default first (`change_default :seen_at, to: nil`): `change_column` refuses to make a date of it. The same option works with `column`, `text`, `timestamp`, `timestamps`, and `primary`. Bound declarations, ALTER rollback metadata, and PostgreSQL schema dumps preserve the option.
 
 UUID columns map to UUID on PostgreSQL/CockroachDB, TEXT on SQLite, and CHAR(36) on MySQL. `primary :id, UUID` defaults to `auto_increment: false`; explicitly enabling identity generation raises before execution.
 
@@ -56566,7 +56586,7 @@ Methods available inside `schema.table :name do ... end` (and on a `CQL::Table`)
 | **`timestamptz(name, as: nil, null: false, default: nil, unique: false, index: false, precision: nil)`** | `Time` | A timestamp kept with its time zone: `TIMESTAMPTZ` on PostgreSQL and CockroachDB. MySQL and SQLite have one timestamp type and declare that, so one schema runs on all four. (`timestamp ..., sql_type: :timestamptz` is the strict form: it raises on MySQL and SQLite.) |
 | **`time(name, as: nil, null: false, default: nil, unique: false, index: false, precision: nil)`** | written and compared as text (`"09:30:00"`); read as `Time::Span`, the time since midnight (text on SQLite) | A time of day without a date: `TIME`, with `precision:` 0 to 6 fractional digits. See the note under [Column types](#column-types). |
 | **`enum_column(name, values: nil, as: nil, null: false, default: nil, unique: false, index: false, check_name: nil, type: nil, array: false)`** | `String` | One of a fixed list of strings: `ENUM('a', 'b')` on MySQL; elsewhere a string column and a check constraint named `chk_<table>_<column>_values` (`check_name:` gives another name). The values are written as escaped literals; an empty list or a value given twice raises `ArgumentError`. `enum` is a Crystal keyword, hence the name. A model reads it as a Crystal enum property: see [Store Enums](/cql/how-to/models/enums). |
-| `date(name, ...)` | `Time`, declared `DATE` | |
+| `date(name, ...)` | `Time`, declared `DATE` | In `alter`: `add_column :due_on, CQL::Date, sql_type: :date`; without `sql_type:` it is a timestamp. |
 | `json(name, ...)` | `JSON::Any` | |
 | `blob(name, ..., size: nil)` | `Slice(UInt8)` | |
 | `interval(name, ...)` | `Time::Span` | |
