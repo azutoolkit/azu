@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azu development dashboard: requests, SQL and N+1 detection</title>
-<meta name="description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and feature flags of the running app, in the browser at /dev-dashboard and in the terminal with azu dev.">
+<meta name="description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.">
 
 <link rel="canonical" href="https://azutoolkit.org/ecosystem/developer-dashboard/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="Azu development dashboard: requests, SQL and N+1 detection">
-<meta property="og:description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and feature flags of the running app, in the browser at /dev-dashboard and in the terminal with azu dev.">
+<meta property="og:description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.">
 <meta property="og:url" content="https://azutoolkit.org/ecosystem/developer-dashboard/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Azu development dashboard: requests, SQL and N+1 detection">
-<meta name="twitter:description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and feature flags of the running app, in the browser at /dev-dashboard and in the terminal with azu dev.">
+<meta name="twitter:description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.">
 
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -105,7 +105,7 @@
       <h1>Development dashboard</h1>
     </div>
     <p class="kit-tagline">See what the app is doing while you write it.</p>
-    <p class="lead">One <code>require</code> gives the running app a dashboard: its requests, SQL, errors, jobs, mail and feature flags. Open it in the browser at <code>/dev-dashboard</code>, or read the same numbers in the terminal with <code>azu dev</code>.</p>
+    <p class="lead">One <code>require</code> gives the running app a dashboard: its requests, SQL, errors, jobs, mail and feature flags. Run CQL, call a route or start a task from the same page. Open it in the browser at <code>/dev-dashboard</code>, or read the same numbers in the terminal with <code>azu dev</code>.</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="https://azutoolkit.org/docs/azu/how-to/performance/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-ghost" href="https://azutoolkit.org/docs/azu/reference/dev/azu-dev">Reference <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
@@ -213,6 +213,83 @@
     <a class="capture-link" href="../../assets/img/shots/dev-dashboard-features.webp"><img src="../../assets/img/shots/dev-dashboard-features.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Features page of the Azu development dashboard: two flags, one on. beta_search is on by a switch; new_checkout is off on a 25% rollout."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>The Features page lists the flags from <code>azu/features</code> and what decides each one right now.</figcaption>
+</figure>
+  </div>
+</section>
+
+<section class="section-tight" id="tools">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">Tools</p>
+      <h2>Run things without leaving the page</h2>
+      <p class="lead">Three tabs act on the running app: one runs CQL, one calls its routes and one starts its tasks. What you typed and what came back stay in place while the rest of the dashboard refreshes.</p>
+    </div>
+    <div class="note"><strong>Needs azu 1.28 or newer.</strong> The CQL and task runners execute code, so they answer only a browser on the machine that runs the app. If the app runs in a container, a browser outside it is refused.</div>
+  </div>
+</section>
+
+<section class="section-tight" id="cql-runner">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">CQL Runner</p>
+      <h3>Try a query on real data</h3>
+      <p class="lead">In an app with the CQL bridge, type CQL such as <code>User.where(name: "Ada")</code>, or several lines, and get the records as a table, whatever the snippet printed and the SQL it ran.</p>
+      <p>Changes are rolled back unless you turn on “Commit changes”. That covers the attached database only: mail, jobs and Redis keep what the snippet did to them.</p>
+      <p class="muted">Each run compiles a small program with the <code>crystal</code> compiler: tens of seconds the first time, some seconds after that.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/dev/azu-dev#tools">CQL Runner <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · CQL Runner</span></div>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-cql.webp"><img src="../../assets/img/shots/dev-dashboard-cql.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The CQL Runner of the Azu development dashboard: a three-line snippet that creates a user, prints the number of users and lists the last four; below it the note that the run was rolled back, the four users as a table, the printed line and the SQL statements with their times."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>A snippet that adds a user and lists the newest four. Linus is in the result and not in the database: the run was rolled back.</figcaption>
+</figure>
+  </div>
+</section>
+
+<section class="section-tight" id="rest-client">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">REST Client</p>
+      <h3>Call a route the way a client would</h3>
+      <p class="lead">Pick a route, fill in its parameters, query, headers and body, and read the status, headers and body that come back. On the Routes page, the arrow beside a route opens it here.</p>
+      <p>The request passes the app's real handler chain, so it shows up in the logs too. If the app checks CSRF tokens, one is sent along. “Copy as curl” takes the request to a terminal.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/dev/azu-dev#tools">REST Client <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · REST Client</span></div>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-rest.webp"><img src="../../assets/img/shots/dev-dashboard-rest.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The REST Client of the Azu development dashboard: POST /users with a JSON body, switches for cookies and the CSRF token, and the answer, 201 Created in 6 ms, with its JSON body and headers."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption><code>POST /users</code> with a JSON body, sent through the app, CSRF check included.</figcaption>
+</figure>
+  </div>
+</section>
+
+<section class="section-tight" id="task-runner">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Task Runner</p>
+      <h3>The app's own chores, one click away</h3>
+      <p class="lead">Name a task in the app and it gets a Run button. What it writes shows as it comes, an exception marks the run failed, and the last 20 runs are kept.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/dev/azu-dev#tools">Task Runner <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/tasks/seed.cr</span></div>
+        <pre class="code" data-lang="cr" tabindex="0"><code><span class="tok-t">Azu</span>::<span class="tok-t">Dev</span>.task <span class="tok-s">&quot;users:seed&quot;</span>, <span class="tok-s">&quot;Create ten demo users&quot;</span> <span class="tok-k">do</span> |task|
+  <span class="tok-n">10</span>.times <span class="tok-k">do</span> |i|
+    user = <span class="tok-t">User</span>.create!(name: <span class="tok-s">&quot;Demo #{i + 1}&quot;</span>)
+    task.<span class="tok-k">puts</span> <span class="tok-s">&quot;created #{user.name}&quot;</span>
+  <span class="tok-k">end</span>
+<span class="tok-k">end</span></code></pre>
+      </div>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Task Runner</span></div>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-tasks.webp"><img src="../../assets/img/shots/dev-dashboard-tasks.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Task Runner of the Azu development dashboard: the task users:seed with a Run button, its output of ten created users, and the list of recent runs with one done."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The task <code>users:seed</code> after a run: its state, what it wrote and the recent runs.</figcaption>
 </figure>
   </div>
 </section>
