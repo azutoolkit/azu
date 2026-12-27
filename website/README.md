@@ -81,7 +81,9 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
 4. `dev-dashboard-overview`, `-database`, `-mail` and `-features`: while that `azu dev` runs, Playwright at 1440x920,
    `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard`, `/dev-dashboard#database`, `#mail` and
    `#features`; WebP quality 90. `dev-dashboard-pipeline` is `/dev-dashboard#routes` at 1440x1240, taken once the
-   chart's `svg` is in the page.
+   chart's `svg` is in the page. `dev-dashboard-cql`, `-rest` and `-tasks` (azu 1.28.0) are the same size on `#cql`, `#rest`
+   and `#tasks` of a small app: a `User` model on SQLite, `GET` and `POST /users` behind `Handler::CSRF`, and the task of
+   `src/snippets/site/dev-task.cr`. In this order: run the task, post `{"name": "Grace"}`, then run the snippet in the image.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
    that are in the image.
 6. `joobqui-overview`, `-queues`, `-dead-letters` and `-workflow` (the JoobQ and JoobQUI pages) are the JoobQUI console from

@@ -1,6 +1,6 @@
 <!--
 title: Azu development dashboard: requests, SQL and N+1 detection
-description: The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and feature flags of the running app, in the browser at /dev-dashboard and in the terminal with azu dev.
+description: The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.
 out: ecosystem/developer-dashboard/index.html
 page: ecosystem
 -->
@@ -12,7 +12,7 @@ page: ecosystem
       <h1>Development dashboard</h1>
     </div>
     <p class="kit-tagline">See what the app is doing while you write it.</p>
-    <p class="lead">One <code>require</code> gives the running app a dashboard: its requests, SQL, errors, jobs, mail and feature flags. Open it in the browser at <code>/dev-dashboard</code>, or read the same numbers in the terminal with <code>azu dev</code>.</p>
+    <p class="lead">One <code>require</code> gives the running app a dashboard: its requests, SQL, errors, jobs, mail and feature flags. Run CQL, call a route or start a task from the same page. Open it in the browser at <code>/dev-dashboard</code>, or read the same numbers in the terminal with <code>azu dev</code>.</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="{{doc docs/how-to/performance/use-dev-dashboard.md}}">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-ghost" href="{{doc docs/reference/dev/azu-dev.md}}">Reference <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
@@ -91,6 +91,60 @@ page: ecosystem
       <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/api/features.md}}">Feature flags <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     {{shot dev-dashboard-features}}
+  </div>
+</section>
+
+<section class="section-tight" id="tools">
+  <div class="wrap reveal">
+    <div class="section-head">
+      <p class="eyebrow amber">Tools</p>
+      <h2>Run things without leaving the page</h2>
+      <p class="lead">Three tabs act on the running app: one runs CQL, one calls its routes and one starts its tasks. What you typed and what came back stay in place while the rest of the dashboard refreshes.</p>
+    </div>
+    <div class="note"><strong>Needs azu 1.28 or newer.</strong> The CQL and task runners execute code, so they answer only a browser on the machine that runs the app. If the app runs in a container, a browser outside it is refused.</div>
+  </div>
+</section>
+
+<section class="section-tight" id="cql-runner">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">CQL Runner</p>
+      <h3>Try a query on real data</h3>
+      <p class="lead">In an app with the CQL bridge, type CQL such as <code>User.where(name: "Ada")</code>, or several lines, and get the records as a table, whatever the snippet printed and the SQL it ran.</p>
+      <p>Changes are rolled back unless you turn on “Commit changes”. That covers the attached database only: mail, jobs and Redis keep what the snippet did to them.</p>
+      <p class="muted">Each run compiles a small program with the <code>crystal</code> compiler: tens of seconds the first time, some seconds after that.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/dev/azu-dev.md#tools}}">CQL Runner <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-cql}}
+  </div>
+</section>
+
+<section class="section-tight" id="rest-client">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">REST Client</p>
+      <h3>Call a route the way a client would</h3>
+      <p class="lead">Pick a route, fill in its parameters, query, headers and body, and read the status, headers and body that come back. On the Routes page, the arrow beside a route opens it here.</p>
+      <p>The request passes the app's real handler chain, so it shows up in the logs too. If the app checks CSRF tokens, one is sent along. “Copy as curl” takes the request to a terminal.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/dev/azu-dev.md#tools}}">REST Client <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-rest}}
+  </div>
+</section>
+
+<section class="section-tight" id="task-runner">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Task Runner</p>
+      <h3>The app's own chores, one click away</h3>
+      <p class="lead">Name a task in the app and it gets a Run button. What it writes shows as it comes, an exception marks the run failed, and the last 20 runs are kept.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/reference/dev/azu-dev.md#tools}}">Task Runner <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <div class="window" data-copy>
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/tasks/seed.cr</span></div>
+        {{code site/dev-task.cr}}
+      </div>
+    </div>
+    {{shot dev-dashboard-tasks}}
   </div>
 </section>
 
