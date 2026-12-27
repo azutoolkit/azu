@@ -29,7 +29,7 @@ module Azu
           raw %(<svg class="azd-icon #{::HTML.escape(classes)}" aria-hidden="true" focusable="false"><use href="#i-#{::HTML.escape(name)}"/></svg>)
         end
 
-        # Frosted-glass card with a titled header; `meta` is a muted note on its right.
+        # Card with a titled header; `meta` is a muted note on its right.
         private def card(title : String, icon_name : String, meta : String? = nil, &block : ->) : Nil
           section class: "azd-card" do
             header class: "azd-card-head" do

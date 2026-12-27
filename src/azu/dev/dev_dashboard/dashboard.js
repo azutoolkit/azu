@@ -81,13 +81,13 @@
     const count = Number(box.dataset.steps) + 2; // edges each way: client, the handlers, router, endpoint
     const down = Array.from({ length: count }, (_, i) => i).join(',');
     const up = Array.from({ length: count }, (_, i) => i + count).join(',');
-    const [text, muted, accent, good, strong, panel] = ['--text', '--muted', '--accent', '--good', '--border-strong', '--glass-solid'].map(token);
+    const [text, muted, accent, chart, good, strong, panel] = ['--text', '--muted', '--accent', '--chart', '--good', '--border-strong', '--glass-solid'].map(token);
     return `${$('pre', box).textContent}
-  classDef step fill:${panel},stroke:${strong},color:${text},stroke-width:1px,rx:10,ry:10
-  classDef self fill:${panel},stroke:${accent},color:${text},stroke-width:2px,rx:10,ry:10
+  classDef step fill:${panel},stroke:${strong},color:${text},stroke-width:1px,rx:6,ry:6
+  classDef self fill:${panel},stroke:${accent},color:${text},stroke-width:2px,rx:6,ry:6
   classDef edge fill:${panel},stroke:${strong},color:${muted},stroke-dasharray:4 3
   classDef target fill:${panel},stroke:${good},color:${text},stroke-width:2px
-  linkStyle ${down} stroke:${accent},stroke-width:2px
+  linkStyle ${down} stroke:${chart},stroke-width:2px
   linkStyle ${up} stroke:${good},stroke-width:1.5px
 `;
   }
@@ -109,7 +109,7 @@
         flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 36, rankSpacing: 30, wrappingWidth: 520, padding: 14, useMaxWidth: false },
         themeVariables: {
           fontFamily: getComputedStyle($('.azd-mermaid pre')).fontFamily, fontSize: '13px', primaryTextColor: token('--text'),
-          lineColor: token('--accent'), edgeLabelBackground: token('--glass-solid'),
+          lineColor: token('--chart'), edgeLabelBackground: token('--glass-solid'),
         },
       });
       return mermaid.render(`azd-flow-${theme}`, pipelineSource(box));

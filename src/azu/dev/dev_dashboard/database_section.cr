@@ -142,7 +142,7 @@ module Azu
                 text "SELECT 1"
               end
               div class: "azd-sql-actions" do
-                button "Run", type: "button", class: "azd-btn", data_action: "sql-run", data_mode: "run"
+                button "Run", type: "button", class: "azd-btn azd-btn-primary", data_action: "sql-run", data_mode: "run"
                 button "Explain", type: "button", class: "azd-btn", data_action: "sql-run", data_mode: "explain"
                 button "Explain analyze", type: "button", class: "azd-btn", data_action: "sql-run", data_mode: "explain_analyze"
               end
