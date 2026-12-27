@@ -19,7 +19,7 @@ const switcher = {
 export default defineConfig({
   title: "Azu Toolkit",
   titleTemplate: ":title · Azu Toolkit docs",
-  description: "Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI and Vintage.",
+  description: "Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI, Authority, Vintage and Northstar Ledger.",
   lang: "en",
   base: BASE,
   srcDir: "content",

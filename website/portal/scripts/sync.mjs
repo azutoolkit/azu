@@ -145,7 +145,7 @@ export function sync() {
   for (const project of projects) {
     const repo = join(sources, project.repo)
     const docs = join(repo, "docs")
-    const shard = readFileSync(join(repo, "shard.yml"), "utf8")
+    const shard = readFileSync(join(repo, project.shard || "shard.yml"), "utf8")
     const version = (shard.match(/^version:\s*["']?([\d.]+)/m) || [])[1]
     const entries = summaries.get(project.slug)
     const target = join(content, project.slug)
@@ -246,7 +246,7 @@ export function overview(list, summaries) {
   const pages = list.reduce((sum, p) => sum + p.pages, 0)
   return `---
 title: Documentation
-description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI, Authority and Vintage.
+description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI, Authority, Vintage and Northstar Ledger.
 layout: page
 editLink: false
 ---
