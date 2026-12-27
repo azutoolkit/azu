@@ -21,14 +21,20 @@ module ExampleApp
 
     GENERIC_DETAIL = "An unexpected error occurred. It has been logged."
 
+    # The router writes its own page for an unknown path, and a page that has been written cannot be taken back: one
+    # larger than the response's buffer is partly sent already. So the router is told to raise instead, and the 404
+    # is answered like any other error below.
+    def initialize(router : Azu::Router = Azu::CONFIG.router)
+      router.not_found = ->(context : HTTP::Server::Context) : Nil { raise Azu::Response::NotFound.new(context.request.path) }
+    end
+
     def call(context : HTTP::Server::Context)
       call_next(context)
-      friendly_not_found(context)
     rescue ex : Azu::Response::Error
       raise ex unless wants_html?(context)
       # What went wrong inside the server is for the log, not for the visitor.
       Log.error(exception: ex) { "#{ex.status_code} #{ex.title}" } if ex.status_code >= 500
-      render(context, ex.status_code, ex.status_code >= 500 ? GENERIC_DETAIL : ex.detail, ex.errors)
+      render(context, ex.status_code, detail(context, ex), ex.errors)
     rescue ex : HTTP::Server::ClientError
       raise ex
     rescue ex : Exception
@@ -37,14 +43,10 @@ module ExampleApp
       render(context, 500, GENERIC_DETAIL, [] of String)
     end
 
-    # The router answers an unknown path by writing its own error instead of raising one.
-    # Nothing has been sent yet at this point, so the response can be reset and replaced.
-    private def friendly_not_found(context : HTTP::Server::Context) : Nil
-      return unless context.response.status_code == 404 && wants_html?(context)
-      context.response.reset
-      render(context, 404, "Nothing lives at #{context.request.path}. It may have moved, or the link may be mistyped.", [] of String)
-    rescue IO::Error | IO::EOFError
-      # Headers were already sent; keep what the client got.
+    private def detail(context : HTTP::Server::Context, ex : Azu::Response::Error) : String
+      return GENERIC_DETAIL if ex.status_code >= 500
+      return ex.detail unless ex.is_a?(Azu::Response::NotFound)
+      "Nothing lives at #{context.request.path}. It may have moved, or the link may be mistyped."
     end
 
     private def wants_html?(context : HTTP::Server::Context) : Bool
