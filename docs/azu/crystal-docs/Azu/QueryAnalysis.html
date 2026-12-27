@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.29.0">
+<meta name="crystal_docs.project_version" content="1.30.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::QueryAnalysis - azu 1.29.0</title>
+  <title>Azu::QueryAnalysis - azu 1.30.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.29.0
+        1.30.0
       </span>
     </div>
   </div>
@@ -2426,7 +2426,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L151" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L151" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2502,9 +2502,23 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#analyzes%3F%28dialect%3AString%29%3ABool-instance-method" class="signature"><strong>#analyzes?</strong>(dialect : String) : Bool</a>
+        
+          <div class="summary"><p>Whether <code><a href="../Azu/QueryAnalysis.html#explain_sql%28statement%3AString%2Canalyze%3ABool%2Cdialect%3AString%29%3AString-instance-method">#explain_sql</a></code> can run a statement and time it on this database.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#canonical_error%28message%3AString%29%3AString%7CNil-instance-method" class="signature"><strong>#canonical_error</strong>(message : String) : String | Nil</a>
         
           <div class="summary"><p>The canonical text of a recognised message, or nil.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#explain_sql%28statement%3AString%2Canalyze%3ABool%2Cdialect%3AString%29%3AString-instance-method" class="signature"><strong>#explain_sql</strong>(statement : String, analyze : Bool, dialect : String) : String</a>
+        
+          <div class="summary"><p>The statement that asks for the plan of <code>statement</code>.</p></div>
         
       </li>
     
@@ -2582,6 +2596,27 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
     Instance Method Detail
   </h2>
   
+    <div class="entry-detail" id="analyzes?(dialect:String):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>analyzes?</strong>(dialect : String) : Bool
+
+        <a class="method-permalink" href="#analyzes%3F%28dialect%3AString%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <code><a href="../Azu/QueryAnalysis.html#explain_sql%28statement%3AString%2Canalyze%3ABool%2Cdialect%3AString%29%3AString-instance-method">#explain_sql</a></code> can run a statement and time it on this database.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L294" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="canonical_error(message:String):String|Nil-instance-method">
       <div class="signature">
         
@@ -2598,7 +2633,29 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L212" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L212" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="explain_sql(statement:String,analyze:Bool,dialect:String):String-instance-method">
+      <div class="signature">
+        
+        def <strong>explain_sql</strong>(statement : String, analyze : Bool, dialect : String) : String
+
+        <a class="method-permalink" href="#explain_sql%28statement%3AString%2Canalyze%3ABool%2Cdialect%3AString%29%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The statement that asks for the plan of <code>statement</code>. With <code>analyze</code>, PostgreSQL runs it and reports real times;
+elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyzes%3F%28dialect%3AString%29%3ABool-instance-method">#analyzes?</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L288" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2619,7 +2676,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L241" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L241" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2635,7 +2692,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L154" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L154" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2651,7 +2708,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L164" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L164" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2668,13 +2725,13 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
           
           <p>The statement the dashboard playground executes for <code>mode</code> (&quot;run&quot;, &quot;explain&quot;,
 &quot;explain_analyze&quot;), or nil when <code>sql</code> is not allowed. EXPLAIN only wraps SELECT / WITH
-(EXPLAIN ANALYZE would execute it); SQLite has no ANALYZE, so it explains the plan.</p>
+(EXPLAIN ANALYZE would execute it).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L275" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L275" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2697,7 +2754,7 @@ literals are ignored.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L263" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L263" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2720,7 +2777,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L202" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L202" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2741,7 +2798,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L235" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L235" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2757,7 +2814,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.29.0/src/azu/query_store.cr#L230" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.0/src/azu/query_store.cr#L230" target="_blank">View source</a>]
         
       </div>
     </div>
