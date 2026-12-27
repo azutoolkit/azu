@@ -24,6 +24,7 @@
   .azx .azx-hints ul { grid-template-columns: minmax(0, 1fr); }
   .azx .azx-details .azd-two { grid-template-columns: minmax(0, 1fr); }
 }
+.azx .azd-top { padding-inline: 24px; }
 .azx .azx-main:focus { outline: none; }
 .azx .azx-actions { margin-left: auto; }
 .azx a.azd-btn { color: var(--text); text-decoration: none; }
@@ -41,9 +42,8 @@
 /* ---------- 2. Hero: what, where, why ---------- */
 .azx .azx-hero {
   position: relative; overflow: hidden; padding: 20px 24px 22px;
-  background-image: linear-gradient(120deg, color-mix(in srgb, var(--bad) 9%, transparent), transparent 42%);
 }
-.azx .azx-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--bad), var(--warn)); }
+.azx .azx-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--bad); }
 .azx .azx-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .azx .azx-path { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
 .azx .azx-time { margin-left: auto; font-family: var(--font-mono); font-size: 12px; }
@@ -56,11 +56,11 @@
 
 .azx .azx-class { margin-top: 18px; color: var(--bad); font: 600 13px/1.4 var(--font-mono); overflow-wrap: anywhere; }
 .azx .azx-message {
-  margin: 4px 0 0; max-height: 14em; overflow: auto; font-size: clamp(20px, 1rem + 1vw, 27px); font-weight: 700;
+  margin: 4px 0 0; max-height: 14em; overflow: auto; font-size: clamp(20px, 1rem + 1vw, 26px); font-weight: 600;
   letter-spacing: -0.02em; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty;
 }
 .azx .azx-where { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; color: var(--muted); }
-.azx .azx-file { font: 600 13px var(--font-mono); color: var(--accent); overflow-wrap: anywhere; }
+.azx .azx-file { font: 600 13px var(--font-mono); color: var(--text); overflow-wrap: anywhere; }
 a.azx-file, .azx a.azx-file { text-underline-offset: 3px; }
 .azx code.azx-file { padding: 0; background: none; }
 .azx .azx-where .azd-icon-btn { width: 28px; height: 28px; }
@@ -68,17 +68,17 @@ a.azx-file, .azx a.azx-file { text-underline-offset: 3px; }
 .azx .azx-hints { margin-top: 20px; }
 .azx .azx-hints ul { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .azx .azx-hint {
-  display: flex; align-items: flex-start; gap: 10px; height: 100%; padding: 12px 14px; border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent);
+  display: flex; align-items: flex-start; gap: 10px; height: 100%; padding: 12px 14px; border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent);
 }
 .azx .azx-hint > .azd-icon { margin-top: 2px; color: var(--c); }
 .azx .azx-hint-title { font-weight: 650; }
 .azx .azx-hint-detail { margin-top: 2px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .azx .azx-more { margin-top: 10px; }
-.azx .azx-more > summary { width: max-content; color: var(--accent); font-weight: 600; cursor: pointer; }
+.azx .azx-more > summary { width: max-content; color: var(--text); font-weight: 500; cursor: pointer; }
 .azx .azx-more > ul { margin-top: 10px; }
 
-.azx .azx-source { margin: 20px 0 0; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--glass-solid); }
+.azx .azx-source { margin: 20px 0 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass-solid); }
 .azx .azx-source figcaption { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--hover); color: var(--muted); }
 .azx .azx-code { overflow-x: auto; padding: 6px 0; font: 12.5px/1.65 var(--font-mono); }
 .azx .azx-line { display: grid; grid-template-columns: 4.5em max-content; }
@@ -89,9 +89,9 @@ a.azx-file, .azx a.azx-file { text-underline-offset: 3px; }
 
 /* ---------- 3. Tabs: a horizontal bar under the hero ---------- */
 .azx .azx-tablist { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border); }
-.azx .azx-tablist .azd-tab { width: auto; flex: none; padding: 10px 12px; border-radius: 8px 8px 0 0; white-space: nowrap; }
+.azx .azx-tablist .azd-tab { width: auto; flex: none; padding: 0 12px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; white-space: nowrap; }
 .azx .azx-tablist .azd-tab[aria-selected="true"] { background: transparent; }
-.azx .azx-tablist .azd-tab[aria-selected="true"]::before { left: 10px; right: 10px; top: auto; bottom: 0; width: auto; height: 3px; border-radius: 3px 3px 0 0; }
+.azx .azx-tablist .azd-tab[aria-selected="true"]::before { left: 10px; right: 10px; top: auto; bottom: 0; width: auto; height: 2px; }
 .azx .azd-panel:focus-visible { outline-offset: 6px; }
 
 /* ---------- 4. Stack ---------- */
@@ -110,17 +110,18 @@ a.azx-file, .azx a.azx-file { text-underline-offset: 3px; }
 /* ---------- 5. Signals, request, environment ---------- */
 .azx .azx-signals { grid-template-columns: minmax(0, 1fr); }
 .azx .azx-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; }
-.azx .azx-stat { padding: 10px 12px; border-radius: 10px; background: var(--hover); }
+.azx .azx-stat { padding: 10px 12px; border-radius: var(--radius); background: var(--hover); }
 .azx .azx-stat dt { color: var(--muted); font-size: 12px; }
-.azx .azx-stat dd { margin: 2px 0 0; color: var(--c); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.azx .azx-stat dd { margin: 2px 0 0; color: var(--c); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .azx .azx-stat.is-idle dd { color: var(--text); }
 .azx .azx-sql { min-width: 280px; font-size: 12px; }
-.azx .azx-env > summary { width: max-content; color: var(--accent); font-weight: 600; cursor: pointer; }
+.azx .azx-env > summary { width: max-content; color: var(--text); font-weight: 500; cursor: pointer; }
 .azx .azx-env[open] > summary { margin-bottom: 10px; }
 
 /* ---------- 6. Responsive ---------- */
 @media (max-width: 860px) {
   .azx .azx-main { padding: 16px; }
+  .azx .azd-top { padding-inline: 16px; }
   .azx .azx-hero { padding: 18px 16px; }
   .azx .azx-crumbs, .azx .azx-time { display: none; }
   .azx .azx-frame { grid-template-columns: minmax(0, 1fr); gap: 2px; }

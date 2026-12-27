@@ -160,10 +160,12 @@ module Azu
             script { raw THEME_BOOT }
             raw ICONS
             a "Skip to content", href: "#azd-main", class: "azd-skip"
-            render_header
             div class: "azd-shell" do
-              render_nav
-              render_main
+              render_sidebar
+              div class: "azd-content" do
+                render_header
+                render_main
+              end
             end
             render_palette
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
@@ -176,14 +178,8 @@ module Azu
       private def render_header : Nil
         header class: "azd-top" do
           h1 "Azu Development Dashboard", class: "azd-sr"
-          icon_button "Collapse sidebar", "sidebar", "sidebar", aria_pressed: "false", aria_controls: "azd-nav"
-          a href: "#overview", class: "azd-brand", data_action: "tab", data_tab: "overview" do
-            icon "gem"
-            text "Azu"
-            span "Dev", class: "azd-brand-tag"
-          end
-          span Azu.current_config.env.to_s.downcase, class: "azd-chip azd-env"
           render_filter
+          span Azu.current_config.env.to_s.downcase, class: "azd-chip azd-env"
           render_actions
         end
       end
@@ -214,6 +210,23 @@ module Azu
           button type: "button", class: "azd-icon-btn", data_action: "theme", aria_label: "Switch theme" do
             icon "sun", "azd-sun"
             icon "moon", "azd-moon"
+          end
+        end
+      end
+
+      private def render_sidebar : Nil
+        div class: "azd-side" do
+          a href: "#overview", class: "azd-brand", data_action: "tab", data_tab: "overview", aria_label: "Azu Dev" do
+            icon "gem"
+            span "Azu", class: "azd-side-label"
+            span "Dev", class: "azd-brand-tag azd-side-label"
+          end
+          render_nav
+          div class: "azd-side-foot" do
+            button type: "button", class: "azd-collapse", data_action: "sidebar", aria_label: "Collapse sidebar", aria_pressed: "false", aria_controls: "azd-nav" do
+              icon "collapse"
+              span "Collapse", class: "azd-side-label"
+            end
           end
         end
       end

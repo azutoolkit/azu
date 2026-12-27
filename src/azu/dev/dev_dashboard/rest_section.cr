@@ -56,7 +56,7 @@ module Azu
 
         private def render_rest_actions : Nil
           div class: "azd-sql-actions" do
-            button type: "button", class: "azd-btn", data_action: "rest-send" do
+            button type: "button", class: "azd-btn azd-btn-primary", data_action: "rest-send" do
               icon "send"
               text "Send"
             end

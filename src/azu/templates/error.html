@@ -31,80 +31,68 @@
       color-scheme: light dark;
       --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      --bg: #f3f5f9;
-      --glow-a: rgb(99 140 255 / 0.16);
-      --glow-b: rgb(52 211 153 / 0.12);
-      --glass: rgb(255 255 255 / 0.74);
-      --border: rgb(15 23 42 / 0.12);
-      --border-strong: rgb(15 23 42 / 0.56);
-      --hover: rgb(15 23 42 / 0.05);
-      --shadow-lg: 0 24px 60px rgb(15 23 42 / 0.16);
-      --text: #111827;
-      --muted: #4b5563;
-      --faint: #5b6575;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
+      --bg: #fafafa;
+      --glass: #ffffff;
+      --border: #e4e4e7;
+      --border-strong: #8a8a94;
+      --hover: #f4f4f5;
+      --text: #09090b;
+      --muted: #52525b;
+      --faint: #52525b;
+      --accent: #c2410c;
+      --accent-hover: #ac3a0c;
       --on-accent: #ffffff;
-      --focus: #1d4ed8;
-      --good: #0a6b42;
-      --bad: #a31f19;
-      --warn: #7a4100;
+      --focus: #c2410c;
+      --good: #166534;
+      --bad: #b91c1c;
+      --warn: #854d0e;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0a0d13;
-        --glow-a: rgb(76 110 245 / 0.2);
-        --glow-b: rgb(45 212 191 / 0.1);
-        --glass: rgb(22 27 38 / 0.68);
-        --border: rgb(148 163 184 / 0.16);
-        --border-strong: rgb(148 163 184 / 0.62);
-        --hover: rgb(148 163 184 / 0.1);
-        --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.55);
-        --text: #e8ebf2;
-        --muted: #a0a8b9;
-        --faint: #98a1b3;
-        --accent: #7ba4ff;
-        --accent-hover: #a3c0ff;
-        --on-accent: #0a0d13;
-        --focus: #9db9ff;
-        --good: #43e0a0;
-        --bad: #ff8a8a;
-        --warn: #f6bd4b;
+        --bg: #0b0c0e;
+        --glass: #121417;
+        --border: #22252a;
+        --border-strong: #666d78;
+        --hover: #171a1e;
+        --text: #f4f4f5;
+        --muted: #8e95a2;
+        --faint: #8e95a2;
+        --accent: #ea580c;
+        --accent-hover: #eb6b28;
+        --on-accent: #0b0c0e;
+        --focus: #ea580c;
+        --good: #22c55e;
+        --bad: #f87171;
+        --warn: #f59e0b;
       }
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
       font: 1rem/1.6 var(--font-sans); color: var(--text);
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(60rem 36rem at 8% -12%, var(--glow-a), transparent 62%),
-        radial-gradient(48rem 30rem at 102% 4%, var(--glow-b), transparent 58%);
-      background-attachment: fixed;
+      background: var(--bg);
       -webkit-font-smoothing: antialiased;
     }
     main {
       width: 100%; max-width: 34rem; padding: 2.5rem 2rem 2rem; text-align: center;
-      border: 1px solid var(--border); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow-lg);
-      -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--border); border-radius: 8px; background: var(--glass);
     }
-    .status { display: inline-flex; align-items: center; gap: 0.4em; padding: 2px 10px; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+    .status { display: inline-flex; align-items: center; gap: 0.4em; padding: 2px 10px; border-radius: 6px; font-size: 0.8125rem; font-weight: 500; color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
     .status::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
     .client { --c: var(--warn); }
     .server { --c: var(--bad); }
     h1 {
-      margin: 0.75rem 0 0; font-size: clamp(4.5rem, 3rem + 8vw, 7rem); font-weight: 800; line-height: 1; letter-spacing: -0.05em;
-      background: linear-gradient(100deg, var(--accent), var(--good)); -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin: 0.75rem 0 0; font-size: clamp(4.5rem, 3rem + 8vw, 7rem); font-weight: 700; line-height: 1; letter-spacing: -0.05em;
       font-variant-numeric: tabular-nums;
     }
     h2 { margin: 1rem 0 0; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
     p { margin: 0.5rem 0 0; color: var(--muted); text-wrap: pretty; }
-    ul { margin: 1rem 0 0; padding: 0.75rem 1rem; list-style: none; text-align: start; border-radius: 12px; background: var(--hover); color: var(--muted); font-size: 0.9375rem; }
+    ul { margin: 1rem 0 0; padding: 0.75rem 1rem; list-style: none; text-align: start; border-radius: 8px; background: var(--hover); color: var(--muted); font-size: 0.9375rem; }
     li + li { margin-top: 0.25rem; }
     .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.75rem; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.1rem;
-      border: 1px solid transparent; border-radius: 8px; font-size: 0.9375rem; font-weight: 600; text-decoration: none;
+      border: 1px solid transparent; border-radius: 6px; font-size: 0.9375rem; font-weight: 600; text-decoration: none;
       background: var(--accent); color: var(--on-accent); transition: background-color 0.15s;
     }
     .btn:hover { background: var(--accent-hover); }
@@ -115,7 +103,7 @@
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
     @media (prefers-reduced-motion: no-preference) { main { animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); } }
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-    @media (forced-colors: active) { .btn, main, .status { border: 1px solid CanvasText; } h1 { color: CanvasText; background: none; } }
+    @media (forced-colors: active) { .btn, main, .status { border: 1px solid CanvasText; } }
   </style>
 </head>
 <body>

@@ -338,7 +338,21 @@ describe Azu::Handler::DevDashboard do
 
       html.should contain(":focus-visible")
       html.should contain("prefers-reduced-motion")
-      html.should contain("backdrop-filter")
+    end
+
+    it "draws flat surfaces: no gradient, blur or shadow" do
+      css = Azu::Components::DevDashboardComponent::STYLES.gsub(/\/\*.*?\*\//m, "")
+
+      css.should_not match(/gradient\(|blur\(|box-shadow/)
+    end
+
+    it "keeps the brand and the collapse button in the sidebar" do
+      html = dashboard_html
+      sidebar = html[html.index!("<div class='azd-side'>")...html.index!("<div class='azd-content'>")]
+
+      sidebar.should contain("class='azd-brand'")
+      sidebar.should contain("<nav id='azd-nav'")
+      sidebar.should match(/<button[^>]*data-action='sidebar'[^>]*aria-label='Collapse sidebar'/)
     end
 
     it "scopes every CSS rule under the .azd root class" do
