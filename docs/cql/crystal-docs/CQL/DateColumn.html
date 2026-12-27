@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.10">
+<meta name="crystal_docs.project_version" content="1.2.12">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::DateColumn(Type) - cql 1.2.10</title>
+  <title>CQL::DateColumn(Type) - cql 1.2.12</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.10
+        1.2.12
       </span>
     </div>
   </div>
@@ -2749,7 +2749,7 @@
 
   <p>A date-only column (<code><a href="../CQL/Table.html#date%28name%3ASymbol%2Casas_name%3AString%7CNil%3Dnil%2Cnull%3ABool%3Dfalse%2Cdefault%3ADB%3A%3AAny%3Dnil%2Cunique%3ABool%3Dfalse%2Cindex%3ABool%3Dfalse%29-instance-method">Table#date</a></code>). <code>CQL::Date</code> is <code>Time</code>, so the type alone cannot tell it from
 a timestamp; this column declares itself <code>DATE</code> on every adapter. <code><a href="../CQL/AlterTable.html#add_column%28name%3ASymbol%2Ctype%3AT.class%2Casas_name%3AString%7CNil%3Dnil%2Cnull%3ABool%3Dtrue%2Cdefault%3ADB%3A%3AAny%3Dnil%2Cunique%3ABool%3Dfalse%2Csize%3AInt32%7CNil%3Dnil%2Cindex%3ABool%3Dfalse%2Csql_type%3ASQLType%7CNil%3Dnil%2Ccollation%3AString%7CSymbol%7CNil%3Dnil%2Ccomment%3AString%7CNil%3Dnil%2Cprecision%3AInt32%7CNil%3Dnil%2Carray%3ABool%3Dfalse%2Czone%3ABool%3Dfalse%2Cenum_type%3AString%7CSymbol%7CNil%3Dnil%2Cgenerated%3AString%7CNil%3Dnil%2Cstored%3ABool%3Dtrue%29forallT-instance-method">AlterTable#add_column</a></code> and
-<code>change_column</code> take a Crystal type, so <code>Date</code> there declares a timestamp.</p>
+<code>change_column</code> take a Crystal type, so <code>Date</code> there declares a timestamp unless <code>sql_type: :date</code> is given.</p>
 
 
 

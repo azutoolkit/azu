@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.10">
+<meta name="crystal_docs.project_version" content="1.2.12">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::AlterTable - cql 1.2.10</title>
+  <title>CQL::AlterTable - cql 1.2.12</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.10
+        1.2.12
       </span>
     </div>
   </div>
@@ -3441,6 +3441,7 @@ Not on SQLite or MySQL, which raise <code><a href="../CQL/SQLiteUnsupportedFeatu
 <li><strong>@param</strong> unique [Bool] whether the column should have a unique constraint (default: false)</li>
 <li><strong>@param</strong> size [Int32, nil] the size of the column (default: nil)</li>
 <li><strong>@param</strong> index [Bool] whether the column should be indexed (default: false)</li>
+<li><strong>@param</strong> sql_type [Symbol, nil] <code>:text</code>, <code>:timestamptz</code> or <code>:date</code>, when the Crystal type does not say it</li>
 <li><strong>@param</strong> collation [String, Symbol, nil] the collation a String column compares and sorts by</li>
 <li><strong>@param</strong> comment [String, nil] a comment kept with the column (PostgreSQL, CockroachDB, MySQL)</li>
 <li><strong>@param</strong> precision [Int32, nil] the fractional seconds digits of a timestamp, 0 to 6</li>
@@ -3450,6 +3451,7 @@ Not on SQLite or MySQL, which raise <code><a href="../CQL/SQLiteUnsupportedFeatu
   add_column <span class="n">:phone</span>, <span class="t">String</span>
   add_column <span class="n">:score</span>, <span class="t">Int32</span>, null: <span class="n">false</span>, default: <span class="n">0</span>, index: <span class="n">true</span>
   add_column <span class="n">:seen_at</span>, <span class="t">Time</span>, precision: <span class="n">6</span>, comment: <span class="s">&quot;last request&quot;</span>
+  add_column <span class="n">:due_on</span>, <span class="t">CQL</span><span class="t">::</span><span class="t">Date</span>, sql_type: <span class="n">:date</span> <span class="c"># without it a timestamp: CQL::Date is Time</span>
 <span class="k">end</span></code></pre>
         </div>
       

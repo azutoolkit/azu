@@ -3920,6 +3920,20 @@ around the save rolls back, the record's key properties and `id` go back to the 
 Soft deletes (`CQL::ActiveRecord::SoftDeletable`) and optimistic locking (`CQL::ActiveRecord::OptimisticLocking`)
 work by the key too. `find_in_batches` and `last` order by every key column.
 
+## Validate Uniqueness
+
+`uniqueness:` works as on any model, with the same options. Add this to `OrderLine`:
+
+```crystal
+class OrderLine
+  validate :sku, uniqueness: {scope: :order_id} # one line per sku in an order
+end
+```
+
+The rule compares the key tuples of the rows that have the value with the key of the record's own row. A saved record
+does not conflict with itself, also while you move it to new key values, and a new record conflicts with any match.
+See [Validation Options](/cql/reference/api/validation-options) for the options and the unique index to add.
+
 ## Check the Mapping
 
 `CQL_VALIDATE_SCHEMA_MAPPINGS=1` checks each key column against its own property, and refuses a model whose

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.10">
+<meta name="crystal_docs.project_version" content="1.2.12">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ActiveRecord::Queryable::QueryBuilder(T) - cql 1.2.10</title>
+  <title>CQL::ActiveRecord::Queryable::QueryBuilder(T) - cql 1.2.12</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.10
+        1.2.12
       </span>
     </div>
   </div>
@@ -5710,8 +5710,8 @@ already on the relation raises.</p>
           
           <p>The average of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5732,8 +5732,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The average of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5754,8 +5754,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The average of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5776,8 +5776,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The average of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5850,8 +5850,8 @@ out: the database would refuse it). The relation's <code>select</code> and <code
           
           <p>The maximum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5872,8 +5872,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The maximum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5894,8 +5894,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The maximum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5916,8 +5916,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The maximum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5938,8 +5938,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The minimum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5960,8 +5960,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The minimum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -5982,8 +5982,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The minimum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -6004,8 +6004,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The minimum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -6026,8 +6026,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The sum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -6048,8 +6048,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The sum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -6070,8 +6070,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The sum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>
@@ -6092,8 +6092,8 @@ decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal
           
           <p>The sum of <em>column</em> for each group, keyed as in <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#grouped_count%28column%3ASymbol%3D%3A%2A%29%3AHash%28DB%3A%3AAny%2CInt64%29-instance-method">#grouped_count</a></code>; nil for a group whose
 values are all NULL. The value is read as <em>as</em>: <code>Int64 | Int32 | Float64</code> when not given, which fits SQLite and
-integer sums and extremes; PostgreSQL's averages and <code>bigint</code> sums and MySQL's sums and averages are
-decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
+sums, averages and extremes of integers on PostgreSQL; MySQL's sums and averages, and those of a decimal
+column, are decimals, read with <code>as: BigDecimal</code> (<code>require &quot;cql/decimal&quot;</code>).</p>
         </div>
       
       <br/>

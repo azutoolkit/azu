@@ -234,6 +234,7 @@
       <p class="eyebrow amber">CQL Runner</p>
       <h3>Try a query on real data</h3>
       <p class="lead">In an app with the CQL bridge, type CQL such as <code>User.where(name: "Ada")</code>, or several lines, and get the records as a table, whatever the snippet printed and the SQL it ran.</p>
+      <p>“Explain” shows the database's plan for each query the snippet sent, with its real values. On PostgreSQL, “Explain analyze” adds measured times.</p>
       <p>Changes are rolled back unless you turn on “Commit changes”. That covers the attached database only: mail, jobs and Redis keep what the snippet did to them.</p>
       <p class="muted">Each run compiles a small program with the <code>crystal</code> compiler: tens of seconds the first time, some seconds after that.</p>
       <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/dev/azu-dev#tools">CQL Runner <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
