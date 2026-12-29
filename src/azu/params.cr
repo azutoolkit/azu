@@ -19,6 +19,7 @@ module Azu
     # so an endpoint that only reads a path parameter builds neither.
     def initialize(@request : HTTP::Request)
       @path = @request.path_params
+      @path.each_value { |value| Text.check(value) }
       query if @request.query.presence
       body if Body.format?(@request)
     end
@@ -295,6 +296,47 @@ module Azu
     class TooLarge < FileUploadError
     end
 
+    # :nodoc:
+    #
+    # Refuses text that no text column, pattern or template can take: bytes that are not UTF-8, on which a `match:` rule
+    # raises, and NUL, which PostgreSQL refuses and SQLite's driver reads as the end of the value. Both are the client's
+    # mistake (400), found here rather than as a server error wherever the value is first used.
+    module Text
+      def self.check(value : String) : Nil
+        raise Response::BadRequest.new("The request has text that is not valid UTF-8") unless value.valid_encoding?
+        refuse_nul if value.to_slice.includes?(0_u8)
+      end
+
+      def self.check(params : HTTP::Params) : HTTP::Params
+        params.each do |name, value|
+          check(name)
+          check(value)
+        end
+        params
+      end
+
+      # A NUL is written `\u0000` in JSON, and a raw one is not JSON at all. The document is read only when it has those
+      # characters: they may also stand for themselves, after an escaped backslash.
+      def self.check_json(body : String) : String
+        raise Response::BadRequest.new("The request has text that is not valid UTF-8") unless body.valid_encoding?
+        refuse_escaped_nul(body) if body.includes?("\\u0000")
+        body
+      end
+
+      private def self.refuse_escaped_nul(body : String) : Nil
+        lexer = JSON::Lexer.new(body)
+        until (token = lexer.next_token).kind.eof?
+          refuse_nul if token.kind.string? && token.string_value.includes?('\0')
+        end
+      rescue JSON::ParseException
+        # Not JSON: whoever parses it answers for that
+      end
+
+      private def self.refuse_nul : NoReturn
+        raise Response::BadRequest.new("The request has text with a NUL character")
+      end
+    end
+
     # Reads request bodies through the configured size limit.
     module Body
       # Parses the body by content type into its form, uploaded files and raw JSON.
@@ -302,17 +344,16 @@ module Azu
       def self.parse(request : HTTP::Request) : {HTTP::Params, Hash(String, Multipart::File), String?}
         no_files = Hash(String, Multipart::File).new
 
-        # Without a Content-Type there is no body format to parse; this skips building the "text/plain" default
-        sub_type = request.content_type.sub_type if format?(request)
-        case sub_type
+        case sub_type(request)
         when "json"
-          raw_json = request.body.try { |body| read(body) }
+          raw_json = request.body.try { |body| Text.check_json(read(body)) }
           raw_json = "" if raw_json.nil? && Azu.current_config.hygiene.require_json_object?
           {HTTP::Params.new, no_files, raw_json}
         when "x-www-form-urlencoded"
-          {Form.parse(request), no_files, nil}
+          {Text.check(Form.parse(request)), no_files, nil}
         when "form-data"
           form, files = Multipart.parse(request)
+          check_fields(form, files)
           {form, files, nil}
         else
           {HTTP::Params.new, no_files, nil}
@@ -323,6 +364,21 @@ module Azu
         raise Response::BadRequest.new(ex.message.to_s)
       rescue MIME::Error
         raise Response::BadRequest.new("Malformed Content-Type header")
+      end
+
+      # Without a Content-Type there is no body format to parse; this skips building the "text/plain" default
+      private def self.sub_type(request : HTTP::Request) : String?
+        return unless format?(request)
+        sub_type = request.content_type.sub_type
+        sub_type.try(&.ends_with?("+json")) ? "json" : sub_type # `application/vnd.api+json` and the like (RFC 6839)
+      end
+
+      # A refused request keeps none of its uploads.
+      private def self.check_fields(form : HTTP::Params, files : Hash(String, Multipart::File)) : Nil
+        Text.check(form)
+      rescue ex : Response::BadRequest
+        files.each_value(&.cleanup)
+        raise ex
       end
 
       # :nodoc:
@@ -549,6 +605,7 @@ module Azu
       def self.query(request : HTTP::Request) : HTTP::Params
         params = request.query_params
         raise Response::PayloadTooLarge.new("Too many query parameters (at most #{Azu.current_config.upload.max_params})") if request.query_too_large?
+        Text.check(params)
         params
       end
 

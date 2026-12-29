@@ -58,6 +58,36 @@ web process always did.
 `shards update http2 http3`. Applications that use neither have nothing to do. See
 [Enable HTTP/2](../how-to/deployment/enable-http2.md#add-the-shard).
 
+**A stream that fails no longer looks complete.** When the block of a `Response::Stream` raised, the client got a
+`200` with an empty or short body that ended as if it were whole, and a transaction around the request committed. An
+error before the first write is now answered with an error page, also when it is an `IO::Error` such as a missing file.
+After the first write the connection is cut, so clients report a failed download, and the transaction rolls back. The
+same holds for any response that fails after its headers are out. A write to a client that has gone raises
+`HTTP::Server::ClientError`: change a `rescue IO::Error` around `sink` writes. See
+[Streaming](api/streaming.md#plain-streams).
+
+**A missing record is a `404` and a duplicate a `409` behind `Azu::CQL::Middleware`.** `find!` on a missing record and
+a write that breaks a unique index were answered `500`. A handler that rescued those errors further out no longer sees
+them: rescue them in the endpoint. See [CQL bridge](api/cql-bridge.md#azucqlmiddleware).
+
+**Text with a NUL character or invalid UTF-8 is refused with `400`.** In a path, query, form field or JSON body it used
+to reach the database or a validation rule and end in a `500`. Uploaded files are not checked.
+
+**JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
+saw no values. A route whose hygiene settings list the allowed types still has to list them.
+
+**Waiting for SQLite's lock no longer stops the whole server.** With `require "azu/cql"` only the fiber that waits is
+stopped. `PRAGMA busy_timeout` reads `0` on these connections; the setting itself works as before. See
+[CQL bridge](api/cql-bridge.md#waiting-for-sqlites-lock).
+
+**With `transaction: true`, the request's body is read before the transaction opens.** Clients that stalled in the
+middle of an upload could hold every database connection. Bodies over 1 MB go to a temp file in
+`config.upload.temp_dir`, which must be writable.
+
+**Fibers that wait for a `cache.fetch` get its value.** They used to queue and read the store one after another, and
+fetches nested in opposite orders never ended. A waiting fiber no longer runs its own block when the value was not
+kept, for example because its `ttl` had already passed. See [Cache](api/cache.md#stampede-prevention).
+
 ## 1.18.0
 
 **`azu/http3` needs `http3` 0.1.1**, and ends request bodies and responses that move below `SERVER_MIN_BODY_RATE` (1024

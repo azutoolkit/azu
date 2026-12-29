@@ -1,4 +1,5 @@
 require "../spec_helper"
+require "log/spec"
 require "http/client"
 
 # Signals between a spec and the producers it started; each spec drains what it uses.
@@ -133,6 +134,30 @@ private struct Broken
   end
 end
 
+private struct BrokenText
+  include Azu::Endpoint(Azu::Request, Azu::Response::Stream)
+
+  get "/st-broken-text"
+
+  def call : Azu::Response::Stream
+    Azu::Response::Stream.new("text/csv") do |sink|
+      sink << "partial"
+      raise "boom"
+    end
+  end
+end
+
+private struct MissingFile
+  include Azu::Endpoint(Azu::Request, Azu::Response::Stream)
+
+  get "/st-missing-file"
+
+  def call : Azu::Response::Stream
+    Azu::Response::Stream.new("text/csv") { |sink| File.open("/no/such/export.csv") { |file| IO.copy(file, sink) } }
+      .on_close { STOPPED.send "closed" }
+  end
+end
+
 private struct Failing
   include Azu::Endpoint(Azu::Request, EventStream)
 
@@ -180,6 +205,8 @@ private def streaming_app : Azu::App
     get "/st-flush-first", FlushFirst.new
     endpoint Closing
     endpoint Broken
+    endpoint BrokenText
+    endpoint MissingFile
     endpoint Failing
   end
   app
@@ -382,6 +409,27 @@ describe Azu::Handler::Compression do
   end
 end
 
+describe "a compressed stream that fails" do
+  {true, false}.each do |rescued|
+    it "is cut short, logs its own error and nothing else (#{rescued ? "with" : "without"} the Rescuer)" do
+      handlers = [] of HTTP::Handler
+      handlers << Azu::Handler::Rescuer.new if rescued
+      handlers << Azu::Handler::Compression.new
+      base = serve(streaming_app, handlers)
+
+      Log.capture(level: :error) do |logs|
+        HTTP::Client.get("#{base}/st-broken-text", HTTP::Headers{"Accept-Encoding" => "gzip"}) do |response|
+          response.headers["Content-Encoding"]?.should eq "gzip"
+          expect_raises(IO::Error) { response.body_io.gets_to_end }
+        end
+        sleep 20.milliseconds # the server closes the response after the client has seen its end
+        logs.check(:error, /./).entry.exception.try(&.message).should eq "boom"
+        logs.empty
+      end
+    end
+  end
+end
+
 describe Azu::Response::Stream do
   it "flushes each write and ends the body when the block returns" do
     base = serve(streaming_app)
@@ -412,11 +460,25 @@ describe Azu::Response::Stream do
     received(STOPPED).should eq "closed"
   end
 
-  it "logs an error raised after the headers are out, ends the body and runs on_close" do
-    response = HTTP::Client.get("#{serve(streaming_app)}/st-broken")
+  it "logs an error raised after the headers are out, cuts the body short and runs on_close" do
+    uri = URI.parse(serve(streaming_app))
+    answer = TCPSocket.open(uri.host.not_nil!, uri.port.not_nil!) do |socket|
+      socket.read_timeout = 3.seconds
+      socket << "GET /st-broken HTTP/1.1\r\nHost: localhost\r\n\r\n"
+      socket.flush
+      socket.gets_to_end # the server closes the connection
+    end
 
-    response.status_code.should eq 200
-    response.body.should eq "partial"
+    answer.should start_with "HTTP/1.1 200"
+    # what was written, without the last chunk ("0") that would make it a whole body
+    answer.should end_with "7\r\npartial\r\n"
+    received(STOPPED).should eq "closed"
+  end
+
+  it "answers 500 when the block raises an IO::Error of its own before it wrote anything" do
+    response = HTTP::Client.get("#{serve(streaming_app)}/st-missing-file")
+
+    response.status_code.should eq 500
     received(STOPPED).should eq "closed"
   end
 

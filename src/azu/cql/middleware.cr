@@ -1,3 +1,5 @@
+require "./received_body"
+
 module Azu
   module CQL
     # A plain `HTTP::Handler` for the chain of an app (`app.server([...])`, `app.default_handlers`):
@@ -9,10 +11,14 @@ module Azu
     #
     # The transaction commits when the response status is below `rollback_from` (400 by default) and
     # rolls back on an exception (which keeps propagating, so put the handler *after* `Rescuer`, which
-    # renders it) or a status of `rollback_from` and above. Failed model validations that escape as
-    # CQL exceptions become `Response::ValidationError` (422). Transactions are per fiber, so requests
-    # served concurrently never share one. Without `transaction` CQL checks out a pooled connection per
-    # statement, as usual.
+    # renders it) or a status of `rollback_from` and above. The request's body is read before the
+    # transaction opens (see `ReceivedBody`), so a client that is slow to send it holds no connection.
+    # Transactions are per fiber, so requests served concurrently never share one. Without `transaction`
+    # CQL checks out a pooled connection per statement, as usual.
+    #
+    # CQL's exceptions that escape are the client's to correct, so they are not a 500: a failed model
+    # validation becomes `Response::ValidationError` (422), a record that was not found (`find!`)
+    # `Response::NotFound` (404), and a value a unique index already holds `Response::Conflict` (409).
     #
     # With `query_cache: true` the request also runs in CQL's request query cache (`::CQL.with_request_cache`) under
     # its request id, and `Azu::CQL.request_cache_stats` reports its repeated queries. It needs CQL's cache on
@@ -20,6 +26,8 @@ module Azu
     # Older process-wide trackers are refused at construction when this option is enabled.
     class Middleware
       include HTTP::Handler
+
+      private LOG = ::Log.for("azu.cql")
 
       getter? transaction : Bool
       getter rollback_from : Int32
@@ -45,13 +53,19 @@ module Azu
 
       def call(context : HTTP::Server::Context) : Nil
         RequestContext.scope(context) do |info|
-          within_query_cache(info) { @transaction ? within_transaction(context) : call_next(context) }
+          within_query_cache(info) { @transaction ? receive_then_transact(context) : call_next(context) }
         rescue error : ::CQL::RecordInvalid
           raise CQL.unprocessable(error)
         rescue error : ::CQL::ValidationError
           raise CQL.unprocessable(error)
         rescue error : ::CQL::ActiveRecord::Validations::ValidationError
           raise CQL.unprocessable(error)
+        rescue error : DB::NoResultsError | ::CQL::RecordNotFound
+          log_answer(404, error)
+          raise Response::NotFound.new(context.request.path)
+        rescue error : ::CQL::RecordNotUnique
+          log_answer(409, error)
+          raise Response::Conflict.new("A record with the same value already exists.")
         end
       end
 
@@ -59,6 +73,25 @@ module Azu
       private def within_query_cache(info : RequestContext::Info, &) : Nil
         return yield unless @query_cache
         RequestCache.scope(info.request_id) { yield }
+      end
+
+      # Also what a missing row of an association, or a duplicate the app made itself, looks like: it leaves a line. The
+      # error's text can hold a value of the record, so it goes to the debug level with the backtrace.
+      private def log_answer(status : Int32, error : Exception) : Nil
+        LOG.info { "answered #{status} for #{error.class}; the debug level has the backtrace" }
+        LOG.debug(exception: error) { "answered #{status}" }
+      end
+
+      private def receive_then_transact(context : HTTP::Server::Context) : Nil
+        body = context.request.body
+        return within_transaction(context) unless body
+
+        ReceivedBody.read(body) do |received|
+          context.request.body = received
+          within_transaction(context)
+        end
+      ensure
+        context.request.body = body # the received one ends with its temp file
       end
 
       private def within_transaction(context : HTTP::Server::Context) : Nil

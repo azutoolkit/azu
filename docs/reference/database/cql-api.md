@@ -577,9 +577,9 @@ end
 
 With `require "azu/cql"`, `model.valid_or_422!` raises `Azu::Response::ValidationError` (422) for an invalid record,
 and `Azu::CQL::Middleware` turns an escaping `CQL::RecordInvalid`, `CQL::ValidationError` or model validation error
-into that 422 (see [CQL bridge](../api/cql-bridge.md)). Azu translates no other CQL error: rescue it in the endpoint
-(or a handler) and raise an `Azu::Response` error, for example `Azu::Response::NotFound` when `find` returns `nil`;
-see [Working with Databases](../../tutorials/working-with-databases.md).
+into that 422, a record that was not found into a 404 and a duplicate in a unique index into a 409 (see
+[CQL bridge](../api/cql-bridge.md)). Azu translates no other CQL error: rescue it in the endpoint (or a handler) and
+raise an `Azu::Response` error, for example `Azu::Response::NotFound` when `find` returns `nil`; see [Working with Databases](../../tutorials/working-with-databases.md).
 
 ## See also
 

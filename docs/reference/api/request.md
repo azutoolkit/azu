@@ -329,7 +329,7 @@ end
 ### Request parsing
 
 The contract is built once per call from:
-- JSON body (`application/json`), with `from_json`
+- JSON body (`application/json`, and types that end in `+json`, such as `application/vnd.api+json`), with `from_json`
 - Form data (`application/x-www-form-urlencoded`) and the query string, with `from_www_form`
 
 A request that breaks its contract never reaches `call`: the endpoint answers it itself, also without `Rescuer` in
@@ -337,7 +337,7 @@ the chain, with:
 
 | Status | When |
 |---|---|
-| `400` | The body or a field cannot be read as the contract's types, or the `Content-Type` header is malformed |
+| `400` | The body or a field cannot be read as the contract's types, the `Content-Type` header is malformed, or a path, query, form or JSON value (or name) has a NUL character or is not valid UTF-8 |
 | `413` | The body is larger than `upload.max_file_size` (a urlencoded or JSON body, or one file or field), or a multipart request goes over `upload.max_request_size`, `upload.max_parts` or `upload.max_files` |
 | `422` | A validation rule fails; the body lists the failing fields (see [ValidationError](response.md#validationerror)) |
 

@@ -143,7 +143,7 @@ end
 ```
 
 `fetch(key, ttl = nil, &block : -> String) : String` returns the cached value, or computes it, stores it and returns
-it. Concurrent fibers asking for the same missing key wait for one computation (a lock per key), so the block runs
+it. Fibers that ask for a key while another one fetches it wait for that fetch and get its value, so the block runs
 once for all of them. `get(key, ttl) { ... }` with a block is the same operation.
 
 ### delete, exists?, clear, size
@@ -252,8 +252,16 @@ end
 
 ### Stampede prevention
 
-`fetch` already serializes computation per key within a process. The lock is not shared between processes: with
-several processes (even on a Redis store) each may compute a missing value once.
+`fetch` runs once per key at a time within a process: one read of the store, and one computation when the value is
+missing, whatever the number of fibers that ask. When the block raises, only its own caller gets the exception and the
+next fiber takes over. After a `set`, `delete`, `increment`, `decrement` or `clear`, a new `fetch` does not share a
+computation that began before it.
+
+Blocks may call `fetch` themselves, for the same key too. When two fibers would end up waiting for each other (one
+fetches `a` and needs `b`, the other fetches `b` and needs `a`), one of them computes the value itself instead.
+
+Nothing is shared between processes: with several processes (even on a Redis store) each may compute a missing value
+once.
 
 ### Observing the cache
 
@@ -262,7 +270,7 @@ Every operation is reported to `Azu::Instrumentation.on_cache` subscribers; see 
 ## Limits
 
 - There is no `expire`, `ttl`, `delete_matched` or compare-and-set (`nx:`) operation.
-- The `fetch` lock is per process (see [Stampede prevention](#stampede-prevention)).
+- Fibers share a `fetch` within one process only (see [Stampede prevention](#stampede-prevention)).
 
 ## See also
 

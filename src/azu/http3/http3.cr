@@ -162,3 +162,14 @@ module Azu
     end
   end
 end
+
+class HTTP3::Response
+  # :nodoc:
+  #
+  # Tells the client that the response is not whole (see `HTTP::Server::Response#abort`).
+  def abort : Nil
+    @stream.reset(Code::INTERNAL_ERROR.value)
+  rescue IO::Error | QUIC::Error
+    # The connection is gone already
+  end
+end

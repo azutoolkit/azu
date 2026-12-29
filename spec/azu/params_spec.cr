@@ -20,6 +20,54 @@ module RepeatedParamsSpec
   end
 end
 
+describe "Azu::Params and text that cannot be used" do
+  form = HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}
+  json = HTTP::Headers{"Content-Type" => "application/json"}
+
+  {"%00" => "NUL", "%FF" => "UTF-8"}.each do |escape, reason|
+    it "refuses #{reason} trouble (#{escape}) in a query, a form, a path and a name" do
+      path = HTTP::Request.new("GET", "/")
+      path.path_params = {"id" => URI.decode("a#{escape}")}
+      [
+        HTTP::Request.new("GET", "/?name=a#{escape}"),
+        HTTP::Request.new("GET", "/?na#{escape}me=a"),
+        HTTP::Request.new("POST", "/", form, "name=a#{escape}"),
+        path,
+      ].each do |request|
+        expect_raises(Azu::Response::BadRequest) { Azu::Params(TestRequest).new(request) }.detail.should contain reason
+      end
+    end
+  end
+
+  it "refuses them in a JSON body, and takes the characters of the escape when they stand for themselves" do
+    [%({"name":"a\\u0000"}), %({"list":[{"deep":"\\u0000"}]}), %({"a\\u0000":1}), String.new(Bytes[0x22, 0xff, 0x22])].each do |body|
+      expect_raises(Azu::Response::BadRequest) { Azu::Params(TestRequest).new(HTTP::Request.new("POST", "/", json, body)) }
+    end
+    body = %({"name":"a\\\\u0000"})
+    Azu::Params(TestRequest).new(HTTP::Request.new("POST", "/", json, body)).json.should eq body
+  end
+
+  it "refuses them in a multipart field and keeps no upload" do
+    io = IO::Memory.new
+    HTTP::FormData.build(io, "spec") do |builder|
+      builder.file("upload", IO::Memory.new("data"), HTTP::FormData::FileMetadata.new(filename: "nul-spec.txt"))
+      builder.field("name", "a\0")
+    end
+    request = HTTP::Request.new("POST", "/", HTTP::Headers{"Content-Type" => "multipart/form-data; boundary=spec"}, io.to_s)
+    expect_raises(Azu::Response::BadRequest) { Azu::Params(TestRequest).new(request) }
+    Dir.glob(File.join(Azu.current_config.upload.temp_dir, "azu_upload_*nul-spec*")).should be_empty
+  end
+end
+
+describe "Azu::Params and JSON media types" do
+  {"application/vnd.api+json", "application/merge-patch+json; charset=utf-8"}.each do |type|
+    it "reads a body sent as #{type}" do
+      request = HTTP::Request.new("POST", "/", HTTP::Headers{"Content-Type" => type}, %({"name":"Ada"}))
+      Azu::Params(TestRequest).new(request).json.should eq %({"name":"Ada"})
+    end
+  end
+end
+
 describe Azu::Params do
   describe "parameter access" do
     it "accesses query parameters" do

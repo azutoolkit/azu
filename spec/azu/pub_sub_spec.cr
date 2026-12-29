@@ -260,6 +260,30 @@ describe Azu::PubSub do
       node_b.try(&.shutdown)
     end
 
+    it "reconnects as fast after the fourth dropped connection as after the first" do
+      pending!("Redis is not reachable on #{REDIS_URL}") unless redis_available?
+
+      prefix = "azu:test:#{Random::Secure.hex(4)}:"
+      node = Azu::PubSub::Redis.new(REDIS_URL, prefix)
+      baseline = redis_pattern_count
+      node.subscribe("room") { }
+      wait_for_listener(baseline)
+      admin = Redis.new(url: REDIS_URL, reconnect: false)
+      listener = -> do
+        admin.command(["CLIENT", "LIST"]).as(String).lines.select(&.includes?("cmd=psubscribe")).compact_map(&.match(/\bid=(\d+)/).try(&.[1]))
+      end
+
+      4.times do
+        before = listener.call
+        before.each { |id| admin.command(["CLIENT", "KILL", "ID", id]) }
+        # The first wait is at most half a second; growing with every drop, the fourth would be 2 at least
+        wait_until(1.5.seconds) { !(listener.call - before).empty? }.should be_true
+      end
+    ensure
+      admin.try(&.close)
+      node.try(&.shutdown)
+    end
+
     it "replaces a listener whose link went silent, and delivers again" do
       pending!("Redis is not reachable on localhost:6379") unless redis_available?
 

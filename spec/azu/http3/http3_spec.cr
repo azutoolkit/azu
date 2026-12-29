@@ -33,6 +33,17 @@ module HTTP3Spec
     end
   end
 
+  # Fails after a part of its body is out.
+  struct Cut
+    include Azu::Routable
+
+    def call(context : HTTP::Server::Context)
+      context.response << "partial"
+      context.response.flush
+      raise "the rest is missing"
+    end
+  end
+
   # One certificate for each run: one kept from an earlier run may have expired.
   class_getter certificate : {String, String} do
     directory = File.tempname("azu_http3_spec_tls")
@@ -56,6 +67,7 @@ module HTTP3Spec
     app.router.get "/echo", Echo.new
     app.router.post "/echo", Echo.new
     app.router.get "/slow", Slow.new
+    app.router.get "/cut", Cut.new
     app
   end
 
@@ -183,6 +195,20 @@ describe "azu/http3" do
 
         status, _, _ = HTTP3Spec.response(HTTP3Spec.request(client, "GET", "/nothing-here"))
         status.should eq("404")
+        client.close
+      ensure
+        HTTP3Spec.stop(app, finished)
+      end
+    end
+
+    it "resets the stream of a response that fails after its headers are out, and keeps the connection" do
+      app = HTTP3Spec.app
+      finished = HTTP3Spec.boot(app)
+      begin
+        client = HTTP3Spec.connect(app)
+        expect_raises(::QUIC::StreamError, "reset") { HTTP3Spec.response(HTTP3Spec.request(client, "GET", "/cut")) }
+        status, _, _ = HTTP3Spec.response(HTTP3Spec.request(client, "GET", "/echo"))
+        status.should eq("200")
         client.close
       ensure
         HTTP3Spec.stop(app, finished)

@@ -665,13 +665,12 @@ module Azu
       getter store : Store
       getter config : Configuration
 
-      # Stampede protection: per-key locks to prevent thundering herd
-      @fetch_locks : Hash(String, FetchLock)
-      @locks_mutex : Mutex
+      # Stampede protection: the fetches in progress by key, and the one each waiting fiber waits for
+      @flights = Hash(String, Flight).new
+      @waiting = Hash(Fiber, Flight).new
+      @flights_mutex = Mutex.new
 
       def initialize(@config : Configuration = Configuration.new)
-        @fetch_locks = Hash(String, FetchLock).new
-        @locks_mutex = Mutex.new
         @store = create_store
       end
 
@@ -685,19 +684,22 @@ module Azu
       def get(key : String, ttl : Time::Span? = nil, & : -> String) : String
         return yield unless @config.enabled?
 
-        # Use stampede protection for expensive operations
-        with_stampede_protection(key) do
-          prefixed = prefixed_key(key)
+        shared, flight = join_flight(key)
+        return shared if shared
 
-          if cached = instrumented("get", key) { @store.get(prefixed) }
-            deserialize_value(cached)
-          else
+        begin
+          prefixed = prefixed_key(key)
+          value = instrumented("get", key) { @store.get(prefixed) }.try { |cached| deserialize_value(cached) }
+          unless value
             value = yield
             ttl = ttl || @config.ttl_span
             serialized_value = serialize_value(value)
             instrumented("set", key, serialized_value.bytesize, ttl) { @store.set(prefixed, serialized_value, ttl) }
-            value
           end
+          flight.try(&.value = value)
+          value
+        ensure
+          land(key, flight) if flight
         end
       end
 
@@ -707,6 +709,8 @@ module Azu
         ttl = ttl || @config.ttl_span
         serialized_value = serialize_value(value)
         instrumented("set", key, serialized_value.bytesize, ttl) { @store.set(prefixed_key(key), serialized_value, ttl) }
+      ensure
+        forget_flight(key)
       end
 
       def fetch(key : String, ttl : Time::Span? = nil, & : -> String) : String
@@ -717,6 +721,8 @@ module Azu
         return false unless @config.enabled?
 
         instrumented("delete", key) { @store.delete(prefixed_key(key)) }
+      ensure
+        forget_flight(key)
       end
 
       def exists?(key : String) : Bool
@@ -733,6 +739,8 @@ module Azu
         Instrumentation.cache("all", "clear", @config.store) do
           all ? @store.clear : @store.clear_prefix("#{@config.key_prefix}:")
         end
+      ensure
+        @flights_mutex.synchronize { @flights.clear }
       end
 
       def size : Int32
@@ -765,6 +773,8 @@ module Azu
 
         ttl = ttl || @config.ttl_span
         @store.set_multi(prefixed_values, ttl)
+      ensure
+        values.each_key { |key| forget_flight(key) }
       end
 
       # Counter operations
@@ -773,6 +783,8 @@ module Azu
         ttl = ttl || @config.ttl_span
 
         instrumented("increment", key, nil, ttl) { @store.increment(prefixed_key(key), amount, ttl) }
+      ensure
+        forget_flight(key)
       end
 
       def decrement(key : String, amount : Int32 = 1, ttl : Time::Span? = nil) : Int32?
@@ -780,6 +792,8 @@ module Azu
         ttl = ttl || @config.ttl_span
 
         instrumented("decrement", key, nil, ttl) { @store.decrement(prefixed_key(key), amount, ttl) }
+      ensure
+        forget_flight(key)
       end
 
       # Utility methods
@@ -810,35 +824,68 @@ module Azu
         @store.as(RedisStore).info
       end
 
-      # The lock of one key and how many fibers hold or wait for it.
-      private class FetchLock
-        getter mutex = Mutex.new
-        property waiters = 0
+      # One `fetch` in progress: the fiber that runs it, and its value once it has one.
+      private class Flight
+        getter owner : Fiber
+        property value : String?
+        # Closed when the fetch is over; made by the first fiber that waits, as most fetches have none
+        property landed : ::Channel(Nil)?
+
+        def initialize(@owner : Fiber)
+        end
       end
 
-      # Stampede protection: ensures only one fiber computes expensive operations per key. The key's lock stays in the
-      # table until the last fiber waiting for it is done: were it dropped when the first one finishes, a fiber that
-      # arrives next would make a new lock and compute beside the ones still queued on the old one.
-      private def with_stampede_protection(key : String, &)
-        lock = @locks_mutex.synchronize do
-          entry = (@fetch_locks[key] ||= FetchLock.new)
-          entry.waiters += 1
-          entry
-        end
-
-        begin
-          lock.mutex.synchronize { yield }
-        ensure
-          @locks_mutex.synchronize do
-            lock.waiters -= 1
-            @fetch_locks.delete(key) if lock.waiters.zero?
+      # Stampede protection: one fiber fetches a key at a time, and the ones that ask for it meanwhile wait and share its
+      # value. Returns that value, or the flight this fiber has to run (`land` ends it); when the one it waited for
+      # raised, the next fiber takes over. Both are nil for a fiber that must not wait: the fetch it would wait for is
+      # its own, or waits for one of its own (`fetch("a") { fetch("b") }` beside `fetch("b") { fetch("a") }`), and none
+      # of them would ever end. That one computes the value beside the other.
+      private def join_flight(key : String) : {String?, Flight?}
+        fiber = Fiber.current
+        loop do
+          flight, landed = @flights_mutex.synchronize do
+            unless current = @flights[key]?
+              return {nil, @flights[key] = Flight.new(fiber)}
+            end
+            return {nil, nil} if waits_for?(current, fiber)
+            @waiting[fiber] = current
+            {current, current.landed ||= ::Channel(Nil).new}
           end
+
+          begin
+            landed.receive?
+          ensure
+            @flights_mutex.synchronize { @waiting.delete(fiber) }
+          end
+          flight.value.try { |value| return {value, nil} }
         end
+      end
+
+      # Whether *flight* is run by *fiber*, or by one that waits, through any number of others, for a flight of *fiber*.
+      # Every wait is checked before it starts, so the chain has an end.
+      private def waits_for?(flight : Flight?, fiber : Fiber) : Bool
+        while flight
+          return true if flight.owner == fiber
+          flight = @waiting[flight.owner]?
+        end
+        false
+      end
+
+      private def land(key : String, flight : Flight) : Nil
+        @flights_mutex.synchronize do
+          @flights.delete(key) if @flights[key]?.same?(flight)
+          flight.landed.try(&.close)
+        end
+      end
+
+      # After a key was written or deleted: a `fetch` that starts now must not share the value of one that began before.
+      private def forget_flight(key : String) : Nil
+        @flights_mutex.synchronize { @flights.delete(key) }
       end
 
       # :nodoc:
-      def fetch_locks_held : Int32
-        @locks_mutex.synchronize { @fetch_locks.size }
+      def flights_in_progress : Int32
+        @flights_mutex.synchronize { @flights.size }
       end
 
       private def create_store : Store

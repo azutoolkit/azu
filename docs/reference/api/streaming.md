@@ -111,9 +111,12 @@ struct ExportEndpoint
 end
 ```
 
-The `Sink` is an `IO` that flushes every write. When the client goes away the next write raises, which
-ends the block, and `on_close` runs (for `HEAD` too, with no body). An exception from the block after the
-headers are sent is logged and ends the body; before that it propagates to the error handler. Unlike an event stream, a `Stream` is not cut short by a shutdown (a
+The `Sink` is an `IO` that flushes every write. When the client goes away the next write raises
+`HTTP::Server::ClientError`, which ends the block, and `on_close` runs (for `HEAD` too, with no body). Any other
+exception from the block, an `IO::Error` such as a missing file included, reaches the error handler, and rolls back a
+transaction around the request. Before the first write the client gets the error page; after it the body is cut short:
+the last chunk is not sent and the connection closes (HTTP/2 and HTTP/3 reset the stream), so the client sees a failed
+download, not a short one that looks whole. Unlike an event stream, a `Stream` is not cut short by a shutdown (a
 download in flight is allowed to finish within `shutdown_timeout`); a long running block checks
 `Azu.shutting_down?` itself.
 
