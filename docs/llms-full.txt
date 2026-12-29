@@ -19347,7 +19347,8 @@ end
 ### Comparisons
 
 Validate numbers and times with `gt`, `gte`, `lt`, `lte` and `eq`. The compared value must have the same kind of
-type as the field (an `Int32` field against an integer, a `Float64` field against a float).
+type as the field (an `Int32` field against an integer, a `Float64` field against a float). Put all rules for the
+same field in one `validate` call; a second `validate` call for the same field replaces the first.
 
 ```crystal
 struct AgeRequest
@@ -19359,8 +19360,7 @@ struct AgeRequest
   def initialize(@age = 0, @quantity = 1)
   end
 
-  validate age, gt: 0
-  validate age, lt: 150
+  validate age, gt: 0, lt: 150
   validate quantity, eq: 1
 end
 ```
