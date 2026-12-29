@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.12">
+<meta name="crystal_docs.project_version" content="1.2.14">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ActiveRecord::Queryable::QueryBuilder(T) - cql 1.2.12</title>
+  <title>CQL::ActiveRecord::Queryable::QueryBuilder(T) - cql 1.2.14</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.12
+        1.2.14
       </span>
     </div>
   </div>
@@ -3715,7 +3715,7 @@ optimizer hints and <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuil
       <li class="entry-summary">
         <a href="#merge%28other%3AQueryBuilder%28T%29%29-instance-method" class="signature"><strong>#merge</strong>(other : QueryBuilder(T))</a>
         
-          <div class="summary"><p>Merge with another QueryBuilder - <strong>@param</strong> other [QueryBuilder(T)] The other query builder to merge - <strong>@return</strong> [QueryBuilder(T)] A new merged query builder</p></div>
+          <div class="summary"><p>Merge with another QueryBuilder; the result preloads what either does - <strong>@param</strong> other [QueryBuilder(T)] The other query builder to merge - <strong>@return</strong> [QueryBuilder(T)] A new merged query builder</p></div>
         
       </li>
     
@@ -4881,8 +4881,11 @@ Successive calls merge; <code><a href="../../../CQL/ActiveRecord/Queryable/Query
           <p>Deletes the matching records and returns how many. A model with destroy callbacks or
 <code>dependent:</code> strategies deletes each record so they run, all in one transaction: the ids are
 read once, then at most <em>batch_size</em> records at a time are loaded and deleted, in the query's
-order. Other models delete by id in bulk (soft-deletable models set <code>deleted_at</code>) and ignore
-<em>batch_size</em>.</p>
+order. The rows are locked as their ids are read, so another transaction cannot change them first. SQLite has no
+row locks: there the other write is refused, or this call raises and deletes nothing. A query with an outer
+join, DISTINCT, GROUP BY, a CTE or a sub-query in FROM reads them without a lock: a row changed in between is
+deleted though it no longer matches. Other models delete by id in bulk (soft-deletable models set
+<code>deleted_at</code>) and ignore <em>batch_size</em>; a row changed in between is kept or deleted as <code><a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#update_all%28%2A%2Aattrs%29%3AInt64-instance-method">#update_all</a></code> says.</p>
         </div>
       
       <br/>
@@ -6970,7 +6973,7 @@ for a decimal column, whose aggregate does not fit the numbers the plain form re
       
         <div class="doc">
           
-          <p>Merge with another QueryBuilder</p>
+          <p>Merge with another QueryBuilder; the result preloads what either does</p>
 <ul>
 <li><strong>@param</strong> other [QueryBuilder(T)] The other query builder to merge</li>
 <li><strong>@return</strong> [QueryBuilder(T)] A new merged query builder</li>
@@ -8120,7 +8123,11 @@ other <code>Enumerable</code> method) uses them without a query. Without a block
           
           <p>Sets <em>attrs</em> on the rows this relation selects, with no validations, callbacks or timestamps, and
 returns how many rows changed. The keys are read through the relation (its conditions, joins,
-order and limit), then updated by key: <code>User.where { age &gt; 65 }<a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#update_all%28attrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">.update_all(retired: true)</a></code>.
+order and limit), then updated by key: <code>User.where { age &gt; 65 }<a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#update_all%28attrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">.update_all(retired: true)</a></code>. The UPDATE tests
+the relation's conditions again, so a row another transaction changed in between, so that it no longer
+matches, is neither written nor counted. Conditions it cannot repeat (joins, sub-queries, raw SQL) are kept
+true by locking the rows as they are read, on databases with row locks; a query with an outer join, DISTINCT,
+GROUP BY or a CTE, a sharded schema and SQLite read those without a lock.
 Values are <code>DB::Any</code> (pass a UUID as <code>.to_s</code>); the primary key cannot be set.</p>
         </div>
       
@@ -8142,7 +8149,11 @@ Values are <code>DB::Any</code> (pass a UUID as <code>.to_s</code>); the primary
           
           <p>Sets <em>attrs</em> on the rows this relation selects, with no validations, callbacks or timestamps, and
 returns how many rows changed. The keys are read through the relation (its conditions, joins,
-order and limit), then updated by key: <code>User.where { age &gt; 65 }<a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#update_all%28attrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">.update_all(retired: true)</a></code>.
+order and limit), then updated by key: <code>User.where { age &gt; 65 }<a href="../../../CQL/ActiveRecord/Queryable/QueryBuilder.html#update_all%28attrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">.update_all(retired: true)</a></code>. The UPDATE tests
+the relation's conditions again, so a row another transaction changed in between, so that it no longer
+matches, is neither written nor counted. Conditions it cannot repeat (joins, sub-queries, raw SQL) are kept
+true by locking the rows as they are read, on databases with row locks; a query with an outer join, DISTINCT,
+GROUP BY or a CTE, a sharded schema and SQLite read those without a lock.
 Values are <code>DB::Any</code> (pass a UUID as <code>.to_s</code>); the primary key cannot be set.</p>
         </div>
       

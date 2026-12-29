@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.30.6">
+<meta name="crystal_docs.project_version" content="1.30.7">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Auth::Origin - azu 1.30.6</title>
+  <title>Azu::Auth::Origin - azu 1.30.7</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.30.6
+        1.30.7
       </span>
     </div>
   </div>
@@ -2414,7 +2414,7 @@ does, and a page on another site must not reach endpoints meant for agents. Used
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/auth/origin.cr#L9" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.30.7/src/azu/auth/origin.cr#L9" target="_blank">
         azu/auth/origin.cr
       </a>
     
@@ -2449,6 +2449,13 @@ does, and a page on another site must not reach endpoints meant for agents. Used
         <a href="#fixed_host%3F%28host%3AString%29%3ABool-class-method" class="signature"><strong>.fixed_host?</strong>(host : String) : Bool</a>
         
           <div class="summary"><p>Whether <em>host</em> (a <code>Host</code> header, with or without a port) is an address or a name of this machine (<code>localhost</code>, <code>*.localhost</code>): what no DNS record of someone else's can point here.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#foreign_host%3F%28request%3AHTTP%3A%3ARequest%29%3ABool-class-method" class="signature"><strong>.foreign_host?</strong>(request : HTTP::Request) : Bool</a>
+        
+          <div class="summary"><p>Whether <em>request</em> names a host that is not a <code><a href="../../Azu/Auth/Origin.html#fixed_host%3F%28host%3AString%29%3ABool-class-method">.fixed_host?</a></code>: a page of another site may be reading the answer, so it must not carry what only a developer may see.</p></div>
         
       </li>
     
@@ -2497,7 +2504,7 @@ every request gets, such as a guest, proves nothing.)</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/auth/origin.cr#L17" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.7/src/azu/auth/origin.cr#L17" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2519,7 +2526,29 @@ every request gets, such as a guest, proves nothing.)</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/auth/origin.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.7/src/azu/auth/origin.cr#L30" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="foreign_host?(request:HTTP::Request):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>foreign_host?</strong>(request : HTTP::Request) : Bool
+
+        <a class="method-permalink" href="#foreign_host%3F%28request%3AHTTP%3A%3ARequest%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <em>request</em> names a host that is not a <code><a href="../../Azu/Auth/Origin.html#fixed_host%3F%28host%3AString%29%3ABool-class-method">.fixed_host?</a></code>: a page of another site may be reading the answer, so
+it must not carry what only a developer may see. A request without a <code>Host</code> is not a browser's.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.7/src/azu/auth/origin.cr#L37" target="_blank">View source</a>]
         
       </div>
     </div>

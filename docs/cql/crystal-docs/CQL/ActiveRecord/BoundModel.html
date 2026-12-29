@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.12">
+<meta name="crystal_docs.project_version" content="1.2.14">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ActiveRecord::BoundModel(T) - cql 1.2.12</title>
+  <title>CQL::ActiveRecord::BoundModel(T) - cql 1.2.14</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.12
+        1.2.14
       </span>
     </div>
   </div>
@@ -2903,7 +2903,9 @@ application class methods are intentionally not delegated.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#delete_ids%28ids%3AArray%29%3AInt64-instance-method" class="signature"><strong>#delete_ids</strong>(ids : Array) : Int64</a>
+        <a href="#delete_ids%28ids%3AArray%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method" class="signature"><strong>#delete_ids</strong>(ids : Array, only : RowCondition | Nil = <span class="n">nil</span>) : Int64</a>
+        
+          <div class="summary"><p>Deletes the rows with <em>ids</em> (soft-deletable models set <code>deleted_at</code>), only those that still meet <em>only</em> when it is given; returns how many.</p></div>
         
       </li>
     
@@ -3143,14 +3145,14 @@ application class methods are intentionally not delegated.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#update_counter_ids%28ids%3AArray%2Ccounters%3AHash%28Symbol%2CInt64%29%29%3AInt64-instance-method" class="signature"><strong>#update_counter_ids</strong>(ids : Array, counters : Hash(Symbol, Int64)) : Int64</a>
+        <a href="#update_counter_ids%28ids%3AArray%2Ccounters%3AHash%28Symbol%2CInt64%29%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method" class="signature"><strong>#update_counter_ids</strong>(ids : Array, counters : Hash(Symbol, Int64), only : RowCondition | Nil = <span class="n">nil</span>) : Int64</a>
         
-          <div class="summary"><p>Adds each amount to its counter column on the rows with <em>ids</em> (see <code><a href="../../CQL/ActiveRecord/BoundModel.html#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">#update_ids</a></code> for the chunks); returns the rows changed.</p></div>
+          <div class="summary"><p>Adds each amount to its counter column on the rows with <em>ids</em> (see <code><a href="../../CQL/ActiveRecord/BoundModel.html#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method">#update_ids</a></code> for the chunks); returns the rows changed.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method" class="signature"><strong>#update_ids</strong>(ids : Array, attrs : Hash(Symbol, DB::Any)) : Int64</a>
+        <a href="#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method" class="signature"><strong>#update_ids</strong>(ids : Array, attrs : Hash(Symbol, DB::Any), only : RowCondition | Nil = <span class="n">nil</span>) : Int64</a>
         
           <div class="summary"><p>Sets <em>attrs</em> on the rows with <em>ids</em>, one UPDATE per chunk of keys that fits the bind limit (each its own statement: wrap the call in <code><a href="../../CQL/ActiveRecord/BoundModel.html#transaction%28%2A%2Aoptions%2C%26%29-instance-method">#transaction</a></code> for all or nothing); returns the rows changed.</p></div>
         
@@ -3476,13 +3478,19 @@ application class methods are intentionally not delegated.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="delete_ids(ids:Array):Int64-instance-method">
+    <div class="entry-detail" id="delete_ids(ids:Array,only:RowCondition|Nil=nil):Int64-instance-method">
       <div class="signature">
         
-        def <strong>delete_ids</strong>(ids : Array) : Int64
+        def <strong>delete_ids</strong>(ids : Array, only : RowCondition | Nil = <span class="n">nil</span>) : Int64
 
-        <a class="method-permalink" href="#delete_ids%28ids%3AArray%29%3AInt64-instance-method">#</a>
+        <a class="method-permalink" href="#delete_ids%28ids%3AArray%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method">#</a>
       </div>
+      
+        <div class="doc">
+          
+          <p>Deletes the rows with <em>ids</em> (soft-deletable models set <code>deleted_at</code>), only those that still meet <em>only</em> when it is
+given; returns how many.</p>
+        </div>
       
       <br/>
       <div>
@@ -4206,17 +4214,17 @@ the model says.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="update_counter_ids(ids:Array,counters:Hash(Symbol,Int64)):Int64-instance-method">
+    <div class="entry-detail" id="update_counter_ids(ids:Array,counters:Hash(Symbol,Int64),only:RowCondition|Nil=nil):Int64-instance-method">
       <div class="signature">
         
-        def <strong>update_counter_ids</strong>(ids : Array, counters : Hash(Symbol, Int64)) : Int64
+        def <strong>update_counter_ids</strong>(ids : Array, counters : Hash(Symbol, Int64), only : RowCondition | Nil = <span class="n">nil</span>) : Int64
 
-        <a class="method-permalink" href="#update_counter_ids%28ids%3AArray%2Ccounters%3AHash%28Symbol%2CInt64%29%29%3AInt64-instance-method">#</a>
+        <a class="method-permalink" href="#update_counter_ids%28ids%3AArray%2Ccounters%3AHash%28Symbol%2CInt64%29%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Adds each amount to its counter column on the rows with <em>ids</em> (see <code><a href="../../CQL/ActiveRecord/BoundModel.html#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">#update_ids</a></code> for the chunks); returns the
+          <p>Adds each amount to its counter column on the rows with <em>ids</em> (see <code><a href="../../CQL/ActiveRecord/BoundModel.html#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method">#update_ids</a></code> for the chunks); returns the
 rows changed. A table's version columns go up by one too, so a stale loaded record cannot be saved over the
 new counts.</p>
         </div>
@@ -4227,19 +4235,20 @@ new counts.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="update_ids(ids:Array,attrs:Hash(Symbol,DB::Any)):Int64-instance-method">
+    <div class="entry-detail" id="update_ids(ids:Array,attrs:Hash(Symbol,DB::Any),only:RowCondition|Nil=nil):Int64-instance-method">
       <div class="signature">
         
-        def <strong>update_ids</strong>(ids : Array, attrs : Hash(Symbol, DB::Any)) : Int64
+        def <strong>update_ids</strong>(ids : Array, attrs : Hash(Symbol, DB::Any), only : RowCondition | Nil = <span class="n">nil</span>) : Int64
 
-        <a class="method-permalink" href="#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%29%3AInt64-instance-method">#</a>
+        <a class="method-permalink" href="#update_ids%28ids%3AArray%2Cattrs%3AHash%28Symbol%2CDB%3A%3AAny%29%2Conly%3ARowCondition%7CNil%3Dnil%29%3AInt64-instance-method">#</a>
       </div>
       
         <div class="doc">
           
           <p>Sets <em>attrs</em> on the rows with <em>ids</em>, one UPDATE per chunk of keys that fits the bind limit (each its own
 statement: wrap the call in <code><a href="../../CQL/ActiveRecord/BoundModel.html#transaction%28%2A%2Aoptions%2C%26%29-instance-method">#transaction</a></code> for all or nothing); returns the rows changed. The columns are
-checked first, so a wrong name raises even when no row is selected.</p>
+checked first, so a wrong name raises even when no row is selected. Given <em>only</em>, a row that no longer meets it
+is left alone.</p>
         </div>
       
       <br/>

@@ -10672,7 +10672,8 @@ Give each child a stable key (an id, not the index of a list that can reorder).
 
 An event that fails to convert (`by=many` for an `Int32`) is rejected before your handler runs and the
 state is untouched. An exception raised inside a handler is logged and reported to the browser as an
-`error` frame; outside development and test the frame carries only a generic text, never your message.
+`error` frame; outside development and test, or at a host name that is not local, the frame carries only a generic
+text, never your message.
 The component stays usable. Refuse a connection from `mount`:
 
 ```crystal
@@ -17371,6 +17372,11 @@ about it and a reference id), JSON clients the problem members `type`, `title`, 
 and `instance`.
 :::
 
+Open the app at `localhost`, a name under `.localhost` or an IP address to get the details. At any other name, such as
+`myapp.test` or a tunnel's domain, development answers errors as production does and says why the details are missing:
+a website could point its own name at your machine and read them through your browser. The log and the dev dashboard
+have the whole error either way.
+
 ## Open frames in your editor
 
 Set `AZU_EDITOR` and every frame becomes a link that opens the file at its line:
@@ -22409,6 +22415,13 @@ dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer
 one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
 and a loopback address or localhost name, as the CQL and task runners already did.
 
+**Development shows error details only at `localhost` or an IP address (security fix).** A site using the same trick could
+read the exception page of any route that raised: the message, your source, the request and the environment variables
+(redacted where the name looks like a secret). At another host name, such as `myapp.test`, an error is now answered as in
+production, with a line that says so. The rest of the app works there as before, and the log and the dashboard keep the
+whole error. Spark's error frames follow the same rule, in the test environment too. See
+[Debug exceptions](/azu/how-to/errors/debug-exceptions).
+
 **A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
 printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
 used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of
@@ -24365,7 +24378,8 @@ raise Azu::Response::Forbidden.new(context)
 `endpoint`, `method`, `params` and `headers`.
 
 `ErrorContext.from_http_context(context, request_id)` fills the request fields from an `HTTP::Server::Context`.
-Context is shown to clients only in the development environment.
+Context is shown to clients only in the development environment, at `localhost` or an IP address
+(see [Environments](/azu/reference/configuration/environments#what-depends-on-the-environment)).
 
 ### Creating custom errors
 
@@ -32511,10 +32525,10 @@ Inside a request, `Azu.current_config.env` is the environment of the app serving
 | Behaviour | Development | Test | Pipeline | Staging, Production | Others |
 |---|---|---|---|---|---|
 | `template_hot_reload?` default | on | on | on | off | off |
-| Error responses of `Rescuer` carry the request context | yes | no | no | no | no |
-| HTML error page | Azu's exception page | `error.html` | `error.html` | `error.html` | `error.html` |
+| Error responses of `Rescuer` carry the request context | at a local host name | no | no | no | no |
+| HTML error page | Azu's exception page, at a local host name | `error.html` | `error.html` | `error.html` | `error.html` |
 | Spark live views need `SPARK_SECRET` | no | no | no | **yes** | no |
-| Spark error frames carry the real message | yes | yes | no | no | no |
+| Spark error frames carry the real message | at a local host name | at a local host name | no | no | no |
 | Profiler and memory monitor (`azu/dev`) default | on | off | off | off | off |
 | `Handler::DevDashboard` (`azu/dev`) serves | yes | no, passes through | no, passes through | no, passes through | no, passes through |
 | Database SQL playground of the dashboard | allowed | no | no | no | no |
@@ -32528,7 +32542,10 @@ Notes on the rows:
   HTML clients get Azu's exception page, which triages the exception (see [Debug exceptions](/azu/how-to/errors/debug-exceptions));
   JSON clients get the same triage in an `exception` member. Elsewhere the context is `null` and HTML clients get the
   `error.html` template, for an unexpected exception too: a `500` page that shows a plain sentence about the status and
-  a reference id, never the exception's message.
+  a reference id, never the exception's message. Development answers the same way when the request's `Host` is not an IP
+  address, `localhost` or a name under `.localhost`: any site can point its own domain name at your machine (DNS
+  rebinding). Spark's error frames follow the same rule, in test too. These are the "local host names" of
+  the table.
 - Spark signs its page tokens with `SPARK_SECRET`; what happens without one in each environment is on
   [Spark configuration](/azu/reference/configuration/spark#the-secret).
 - `Handler::DevDashboard` checks `Azu.current_config.env.development?` on every request, so the environment of the app serving

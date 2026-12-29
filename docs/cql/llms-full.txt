@@ -8503,16 +8503,17 @@ User.update_all(active: true)                                 # every row the mo
 It reads the selected keys through the relation (conditions, joins, order, limit), then updates by key and by the
 relation's conditions, so a row another transaction changed in between, so that it no longer matches, is not written
 or counted: of two workers that run `Job.where(state: "ready").limit(10).update_all(state: "taken")`, each row counts
-for one. `update_counters` and `delete_all` do the same. Joins, sub-queries and raw SQL cannot be repeated in the
+for one. `update_counters` does the same, and so does `delete_all` on a model [without destroy callbacks or
+`dependent:`](/cql/how-to/data-operations/delete#delete-the-rows-a-query-matches). Joins, sub-queries and raw SQL cannot be repeated in the
 `UPDATE`: there the rows are read `FOR UPDATE` in one transaction with it, on databases with row locks. SQLite, a
-sharded schema, and a query with an outer join, `DISTINCT`, `GROUP BY` or a CTE read those without a lock. It sends one
-`UPDATE` per chunk of keys that fits the bind limit; each chunk is its own statement, so wrap the call in
-`User.transaction { ... }` for all or nothing. Values are `DB::Any` (pass a UUID as `.to_s`). A column the table does
-not declare raises `CQL::UnknownColumnError` even when no row is selected, and setting the primary key raises
-`ArgumentError`. A soft-deletable model's query skips deleted rows, so `Post.update_all(...)` leaves them
-alone; an association does not filter them (add `where(deleted_at: nil)`). The update goes by the keys read: a row
-inserted in between is not changed, and a row changed in between is updated even if it no longer matches. Run it in
-a transaction at a stricter isolation level when that matters.
+sharded schema, and a query with an outer join, `DISTINCT`, `GROUP BY`, a CTE or a sub-query in `FROM` read those
+without a lock. It sends one `UPDATE` per chunk of keys that fits the bind limit; each chunk is its own statement, so
+wrap the call in `User.transaction { ... }` for all or nothing. Values are `DB::Any` (pass a UUID as `.to_s`). A
+column the table does not declare raises `CQL::UnknownColumnError` even when no row is selected, and setting the
+primary key raises `ArgumentError`. A soft-deletable model's query skips deleted rows, so `Post.update_all(...)`
+leaves them alone; an association does not filter them (add `where(deleted_at: nil)`). The update goes by the keys
+read: a row inserted in between is not changed, and one read without a lock and changed in between is updated even if
+it no longer matches. Run it in a transaction at a stricter isolation level when that matters.
 
 ## Increment Counters
 
@@ -8583,12 +8584,20 @@ These run no callbacks and no `dependent:` strategies.
 ```crystal
 User.where(active: false).delete_all              # => 2 (Int64)
 # SELECT users.id FROM users WHERE users.active = ?
-# DELETE FROM users WHERE users.id IN (?, ?)
+# DELETE FROM users WHERE (users.active = ?) AND (users.id IN (?, ?))
 
 Post.where { created_at < 1.year.ago }.delete_all
 ```
 
 Without destroy callbacks or `dependent:` associations (or `many_to_many`), this reads the ids and deletes them with one `DELETE ... IN` per chunk of the bind limit, outside any transaction; wrap it in one if it must be all or nothing. Otherwise it loads each record and calls its `delete!`, all in one transaction, so callbacks and the [association strategies](/cql/how-to/relationships/has-many#when-the-parent-is-deleted) run.
+
+A row that another transaction changes after its id was read, so that it no longer matches:
+
+- **In bulk**, it is kept and not counted, as for [`update_all`](/cql/how-to/data-operations/update), which lists the queries that cannot check it.
+- **Record by record**, it cannot change, as the rows are read `FOR UPDATE`. SQLite has no row locks: there the other
+  write is refused, or in WAL mode this call raises `database is locked` and deletes nothing. A query with an outer
+  join, `DISTINCT`, `GROUP BY`, a CTE or a sub-query in `FROM` reads without the lock, so such a row is deleted: run the
+  call in a transaction at a stricter isolation level when that matters.
 
 ## Delete Children First
 
