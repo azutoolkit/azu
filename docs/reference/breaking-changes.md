@@ -14,6 +14,15 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
+printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
+used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of
+pages that print one beside text a request can choose. See
+[Handler::CSRF](handlers/built-in.md).
+
+**A repeated form or query key reaches an `Array` property whole.** `tags=a&tags=b` gave a contract's `tags` only `b`;
+it now holds both. Other properties still get the last value.
+
 **The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
 `humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
 also when both apps had `auth.enabled`. They are enforced now, by the mounted app's own `config.auth` when that is

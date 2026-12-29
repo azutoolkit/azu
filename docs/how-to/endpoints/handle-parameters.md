@@ -63,6 +63,8 @@ end
 `params` looks in the route parameters, then the query string, then the form body, so a body field cannot change
 what the URL addresses (`POST /users/5` with `id=1` in the body reads `5`). Use `params.query`,
 `params.path` and `params.form` to read one source only, and `params.fetch_all("tag")` for a repeated key.
+In a request contract, a property that is an `Array` gets every value of a repeated key (`tags=a&tags=b` or
+`tags[]=a&tags[]=b`); any other property gets the last one.
 
 ## Request body
 

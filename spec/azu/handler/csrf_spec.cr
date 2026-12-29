@@ -275,6 +275,34 @@ describe Azu::Handler::CSRF do
       end
     end
 
+    {% for strategy in %w[SignedDoubleSubmit DoubleSubmit] %}
+      it "gives a second page the token the browser already has, so the first page's form still works ({{ strategy.id }})" do
+        handler = Azu::Handler::CSRF.new(strategy: Azu::Handler::CSRF::Strategy::{{ strategy.id }}, secret_key: "test-secret")
+        first, _ = create_context("GET", "/posts/new")
+        token = handler.token(first)
+
+        second, _ = create_context("GET", "/comments/new", HTTP::Headers{"Cookie" => "csrf_token=#{token}"})
+        handler.token(second).should eq(token)
+        second.response.cookies["csrf_token"].value.should eq(token)
+        second.response.cookies["csrf_token"].path.should eq("/")
+      end
+    {% end %}
+
+    it "replaces a signed token that is forged, or in the second half of its life" do
+      with_fake_clock do |clock|
+        handler = Azu::Handler::CSRF.new(secret_key: "test-secret", cookie_max_age: 3600)
+        issued = handler.token(create_context("GET", "/")[0])
+        page = ->(cookie : String) { handler.token(create_context("GET", "/", HTTP::Headers{"Cookie" => "csrf_token=#{cookie}"})[0]) }
+
+        forged = "x:#{Azu::Clock.now.to_unix}:forged"
+        page.call(forged).should_not eq(forged)
+        clock.advance(29.minutes)
+        page.call(issued).should eq(issued)
+        clock.advance(2.minutes)
+        page.call(issued).should_not eq(issued)
+      end
+    end
+
     it "issues a handler's token once, under that handler's own cookie name" do
       handler = Azu::Handler::CSRF.new(cookie_name: "custom_csrf_cookie", secret_key: "my-secret-key-32-chars-long!!")
       context = HTTP::Server::Context.new(HTTP::Request.new("GET", "/form"), HTTP::Server::Response.new(IO::Memory.new))
