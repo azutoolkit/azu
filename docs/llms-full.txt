@@ -21012,6 +21012,30 @@ account.withdraw(3) # => 7
 account.withdraw(-1) # raises Azu::Contract::Violation: Account#withdraw expects amount > 0 did not hold
 ```
 
+## Compile time and run time
+
+The macros run when the program is compiled; the conditions are checked when it runs.
+
+- **Compile time.** `expects`, `ensures` and `invariant` record their blocks. When the type is complete, each method
+  they name is defined again around the original, with the checks written in. The compiler type-checks the blocks like
+  any other code and refuses a malformed contract (see [Behavior](#behavior)). It does not check that a condition
+  holds: `account.withdraw(-1)` compiles.
+- **Run time.** Every call to the method evaluates the conditions, as the [mode](#options) says.
+
+For the `Account` above, `withdraw` becomes roughly this:
+
+<!-- skip -->
+```crystal
+def withdraw(amount : Int32) : Int32
+  raise Violation unless amount > 0                # expects
+  before = balance                                 # old:
+  result = previous_def                            # the method you wrote
+  raise Violation unless result == before - amount # ensures
+  raise Violation unless balance >= 0              # invariant
+  result
+end
+```
+
 ## API
 
 ### Declaring contracts
@@ -21144,6 +21168,15 @@ their one sample value.
 
 ## Limits
 
+- A violation undoes nothing. `ensures` and `invariant` are checked after the method ran, so what it changed stays
+  changed: `Account.new(10).withdraw(20)` raises, and the balance is -10. Do not go on using an object after rescuing
+  its violation, state what must be refused up front as an `expects`, and put database writes in a transaction that
+  the exception rolls back.
+- `Off` is not entirely free. The mode is read at run time, so the wrapper stays in the program and still evaluates
+  `old:` on each call. The arguments are not inspected when every contract of the method is off.
+- A contract that is checked or logged calls `inspect` on every argument on each call, before the method runs, so that
+  the counterexample shows what the method was given. Mind this on a method that is called very often or takes large
+  arguments.
 - Only instance methods. A class method (`def self.run`) cannot have a contract.
 - A subclass does not inherit its parent's contracts as wrappers: the parent's methods are wrapped, a method the
   subclass redefines is not.
