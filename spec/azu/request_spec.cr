@@ -92,3 +92,247 @@ describe Azu::Request do
     end
   end
 end
+
+# Compiles `source` as a program that loads Azu; `other` becomes a second file of it.
+private def request_validation_compile(source : String, other : String = "") : {Bool, String}
+  dir = File.tempname("azu-request-validation")
+  Dir.mkdir_p(dir)
+  program = File.join(dir, "main.cr")
+  library = Path[File.expand_path("../../src/azu", __DIR__)].relative_to(dir).to_s
+  library = "./#{library}" unless library.starts_with?('.')
+  File.write(program, %(require "#{library}"\nrequire "./other"\n#{source}\n))
+  File.write(File.join(dir, "other.cr"), other)
+  output = IO::Memory.new
+  status = Process.run("crystal", ["build", "--no-codegen", "--no-color", program], output: output, error: output)
+  {status.success?, output.to_s}
+ensure
+  FileUtils.rm_rf(dir) if dir
+end
+
+module Azu::RequestValidateSpec
+  class PersonRequest
+    include Azu::Request
+
+    getter age : Int32
+    getter name : String
+
+    def initialize(@age = 0, @name = "Ada")
+    end
+
+    validate age, gt: 0, lt: 150
+    validate name, presence: true
+  end
+
+  class BaseRequest
+    include Azu::Request
+
+    getter age : Int32
+
+    def initialize(@age = 0)
+    end
+
+    validate age, gt: 0
+  end
+
+  class AdultRequest < BaseRequest
+    validate age, gte: 18
+  end
+end
+
+describe "Azu::Request validate" do
+  it "enforces every rule of the one validate call" do
+    [0, 150].each { |age| Azu::RequestValidateSpec::PersonRequest.new(age).valid?.should be_false }
+    [1, 149].each { |age| Azu::RequestValidateSpec::PersonRequest.new(age).valid?.should be_true }
+  end
+
+  it "keeps the rules of the other fields" do
+    Azu::RequestValidateSpec::PersonRequest.new(30, "").errors.map(&.field).should eq [:name]
+  end
+
+  it "enforces the rule a subclass declares for a field of its parent" do
+    Azu::RequestValidateSpec::AdultRequest.new(17).valid?.should be_false
+    Azu::RequestValidateSpec::AdultRequest.new(18).valid?.should be_true
+  end
+
+  it "rejects a second validate for the same field at compile time" do
+    ok, output = request_validation_compile(<<-CR
+      struct AgeRequest
+        include Azu::Request
+
+        getter age : Int32
+
+        def initialize(@age = 0)
+        end
+
+        validate age, gt: 0
+        validate age, lt: 150
+      end
+      CR
+    )
+
+    ok.should be_false
+    output.should contain "age already has validation rules; put them in one validate call"
+  end
+
+  it "allows one validate per field with several rules" do
+    ok, output = request_validation_compile(<<-CR
+      struct AgeRequest
+        include Azu::Request
+
+        getter age : Int32
+        getter name : String
+
+        def initialize(@age = 0, @name = "")
+        end
+
+        validate age, gt: 0, lt: 150
+        validate name, presence: true
+      end
+      CR
+    )
+
+    ok.should be_true, output
+  end
+
+  it "lets subclasses declare a rule for a field that a parent or a sibling validates" do
+    ok, output = request_validation_compile(<<-CR
+      class PersonRequest
+        include Azu::Request
+
+        getter age : Int32
+
+        def initialize(@age = 0)
+        end
+
+        validate age, gt: 0
+      end
+
+      class AdultRequest < PersonRequest
+        validate age, gte: 18
+      end
+
+      class SeniorRequest < PersonRequest
+        validate age, gte: 65
+      end
+      CR
+    )
+
+    ok.should be_true, output
+  end
+
+  it "rejects a second validate for the same field in a subclass" do
+    ok, output = request_validation_compile(<<-CR
+      class PersonRequest
+        include Azu::Request
+
+        getter age : Int32
+
+        def initialize(@age = 0)
+        end
+      end
+
+      class AdultRequest < PersonRequest
+        validate age, gte: 18
+        validate age, lt: 150
+      end
+      CR
+    )
+
+    ok.should be_false
+    output.should contain "age already has validation rules; put them in one validate call"
+  end
+
+  {
+    "with another field between the calls" => "validate age, gt: 0\nvalidate name, presence: true\nvalidate age, lt: 150",
+    "that repeats the same rule"           => "validate age, gt: 0\nvalidate age, gt: 0",
+    "that only names the field"            => "validate age, gt: 0\nvalidate age",
+    "when both calls name it by symbol"    => "validate :age, gt: 0\nvalidate :age, lt: 150",
+    "by symbol after a call by name"       => "validate age, gt: 0\nvalidate :age, lt: 150",
+    "by name after a call by symbol"       => "validate :age, gt: 0\nvalidate age, lt: 150",
+    "when the type is reopened"            => "validate age, gt: 0\nend\nstruct AgeRequest\nvalidate age, lt: 150",
+    "that a mixin already validates"       => "include Aged\nvalidate age, lt: 150",
+  }.each do |variant, body|
+    it "rejects a second validate #{variant}" do
+      ok, output = request_validation_compile(<<-CR
+        module Aged
+          macro included
+            validate age, gt: 0
+          end
+        end
+
+        struct AgeRequest
+          include Azu::Request
+
+          getter age : Int32
+          getter name : String
+
+          def initialize(@age = 0, @name = "")
+          end
+
+          #{body}
+        end
+        CR
+      )
+
+      ok.should be_false
+      output.should contain "Error: age already has validation rules; put them in one validate call"
+    end
+  end
+
+  it "keeps the fields of different types apart" do
+    request = <<-CR
+      include Azu::Request
+      getter age : Int32
+
+      def initialize(@age = 0)
+      end
+
+      validate age, gt: 0
+      CR
+    ok, output = request_validation_compile(<<-CR, other: "private struct SameName\n#{request}\nend")
+      private struct SameName
+        #{request}
+      end
+
+      module Admin
+        struct AgeRequest
+          #{request}
+        end
+      end
+
+      struct AgeRequest
+        #{request}
+      end
+
+      module Paged
+        macro included
+          include Azu::Request
+          getter page : Int32 = 1
+          validate page, gte: 1
+        end
+      end
+
+      struct UsersRequest
+        include Paged
+      end
+
+      struct PostsRequest
+        include Paged
+      end
+
+      class Grandparent
+        #{request}
+      end
+
+      class Parent < Grandparent
+        validate age, gte: 18
+      end
+
+      class Child < Parent
+        validate age, gte: 21
+      end
+      CR
+
+    ok.should be_true, output
+  end
+end

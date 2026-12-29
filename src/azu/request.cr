@@ -66,6 +66,7 @@ module Azu
       include JSON::Serializable
       include URI::Params::Serializable
       include Schema::Validation
+      include ::Azu::RequestValidation
 
       def error_messages
         errors.map(&.message)
@@ -75,6 +76,23 @@ module Azu
       def self.from_query(query_string : String)
         from_www_form(query_string)
       end
+    end
+  end
+
+  # :nodoc:
+  #
+  # Refuses a second `validate` for a field in the same type. A subclass resolves `SCHEMA_VALIDATIONS` to its
+  # parent's, so the fields are recorded per declaring type: a subclass may still replace a rule of its parent.
+  module RequestValidation
+    DECLARED = {} of Nil => Nil
+
+    macro validate(attribute, **options)
+      {% declared = ::Azu::RequestValidation::DECLARED[@type] || [] of Nil %}
+      {% if declared.includes?(attribute.id.stringify) %}
+        {% raise "#{attribute.id} already has validation rules; put them in one validate call" %}
+      {% end %}
+      {% ::Azu::RequestValidation::DECLARED[@type] = declared + [attribute.id.stringify] %}
+      {% SCHEMA_VALIDATIONS[attribute] = options %}
     end
   end
 
