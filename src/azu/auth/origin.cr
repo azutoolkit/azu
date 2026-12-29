@@ -31,6 +31,13 @@ module Azu
         name = host.downcase.sub(/:\d+\z/, "")
         name == "localhost" || name.ends_with?(".localhost") || !Handler::ClientAddress.parse(host).nil?
       end
+
+      # Whether *request* names a host that is not a `fixed_host?`: a page of another site may be reading the answer, so
+      # it must not carry what only a developer may see. A request without a `Host` is not a browser's.
+      def self.foreign_host?(request : HTTP::Request) : Bool
+        host = request.headers["Host"]?
+        !host.nil? && !fixed_host?(host)
+      end
     end
   end
 end

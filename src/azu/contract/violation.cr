@@ -20,6 +20,11 @@ module Azu
         self.details = JSON.parse(@counterexample.to_json) if Azu.current_config.env.development?
       end
 
+      protected def withhold : Nil
+        super
+        self.details = nil
+      end
+
       # One line for the log: the contract and its counterexample.
       def log_line : String
         values = @counterexample.join(", ") { |name, value| "#{name}=#{value}" }

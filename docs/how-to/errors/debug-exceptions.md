@@ -44,6 +44,11 @@ about it and a reference id), JSON clients the problem members `type`, `title`, 
 and `instance`.
 {% endhint %}
 
+Open the app at `localhost`, a name under `.localhost` or an IP address to get the details. At any other name, such as
+`myapp.test` or a tunnel's domain, development answers errors as production does and says why the details are missing:
+a website could point its own name at your machine and read them through your browser. The log and the dev dashboard
+have the whole error either way.
+
 ## Open frames in your editor
 
 Set `AZU_EDITOR` and every frame becomes a link that opens the file at its line:

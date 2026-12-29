@@ -229,7 +229,8 @@ raise Azu::Response::Forbidden.new(context)
 `endpoint`, `method`, `params` and `headers`.
 
 `ErrorContext.from_http_context(context, request_id)` fills the request fields from an `HTTP::Server::Context`.
-Context is shown to clients only in the development environment.
+Context is shown to clients only in the development environment, at `localhost` or an IP address
+(see [Environments](../configuration/environments.md#what-depends-on-the-environment)).
 
 ### Creating custom errors
 

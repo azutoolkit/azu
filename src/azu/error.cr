@@ -74,6 +74,18 @@ module Azu
     )
     end
 
+    # A copy that has no environment data, as every context has outside development. :nodoc:
+    def without_environment : self
+      copy = self # a struct: the assignment copies it
+      copy.forget_environment
+      copy
+    end
+
+    protected def forget_environment : Nil
+      @_load_environment = false
+      @_environment = nil
+    end
+
     # Lazy getter for environment data
     def environment : Hash(String, String)?
       return unless @_load_environment
