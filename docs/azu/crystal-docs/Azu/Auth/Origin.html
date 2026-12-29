@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.30.5">
+<meta name="crystal_docs.project_version" content="1.30.6">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Auth::Origin - azu 1.30.5</title>
+  <title>Azu::Auth::Origin - azu 1.30.6</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.30.5
+        1.30.6
       </span>
     </div>
   </div>
@@ -2386,8 +2386,8 @@
   </h2>
 
   <p>Whether a request may come from the page that sent it. An agent, a CLI or a server names no <code><a href="../../Azu/Auth/Origin.html">Origin</a></code>; a browser
-does, and a page on another site must not reach endpoints meant for agents (DNS rebinding: a name that pointed
-at the attacker's server now points at <code>localhost</code>). Used by <code><a href="../../Azu/Handler/AgentGate.html">Handler::AgentGate</a></code> and <code>MCP::Handler</code>.</p>
+does, and a page on another site must not reach endpoints meant for agents. Used by <code><a href="../../Azu/Handler/AgentGate.html">Handler::AgentGate</a></code> and
+<code>MCP::Handler</code>.</p>
 
 
 
@@ -2414,7 +2414,7 @@ at the attacker's server now points at <code>localhost</code>). Used by <code><a
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.30.5/src/azu/auth/origin.cr#L9" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/auth/origin.cr#L9" target="_blank">
         azu/auth/origin.cr
       </a>
     
@@ -2439,9 +2439,16 @@ at the attacker's server now points at <code>localhost</code>). Used by <code><a
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#allowed%3F%28request%3AHTTP%3A%3ARequest%2Callowed%3AEnumerable%28String%29%3D%5B%5DofString%29%3ABool-class-method" class="signature"><strong>.allowed?</strong>(request : HTTP::Request, allowed : Enumerable(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>) : Bool</a>
+        <a href="#allowed%3F%28request%3AHTTP%3A%3ARequest%2Callowed%3AEnumerable%28String%29%3D%5B%5DofString%2C%2A%2Cany_host%3ABool%3Dtrue%29%3ABool-class-method" class="signature"><strong>.allowed?</strong>(request : HTTP::Request, allowed : Enumerable(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>, *, any_host : Bool = <span class="n">true</span>) : Bool</a>
         
           <div class="summary"><p>True without an <code><a href="../../Azu/Auth/Origin.html">Origin</a></code> header, for an origin listed in <code>allowed</code>, and for one whose host (and port) is the <code>Host</code> the request was sent to.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fixed_host%3F%28host%3AString%29%3ABool-class-method" class="signature"><strong>.fixed_host?</strong>(host : String) : Bool</a>
+        
+          <div class="summary"><p>Whether <em>host</em> (a <code>Host</code> header, with or without a port) is an address or a name of this machine (<code>localhost</code>, <code>*.localhost</code>): what no DNS record of someone else's can point here.</p></div>
         
       </li>
     
@@ -2469,24 +2476,50 @@ at the attacker's server now points at <code>localhost</code>). Used by <code><a
     Class Method Detail
   </h2>
   
-    <div class="entry-detail" id="allowed?(request:HTTP::Request,allowed:Enumerable(String)=[]ofString):Bool-class-method">
+    <div class="entry-detail" id="allowed?(request:HTTP::Request,allowed:Enumerable(String)=[]ofString,*,any_host:Bool=true):Bool-class-method">
       <div class="signature">
         
-        def self.<strong>allowed?</strong>(request : HTTP::Request, allowed : Enumerable(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>) : Bool
+        def self.<strong>allowed?</strong>(request : HTTP::Request, allowed : Enumerable(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>, *, any_host : Bool = <span class="n">true</span>) : Bool
 
-        <a class="method-permalink" href="#allowed%3F%28request%3AHTTP%3A%3ARequest%2Callowed%3AEnumerable%28String%29%3D%5B%5DofString%29%3ABool-class-method">#</a>
+        <a class="method-permalink" href="#allowed%3F%28request%3AHTTP%3A%3ARequest%2Callowed%3AEnumerable%28String%29%3D%5B%5DofString%2C%2A%2Cany_host%3ABool%3Dtrue%29%3ABool-class-method">#</a>
       </div>
       
         <div class="doc">
           
           <p>True without an <code><a href="../../Azu/Auth/Origin.html">Origin</a></code> header, for an origin listed in <code>allowed</code>, and for one whose host (and port) is the
 <code>Host</code> the request was sent to.</p>
+<p>With <em>any_host</em> false the last rule holds only for a <code><a href="../../Azu/Auth/Origin.html#fixed_host%3F%28host%3AString%29%3ABool-class-method">.fixed_host?</a></code>. Pass it when nothing else identifies the
+caller: a site can point its own name at <code>127.0.0.1</code> (DNS rebinding), and its page's <code><a href="../../Azu/Auth/Origin.html">Origin</a></code> is then the <code>Host</code>
+too. A request that carries credentials is not such a page's: the browser has none for that name. (A principal
+every request gets, such as a guest, proves nothing.)</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.5/src/azu/auth/origin.cr#L12" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/auth/origin.cr#L17" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fixed_host?(host:String):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>fixed_host?</strong>(host : String) : Bool
+
+        <a class="method-permalink" href="#fixed_host%3F%28host%3AString%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether <em>host</em> (a <code>Host</code> header, with or without a port) is an address or a name of this machine (<code>localhost</code>,
+<code>*.localhost</code>): what no DNS record of someone else's can point here.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/auth/origin.cr#L30" target="_blank">View source</a>]
         
       </div>
     </div>

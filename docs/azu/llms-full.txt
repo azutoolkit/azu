@@ -4723,6 +4723,8 @@ end
 `params` looks in the route parameters, then the query string, then the form body, so a body field cannot change
 what the URL addresses (`POST /users/5` with `id=1` in the body reads `5`). Use `params.query`,
 `params.path` and `params.form` to read one source only, and `params.fetch_all("tag")` for a repeated key.
+In a request contract, a property that is an `Array` gets every value of a repeated key (`tags=a&tags=b` or
+`tags[]=a&tags[]=b`); any other property gets the last one.
 
 ## Request body
 
@@ -14897,6 +14899,9 @@ dashboard = Azu::Handler::DevDashboard.new("/__dev") # the SQL playground moves 
 The dashboard has no login. It serves only in development, where Azu listens on `127.0.0.1` by default. If you bind
 another address in development (`HOST=0.0.0.0`, as in a container), anyone who can reach the port sees your
 requests, SQL and configuration.
+
+Open it at `localhost`, a name under `.localhost` or an IP address. Any other name, such as `myapp.test` or a tunnel's
+domain, gets `403`: a website could point its own name at your machine and read the dashboard through your browser.
 :::
 
 ## See also
@@ -17395,7 +17400,8 @@ away. The exception page of a live request links to it (**Open in dashboard**), 
 request.
 
 The dashboard keeps the latest 100 errors; clearing its metrics forgets them. Tools can read them as JSON:
-`GET /dev-dashboard/errors.json` lists the groups, `GET /dev-dashboard/errors/<id>.json` returns one report.
+`GET /dev-dashboard/errors.json` lists the groups, `GET /dev-dashboard/errors/<id>.json` returns one report. Ask at `localhost`, a name under `.localhost` or an IP
+address: other host names get `403`.
 
 ::: info
 The **Signals** tab fills in as you turn on more instrumentation: `PERFORMANCE_MONITORING=true` adds the endpoint's
@@ -20431,7 +20437,7 @@ A hint that is left out lets the client assume the cautious default.
 | `app` | `Azu::App` | | The app whose routes are offered |
 | `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer and in the `_meta` of every result of protocol 2026-07-28 |
 | `path` | `String` | `"/mcp"` | Where the server answers |
-| `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
+| `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host (see [Origin](#behavior)) |
 | `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` and `server/discover` answers |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
 | `client_confirm` | `Azu::MCP::ClientConfirm?` | `nil` | Asks the person in the agent's client before a `confirm: true` call runs; see [Asking in the client](#asking-in-the-client). Not together with `approval` |
@@ -20465,7 +20471,12 @@ A hint that is left out lets the client assume the cautious default.
   another content type gets `415`, GET and DELETE get `405`, and a body over 1 MiB gets `413`. No session is
   kept, so any node of a cluster can answer any request.
 - **Origin.** A request with an `Origin` header is refused with `403` unless the origin is the request's own
-  host or is listed in `allowed_origins`. This protects a server on `localhost` from DNS rebinding.
+  host or is listed in `allowed_origins`. A request without an authenticated principal must also name that host by an IP
+  address, `localhost` or a name under `.localhost`: any site can point its own domain name at your machine (DNS
+  rebinding). If pages on your app's domain call the server without signing in, list the domain in `allowed_origins`. The
+  handler sees a principal only when it stands after authentication in the chain. An authenticator that gives a principal
+  to a caller without credentials (a guest, or a trusted loopback client) switches this check off: leave such callers
+  without one here.
 - **Input schema.** The contract's fields with their `validate` rules as keywords, built like the
   [OpenAPI](/azu/reference/api/openapi) request schema. For GET, DELETE and HEAD this is the query form; otherwise it is the JSON
   body. The path's parameters are required arguments. Nested types are placed in `$defs`, so every schema is
@@ -20820,7 +20831,7 @@ returns the refusal code, or nil.
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `allowed?(request, allowed = [])` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too |
+| `allowed?(request, allowed = [], *, any_host = true)` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too. With `any_host: false` the request's own host counts only when `fixed_host?(host)` is true: an IP address, `localhost` or a name under `.localhost`, which DNS rebinding cannot forge. `MCP::Handler` passes it for requests without a principal |
 
 ## Behavior
 
@@ -22385,6 +22396,27 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
+point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
+`Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
+host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
+and are not affected. See [MCP](/azu/reference/api/mcp#behavior).
+
+**The dev dashboard refuses host names that could be another site's (security fix).** The same trick could read the
+dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer only when opened by IP address, at
+`localhost` or at a name under `.localhost`; `myapp.test` or a tunnel's domain gets `403`, and there is no setting to allow
+one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
+and a loopback address or localhost name, as the CQL and task runners already did.
+
+**A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
+printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
+used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of
+pages that print one beside text a request can choose. See
+[Handler::CSRF](/azu/reference/handlers/built-in).
+
+**A repeated form or query key reaches an `Array` property whole.** `tags=a&tags=b` gave a contract's `tags` only `b`;
+it now holds both. Other properties still get the last value.
 
 **The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
 `humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
@@ -24773,8 +24805,8 @@ its own length, so place `Compression` after `Static`.
 
 ::: warning
 A compressed page that mixes a secret (a CSRF token, a session id) with text an attacker chooses leaks the secret
-through the body's size (BREACH). Azu's CSRF tokens are random per page, the usual mitigation; leave the handler out
-for pages where that is not enough.
+through the body's size (BREACH). A browser keeps one CSRF token across its pages, so leave the
+handler out for pages that print the token (or another secret) beside text a request can choose.
 :::
 
 ### Handler::CORS
@@ -24986,8 +25018,8 @@ The cookie is set with `Path=/`, so a token issued on one page reaches every pat
 then `POST /session`). Earlier versions set no `Path`, and browsers kept the cookie for the directory of the page that
 issued it only (`/auth`), so such a form was refused with `403`. A browser can hold an old cookie like that next to the new
 one until it expires (`cookie_max_age`); a request inside its directory then carries both, the longer path first, and the
-handler reads the last cookie of the name, the `Path=/` one. `SignedDoubleSubmit` and `DoubleSubmit` set a new cookie with
-every token, so they work from the first page rendered after the upgrade. `SynchronizerToken` with the cookie store reuses
+handler reads the last cookie of the name, the `Path=/` one. `SignedDoubleSubmit` and `DoubleSubmit` set the
+cookie again with every page that prints a token, so they work from the first page rendered after the upgrade. `SynchronizerToken` with the cookie store reuses
 the token a request already carries and sets no cookie: a browser that holds only an old cookie keeps its token, and a form
 posting outside that cookie's directory is refused, until the cookie expires or a page outside the directory issues a new
 token. Nothing needs to be done; see [Breaking Changes](/azu/reference/breaking-changes).
@@ -25001,7 +25033,9 @@ with a per-process key are rejected after a restart and by every other server.
 (`csrf_token`, `csrf_tag`, `csrf_metatag`), the form helpers and an endpoint's `csrf_token`. A second call for the same
 response (on any instance) returns the token already issued for it: the response's CSRF cookie, or the session's with
 `SessionTokenStore`. So every form and meta tag of one page carries the same token; a deleted, expired or other-path
-cookie is replaced. A second instance
+cookie is replaced. Across responses a browser keeps its token while it is valid, so a form in one tab still works after
+another page is opened; `SignedDoubleSubmit` issues a new one in the second half of `cookie_max_age`, or when the cookie's
+signature does not match. A second instance
 validates those tokens only if it has the same secret, strategy and token store: configure `CSRF.default` (with
 `CSRF.configure`) and put it in the chain, or at least set `CSRF_SECRET` (or `Azu::Handler::CSRF.secret_key = ...`
 before building the other instance). An instance with a different key, or a `SynchronizerToken` instance next to a
@@ -32504,7 +32538,7 @@ Notes on the rows:
   request of its own (it only records metrics), so it has nothing to gate.
 - The profiler and memory monitor exist after `require "azu/dev"`; `PERFORMANCE_PROFILING` and
   `PERFORMANCE_MEMORY_MONITORING` set them explicitly.
-- The dashboard's SQL playground is further limited to loopback clients and `config.database.playground?`.
+- The dashboard's SQL playground is further limited to loopback clients that open it at `localhost` or a loopback address, and `config.database.playground?`.
 
 Everything else, including the log level, the cache store, the port and the handler stack, is independent of the
 environment. Azu sets no log level and no cache store per environment; the configuration below does.
@@ -33433,7 +33467,11 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `{path}/sql` | The SQL playground: see [Database dashboard](/azu/reference/database-dashboard#sql-playground) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
+| `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](/azu/how-to/errors/debug-exceptions#find-every-error-in-the-dev-dashboard) |
 | Any other path | Passed to the next handler |
+
+These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
+(see [Access](#behavior)). The SQL playground and the runners ask for more.
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
 
@@ -33646,7 +33684,10 @@ warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THR
   `metrics:` you pass), which exists only with `PERFORMANCE_MONITORING=true`, and that monitor must be in the handler
   chain. Without one, building the dashboard in development logs a warning and its request panels stay empty.
 - **Access.** The page has no login of its own. In development Azu binds `127.0.0.1` unless `HOST` or `config.host`
-  says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address.
+  says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address. Open it
+  by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
+  (DNS rebinding) and read what your browser reads, so every other name gets `403`, one from `/etc/hosts` or a tunnel
+  included.
 - **CSRF.** Building the dashboard adds `{path}/sql` to `Handler::CSRF.exempt`, in every environment (see
   [App](/azu/reference/api/app#limits)).
 - **Periodic reports** run only when `Azu::CONFIG.env` is development; elsewhere `start_periodic_reporting` does nothing.
@@ -33903,6 +33944,8 @@ The card appears when the environment is development, an adapter is attached (`A
 | --- | --- |
 | No adapter, playground off, or a client that is not on a loopback address | `404` `{"error":"SQL playground is not available"}` |
 | Any method but `POST` | `405` `{"error":"POST required"}` |
+| A `Host` other than `localhost`, a name under `.localhost` or a loopback address | `403` `{"error":"Open the dashboard at localhost or 127.0.0.1 to use this"}` |
+| A client elsewhere, named by a proxy or tunnel in `X-Forwarded-For` or `Forwarded` | `403` `{"error":"Only a browser on the machine that runs the app can use this"}` |
 | No `X-Requested-With: azu-dashboard` header, or an `Origin` other than the `Host` | `403` `{"error":"Cross-origin request refused"}` |
 | A body that is not JSON (only the first 10,000 bytes are read) | `400` `{"error":"Invalid JSON body"}` |
 | Anything but one `SELECT`, `WITH` or `EXPLAIN` statement: a write, a second statement, a comment | `400` `{"error":"Only a single read-only SELECT / WITH / EXPLAIN statement is allowed (EXPLAIN works on SELECT / WITH)."}` |
@@ -34067,7 +34110,8 @@ end
 * The store is one per process and in memory: the last 2,000 statements and 200 transactions. N+1 detection sees only
   those.
 * The playground takes SQL and never writes. To run CQL, or to change data, use the [CQL Runner](/azu/reference/dev/azu-dev#tools).
-* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients only.
+* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients that open
+  the dashboard at `localhost` or a loopback address only.
 * `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:
@@ -34553,7 +34597,9 @@ end
 ```
 
 `Store::Redis.new(url = default, key = "azu:features", ttl = 5.seconds)` reads `FEATURES_REDIS_URL`, then
-`REDIS_URL`. A store of your own subclasses `Azu::Features::Store` (`get`, `put`, `delete`).
+`REDIS_URL`. A store of your own subclasses `Azu::Features::Store` (`get`, `put`, `delete`). Override
+`update` too when several fibers or nodes switch flags: the default reads, then writes, so one of two concurrent
+switches can be lost.
 
 ## Behavior
 
@@ -34571,9 +34617,10 @@ A flag is decided by the first of these that says something:
 - **Environment.** A `FEATURE_<NAME>` value that is not a boolean (`true/false`, `1/0`, `yes/no`, `on/off`)
   raises `Configuration::BootError` when the app starts.
 - **Redis.** Each node asks Redis about a flag at most once per `ttl` and uses the last answer in between, so
-  a switch reaches the other nodes within `ttl`. While Redis cannot be reached the last known answer stays
-  in use (the definition, when there is none) and a warning is logged; `enable`, `disable`, `rollout` and
-  `reset` raise.
+  a switch reaches the other nodes within `ttl`. `enable`, `disable` and `rollout` change the state Redis holds at that
+  moment, not the cached one, so switches made on two nodes at once both count. While Redis cannot be reached the
+  last known answer stays in use (the definition, when there is none) and a warning is logged; `enable`, `disable`,
+  `rollout` and `reset` raise.
 - **Unknown names.** `active?` raises `Azu::Features::UnknownFeature`: a typo is an error, not a flag that is
   quietly off.
 - **Apps.** Definitions and the store belong to the configuration (`config.features`), so two `Azu::App`s in

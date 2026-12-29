@@ -4723,6 +4723,8 @@ end
 `params` looks in the route parameters, then the query string, then the form body, so a body field cannot change
 what the URL addresses (`POST /users/5` with `id=1` in the body reads `5`). Use `params.query`,
 `params.path` and `params.form` to read one source only, and `params.fetch_all("tag")` for a repeated key.
+In a request contract, a property that is an `Array` gets every value of a repeated key (`tags=a&tags=b` or
+`tags[]=a&tags[]=b`); any other property gets the last one.
 
 ## Request body
 
@@ -14897,6 +14899,9 @@ dashboard = Azu::Handler::DevDashboard.new("/__dev") # the SQL playground moves 
 The dashboard has no login. It serves only in development, where Azu listens on `127.0.0.1` by default. If you bind
 another address in development (`HOST=0.0.0.0`, as in a container), anyone who can reach the port sees your
 requests, SQL and configuration.
+
+Open it at `localhost`, a name under `.localhost` or an IP address. Any other name, such as `myapp.test` or a tunnel's
+domain, gets `403`: a website could point its own name at your machine and read the dashboard through your browser.
 :::
 
 ## See also
@@ -17395,7 +17400,8 @@ away. The exception page of a live request links to it (**Open in dashboard**), 
 request.
 
 The dashboard keeps the latest 100 errors; clearing its metrics forgets them. Tools can read them as JSON:
-`GET /dev-dashboard/errors.json` lists the groups, `GET /dev-dashboard/errors/<id>.json` returns one report.
+`GET /dev-dashboard/errors.json` lists the groups, `GET /dev-dashboard/errors/<id>.json` returns one report. Ask at `localhost`, a name under `.localhost` or an IP
+address: other host names get `403`.
 
 ::: info
 The **Signals** tab fills in as you turn on more instrumentation: `PERFORMANCE_MONITORING=true` adds the endpoint's
@@ -20431,7 +20437,7 @@ A hint that is left out lets the client assume the cautious default.
 | `app` | `Azu::App` | | The app whose routes are offered |
 | `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer and in the `_meta` of every result of protocol 2026-07-28 |
 | `path` | `String` | `"/mcp"` | Where the server answers |
-| `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
+| `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host (see [Origin](#behavior)) |
 | `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` and `server/discover` answers |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
 | `client_confirm` | `Azu::MCP::ClientConfirm?` | `nil` | Asks the person in the agent's client before a `confirm: true` call runs; see [Asking in the client](#asking-in-the-client). Not together with `approval` |
@@ -20465,7 +20471,12 @@ A hint that is left out lets the client assume the cautious default.
   another content type gets `415`, GET and DELETE get `405`, and a body over 1 MiB gets `413`. No session is
   kept, so any node of a cluster can answer any request.
 - **Origin.** A request with an `Origin` header is refused with `403` unless the origin is the request's own
-  host or is listed in `allowed_origins`. This protects a server on `localhost` from DNS rebinding.
+  host or is listed in `allowed_origins`. A request without an authenticated principal must also name that host by an IP
+  address, `localhost` or a name under `.localhost`: any site can point its own domain name at your machine (DNS
+  rebinding). If pages on your app's domain call the server without signing in, list the domain in `allowed_origins`. The
+  handler sees a principal only when it stands after authentication in the chain. An authenticator that gives a principal
+  to a caller without credentials (a guest, or a trusted loopback client) switches this check off: leave such callers
+  without one here.
 - **Input schema.** The contract's fields with their `validate` rules as keywords, built like the
   [OpenAPI](/azu/reference/api/openapi) request schema. For GET, DELETE and HEAD this is the query form; otherwise it is the JSON
   body. The path's parameters are required arguments. Nested types are placed in `$defs`, so every schema is
@@ -20820,7 +20831,7 @@ returns the refusal code, or nil.
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `allowed?(request, allowed = [])` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too |
+| `allowed?(request, allowed = [], *, any_host = true)` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too. With `any_host: false` the request's own host counts only when `fixed_host?(host)` is true: an IP address, `localhost` or a name under `.localhost`, which DNS rebinding cannot forge. `MCP::Handler` passes it for requests without a principal |
 
 ## Behavior
 
@@ -22385,6 +22396,27 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
+point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
+`Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
+host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
+and are not affected. See [MCP](/azu/reference/api/mcp#behavior).
+
+**The dev dashboard refuses host names that could be another site's (security fix).** The same trick could read the
+dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer only when opened by IP address, at
+`localhost` or at a name under `.localhost`; `myapp.test` or a tunnel's domain gets `403`, and there is no setting to allow
+one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
+and a loopback address or localhost name, as the CQL and task runners already did.
+
+**A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
+printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
+used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of
+pages that print one beside text a request can choose. See
+[Handler::CSRF](/azu/reference/handlers/built-in).
+
+**A repeated form or query key reaches an `Array` property whole.** `tags=a&tags=b` gave a contract's `tags` only `b`;
+it now holds both. Other properties still get the last value.
 
 **The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
 `humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
@@ -24773,8 +24805,8 @@ its own length, so place `Compression` after `Static`.
 
 ::: warning
 A compressed page that mixes a secret (a CSRF token, a session id) with text an attacker chooses leaks the secret
-through the body's size (BREACH). Azu's CSRF tokens are random per page, the usual mitigation; leave the handler out
-for pages where that is not enough.
+through the body's size (BREACH). A browser keeps one CSRF token across its pages, so leave the
+handler out for pages that print the token (or another secret) beside text a request can choose.
 :::
 
 ### Handler::CORS
@@ -24986,8 +25018,8 @@ The cookie is set with `Path=/`, so a token issued on one page reaches every pat
 then `POST /session`). Earlier versions set no `Path`, and browsers kept the cookie for the directory of the page that
 issued it only (`/auth`), so such a form was refused with `403`. A browser can hold an old cookie like that next to the new
 one until it expires (`cookie_max_age`); a request inside its directory then carries both, the longer path first, and the
-handler reads the last cookie of the name, the `Path=/` one. `SignedDoubleSubmit` and `DoubleSubmit` set a new cookie with
-every token, so they work from the first page rendered after the upgrade. `SynchronizerToken` with the cookie store reuses
+handler reads the last cookie of the name, the `Path=/` one. `SignedDoubleSubmit` and `DoubleSubmit` set the
+cookie again with every page that prints a token, so they work from the first page rendered after the upgrade. `SynchronizerToken` with the cookie store reuses
 the token a request already carries and sets no cookie: a browser that holds only an old cookie keeps its token, and a form
 posting outside that cookie's directory is refused, until the cookie expires or a page outside the directory issues a new
 token. Nothing needs to be done; see [Breaking Changes](/azu/reference/breaking-changes).
@@ -25001,7 +25033,9 @@ with a per-process key are rejected after a restart and by every other server.
 (`csrf_token`, `csrf_tag`, `csrf_metatag`), the form helpers and an endpoint's `csrf_token`. A second call for the same
 response (on any instance) returns the token already issued for it: the response's CSRF cookie, or the session's with
 `SessionTokenStore`. So every form and meta tag of one page carries the same token; a deleted, expired or other-path
-cookie is replaced. A second instance
+cookie is replaced. Across responses a browser keeps its token while it is valid, so a form in one tab still works after
+another page is opened; `SignedDoubleSubmit` issues a new one in the second half of `cookie_max_age`, or when the cookie's
+signature does not match. A second instance
 validates those tokens only if it has the same secret, strategy and token store: configure `CSRF.default` (with
 `CSRF.configure`) and put it in the chain, or at least set `CSRF_SECRET` (or `Azu::Handler::CSRF.secret_key = ...`
 before building the other instance). An instance with a different key, or a `SynchronizerToken` instance next to a
@@ -32504,7 +32538,7 @@ Notes on the rows:
   request of its own (it only records metrics), so it has nothing to gate.
 - The profiler and memory monitor exist after `require "azu/dev"`; `PERFORMANCE_PROFILING` and
   `PERFORMANCE_MEMORY_MONITORING` set them explicitly.
-- The dashboard's SQL playground is further limited to loopback clients and `config.database.playground?`.
+- The dashboard's SQL playground is further limited to loopback clients that open it at `localhost` or a loopback address, and `config.database.playground?`.
 
 Everything else, including the log level, the cache store, the port and the handler stack, is independent of the
 environment. Azu sets no log level and no cache store per environment; the configuration below does.
@@ -33433,7 +33467,11 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `{path}/sql` | The SQL playground: see [Database dashboard](/azu/reference/database-dashboard#sql-playground) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
+| `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](/azu/how-to/errors/debug-exceptions#find-every-error-in-the-dev-dashboard) |
 | Any other path | Passed to the next handler |
+
+These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
+(see [Access](#behavior)). The SQL playground and the runners ask for more.
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
 
@@ -33646,7 +33684,10 @@ warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THR
   `metrics:` you pass), which exists only with `PERFORMANCE_MONITORING=true`, and that monitor must be in the handler
   chain. Without one, building the dashboard in development logs a warning and its request panels stay empty.
 - **Access.** The page has no login of its own. In development Azu binds `127.0.0.1` unless `HOST` or `config.host`
-  says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address.
+  says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address. Open it
+  by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
+  (DNS rebinding) and read what your browser reads, so every other name gets `403`, one from `/etc/hosts` or a tunnel
+  included.
 - **CSRF.** Building the dashboard adds `{path}/sql` to `Handler::CSRF.exempt`, in every environment (see
   [App](/azu/reference/api/app#limits)).
 - **Periodic reports** run only when `Azu::CONFIG.env` is development; elsewhere `start_periodic_reporting` does nothing.
@@ -33903,6 +33944,8 @@ The card appears when the environment is development, an adapter is attached (`A
 | --- | --- |
 | No adapter, playground off, or a client that is not on a loopback address | `404` `{"error":"SQL playground is not available"}` |
 | Any method but `POST` | `405` `{"error":"POST required"}` |
+| A `Host` other than `localhost`, a name under `.localhost` or a loopback address | `403` `{"error":"Open the dashboard at localhost or 127.0.0.1 to use this"}` |
+| A client elsewhere, named by a proxy or tunnel in `X-Forwarded-For` or `Forwarded` | `403` `{"error":"Only a browser on the machine that runs the app can use this"}` |
 | No `X-Requested-With: azu-dashboard` header, or an `Origin` other than the `Host` | `403` `{"error":"Cross-origin request refused"}` |
 | A body that is not JSON (only the first 10,000 bytes are read) | `400` `{"error":"Invalid JSON body"}` |
 | Anything but one `SELECT`, `WITH` or `EXPLAIN` statement: a write, a second statement, a comment | `400` `{"error":"Only a single read-only SELECT / WITH / EXPLAIN statement is allowed (EXPLAIN works on SELECT / WITH)."}` |
@@ -34067,7 +34110,8 @@ end
 * The store is one per process and in memory: the last 2,000 statements and 200 transactions. N+1 detection sees only
   those.
 * The playground takes SQL and never writes. To run CQL, or to change data, use the [CQL Runner](/azu/reference/dev/azu-dev#tools).
-* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients only.
+* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients that open
+  the dashboard at `localhost` or a loopback address only.
 * `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:
@@ -34553,7 +34597,9 @@ end
 ```
 
 `Store::Redis.new(url = default, key = "azu:features", ttl = 5.seconds)` reads `FEATURES_REDIS_URL`, then
-`REDIS_URL`. A store of your own subclasses `Azu::Features::Store` (`get`, `put`, `delete`).
+`REDIS_URL`. A store of your own subclasses `Azu::Features::Store` (`get`, `put`, `delete`). Override
+`update` too when several fibers or nodes switch flags: the default reads, then writes, so one of two concurrent
+switches can be lost.
 
 ## Behavior
 
@@ -34571,9 +34617,10 @@ A flag is decided by the first of these that says something:
 - **Environment.** A `FEATURE_<NAME>` value that is not a boolean (`true/false`, `1/0`, `yes/no`, `on/off`)
   raises `Configuration::BootError` when the app starts.
 - **Redis.** Each node asks Redis about a flag at most once per `ttl` and uses the last answer in between, so
-  a switch reaches the other nodes within `ttl`. While Redis cannot be reached the last known answer stays
-  in use (the definition, when there is none) and a warning is logged; `enable`, `disable`, `rollout` and
-  `reset` raise.
+  a switch reaches the other nodes within `ttl`. `enable`, `disable` and `rollout` change the state Redis holds at that
+  moment, not the cached one, so switches made on two nodes at once both count. While Redis cannot be reached the
+  last known answer stays in use (the definition, when there is none) and a warning is logged; `enable`, `disable`,
+  `rollout` and `reset` raise.
 - **Unknown names.** `active?` raises `Azu::Features::UnknownFeature`: a typo is an error, not a flag that is
   quietly off.
 - **Apps.** Definitions and the store belong to the configuration (`config.features`), so two `Azu::App`s in
@@ -42454,12 +42501,12 @@ end
 
 ```crystal
 user = User.find!(1)
-user.delete!       # => true: UPDATE users SET deleted_at = ? WHERE users.id = ?
+user.delete!       # => true: UPDATE users SET deleted_at = ? WHERE users.id = ? AND users.deleted_at IS NULL
 user.deleted?      # => true
 user.deleted_at    # => 2026-10-26 10:30:00Z
 user.delete!       # => false: already deleted, no callbacks, deleted_at kept
 
-user.restore!      # => true: the same UPDATE, binding NULL; false, and still deleted?, when the row is gone
+user.restore!      # => true: the same UPDATE, binding NULL, of a deleted row; false, and still deleted?, when it is gone or already restored
 user.deleted?      # => false
 
 User.delete!(1)                            # => Bool, through the instance delete!
@@ -42475,6 +42522,8 @@ The instance, `delete!(id)` and `delete_by!` run `before_destroy`/`around_destro
 Rows already soft deleted keep their first `deleted_at` and are not counted, also through `with_deleted.delete_all` and `delete_ids`.
 
 ::: info
+When two copies of a record are deleted (two requests, two processes), one `delete!` returns true; the other returns false, changes no counter cache and runs no `after_destroy` (its `before_destroy` and `dependent:` strategies have run by then). `restore!` works the same way.
+
 A soft-deleted record reports `persisted? == false`. `save` on it still updates its row, which stays deleted; call `restore!` to bring it back.
 :::
 
@@ -42720,7 +42769,7 @@ user.saved_change(:name)               # => {"Ada", "Ada Lovelace"}
 user.attribute_before_last_save(:name) # => "Ada"
 ```
 
-`save`, `save!`, `update!` and the instance `create!` keep what they wrote (`User.create!(**fields)` reads the row back, so its record has none); an insert lists the new id and every value that is not nil, with `nil` as the old value. A save that changed nothing leaves `saved_changes` empty; a failed save and a write in place (`increment!`, `update_columns`) leave it as it was, and a rolled-back save of a class model puts back the previous one (a struct model keeps the rolled-back changes: call `reload!`). `reload!` and `clear_changes_information` empty it.
+`save`, `save!`, `update!` and the instance `create!` keep what they wrote (`User.create!(**fields)` reads the row back, so its record has none); an insert lists the new id and every value that is not nil, with `nil` as the old value. A save that changed nothing leaves `saved_changes` empty; a failed save and a write in place (`increment!`, `update_columns`) leave it as it was. A write in place that rolls back leaves its columns changed on a class model, so the next save sends them. A rolled-back save of a class model puts back the previous `saved_changes` (a struct model keeps the rolled-back changes: call `reload!`). `reload!` and `clear_changes_information` empty it.
 
 ## Save Only What Changed
 
@@ -44054,6 +44103,10 @@ user.delete_profile                      # => Bool, per dependent:
 user.clear_profile                       # => Bool, sets user_id to nil and saves the profile
 ```
 
+`create_profile` and the writer replace the old profile in one transaction: when the new one cannot be saved (it is
+invalid, or the database refuses it), the error is raised and the user keeps the old profile, in the database and in
+memory. On a sharded schema that holds while both profiles are on one shard.
+
 ## Save the Profile With a New User
 
 `create_profile`, `build_profile` and the writer need a saved user. With `autosave: true` the writer and
@@ -45141,6 +45194,7 @@ User.where(age: 18...65).all                       # ... WHERE (users.age >= ?) 
 User.where(age: 18..).all                          # ... WHERE users.age >= ?
 User.where(role: ["admin", "moderator"]).all       # ... WHERE users.role IN (?, ?)
 User.where(role: [] of String).all                 # ... WHERE 1 = 0: an empty list matches no row
+User.where(role: ["admin", nil]).all               # ... WHERE (users.role IN (?) OR users.role IS NULL)
 User.where(deleted_at: nil).all                    # ... WHERE users.deleted_at IS NULL
 ```
 
@@ -46921,6 +46975,7 @@ AppDB.query.from(:customers).right(:orders) { |j| j.orders.customer_id.eq(j.cust
 #   foreign_key :customer_id, references: :customers
 AppDB.query.from(:customers).left(:orders).select(customers: [:name], orders: [:id])
 # SELECT customers.name, orders.id FROM customers LEFT JOIN orders ON orders.customer_id = customers.id
+AppDB.query.from(:orders).join(:customers) # the same key from the other side: ... INNER JOIN customers ON orders.customer_id = customers.id
 AppDB.query.from(customers: :c).right(orders: :o) # aliases: ... FROM customers AS c RIGHT JOIN orders AS o ON o.customer_id = c.id
 # No such foreign key: ArgumentError "Could not find a foreign key relationship between ..."
 ```
@@ -47626,7 +47681,12 @@ user.posts.update_all(published: false)                       # the user's posts
 User.update_all(active: true)                                 # every row the model's query selects
 ```
 
-It reads the selected keys through the relation (conditions, joins, order, limit), then updates by key, one
+It reads the selected keys through the relation (conditions, joins, order, limit), then updates by key and by the
+relation's conditions, so a row another transaction changed in between, so that it no longer matches, is not written
+or counted: of two workers that run `Job.where(state: "ready").limit(10).update_all(state: "taken")`, each row counts
+for one. `update_counters` and `delete_all` do the same. Joins, sub-queries and raw SQL cannot be repeated in the
+`UPDATE`: there the rows are read `FOR UPDATE` in one transaction with it, on databases with row locks. SQLite, a
+sharded schema, and a query with an outer join, `DISTINCT`, `GROUP BY` or a CTE read those without a lock. It sends one
 `UPDATE` per chunk of keys that fits the bind limit; each chunk is its own statement, so wrap the call in
 `User.transaction { ... }` for all or nothing. Values are `DB::Any` (pass a UUID as `.to_s`). A column the table does
 not declare raises `CQL::UnknownColumnError` even when no row is selected, and setting the primary key raises
@@ -52395,6 +52455,9 @@ cache.increment_version("posts")      # => 1, INCR "myapp:version:posts"
 cache.get_version("posts")            # => 1
 ```
 
+Invalidating a tag is one step in Redis, so an entry tagged at the same moment is deleted with the others or stays
+under its tag for the next call.
+
 [Fragment Cache and Tag Invalidation](/cql/how-to/caching/query-cache#fragment-cache-and-tag-invalidation) tags entries for you.
 
 ## Verify the Connection
@@ -56114,7 +56177,7 @@ Done means implemented and covered by the spec listed. Partial names what is mis
 | import (bulk INSERT with batch_size, update_on_duplicate, ignore_on_duplicate) | Done | `spec/patterns/active_record/insert_all_spec.cr`, `spec/patterns/active_record/upsert_all_spec.cr` | — | — |
 | insert_all / insert_all! (AR8 bulk insert without callbacks) | Done | `spec/patterns/active_record/insert_all_spec.cr` | — | — |
 | upsert_all / upsert_all! (AR8 bulk upsert) | Done | `spec/patterns/active_record/upsert_all_spec.cr` | — | — |
-| update_all (bulk UPDATE via query builder) | Partial | `spec/operations/active_record/updateable_spec.cr`, `spec/patterns/active_record/custom_primary_key_spec.cr`, `spec/patterns/active_record/scoped_update_all_spec.cr` | Relation update_all reads the keys, then updates by key (two statements, not one UPDATE with a subquery); no SQL expressions as values (update_all("count = count + 1")). | Phase 6 (persistence and associations) |
+| update_all (bulk UPDATE via query builder) | Partial | `spec/operations/active_record/updateable_spec.cr`, `spec/patterns/active_record/custom_primary_key_spec.cr`, `spec/patterns/active_record/scoped_update_all_spec.cr` | Relation update_all reads the keys, then updates by key and by the relation's conditions (two statements, not one UPDATE with a subquery); no SQL expressions as values (update_all("count = count + 1")). | Phase 6 (persistence and associations) |
 | delete_all (bulk DELETE, skips callbacks) | Done | `spec/patterns/active_record/deleteable_spec.cr`, `spec/patterns/active_record/query_builder_spec.cr`, `spec/patterns/active_record/queryable_spec.cr` | — | — |
 | destroy_by / delete_by (conditional bulk destroy/delete) | Partial | `spec/patterns/active_record/deleteable_spec.cr`, `spec/operations/active_record/deleteable_spec.cr` | delete_by! exists; destroy_by (load and run callbacks per record) is missing (closest: where(...).delete_all). | Phase 6 (persistence and associations) |
 | Dirty tracking (changed?, changes, attribute_was, per-attribute helpers) | Partial | `spec/patterns/active_record/dirty_tracking_spec.cr`, `spec/patterns/active_record/saved_changes_spec.cr` | Opt-in DirtyTracking gives changed?, changes, attribute_changed?(name), attribute_was(name), changed_columns; no generated &lt;attr>_was / &lt;attr>_changed? / &lt;attr>_change methods. | Phase 6 (persistence and associations) |
@@ -58229,7 +58292,7 @@ The ActiveRecord layer picks the query that does the least work:
 | `find_each`, `find_in_batches` | Keyset pages, `WHERE ... AND users.id > ? ORDER BY users.id LIMIT ?`, so each batch costs the same however deep it is. A query with its own order, select, distinct, group or having falls back to `LIMIT ? OFFSET ?` pages. |
 | `preload` | One query per association for `has_many`, `belongs_to` and `has_one`, split into `IN (...)` chunks that fit `Dialect#max_bind_params`. |
 | `insert_all`, `upsert_all`, `insert_<name>_all` | Multi-row `INSERT` statements, sized to fit `max_bind_params`. |
-| `delete_all` on a query | One `SELECT` of the matching ids, then `DELETE ... WHERE id IN (...)` per chunk. A model with destroy callbacks, a `dependent:` association or a `many_to_many` deletes record by record. |
+| `delete_all` on a query | One `SELECT` of the matching ids, then `DELETE ... WHERE <conditions> AND id IN (...)` per chunk (with joins, sub-queries or raw SQL the rows are locked as they are read instead). A model with destroy callbacks, a `dependent:` association or a `many_to_many` deletes record by record. |
 | `create!` on PostgreSQL and CockroachDB | The new row is read back with `INSERT ... RETURNING` (`Dialect#supports_returning?`), one round trip instead of two, unless the model defines its own `self.query`. |
 | `save` with `CQL::ActiveRecord::DirtyTracking` | Only the changed columns, and no `UPDATE` at all when nothing changed. |
 

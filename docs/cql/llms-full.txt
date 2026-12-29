@@ -3320,12 +3320,12 @@ end
 
 ```crystal
 user = User.find!(1)
-user.delete!       # => true: UPDATE users SET deleted_at = ? WHERE users.id = ?
+user.delete!       # => true: UPDATE users SET deleted_at = ? WHERE users.id = ? AND users.deleted_at IS NULL
 user.deleted?      # => true
 user.deleted_at    # => 2026-10-26 10:30:00Z
 user.delete!       # => false: already deleted, no callbacks, deleted_at kept
 
-user.restore!      # => true: the same UPDATE, binding NULL; false, and still deleted?, when the row is gone
+user.restore!      # => true: the same UPDATE, binding NULL, of a deleted row; false, and still deleted?, when it is gone or already restored
 user.deleted?      # => false
 
 User.delete!(1)                            # => Bool, through the instance delete!
@@ -3341,6 +3341,8 @@ The instance, `delete!(id)` and `delete_by!` run `before_destroy`/`around_destro
 Rows already soft deleted keep their first `deleted_at` and are not counted, also through `with_deleted.delete_all` and `delete_ids`.
 
 ::: info
+When two copies of a record are deleted (two requests, two processes), one `delete!` returns true; the other returns false, changes no counter cache and runs no `after_destroy` (its `before_destroy` and `dependent:` strategies have run by then). `restore!` works the same way.
+
 A soft-deleted record reports `persisted? == false`. `save` on it still updates its row, which stays deleted; call `restore!` to bring it back.
 :::
 
@@ -3586,7 +3588,7 @@ user.saved_change(:name)               # => {"Ada", "Ada Lovelace"}
 user.attribute_before_last_save(:name) # => "Ada"
 ```
 
-`save`, `save!`, `update!` and the instance `create!` keep what they wrote (`User.create!(**fields)` reads the row back, so its record has none); an insert lists the new id and every value that is not nil, with `nil` as the old value. A save that changed nothing leaves `saved_changes` empty; a failed save and a write in place (`increment!`, `update_columns`) leave it as it was, and a rolled-back save of a class model puts back the previous one (a struct model keeps the rolled-back changes: call `reload!`). `reload!` and `clear_changes_information` empty it.
+`save`, `save!`, `update!` and the instance `create!` keep what they wrote (`User.create!(**fields)` reads the row back, so its record has none); an insert lists the new id and every value that is not nil, with `nil` as the old value. A save that changed nothing leaves `saved_changes` empty; a failed save and a write in place (`increment!`, `update_columns`) leave it as it was. A write in place that rolls back leaves its columns changed on a class model, so the next save sends them. A rolled-back save of a class model puts back the previous `saved_changes` (a struct model keeps the rolled-back changes: call `reload!`). `reload!` and `clear_changes_information` empty it.
 
 ## Save Only What Changed
 
@@ -4920,6 +4922,10 @@ user.delete_profile                      # => Bool, per dependent:
 user.clear_profile                       # => Bool, sets user_id to nil and saves the profile
 ```
 
+`create_profile` and the writer replace the old profile in one transaction: when the new one cannot be saved (it is
+invalid, or the database refuses it), the error is raised and the user keeps the old profile, in the database and in
+memory. On a sharded schema that holds while both profiles are on one shard.
+
 ## Save the Profile With a New User
 
 `create_profile`, `build_profile` and the writer need a saved user. With `autosave: true` the writer and
@@ -6007,6 +6013,7 @@ User.where(age: 18...65).all                       # ... WHERE (users.age >= ?) 
 User.where(age: 18..).all                          # ... WHERE users.age >= ?
 User.where(role: ["admin", "moderator"]).all       # ... WHERE users.role IN (?, ?)
 User.where(role: [] of String).all                 # ... WHERE 1 = 0: an empty list matches no row
+User.where(role: ["admin", nil]).all               # ... WHERE (users.role IN (?) OR users.role IS NULL)
 User.where(deleted_at: nil).all                    # ... WHERE users.deleted_at IS NULL
 ```
 
@@ -7787,6 +7794,7 @@ AppDB.query.from(:customers).right(:orders) { |j| j.orders.customer_id.eq(j.cust
 #   foreign_key :customer_id, references: :customers
 AppDB.query.from(:customers).left(:orders).select(customers: [:name], orders: [:id])
 # SELECT customers.name, orders.id FROM customers LEFT JOIN orders ON orders.customer_id = customers.id
+AppDB.query.from(:orders).join(:customers) # the same key from the other side: ... INNER JOIN customers ON orders.customer_id = customers.id
 AppDB.query.from(customers: :c).right(orders: :o) # aliases: ... FROM customers AS c RIGHT JOIN orders AS o ON o.customer_id = c.id
 # No such foreign key: ArgumentError "Could not find a foreign key relationship between ..."
 ```
@@ -8492,7 +8500,12 @@ user.posts.update_all(published: false)                       # the user's posts
 User.update_all(active: true)                                 # every row the model's query selects
 ```
 
-It reads the selected keys through the relation (conditions, joins, order, limit), then updates by key, one
+It reads the selected keys through the relation (conditions, joins, order, limit), then updates by key and by the
+relation's conditions, so a row another transaction changed in between, so that it no longer matches, is not written
+or counted: of two workers that run `Job.where(state: "ready").limit(10).update_all(state: "taken")`, each row counts
+for one. `update_counters` and `delete_all` do the same. Joins, sub-queries and raw SQL cannot be repeated in the
+`UPDATE`: there the rows are read `FOR UPDATE` in one transaction with it, on databases with row locks. SQLite, a
+sharded schema, and a query with an outer join, `DISTINCT`, `GROUP BY` or a CTE read those without a lock. It sends one
 `UPDATE` per chunk of keys that fits the bind limit; each chunk is its own statement, so wrap the call in
 `User.transaction { ... }` for all or nothing. Values are `DB::Any` (pass a UUID as `.to_s`). A column the table does
 not declare raises `CQL::UnknownColumnError` even when no row is selected, and setting the primary key raises
@@ -13261,6 +13274,9 @@ cache.increment_version("posts")      # => 1, INCR "myapp:version:posts"
 cache.get_version("posts")            # => 1
 ```
 
+Invalidating a tag is one step in Redis, so an entry tagged at the same moment is deleted with the others or stays
+under its tag for the next call.
+
 [Fragment Cache and Tag Invalidation](/cql/how-to/caching/query-cache#fragment-cache-and-tag-invalidation) tags entries for you.
 
 ## Verify the Connection
@@ -16980,7 +16996,7 @@ Done means implemented and covered by the spec listed. Partial names what is mis
 | import (bulk INSERT with batch_size, update_on_duplicate, ignore_on_duplicate) | Done | `spec/patterns/active_record/insert_all_spec.cr`, `spec/patterns/active_record/upsert_all_spec.cr` | — | — |
 | insert_all / insert_all! (AR8 bulk insert without callbacks) | Done | `spec/patterns/active_record/insert_all_spec.cr` | — | — |
 | upsert_all / upsert_all! (AR8 bulk upsert) | Done | `spec/patterns/active_record/upsert_all_spec.cr` | — | — |
-| update_all (bulk UPDATE via query builder) | Partial | `spec/operations/active_record/updateable_spec.cr`, `spec/patterns/active_record/custom_primary_key_spec.cr`, `spec/patterns/active_record/scoped_update_all_spec.cr` | Relation update_all reads the keys, then updates by key (two statements, not one UPDATE with a subquery); no SQL expressions as values (update_all("count = count + 1")). | Phase 6 (persistence and associations) |
+| update_all (bulk UPDATE via query builder) | Partial | `spec/operations/active_record/updateable_spec.cr`, `spec/patterns/active_record/custom_primary_key_spec.cr`, `spec/patterns/active_record/scoped_update_all_spec.cr` | Relation update_all reads the keys, then updates by key and by the relation's conditions (two statements, not one UPDATE with a subquery); no SQL expressions as values (update_all("count = count + 1")). | Phase 6 (persistence and associations) |
 | delete_all (bulk DELETE, skips callbacks) | Done | `spec/patterns/active_record/deleteable_spec.cr`, `spec/patterns/active_record/query_builder_spec.cr`, `spec/patterns/active_record/queryable_spec.cr` | — | — |
 | destroy_by / delete_by (conditional bulk destroy/delete) | Partial | `spec/patterns/active_record/deleteable_spec.cr`, `spec/operations/active_record/deleteable_spec.cr` | delete_by! exists; destroy_by (load and run callbacks per record) is missing (closest: where(...).delete_all). | Phase 6 (persistence and associations) |
 | Dirty tracking (changed?, changes, attribute_was, per-attribute helpers) | Partial | `spec/patterns/active_record/dirty_tracking_spec.cr`, `spec/patterns/active_record/saved_changes_spec.cr` | Opt-in DirtyTracking gives changed?, changes, attribute_changed?(name), attribute_was(name), changed_columns; no generated &lt;attr>_was / &lt;attr>_changed? / &lt;attr>_change methods. | Phase 6 (persistence and associations) |
@@ -19095,7 +19111,7 @@ The ActiveRecord layer picks the query that does the least work:
 | `find_each`, `find_in_batches` | Keyset pages, `WHERE ... AND users.id > ? ORDER BY users.id LIMIT ?`, so each batch costs the same however deep it is. A query with its own order, select, distinct, group or having falls back to `LIMIT ? OFFSET ?` pages. |
 | `preload` | One query per association for `has_many`, `belongs_to` and `has_one`, split into `IN (...)` chunks that fit `Dialect#max_bind_params`. |
 | `insert_all`, `upsert_all`, `insert_<name>_all` | Multi-row `INSERT` statements, sized to fit `max_bind_params`. |
-| `delete_all` on a query | One `SELECT` of the matching ids, then `DELETE ... WHERE id IN (...)` per chunk. A model with destroy callbacks, a `dependent:` association or a `many_to_many` deletes record by record. |
+| `delete_all` on a query | One `SELECT` of the matching ids, then `DELETE ... WHERE <conditions> AND id IN (...)` per chunk (with joins, sub-queries or raw SQL the rows are locked as they are read instead). A model with destroy callbacks, a `dependent:` association or a `many_to_many` deletes record by record. |
 | `create!` on PostgreSQL and CockroachDB | The new row is read back with `INSERT ... RETURNING` (`Dialect#supports_returning?`), one round trip instead of two, unless the model defines its own `self.query`. |
 | `save` with `CQL::ActiveRecord::DirtyTracking` | Only the changed columns, and no `UPDATE` at all when nothing changed. |
 

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.30.5">
+<meta name="crystal_docs.project_version" content="1.30.6">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Handler::Compression - azu 1.30.5</title>
+  <title>Azu::Handler::Compression - azu 1.30.6</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.30.5
+        1.30.6
       </span>
     </div>
   </div>
@@ -2395,8 +2395,8 @@ buffers, so the client would see events late or in batches) and that every respo
 marked <code><a href="../../Azu/Cache.html">Cache</a>-Control: no-transform</code> must reach the client as they are; one known to be shorter than
 <code><a href="../../Azu/Handler/Compression.html#MINIMUM_SIZE">MINIMUM_SIZE</a></code> would hardly get smaller.</p>
 <p>A compressed page that mixes a secret (a CSRF token, a session id) with text an attacker chooses is open to
-BREACH: the size of the body leaks the secret byte by byte. Azu's CSRF tokens are random per page (the signed
-token changes with every issue), which is the usual mitigation; leave the handler out for pages where it is not enough.</p>
+BREACH: the size of the body leaks the secret byte by byte. A browser keeps one CSRF token across its pages,
+so leave the handler out for pages that print the token, or another secret, beside text a request can choose.</p>
 
 
 
@@ -2423,7 +2423,7 @@ token changes with every issue), which is the usual mitigation; leave the handle
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.30.5/src/azu/handler/compression.cr#L18" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/handler/compression.cr#L18" target="_blank">
         azu/handler/compression.cr
       </a>
     
@@ -2599,7 +2599,7 @@ token changes with every issue), which is the usual mitigation; leave the handle
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.5/src/azu/handler/compression.cr#L22" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.30.6/src/azu/handler/compression.cr#L22" target="_blank">View source</a>]
         
       </div>
     </div>
