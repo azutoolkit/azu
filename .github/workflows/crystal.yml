@@ -191,10 +191,9 @@ jobs:
       - name: Lint
         run: crystal run lib/ameba/bin/ameba.cr -- --no-color -f progress ./src
 
-      # Every spec file, not a hand-picked list: a file that is not listed here is a file that is
-      # never run.
+      # Every spec file. Not `crystal spec`: it keeps the compiler in memory while the specs run (the script says why).
       - name: Run all specs
-        run: crystal spec $(find spec -name '*_spec.cr' | sort)
+        run: scripts/run_specs.sh
 
       - name: Verify real Redis session integration
         working-directory: playground/redis_sessions
@@ -352,7 +351,7 @@ jobs:
       # No format check here: the formatter's output is specific to a Crystal version, and the job above
       # (the oldest supported version) is the gate for the style of the code.
       - name: Run all specs
-        run: crystal spec $(find spec -name '*_spec.cr' | sort)
+        run: scripts/run_specs.sh
 
       - name: Verify real Redis session integration
         working-directory: playground/redis_sessions

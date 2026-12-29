@@ -608,8 +608,10 @@ describe Azu::Handler::CORS do
       handler.next = ->(context : HTTP::Server::Context) { }
       mismatches = Atomic(Int32).new(0)
 
-      threads = ["https://a.com", "https://b.com", "https://a.com", "https://b.com"].map do |origin|
-        Thread.new do
+      # A thread each, and not `Thread.new`: the GC may finalize another spec's socket on any thread that allocates, and
+      # closing one needs an execution context.
+      threads = ["https://a.com", "https://b.com", "https://a.com", "https://b.com"].map_with_index do |origin, index|
+        Fiber::ExecutionContext::Isolated.new("cors-spec-#{index}") do
           25_000.times do
             request = HTTP::Request.new("POST", "/", HTTP::Headers{"Origin" => origin})
             context = HTTP::Server::Context.new(request, HTTP::Server::Response.new(IO::Memory.new))
@@ -618,7 +620,7 @@ describe Azu::Handler::CORS do
           end
         end
       end
-      threads.each(&.join)
+      threads.each(&.wait)
 
       mismatches.get.should eq 0
     end

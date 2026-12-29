@@ -18,6 +18,7 @@ crystal build playground/example_app.cr  # Build example app
 
 # Test
 crystal spec                # Run all tests
+scripts/run_specs.sh        # Run all tests as CI does: in two programs, the compiler gone before the specs run (16 GB is not enough for `crystal spec` on everything)
 crystal spec spec/integration/  # Run integration tests only
 crystal spec --tag focus    # Run focused tests
 crystal spec -Dazu_sim spec/azu/sim  # Simulator specs (empty without the flag)
