@@ -65,7 +65,7 @@ module Azu
       def switch(name : Symbol | String, enabled : Bool, scope : Scope = nil) : Nil
         name = definition(name).name
         key = scope.try(&.to_s)
-        store.update(name) { |state| state.switched(enabled, key) }
+        store.update(name, &.switched(enabled, key))
       end
 
       def rollout(name : Symbol | String, percentage : Int32) : Nil
