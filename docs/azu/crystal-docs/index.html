@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.30.1">
+<meta name="crystal_docs.project_version" content="1.30.2">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>azu 1.30.1</title>
+  <title>azu 1.30.2</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.30.1
+        1.30.2
       </span>
     </div>
   </div>
@@ -2373,9 +2373,7 @@
 <p><a href="https://github.com/azutoolkit/azu/actions/workflows/crystal.yml"><img src="https://github.com/azutoolkit/azu/actions/workflows/crystal.yml/badge.svg" alt="Crystal CI" /></a> <a href="https://github.com/azutoolkit/azu/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/azutoolkit/azu/actions/workflows/github-code-scanning/codeql/badge.svg" alt="CodeQL" /></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a> <a href="https://discord.gg/Br2GMGpnbH"><img src="https://img.shields.io/discord/1583870635904606362?label=discord&amp;logo=discord" alt="Discord" /></a></p>
 <p><strong>Azu is a web framework for Crystal built on typed contracts and real-time.</strong> Every endpoint declares the request it accepts and the response it returns, Azu validates the request before your code runs, and the same contracts give you links, an OpenAPI document and tests. Live components, WebSockets, pub/sub and presence are in the box.</p>
 <p><strong>Website:</strong> <a href="https://azutoolkit.org/">https://azutoolkit.org/</a> · <strong>Docs:</strong> <a href="https://azutoolkit.org/docs/">https://azutoolkit.org/docs/</a></p>
-<p>For allocation-sensitive APIs, <code>Azu::Response::Json.new({message: &quot;Hello, World!&quot;})</code>
-serializes directly to buffered HTTP IO. See the <a href="docs/explanation/request-path-performance.md">request-path performance guide</a>
-for typed endpoints, multi-core configuration, measurements and streaming tradeoffs.</p>
+<p>If Azu looks useful to you, a star on GitHub helps other Crystal developers find it.</p>
 <h2><a id="hello-contract" class="anchor" href="#hello-contract">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -2615,6 +2613,7 @@ puts <span class="t">Azu</span><span class="t">::</span><span class="t">OpenAPI<
 <li><strong>Do not compare with older snapshots.</strong> The previous one (Azu 0.5.123, October 2026) ran on another machine with other versions of everything, the compared frameworks included. Azu 1.5.2, 1.5.3 and CQL 1.1.2 cut allocations in template rendering, the default stack, parameter handling and SQLite row mapping, and the template and 20 row cells are where that should show, but how much of a cell's change is that work and how much is the machine cannot be told from two runs on two machines.</li>
 <li>One shared VM is noisy. Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.</li>
 </ul>
+<p>For allocation-sensitive APIs, <code>Azu::Response::Json.new({message: &quot;Hello, World!&quot;})</code> serializes directly to buffered HTTP IO. The <a href="docs/explanation/request-path-performance.md">request-path performance guide</a> covers typed endpoints, multi-core configuration, measurements and streaming trade-offs.</p>
 <h3><a id="on-postgre-sql" class="anchor" href="#on-postgre-sql">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
