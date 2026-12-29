@@ -205,9 +205,11 @@ their one sample value.
   changed: `Account.new(10).withdraw(20)` raises, and the balance is -10. Do not go on using an object after rescuing
   its violation, state what must be refused up front as an `expects`, and put database writes in a transaction that
   the exception rolls back.
-- `Off` is not free. The mode is read at run time, so the wrapper stays in the program: each call still calls `inspect`
-  on every argument, for the counterexample, and evaluates `old:`. Mind this on a method that is called very often or
-  takes large arguments.
+- `Off` is not entirely free. The mode is read at run time, so the wrapper stays in the program and still evaluates
+  `old:` on each call. The arguments are not inspected when every contract of the method is off.
+- A contract that is checked or logged calls `inspect` on every argument on each call, before the method runs, so that
+  the counterexample shows what the method was given. Mind this on a method that is called very often or takes large
+  arguments.
 - Only instance methods. A class method (`def self.run`) cannot have a contract.
 - A subclass does not inherit its parent's contracts as wrappers: the parent's methods are wrapped, a method the
   subclass redefines is not.

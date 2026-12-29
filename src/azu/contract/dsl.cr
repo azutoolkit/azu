@@ -74,11 +74,18 @@ module Azu
             \{% visibility = method.visibility == :public ? "" : method.visibility.id %}
             \{{ visibility.id }} def \{{ method.name }}(\{% for arg, index in method.args %}\{% if index == method.splat_index %}*\{% end %}\{{ arg }}, \{% end %}\{% if method.double_splat %}**\{{ method.double_splat }}, \{% end %}\{% if method.block_arg %}&\{{ method.block_arg }}\{% end %})\{% if method.return_type %} : \{{ method.return_type }}\{% end %}
               __azu_contract_arguments = {} of String => String
-              \{% for arg in method.args %}
-                \{% unless arg.internal_name.stringify.empty? %}
-                  __azu_contract_arguments[\{{ arg.internal_name.stringify }}] = ::Azu::Contract.describe(\{{ arg.internal_name.stringify }}, \{{ arg.internal_name }})
-                \{% end %}
+              # Taken before the call, since the method may change its arguments; not at all when every clause is off.
+              \{% modes = [] of Nil %}
+              \{% for clause in clauses %}
+                \{% modes << clause[:mode] unless modes.includes?(clause[:mode]) %}
               \{% end %}
+              if \{% for mode, index in modes %}\{% if index > 0 %} || \{% end %}::Azu::Contract.effective(\{% if mode %}::Azu::Contract::Mode::\{{ mode.id.capitalize }}\{% else %}nil\{% end %}) != ::Azu::Contract::Mode::Off\{% end %}
+                \{% for arg in method.args %}
+                  \{% unless arg.internal_name.stringify.empty? %}
+                    __azu_contract_arguments[\{{ arg.internal_name.stringify }}] = ::Azu::Contract.describe(\{{ arg.internal_name.stringify }}, \{{ arg.internal_name }})
+                  \{% end %}
+                \{% end %}
+              end
 
               \{% for clause, index in clauses %}
                 \{% if clause[:kind] == "expects" %}
