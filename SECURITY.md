@@ -3,14 +3,23 @@
 ## Supported versions
 
 Azu is released from `master` on every green merge (see the `release` job in `.github/workflows/crystal.yml`). Security
-fixes land on `master` and ship in the next release; they are not backported to earlier minor versions. Keep your
-application on the latest release of the minor line you use (`version: ~> 1.5.0` in `shard.yml` follows the
-patch releases of 1.5) and read [Breaking changes](docs/reference/breaking-changes.md) before moving to a newer minor.
+fixes land on `master` and ship in the next release; they are not backported to earlier releases, minor or patch. So
+follow the releases of the current major version:
+
+```yaml
+dependencies:
+  azu:
+    github: azutoolkit/azu
+    version: ~> 1.30
+```
+
+This takes any 1.x release from 1.30 on. Run `shards update azu` to get the latest one, and read
+[Breaking changes](docs/reference/breaking-changes.md) when it moves you to a newer minor.
 
 | Version | Supported |
 | --- | --- |
 | latest release | yes |
-| earlier releases | no: upgrade |
+| any earlier release, of the same minor too | no: upgrade |
 
 ## Reporting a vulnerability
 

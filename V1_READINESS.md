@@ -137,7 +137,14 @@ the release must validate their own TLS/proxy topology, secret rotation, authent
 backups and recovery, database migration procedure, observability and load/latency objectives.
 Any contractual support window, compliance standard or SLA must be agreed by the maintainer;
 this patch introduces no such commitments. Browser acceptance testing and an independent security
-review have not been performed in this task.
+review had not been performed when v1.0.0 was released. Since then:
+
+- **Browser scenarios:** the scripts in [`spec/browser/`](spec/browser/run.sh) run in CI
+  ([`browser.yml`](.github/workflows/browser.yml)), and a failure holds back a release. They cover CSRF, cross-origin
+  forms, WebSocket origins, `TRUSTED_PROXIES` and a Spark page across a server restart. Each check also has
+  a control with its setting changed or its protection removed, where the outcome must be the opposite.
+- **Independent security review:** still not performed. Its scope, the checks to repeat and the open sign-off are in
+  [`release/security-review.md`](release/security-review.md).
 
 The former configuration and CQL pending cases are now executable regressions. Configuration checks
 verify independent production/staging instances and restore the process environment. The CQL test uses
