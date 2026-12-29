@@ -147,4 +147,52 @@ describe "Azu::Request validate" do
 
     ok.should be_true, output
   end
+
+  it "lets subclasses declare a rule for a field that a parent or a sibling validates" do
+    ok, output = request_validation_compile(<<-CR
+      class PersonRequest
+        include Azu::Request
+
+        getter age : Int32
+
+        def initialize(@age = 0)
+        end
+
+        validate age, gt: 0
+      end
+
+      class AdultRequest < PersonRequest
+        validate age, gte: 18
+      end
+
+      class SeniorRequest < PersonRequest
+        validate age, gte: 65
+      end
+      CR
+    )
+
+    ok.should be_true, output
+  end
+
+  it "rejects a second validate for the same field in a subclass" do
+    ok, output = request_validation_compile(<<-CR
+      class PersonRequest
+        include Azu::Request
+
+        getter age : Int32
+
+        def initialize(@age = 0)
+        end
+      end
+
+      class AdultRequest < PersonRequest
+        validate age, gte: 18
+        validate age, lt: 150
+      end
+      CR
+    )
+
+    ok.should be_false
+    output.should contain "age already has validation rules; put them in one validate call"
+  end
 end
