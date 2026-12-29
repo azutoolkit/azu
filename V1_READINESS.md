@@ -1,11 +1,12 @@
-# Azu v1 release review
+# Azu v1 release record
 
-This change prepares Azu for a v1 review; it does not publish 1.0.0 or certify a deployment.
-The base release is 0.10.5. The release workflow owns version numbers: after review and
-successful CI, a release commit containing `(MAJOR)` requests the major bump. Do not manually
-edit `shard.yml` or tag a release from this workspace.
+Azu [v1.0.0](https://github.com/azutoolkit/azu/releases/tag/v1.0.0) was released on 2026-10-28 from
+[azutoolkit/azu#272](https://github.com/azutoolkit/azu/pull/272); the release before it was 0.10.5. This page
+records what that release changed, how it was checked and which gate was not met. It does not certify a
+deployment. Later versions are on the [releases page](https://github.com/azutoolkit/azu/releases). The release
+workflow owns version numbers: do not edit `shard.yml` or tag a release by hand.
 
-## Changes requiring review
+## Changes in the release
 
 - Forwarded host and scheme now have one trust boundary across CSRF, WebSocket origin checks,
   template helpers and automatic HSTS. Only configured IP/CIDR peers may supply them. Five new
@@ -35,9 +36,9 @@ Keep assets within the public root instead of linking to files elsewhere. See th
 
 ## Validation
 
-Local validation uses Crystal 1.22.1, Node 24, PostgreSQL 17 and Redis 8. Hosted CI uses PostgreSQL 16,
-Redis 7, Node 22 and both the pinned and latest Crystal compiler; those exact CI environments must
-still run before release. Logs are retained under `/workspace/setup/logs` in the prepared environment.
+These are the local results from before the release, on Crystal 1.22.1, Node 24, PostgreSQL 17 and Redis 8.
+Hosted CI uses PostgreSQL 16, Redis 7, Node 22 and both the pinned and latest Crystal compiler; its results are
+under [Hosted CI evidence](#hosted-ci-evidence).
 
 - Proxy/security compatibility suite after the fix: 109 examples, no failures/errors/pending.
 - Static-file suite after the fix: 339 examples, no failures/errors/pending.
@@ -58,6 +59,23 @@ still run before release. Logs are retained under `/workspace/setup/logs` in the
   failure; restoring it passes. The updated guides compile (9 checked snippets), all 108 documentation
   files pass link checks, and all 401 repository Crystal files pass formatting.
 
+## Hosted CI evidence
+
+| Job | v1.0.0: [`84bc2d1`](https://github.com/azutoolkit/azu/commit/84bc2d1cb87b62a081b927e3291349d74d087a70), [run](https://github.com/azutoolkit/azu/actions/runs/40742532252) | master on 2026-12-29: [`2aa013f`](https://github.com/azutoolkit/azu/commit/2aa013fe69d1fad43389738604d7105f33e5f96b), [run](https://github.com/azutoolkit/azu/actions/runs/52566452457) |
+| --- | --- | --- |
+| `test` | [passed](https://github.com/azutoolkit/azu/actions/runs/40742532252/job/123007631698) | [passed](https://github.com/azutoolkit/azu/actions/runs/52566452457/job/162646991380) |
+| `test-latest` | [passed](https://github.com/azutoolkit/azu/actions/runs/40742532252/job/123007631718) | [passed](https://github.com/azutoolkit/azu/actions/runs/52566452457/job/162646991287) |
+| `test-mt` | [passed](https://github.com/azutoolkit/azu/actions/runs/40742532252/job/123007631451) | [passed](https://github.com/azutoolkit/azu/actions/runs/52566452457/job/162646991288) |
+| `spark-client` | [passed](https://github.com/azutoolkit/azu/actions/runs/40742532252/job/123007631796) | [passed](https://github.com/azutoolkit/azu/actions/runs/52566452457/job/162646991408) |
+| `docs` | [passed](https://github.com/azutoolkit/azu/actions/runs/40742532252/job/123010184631) | [passed](https://github.com/azutoolkit/azu/actions/runs/52566452457/job/162646991160) |
+
+The `v1.0.0` tag is on [`477b7b5`](https://github.com/azutoolkit/azu/commit/477b7b5c8a39aae6a8d80fa682a4c0fd66676e33),
+the automated version commit. It is marked `[skip ci]`, so the tested commit is its parent, `84bc2d1`.
+
+The master column is the newest run, when this was written, in which all five jobs ran. A push skips the jobs its
+changes do not need (one that leaves the client alone usually skips `spark-client`), so a later green run may
+show fewer. See the [current master runs](https://github.com/azutoolkit/azu/actions/workflows/crystal.yml?query=branch%3Amaster).
+
 ## Local deployment and performance evidence
 
 The disposable local deployment used Nginx TLS, two production-mode Azu processes, encrypted Redis
@@ -72,7 +90,8 @@ The extended mixed workload completed 305,818 measured requests and retained all
 writes, with zero request errors. The 64-client, 128-client and 64-client soak stages **failed** the
 provisional p95 <=250ms target (255.91ms, 370.62ms and 272.03ms). The 16-client recovery stage returned
 to p95 35.51ms. CPU quota throttling and a sequential scan in the sample application's count query were
-observed. These results do not establish maximum framework capacity or a production SLO.
+observed. These results do not establish maximum framework capacity or a production SLO; an agreed latency
+objective and a new load test are tracked in [azutoolkit/azu#287](https://github.com/azutoolkit/azu/issues/287).
 
 The framework comparison completed 120 repetitions and 43,321,560 requests without errors; 18 of 24
 rows exceeded 5% relative standard deviation. The separate same-session template comparison completed
@@ -83,22 +102,29 @@ or publishable dedicated-machine benchmark claims. ECR and Crinja were measured 
 middleware; the other ECR fixtures used the same template. Competitor versions were repository pins.
 
 The committed [evidence summary](release/v1-evidence.json) records run IDs, source identities, counts,
-checks and limitations. The larger raw logs/JSON, source patches and charts are retained in the prepared
-environment under `/workspace/setup/azu-live-readiness`, `/workspace/setup/framework-compare` and
-`/workspace/setup/framework-ecr`. The original full-suite result above is for the hardened framework
-commit; hosted checks must still run on the final reviewed commit including these documentation,
-example and benchmark additions.
+checks and limitations of the local runs; it predates the hosted results above. The raw logs, source patches and
+charts were not committed. The full-suite result above is for the hardened framework commit, before the
+documentation, example and benchmark additions; hosted CI ran on the final commit including them.
 
 ## Release gates
 
 - [x] Resolve configuration/CQL and static-file pending cases; full framework suite has zero pending.
 - [x] Document the observed Redis/session error-handling requirements and add a runnable integration example.
 - [x] Add and validate the compiled ECR benchmark variants; preserve noisy/failed performance outcomes.
-- [x] Commit and push the finalized release-review changes on `codex/azu-v1-hardening`.
-- [ ] Open/update the release PR and obtain review of the proxy/static-file migrations and session guidance.
-- [ ] Require successful hosted `test`, `test-latest`, `test-mt`, `spark-client` and `docs` checks on the reviewed commit.
-- [ ] Merge while preserving `(MAJOR)` in the release-triggering commit message.
-- [ ] Verify the automated version commit, `v1.0.0` tag and published GitHub release.
+- [x] Commit and push the finalized release-review changes: the branch of
+  [azutoolkit/azu#272](https://github.com/azutoolkit/azu/pull/272), deleted since.
+- [x] Open the release PR: [azutoolkit/azu#272](https://github.com/azutoolkit/azu/pull/272), merged on 2026-10-28.
+- [ ] **Not done:** obtain review of the proxy/static-file migrations and session guidance. The pull request was
+  merged by its author with no review recorded on GitHub. An independent review is tracked in
+  [azutoolkit/azu#288](https://github.com/azutoolkit/azu/issues/288).
+- [x] Require successful hosted `test`, `test-latest`, `test-mt`, `spark-client` and `docs` checks: they passed on
+  the pull request's [last commit](https://github.com/azutoolkit/azu/actions/runs/40741388454) and again on
+  [master](https://github.com/azutoolkit/azu/actions/runs/40742532252) before the release.
+- [x] Merge while preserving `(MAJOR)` in the release-triggering commit message:
+  [`84bc2d1`](https://github.com/azutoolkit/azu/commit/84bc2d1cb87b62a081b927e3291349d74d087a70).
+- [x] Verify the automated version commit
+  ([`477b7b5`](https://github.com/azutoolkit/azu/commit/477b7b5c8a39aae6a8d80fa682a4c0fd66676e33)), `v1.0.0` tag and
+  [published GitHub release](https://github.com/azutoolkit/azu/releases/tag/v1.0.0).
 
 The workflow owns the version bump. Do not push directly to master, manually tag, or treat local results
 as a substitute for unavailable hosted check/review status.
