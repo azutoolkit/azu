@@ -88,10 +88,10 @@ module Azu
 
     macro validate(attribute, **options)
       {% declared = ::Azu::RequestValidation::DECLARED[@type] || [] of Nil %}
-      {% if declared.includes?(attribute) %}
-        {% raise "#{attribute} already has validation rules; put them in one validate call" %}
+      {% if declared.includes?(attribute.id.stringify) %}
+        {% raise "#{attribute.id} already has validation rules; put them in one validate call" %}
       {% end %}
-      {% ::Azu::RequestValidation::DECLARED[@type] = declared + [attribute] %}
+      {% ::Azu::RequestValidation::DECLARED[@type] = declared + [attribute.id.stringify] %}
       {% SCHEMA_VALIDATIONS[attribute] = options %}
     end
   end
