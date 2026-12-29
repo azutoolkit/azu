@@ -1,0 +1,34 @@
+#!/bin/sh
+# Runs every spec file, in two programs, each compiled before it runs. CI's "Run all specs" step.
+#
+# `crystal spec` stays in memory, with all it used to compile, until the specs have ended: about 14 GB for the whole
+# suite. Specs that start a compiler of their own (spec/azu/auth/dpop_spec.cr is the first) need 2 GB more, and on a
+# 16 GB runner the kernel then kills one of them ("Killed", exit code 137). `crystal build` has ended, and given its
+# memory back, before the first spec runs; half the files at a time also keeps the compiler itself further from the limit.
+#
+# Every spec file runs, not a hand-picked list: a file that is not listed is a file that is never run.
+set -eu
+cd "$(dirname "$0")/.."
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+find spec -name '*_spec.cr' | LC_ALL=C sort > "$work/files"
+count=$(wc -l < "$work/files")
+half=$(((count + 1) / 2))
+head -n "$half" "$work/files" > "$work/files1"
+tail -n "+$((half + 1))" "$work/files" > "$work/files2"
+
+# The second half runs also when the first has failures, so that one run reports them all.
+failed=0
+for part in 1 2; do
+  echo "Specs, part $part of 2: $(wc -l < "$work/files$part") of $count files"
+  # shellcheck disable=SC2046 # one argument per file; no spec file has a space in its name
+  if crystal build -o "$work/specs" $(cat "$work/files$part"); then
+    "$work/specs" || failed=1
+  else
+    failed=1
+  fi
+  rm -f "$work/specs"
+done
+exit "$failed"
