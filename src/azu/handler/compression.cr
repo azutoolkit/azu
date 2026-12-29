@@ -13,8 +13,8 @@ module Azu
     # `MINIMUM_SIZE` would hardly get smaller.
     #
     # A compressed page that mixes a secret (a CSRF token, a session id) with text an attacker chooses is open to
-    # BREACH: the size of the body leaks the secret byte by byte. Azu's CSRF tokens are random per page (the signed
-    # token changes with every issue), which is the usual mitigation; leave the handler out for pages where it is not enough.
+    # BREACH: the size of the body leaks the secret byte by byte. A browser keeps one CSRF token across its pages,
+    # so leave the handler out for pages that print the token, or another secret, beside text a request can choose.
     class Compression < HTTP::CompressHandler
       MINIMUM_SIZE = 860
       COMPRESSIBLE = %r{\A\s*(text/|[^;]*[/+](json|xml|javascript|ecmascript|wasm|manifest|x-ndjson|x-www-form-urlencoded|vnd\.ms-fontobject)\s*(;|\z)|font/(ttf|otf|sfnt)|image/bmp)}i

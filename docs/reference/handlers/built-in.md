@@ -348,8 +348,8 @@ its own length, so place `Compression` after `Static`.
 
 {% hint style="warning" %}
 A compressed page that mixes a secret (a CSRF token, a session id) with text an attacker chooses leaks the secret
-through the body's size (BREACH). Azu's CSRF tokens are random per page, the usual mitigation; leave the handler out
-for pages where that is not enough.
+through the body's size (BREACH). A browser keeps one CSRF token across its pages, so leave the
+handler out for pages that print the token (or another secret) beside text a request can choose.
 {% endhint %}
 
 ### Handler::CORS
@@ -561,8 +561,8 @@ The cookie is set with `Path=/`, so a token issued on one page reaches every pat
 then `POST /session`). Earlier versions set no `Path`, and browsers kept the cookie for the directory of the page that
 issued it only (`/auth`), so such a form was refused with `403`. A browser can hold an old cookie like that next to the new
 one until it expires (`cookie_max_age`); a request inside its directory then carries both, the longer path first, and the
-handler reads the last cookie of the name, the `Path=/` one. `SignedDoubleSubmit` and `DoubleSubmit` set a new cookie with
-every token, so they work from the first page rendered after the upgrade. `SynchronizerToken` with the cookie store reuses
+handler reads the last cookie of the name, the `Path=/` one. `SignedDoubleSubmit` and `DoubleSubmit` set the
+cookie again with every page that prints a token, so they work from the first page rendered after the upgrade. `SynchronizerToken` with the cookie store reuses
 the token a request already carries and sets no cookie: a browser that holds only an old cookie keeps its token, and a form
 posting outside that cookie's directory is refused, until the cookie expires or a page outside the directory issues a new
 token. Nothing needs to be done; see [Breaking Changes](../breaking-changes.md).
@@ -576,7 +576,9 @@ with a per-process key are rejected after a restart and by every other server.
 (`csrf_token`, `csrf_tag`, `csrf_metatag`), the form helpers and an endpoint's `csrf_token`. A second call for the same
 response (on any instance) returns the token already issued for it: the response's CSRF cookie, or the session's with
 `SessionTokenStore`. So every form and meta tag of one page carries the same token; a deleted, expired or other-path
-cookie is replaced. A second instance
+cookie is replaced. Across responses a browser keeps its token while it is valid, so a form in one tab still works after
+another page is opened; `SignedDoubleSubmit` issues a new one in the second half of `cookie_max_age`, or when the cookie's
+signature does not match. A second instance
 validates those tokens only if it has the same secret, strategy and token store: configure `CSRF.default` (with
 `CSRF.configure`) and put it in the chain, or at least set `CSRF_SECRET` (or `Azu::Handler::CSRF.secret_key = ...`
 before building the other instance). An instance with a different key, or a `SynchronizerToken` instance next to a

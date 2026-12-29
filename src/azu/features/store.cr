@@ -27,6 +27,13 @@ module Azu
       abstract def put(name : String, state : State) : Nil
       abstract def delete(name : String) : Nil
 
+      # Replaces the state of *name* (an empty one when there is none) with what the block makes of it. The block can
+      # run more than once, and must not use the store itself. This default reads and then writes, so of two concurrent switches one can be lost: a store
+      # that several fibers or nodes write overrides it with a step that cannot be interrupted, as the stores here do.
+      def update(name : String, & : State -> State) : Nil
+        put(name, yield(get(name) || State.new))
+      end
+
       # This process only: switches are lost on restart and not seen by other nodes.
       class Memory < Store
         @states = {} of String => State
@@ -43,6 +50,10 @@ module Azu
         def delete(name : String) : Nil
           @lock.synchronize { @states.delete(name) }
         end
+
+        def update(name : String, & : State -> State) : Nil
+          @lock.synchronize { @states[name] = yield(@states[name]? || State.new) }
+        end
       end
 
       # One Redis hash (`azu:features`) every node reads. A flag is asked for from Redis at most once per
@@ -51,6 +62,20 @@ module Azu
       class Redis < Store
         DEFAULT_KEY = "azu:features"
         TIMEOUT     = 2.seconds
+        # How often `update` starts over when other nodes keep changing the same flag.
+        UPDATE_ATTEMPTS = 50
+
+        # Writes ARGV[4] to the field ARGV[1] if it still holds ARGV[3], or is still missing when ARGV[2] is "0".
+        SWAP_SCRIPT = <<-LUA
+          local current = redis.call('HGET', KEYS[1], ARGV[1])
+          if ARGV[2] == '0' then
+            if current then return 0 end
+          elseif current ~= ARGV[3] then
+            return 0
+          end
+          redis.call('HSET', KEYS[1], ARGV[1], ARGV[4])
+          return 1
+          LUA
 
         @cache = {} of String => {Time, State?}
         @lock = Mutex.new
@@ -86,8 +111,32 @@ module Azu
           remember(name, nil)
         end
 
+        # Reads the state from Redis, not the cache, and writes only if no other node changed it since; otherwise it
+        # starts over from the new one, so switches made at the same time all count.
+        def update(name : String, & : State -> State) : Nil
+          UPDATE_ATTEMPTS.times do
+            stored = read(name)
+            state = yield(parse(stored) || State.new)
+            arguments = [name, stored ? "1" : "0", stored || "", state.to_json]
+            swapped = @client.run("features", retry: true, &.eval(SWAP_SCRIPT, [@key], arguments))
+            if swapped == 1
+              remember(name, state)
+              return
+            end
+          end
+          raise ::Redis::Error.new("Feature #{name} kept changing on other nodes: not switched")
+        end
+
         private def fetch(name : String) : State?
-          @client.run("features", retry: true, &.hget(@key, name)).try { |json| State.from_json(json) }
+          parse(read(name))
+        end
+
+        private def read(name : String) : String?
+          @client.run("features", retry: true, &.hget(@key, name))
+        end
+
+        private def parse(json : String?) : State?
+          State.from_json(json) if json
         rescue JSON::ParseException
           nil
         end

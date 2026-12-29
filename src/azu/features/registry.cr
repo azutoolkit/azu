@@ -64,13 +64,14 @@ module Azu
 
       def switch(name : Symbol | String, enabled : Bool, scope : Scope = nil) : Nil
         name = definition(name).name
-        store.put(name, (store.get(name) || State.new).switched(enabled, scope.try(&.to_s)))
+        key = scope.try(&.to_s)
+        store.update(name) { |state| state.switched(enabled, key) }
       end
 
       def rollout(name : Symbol | String, percentage : Int32) : Nil
         check_percentage(percentage)
         name = definition(name).name
-        store.put(name, (store.get(name) || State.new).rolled_out(percentage))
+        store.update(name, &.rolled_out(percentage))
       end
 
       def reset(name : Symbol | String) : Nil

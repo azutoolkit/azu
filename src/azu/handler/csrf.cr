@@ -538,7 +538,8 @@ module Azu
         true
       end
 
-      # Generate CSRF token for forms/AJAX requests. Issuing one sets the token cookie, so a response that already
+      # The CSRF token for forms and AJAX requests: the browser's own while it is valid, so its other open pages keep
+      # working, else a new one. Issuing one sets the token cookie, so a response that already
       # carries it gets that token again: another would replace the cookie and leave the token printed before stale.
       def token(context : HTTP::Server::Context) : String
         if issued = issued_token(context)
@@ -616,6 +617,11 @@ module Azu
       end
 
       private def generate_signed_double_submit_token(context : HTTP::Server::Context) : String
+        # A token in the second half of its life is replaced, so one just printed is good for at least the other half
+        if current = reusable_token(context) { |token| verify_hmac_token(token, max_age: @cookie_max_age // 2) }
+          return current
+        end
+
         # Generate base token
         base_token = Random::Secure.urlsafe_base64(TOKEN_LENGTH)
         timestamp = Clock.now.to_unix.to_s
@@ -645,9 +651,25 @@ module Azu
       end
 
       private def generate_double_submit_token(context : HTTP::Server::Context) : String
+        if current = reusable_token(context) { true }
+          return current
+        end
+
         token = Random::Secure.urlsafe_base64(TOKEN_LENGTH)
         set_token_cookie(context, token)
         token
+      end
+
+      # The token of the request's cookie when the block accepts it, set again on the response: a new one would replace
+      # the cookie and leave the forms of the browser's other pages with a token that no longer matches. Not when the
+      # response already deletes or replaces that cookie (`issued_token`).
+      private def reusable_token(context : HTTP::Server::Context, & : String -> Bool) : String?
+        return unless context.request.headers.has_key?("Cookie")
+        return if context.response.cookies.has_key?(@cookie_name)
+        current = extract_token_from_cookie(context).presence
+        return unless current && yield(current)
+        set_token_cookie(context, current)
+        current
       end
 
       # HELPER METHODS
@@ -907,7 +929,7 @@ module Azu
       end
 
       # Verify HMAC signature
-      private def verify_hmac_token(token : String) : Bool
+      private def verify_hmac_token(token : String, max_age : Int32 = @cookie_max_age) : Bool
         parts = token.split(":")
         return false unless parts.size == 3
 
@@ -916,7 +938,7 @@ module Azu
         # Check token age (optional, prevents replay attacks)
         begin
           token_time = Time.unix(timestamp.to_i64)
-          return false if (Clock.now - token_time).total_seconds > @cookie_max_age
+          return false if (Clock.now - token_time).total_seconds > max_age
         rescue ArgumentError | OverflowError
           return false
         end
