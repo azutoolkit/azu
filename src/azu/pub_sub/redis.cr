@@ -59,6 +59,8 @@ module Azu
         @listening = false
         @gave_up = false
         @confirmed = ::Channel(Nil).new
+        # Reconnections in a row since Redis last confirmed the subscription: what the backoff grows with
+        @attempt = 0
       end
 
       def subscribe(topic : String, &handler : Message ->) : Subscription
@@ -115,6 +117,7 @@ module Azu
       private def confirm_listening : Nil
         @mutex.synchronize do
           @gave_up = false
+          @attempt = 0
           @confirmed.close unless @confirmed.closed?
         end
       end
@@ -128,19 +131,18 @@ module Azu
         end
       end
 
-      # Runs until `shutdown`: a dropped connection is retried with exponential backoff.
+      # Runs until `shutdown`: a dropped connection is retried with exponential backoff, which starts over once Redis
+      # has confirmed the subscription (a dropped connection raises, so `listen_once` returning is no sign of health).
       private def listen : Nil
         policy = Azu::Redis::Retry.forever(max: MAX_BACKOFF)
-        attempt = 0
         until @done.closed?
           begin
             listen_once
-            attempt = 0
           rescue ex
             Log.for("Azu::PubSub").warn(exception: ex) { "Redis listener lost, retrying" } unless @done.closed?
           end
+          attempt = @mutex.synchronize { @attempt.tap { @attempt += 1 } }
           break unless wait(policy.delay(attempt))
-          attempt += 1
         end
       end
 

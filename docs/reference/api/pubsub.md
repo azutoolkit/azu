@@ -139,7 +139,7 @@ from its transport, as `PubSub::Redis` does.
 - Nothing connects until the first `subscribe` or `broadcast`.
 - One dedicated connection, outside the pool, listens on `PSUBSCRIBE <prefix>*` and dispatches to the local
   subscribers. When it drops, the listener reconnects with jittered exponential backoff (0.5 seconds, doubling up to
-  15) until `shutdown`. Messages published while it is away are lost.
+  15) until `shutdown`; the wait starts over once Redis has confirmed the subscription. Messages published while it is away are lost.
 - Every `heartbeat` the backend publishes an empty message on `<prefix>\u001fheartbeat`. When one it published
   did not come back by the next, the listener connection is closed and replaced: a link that died without closing
   (a dropped NAT entry) is found within two heartbeats. Subscribers never receive that topic. A zero span turns the

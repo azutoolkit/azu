@@ -236,7 +236,8 @@ statement. `{path}/sql` is exempt from CSRF checks.
   put `?sslmode=require` in the URL yourself.
 * **SQLite defaults.** For a `sqlite3://` URL taken from `CQL.config`, the `c.sqlite` settings (`journal_mode` WAL,
   `foreign_keys` on, `busy_timeout` 5000, `synchronous`, `cache_size`) are appended the same way, so the schema opens
-  connections the way `CQL.build_schema` does. An explicit `uri` argument is used as given.
+  connections the way `CQL.build_schema` does. `busy_timeout` stops only the fiber that waits
+  ([Waiting for SQLite's lock](api/cql-bridge.md#waiting-for-sqlites-lock)). An explicit `uri` argument is used as given.
   Rows or fixtures that violate a foreign key fail with `FOREIGN KEY constraint failed`. Opt out with
   `CQL.configure { |c| c.sqlite.foreign_keys = false }` (or `busy_timeout`, `journal_mode`, ...), or per URL with
   `?foreign_keys=0`; parameters on the URL always win.

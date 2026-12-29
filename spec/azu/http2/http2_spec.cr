@@ -41,6 +41,17 @@ module HTTP2Spec
     end
   end
 
+  # Fails after a part of its body is out.
+  struct Cut
+    include Azu::Routable
+
+    def call(context : HTTP::Server::Context)
+      context.response << "partial"
+      context.response.flush
+      raise "the rest is missing"
+    end
+  end
+
   struct ThreadName
     include Azu::Routable
 
@@ -86,6 +97,7 @@ module HTTP2Spec
     app.router.get "/echo", Echo.new
     app.router.post "/echo", Echo.new
     app.router.get "/slow", Slow.new
+    app.router.get "/cut", Cut.new
     app.router.get "/thread", ThreadName.new
     app
   end
@@ -259,6 +271,20 @@ describe "azu/http2" do
       status, _, body = client.response(client.request("HEAD", "/echo"))
       status.should eq("200")
       body.should be_empty
+    ensure
+      client.try(&.close)
+      HTTP2Spec.stop(app, finished)
+    end
+  end
+
+  it "resets the stream of a response that fails after its headers are out, and keeps the connection" do
+    app = HTTP2Spec.app
+    finished = HTTP2Spec.boot(app)
+    begin
+      client = HTTP2Spec.h2(app)
+      expect_raises(Exception, "was reset") { client.get("/cut") }
+      status, _, _ = client.get("/echo")
+      status.should eq("200")
     ensure
       client.try(&.close)
       HTTP2Spec.stop(app, finished)

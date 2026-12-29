@@ -33,12 +33,14 @@ module Azu::Response
       end
       begin
         stream(context) unless context.request.method == "HEAD"
-      rescue IO::Error | HTTP::Server::ClientError
-        # The client closed the connection; there is nobody left to answer.
+      rescue HTTP::Server::ClientError
+        # The client closed the connection; there is nobody left to answer. Any other error is the app's, an `IO::Error`
+        # (a missing file, an upstream that refused) included: it goes on, so a transaction around the request rolls
+        # back and `Handler::Rescuer` answers with an error page.
       rescue ex
-        # Once the headers are out nothing can answer with an error page: log it and end the body.
-        raise ex unless response.@wrote_headers
-        Azu.current_config.log.error(exception: ex) { "#{self.class} failed while streaming" }
+        # Once the headers are out nothing can: the body ends short of its last chunk, which tells the client
+        response.abort if response.@wrote_headers
+        raise ex
       ensure
         @on_close.try(&.call)
       end
@@ -72,7 +74,8 @@ module Azu::Response
       @body.call(Sink.new(context.response))
     end
 
-    # The writing end: every write is flushed to the client. `open?` turns false once a write failed.
+    # The writing end: every write is flushed to the client. `open?` turns false once a write failed; that write and
+    # the ones after it raise `HTTP::Server::ClientError`.
     class Sink < IO
       getter? open = true
 
@@ -84,12 +87,15 @@ module Azu::Response
       end
 
       def write(slice : Bytes) : Nil
-        raise IO::Error.new("The client closed the connection") unless @open
+        raise HTTP::Server::ClientError.new("The client closed the connection") unless @open
         @io.write(slice)
         @io.flush
-      rescue ex : IO::Error | HTTP::Server::ClientError
+      rescue ex : HTTP::Server::ClientError
         @open = false
         raise ex
+      rescue ex : IO::Error
+        @open = false
+        raise HTTP::Server::ClientError.new("Error while writing data to the client", ex)
       end
     end
   end

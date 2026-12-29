@@ -140,7 +140,8 @@ describe "Azu::CQL configuration" do
         schema = Azu::CQL.schema(:sqlite_defaults) { table(:t) { primary :id, Int64 } }
         schema.with_connection do |connection|
           connection.scalar("PRAGMA foreign_keys").should eq 1
-          connection.scalar("PRAGMA busy_timeout").should eq 1234
+          # The fiber waits, not SQLite (see sqlite_lock_wait.cr), so the pragma reads 0
+          connection.as(SQLite3::Connection).azu_lock_wait.try(&.timeout).should eq 1234.milliseconds
           connection.scalar("PRAGMA journal_mode").to_s.downcase.should eq "truncate"
         end
       end

@@ -1,5 +1,15 @@
 require "../spec_helper"
 
+# What a fetch in another fiber gave, failing the spec instead of hanging when the fetch never ends.
+private def result_of(results : Channel(String)) : String
+  select
+  when result = results.receive
+    result
+  when timeout(2.seconds)
+    fail "a fetch is still waiting"
+  end
+end
+
 describe Azu::Cache do
   redis_host = ENV["REDIS_HOST"]? || "localhost"
   redis_port = ENV["REDIS_PORT"]? || 6379
@@ -633,39 +643,82 @@ describe Azu::Cache do
       call_count.should eq(1)
     end
 
-    it "keeps one computation at a time for a key while fibers are still queued for it" do
-      config = Azu::Cache::Configuration.new
-      manager = Azu::Cache::Manager.new(config)
-      manager.clear
-
-      running = 0
-      most_at_once = 0
+    it "gives the fibers that wait the value that was computed, even one the store did not keep" do
+      manager = Azu::Cache::Manager.new(Azu::Cache::Configuration.new)
+      computed = 0
       release = Channel(Nil).new
-      done = Channel(Nil).new
-      # Nothing is kept (a TTL that has passed when it is read), so every fiber computes: one after the other
-      compute = -> do
-        manager.fetch("stampede_queue", ttl: Time::Span.new(nanoseconds: 1)) do
-          running += 1
-          most_at_once = Math.max(most_at_once, running)
+      results = Channel(String).new
+      # Nothing is kept: a TTL that has passed when it is read
+      fetch = -> do
+        value = manager.fetch("stampede_shared", ttl: 1.nanosecond) do
+          computed += 1
           release.receive
-          running -= 1
-          "value"
+          "value #{computed}"
         end
-        done.send(nil)
+        results.send(value)
       end
 
-      spawn { compute.call } # holds the key's lock
-      spawn { compute.call } # queued behind it
-      wait_until { running == 1 }.should be_true
-      release.send(nil) # the first is done; the second takes the lock it was queued on
-      done.receive
-      wait_until { running == 1 }.should be_true
-      spawn { compute.call } # arrives while the second computes: it must wait, not compute beside it
-      sleep 20.milliseconds
-      most_at_once.should eq 1
+      3.times { spawn { fetch.call } }
+      wait_until { computed == 1 }.should be_true
+      release.send(nil)
+      Array.new(3) { result_of(results) }.uniq!.should eq ["value 1"]
 
-      2.times { release.send(nil); done.receive }
-      manager.fetch_locks_held.should eq 0
+      spawn { fetch.call } # nobody computes any more: this one does
+      wait_until { computed == 2 }.should be_true
+      release.send(nil)
+      result_of(results).should eq "value 2"
+      manager.flights_in_progress.should eq 0
+    end
+
+    it "lets the next fiber compute when the one it waited for raised" do
+      manager = Azu::Cache::Manager.new(Azu::Cache::Configuration.new)
+      started = false
+      release = Channel(Nil).new
+      results = Channel(String).new
+      spawn do
+        manager.fetch("stampede_raises") { started = true; release.receive; raise "no value" }
+      rescue ex
+        results.send(ex.message.to_s)
+      end
+      wait_until { started }.should be_true
+      spawn { results.send(manager.fetch("stampede_raises") { "second" }) }
+      Fiber.yield
+
+      release.send(nil)
+      [results.receive, results.receive].sort.should eq ["no value", "second"]
+      manager.flights_in_progress.should eq 0
+    end
+
+    it "does not hang on fetches nested in opposite orders" do
+      manager = Azu::Cache::Manager.new(Azu::Cache::Configuration.new)
+      results = Channel(String).new(2)
+      both = Channel(Nil).new
+      spawn { results.send(manager.fetch("nest_a") { both.send(nil); "a+" + manager.fetch("nest_b") { "b" } }) }
+      spawn { results.send(manager.fetch("nest_b") { both.receive; "b+" + manager.fetch("nest_a") { "a" } }) }
+
+      2.times { result_of(results).should match /\A(a\+b|b\+a)/ }
+      manager.flights_in_progress.should eq 0
+    end
+
+    it "computes a fetch of the key inside its own block" do
+      manager = Azu::Cache::Manager.new(Azu::Cache::Configuration.new)
+      manager.fetch("nest_self") { "outer " + manager.fetch("nest_self") { "inner" } }.should eq "outer inner"
+    end
+
+    it "does not share a value whose computation began before the key was deleted" do
+      manager = Azu::Cache::Manager.new(Azu::Cache::Configuration.new)
+      started = false
+      release = Channel(Nil).new
+      old = Channel(String).new(1)
+      spawn { old.send(manager.fetch("stampede_deleted") { started = true; release.receive; "old" }) }
+      wait_until { started }.should be_true
+
+      manager.delete("stampede_deleted")
+      new = Channel(String).new(1)
+      spawn { new.send(manager.fetch("stampede_deleted") { "new" }) }
+      result_of(new).should eq "new"
+      release.send(nil)
+      result_of(old).should eq "old"
     end
 
     it "allows concurrent requests for different keys" do

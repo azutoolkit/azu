@@ -170,6 +170,8 @@ module Azu::Response
     private def emit(output : IO, text : String) : Nil
       output << text
       output.flush
+    rescue ex : IO::Error
+      raise HTTP::Server::ClientError.new("Error while writing data to the client", ex)
     end
   end
 end

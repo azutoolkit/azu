@@ -1,6 +1,7 @@
 require "http/server/handler"
 require "../error"
 require "../log_text"
+require "../response/abort"
 
 module Azu
   module Handler
@@ -54,11 +55,13 @@ module Azu
       # The response had started when the error came: its status and headers are on the wire, so no error page can be
       # written (setting the status would raise "Headers already sent" and hide *ex*). The error is logged and reported;
       # the client gets what was written so far, and the connection ends with this response: a body shorter than
-      # its `Content-Length` would otherwise be completed by the next response on a kept-alive connection.
+      # its `Content-Length` would otherwise be completed by the next response on a kept-alive connection. A chunked
+      # body ends without its last chunk, so the client can tell that it is not whole.
       private def started(context : HTTP::Server::Context, ex : Exception) : Nil
         # `HTTP::Server` keeps the connection while the request asks for it: this one no longer does
         context.request.headers["Connection"] = "close"
         @log.error(exception: ex) { "Error after the response had started: #{context.request.method} #{context.request.path}" }
+        context.response.abort
         return unless Instrumentation.exception?
 
         error = ex.as?(Response::Error) || Response::Error.from_exception(ex, 500)

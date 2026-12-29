@@ -164,6 +164,11 @@ server = app.server(handlers)
   default) and rolls back on an exception or a status at or above it. Rolling back by status writes nothing to the log
   (CQL only warns for its own `DB::Rollback`), but it also drops writes the handler meant to keep on a 4xx, such as a
   failed-login counter: record those outside the request transaction, or set `rollback_from: 500`.
+* The request's body is read before the transaction opens, so a client that sends it slowly holds no database
+  connection: up to 1 MB stays in memory, more goes to a temp file in `config.upload.temp_dir`, up to
+  `hygiene.max_body_size` when it is set and `upload.max_request_size` (64 MB) otherwise. Put handlers that refuse
+  requests, such as `Throttle` and authentication, before this one, so that refused requests are not read. A client that is slow to
+  *read* a response larger than the socket buffers still holds the connection, for `SERVER_WRITE_TIMEOUT` at most.
 * Place it after `Rescuer` (the exception keeps propagating and is rendered there) and after `Static` and any health
   or metrics handler (they should not hold a connection). Do not use it for streaming or WebSocket routes: the
   transaction would stay open as long as the stream does.
@@ -172,7 +177,11 @@ server = app.server(handlers)
   is kept only if the request transaction commits.
 * Transactions are tied to the serving fiber, so concurrent requests never share one.
 * Without `transaction`, CQL keeps checking out a pooled connection per statement; only the tagging applies.
-* Escaping `CQL::RecordInvalid`, `CQL::ValidationError` and the model validation error become 422s.
+* Escaping `CQL::RecordInvalid`, `CQL::ValidationError` and the model validation error become 422s. A record that was
+  not found (`find!`, `find_by!`, `first!`: `DB::NoResultsError`, `CQL::RecordNotFound`) becomes a 404, and a value a
+  unique index already holds (`CQL::RecordNotUnique`) a 409; neither answer says which record or column. This holds
+  with and without `transaction`, and for a `belongs_to` whose record is gone. Each one is logged at the info level by
+  `azu.cql`, with the backtrace at the debug level. Rescue the error in the endpoint for another answer.
 * With `query_cache: true` it also counts the request's repeated queries: see
   [Repeated queries per request](#repeated-queries-per-request). Off by default.
 
@@ -182,6 +191,17 @@ before re-raising, so the `Rescuer`'s error page is not appended to a success bo
 Crystal does once the body exceeds its output buffer (about 8 KB), cannot be taken back: for large bodies the client
 may see the success status and a truncated reply.
 {% endhint %}
+
+### Waiting for SQLite's lock
+
+SQLite lets one connection write at a time. A statement that finds the database locked is tried again until the
+connection's `busy_timeout` has passed (5 seconds by default, `c.sqlite.busy_timeout`), then raises
+`database is locked`. With `require "azu/cql"` only the fiber that waits is stopped. SQLite's own wait stops the whole
+program, the fiber that holds the lock included (it is still used while a connection opens and switches the database to WAL).
+
+For that the bridge installs a busy handler on every SQLite connection that has a `busy_timeout`, so
+`PRAGMA busy_timeout` reads `0`. Do not set the pragma yourself: it puts SQLite's own wait back. A transaction that
+reads first and writes later is still refused at once when another connection has written in between: run it again.
 
 ### Repeated queries per request
 
