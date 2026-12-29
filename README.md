@@ -8,9 +8,7 @@
 
 **Website:** <https://azutoolkit.org/> · **Docs:** <https://azutoolkit.org/docs/>
 
-For allocation-sensitive APIs, `Azu::Response::Json.new({message: "Hello, World!"})`
-serializes directly to buffered HTTP IO. See the [request-path performance guide](docs/explanation/request-path-performance.md)
-for typed endpoints, multi-core configuration, measurements and streaming tradeoffs.
+If Azu looks useful to you, a star on GitHub helps other Crystal developers find it.
 
 ## Hello, contract
 
@@ -294,6 +292,8 @@ Good to know when you read it:
 - **The ORM costs something.** Azu is the only app going through an ORM (CQL 1.1.2); the others call SQLite directly. With raw SQLite in the same Azu app the 20 row scenario measured 93 to 96 % instead of 83 to 85 %, and the one row scenario 83 to 88 % instead of 76 to 82 %.
 - **Do not compare with older snapshots.** The previous one (Azu 0.5.123, October 2026) ran on another machine with other versions of everything, the compared frameworks included. Azu 1.5.2, 1.5.3 and CQL 1.1.2 cut allocations in template rendering, the default stack, parameter handling and SQLite row mapping, and the template and 20 row cells are where that should show, but how much of a cell's change is that work and how much is the machine cannot be told from two runs on two machines.
 - One shared VM is noisy. Compare these numbers with each other, never with numbers from another machine, and read differences of a few points as nothing.
+
+For allocation-sensitive APIs, `Azu::Response::Json.new({message: "Hello, World!"})` serializes directly to buffered HTTP IO. The [request-path performance guide](docs/explanation/request-path-performance.md) covers typed endpoints, multi-core configuration, measurements and streaming trade-offs.
 
 ### On PostgreSQL
 
