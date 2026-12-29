@@ -60,6 +60,37 @@ module ContractDSLSpec
     end
   end
 
+  # An argument that counts how often it is inspected.
+  class Probe
+    property value = 1
+    getter inspected = 0
+
+    def inspect(io : IO) : Nil
+      @inspected += 1
+      io << "probe " << value
+    end
+  end
+
+  class Inspected
+    include Azu::Contract
+
+    expects(:follow) { probe.value > 0 }
+    ensures(:follow) { |result| result == 1 }
+
+    # Changes its argument before it breaks its promise.
+    def follow(probe : Probe) : Int32
+      probe.value += 1
+    end
+
+    # One clause follows the mode, the other is always checked.
+    expects(:pinned) { probe.value > 0 }
+    ensures(:pinned, mode: :check) { |result| result == 1 }
+
+    def pinned(probe : Probe) : Int32
+      probe.value += 1
+    end
+  end
+
   # The same promises as `Spaced` below, written another way.
   class Compact
     include Azu::Contract
@@ -214,6 +245,31 @@ describe Azu::Contract do
       # Its own mode: logs, and the call goes on.
       ContractDSLSpec::Account.new.deposit(5_000).should eq 5_010
     end
+  end
+
+  it "does not inspect the arguments of a call whose contracts are all off" do
+    with_azu_env(Azu::Environment::Production) do
+      with_contract_mode(Azu::Contract::Mode::Off) do
+        probe = ContractDSLSpec::Probe.new
+        ContractDSLSpec::Inspected.new.follow(probe).should eq 2
+        probe.inspected.should eq 0
+      end
+    end
+  end
+
+  it "reports the arguments of a contract that is checked while the others are off" do
+    with_azu_env(Azu::Environment::Production) do
+      with_contract_mode(Azu::Contract::Mode::Off) do
+        error = violation { ContractDSLSpec::Inspected.new.pinned(ContractDSLSpec::Probe.new) }
+        error.counterexample["probe"].should eq "probe 1"
+      end
+    end
+  end
+
+  it "reports an argument as it was before the call, when the method changed it" do
+    error = violation { ContractDSLSpec::Inspected.new.follow(ContractDSLSpec::Probe.new) }
+    error.contract.should contain "ensures"
+    error.counterexample["probe"].should eq "probe 1"
   end
 
   it "answers a broken endpoint contract with a 500 problem that names the contract" do
