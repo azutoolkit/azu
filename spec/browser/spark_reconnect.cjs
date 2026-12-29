@@ -227,6 +227,7 @@ async function main() {
         constructor(...args) {
           super(...args);
           this.addEventListener("message", (event) => {
+            if (typeof event.data !== "string") return; // a large diff comes gzipped, as a binary frame; hello is text
             const frame = JSON.parse(event.data);
             if (frame.type === "hello") window.__heartbeat = frame.heartbeat;
           });
