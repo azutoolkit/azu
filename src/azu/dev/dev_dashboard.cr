@@ -75,7 +75,7 @@ module Azu
         when "#{@path}/cql"         then run_cql(context)
         when "#{@path}/csrf.json"   then respond_csrf(context)
         when "#{@path}/tasks/run"   then run_task(context)
-        when "#{@path}/errors.json" then respond_json(context, 200, @errors.groups.map { |group| group_json(group) })
+        when "#{@path}/errors.json" then respond_errors(context)
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
@@ -107,7 +107,22 @@ module Azu
         Azu.current_config.env.development?
       end
 
+      # Answers a page asked for under a name that could be another site's (`Dev::LocalRequest.host_refusal`).
+      private def page_refused?(context : HTTP::Server::Context, json : Bool) : Bool
+        return false unless refusal = Dev::LocalRequest.host_refusal(context.request)
+        if json
+          respond_json(context, 403, {error: refusal})
+        else
+          context.response.status_code = 403
+          context.response.content_type = "text/plain; charset=utf-8"
+          context.response.print(refusal)
+        end
+        true
+      end
+
       private def render_dashboard(context : HTTP::Server::Context)
+        return if page_refused?(context, json: false)
+
         # Handle clear metrics request
         if context.request.query_params["clear"]? == "true"
           @metrics.clear
@@ -132,7 +147,9 @@ module Azu
       # One kept error: its exception page (the report as it was recorded), or its report as JSON for `<id>.json` or
       # an `Accept: application/json` client. An id no longer kept answers 404.
       private def render_error(context : HTTP::Server::Context, id : String) : Nil
-        json = id.ends_with?(".json") || context.request.headers["Accept"]?.try(&.includes?("application/json"))
+        json = id.ends_with?(".json") || context.request.headers["Accept"]?.try(&.includes?("application/json")) || false
+        return if page_refused?(context, json)
+
         report = @errors.report(id.rchop(".json"))
         unless report
           return respond_json(context, 404, {error: "This error is no longer kept: the dashboard keeps the latest #{ErrorStore::MAX_REPORTS}"}) if json
@@ -149,6 +166,11 @@ module Azu
           context.response.content_type = "text/html; charset=utf-8"
           context.response.print(ExceptionPage.new(report, @errors.occurrence(report)).render)
         end
+      end
+
+      private def respond_errors(context : HTTP::Server::Context) : Nil
+        return if page_refused?(context, json: true)
+        respond_json(context, 200, @errors.groups.map { |group| group_json(group) })
       end
 
       private def group_json(group : ErrorStore::Group)
@@ -232,8 +254,9 @@ module Azu
       end
 
       # A CSRF token for the REST client, asked for right before a request: a page opened in between may have replaced
-      # the token cookie. Another origin cannot read the answer.
+      # the token cookie. Another origin cannot read the answer, nor one that took this app's address (`page_refused?`).
       private def respond_csrf(context : HTTP::Server::Context) : Nil
+        return if page_refused?(context, json: true)
         token = CSRF.token(context) if CSRF.in_use?
         context.response.headers["Cache-Control"] = "no-store"
         respond_json(context, 200, {header: CSRF.in_use? ? CSRF.header_name : nil, token: token})

@@ -104,6 +104,9 @@ dashboard = Azu::Handler::DevDashboard.new("/__dev") # the SQL playground moves 
 The dashboard has no login. It serves only in development, where Azu listens on `127.0.0.1` by default. If you bind
 another address in development (`HOST=0.0.0.0`, as in a container), anyone who can reach the port sees your
 requests, SQL and configuration.
+
+Open it at `localhost`, a name under `.localhost` or an IP address. Any other name, such as `myapp.test` or a tunnel's
+domain, gets `403`: a website could point its own name at your machine and read the dashboard through your browser.
 {% endhint %}
 
 ## See also

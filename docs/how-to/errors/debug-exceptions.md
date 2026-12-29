@@ -73,7 +73,8 @@ away. The exception page of a live request links to it (**Open in dashboard**), 
 request.
 
 The dashboard keeps the latest 100 errors; clearing its metrics forgets them. Tools can read them as JSON:
-`GET /dev-dashboard/errors.json` lists the groups, `GET /dev-dashboard/errors/<id>.json` returns one report.
+`GET /dev-dashboard/errors.json` lists the groups, `GET /dev-dashboard/errors/<id>.json` returns one report. Ask at `localhost`, a name under `.localhost` or an IP
+address: other host names get `403`.
 
 {% hint style="info" %}
 The **Signals** tab fills in as you turn on more instrumentation: `PERFORMANCE_MONITORING=true` adds the endpoint's

@@ -1,16 +1,28 @@
 require "http/server"
 require "socket"
 require "uri"
+require "../auth/origin"
 
 module Azu
   module Dev
-    # Which requests may reach the dashboard endpoints that run code (the SQL playground, the CQL and task runners): the dashboard's own
-    # page, opened by a browser on this machine. The dashboard itself already answers in development only.
+    # Which requests may reach the dashboard. It answers in development only, and has no login.
     #
-    # On top of a loopback client, the custom header and the same origin, the `Host` must be a loopback name: a hostile
-    # page whose DNS name is re-pointed at 127.0.0.1 is same-origin with this app, and passes the others. A request a tunnel or proxy forwards for a client elsewhere is refused too.
+    # A page whose DNS name is re-pointed at 127.0.0.1 (DNS rebinding) is same-origin with this app, so the `Host` decides
+    # in both rules:
+    #
+    # - `host_refusal`, for the pages that show data: an IP address or a localhost name. The browser may be on another
+    #   machine, as it is when the app runs in a container.
+    # - `refusal`, for the endpoints that run code (the SQL playground, the CQL and task runners): the dashboard's own
+    #   page, opened by a browser on this machine at a loopback name. A request a tunnel or proxy forwards for a client
+    #   elsewhere is refused too.
     module LocalRequest
-      # Why the request is refused, or nil when it may go on.
+      # Why the request may not read a page, or nil when it may. A request without a `Host` is not a browser's.
+      def self.host_refusal(request : HTTP::Request) : String?
+        return unless host = request.headers["Host"]?
+        "Open the dashboard at localhost or an IP address: any site could own another name" unless Auth::Origin.fixed_host?(host)
+      end
+
+      # Why the request may not run code, or nil when it may go on.
       def self.refusal(request : HTTP::Request) : String?
         return "Only a browser on the machine that runs the app can use this" unless loopback_client?(request)
         return "Open the dashboard at localhost or 127.0.0.1 to use this" unless loopback_host?(request)

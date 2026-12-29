@@ -20,9 +20,11 @@ point its own domain name at the machine that runs the app and call the tools fr
 host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
 and are not affected. See [MCP](api/mcp.md#behavior).
 
-**The dashboard's SQL playground answers only at `localhost` or a loopback address (security fix).** The same trick could
-read the development database. Open the dashboard at `localhost` or `127.0.0.1`; another name, or a request a proxy or
-tunnel forwards for a client elsewhere, gets `403`, as the CQL and task runners already answered.
+**The dev dashboard refuses host names that could be another site's (security fix).** The same trick could read the
+dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer only when opened by IP address, at
+`localhost` or at a name under `.localhost`; `myapp.test` or a tunnel's domain gets `403`, and there is no setting to allow
+one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
+and a loopback address or localhost name, as the CQL and task runners already did.
 
 **The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
 `humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
