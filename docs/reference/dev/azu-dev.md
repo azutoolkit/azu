@@ -55,7 +55,11 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
+| `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | Any other path | Passed to the next handler |
+
+These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
+(see [Access](#behavior)). The SQL playground and the runners ask for more.
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
 
@@ -268,7 +272,10 @@ warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THR
   `metrics:` you pass), which exists only with `PERFORMANCE_MONITORING=true`, and that monitor must be in the handler
   chain. Without one, building the dashboard in development logs a warning and its request panels stay empty.
 - **Access.** The page has no login of its own. In development Azu binds `127.0.0.1` unless `HOST` or `config.host`
-  says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address.
+  says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address. Open it
+  by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
+  (DNS rebinding) and read what your browser reads, so every other name gets `403`, one from `/etc/hosts` or a tunnel
+  included.
 - **CSRF.** Building the dashboard adds `{path}/sql` to `Handler::CSRF.exempt`, in every environment (see
   [App](../api/app.md#limits)).
 - **Periodic reports** run only when `Azu::CONFIG.env` is development; elsewhere `start_periodic_reporting` does nothing.

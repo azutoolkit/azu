@@ -15,8 +15,9 @@ module Azu::MCP
   # Clients of protocol 2026-07-28, which name themselves on every request, and clients that begin with `initialize` use
   # the same path; each request is answered in the protocol it is written in.
   #
-  # A request from a browser page on another origin is refused (DNS rebinding): its `Origin` must be the host the
-  # request was sent to, or one listed in `allowed_origins`. The catalog is built by the first request and kept.
+  # A request from a browser page on another origin is refused: its `Origin` must be the host the request was sent to, or
+  # one listed in `allowed_origins`. When no principal is authenticated, that host must be an IP address or `localhost`:
+  # any site can point its own domain name here (DNS rebinding), so list the app's name to let its pages in. The catalog is built by the first request and kept.
   class Handler
     include HTTP::Handler
 
@@ -52,7 +53,7 @@ module Azu::MCP
       path = request.path.rstrip('/')
       return call_next(context) unless (path.empty? ? "/" : path) == @path
 
-      return refuse(context, 403, "This origin may not use the MCP server") unless origin_allowed?(request)
+      return refuse(context, 403, "This origin may not use the MCP server") unless origin_allowed?(context)
       unless request.method == "POST"
         context.response.headers["Allow"] = "POST"
         return refuse(context, 405, "Send MCP messages with POST; this server opens no event stream")
@@ -90,8 +91,8 @@ module Azu::MCP
       copied > MAX_BODY ? nil : buffer.to_s
     end
 
-    private def origin_allowed?(request : HTTP::Request) : Bool
-      Auth::Origin.allowed?(request, @allowed_origins)
+    private def origin_allowed?(context : HTTP::Server::Context) : Bool
+      Auth::Origin.allowed?(context.request, @allowed_origins, any_host: !context.principal?.nil?)
     end
 
     private def refuse(context : HTTP::Server::Context, status : Int32, message : String) : Nil

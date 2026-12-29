@@ -175,6 +175,64 @@ describe "Dev dashboard tools" do
     end
   end
 
+  # The pages without a side effect: read by a browser elsewhere too (a container), never under a name someone else owns
+  describe "the pages that only show data" do
+    around_each do |example|
+      Azu::ErrorStore.instance.clear
+      Azu::ErrorStore.instance.record(Azu::ExceptionPage::Report.build(Exception.new("kept-secret")))
+      example.run
+      Azu::ErrorStore.instance.clear
+    end
+
+    pages = -> do
+      id = Azu::ErrorStore.instance.groups.first.latest_id
+      ["", "/errors.json", "/errors/#{id}", "/errors/#{id}.json", "/csrf.json"].map { |page| "/dev-dashboard#{page}" }
+    end
+
+    it "refuses a domain name that could be anyone's (DNS rebinding)" do
+      ["evil.test:4000", "evil.test", "localhost.evil.test", "127.0.0.1.evil.test:4000", "evil-localhost", "localhost.:4000", "localhost, evil.test", "localhost@evil.test", ""].each do |host|
+        pages.call.each do |page|
+          status, body = send(page, method: "GET", headers: {"Host" => host})
+          {page, host, status}.should eq({page, host, 403})
+          body.should contain "localhost"
+          body.should_not contain "kept-secret"
+          body.should_not contain "token"
+        end
+      end
+    end
+
+    it "answers refusals as JSON where the page is JSON" do
+      JSON.parse(send("/dev-dashboard/errors.json", method: "GET", headers: {"Host" => "evil.test"})[1])["error"].as_s.should contain "localhost"
+      JSON.parse(send("/dev-dashboard/errors/x", method: "GET", headers: {"Host" => "evil.test", "Accept" => "application/json"})[1])["error"].as_s.should contain "localhost"
+    end
+
+    it "clears nothing for such a name" do
+      send("/dev-dashboard?clear=true", method: "GET", headers: {"Host" => "evil.test:4000"})[0].should eq 403
+      Azu::ErrorStore.instance.size.should eq 1
+      send("/dev-dashboard?clear=true", method: "GET", headers: {"Host" => "localhost:4000"})[0].should eq 302
+      Azu::ErrorStore.instance.size.should eq 0
+    end
+
+    it "serves localhost and IP addresses, to a browser on another machine too" do
+      ["localhost:4000", "LOCALHOST", "app.localhost:4000", "127.0.0.1:4000", "192.168.1.5:4000", "[::1]:4000"].each do |host|
+        pages.call.each do |page|
+          status, _ = send(page, method: "GET", headers: {"Host" => host}, remote: "172.17.0.1")
+          {page, host, status}.should eq({page, host, 200})
+        end
+      end
+      # No browser leaves the Host out
+      send("/dev-dashboard/errors.json", method: "GET", headers: {} of String => String)[0].should eq 200
+    end
+
+    it "leaves other paths, and other environments, to the app" do
+      send("/dev-dashboard/other", method: "GET", headers: {"Host" => "app.example"})[1].should_not contain "localhost"
+      send("/dev-dashboard/other", method: "GET", headers: {"Host" => "app.example"})[0].should eq 200
+      with_azu_env(Azu::Environment::Production) do
+        send("/dev-dashboard", method: "GET", headers: {"Host" => "app.example"})[0].should eq 200
+      end
+    end
+  end
+
   describe "the REST client's CSRF token" do
     it "is one the CSRF handler accepts, and none without the handler" do
       Azu::Handler::CSRF.reset_default!

@@ -208,6 +208,8 @@ The card appears when the environment is development, an adapter is attached (`A
 | --- | --- |
 | No adapter, playground off, or a client that is not on a loopback address | `404` `{"error":"SQL playground is not available"}` |
 | Any method but `POST` | `405` `{"error":"POST required"}` |
+| A `Host` other than `localhost`, a name under `.localhost` or a loopback address | `403` `{"error":"Open the dashboard at localhost or 127.0.0.1 to use this"}` |
+| A client elsewhere, named by a proxy or tunnel in `X-Forwarded-For` or `Forwarded` | `403` `{"error":"Only a browser on the machine that runs the app can use this"}` |
 | No `X-Requested-With: azu-dashboard` header, or an `Origin` other than the `Host` | `403` `{"error":"Cross-origin request refused"}` |
 | A body that is not JSON (only the first 10,000 bytes are read) | `400` `{"error":"Invalid JSON body"}` |
 | Anything but one `SELECT`, `WITH` or `EXPLAIN` statement: a write, a second statement, a comment | `400` `{"error":"Only a single read-only SELECT / WITH / EXPLAIN statement is allowed (EXPLAIN works on SELECT / WITH)."}` |
@@ -372,7 +374,8 @@ end
 * The store is one per process and in memory: the last 2,000 statements and 200 transactions. N+1 detection sees only
   those.
 * The playground takes SQL and never writes. To run CQL, or to change data, use the [CQL Runner](dev/azu-dev.md#tools).
-* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients only.
+* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients that open
+  the dashboard at `localhost` or a loopback address only.
 * `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:

@@ -89,7 +89,7 @@ A hint that is left out lets the client assume the cautious default.
 | `app` | `Azu::App` | | The app whose routes are offered |
 | `info` | `Azu::MCP::Info` | | `Info.new(name, version, title = nil)`, sent in the `initialize` answer and in the `_meta` of every result of protocol 2026-07-28 |
 | `path` | `String` | `"/mcp"` | Where the server answers |
-| `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host |
+| `allowed_origins` | `Array(String)` | `[]` | Browser origins allowed besides the request's own host (see [Origin](#behavior)) |
 | `instructions` | `String?` | `nil` | Text for the agent, sent in the `initialize` and `server/discover` answers |
 | `approval` | `Azu::MCP::Approval?` | `nil` | `Proc(Tool, Hash(String, JSON::Any), HTTP::Server::Context, Bool)`, which decides whether a `confirm: true` call may run |
 | `client_confirm` | `Azu::MCP::ClientConfirm?` | `nil` | Asks the person in the agent's client before a `confirm: true` call runs; see [Asking in the client](#asking-in-the-client). Not together with `approval` |
@@ -123,7 +123,12 @@ A hint that is left out lets the client assume the cautious default.
   another content type gets `415`, GET and DELETE get `405`, and a body over 1 MiB gets `413`. No session is
   kept, so any node of a cluster can answer any request.
 - **Origin.** A request with an `Origin` header is refused with `403` unless the origin is the request's own
-  host or is listed in `allowed_origins`. This protects a server on `localhost` from DNS rebinding.
+  host or is listed in `allowed_origins`. A request without an authenticated principal must also name that host by an IP
+  address, `localhost` or a name under `.localhost`: any site can point its own domain name at your machine (DNS
+  rebinding). If pages on your app's domain call the server without signing in, list the domain in `allowed_origins`. The
+  handler sees a principal only when it stands after authentication in the chain. An authenticator that gives a principal
+  to a caller without credentials (a guest, or a trusted loopback client) switches this check off: leave such callers
+  without one here.
 - **Input schema.** The contract's fields with their `validate` rules as keywords, built like the
   [OpenAPI](openapi.md) request schema. For GET, DELETE and HEAD this is the query form; otherwise it is the JSON
   body. The path's parameters are required arguments. Nested types are placed in `$defs`, so every schema is

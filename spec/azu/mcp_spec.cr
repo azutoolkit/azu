@@ -390,6 +390,31 @@ describe Azu::MCP do
   end
 
   describe "transport" do
+    # DNS rebinding: the page's own name now points at this server, so its Origin and the request's Host agree
+    it "refuses a page on a domain name nobody listed, unless the request is authenticated" do
+      ping = {"jsonrpc" => "2.0", "id" => 1, "method" => "ping"}.to_json
+      headers = ->(host : String) { HTTP::Headers{"Content-Type" => "application/json", "Host" => host, "Origin" => "http://#{host}"} }
+      serve = ->(origins : Array(String)) do
+        app = MCPSpec.app
+        handler = Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("posts", "1.0.0"), allowed_origins: origins)
+        Azu::Testing::Client.new(app, [handler] of HTTP::Handler)
+      end
+      client = serve.call([] of String)
+      ["evil.example:4000", "evil.example", "localhost.evil.example", "127.0.0.1.evil.example:4000", "evil-localhost", "127.1", "localhost.:4000"].each do |host|
+        client.post("/mcp", headers: headers.call(host), body: ping).status_code.should eq 403
+      end
+      ["localhost:4000", "LOCALHOST", "app.localhost:4000", "127.0.0.1:4000", "192.168.1.5:4000", "[::1]:4000"].each do |host|
+        client.post("/mcp", headers: headers.call(host), body: ping).status_code.should eq 200
+      end
+
+      # What a client that is not a browser sends
+      client.post("/mcp", headers: headers.call("app.example").tap(&.delete("Origin")), body: ping).status_code.should eq 200
+      serve.call(["http://app.example"]).post("/mcp", headers: headers.call("app.example"), body: ping).status_code.should eq 200
+
+      signed_in = headers.call("app.example").tap(&.["Authorization"] = "Bearer reader")
+      MCPSpec.client.post("/mcp", headers: signed_in, body: ping).status_code.should eq 200
+    end
+
     it "refuses another origin, GET, a foreign protocol version and a non-JSON body" do
       client = MCPSpec.client
       json = HTTP::Headers{"Content-Type" => "application/json", "Authorization" => "Bearer reader"}

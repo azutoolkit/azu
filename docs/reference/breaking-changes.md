@@ -14,6 +14,18 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
+point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
+`Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
+host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
+and are not affected. See [MCP](api/mcp.md#behavior).
+
+**The dev dashboard refuses host names that could be another site's (security fix).** The same trick could read the
+dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer only when opened by IP address, at
+`localhost` or at a name under `.localhost`; `myapp.test` or a tunnel's domain gets `403`, and there is no setting to allow
+one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
+and a loopback address or localhost name, as the CQL and task runners already did.
+
 **A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
 printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
 used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of

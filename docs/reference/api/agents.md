@@ -140,7 +140,7 @@ returns the refusal code, or nil.
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `allowed?(request, allowed = [])` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too |
+| `allowed?(request, allowed = [], *, any_host = true)` | `Bool` | True without `Origin`, for an origin in `allowed`, and for one whose host and port are the request's `Host`. `MCP::Handler` uses it too. With `any_host: false` the request's own host counts only when `fixed_host?(host)` is true: an IP address, `localhost` or a name under `.localhost`, which DNS rebinding cannot forge. `MCP::Handler` passes it for requests without a principal |
 
 ## Behavior
 
