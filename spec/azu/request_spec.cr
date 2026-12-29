@@ -92,3 +92,59 @@ describe Azu::Request do
     end
   end
 end
+
+private def request_validation_compile(source : String) : {Bool, String}
+  dir = File.tempname("azu-request-validation")
+  Dir.mkdir_p(dir)
+  program = File.join(dir, "main.cr")
+  library = Path[File.expand_path("../../src/azu", __DIR__)].relative_to(dir).to_s
+  library = "./#{library}" unless library.starts_with?('.')
+  File.write(program, %(require "#{library}"\n#{source}\n))
+  output = IO::Memory.new
+  status = Process.run("crystal", ["build", "--no-codegen", "--no-color", program], output: output, error: output)
+  {status.success?, output.to_s}
+ensure
+  FileUtils.rm_rf(dir) if dir
+end
+
+describe "Azu::Request validate" do
+  it "rejects a second validate for the same field at compile time" do
+    ok, output = request_validation_compile(<<-CR
+      struct AgeRequest
+        include Azu::Request
+
+        getter age : Int32
+
+        def initialize(@age = 0)
+        end
+
+        validate age, gt: 0
+        validate age, lt: 150
+      end
+      CR
+    )
+
+    ok.should be_false
+    output.should contain "age already has validation rules; put them in one validate call"
+  end
+
+  it "allows one validate per field with several rules" do
+    ok, output = request_validation_compile(<<-CR
+      struct AgeRequest
+        include Azu::Request
+
+        getter age : Int32
+        getter name : String
+
+        def initialize(@age = 0, @name = "")
+        end
+
+        validate age, gt: 0, lt: 150
+        validate name, presence: true
+      end
+      CR
+    )
+
+    ok.should be_true, output
+  end
+end

@@ -61,11 +61,22 @@ module Azu
   # to_json       - Outputs JSON
   # to_yaml       - Outputs YAML
   # ```
+  # :nodoc:
+  module RequestValidation
+    macro validate(attribute, **options)
+      {% if SCHEMA_VALIDATIONS[attribute] %}
+        {% raise "#{attribute} already has validation rules; put them in one validate call" %}
+      {% end %}
+      {% SCHEMA_VALIDATIONS[attribute] = options %}
+    end
+  end
+
   module Request
     macro included
       include JSON::Serializable
       include URI::Params::Serializable
       include Schema::Validation
+      include ::Azu::RequestValidation
 
       def error_messages
         errors.map(&.message)
