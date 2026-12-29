@@ -19577,7 +19577,7 @@ end
 ### Request parsing
 
 The contract is built once per call from:
-- JSON body (`application/json`), with `from_json`
+- JSON body (`application/json`, and types that end in `+json`, such as `application/vnd.api+json`), with `from_json`
 - Form data (`application/x-www-form-urlencoded`) and the query string, with `from_www_form`
 
 A request that breaks its contract never reaches `call`: the endpoint answers it itself, also without `Rescuer` in
@@ -19585,7 +19585,7 @@ the chain, with:
 
 | Status | When |
 |---|---|
-| `400` | The body or a field cannot be read as the contract's types, or the `Content-Type` header is malformed |
+| `400` | The body or a field cannot be read as the contract's types, the `Content-Type` header is malformed, or a path, query, form or JSON value (or name) has a NUL character or is not valid UTF-8 |
 | `413` | The body is larger than `upload.max_file_size` (a urlencoded or JSON body, or one file or field), or a multipart request goes over `upload.max_request_size`, `upload.max_parts` or `upload.max_files` |
 | `422` | A validation rule fails; the body lists the failing fields (see [ValidationError](/azu/reference/api/response#validationerror)) |
 
@@ -22446,6 +22446,36 @@ web process always did.
 **`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
 `shards update http2 http3`. Applications that use neither have nothing to do. See
 [Enable HTTP/2](/azu/how-to/deployment/enable-http2#add-the-shard).
+
+**A stream that fails no longer looks complete.** When the block of a `Response::Stream` raised, the client got a
+`200` with an empty or short body that ended as if it were whole, and a transaction around the request committed. An
+error before the first write is now answered with an error page, also when it is an `IO::Error` such as a missing file.
+After the first write the connection is cut, so clients report a failed download, and the transaction rolls back. The
+same holds for any response that fails after its headers are out. A write to a client that has gone raises
+`HTTP::Server::ClientError`: change a `rescue IO::Error` around `sink` writes. See
+[Streaming](/azu/reference/api/streaming#plain-streams).
+
+**A missing record is a `404` and a duplicate a `409` behind `Azu::CQL::Middleware`.** `find!` on a missing record and
+a write that breaks a unique index were answered `500`. A handler that rescued those errors further out no longer sees
+them: rescue them in the endpoint. See [CQL bridge](/azu/reference/api/cql-bridge#azucqlmiddleware).
+
+**Text with a NUL character or invalid UTF-8 is refused with `400`.** In a path, query, form field or JSON body it used
+to reach the database or a validation rule and end in a `500`. Uploaded files are not checked.
+
+**JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
+saw no values. A route whose hygiene settings list the allowed types still has to list them.
+
+**Waiting for SQLite's lock no longer stops the whole server.** With `require "azu/cql"` only the fiber that waits is
+stopped. `PRAGMA busy_timeout` reads `0` on these connections; the setting itself works as before. See
+[CQL bridge](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock).
+
+**With `transaction: true`, the request's body is read before the transaction opens.** Clients that stalled in the
+middle of an upload could hold every database connection. Bodies over 1 MB go to a temp file in
+`config.upload.temp_dir`, which must be writable.
+
+**Fibers that wait for a `cache.fetch` get its value.** They used to queue and read the store one after another, and
+fetches nested in opposite orders never ended. A waiting fiber no longer runs its own block when the value was not
+kept, for example because its `ttl` had already passed. See [Cache](/azu/reference/api/cache#stampede-prevention).
 
 ## 1.18.0
 
@@ -27392,9 +27422,12 @@ struct ExportEndpoint
 end
 ```
 
-The `Sink` is an `IO` that flushes every write. When the client goes away the next write raises, which
-ends the block, and `on_close` runs (for `HEAD` too, with no body). An exception from the block after the
-headers are sent is logged and ends the body; before that it propagates to the error handler. Unlike an event stream, a `Stream` is not cut short by a shutdown (a
+The `Sink` is an `IO` that flushes every write. When the client goes away the next write raises
+`HTTP::Server::ClientError`, which ends the block, and `on_close` runs (for `HEAD` too, with no body). Any other
+exception from the block, an `IO::Error` such as a missing file included, reaches the error handler, and rolls back a
+transaction around the request. Before the first write the client gets the error page; after it the body is cut short:
+the last chunk is not sent and the connection closes (HTTP/2 and HTTP/3 reset the stream), so the client sees a failed
+download, not a short one that looks whole. Unlike an event stream, a `Stream` is not cut short by a shutdown (a
 download in flight is allowed to finish within `shutdown_timeout`); a long running block checks
 `Azu.shutting_down?` itself.
 
@@ -27933,7 +27966,7 @@ from its transport, as `PubSub::Redis` does.
 - Nothing connects until the first `subscribe` or `broadcast`.
 - One dedicated connection, outside the pool, listens on `PSUBSCRIBE <prefix>*` and dispatches to the local
   subscribers. When it drops, the listener reconnects with jittered exponential backoff (0.5 seconds, doubling up to
-  15) until `shutdown`. Messages published while it is away are lost.
+  15) until `shutdown`; the wait starts over once Redis has confirmed the subscription. Messages published while it is away are lost.
 - Every `heartbeat` the backend publishes an empty message on `<prefix>\u001fheartbeat`. When one it published
   did not come back by the next, the listener connection is closed and replaced: a link that died without closing
   (a dropped NAT entry) is found within two heartbeats. Subscribers never receive that topic. A zero span turns the
@@ -29509,7 +29542,7 @@ end
 ```
 
 `fetch(key, ttl = nil, &block : -> String) : String` returns the cached value, or computes it, stores it and returns
-it. Concurrent fibers asking for the same missing key wait for one computation (a lock per key), so the block runs
+it. Fibers that ask for a key while another one fetches it wait for that fetch and get its value, so the block runs
 once for all of them. `get(key, ttl) { ... }` with a block is the same operation.
 
 ### delete, exists?, clear, size
@@ -29618,8 +29651,16 @@ end
 
 ### Stampede prevention
 
-`fetch` already serializes computation per key within a process. The lock is not shared between processes: with
-several processes (even on a Redis store) each may compute a missing value once.
+`fetch` runs once per key at a time within a process: one read of the store, and one computation when the value is
+missing, whatever the number of fibers that ask. When the block raises, only its own caller gets the exception and the
+next fiber takes over. After a `set`, `delete`, `increment`, `decrement` or `clear`, a new `fetch` does not share a
+computation that began before it.
+
+Blocks may call `fetch` themselves, for the same key too. When two fibers would end up waiting for each other (one
+fetches `a` and needs `b`, the other fetches `b` and needs `a`), one of them computes the value itself instead.
+
+Nothing is shared between processes: with several processes (even on a Redis store) each may compute a missing value
+once.
 
 ### Observing the cache
 
@@ -29628,7 +29669,7 @@ Every operation is reported to `Azu::Instrumentation.on_cache` subscribers; see 
 ## Limits
 
 - There is no `expire`, `ttl`, `delete_matched` or compare-and-set (`nx:`) operation.
-- The `fetch` lock is per process (see [Stampede prevention](#stampede-prevention)).
+- Fibers share a `fetch` within one process only (see [Stampede prevention](#stampede-prevention)).
 
 ## See also
 
@@ -30021,6 +30062,11 @@ server = app.server(handlers)
   default) and rolls back on an exception or a status at or above it. Rolling back by status writes nothing to the log
   (CQL only warns for its own `DB::Rollback`), but it also drops writes the handler meant to keep on a 4xx, such as a
   failed-login counter: record those outside the request transaction, or set `rollback_from: 500`.
+* The request's body is read before the transaction opens, so a client that sends it slowly holds no database
+  connection: up to 1 MB stays in memory, more goes to a temp file in `config.upload.temp_dir`, up to
+  `hygiene.max_body_size` when it is set and `upload.max_request_size` (64 MB) otherwise. Put handlers that refuse
+  requests, such as `Throttle` and authentication, before this one, so that refused requests are not read. A client that is slow to
+  *read* a response larger than the socket buffers still holds the connection, for `SERVER_WRITE_TIMEOUT` at most.
 * Place it after `Rescuer` (the exception keeps propagating and is rendered there) and after `Static` and any health
   or metrics handler (they should not hold a connection). Do not use it for streaming or WebSocket routes: the
   transaction would stay open as long as the stream does.
@@ -30029,7 +30075,11 @@ server = app.server(handlers)
   is kept only if the request transaction commits.
 * Transactions are tied to the serving fiber, so concurrent requests never share one.
 * Without `transaction`, CQL keeps checking out a pooled connection per statement; only the tagging applies.
-* Escaping `CQL::RecordInvalid`, `CQL::ValidationError` and the model validation error become 422s.
+* Escaping `CQL::RecordInvalid`, `CQL::ValidationError` and the model validation error become 422s. A record that was
+  not found (`find!`, `find_by!`, `first!`: `DB::NoResultsError`, `CQL::RecordNotFound`) becomes a 404, and a value a
+  unique index already holds (`CQL::RecordNotUnique`) a 409; neither answer says which record or column. This holds
+  with and without `transaction`, and for a `belongs_to` whose record is gone. Each one is logged at the info level by
+  `azu.cql`, with the backtrace at the debug level. Rescue the error in the endpoint for another answer.
 * With `query_cache: true` it also counts the request's repeated queries: see
   [Repeated queries per request](#repeated-queries-per-request). Off by default.
 
@@ -30039,6 +30089,17 @@ before re-raising, so the `Rescuer`'s error page is not appended to a success bo
 Crystal does once the body exceeds its output buffer (about 8 KB), cannot be taken back: for large bodies the client
 may see the success status and a truncated reply.
 :::
+
+### Waiting for SQLite's lock
+
+SQLite lets one connection write at a time. A statement that finds the database locked is tried again until the
+connection's `busy_timeout` has passed (5 seconds by default, `c.sqlite.busy_timeout`), then raises
+`database is locked`. With `require "azu/cql"` only the fiber that waits is stopped. SQLite's own wait stops the whole
+program, the fiber that holds the lock included (it is still used while a connection opens and switches the database to WAL).
+
+For that the bridge installs a busy handler on every SQLite connection that has a `busy_timeout`, so
+`PRAGMA busy_timeout` reads `0`. Do not set the pragma yourself: it puts SQLite's own wait back. A transaction that
+reads first and writes later is still refused at once when another connection has written in between: run it again.
 
 ### Repeated queries per request
 
@@ -30901,9 +30962,9 @@ end
 
 With `require "azu/cql"`, `model.valid_or_422!` raises `Azu::Response::ValidationError` (422) for an invalid record,
 and `Azu::CQL::Middleware` turns an escaping `CQL::RecordInvalid`, `CQL::ValidationError` or model validation error
-into that 422 (see [CQL bridge](/azu/reference/api/cql-bridge)). Azu translates no other CQL error: rescue it in the endpoint
-(or a handler) and raise an `Azu::Response` error, for example `Azu::Response::NotFound` when `find` returns `nil`;
-see [Working with Databases](/azu/tutorials/working-with-databases).
+into that 422, a record that was not found into a 404 and a duplicate in a unique index into a 409 (see
+[CQL bridge](/azu/reference/api/cql-bridge)). Azu translates no other CQL error: rescue it in the endpoint (or a handler) and
+raise an `Azu::Response` error, for example `Azu::Response::NotFound` when `find` returns `nil`; see [Working with Databases](/azu/tutorials/working-with-databases).
 
 ## See also
 
@@ -33989,7 +34050,8 @@ statement. `{path}/sql` is exempt from CSRF checks.
   put `?sslmode=require` in the URL yourself.
 * **SQLite defaults.** For a `sqlite3://` URL taken from `CQL.config`, the `c.sqlite` settings (`journal_mode` WAL,
   `foreign_keys` on, `busy_timeout` 5000, `synchronous`, `cache_size`) are appended the same way, so the schema opens
-  connections the way `CQL.build_schema` does. An explicit `uri` argument is used as given.
+  connections the way `CQL.build_schema` does. `busy_timeout` stops only the fiber that waits
+  ([Waiting for SQLite's lock](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock)). An explicit `uri` argument is used as given.
   Rows or fixtures that violate a foreign key fail with `FOREIGN KEY constraint failed`. Opt out with
   `CQL.configure { |c| c.sqlite.foreign_keys = false }` (or `busy_timeout`, `journal_mode`, ...), or per URL with
   `?foreign_keys=0`; parameters on the URL always win.
