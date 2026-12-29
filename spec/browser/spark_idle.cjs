@@ -79,12 +79,16 @@ const visibility = (page, state) => page.evaluate((value) => {
 async function demoPage(browser) {
   const page = await (await browser.newContext()).newPage();
   page.on("pageerror", (error) => { throw error; });
-  // The server renders the script tag; give it the short window.
-  await page.route(URL_, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace("data-spark-path=", `data-spark-hidden-idle="${IDLE_MS}" data-spark-path=`);
-    await route.fulfill({ response, body });
-  });
+  // The server renders the script tag; give it the short window before it runs. (Not with a rewritten page from
+  // page.route: Chromium does not count that one as local and blocks its WebSocket to 127.0.0.1.)
+  await page.addInitScript((idle) => {
+    new MutationObserver((_, observer) => {
+      const script = document.querySelector("script[data-spark-path]");
+      if (!script) return;
+      script.setAttribute("data-spark-hidden-idle", idle);
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  }, String(IDLE_MS));
   await page.addInitScript((q) => { window.LIVE = q; }, LIVE_SELECTOR);
   await page.addInitScript(() => {
     window.__sockets = [];

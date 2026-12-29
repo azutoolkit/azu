@@ -59,6 +59,8 @@ jobs:
                 native/*) native=true; spark=true; code=true ;;
                 src/azu/native/*|spec/azu/native/*) native=true; code=true ;;
                 src/azu/spark/client/*) spark=true; code=true ;;
+                # The review document (a sign-off is no release); its evidence files stay code.
+                release/*.md) ;;
                 .claude/*|.github/ISSUE_TEMPLATE/*|.github/*.md|LICENSE) ;;
                 */*) code=true ;;
                 *.md) ;;
@@ -103,6 +105,11 @@ jobs:
     needs: changes
     if: needs.changes.outputs.spark == 'true'
     uses: ./.github/workflows/spark-client.yml
+
+  browser:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.spark == 'true'
+    uses: ./.github/workflows/browser.yml
 
   native-shell:
     needs: changes
@@ -251,7 +258,7 @@ jobs:
         run: shards install
 
       - name: The docs pin the version in shard.yml
-        run: crystal run scripts/check_versions.cr
+        run: crystal run scripts/check_versions.cr -- README.md SECURITY.md docs
 
       - name: Every page with crystal blocks is listed in docs/.checked
         run: crystal run scripts/check_docs_listed.cr
@@ -422,7 +429,7 @@ jobs:
   # A job the diff skipped does not hold it back.
   ci-passed:
     name: ci-passed
-    needs: [changes, spark-client, native-shell, test, test-latest, test-mt, docs, docs-diagrams]
+    needs: [changes, spark-client, browser, native-shell, test, test-latest, test-mt, docs, docs-diagrams]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -449,6 +456,7 @@ jobs:
     needs:
       - changes
       - spark-client
+      - browser
       - native-shell
       - test
       - test-latest

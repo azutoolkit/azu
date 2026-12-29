@@ -125,6 +125,7 @@ src/azu/
 
 spec/
 ├── integration/        # Integration test suites
+├── browser/            # Playwright tests, not part of `crystal spec`: `spec/browser/run.sh` (SPARK_BROWSER_REQUIRED=1 fails without a browser). security.cjs drives the playground (CSRF, cross-origin POST, WebSocket origins, TRUSTED_PROXIES), each refusal with a negative control that removes the protection (broken_playground.cr switches one CSRF check off); spark_restart.cjs kills and restarts the server; the other spark_*.cjs test the Spark client. CI: browser.yml, called by crystal.yml for code and Spark changes
 ├── azu/handler/        # Handler-specific tests
 └── azu/dev/            # azu/dev specs (they require "../../../src/azu/dev/dev")
 

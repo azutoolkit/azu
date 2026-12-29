@@ -1,0 +1,49 @@
+name: Browser tests
+
+# The browser scenarios of spec/browser/ in a real Chromium: CSRF, cross-origin POST, WebSocket origins and proxy trust
+# on the playground, each with its protection removed as a control; a Spark page across a server restart; the Spark client.
+# Crystal CI calls this workflow when code or the Spark client changed; a failure holds back a landing and a release.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    # A named image, not ubuntu-latest: the pinned playwright installs chromium only on the images it knows (see
+    # spark-bench.yml). Raise the two together.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # A run without a browser or a compiler fails instead of passing silently.
+      SPARK_BROWSER_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.22.1
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Install playwright and chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install playwright@1.56.1
+          npx playwright install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/pw/node_modules/playwright" >> "$GITHUB_ENV"
+
+      - name: Install shards
+        run: shards install
+
+      - name: Run the browser scenarios
+        run: spec/browser/run.sh

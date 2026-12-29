@@ -1,22 +1,44 @@
 #!/usr/bin/env bash
-# Runs the browser tests of the Spark client (reconnect, rehydration, queue, heartbeat; event delivery; hidden-tab idle, live region; compressed frames; patch engine).
+# Runs the browser tests: the security scenarios (CSRF, cross-origin POST, WebSocket origins, proxy trust), a real
+# server restart, and the Spark client (reconnect, rehydration, queue, heartbeat; event delivery; hidden-tab idle,
+# live region; compressed frames; patch engine). CI runs it in .github/workflows/browser.yml.
 #
 #   spec/browser/run.sh
 #
 # Needs crystal, node and playwright with chromium (npm i playwright && npx playwright install
 # chromium). Without them it prints SKIP and exits 0; SPARK_BROWSER_REQUIRED=1 makes that a failure.
-# The app is playground/spark_demo/app.cr; override how it starts with SPARK_SERVER_CMD (it gets
-# PORT, HOST and SPARK_HEARTBEAT_INTERVAL=1 in its environment; a docker wrapper must forward them, and
-# should stop its container when the command ends: the test kills only its own process group), the browser with CHROMIUM_PATH and
-# the module with PLAYWRIGHT_MODULE. It is not part of `crystal spec`.
+# The apps are compiled once, before the first test: playground/spark_demo/app.cr, playground/example_app.cr and
+# spec/browser/broken_playground.cr (the playground without one CSRF check, for the negative controls). Override how
+# one starts with SPARK_SERVER_CMD, PLAYGROUND_SERVER_CMD or BROKEN_PLAYGROUND_SERVER_CMD: the command gets PORT, HOST
+# and the settings of the scenario (SPARK_HEARTBEAT_INTERVAL, TRUSTED_PROXIES, ...) in its environment; a docker
+# wrapper must forward them, and should stop its container when the command ends: the test kills only its own process
+# group. CHROMIUM_PATH overrides the browser and PLAYWRIGHT_MODULE the module. It is not part of `crystal spec`.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-if ! command -v node >/dev/null; then
-  echo "SKIP spark browser test: node is not installed"
+skip() {
+  echo "SKIP browser tests: $1"
   [ "${SPARK_BROWSER_REQUIRED:-}" = 1 ] && exit 1 || exit 0
-fi
-node spec/browser/spark_reconnect.cjs
-node spec/browser/spark_delivery.cjs
-node spec/browser/spark_idle.cjs
-node spec/browser/spark_compress.cjs
-exec node spec/browser/spark_patch.cjs
+}
+command -v node >/dev/null || skip "node is not installed"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# app VARIABLE SOURCE: compiles SOURCE and names its binary in VARIABLE, unless VARIABLE says how to start the app.
+app() {
+  [ -z "${!1:-}" ] || return 0
+  command -v crystal >/dev/null || skip "crystal is not installed"
+  crystal build "$2" -o "$work/$1"
+  export "$1=exec $work/$1"
+}
+app SPARK_SERVER_CMD playground/spark_demo/app.cr
+app PLAYGROUND_SERVER_CMD playground/example_app.cr
+app BROKEN_PLAYGROUND_SERVER_CMD spec/browser/broken_playground.cr
+
+# Every script runs also when one fails, so that one run reports them all.
+failed=0
+for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch; do
+  echo "== $test"
+  node "spec/browser/$test.cjs" || failed=1
+done
+exit "$failed"
