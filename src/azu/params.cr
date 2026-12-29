@@ -78,9 +78,45 @@ module Azu
       hash
     end
 
-    # The merged parameters as a URL-encoded query string.
+    # The merged parameters as a URL-encoded query string: a key comes from the path, then the query string, then the
+    # body. A repeated key (`tags=a&tags=b`) keeps all its values where the contract declares a list, and the last one
+    # otherwise (a checkbox sent after its hidden field).
     def to_query : String
-      HTTP::Params.encode(to_h)
+      HTTP::Params.build do |merged|
+        form.to_h.each { |key, last| add_values(merged, form, key, last) unless query.has_key?(key) || path.has_key?(key) }
+        query.to_h.each { |key, last| add_values(merged, query, key, last) unless path.has_key?(key) }
+        path.each { |key, value| merged.add(key, value) }
+      end
+    end
+
+    private def add_values(merged : URI::Params::Builder, source : HTTP::Params, key : String, last : String) : Nil
+      values = source.fetch_all(key)
+      if values.size > 1 && ListFields.list?(Request, key.split('[').map(&.rchop(']')))
+        values.each { |value| merged.add(key, value) }
+      else
+        merged.add(key, last)
+      end
+    end
+
+    # :nodoc:
+    # Which form keys `URI::Params::Serializable` reads as lists.
+    module ListFields
+      # Whether *path*, the names in a key (`["order", "tags", ""]` for `order[tags][]`), leads to an Array property of
+      # *type*, through the contracts nested in it.
+      def self.list?(type : T.class, path : Array(String)) : Bool forall T
+        {% begin %}
+          name = path.first?
+          {% for ivar in T.instance_vars %}
+            {% kinds = ivar.type.union_types.reject { |kind| kind == Nil } %}
+            {% if kinds.any? { |kind| kind.name(generic_args: false).stringify == "Array" } %}
+              return path.size == 1 || (path.size == 2 && path[1].empty?) if name == {{ ivar.name.stringify }}
+            {% elsif kinds.size == 1 && kinds.first < ::URI::Params::Serializable %}
+              return list?({{ kinds.first }}, path[1..]) if name == {{ ivar.name.stringify }}
+            {% end %}
+          {% end %}
+          false
+        {% end %}
+      end
     end
 
     # Builds the typed request with the standard library's `from_json` and

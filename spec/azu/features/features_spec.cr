@@ -148,6 +148,13 @@ describe Azu::Features do
     FileUtils.rm_rf(dir) if dir
   end
 
+  it "updates a flag's state in the memory store from what it holds" do
+    store = Azu::Features::Store::Memory.new
+    store.update("checkout", &.switched(true, "a"))
+    store.update("checkout", &.switched(true, "b"))
+    store.get("checkout").not_nil!.scopes.should eq({"a" => true, "b" => true})
+  end
+
   describe Azu::Features::Store::Redis do
     it "shares switches between nodes, within the cache's lifetime" do
       next pending!("Redis is not running") unless redis_available?
@@ -169,6 +176,46 @@ describe Azu::Features do
         one.reset(:checkout)
         clock.advance(6.seconds)
         two.active?(:checkout).should be_false
+      ensure
+        Redis.new(url: REDIS_URL).del(key)
+      end
+    end
+
+    it "keeps a switch another node made after this one read the flag" do
+      next pending!("Redis is not running") unless redis_available?
+
+      key = "azu:features:spec:#{Random::Secure.hex(4)}"
+      begin
+        one = registry.tap { |flags| flags.store = Azu::Features::Store::Redis.new(REDIS_URL, key, 1.minute) }
+        two = registry.tap { |flags| flags.store = Azu::Features::Store::Redis.new(REDIS_URL, key, 1.minute) }
+
+        one.active?(:checkout, "a").should be_false # cached for a minute
+        two.switch(:checkout, true, "b")
+        one.switch(:checkout, true, "a")
+
+        fresh = registry.tap { |flags| flags.store = Azu::Features::Store::Redis.new(REDIS_URL, key, 1.minute) }
+        {fresh.active?(:checkout, "a"), fresh.active?(:checkout, "b")}.should eq({true, true})
+      ensure
+        Redis.new(url: REDIS_URL).del(key)
+      end
+    end
+
+    it "starts over when the flag changes while it is being switched" do
+      next pending!("Redis is not running") unless redis_available?
+
+      key = "azu:features:spec:#{Random::Secure.hex(4)}"
+      begin
+        store = Azu::Features::Store::Redis.new(REDIS_URL, key, 1.minute)
+        rival = Azu::Features::Store::Redis.new(REDIS_URL, key, 1.minute)
+        runs = 0
+        store.update("checkout") do |state|
+          runs += 1
+          rival.update("checkout", &.switched(true, "b")) if runs == 1
+          state.switched(true, "a")
+        end
+
+        runs.should eq(2)
+        Azu::Features::Store::Redis.new(REDIS_URL, key, 1.minute).get("checkout").not_nil!.scopes.should eq({"a" => true, "b" => true})
       ensure
         Redis.new(url: REDIS_URL).del(key)
       end

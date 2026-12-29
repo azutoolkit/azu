@@ -84,7 +84,9 @@ end
 ```
 
 `Store::Redis.new(url = default, key = "azu:features", ttl = 5.seconds)` reads `FEATURES_REDIS_URL`, then
-`REDIS_URL`. A store of your own subclasses `Azu::Features::Store` (`get`, `put`, `delete`).
+`REDIS_URL`. A store of your own subclasses `Azu::Features::Store` (`get`, `put`, `delete`). Override
+`update` too when several fibers or nodes switch flags: the default reads, then writes, so one of two concurrent
+switches can be lost.
 
 ## Behavior
 
@@ -102,9 +104,10 @@ A flag is decided by the first of these that says something:
 - **Environment.** A `FEATURE_<NAME>` value that is not a boolean (`true/false`, `1/0`, `yes/no`, `on/off`)
   raises `Configuration::BootError` when the app starts.
 - **Redis.** Each node asks Redis about a flag at most once per `ttl` and uses the last answer in between, so
-  a switch reaches the other nodes within `ttl`. While Redis cannot be reached the last known answer stays
-  in use (the definition, when there is none) and a warning is logged; `enable`, `disable`, `rollout` and
-  `reset` raise.
+  a switch reaches the other nodes within `ttl`. `enable`, `disable` and `rollout` change the state Redis holds at that
+  moment, not the cached one, so switches made on two nodes at once both count. While Redis cannot be reached the
+  last known answer stays in use (the definition, when there is none) and a warning is logged; `enable`, `disable`,
+  `rollout` and `reset` raise.
 - **Unknown names.** `active?` raises `Azu::Features::UnknownFeature`: a typo is an error, not a flag that is
   quietly off.
 - **Apps.** Definitions and the store belong to the configuration (`config.features`), so two `Azu::App`s in

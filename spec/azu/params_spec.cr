@@ -1,6 +1,25 @@
 require "../spec_helper"
 require "../../benchmark/micro/harness"
 
+module RepeatedParamsSpec
+  struct Address
+    include Azu::Request
+
+    getter city : String = ""
+    getter lines : Array(String) = [] of String
+  end
+
+  struct Order
+    include Azu::Request
+
+    getter ids : Array(Int32) = [] of Int32
+    getter tags : Array(String)?
+    getter notes : Array(String) = [] of String
+    getter gift : Bool = false
+    getter address : Address?
+  end
+end
+
 describe Azu::Params do
   describe "parameter access" do
     it "accesses query parameters" do
@@ -264,6 +283,21 @@ describe Azu::Params do
       params = Azu::Params(TestRequest).new(request)
 
       HTTP::Params.parse(params.to_query).to_h.should eq({"q" => "a b+c%dé", "a&b=c" => "1"})
+    end
+
+    it "keeps every value of a repeated key for a list, and the last one for a single value" do
+      request = HTTP::Request.new("POST", "/orders?ids=1&ids=2&tags=q1&tags=q2")
+      request.headers["Content-Type"] = "application/x-www-form-urlencoded"
+      request.body = "tags=form&notes[]=a&notes[]=b&gift=false&gift=true&address[lines]=x&address[lines]=y&address[city]=A&address[city]=B"
+
+      order = Azu::Params(RepeatedParamsSpec::Order).new(request).typed_request
+
+      order.ids.should eq([1, 2])
+      order.tags.should eq(["q1", "q2"]) # the query wins over the body
+      order.notes.should eq(["a", "b"])
+      order.gift.should be_true
+      order.address.not_nil!.lines.should eq(["x", "y"])
+      order.address.not_nil!.city.should eq("B")
     end
 
     it "builds the typed request without letting a value set other fields" do
