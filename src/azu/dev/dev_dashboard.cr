@@ -163,7 +163,7 @@ module Azu
       PLAYGROUND_ROW_LIMIT =        200
       PLAYGROUND_MAX_BODY  = 10_000_i64
 
-      # Read-only SQL playground: development env, loopback clients only, same-origin POST,
+      # Read-only SQL playground: development env, loopback clients and `Host` only, same-origin POST,
       # a single SELECT/WITH/EXPLAIN statement that is always rolled back.
       private def run_playground(context : HTTP::Server::Context)
         adapter = @queries.adapter
@@ -173,9 +173,7 @@ module Azu
         unless context.request.method == "POST"
           return respond_json(context, 405, {error: "POST required"})
         end
-        unless same_origin?(context.request)
-          return respond_json(context, 403, {error: "Cross-origin request refused"})
-        end
+        return if refused?(context)
 
         body = context.request.body.try { |io| IO::Sized.new(io, PLAYGROUND_MAX_BODY).gets_to_end } || ""
         input = JSON.parse(body)
@@ -274,10 +272,6 @@ module Azu
         return false unless Azu.current_config.database.playground? && serving?
         address = context.request.remote_address
         address.is_a?(Socket::IPAddress) && address.loopback?
-      end
-
-      private def same_origin?(request : HTTP::Request) : Bool
-        Dev::LocalRequest.same_origin?(request)
       end
 
       private def respond_json(context : HTTP::Server::Context, status : Int32, payload) : Nil

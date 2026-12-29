@@ -59,7 +59,7 @@ private def dashboard_page : String
   Azu::Components::DevDashboardComponent.new(Azu::PerformanceMetrics.new).render
 end
 
-private def post_sql(handler, body : String, remote = "127.0.0.1", headers = HTTP::Headers{"X-Requested-With" => "azu-dashboard"})
+private def post_sql(handler, body : String, remote = "127.0.0.1", headers = HTTP::Headers{"X-Requested-With" => "azu-dashboard", "Host" => "localhost:4000"})
   context, io = create_context_with_remote_addr("POST", "/dev-dashboard/sql", remote, headers)
   context.request.body = IO::Memory.new(body)
   handler.call(context)
@@ -295,6 +295,14 @@ describe "Dev dashboard Database tab backed by the query store" do
         post_sql(handler, %({"sql":"SELECT 1","mode":"run"}), headers: HTTP::Headers.new)[0].response.status_code.should eq 403
         cross = HTTP::Headers{"X-Requested-With" => "azu-dashboard", "Origin" => "http://evil.test", "Host" => "localhost:4000"}
         post_sql(handler, %({"sql":"SELECT 1"}), headers: cross)[0].response.status_code.should eq 403
+        # DNS rebinding: same origin, on a name that is not this machine's
+        rebound = HTTP::Headers{"X-Requested-With" => "azu-dashboard", "Origin" => "http://evil.test:4000", "Host" => "evil.test:4000"}
+        post_sql(handler, %({"sql":"SELECT 1"}), headers: rebound)[0].response.status_code.should eq 403
+        tunnelled = HTTP::Headers{"X-Requested-With" => "azu-dashboard", "Host" => "localhost:4000", "X-Forwarded-For" => "203.0.113.9"}
+        post_sql(handler, %({"sql":"SELECT 1"}), headers: tunnelled)[0].response.status_code.should eq 403
+        forwarded = HTTP::Headers{"X-Requested-With" => "azu-dashboard", "Host" => "localhost:4000", "Forwarded" => "for=203.0.113.9"}
+        post_sql(handler, %({"sql":"SELECT 1"}), headers: forwarded)[0].response.status_code.should eq 403
+        adapter.executed.should be_empty
         post_sql(handler, "not json")[0].response.status_code.should eq 400
       end
 

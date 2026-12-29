@@ -14,6 +14,16 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
+point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
+`Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
+host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
+and are not affected. See [MCP](api/mcp.md#behavior).
+
+**The dashboard's SQL playground answers only at `localhost` or a loopback address (security fix).** The same trick could
+read the development database. Open the dashboard at `localhost` or `127.0.0.1`; another name, or a request a proxy or
+tunnel forwards for a client elsewhere, gets `403`, as the CQL and task runners already answered.
+
 **The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
 `humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
 also when both apps had `auth.enabled`. They are enforced now, by the mounted app's own `config.auth` when that is

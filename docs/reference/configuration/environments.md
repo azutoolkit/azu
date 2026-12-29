@@ -126,7 +126,7 @@ Notes on the rows:
   request of its own (it only records metrics), so it has nothing to gate.
 - The profiler and memory monitor exist after `require "azu/dev"`; `PERFORMANCE_PROFILING` and
   `PERFORMANCE_MEMORY_MONITORING` set them explicitly.
-- The dashboard's SQL playground is further limited to loopback clients and `config.database.playground?`.
+- The dashboard's SQL playground is further limited to loopback clients that open it at `localhost` or a loopback address, and `config.database.playground?`.
 
 Everything else, including the log level, the cache store, the port and the handler stack, is independent of the
 environment. Azu sets no log level and no cache store per environment; the configuration below does.

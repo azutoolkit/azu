@@ -31,7 +31,7 @@ private def dashboard : String
 end
 
 private def playground(body : String) : {HTTP::Server::Context, String}
-  context, io = create_context_with_remote_addr("POST", "/dev-dashboard/sql", "127.0.0.1", HTTP::Headers{"X-Requested-With" => "azu-dashboard"})
+  context, io = create_context_with_remote_addr("POST", "/dev-dashboard/sql", "127.0.0.1", HTTP::Headers{"X-Requested-With" => "azu-dashboard", "Host" => "localhost:4000"})
   context.request.body = IO::Memory.new(body)
   with_azu_env(Azu::Environment::Development) { Azu::Handler::DevDashboard.new.call(context) }
   {context, get_response_body(context, io)}

@@ -4,12 +4,11 @@ require "uri"
 
 module Azu
   module Dev
-    # Which requests may reach the dashboard endpoints that run code (the CQL and task runners): the dashboard's own
+    # Which requests may reach the dashboard endpoints that run code (the SQL playground, the CQL and task runners): the dashboard's own
     # page, opened by a browser on this machine. The dashboard itself already answers in development only.
     #
-    # On top of the SQL playground's rules (loopback client, custom header, same origin) the `Host` must be a loopback
-    # name: a hostile page whose DNS name is re-pointed at 127.0.0.1 is same-origin with this app, and passes the
-    # others. A request a tunnel or proxy forwards for a client elsewhere is refused too.
+    # On top of a loopback client, the custom header and the same origin, the `Host` must be a loopback name: a hostile
+    # page whose DNS name is re-pointed at 127.0.0.1 is same-origin with this app, and passes the others. A request a tunnel or proxy forwards for a client elsewhere is refused too.
     module LocalRequest
       # Why the request is refused, or nil when it may go on.
       def self.refusal(request : HTTP::Request) : String?
