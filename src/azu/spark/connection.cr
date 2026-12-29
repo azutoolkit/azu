@@ -217,9 +217,11 @@ module Azu
         transmit(Protocol.error(id, error.code, detail(error.code, error.message), ack: @ack))
       end
 
-      # Development and test see the real message; everywhere else only a generic text per code.
+      # Development and test see the real message, unless the page's host could be another site's; everywhere else only a
+      # generic text per code.
       private def detail(code : String, message : String?) : String
-        Azu.current_config.env.in?(Azu::Environment::Development, Azu::Environment::Test) ? (message || code) : code.tr("_", " ")
+        developer = Azu.current_config.env.in?(Azu::Environment::Development, Azu::Environment::Test)
+        developer && !Auth::Origin.foreign_host?(context.request) ? (message || code) : code.tr("_", " ")
       end
 
       private def publish(update : Update) : Nil

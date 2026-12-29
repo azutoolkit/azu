@@ -18,8 +18,7 @@ module Azu
     module LocalRequest
       # Why the request may not read a page, or nil when it may. A request without a `Host` is not a browser's.
       def self.host_refusal(request : HTTP::Request) : String?
-        return unless host = request.headers["Host"]?
-        "Open the dashboard at localhost or an IP address: any site could own another name" unless Auth::Origin.fixed_host?(host)
+        "Open the dashboard at localhost or an IP address: any site could own another name" if Auth::Origin.foreign_host?(request)
       end
 
       # Why the request may not run code, or nil when it may go on.

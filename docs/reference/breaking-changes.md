@@ -26,6 +26,13 @@ dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer
 one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
 and a loopback address or localhost name, as the CQL and task runners already did.
 
+**Development shows error details only at `localhost` or an IP address (security fix).** A site using the same trick could
+read the exception page of any route that raised: the message, your source, the request and the environment variables
+(redacted where the name looks like a secret). At another host name, such as `myapp.test`, an error is now answered as in
+production, with a line that says so. The rest of the app works there as before, and the log and the dashboard keep the
+whole error. Spark's error frames follow the same rule, in the test environment too. See
+[Debug exceptions](../how-to/errors/debug-exceptions.md).
+
 **A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
 printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
 used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of

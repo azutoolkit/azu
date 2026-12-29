@@ -76,6 +76,9 @@ module Azu
       # The request path, set when the error is written for a request; the problem `instance`.
       property instance : String?
       @report : ExceptionPage::Report?
+      @withheld = false
+      # Made by `from_exception`: the title and the detail are the exception's own, not written for clients.
+      protected setter unexpected : Bool = false
 
       DEFAULT_CODES = {
         400 => "bad_request",
@@ -112,15 +115,35 @@ module Azu
         Azu.current_config.log
       end
 
+      # Whether the client may read what is meant for developers: in development, unless `withhold` took it back.
+      private def developer? : Bool
+        env.development? && !@withheld
+      end
+
       # Request context (headers, params, process environment) and backtraces are
       # only meant for developers; they must never reach a client elsewhere.
       private def debug_context : ErrorContext?
-        context if env.development?
+        context if developer?
       end
 
       private def debug_backtrace : String?
-        inspect_with_backtrace if env.development?
+        inspect_with_backtrace if developer?
       end
+
+      # Leaves out of the response what only a developer may read, as outside development: a site that points its own
+      # domain name at a developer's machine (DNS rebinding) reads what the app answers there. An exception that is no
+      # `Response::Error` loses its message too. The log and the exception subscribers have the whole error.
+      protected def withhold : Nil
+        @withheld = true
+        @context = @context.try(&.without_environment)
+        return unless @unexpected
+        @title = @detail = status.description.to_s
+        @fingerprint = generate_fingerprint # of the title and the detail a client outside development gets
+        @detail = WITHHELD
+      end
+
+      # Says to a developer who uses another name why the details are missing.
+      private WITHHELD = "Open the app at localhost or an IP address to see this error, or read the log"
 
       # The triage of this error (what was raised, where, the likely causes, the signals around it) for `context`:
       # built once, then shared by the exception page, the JSON body and the dev dashboard.
@@ -130,7 +153,7 @@ module Azu
 
       # The report while it may reach the client: in development only, like the context and the backtrace.
       private def debug_report : ExceptionPage::Report?
-        @report if env.development?
+        @report if developer?
       end
 
       def initialize(@detail = "", @source = "", @errors = Array(String).new, @context = nil, *, code : String? = nil, details : JSON::Any? = nil)
@@ -161,6 +184,7 @@ module Azu
           code: default_code(http_status)
         )
         error.detail = developer ? developer_detail(ex) : error.title
+        error.unexpected = true
         error
       end
 
@@ -179,12 +203,12 @@ module Azu
       end
 
       def html(context) : String
-        return ExceptionPage.new(exception_report(context)).render if env.development?
+        return ExceptionPage.new(exception_report(context)).render if developer?
         html
       end
 
       def html : String
-        template_name = env.development? ? "error_debug.html" : "error.html"
+        template_name = developer? ? "error_debug.html" : "error.html"
         render template_name, {
           status:      status_code,
           link:        link,
@@ -197,6 +221,7 @@ module Azu
           fingerprint: fingerprint,
           context:     debug_context.try(&.to_h),
           timestamp:   Time.utc.to_rfc3339,
+          hint:        @withheld && status.server_error? ? WITHHELD : nil,
         }
       end
 
@@ -355,7 +380,8 @@ module Azu
 
       def to_s(context : HTTP::Server::Context)
         config = Azu.current_config
-        exception_report(context) if env.development?
+        withhold if env.development? && Auth::Origin.foreign_host?(context.request)
+        exception_report(context) if developer?
         context.response.status_code = status_code
         context.response.headers["X-Error-ID"] = error_id
         context.response.headers["X-Error-Fingerprint"] = fingerprint

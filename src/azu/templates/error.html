@@ -112,6 +112,9 @@
     <h1>{{ status }}</h1>
     <h2>{{ heading }}</h2>
     <p>{{ lead }}</p>
+    {%- if hint %}
+    <p>{{ hint }}</p>
+    {%- endif %}
     {%- if status < 500 and detail and detail != title and detail != heading %}
     <p>{{ detail }}</p>
     {%- endif %}

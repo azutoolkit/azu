@@ -99,10 +99,10 @@ Inside a request, `Azu.current_config.env` is the environment of the app serving
 | Behaviour | Development | Test | Pipeline | Staging, Production | Others |
 |---|---|---|---|---|---|
 | `template_hot_reload?` default | on | on | on | off | off |
-| Error responses of `Rescuer` carry the request context | yes | no | no | no | no |
-| HTML error page | Azu's exception page | `error.html` | `error.html` | `error.html` | `error.html` |
+| Error responses of `Rescuer` carry the request context | at a local host name | no | no | no | no |
+| HTML error page | Azu's exception page, at a local host name | `error.html` | `error.html` | `error.html` | `error.html` |
 | Spark live views need `SPARK_SECRET` | no | no | no | **yes** | no |
-| Spark error frames carry the real message | yes | yes | no | no | no |
+| Spark error frames carry the real message | at a local host name | at a local host name | no | no | no |
 | Profiler and memory monitor (`azu/dev`) default | on | off | off | off | off |
 | `Handler::DevDashboard` (`azu/dev`) serves | yes | no, passes through | no, passes through | no, passes through | no, passes through |
 | Database SQL playground of the dashboard | allowed | no | no | no | no |
@@ -116,7 +116,10 @@ Notes on the rows:
   HTML clients get Azu's exception page, which triages the exception (see [Debug exceptions](../../how-to/errors/debug-exceptions.md));
   JSON clients get the same triage in an `exception` member. Elsewhere the context is `null` and HTML clients get the
   `error.html` template, for an unexpected exception too: a `500` page that shows a plain sentence about the status and
-  a reference id, never the exception's message.
+  a reference id, never the exception's message. Development answers the same way when the request's `Host` is not an IP
+  address, `localhost` or a name under `.localhost`: any site can point its own domain name at your machine (DNS
+  rebinding). Spark's error frames follow the same rule, in test too. These are the "local host names" of
+  the table.
 - Spark signs its page tokens with `SPARK_SECRET`; what happens without one in each environment is on
   [Spark configuration](spark.md#the-secret).
 - `Handler::DevDashboard` checks `Azu.current_config.env.development?` on every request, so the environment of the app serving

@@ -285,7 +285,8 @@ Give each child a stable key (an id, not the index of a list that can reorder).
 
 An event that fails to convert (`by=many` for an `Int32`) is rejected before your handler runs and the
 state is untouched. An exception raised inside a handler is logged and reported to the browser as an
-`error` frame; outside development and test the frame carries only a generic text, never your message.
+`error` frame; outside development and test, or at a host name that is not local, the frame carries only a generic
+text, never your message.
 The component stays usable. Refuse a connection from `mount`:
 
 ```crystal
