@@ -49,6 +49,11 @@ module Azu
         getter detail : String?
         @[JSON::Field(emit_null: false)]
         getter error : String?
+        # A statement without its values, and the line of the application that sent it.
+        @[JSON::Field(emit_null: false)]
+        getter statement : String?
+        @[JSON::Field(emit_null: false)]
+        getter caller : String?
         # How many operations this one ran within, for the indentation.
         property depth : Int32 = 0
         # The statement without its values, by which repeated ones are found.
@@ -57,7 +62,7 @@ module Azu
         # Which of the repeated statements this is one of.
         property? repeated : Bool = false
 
-        def initialize(@source, @name, @start, @duration, @detail = nil, @error = nil, @pattern = nil)
+        def initialize(@source, @name, @start, @duration, @detail = nil, @error = nil, @pattern = nil, @statement = nil, @caller = nil)
         end
 
         def finish : Float64
@@ -168,6 +173,15 @@ module Azu
           outer = group.reject { |span| group.any? { |other| !other.same?(span) && other.around?(span) && !span.around?(other) } }
           {source, group.size, outer.sum(&.duration)}
         end.sort_by! { |total| -total[2] }
+      end
+
+      # One line about it, for the list of traces: what it did is counted, not named.
+      def summary
+        {
+          id: id, kind: kind, at: at, method: method, path: path, endpoint: endpoint, request_id: request_id, status: status,
+          duration: duration, error: error, operations: @spans.size + dropped, repeated: @spans.any?(&.repeated?),
+          totals: totals.map { |source, count, milliseconds| {source: source, count: count, duration: milliseconds} },
+        }
       end
 
       # A copy that no longer changes, sorted, with depths and repeated statements marked.

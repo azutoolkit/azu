@@ -58,6 +58,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
+| `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
 | `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
 
@@ -301,11 +302,14 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 | `id`, `kind` (`Request`, `Job`), `at`, `duration` in ms | |
 | `method`, `path`, `endpoint`, `status`, `request_id` | For a job: `JOB`, the queue, its class, no status, and the id of the request that enqueued it |
 | `error` | The class of the exception that failed the request, or the job's error |
-| `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?` |
+| `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?`. A statement also has `statement`, itself without its values, and `caller`, the line that sent it |
 | `payload` | Headers and bodies, only with `traces.payloads` |
 
 - **How many.** The newest 200, and apart from them the newest 50 that failed or took 500 ms or more; 500 operations
   each, after which `dropped` counts. They are in memory: a restart loses them.
+- **As JSON.** `{path}/traces.json` is `{"v": 1, "enabled": true, "traces": [...]}`. Each has the fields above but `spans`
+  and `payload`, and in their place `operations`, `repeated` and `totals` (`source`, `count` and `duration` for each kind
+  of operation). `{path}/traces/<id>.json` has everything.
 - **N+1.** `repeated?` marks a `SELECT` that ran at least `database.n_plus_one_threshold` times in the trace with only its
   values changing.
 - **What is not kept.** Secrets in a request's query are replaced as in the rest of the dashboard. A request the app sends
