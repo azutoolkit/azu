@@ -319,13 +319,13 @@ describe "Azu::CQL configuration" do
   end
 
   describe "the dashboard while the database is down" do
-    it "renders the Database tab and reports the error from the playground" do
+    it "renders the Database tab and reports the error from the SQL editor" do
       down = Azu::CQL.schema(:dashboard_down, UNREACHABLE) { }
       Azu::CQL.attach(down)
 
       with_azu_env(Azu::Environment::Development) do
         html = dashboard
-        ["N+1 analysis", "Recent queries", "Slow queries", "Query patterns", "Transactions", "Connection pool", "SQL playground"].each do |title|
+        ["N+1 analysis", "Recent queries", "Slow queries", "Query patterns", "Transactions", "Connection pool", "SQL editor"].each do |title|
           html.should contain title
         end
 

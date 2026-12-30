@@ -4,7 +4,7 @@ module Azu
     #
     # The schema may be given later as a block (`Azu::CQL.attach { AppDB }`): it is resolved the
     # first time the dashboard needs it. A schema that cannot be resolved or reached never breaks
-    # the Database tab: the pool card is empty and the playground reports the error.
+    # the Database tab: the pool card is empty and the SQL editor reports the error.
     class SchemaAdapter < DatabaseAdapter
       @schema : ::CQL::Schema?
       @provider : Proc(::CQL::Schema)?
@@ -26,13 +26,19 @@ module Azu
 
       # Runs one statement in a transaction that is always rolled back and returns
       # `{column_names, rows}` with at most `limit` rows (values as text, `nil` stays `nil`).
-      # The caller validates the SQL (`QueryAnalysis.playground_sql`).
+      # The caller validates the SQL (`SQLCheck`).
       def read_only(sql : String, limit : Int32) : {Array(String), Array(Array(String?))}
+        read_only(sql, [] of DatabaseAdapter::Value, limit)
+      end
+
+      # The same with bound values.
+      def read_only(sql : String, params : Array(DatabaseAdapter::Value), limit : Int32) : {Array(String), Array(Array(String?))}
+        values = Array(DB::Any).new(params.size) { |index| params[index] }
         columns = [] of String
         rows = [] of Array(String?)
         schema.with_connection do |connection|
           connection.transaction do |transaction|
-            transaction.connection.query(sql) do |result|
+            transaction.connection.query(sql, args: values) do |result|
               columns = result.column_names
               while rows.size < limit && result.move_next
                 rows << Array(String?).new(columns.size) { text(result.read) }

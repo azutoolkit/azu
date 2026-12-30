@@ -34,10 +34,12 @@ describe Azu::Handler::DevDashboard do
         end
       end
 
-      it "passes the SQL playground path through in #{env.to_s.downcase}" do
+      it "passes the paths that read the database through in #{env.to_s.downcase}" do
         with_azu_env(env) do
-          _, passed = request_through(Azu::Handler::DevDashboard.new, "/dev-dashboard/sql", "POST")
-          passed.should be_true
+          ["sql", "data"].each do |path|
+            _, passed = request_through(Azu::Handler::DevDashboard.new, "/dev-dashboard/#{path}", "POST")
+            passed.should be_true
+          end
         end
       end
 

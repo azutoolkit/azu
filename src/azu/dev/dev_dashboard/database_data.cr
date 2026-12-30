@@ -98,7 +98,19 @@ module Azu
           QueryStore.instance.adapter.try(&.connection_source)
         end
 
-        # The SQL playground card is shown only in development with a database attached.
+        # The declared tables; none when the integration does not say, or cannot.
+        def database_tables : Array(DatabaseAdapter::Table)
+          QueryStore.instance.adapter.try(&.tables) || [] of DatabaseAdapter::Table
+        rescue ex
+          @log.error { "Failed to read the declared tables: #{ex.message}" }
+          [] of DatabaseAdapter::Table
+        end
+
+        def database_dialect : String
+          QueryStore.instance.adapter.try(&.dialect) || "unknown"
+        end
+
+        # The Browse section, with its SQL editor, is shown only in development with a database attached.
         def sql_playground? : Bool
           QueryStore.instance.playground_available?
         end

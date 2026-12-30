@@ -73,7 +73,7 @@ the trash button to clear the recorded numbers.
 | Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields and access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
 | Performance Tracing | [Traces](#see-what-a-request-did): what each request and job did, as a waterfall. Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
-| Database | Query KPIs, slow queries, patterns, N+1 analysis, transactions, connection pool, SQL playground | An ORM integration: `require "azu/cql"` ([Database dashboard](../../reference/database-dashboard.md)) |
+| Database | Query KPIs, slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](../../reference/database-dashboard.md)) |
 | Jobs | The background jobs this process enqueued or ran, newest first: class, queue, state, the request behind each, duration and error | A job integration: `require "azu/joobq"` ([JoobQ bridge](../../reference/api/joobq-bridge.md)), with or without the monitor |
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
 | Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
@@ -137,6 +137,20 @@ end
 
 What is kept, and for how long: [Traces](../../reference/dev/azu-dev.md#traces).
 
+## Look at the data
+
+Open the **Database** tab and choose **Browse**. It needs a schema attached with
+[`azu/cql`](../../reference/database-dashboard.md).
+
+1. Choose a table. Sort by a heading, or filter by a column.
+2. Click a foreign key to go to the row it names, or a "Referred to by" link for the rows that point here.
+3. Columns that look like secrets say "Hidden". Click one to see it.
+
+Below the rows is an SQL editor. It suggests names as you type, underlines what the database would refuse, and runs the
+statement with `Ctrl Enter`. It only reads: a statement that writes is refused, and everything is rolled back. From the
+**Activity** section, the terminal button beside a recorded query opens it there. [What each part does](../../reference/database-dashboard.md#sql-editor)
+has the details.
+
 ## Time your own code
 
 In development the profiler is on from `start`. Wrap a block to see it under **Profiler spans** in Performance
@@ -157,7 +171,7 @@ end
 require "azu"
 require "azu/dev"
 
-dashboard = Azu::Handler::DevDashboard.new("/__dev") # the SQL playground moves to /__dev/sql
+dashboard = Azu::Handler::DevDashboard.new("/__dev") # its other paths move too, such as /__dev/sql
 ```
 
 {% hint style="danger" %}

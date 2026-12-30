@@ -11,6 +11,7 @@ require "./tasks"
 require "./mail_preview_page"
 require "./panel"
 require "./cql_runner"
+require "./sql_box"
 
 module Azu
   module Handler
@@ -20,7 +21,7 @@ module Azu
     # It serves only in the development environment: in any other environment (judged on every request, by the
     # configuration of the app serving it) it hands the request to the next handler as if it were not in the chain, and
     # building one logs a warning (judged by the configuration current at construction, which is the global one
-    # unless built inside `Azu.with_config`). There is no opt-in for production. Its SQL playground path is exempt from
+    # unless built inside `Azu.with_config`). There is no opt-in for production. Its SQL editor's path is exempt from
     # CSRF checks in every environment; the exemption is inert while the dashboard passes requests on.
     #
     # Usage:
@@ -57,6 +58,7 @@ module Azu
         # if the dashboard serves, which `call` allows in development only.
         CSRF.exempt("#{@path}/sql")
         # Guarded by `Dev::LocalRequest`, the same way.
+        CSRF.exempt("#{@path}/data")
         CSRF.exempt("#{@path}/cql")
         CSRF.exempt("#{@path}/tasks/run")
         CSRF.exempt("#{@path}/panels/run")
@@ -74,6 +76,7 @@ module Azu
         case path
         when @path                   then render_dashboard(context)
         when "#{@path}/sql"          then run_playground(context)
+        when "#{@path}/data"         then browse_data(context)
         when "#{@path}/mermaid.js"   then respond_mermaid(context)
         when "#{@path}/cql"          then run_cql(context)
         when "#{@path}/csrf.json"    then respond_csrf(context)
@@ -249,40 +252,61 @@ module Azu
         }
       end
 
-      PLAYGROUND_ROW_LIMIT =        200
+      PLAYGROUND_ROW_LIMIT = Dev::SQLBox::ROW_LIMIT
       PLAYGROUND_MAX_BODY  = 10_000_i64
 
-      # Read-only SQL playground: development env, loopback clients and `Host` only, same-origin POST,
-      # a single SELECT/WITH/EXPLAIN statement that is always rolled back.
-      private def run_playground(context : HTTP::Server::Context)
-        adapter = @queries.adapter
-        unless adapter && playground_allowed?(context)
-          return respond_json(context, 404, {error: "SQL playground is not available"})
-        end
-        unless context.request.method == "POST"
-          return respond_json(context, 405, {error: "POST required"})
-        end
-        return if refused?(context)
-
+      # The SQL editor (`Dev::SQLBox`): development env, loopback clients and `Host` only, same-origin POST, a single
+      # SELECT/WITH/EXPLAIN statement that is always rolled back. The mode `validate` runs nothing.
+      private def run_playground(context : HTTP::Server::Context) : Nil
+        return unless adapter = database_for(context)
         body = context.request.body.try { |io| IO::Sized.new(io, PLAYGROUND_MAX_BODY).gets_to_end } || ""
         input = JSON.parse(body)
         sql = input["sql"]?.try(&.as_s?) || ""
         mode = input["mode"]?.try(&.as_s?) || "run"
-        statement = QueryAnalysis.playground_sql(sql, mode, adapter.dialect)
-        unless statement
-          return respond_json(context, 400, {error: "Only a single read-only SELECT / WITH / EXPLAIN statement is allowed (EXPLAIN works on SELECT / WITH)."})
-        end
+        return respond_json(context, 400, {error: "The mode is #{Dev::SQLBox::MODES.join(", ")}"}) unless Dev::SQLBox::MODES.includes?(mode)
 
-        started = Time.instant
-        columns, rows = adapter.read_only(statement, PLAYGROUND_ROW_LIMIT + 1)
-        truncated = rows.size > PLAYGROUND_ROW_LIMIT
-        result = SqlResult.new(columns, rows.first(PLAYGROUND_ROW_LIMIT), (Time.instant - started).total_milliseconds, truncated)
-        context.response.content_type = "application/json"
-        context.response.print(result.to_json)
+        box = Dev::SQLBox.new(adapter)
+        mode == "validate" ? respond_verdict(context, box, sql) : respond_json(context, 200, box.run(sql, mode))
+      rescue ex : Dev::SQLBox::Failed
+        respond_json(context, 422, ex.problem)
+      rescue ex : Dev::SQLBox::Refused
+        respond_json(context, 400, ex.problem)
       rescue JSON::ParseException
         respond_json(context, 400, {error: "Invalid JSON body"})
+      end
+
+      # A statement that is wrong is a good answer here, so its status is 200 too.
+      private def respond_verdict(context : HTTP::Server::Context, box : Dev::SQLBox, sql : String) : Nil
+        respond_json(context, 200, box.validate(sql))
+      rescue ex : Dev::SQLBox::Refused
+        respond_json(context, 200, {valid: false, problem: ex.problem})
+      end
+
+      # One page of a table's rows (`Dev::DataBrowser`).
+      private def browse_data(context : HTTP::Server::Context) : Nil
+        return unless adapter = database_for(context)
+        return unless input = local_input(context)
+        respond_json(context, 200, Dev::DataBrowser.new(adapter).page(Dev::DataBrowser::Query.from_json(input.to_json)))
+      rescue ex : Dev::DataBrowser::Refused
+        respond_json(context, 422, {error: ex.message})
+      rescue JSON::ParseException
+        respond_json(context, 400, {error: "Name a table, and its filters as {column, op, value}"})
       rescue ex
         respond_json(context, 422, {error: Azu.current_config.show_database_params? ? (ex.message || ex.class.name) : QueryAnalysis.safe_error(ex)})
+      end
+
+      # The database, or nil after the request was answered with why it may not be read.
+      private def database_for(context : HTTP::Server::Context) : DatabaseAdapter?
+        adapter = @queries.adapter
+        unless adapter && playground_allowed?(context)
+          respond_json(context, 404, {error: "SQL playground is not available"})
+          return
+        end
+        unless context.request.method == "POST"
+          respond_json(context, 405, {error: "POST required"})
+          return
+        end
+        adapter unless refused?(context)
       end
 
       # Compiles and runs a CQL snippet (`Dev::CQLRunner`).

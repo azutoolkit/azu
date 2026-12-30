@@ -42,13 +42,14 @@ module Azu
     # * Route tree: `RoutesSection#render_route_tree`; `.azd-tree`, colour-coded `.azd-verb` chips
     # * Middleware graph: `RoutesSection#render_pipeline`; a Mermaid flowchart (request down, response back up; `drawCharts` in the script, Mermaid served at `<path>/mermaid.js`) over the `.azd-pipeline` list it replaces
     # * Catalog: `CatalogSection`; the architecture map is a Mermaid flowchart as well, with its lines as a list under it
-    # * Tracing, Database, Cache, Components, Config: one `*Section` module each
+    # * Database: `DatabaseSection` (Activity) and `BrowseSection` (rows and the SQL editor, run by `database.js`)
+    # * Tracing, Cache, Components, Config: one `*Section` module each
     #
     # Files, all next to this one in `dev_dashboard/`:
     # * `data_provider.cr` (`DashboardDataProvider`): every number shown, memoized per render
     # * `*_section.cr`: one mixin per tab, rendering through the Markup DSL
     # * `widgets.cr`, `status.cr`, `format.cr`: shared building blocks and vocabulary
-    # * `dashboard.css`, `dashboard.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
+    # * `dashboard.css`, `dashboard.js`, `database.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
     #
     # ## State handling
     #
@@ -107,7 +108,7 @@ module Azu
         Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
         Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: each request and job as a waterfall, and the totals"),
-        Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),
+        Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns; the rows of each table and an SQL editor"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
         Tab.new("cql", "CQL Runner", "terminal", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
@@ -118,6 +119,7 @@ module Azu
 
       STYLES     = {{ read_file("#{__DIR__}/../ui/dashboard.css") }}
       SCRIPT     = {{ read_file("#{__DIR__}/dev_dashboard/dashboard.js") }}
+      DATABASE   = {{ read_file("#{__DIR__}/dev_dashboard/database.js") }}
       THEME_BOOT = {{ read_file("#{__DIR__}/../ui/theme_boot.js") }}
       ICONS      = {{ read_file("#{__DIR__}/../ui/icons.svg") }}
 
@@ -192,6 +194,7 @@ module Azu
             render_palette
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
+            script { raw DATABASE }
             script { raw SCRIPT }
           end
         end

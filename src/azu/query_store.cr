@@ -1,4 +1,5 @@
 require "json"
+require "./sql_check"
 
 module Azu
   # Database observability data model used by the dev dashboard. It is
@@ -110,7 +111,7 @@ module Azu
     end
   end
 
-  # Result of a read-only playground query.
+  # Result of a read-only statement.
   struct SqlResult
     include JSON::Serializable
 
@@ -118,8 +119,10 @@ module Azu
     getter rows : Array(Array(String?))
     getter duration_ms : Float64
     getter truncated : Bool
+    # The columns whose name looks like a secret's: the dashboard shows their values on a click.
+    getter secrets : Array(String)
 
-    def initialize(@columns, @rows, @duration_ms, @truncated = false)
+    def initialize(@columns, @rows, @duration_ms, @truncated = false, @secrets = [] of String)
     end
   end
 
@@ -160,6 +163,16 @@ module Azu
 
     # Runs read-only SQL (always rolled back) and returns columns and rows.
     abstract def read_only(sql : String, limit : Int32) : {Array(String), Array(Array(String?))}
+
+    # A value the dashboard binds.
+    alias Value = String | Int64 | Float64 | Bool
+
+    # The same with bound values, in the placeholders of the `dialect`. Without it the data browser shows rows and
+    # cannot filter them.
+    def read_only(sql : String, params : Array(Value), limit : Int32) : {Array(String), Array(Array(String?))}
+      return read_only(sql, limit) if params.empty?
+      raise NotImplementedError.new("#{self.class.name}#read_only with values")
+    end
 
     abstract def pool : PoolSnapshot?
 
@@ -289,29 +302,21 @@ module Azu
       alerts.sort_by! { |alert| -alert.count }
     end
 
-    # Only a single SELECT / WITH / EXPLAIN statement may run in the playground.
-    # Comments and multiple statements are rejected; keywords inside string
-    # literals are ignored.
+    # Whether `sql` is a single SELECT / WITH / EXPLAIN statement that writes nothing. One with comments is not: the
+    # database may read them differently (`SQLCheck#statement` is the text without them).
     def read_only?(sql : String) : Bool
-      stripped = sql.strip.rchop(';').strip
-      return false if stripped.empty? || stripped.includes?("--") || stripped.includes?("/*")
-      code = stripped.gsub(/'(?:[^']|'')*'/, "''")
-      return false if code.includes?(';')
-      return false if code.matches?(/\b(?:insert|update|delete|drop|alter|create|truncate|grant|revoke|attach|detach|pragma|vacuum|copy|call|do|replace|merge|lock)\b/i)
-      code.matches?(/\A(?:select|with|explain)\b/i)
+      check = SQLCheck.new(sql)
+      check.write_problem.nil? && !check.comments?
     end
 
-    # The statement the dashboard playground executes for `mode` ("run", "explain",
-    # "explain_analyze"), or nil when `sql` is not allowed. EXPLAIN only wraps SELECT / WITH
-    # (EXPLAIN ANALYZE would execute it).
+    # The statement the dashboard's SQL editor runs for `mode` ("run", "explain", "explain_analyze"), or nil when `sql`
+    # is not allowed. EXPLAIN only wraps SELECT / WITH (EXPLAIN ANALYZE would execute it).
     def playground_sql(sql : String, mode : String, dialect : String) : String?
-      statement = sql.strip.rchop(';').strip
-      return unless read_only?(statement)
+      check = SQLCheck.new(sql, dialect)
+      return if check.problem
       case mode
-      when "run" then statement
-      when "explain", "explain_analyze"
-        return unless statement.matches?(/\A(?:select|with)\b/i)
-        explain_sql(statement, mode == "explain_analyze", dialect)
+      when "run"                        then check.statement
+      when "explain", "explain_analyze" then explain_sql(check.statement, mode == "explain_analyze", dialect) if check.query?
       end
     end
 
@@ -348,7 +353,7 @@ module Azu
     property adapter : DatabaseAdapter? = nil
     property? enabled : Bool = false
 
-    # The SQL playground needs a database, the development environment and the config switch, judged by the
+    # The Browse section needs a database, the development environment and the config switch, judged by the
     # configuration of the app serving the request (the handler additionally requires a loopback client).
     def playground_available?(config : Configuration = Azu.current_config) : Bool
       config.database.playground? && config.env.development? && !@adapter.nil?

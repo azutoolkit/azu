@@ -39,10 +39,10 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `path` | `String` | `"/dev-dashboard"` (`DEFAULT_PATH`) | Where the page is served; the SQL playground is at `{path}/sql` |
+| `path` | `String` | `"/dev-dashboard"` (`DEFAULT_PATH`) | Where the page is served; the SQL editor posts to `{path}/sql` |
 | `metrics` | `PerformanceMetrics?` | the metrics of `Azu::CONFIG.performance_monitor`, else a new empty store | The request, cache and component numbers the page shows. Read once, when the handler is built |
 | `log` | `::Log` | `Azu::CONFIG.log` | Receives rendering errors and the "metrics cleared" line |
-| `queries` | `QueryStore` | `QueryStore.instance` | The store `?clear=true` empties and whose `adapter` the SQL playground uses. The Database tab itself always reads `QueryStore.instance` |
+| `queries` | `QueryStore` | `QueryStore.instance` | The store `?clear=true` empties and whose `adapter` the Browse section uses. The Database tab itself always reads `QueryStore.instance` |
 | `errors` | `ErrorStore` | `ErrorStore.instance` | The server errors of the Errors tab |
 | `jobs` | `JobStore` | `JobStore.instance` | The background jobs of the Jobs tab (filled by [`azu/joobq`](../api/joobq-bridge.md)) |
 
@@ -52,7 +52,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
 | `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
-| `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
+| `POST {path}/sql`, `POST {path}/data` | The SQL editor and the rows of a table: see [Database dashboard](../database-dashboard.md#browse-the-rows) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
@@ -62,7 +62,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | Any other path | Passed to the next handler |
 
 These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
-(see [Access](#behavior)). The SQL playground and the runners ask for more.
+(see [Access](#behavior)). The SQL editor, the rows and the runners ask for more.
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
 
@@ -360,7 +360,7 @@ tab shows it, and `{path}/catalog.json` answers it:
   by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
   (DNS rebinding) and read what your browser reads, so every other name gets `403`, one from `/etc/hosts` or a tunnel
   included.
-- **CSRF.** Building the dashboard adds `{path}/sql` to `Handler::CSRF.exempt`, in every environment (see
+- **CSRF.** Building the dashboard adds `{path}/sql` and `{path}/data` to `Handler::CSRF.exempt`, in every environment (see
   [App](../api/app.md#limits)).
 - **Periodic reports** run only when `Azu::CONFIG.env` is development; elsewhere `start_periodic_reporting` does nothing.
 

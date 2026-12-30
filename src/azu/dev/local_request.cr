@@ -12,7 +12,7 @@ module Azu
     #
     # - `host_refusal`, for the pages that show data: an IP address or a localhost name. The browser may be on another
     #   machine, as it is when the app runs in a container.
-    # - `refusal`, for the endpoints that run code (the SQL playground, the CQL and task runners): the dashboard's own
+    # - `refusal`, for the endpoints that run code (the SQL editor, the rows of a table, the CQL and task runners): the dashboard's own
     #   page, opened by a browser on this machine at a loopback name. A request a tunnel or proxy forwards for a client
     #   elsewhere is refused too.
     module LocalRequest

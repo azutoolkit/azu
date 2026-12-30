@@ -425,7 +425,7 @@
 .azd .azd-queries { display: flex; flex-direction: column; gap: 14px; }
 .azd .azd-query-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 12.5px; }
 
-/* Database tab: recent-query rows keep their copy button beside the SQL, and the SQL playground. */
+/* Database tab: recent-query rows keep their buttons beside the SQL; the editors of the Tools tabs share `.azd-sql*`. */
 .azd .azd-table td .azd-icon-btn { margin-left: 8px; vertical-align: middle; width: 24px; height: 24px; }
 .azd .azd-sql { display: flex; flex-direction: column; gap: 10px; }
 .azd .azd-sql-editor {
@@ -436,6 +436,75 @@
 .azd .azd-sql-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .azd .azd-sql-actions .azd-btn:disabled { opacity: 0.55; cursor: progress; }
 .azd .azd-sql-error { margin: 0; color: var(--bad); font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; }
+
+/* Database tab, Browse: the tables beside the rows of one, and the SQL editor. */
+.azd .azd-view > * + * { margin-top: 16px; }
+.azd .azd-browse { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 16px; align-items: start; }
+.azd .azd-browse-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.azd .azd-tables { display: flex; flex-direction: column; gap: 2px; max-height: 620px; margin: 0 -8px; overflow-y: auto; }
+.azd .azd-table-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px;
+  border: 0; border-radius: var(--radius-sm); background: none; font-size: 13px; text-align: left;
+}
+.azd .azd-table-btn:hover { background: var(--hover); }
+.azd .azd-table-btn { border-left: 2px solid transparent; }
+.azd .azd-table-btn[aria-current] { background: var(--active); border-left-color: var(--accent); font-weight: 600; }
+.azd .azd-column-count { flex: none; font-size: 12px; font-weight: 400; }
+.azd .azd-rows { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.azd .azd-rows-head, .azd .azd-rows-filter, .azd .azd-rows-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.azd .azd-rows-head h4 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.azd .azd-rows-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.azd .azd-rows-filter > input { flex: 1 1 160px; }
+.azd .azd-rows-filter > select { max-width: 220px; }
+.azd .azd-rows-pager > span { margin-right: auto; }
+.azd .azd-rows-pager .azd-btn:disabled { opacity: 0.5; cursor: default; }
+.azd .azd-rows-grid { max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.azd .azd-rows-grid th { position: sticky; top: 0; z-index: 1; background: var(--glass-solid); }
+.azd .azd-rows-grid td { font-size: 12.5px; vertical-align: top; }
+.azd .azd-rows-grid td .azd-link { margin: -3px -4px; font: inherit; text-align: left; }
+.azd .azd-sql-result .azd-rows-grid th { font-family: var(--font-mono); letter-spacing: 0; text-transform: none; }
+.azd .azd-rows-grid td .azd-link + .azd-link { margin-left: 8px; }
+.azd .azd-cell { min-width: 0; max-width: 380px; max-height: 96px; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+.azd .azd-null { color: var(--faint); font-style: italic; }
+.azd .azd-sort { display: block; min-height: 24px; padding: 0; border: 0; background: none; font: 600 12.5px var(--font-mono); color: var(--text); white-space: nowrap; }
+.azd .azd-sort:hover { text-decoration: underline; text-underline-offset: 4px; }
+.azd .azd-column-type { display: block; color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+
+/* The editor: the textarea's own letters are clear, and the coloured copy under it shows. Both must wrap, space and
+   break lines alike, so whatever sets the size of a letter is set once, on `.azd-editor`. */
+.azd .azd-editor {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; font-size: 13px; line-height: 20px; tab-size: 4;
+  background: var(--glass-solid); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+}
+.azd .azd-editor:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.azd .azd-editor-lines { display: flex; flex-direction: column; min-width: 38px; padding: 10px 8px; color: var(--faint); text-align: right; user-select: none; }
+.azd .azd-editor-lines .is-wrong { color: var(--bad); font-weight: 700; }
+.azd .azd-editor-body { position: relative; min-width: 0; border-left: 1px solid var(--border); background: var(--glass-solid); overflow: hidden; }
+.azd .azd-editor-paint, .azd .azd-editor textarea { margin: 0; padding: 10px 12px; font: inherit; letter-spacing: 0; white-space: pre; tab-size: inherit; }
+.azd .azd-editor-paint { position: absolute; top: 0; left: 0; min-width: 100%; pointer-events: none; }
+.azd .azd-editor textarea {
+  position: relative; display: block; width: 100%; border: 0; outline: none; resize: none; overflow: auto; background: transparent;
+  color: transparent; caret-color: var(--text);
+}
+.azd .azd-editor textarea::selection { color: transparent; background: color-mix(in srgb, var(--info) 35%, transparent); }
+.azd .azd-editor:has(.azd-suggest:not([hidden])), .azd .azd-editor-body:has(.azd-suggest:not([hidden])) { overflow: visible; }
+.azd .azd-sql-keyword { color: var(--info); font-weight: 600; }
+.azd .azd-sql-text { color: var(--good); }
+.azd .azd-sql-number { color: var(--warn); }
+.azd .azd-sql-comment { color: var(--muted); font-style: italic; }
+.azd .azd-sql-table { color: var(--accent); }
+.azd .azd-sql-column, .azd .azd-sql-function { color: var(--v-patch); }
+.azd .azd-editor-paint .is-wrong { text-decoration: underline wavy var(--bad); text-underline-offset: 3px; }
+.azd .azd-suggest {
+  position: absolute; z-index: 20; min-width: 220px; max-width: 100%; max-height: 208px; padding: 4px; overflow-y: auto;
+  background: var(--glass-solid); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+}
+.azd .azd-suggest li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+.azd .azd-suggest li .azd-muted { font-size: 11.5px; white-space: nowrap; }
+.azd .azd-suggest li[aria-selected="true"] { background: var(--active); }
+.azd .azd-sql-check { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; color: var(--muted); font-size: 12.5px; }
+.azd .azd-sql-check.is-good { color: var(--good); }
+.azd .azd-sql-check.is-bad { color: var(--bad); }
 
 /* Tools tabs: the CQL runner, REST client and task runner share the playground's editor and result styles. */
 .azd .azd-input {
@@ -503,6 +572,8 @@
 /* The sidebar and the header give up their boxes here, so that the brand and the buttons share the first row, the tabs
    stay in view while the page scrolls, and the filter sits above what it filters. */
 @media (max-width: 860px) {
+  .azd .azd-browse { grid-template-columns: minmax(0, 1fr); }
+  .azd .azd-tables { max-height: 200px; }
   .azd .azd-side-foot, .azd .azd-env, .azd .azd-btn-label, .azd .azd-mod, .azd .azd-nav .azd-nav-group { display: none; }
   .azd .azd-shell { grid-template-columns: auto minmax(0, 1fr); }
   .azd .azd-side, .azd .azd-content, .azd .azd-shell .azd-top { display: contents; }

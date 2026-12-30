@@ -273,7 +273,7 @@ Everything on this page works on `Azu::App.default` too (`Azu::App.default.stop`
 - **A program that ends before its apps.** `start` in a spawned fiber returns only when that app has drained. A
   program whose main fiber finishes first ends that drain and skips the teardown, so wait for every app's `start` to
   return.
-- **The dashboard's SQL path in the CSRF exemptions.** Building a `Handler::DevDashboard` adds `{path}/sql` to the
+- **The dashboard's paths in the CSRF exemptions.** Building a `Handler::DevDashboard` adds `{path}/sql` and `{path}/data` to the
   process-wide `Handler::CSRF.exempt` list in every environment (the handler is built before the app that will serve it
   is known). The exemption is inert while the dashboard passes requests on, which is everywhere except development, but
   it stays in the list: a route of your own at the same path is exempt from CSRF checks too.

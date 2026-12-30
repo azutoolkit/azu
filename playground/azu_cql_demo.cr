@@ -18,7 +18,7 @@ module CqlDemo
     c.env = Azu::Environment::Development
   end
 
-  # Zero-config: instruments CQL, attaches the pool/SQL playground to the dashboard.
+  # Zero-config: instruments CQL, attaches the pool card and the Browse section to the dashboard.
   DemoDB = Azu::CQL.schema(:cql_demo, "sqlite3://#{File.join(__DIR__, "azu_cql_demo.db")}") do
     table :users do
       primary :id, Int64

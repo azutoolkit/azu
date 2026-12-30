@@ -5,11 +5,11 @@ description: How the dev dashboard's Database tab records every SQL statement an
 # Database dashboard
 
 The dev dashboard's **Database** tab shows the SQL statements an app runs: KPIs, N+1 analysis, recent queries tagged
-with the request that ran them, slow queries, query patterns, transactions, connection pool usage and a read-only SQL
-playground. The dashboard comes with `require "azu/dev"`; the statements come from an integration that records into
+with the request that ran them, slow queries, query patterns, transactions and connection pool usage. Its **Browse**
+section shows the rows of each table and has a read-only [SQL editor](#sql-editor). The dashboard comes with `require "azu/dev"`; the statements come from an integration that records into
 `Azu::QueryStore`. For CQL that is `require "azu/cql"`, which subscribes to CQL's events and does not wrap or patch
 CQL; another ORM can record into the same store. Azu core does not depend on CQL. The tab is not a production query
-log: the store records in every environment, but the dashboard and its SQL playground serve in development only.
+log: the store records in every environment, but the dashboard and its SQL editor serve in development only.
 
 The CQL setup lives in one initializer of your app, which configures CQL with its own `configure` and attaches the
 dashboard:
@@ -60,7 +60,7 @@ out like this is [`playground/azu_cql_postgres`](https://github.com/azutoolkit/a
 | --- | --- | --- |
 | `configure { \|c\| ... }` | `::CQL::Configure::Config` | Installs the instrumentation, then forwards to `CQL.configure` |
 | `schema(name = :app, uri = nil, lazy = nil, driver = nil) { ... }` | `::CQL::Schema` | Defines a schema, installs the instrumentation and attaches it; see [Schema connections](#schema-connections) |
-| `attach(schema)` | `::CQL::Schema` | Attaches an existing schema: the pool card and the SQL playground use it |
+| `attach(schema)` | `::CQL::Schema` | Attaches an existing schema: the pool card and the Browse section use it |
 | `attach { AppDB }` | `Nil` | The same for a schema defined later; the block runs the first time the dashboard needs it |
 | `verify!(schema)` | `::CQL::Schema` | Runs `SELECT 1`; raises `Azu::CQL::VerificationError` naming the redacted URL when the database cannot be reached |
 | `health_check(schema, timeout = 2.seconds)` | `Proc(Bool)` | A check for `Azu::Handler::HealthCheck` |
@@ -82,7 +82,7 @@ an app that does `include Azu` never has to name `::CQL`, and `CQL.configure` in
 | Member | Returns | Notes |
 | --- | --- | --- |
 | `enabled?`, `enabled=` | `Bool` | The tab reads the store only while this is true; `Azu::CQL::Instrumentor.install` sets it |
-| `adapter`, `adapter=` | `DatabaseAdapter?` | What the pool card and the SQL playground use |
+| `adapter`, `adapter=` | `DatabaseAdapter?` | What the pool card and the Browse section use |
 | `record_query(sql, params, duration_ms, rows, error, caller_location, transaction_id, request_id, endpoint, method, path, fiber_id, operation = nil, pool_wait_ms = 0.0, context = nil, adapter = nil, params_shown = false)` | `QueryMetric` | Records one statement; logs it when it is slow (see [Slow queries](#slow-queries)) |
 | `record_transaction_begin(id, nested, request_id, endpoint)`, `record_transaction_end(id, committed, duration_ms, error = nil)` | `Nil` | A statement recorded with that `transaction_id` in between counts toward the transaction |
 | `queries(since = 0, limit = 500)` | `Array(QueryMetric)` | Statements with an id above `since`, oldest first |
@@ -98,14 +98,15 @@ redacted error text described below.
 
 ### `Azu::DatabaseAdapter`
 
-The abstract class an integration subclasses for the pool card and the SQL playground:
+The abstract class an integration subclasses for the pool card and the Browse section:
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `read_only(sql : String, limit : Int32)` | `{Array(String), Array(Array(String?))}` | Runs the statement, which the playground has already checked, in a transaction that is always rolled back; at most `limit` rows, values as text, `nil` for NULL |
+| `read_only(sql : String, limit : Int32)` | `{Array(String), Array(Array(String?))}` | Runs the statement, which was already checked, in a transaction that is always rolled back; at most `limit` rows, values as text, `nil` for NULL |
+| `read_only(sql : String, params : Array(DatabaseAdapter::Value), limit : Int32)` | the same | Optional; the same with bound values (`String \| Int64 \| Float64 \| Bool`), which filtering the rows of a table needs. The default hands a statement without values to the method above and raises `NotImplementedError` for one with values |
 | `pool` | `PoolSnapshot?` | `PoolSnapshot.new(open, idle, in_flight, max)` |
 | `dialect` | `String` | Picks the EXPLAIN syntax: `"sqlite"`, `"postgres"`, anything else gets plain `EXPLAIN` |
-| `tables` | `Array(Table)?` | Optional; what the application declares, for the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references)`. `nil`, the default, means that the adapter cannot say |
+| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references)`. `nil`, the default, means that the adapter cannot say |
 | `adapter_name`, `connection_source` | `String?` | Optional; shown on the pool card |
 
 ## Options
@@ -118,7 +119,7 @@ Set them in your app's `configure` block, or with the environment variable:
 | `database.n_plus_one_threshold` | `Int32` | `3` | `AZU_DB_N_PLUS_ONE_THRESHOLD` | Repetitions of one statement shape in one request that make an N+1 alert |
 | `database.slow_query_ms` | `Float64` | `50.0` | `AZU_DB_SLOW_QUERY_MS` | Statements this slow are flagged and logged; `0` turns the log off |
 | `database.show_params?` | `Bool` | `false` | `AZU_DB_SHOW_PARAMS` | Show bound values and unredacted errors, in development only (see below) |
-| `database.playground?` | `Bool` | `true` | `AZU_DB_PLAYGROUND` | Offer the SQL playground |
+| `database.playground?` | `Bool` | `true` | `AZU_DB_PLAYGROUND` | Offer the Browse section: rows and SQL editor |
 | `database.lazy_connect?` | `Bool` | `true` | `AZU_DB_LAZY` | `Azu::CQL.schema` connects on the first query |
 | `database.driver` | `String?` | `nil` | `AZU_CQL_DRIVER` | `engine` or `db`, see [Schema connections](#schema-connections) |
 | `database.uri` | `String?` | `nil` | `DATABASE_URL` | Deprecated fallback URL of `Azu::CQL.schema`; use `CQL.configure { \|c\| c.db = ... }` |
@@ -134,14 +135,17 @@ Set them in your app's `configure` block, or with the environment variable:
 | `Azu::RequestContext` | `src/azu/request_context.cr` | The current request, keyed by fiber; set by `Handler::RequestId` and `Endpoint#call` |
 | `Azu::QueryStore` | `src/azu/query_store.cr` | The bounded store, N+1 analysis, transactions, pool snapshot, error redaction |
 | `Dashboard::DatabaseData` | `src/azu/dev/dev_dashboard/database_data.cr` | The tab's numbers: from `QueryStore` while it is enabled, else from CQL's own monitor |
-| `Dashboard::DatabaseSection` | `src/azu/dev/dev_dashboard/database_section.cr` | The cards (queries, transactions, pool, playground) |
-| `Handler::DevDashboard` | `src/azu/dev/dev_dashboard.cr` | Serves the page and `POST {path}/sql`, in development only |
+| `Dashboard::DatabaseSection` | `src/azu/dev/dev_dashboard/database_section.cr` | The Activity section (queries, transactions, pool) |
+| `Dashboard::BrowseSection` | `src/azu/dev/dev_dashboard/browse_section.cr`, `database.js` | The Browse section: tables, rows, SQL editor |
+| `Dev::DataBrowser`, `Dev::SQLBox` | `src/azu/dev/data_browser.cr`, `src/azu/dev/sql_box.cr` | One page of a table; the check and the run of a statement |
+| `Azu::SQLCheck` | `src/azu/sql_check.cr` | Reads a statement and refuses one that could write |
+| `Handler::DevDashboard` | `src/azu/dev/dev_dashboard.cr` | Serves the page, `POST {path}/sql` and `POST {path}/data`, in development only |
 
 The subscribers are synchronous on purpose: an `async: true` subscriber runs on another fiber, where the request, the
 call site and the open transaction are no longer visible. Without `azu/cql` the tab falls back to CQL's own performance
 monitor (when `cql` is required before `azu`), or shows an "n/a" card that says how to install the bridge. While the
 store is enabled, its statements take precedence. While the database is down the tab still renders: the pool card shows
-no open connections and the SQL playground reports the connection error.
+no open connections and the SQL editor reports the connection error.
 
 ### What the tab shows of your data
 
@@ -159,7 +163,7 @@ Bound values often hold passwords and personal data, so the tab keeps them out b
   alone. An identifier is at most 128 characters, and a `UNIQUE constraint failed` list names at most 32 columns. A value the server treats
   as an identifier is shown when it looks like one: a PostgreSQL `::regclass`, `nextval($1)` or `to_regclass($1)` cast of a bound value
   fails with `relation "<value>" does not exist`, and the value appears in that text. Recognition is English-only: a localized server
-  shows the class and code. The SQL playground's 422 answer follows the same rule.
+  shows the class and code. The answers of the Browse section follow the same rule, except that the SQL editor gives the database's own words when all they quote was typed in the statement.
 * **Hand-written SQL is shown as written.** A literal you put into a `schema.exec` string, or build by interpolation, is part of the
   statement text and appears in Recent queries, Slow queries, Query patterns (the pattern view replaces literals with `?`) and
   in the slow-query log line. Bind values instead of interpolating them.
@@ -195,32 +199,70 @@ mount `Azu::CQL::Middleware.new(AppDB, query_cache: true)` and read `Azu::CQL.re
 [Repeated queries per request](api/cql-bridge.md#repeated-queries-per-request). It needs CQL's cache on
 (`config.cache.on = true`, the default only in development).
 
-### SQL playground
+### Browse the rows
 
-The card appears when the environment is development, an adapter is attached (`Azu::CQL.schema` or `attach`) and
-`database.playground?` is on. The browser posts `{"sql": "...", "mode": "run"}` to `{path}/sql` (`mode` is `run`,
-`explain` or `explain_analyze`) and gets the columns and rows back:
+The Browse section appears when the environment is development, an adapter is attached (`Azu::CQL.schema` or `attach`)
+and `database.playground?` is on. It lists the tables the schema declares; choose one for its rows, 50 a page in the
+order of the primary key. From there:
+
+- **Sort** by a column's heading, once for ascending and again for descending.
+- **Filter** by a column: `=`, `!=`, `<`, `<=`, `>`, `>=`, `contains` (upper and lower case alike), `is null` and `is not null`.
+  Filters add up.
+- **Follow a foreign key** by its value, or a row's "Referred to by" links to the rows that point at it. **Back** returns.
+- **Open as SQL** puts the page's statement in the editor, with the values written out.
+
+Each table has an address, `/dev-dashboard#database/browse/<table>`, and the command palette (`Ctrl K`) finds tables by name.
+
+**Secrets stay in the database.** A column whose name looks like a secret (`password_digest`, `api_token`, `session_id`: the
+names the exception page and the Flight Recorder redact) is shown as "Hidden", and its values are not even read, until
+you click it. In a result of the SQL editor they are read, since you asked for them, and hidden until clicked. A secret
+under an ordinary name is shown like any other value.
+
+The browser posts `{"table": "posts", "sort": "title", "desc": true, "page": 2, "filters": [{"column": "id", "op": ">", "value": "9"}],
+"reveal": []}` to `{path}/data`; only `table` is needed. The answer has `columns`, `rows`, `hidden`, `page`, `more`,
+`total` (`null` above 10,000) and `sql`. Table and column names must be declared ones and are quoted; values are bound.
+A name or value it cannot use gets `422` with an `error`; who may ask is decided as for the SQL editor.
+
+### SQL editor
+
+The editor colours the statement, numbers its lines and suggests keywords, tables and columns as you type (`Tab` or `Enter`
+takes one, `Esc` closes the list, `Ctrl Space` opens it). `Ctrl Enter` runs the statement. The recent ones are kept in the browser.
+
+**It is checked while you type.** Azu first refuses anything that could write and finds quotes and parentheses left open.
+Then the database plans the statement with `EXPLAIN`, which does not run it. A mistake is underlined where it stands, with the
+database's message below and, for a misspelt table or column, a button that puts the right name in.
+
+The browser posts `{"sql": "...", "mode": "run"}` to `{path}/sql` (`mode` is `run`, `explain`, `explain_analyze` or
+`validate`) and gets the columns and rows back; `secrets` names the columns the page hides:
 
 ```json
-{"columns":["n"],"rows":[["6"]],"duration_ms":0.173324,"truncated":false}
+{"columns":["n"],"rows":[["6"]],"duration_ms":0.173324,"truncated":false,"secrets":[]}
+```
+
+`validate` answers `{"valid":true,"planned":true}` (`planned` is false for a statement that is an `EXPLAIN` itself, which is
+not sent) or `{"valid":false,"problem":{...}}`, where the problem is what the other modes answer with a `400` or `422`.
+`line` and `column` count from 1, `offset` and `length` are in characters, and what is not known is left out:
+
+```json
+{"error":"no such table: usrs","line":2,"column":6,"offset":14,"length":4,"suggestion":"users"}
 ```
 
 | Request | Answer |
 | --- | --- |
-| No adapter, playground off, or a client that is not on a loopback address | `404` `{"error":"SQL playground is not available"}` |
+| No adapter, `database.playground?` off, or a client that is not on a loopback address | `404` `{"error":"SQL playground is not available"}` |
 | Any method but `POST` | `405` `{"error":"POST required"}` |
 | A `Host` other than `localhost`, a name under `.localhost` or a loopback address | `403` `{"error":"Open the dashboard at localhost or 127.0.0.1 to use this"}` |
 | A client elsewhere, named by a proxy or tunnel in `X-Forwarded-For` or `Forwarded` | `403` `{"error":"Only a browser on the machine that runs the app can use this"}` |
 | No `X-Requested-With: azu-dashboard` header, or an `Origin` other than the `Host` | `403` `{"error":"Cross-origin request refused"}` |
-| A body that is not JSON (only the first 10,000 bytes are read) | `400` `{"error":"Invalid JSON body"}` |
-| Anything but one `SELECT`, `WITH` or `EXPLAIN` statement: a write, a second statement, a comment | `400` `{"error":"Only a single read-only SELECT / WITH / EXPLAIN statement is allowed (EXPLAIN works on SELECT / WITH)."}` |
-| A statement that fails | `422` with the redacted error, such as `{"error":"SQLite3::Exception: no such table: nope"}` |
+| A body that is not JSON (only the first 10,000 bytes are read), or an unknown mode | `400` with an `error` |
+| Anything but one `SELECT`, `WITH` or `EXPLAIN` statement: a write, a second statement, a placeholder without a value | `400` with the problem |
+| A statement that the database refuses | `422` with the problem |
 | Otherwise | `200`, at most 200 rows; `truncated` is true when there were more |
 
-Outside development the dashboard passes `{path}/sql` on like any other request, so the app answers it (a `404` when
-nothing is routed there). The statement runs in a transaction that is always rolled back. `explain` wraps a `SELECT` or `WITH` in `EXPLAIN QUERY
-PLAN` on SQLite and `EXPLAIN` elsewhere; `explain_analyze` is `EXPLAIN (ANALYZE, BUFFERS)` on PostgreSQL, which runs the
-statement. `{path}/sql` is exempt from CSRF checks.
+Outside development the dashboard passes `{path}/sql` and `{path}/data` on like any other request, so the app answers them (a
+`404` when nothing is routed there). A statement runs without its comments, in a transaction that is always rolled back.
+`explain` wraps a `SELECT` or `WITH` in `EXPLAIN QUERY PLAN` on SQLite and `EXPLAIN` elsewhere; `explain_analyze` is
+`EXPLAIN (ANALYZE, BUFFERS)` on PostgreSQL, which runs the statement. Both paths are exempt from CSRF checks.
 
 ### Schema connections
 
@@ -269,7 +311,7 @@ statement. `{path}/sql` is exempt from CSRF checks.
 ### Feeding the tab from another ORM
 
 An ORM without CQL's events records into the store itself, from the fiber that ran the statement, and gives the pool
-card and the SQL playground a `DatabaseAdapter`. With crystal-db:
+card and the Browse section a `DatabaseAdapter`. With crystal-db:
 
 ```crystal
 require "azu"
@@ -281,10 +323,15 @@ class CrystalDbAdapter < Azu::DatabaseAdapter
   end
 
   def read_only(sql : String, limit : Int32) : {Array(String), Array(Array(String?))}
+    read_only(sql, [] of Azu::DatabaseAdapter::Value, limit)
+  end
+
+  def read_only(sql : String, params : Array(Azu::DatabaseAdapter::Value), limit : Int32) : {Array(String), Array(Array(String?))}
+    values = Array(DB::Any).new(params.size) { |index| params[index] }
     columns = [] of String
     rows = [] of Array(String?)
     @db.transaction do |tx|
-      tx.connection.query(sql) do |result|
+      tx.connection.query(sql, args: values) do |result|
         columns = result.column_names
         while rows.size < limit && result.move_next
           rows << Array(String?).new(columns.size) { result.read.try(&.to_s) }
@@ -375,9 +422,12 @@ end
 
 * The store is one per process and in memory: the last 2,000 statements and 200 transactions. N+1 detection sees only
   those.
-* The playground takes SQL and never writes. To run CQL, or to change data, use the [CQL Runner](dev/azu-dev.md#tools).
-* The SQL playground accepts one statement, reads 10,000 bytes of body and returns 200 rows, for loopback clients that open
-  the dashboard at `localhost` or a loopback address only.
+* The SQL editor takes SQL and never writes, and rows cannot be edited. To run CQL, or to change data, use the [CQL Runner](dev/azu-dev.md#tools).
+* The SQL editor accepts one statement, reads 10,000 bytes of body and returns 200 rows. A table shows 50 rows a page, at most
+  10 filters, and counts up to 10,000 rows. A value longer than 500 characters is cut. Both serve loopback clients that
+  open the dashboard at `localhost` or a loopback address only.
+* A table with no primary key has no order of its own unless you sort it, so its pages can repeat a row.
+* On PostgreSQL a dollar-quoted text (`$$...$$`) is refused: write it in single quotes.
 * `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:

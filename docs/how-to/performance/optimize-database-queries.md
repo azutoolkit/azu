@@ -54,8 +54,8 @@ end
 puts plan.join("\n")
 ```
 
-In development, the dashboard's SQL playground accepts one `EXPLAIN` statement and shows the result without leaving the
-browser. To see the SQL a CQL query will run, call `to_sql_with_params` on it.
+In development, the [SQL editor](../../reference/database-dashboard.md#sql-editor) of the dashboard's Database tab has **Explain** and
+**Explain analyze** buttons, which show the plan without leaving the browser. To see the SQL a CQL query will run, call `to_sql_with_params` on it.
 
 ## Avoid N+1 queries
 
