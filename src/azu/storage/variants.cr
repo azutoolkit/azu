@@ -74,7 +74,10 @@ module Azu
         LocalCopy.open(blob) do |source|
           if previewer
             image = "#{source}-preview"
-            previewer.preview(source, image)
+            Storage.observe("preview", blob.service_name) do
+              previewer.preview(source, image)
+              File.size(image)
+            end
             type = File.open(image) { |file| ImageType.of?(LocalCopy.head(file)) }
             source = image
           end
@@ -85,10 +88,13 @@ module Azu
       private def transform(source : String, type : ImageType) : Blob
         config = Storage.config
         format = variation.format || Variation::Format.for(type)
-        width, height = config.transformer.size(source, type)
-        raise Transformer::Unprocessable.new("The image has too many pixels") if width.to_i64 * height > config.max_image_pixels
         target = File.join(File.dirname(source), "target.#{format.extension}")
-        config.transformer.transform(source, type, target, format, variation)
+        Storage.observe("transform", blob.service_name) do
+          width, height = config.transformer.size(source, type)
+          raise Transformer::Unprocessable.new("The image has too many pixels") if width.to_i64 * height > config.max_image_pixels
+          config.transformer.transform(source, type, target, format, variation)
+          File.size(target)
+        end
         File.open(target) { |file| Blob.upload!(file, "#{Path[blob.filename].stem}.#{format.extension}", format.content_type) }
       end
 

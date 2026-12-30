@@ -88,6 +88,8 @@ module Azu
       end
     end
 
+    TOOLS << Tool.new("images", "libvips-tools or imagemagick", ["vips", "magick", "convert"])
+
     # Makes images from images. Set your own with `config.storage.transformer`; without one it is the program that is
     # installed, `vips` or ImageMagick.
     abstract class Transformer

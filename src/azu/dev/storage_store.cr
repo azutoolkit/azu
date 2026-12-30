@@ -19,6 +19,8 @@ module Azu
       getter capacity : Int32
       @kept : Instrumentation::StorageKept?
       @counted : Time::Instant?
+      @tools = [] of Instrumentation::StorageTool
+      @looked : Time::Instant?
 
       def initialize(@capacity : Int32 = MAX_OPERATIONS)
         raise ArgumentError.new("capacity must be positive, got #{@capacity}") unless @capacity > 0
@@ -56,8 +58,17 @@ module Azu
         end
       end
 
+      # The programs the storage modules need, looked for at most once a minute.
+      def tools : Array(Instrumentation::StorageTool)
+        return @tools unless look = Instrumentation.storage_tools
+        return @tools if @looked.try { |time| Time.instant - time < RECOUNT }
+        @looked = Time.instant
+        @tools = look.call
+      end
+
       def clear : Nil
         @counted = nil
+        @looked = nil
         @mutex.synchronize { @operations.clear }
       end
     end

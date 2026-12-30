@@ -113,6 +113,8 @@ module Azu::Dev
       kept = StorageStore.instance.operations
       {services: services.map { |service| {name: service.name[0, 128], kind: service.kind[0, 128], main: service.main, durable: service.durable} },
        operations: kept.size, failed: kept.count(&.error), uploaded_bytes: storage_bytes(kept, "upload"), downloaded_bytes: storage_bytes(kept, "download"),
+       variants: kept.count { |operation| operation.operation == "transform" && operation.error.nil? },
+       tools: StorageStore.instance.tools.map { |tool| {purpose: tool.purpose, program: tool.program, package: tool.package} },
        recent: kept.last(EXPORTED_ROWS).reverse.map do |operation|
          {at: operation.at.to_utc.to_rfc3339, operation: operation.operation, service: operation.service[0, 128], bytes: operation.bytes,
           ms: operation.duration.total_milliseconds.round(2), error: operation.error.try(&.[0, 512])}

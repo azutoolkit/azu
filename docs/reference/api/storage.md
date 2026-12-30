@@ -109,7 +109,8 @@ a key, a file name or an address.
 
 Each upload, download and deletion is reported to `Azu::Instrumentation.on_storage` as a `StorageEvent`: `operation`, `service`,
 `bytes` (nil for a deletion or a failure), `error` (the class) and `duration`. A download's duration includes what your block
-did with the content. The [development dashboard](../dev/azu-dev.md) shows them in its Storage tab. A service of your own
+did with the content. The work of a program on a file is reported too: `transform` ([a variant](../../how-to/file-handling/resize-images.md)),
+`preview` and `analyze` ([PDFs and videos](../../how-to/file-handling/preview-files.md)). The [development dashboard](../dev/azu-dev.md) shows them in its Storage tab. A service of your own
 reports its operations when it wraps them in `observe("upload") { ... }`, whose block answers the bytes.
 
 ## See also

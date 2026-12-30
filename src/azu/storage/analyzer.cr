@@ -5,7 +5,7 @@ module Azu
   module Storage
     # :nodoc:
     # Reads what a file is: its size, how long it plays, how many pages it has. Text inside a file, such as a title, stays
-    # there.
+    # there. Raises `Transformer::Unprocessable`, `Command::Failed` or `JSON::ParseException` for a file nobody can read.
     class Analyzer
       include FFmpeg
 
@@ -55,14 +55,10 @@ module Azu
 
       def image(source : String, type : ImageType) : Hash(String, JSON::Any)
         size(@transformer.call.shown_size(source, type))
-      rescue Transformer::Unprocessable
-        nothing
       end
 
       def media(source : String, type : MediaType) : Hash(String, JSON::Any)
         type.pdf? ? document(source) : recording(source, type)
-      rescue Command::Failed | JSON::ParseException
-        nothing
       end
 
       private def document(source : String) : Hash(String, JSON::Any)
