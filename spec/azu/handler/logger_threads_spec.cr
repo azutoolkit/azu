@@ -124,7 +124,7 @@ module LoggerThreadsSpec
 
   # Runs the program, asks it for pages until it is gone, and gives the paths it answered and all it wrote.
   # The block ends it, given the process and its port, while the requests are running.
-  def self.answered_until(&stop : Process, Int32 ->) : {Array(String), Array(String)}
+  def self.answered_until(&stop : Process, Int32 ->) : {Array(String), String}
     output = File.tempfile("azu-logger-threads", ".log")
     process = Process.new(program, env: {"CRYSTAL_ENV" => "production"}, output: output, error: output)
     announced = nil
@@ -155,16 +155,39 @@ module LoggerThreadsSpec
       process.signal(:kill) unless process.terminated?
     end
     process.wait.normal_exit?.should be_true
-    {answered.flatten, File.read_lines(output.path)}
+    {answered.flatten, File.read(output.path)}
   ensure
     output.try(&.delete)
   end
 
-  def self.check(answered : Array(String), lines : Array(String)) : Nil
+  # Those of requests answered after `Log` has closed, while the program ends, are on STDERR, and say so.
+  WHOLE = /\A\S+ +INFO(?: -)? Azu: #{LINE}(?: \(not logged: Channel is closed\))?\z/
+
+  # Where Linux may stop a write: at a page of the file, when the process ends while another of its threads writes.
+  PAGE = 4096
+
+  # The lines of *output*. A last write the end of the program cut short is taken out: what another thread wrote behind
+  # it is a line of its own. The request of that write got no answer, since its line is written first; `check` would miss
+  # the line otherwise.
+  def self.lines(output : String) : Array(String)
+    start = 0
+    output.lines(chomp: false).flat_map do |line|
+      from, start = start, start + line.bytesize
+      text = line.chomp
+      next [text] if !text.includes?("⤑ GET") || text.matches?(WHOLE)
+      cut = (from // PAGE + 1) * PAGE - from
+      # cut, it lacks its line end
+      next [] of String if cut == line.bytesize && text == line
+      rest = line.byte_slice?(cut, line.bytesize - cut).try(&.chomp)
+      rest && rest.matches?(WHOLE) ? [rest] : [text]
+    end
+  end
+
+  def self.check(answered : Array(String), output : String) : Nil
+    lines = lines(output)
     requests = lines.select(&.includes?("⤑ GET"))
-    # nothing around or inside a line that is not its own. Those of requests answered after `Log` has closed, while the
-    # program ends, are on STDERR, and say so.
-    requests.reject(&.matches?(/\A\S+ +INFO(?: -)? Azu: #{LINE}(?: \(not logged: Channel is closed\))?\z/)).should be_empty
+    # nothing around or inside a line that is not its own
+    requests.reject(&.matches?(WHOLE)).should be_empty
     lines.select(&.includes?("Unhandled exception")).should be_empty
     logged = requests.compact_map(&.match(LINE).try(&.[1])).tally
     answered.reject { |path| logged[path]? == 1 }.should be_empty
@@ -222,18 +245,31 @@ end
         Colorize.enabled = enabled unless enabled.nil?
       end
 
+      it "takes only a write that the end of the program cut at a page for a cut one" do
+        line = ->(number : Int32) { "2026-12-30T19:24:53Z INFO Azu: 127.0.0.1 ⤑ GET Path: /ok/1/#{number} Endpoint: unknown Status: 200 Latency: 38.5µs (not logged: Channel is closed)" }
+        before = "x" * (LoggerThreadsSpec::PAGE - 101) + "\n"
+        cut = line.call(1).byte_slice(0, 100)
+        LoggerThreadsSpec.lines(before + cut).should eq([before.chomp])
+        LoggerThreadsSpec.lines(before + cut + line.call(2) + "\n").last.should eq(line.call(2))
+        # anywhere else, or with something in it that is no line, it is an error
+        ["y" + before + cut, before + cut + "stray\n", before + line.call(1).byte_slice(0, 99) + "\n"].each do |output|
+          LoggerThreadsSpec.lines(output).count { |text| text.includes?("⤑ GET") && !text.matches?(LoggerThreadsSpec::WHOLE) }.should eq(1)
+        end
+        expect_raises(Spec::AssertionFailed) { LoggerThreadsSpec.check(["/ok/1/1"], before + cut) }
+      end
+
       it "loses and mixes no line when the server is told to stop under load" do
         next pending!("crystal is not installed") unless Process.find_executable("crystal")
-        answered, lines = LoggerThreadsSpec.answered_until { |process, _| process.terminate }
-        LoggerThreadsSpec.check(answered, lines)
+        answered, output = LoggerThreadsSpec.answered_until { |process, _| process.terminate }
+        LoggerThreadsSpec.check(answered, output)
       end
 
       it "loses and mixes no line when a request ends the program" do
         next pending!("crystal is not installed") unless Process.find_executable("crystal")
-        answered, lines = LoggerThreadsSpec.answered_until do |_, port|
+        answered, output = LoggerThreadsSpec.answered_until do |_, port|
           HTTP::Client.get("http://127.0.0.1:#{port}/exit") rescue nil
         end
-        LoggerThreadsSpec.check(answered, lines)
+        LoggerThreadsSpec.check(answered, output)
       end
     end
   end
