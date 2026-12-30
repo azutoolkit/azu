@@ -14,6 +14,10 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**Deleting a kept file needs the table `azu_storage_variant_records`.** `Blob#purge` now deletes the resized copies of an image
+too. The migration in [Storage records](api/storage-records.md) and `azu storage:install` have always created the table; if you
+left it out, add it before you update.
+
 **A multipart form keeps every value of a repeated field.** Only the last one was kept, so a list lost the others.
 `params.form["name"]` now answers the first value, as with other forms; `params["name"]` and request contracts still answer the
 last one, and `params.fetch_all("name")` and `Array` properties all of them.
