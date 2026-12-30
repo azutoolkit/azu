@@ -105,6 +105,7 @@ The abstract class an integration subclasses for the pool card and the SQL playg
 | `read_only(sql : String, limit : Int32)` | `{Array(String), Array(Array(String?))}` | Runs the statement, which the playground has already checked, in a transaction that is always rolled back; at most `limit` rows, values as text, `nil` for NULL |
 | `pool` | `PoolSnapshot?` | `PoolSnapshot.new(open, idle, in_flight, max)` |
 | `dialect` | `String` | Picks the EXPLAIN syntax: `"sqlite"`, `"postgres"`, anything else gets plain `EXPLAIN` |
+| `tables` | `Array(Table)?` | Optional; what the application declares, for the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references)`. `nil`, the default, means that the adapter cannot say |
 | `adapter_name`, `connection_source` | `String?` | Optional; shown on the pool card |
 
 ## Options

@@ -31,6 +31,7 @@ end
 | `on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->)` | Called after each SQL statement that `azu/cql` records, in the fiber that ran it |
 | `on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->)` | Called after each commit or rollback, with its state and duration |
 | `on_job(enabled : Proc(Bool) = -> { true }, &block : JobMetric ->)` | Called for each state a background job reaches in this process ([`azu/joobq`](joobq-bridge.md), [`azu/runs`](runs.md)) |
+| `catalog(name : String, &block : Configuration -> Array(CatalogEntry))` | Adds a section to the [Catalog tab](../dev/azu-dev.md#catalog); the block is asked each time the tab is drawn |
 | `on_prepare(&hook : Configuration ->)` | Runs when `Configuration#prepare` starts what an app needs (`App#start` calls it) |
 | `on_finalize(&hook : Configuration ->)` | Runs when a `Configuration` is garbage collected |
 | `prepare(config : Configuration)` | Runs the `on_prepare` hooks; `Configuration#prepare` calls it |
@@ -77,6 +78,22 @@ is off.
 | `age` | `Time::Span` | Time since the component was mounted |
 | `duration_ms` | `Float64` | Time the step took |
 | `memory_before`, `memory_after` | `Int64` | GC heap size in bytes before and after the step |
+
+### Catalog entries
+
+`Instrumentation::CatalogEntry.new(name, facts, links)` is one row of a catalog section. `facts` is a
+`Hash(String, String)` of what is worth knowing, `links` what the entry is declared to use, each as `{section, name}`:
+
+```crystal
+require "azu"
+
+Azu::Instrumentation.catalog("webhooks") do |_config|
+  [Azu::Instrumentation::CatalogEntry.new("invoice.paid", {"sent to" => "2 subscribers"}, [{"jobs", "WebhookJob"}])]
+end
+```
+
+Names and settings only: the tab and `catalog.json` show them as they are, so never put a secret in one. A block that
+raises leaves its section empty.
 
 ## Behavior
 

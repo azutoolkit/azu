@@ -55,4 +55,14 @@ module Azu
       end
     end
   end
+
+  # The tools agents can call, for the development catalog, each linked to the route it calls.
+  Instrumentation.catalog("tools") do |config|
+    MCP::Catalog.new(App.new(config)).tools.map do |tool|
+      route = "#{tool.method.to_s.upcase} #{tool.path}"
+      facts = {"calls" => route}
+      facts["asks a person first"] = "yes" if tool.options.confirm
+      Instrumentation::CatalogEntry.new(tool.name, facts, [{"endpoints", route}])
+    end
+  end
 end

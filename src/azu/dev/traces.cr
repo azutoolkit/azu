@@ -40,7 +40,8 @@ module Azu
       # :nodoc:
       def self.close(trace : Trace, context : HTTP::Server::Context, endpoint : String, duration : Float64) : Nil
         Fiber.current.azu_trace = nil
-        trace.endpoint = endpoint
+        route = context.matched_route
+        trace.endpoint = route.try(&.target.handler_name) || endpoint
         trace.status ||= context.response.status_code
         trace.request_id = context.request.headers["X-Request-ID"]? || trace.request_id
         trace.payload.try do |payload|
@@ -48,24 +49,52 @@ module Azu
           payload.copied = nil
         end
         TraceStore.instance.close(trace, duration)
+        Seen.instance.record({"endpoints", route.target.handler_name}, trace.touched) if route
       end
 
       # A job's state changed (`Instrumentation.on_job`). A job that runs within a request, as in a spec, is part of it.
       protected def self.job(job : JobMetric) : Nil
         fiber = Fiber.current
         current = fiber.azu_trace
+        if job.state == "enqueued" && (name = job.job_class)
+          touch({"jobs", name})
+        end
         return if current.try(&.kind.request?)
 
         if job.state == "running" && job.job_class
           TraceStore.instance.drop(current) if current # its worker gave up on it
-          fiber.azu_trace = TraceStore.instance.open do |id|
-            Trace.new(id, :job, "JOB", job.queue, job.job_class, job.request_id, job.id)
-          end
+          open_job(job, fiber)
         elsif current && current.job_id == job.id && (duration = job.duration_ms)
           fiber.azu_trace = nil
           current.error = job.error
           TraceStore.instance.close(current, duration)
+          Seen.instance.record(worker(current), current.touched)
         end
+      end
+
+      private def self.open_job(job : JobMetric, fiber : Fiber) : Nil
+        enqueued_by(job)
+        fiber.azu_trace = TraceStore.instance.open do |id|
+          Trace.new(id, :job, "JOB", job.queue, job.job_class, job.request_id, job.id)
+        end
+      end
+
+      # A job held until the response was sent is enqueued when its request's trace has ended.
+      private def self.enqueued_by(job : JobMetric) : Nil
+        return unless (name = job.job_class) && job.queue != "runs"
+        return unless request = job.request_id.try { |id| TraceStore.instance.for_request(id) }
+        node = {"jobs", name}
+        if request.open?
+          TraceStore.instance.touch(request, node)
+        elsif endpoint = request.endpoint
+          Seen.instance.record({"endpoints", endpoint}, {node})
+        end
+      end
+
+      # A step of a durable run is recorded as a job named `<run>/<step>`: on the map it is the run.
+      private def self.worker(trace : Trace) : Seen::Node
+        name = trace.endpoint || trace.path
+        trace.path == "runs" && name.includes?('/') ? {"runs", name.rpartition('/')[0]} : {"jobs", name}
       end
 
       # The trace the current fiber works for.
@@ -76,6 +105,11 @@ module Azu
           return trace
         end
         RequestContext.current?.try { |info| TraceStore.instance.for_request(info.request_id) }
+      end
+
+      # Notes that what the current fiber works for used *node*.
+      def self.touch(node : Seen::Node) : Nil
+        current.try { |trace| TraceStore.instance.touch(trace, node) }
       end
 
       # Adds an operation that ended just now.
@@ -90,6 +124,7 @@ module Azu
         detail = "#{detail}\n#{query.caller}" if query.caller
         add :sql, {query.operation, query.table}.join(' ').strip, query.duration_ms, detail, query.error,
           (query.normalized_sql if query.select?)
+        QueryAnalysis.tables(query.sql).each { |table| touch({"tables", table}) }
       end
 
       # A part of a path that looks like a key: a webhook's address holds one.
@@ -110,6 +145,7 @@ module Azu
       end
 
       private def self.sent(request : HTTP::Request, host : String, started : Time::Instant, answer : String? = nil, error : String? = nil) : Nil
+        touch({"hosts", host})
         add :http, "#{request.method} #{host}#{request.path.gsub(KEY, "[key]")}", (Time.instant - started).total_milliseconds, answer, error
       end
 
@@ -185,18 +221,24 @@ module Azu
 
       Instrumentation.on_cache(ENABLED) do |op|
         found = op.hit.nil? ? op.store : "#{op.store}, #{op.hit ? "hit" : "miss"}"
+        Traces.touch({"stores", "#{op.store} cache"})
         Traces.add :cache, "#{op.operation} #{op.key}", op.duration_ms, found, op.error
       end
 
-      Instrumentation.on_redis(ENABLED) { |command| Traces.add :redis, command.operation, command.duration_ms, command.client, command.error }
+      Instrumentation.on_redis(ENABLED) do |command|
+        Traces.touch({"stores", "Redis"})
+        Traces.add :redis, command.operation, command.duration_ms, command.client, command.error
+      end
 
       Instrumentation.on_component(ENABLED) { |event| Traces.add :component, "#{event.type} #{event.event}", event.duration_ms }
 
       Instrumentation.on_mail(ENABLED) do |event|
+        Traces.touch({"mailers", event.origin})
         Traces.add :mail, event.origin, event.duration.total_milliseconds, "through #{event.transport}, to #{event.recipients}", event.error
       end
 
       Instrumentation.on_llm(ENABLED) do |event|
+        Traces.touch({"models", event.model})
         Traces.add :model, event.model, event.duration.total_milliseconds,
           "#{event.outcome}, #{event.tokens_in || "?"} tokens in, #{event.tokens_out || "?"} out", event.error
       end

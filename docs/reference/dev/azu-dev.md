@@ -51,12 +51,13 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries and the traces, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
 | `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
+| `GET {path}/catalog.json` | The [catalog](#catalog) |
 | `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
 
@@ -315,6 +316,26 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
   What a WebSocket does after its handshake. Requests sent without `HTTP::Client`.
 - **`azu dev`** gets the newest 20, with 60 operations each: names and times, no statement, cache key, path of a request
   sent or payload.
+
+## Catalog
+
+`Azu::Dev::Catalog.new` reads what the application declares. It runs none of its code and asks no database. The Catalog
+tab shows it, and `{path}/catalog.json` answers it:
+
+| Field | Value |
+| --- | --- |
+| `v` | `1`. Fields are added, not renamed |
+| `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`), `response`, `tool`, `request_schema`, `response_schema` |
+| `tables` | `name`, `columns`, `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](../api/joobq-bridge.md)), `runs` ([`azu/runs`](../api/runs.md)), `mailers` ([`azu/mail`](../api/mail.md)), `tools` ([`azu/mcp`](../api/mcp.md)), and what a library adds with [`Instrumentation.catalog`](../api/instrumentation.md) |
+| `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
+
+- **`access`** is `public`, the endpoint's requirement in words, or `none declared`.
+- **`service`** is the namespace of the handler, without the one the whole application shares.
+- **`response`** is empty for an answer that is not `JSON::Serializable`: its shape cannot be read from the type.
+- **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
+  come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
+  leaves the solid lines only. A table that was used but is in no schema shows as "not declared".
 
 ## Behavior
 

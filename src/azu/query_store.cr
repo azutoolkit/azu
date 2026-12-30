@@ -138,6 +138,26 @@ module Azu
       nil
     end
 
+    # A column as the application declares it.
+    record Column, name : String, type : String, null : Bool, primary : Bool do
+      include JSON::Serializable
+    end
+
+    # A foreign key: these columns refer to the columns `references` of `table`.
+    record Reference, columns : Array(String), table : String, references : Array(String) do
+      include JSON::Serializable
+    end
+
+    # A table as the application declares it.
+    record Table, name : String, columns : Array(Column), references : Array(Reference) do
+      include JSON::Serializable
+    end
+
+    # The declared tables, for the catalog of the development dashboard; no query is run. Nil when the integration does
+    # not say.
+    def tables : Array(Table)?
+    end
+
     # Runs read-only SQL (always rolled back) and returns columns and rows.
     abstract def read_only(sql : String, limit : Int32) : {Array(String), Array(Array(String?))}
 
@@ -229,6 +249,18 @@ module Azu
 
     def table(sql : String) : String?
       sql.match(/\b(?:FROM|INTO|UPDATE|JOIN)\s+[`"\[]?(\w+)/i).try(&.[1])
+    end
+
+    # Words that follow one of the words `tables` looks for without being a table.
+    NOT_TABLES = %w[select set of nowait skip lateral only unnest values]
+
+    # Every table a statement names, without quotes and schema, in the order they appear. A name the statement gives a
+    # subquery (`WITH recent AS`) is left out. Of a list (`FROM a, b`) only the first is found.
+    def tables(sql : String) : Array(String)
+      text = normalize(sql).gsub(/\b(?:EXTRACT|SUBSTRING|TRIM|OVERLAY)\s*\([^()]*\)/i, "?")
+      own = text.scan(/(?:\bWITH\s+(?:RECURSIVE\s+)?|,\s*)[`"]?(\w+)[`"]?(?:\s*\([^()]*\))?\s+AS\s+(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/i).map(&.[1].downcase)
+      text.scan(/(?:(?<!DISTINCT )\bFROM|\bINTO|\bJOIN|(?<!FOR )(?<!DO )(?<!KEY )\bUPDATE)\s+(?:ONLY\s+)?(?:[`"\[]?\w+[`"\]]?\.)?[`"\[]?(\w+)/i)
+        .map(&.[1]).reject { |name| own.includes?(name.downcase) || NOT_TABLES.includes?(name.downcase) }.uniq!
     end
 
     # Suggests an eager-load for `SELECT ... FROM children WHERE children.parent_id = ?`.

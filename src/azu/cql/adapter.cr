@@ -76,6 +76,23 @@ module Azu
         nil
       end
 
+      def tables : Array(DatabaseAdapter::Table)?
+        schema.tables.values.map do |table|
+          columns = table.columns.map do |name, column|
+            null = column.responds_to?(:null?) && column.null?
+            DatabaseAdapter::Column.new(name.to_s, column.type.to_s, null, primary?(table, name))
+          end
+          references = table.foreign_keys.map do |key|
+            DatabaseAdapter::Reference.new(key.columns.map(&.to_s), key.references_table.to_s, key.references_columns.map(&.to_s))
+          end
+          DatabaseAdapter::Table.new(table.table_name.to_s, columns, references)
+        end
+      end
+
+      private def primary?(table : ::CQL::Table, column : Symbol) : Bool
+        table.composite_primary_key.try(&.includes?(column)) || table.columns[column].is_a?(::CQL::PrimaryKey)
+      end
+
       def pool : PoolSnapshot?
         stats = schema.pool_stats
         PoolSnapshot.new(stats.open, stats.idle, stats.in_flight, stats.max)

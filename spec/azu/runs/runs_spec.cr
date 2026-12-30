@@ -209,6 +209,11 @@ describe Azu::Runs do
   ada = person("ada")
   bob = person("bob")
 
+  it "gives the catalog each run with its steps, and an approval as one step that a person decides" do
+    entry = Azu::Instrumentation.catalog_sections["runs"].call(Azu::CONFIG).find!(&.name.==("spec-deploy"))
+    entry.facts["steps"].should eq "double, ship (a person decides), release"
+  end
+
   it "runs the steps for the principal that started it, and waits for a person's approval" do
     with_worker do
       helper = agent("agent-7", for: ada)
