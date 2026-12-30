@@ -478,7 +478,7 @@
 - [Session API](https://azutoolkit.org/docs/session/api/session)
 - [Exceptions](https://azutoolkit.org/docs/session/api/exceptions)
 
-## CLI 0.5.0
+## CLI 0.6.0
 
 - [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Install the Azu CLI binary or build it from source, keep it up to date, and add shell completion.
@@ -512,7 +512,6 @@
 - [Model question](https://azutoolkit.org/docs/cli/generators/ai): Generate a question to a language model whose answer is checked before your code sees it.
 - [Durable run](https://azutoolkit.org/docs/cli/generators/run): Generate a durable run - steps that survive a restart and can wait days for a person to decide.
 - [API resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes.
-- [TypeScript client](https://azutoolkit.org/docs/cli/generators/client): Generate a TypeScript client of your app, with a typed method per endpoint, from the endpoints it declares.
 - [Configuration](https://azutoolkit.org/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads.
 - [Custom tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks.
 - [Dashboard architecture](https://azutoolkit.org/docs/cli/architecture/mission-control): How Azu's browser dashboard and terminal workspace share telemetry without sharing a process.

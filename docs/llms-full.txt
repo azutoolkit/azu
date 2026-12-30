@@ -86322,7 +86322,6 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `native`     | A desktop window for macOS and Linux                                    | [A desktop app](/cli/getting-started/desktop-app) |
 | `ai`         | A question to a language model, with a checked answer                   | [model question](/cli/generators/ai)              |
 | `run`        | Steps that survive a restart and can wait for a person                  | [durable run](/cli/generators/run)                |
-| `client`     | A TypeScript client of the app's endpoints, in one file                 | [TypeScript client](/cli/generators/client)       |
 | `component`, `validator`, `channel`, `mailer`, `feature`, `joobq`, `auth`, `api_resource`, `data:migration` | See each page | [component](/cli/generators/component), [custom validator](/cli/generators/custom-validator), [channel](/cli/generators/channel), [mailer](/cli/generators/mailer), [feature flag](/cli/generators/feature), [JoobQ](/cli/generators/joobq), [auth](/cli/generators/auth), [API resource](/cli/generators/api-resource), [data migration](/cli/generators/data-migration) |
 
 Flags every generator takes:
@@ -87062,7 +87061,6 @@ module Blog
     include Azu::Endpoint(Posts::CreateRequest, Posts::ShowResponse)
 
     post "/posts"
-    success_status 201
 
     def call : Posts::ShowResponse
       record = Posts::CreateService.new.call(create_request)
@@ -87354,11 +87352,6 @@ module Blog
 
     def initialize(records : Array(Post))
       @records = records.map { |record| Posts::ShowResponse.new(record) }
-    end
-
-    # What `render_json` writes, for the OpenAPI document.
-    def self.openapi_type : Array(Posts::ShowResponse).class
-      Array(Posts::ShowResponse)
     end
 
     def render_json : String
@@ -90159,7 +90152,6 @@ module Blog
     include Azu::Endpoint(Articles::CreateRequest, Articles::ShowResponse)
 
     post "/articles"
-    success_status 201
 
     def call : Articles::ShowResponse
       record = Articles::CreateService.new.call(create_request)
@@ -90259,173 +90251,6 @@ A response lists every column of the resource. Add a sensitive column, such as a
 The app can export an OpenAPI description of its routes. See [OpenAPI commands](/cli/command-reference/azu-openapi) for `azu openapi:export`.
 
 </details>
-
----
-
-<!-- https://azutoolkit.org/docs/cli/generators/client -->
-# TypeScript client
-
-`azu generate client` writes one TypeScript file your frontend can call the app with: the types of your requests and
-responses, and a method per endpoint. It needs no npm package.
-
-## Overview & visual demo
-
-<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts and the azu undo reminder"><figcaption><p>Like every generator, it lists what it wrote. <code>azu undo</code> reverts it.</p></figcaption></figure>
-
-```mermaid
-flowchart LR
-  A["Endpoints, requests, responses"] -->|"azu generate client"| B["frontend/api/client.ts"]
-  B --> C["await api.posts.show({ id: 1 })"]
-  A -->|"changed since?"| D["azu generate client --check: exit 1"]
-```
-
-## Quickstart & command syntax
-
-```bash
-azu generate client                          # writes frontend/api/client.ts
-azu generate client --output web/src/api.ts  # another file of the project
-azu generate client --check                  # exit 1 when the file is out of date, for CI
-```
-
-The class is named after the app: `BlogClient` for `blog`.
-
-```typescript
-import { BlogClient, ValidationError } from "./api/client";
-
-const api = new BlogClient();
-
-const posts = await api.posts.index();
-const post = await api.posts.create({ title: "Hello", body: "First post" });
-await api.posts.update({ id: post.id!, title: "Hello again" });
-
-try {
-  await api.posts.create({ title: "", body: "" });
-} catch (error) {
-  if (error instanceof ValidationError) console.log(error.errors.title);
-}
-```
-
-| Option | Meaning | Default |
-| --- | --- | --- |
-| `--output PATH` | The `.ts` file to write, inside the project | `frontend/api/client.ts` |
-| `--check` | Compare with the file and write nothing: exit `0` when it is current, `1` when not | off |
-| `--dry-run` | Show the changes, write nothing | off |
-| `--yes` | Write without asking | off |
-| `--force` | Overwrite a file this command did not write | off |
-
-The command compiles the app to read its endpoints, so the app has to build. Run it again after you change an endpoint.
-
-## What a method looks like
-
-- **Its name** is the endpoint's: `Blog::Posts::ShowEndpoint` is `api.posts.show`. An endpoint outside a namespace is a
-  method of the client itself.
-- **Its argument** is one object with the fields of the request contract. The client puts each in the path, the query or
-  the JSON body, where the app reads it. A field that is nilable or has a default may be left out.
-- **Its result** is the response, a string for text and HTML, or nothing for `204`.
-- **A second argument** takes `headers` and an `AbortSignal` as `signal`.
-
-## Realistic output
-
-For the `Post` of `azu generate api_resource Post title:string body:text`:
-
-```typescript [frontend/api/client.ts (part)]
-export interface PostsShowResponse {
-  body: string;
-  id?: number | null;
-  title: string;
-}
-
-/** The argument of `posts.create`. */
-export interface PostsCreateInput {
-  body: string;
-  title: string;
-}
-
-export class BlogClient {
-  readonly posts = {
-    /** POST /posts */
-    create: (input: PostsCreateInput, options?: RequestOptions): Promise<PostsShowResponse> =>
-      this.#send("POST", "/posts", { expect: "json", json: { body: input.body, title: input.title } }, options),
-  };
-}
-```
-
-*The types carry the names of your classes. Only what an endpoint uses is written.*
-
-## Options of the client
-
-| Option | Meaning | Default |
-| --- | --- | --- |
-| `baseUrl` | Where the app is | the page's own origin |
-| `token` | Sent as `Authorization: Bearer`. A string, or a function (also async) asked for each request | none |
-| `csrf` | Sent as `X-CSRF-TOKEN` with every write. A string, a function, or `false` | the page's `csrf-token` meta tag, to its own origin only |
-| `credentials` | `"include"` sends cookies to another origin too | `"same-origin"` |
-| `headers` | Sent with every request | none |
-| `fetch` | Used in place of the global `fetch`, in a test for example | `fetch` |
-
-With session cookies, print `{{ csrf_meta() }}` in the `<head>` of the layout, and the client finds the token. The layouts of
-`azu new --frontend` have it.
-
-## Errors
-
-Every answer that is not a success throws an `ApiError` with `status`, `body` and `headers`. A `422` throws a
-`ValidationError`, which also has `errors`: the messages by field name. An endpoint that should answer JSON and does not, for
-example because a sign-in page came back, throws an `ApiError` too.
-
-## Methods that return `unknown`
-
-The client only claims what the app declares. When a response is not `JSON::Serializable`, its method returns `unknown`,
-and the command lists it:
-
-```text
-1 of 6 methods return unknown, because the document does not describe the response (it is not JSON::Serializable): posts.index (GET /posts)
-```
-
-To give it a type, include `JSON::Serializable` in the response, or declare what it renders:
-
-```crystal
-struct IndexResponse
-  include Azu::Response
-
-  def self.openapi_type : Array(PostView).class
-    Array(PostView)
-  end
-
-  def initialize(@posts : Array(PostView))
-  end
-
-  def render : String
-    @posts.to_json
-  end
-end
-```
-
-::: info
-Lists are described by azu releases after 1.31.0. With an older one, the `index` of an API scaffold returns `unknown`:
-run `shards update azu`, then this command.
-:::
-
-## Limits
-
-- An `Int64` above 9007199254740991 loses digits, because a JavaScript number cannot hold it. Send such an id as a string.
-- Times are ISO 8601 strings, not `Date` objects.
-- WebSocket channels, event streams and file uploads are not in the client.
-
-## Do's and don'ts
-
-::: tip
-Do commit the file and run `azu generate client --check` in CI, so a changed endpoint cannot leave the frontend behind.
-:::
-
-::: danger
-Don't edit the file: the next run replaces it. Put your own code in a file that imports it.
-:::
-
-## See also
-
-- [API resource](/cli/generators/api-resource)
-- [azu openapi](/cli/command-reference/azu-openapi)
-- [azu generate](/cli/command-reference/azu-generate)
 
 ---
 
@@ -91806,7 +91631,7 @@ Options, for every generator:
 | --- | --- | --- |
 | `--force` | Overwrite existing files | off |
 | `--dry-run` | List the files and diffs, write nothing | off |
-| `--check` | Type-check with the generated files; write nothing if it does not compile. `client`: exit `1` when the file is out of date, write nothing | off |
+| `--check` | Type-check with the generated files; write nothing if it does not compile | off |
 | `--yes` | Write without asking (on a terminal the preview still shows) | off |
 | `--ui MODE` | `rich` (the preview) or `plain` | `rich` on a terminal |
 | `--skip-tests` | `model`: do not generate the migration | off |
@@ -91816,7 +91641,6 @@ Options, for every generator:
 | `--type TYPE` | Generator-specific: `middleware` type, `validator` kind | none |
 | `--owner COLUMN` | `policy`: the column with the id of the person a record belongs to | none |
 | `--read-only` | `mcp_tool`: it changes nothing, so it is served as a GET | off |
-| `--output PATH` | `client`: the file to write | `frontend/api/client.ts` |
 | `--record RECORD` | `validator`: the model the validator is for | none |
 | `--strategy STRATEGY` | `auth`: the authentication strategy (`session` is the one listed) | none |
 | `--help` | Show the generator help | |
@@ -91854,7 +91678,6 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `run` | `<name> [step] [step:approval]` | `src/runs/<name>_run.cr`: a durable run. See [Durable run](/cli/generators/run) |
 | `auth` | none | sign up, sign in, sign out and a protected page (web, session cookie) |
 | `api_resource` | `<name> [attr:type]` | a REST resource for an API project |
-| `client` | none | `frontend/api/client.ts`: a TypeScript client of the endpoints. See [TypeScript client](/cli/generators/client) |
 | `joobq` | none | the JoobQ setup |
 | `validate` | none | checks the Jinja template syntax of the project |
 
@@ -94248,8 +94071,6 @@ azu openapi:export --project "Blog API" --version 2.0.0
 | `--help`, `-h`      | Print the usage and exit `0`                                   | off                                    |
 
 It reads `./src/<project>.cr` and fails with exit `1` if that file is not there, so run it from the project root. The document covers every `Azu::Endpoint`, including scopes and mounted apps, with the path parameters, query parameters, request bodies and response schemas. Exit `0` when the file is written, `1` when the app does not compile or load, `2` for invalid usage.
-
-For a TypeScript client of the app you do not need the document: [`azu generate client`](/cli/generators/client) writes it from the endpoints.
 
 ## Realistic output
 
