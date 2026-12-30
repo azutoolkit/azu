@@ -455,11 +455,11 @@
 .azd .azd-sql-actions .azd-btn:disabled { opacity: 0.55; cursor: progress; }
 .azd .azd-sql-error { margin: 0; color: var(--bad); font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; }
 
-/* Database tab, Browse: the tables beside the rows of one, and the SQL editor. */
+/* Database tab, Browse: the tables beside the SQL editor and its results. */
 .azd .azd-view > * + * { margin-top: 16px; }
 .azd .azd-browse { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 16px; align-items: start; }
-.azd .azd-sql-box { margin-bottom: 16px; }
-.azd .azd-browse-main { min-width: 0; scroll-margin-top: calc(var(--top-h) + 12px); }
+.azd .azd-browse-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.azd .azd-browse-main .azd-card { margin: 0; scroll-margin-top: calc(var(--top-h) + 12px); }
 .azd .azd-tables { display: flex; flex-direction: column; gap: 2px; max-height: 620px; margin: 0 -8px; overflow-y: auto; }
 .azd .azd-table-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px;
