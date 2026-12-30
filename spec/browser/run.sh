@@ -9,8 +9,8 @@
 # chromium). Without them it prints SKIP and exits 0; SPARK_BROWSER_REQUIRED=1 makes that a failure.
 # The apps are compiled once, before the first test: playground/spark_demo/app.cr, playground/example_app.cr and
 # spec/browser/broken_playground.cr (the playground without one CSRF check, for the negative controls) and
-# spec/browser/storage_app.cr, and the playground once more with performance monitoring (it is a build option). Override how
-# one starts with SPARK_SERVER_CMD, PLAYGROUND_SERVER_CMD, BROKEN_PLAYGROUND_SERVER_CMD, STORAGE_SERVER_CMD or
+# spec/browser/storage_app.cr, spec/browser/cql_app.cr, and the playground once more with performance monitoring (it is a build option). Override how
+# one starts with SPARK_SERVER_CMD, PLAYGROUND_SERVER_CMD, BROKEN_PLAYGROUND_SERVER_CMD, STORAGE_SERVER_CMD, CQL_SERVER_CMD or
 # MONITORED_PLAYGROUND_SERVER_CMD: the command gets PORT, HOST
 # and the settings of the scenario (SPARK_HEARTBEAT_INTERVAL, TRUSTED_PROXIES, ...) in its environment; a docker
 # wrapper must forward them, and should stop its container when the command ends: the test kills only its own process
@@ -37,11 +37,12 @@ app SPARK_SERVER_CMD playground/spark_demo/app.cr
 app PLAYGROUND_SERVER_CMD playground/example_app.cr
 app BROKEN_PLAYGROUND_SERVER_CMD spec/browser/broken_playground.cr
 app STORAGE_SERVER_CMD spec/browser/storage_app.cr
+app CQL_SERVER_CMD spec/browser/cql_app.cr
 PERFORMANCE_MONITORING=true app MONITORED_PLAYGROUND_SERVER_CMD playground/example_app.cr
 
 # Every script runs also when one fails, so that one run reports them all.
 failed=0
-for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch storage_upload dev_dashboard; do
+for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch storage_upload dev_dashboard sql_editor; do
   echo "== $test"
   node "spec/browser/$test.cjs" || failed=1
 done
