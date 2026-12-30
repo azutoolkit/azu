@@ -108,8 +108,37 @@ Says that a record has a blob under a name: `name`, `record_type`, `record_id` (
 | `Attachment.of(record_type, record_ids, name = nil)` | `Array(Attachment)` | the files of many records with their blobs, oldest first, in two queries |
 | `blob` | `Blob` | |
 
+### `Azu::Storage::Attachments`
+
+Include it in a model, after `CQL::ActiveRecord::Model`.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `has_one_attached :avatar, dependent: :purge` | | `record.avatar` is a `Storage::One`; `dependent: false` keeps the blob of a replaced file or a deleted record |
+| `has_many_attached :documents, dependent: :purge` | | `record.documents` is a `Storage::Many` |
+| `Model.preload_attachments(records)` | `Nil` | reads every file of these records in two queries |
+
+`One` and `Many` have:
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `attach(io, filename, content_type = nil, metadata = nil)` | `Attachment` | the record must be saved |
+| `attach(upload)` | `Attachment` | a file of a form, `Azu::Params::Multipart::File` |
+| `attach(blob)` | `Attachment` | a blob that is kept already; several records can have it |
+| `attached?` | `Bool` | |
+| `purge` | `Nil` | detaches, and deletes what no other record has |
+| `detach` | `Nil` | detaches and keeps the blobs |
+| `reload` | `self` | asks the database again; a record remembers its files |
+
+`One` also has `blob`, `blob?`, `attachment?`, `filename`, `content_type`, `byte_size`, `metadata`, `url`, `download` and
+`read`. `blob` and those after `attachment?` raise `Storage::NotFound` when nothing is attached. `Many` is an
+`Enumerable(Attachment)` with `size`, `empty?`, `blobs` and `purge(attachment_id)`.
+
+`record_type` is the name of the class. When you rename the class, update the rows.
+
 ## Transactions
 
+- `attach` locks the record's row while it works, so of two files for one place the later one stays and the other is deleted.
 - When the transaction around `upload!` rolls back, the file is deleted. When the row cannot be written, too.
 - `purge` deletes the file after the commit. When it rolls back, both the row and the file stay.
 - A process that is killed between the two steps leaves a file without a row. It costs space and nothing else.
@@ -117,5 +146,6 @@ Says that a record has a blob under a name: `name`, `record_type`, `record_id` (
 
 ## See also
 
+- [Attach files to records](../../how-to/file-handling/attach-files.md)
 - [Storage](storage.md)
 - [Keep files on disk, S3 or Google Cloud Storage](../../how-to/file-handling/store-files.md)
