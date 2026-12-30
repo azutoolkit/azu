@@ -12,6 +12,14 @@ module Azu
           Storage.check_key!(key)
           Storage.signed_path("/file", FileServer::KIND, FileServer::Claims.new(name, key, filename, disposition, content_type), expires_in)
         end
+
+        # A path of this app too, `/files/upload?token=...`, that takes this one file.
+        def url_for_direct_upload(key : String, expires_in : Time::Span, content_type : String, content_length : Int64, checksum : String) : DirectUpload
+          Storage.check_key!(key)
+          raise ArgumentError.new("The length of a file is not negative") if content_length < 0
+          claims = UploadServer::Claims.new(name, key, content_type, content_length, checksum)
+          DirectUpload.new(Storage.signed_path("/upload", UploadServer::KIND, claims, expires_in), {"Content-Type" => content_type})
+        end
       end
     end
   end

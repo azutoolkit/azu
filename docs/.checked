@@ -117,6 +117,7 @@ docs/reference/api/storage.md
 docs/reference/api/storage-records.md
 docs/how-to/file-handling/store-files.md
 docs/how-to/file-handling/attach-files.md
+docs/how-to/file-handling/upload-directly.md
 docs/how-to/file-handling/serve-files.md
 docs/how-to/file-handling/storage-jobs.md
 docs/how-to/templates/use-vite.md

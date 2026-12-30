@@ -39,9 +39,14 @@ module Azu
           @primary.url(key, expires_in, filename, disposition, content_type)
         end
 
-        # The browser sends the file to the primary: call `sync` when it says that it is done.
+        # The browser sends the file to the primary. The mirrors get it when it is attached; call `sync` to have it before.
         def url_for_direct_upload(key : String, expires_in : Time::Span, content_type : String, content_length : Int64, checksum : String) : DirectUpload
           @primary.url_for_direct_upload(key, expires_in, content_type, content_length, checksum)
+        end
+
+        # :nodoc:
+        def received(key : String, content_type : String?) : Nil
+          changed(key, content_type)
         end
 
         def durable? : Bool

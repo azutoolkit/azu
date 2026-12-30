@@ -34,7 +34,7 @@ module Azu
       # transaction around this rolls back.
       def self.upload!(io : IO, filename : String, content_type : String? = nil, metadata : JSON::Any? = nil, service : Service = Storage.service) : Blob
         filename = clean(filename)
-        content_type = media_type(content_type) || media_type(MIME.from_filename(filename, "")) || "application/octet-stream"
+        content_type = type_of(content_type, filename)
         measured = Measured.new(io)
         key = Storage.generate_key
         service.upload(key, measured, content_type: content_type)
@@ -129,6 +129,11 @@ module Azu
         name = filename.scrub.gsub('\\', '/').rpartition('/').last.delete(&.control?).strip
         name = "file" if name.empty? || name.in?(".", "..")
         name.size > 255 ? name[0, 255] : name
+      end
+
+      # What was said about the file, else what its name says.
+      private def self.type_of(content_type : String?, filename : String) : String
+        media_type(content_type) || media_type(MIME.from_filename(filename, "")) || "application/octet-stream"
       end
 
       # Without its parameters, in small letters; nil for what is no type at all.

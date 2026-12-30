@@ -89,6 +89,8 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | Signature | Returns | Notes |
 |---|---|---|
 | `Blob.upload!(io, filename, content_type = nil, metadata = nil, service = Storage.service)` | `Blob` | keeps the content in chunks, measures it on the way, and writes the row |
+| `signed_id(expires_in = 1.day)` | `String` | names the blob in a form, so that nobody can attach one they were not given |
+| `Blob.find_signed?(signed_id)` | `Blob?` | `find_signed!` raises `NotFound` instead |
 | `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
 | `purge_later` | `Bool` | has a job do that, queued with the commit; `false` when it could not be queued. With [`azu/storage/joobq`](../../how-to/file-handling/storage-jobs.md) |
 | `Blob.each_unattached(older_than = 2.days, batch = 100, &)` | `Nil` | the blobs no record has, oldest first |
@@ -129,6 +131,7 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 | `attach(io, filename, content_type = nil, metadata = nil)` | `Attachment` | the record must be saved |
 | `attach(upload)` | `Attachment` | a file of a form, `Azu::Params::Multipart::File` |
 | `attach(blob)` | `Attachment` | a blob that is kept already; several records can have it |
+| `attach(signed_id)` | `Attachment` | a file the browser sent to the service itself; `NotFound` for a wrong or old id, and when the file never arrived |
 | `attached?` | `Bool` | |
 | `purge` | `Nil` | detaches, and deletes what no other record has |
 | `purge_later` | `Nil` | detaches, and has a job delete; with `azu/storage/joobq` |
@@ -140,6 +143,18 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 `Enumerable(Attachment)` with `size`, `empty?`, `blobs` and `purge(attachment_id)`.
 
 `record_type` is the name of the class. When you rename the class, update the rows.
+
+### Direct uploads
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Azu::Storage.direct_upload!(request, max_size, content_types = nil, metadata = nil, expires_in = 5.minutes)` | `DirectUploadResponse` | writes the row and says where the browser sends the file; a `Response::ValidationError` (422) for a file over `max_size` bytes or of another type. `content_types` takes `image/png` and `image/*` |
+
+- `Azu::Storage::DirectUploadRequest`, the request contract: `filename`, `byte_size`, `checksum` (as `Storage.checksum`) and `content_type`.
+- `Azu::Storage::DirectUploadResponse`, the JSON answer: `signed_id`, and the `url` and `headers` of the `PUT`.
+
+azu has no route for it. You write the endpoint, with its access rules:
+[Upload straight to the storage service](../../how-to/file-handling/upload-directly.md).
 
 ## Transactions
 

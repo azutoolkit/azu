@@ -4,6 +4,7 @@ require "./cql/blob"
 require "./cql/attachment"
 require "./cql/attachments"
 require "./cql/serving"
+require "./cql/direct_upload"
 
 module Azu
   module Storage

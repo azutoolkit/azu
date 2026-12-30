@@ -60,6 +60,8 @@ def import(user : User, path : String) : Nil
 end
 ```
 
+To have the browser send large files to the bucket itself, see [Upload straight to the storage service](upload-directly.md).
+
 A new `avatar` takes the place of the one before, whose file is deleted. A new document is added to the others.
 
 ## 4. Show it
