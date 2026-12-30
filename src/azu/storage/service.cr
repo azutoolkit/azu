@@ -4,6 +4,26 @@ module Azu
     # address works for the length, the type and the checksum it was made for, and nothing else.
     record DirectUpload, url : String, headers : Hash(String, String)
 
+    # :nodoc:
+    # Reports one operation on a file of *service* to `Instrumentation.on_storage`. The block answers how many bytes there
+    # were.
+    def self.observe(operation : String, service : String, & : -> Int64?) : Nil
+      started = Clock.instant
+      begin
+        bytes = yield
+      rescue ex
+        # Who read the file through the app has left: nothing went wrong here
+        report(operation, service, nil, ex.is_a?(HTTP::Server::ClientError) ? nil : ex.class.name, started)
+        raise ex
+      end
+      report(operation, service, bytes, nil, started)
+    end
+
+    private def self.report(operation : String, service : String, bytes : Int64?, error : String?, started : Time::Instant) : Nil
+      return unless Instrumentation.storage?
+      Instrumentation.report_storage(Instrumentation::StorageEvent.new(operation, service, bytes, error, Clock.instant - started))
+    end
+
     # Where files are kept. A file has a key (`Storage.generate_key`) and content; its name, its type and who it belongs
     # to are for the application to remember.
     abstract class Service
@@ -53,20 +73,7 @@ module Azu
 
       # Reports one operation to `Instrumentation.on_storage`. The block answers how many bytes went through.
       protected def observe(operation : String, & : -> Int64?) : Nil
-        started = Clock.instant
-        begin
-          bytes = yield
-        rescue ex
-          # Who read the file through the app has left: nothing went wrong here
-          report(operation, nil, ex.is_a?(HTTP::Server::ClientError) ? nil : ex.class.name, started)
-          raise ex
-        end
-        report(operation, bytes, nil, started)
-      end
-
-      private def report(operation : String, bytes : Int64?, error : String?, started : Time::Instant) : Nil
-        return unless Instrumentation.storage?
-        Instrumentation.report_storage(Instrumentation::StorageEvent.new(operation, name, bytes, error, Clock.instant - started))
+        Storage.observe(operation, name) { yield }
       end
 
       # `observe` for a download: counts what *block* is given.

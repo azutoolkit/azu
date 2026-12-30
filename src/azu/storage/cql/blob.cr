@@ -95,7 +95,7 @@ module Azu
       # :nodoc:
       # What the development dashboard shows.
       def self.kept : Instrumentation::StorageKept
-        Instrumentation::StorageKept.new(count.to_i64, sum(:byte_size).to_i64, unattached.count.to_i64)
+        Instrumentation::StorageKept.new(count.to_i64, sum(:byte_size).to_i64, unattached.count.to_i64, VariantRecord.count.to_i64)
       end
 
       # :nodoc:

@@ -1,5 +1,20 @@
 module Azu
   module Storage
+    # :nodoc:
+    # What the modules that are loaded need a program for. Of several *programs*, one is enough.
+    record Tool, purpose : String, package : String, programs : Array(String) do
+      def program : String?
+        programs.find { |name| Process.find_executable(name) }
+      end
+    end
+
+    # :nodoc:
+    TOOLS = [] of Tool
+
+    Instrumentation.storage_tools = -> do
+      TOOLS.map { |tool| Instrumentation::StorageTool.new(tool.purpose, tool.program, tool.package) }
+    end
+
     # Runs the programs that read files from strangers: arguments go to the program as they are, without a shell, and it
     # sees none of the app's environment. One that takes too long is killed. `config.storage.command` is the one in use.
     class Command

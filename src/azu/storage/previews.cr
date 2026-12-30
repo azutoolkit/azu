@@ -5,6 +5,9 @@ require "./ffmpeg"
 
 module Azu
   module Storage
+    TOOLS << Tool.new("images of PDFs", "poppler-utils", ["pdftoppm"])
+    TOOLS << Tool.new("images of videos", "ffmpeg", ["ffmpeg"])
+
     abstract class Previewer
       # The first page of a PDF, with Poppler.
       class Poppler < Previewer

@@ -20,6 +20,7 @@ module Azu
           end
           render_storage_services(services)
           storage.kept.try { |kept| render_storage_kept(kept) }
+          render_storage_tools(storage.tools) unless storage.tools.empty?
           render_storage_operations
         end
 
@@ -48,7 +49,22 @@ module Azu
             facts do
               fact("Files") { text kept.files.to_s }
               fact("Size") { text kept.bytes.humanize_bytes }
+              fact("Variants among them") { text kept.variants.to_s }
               fact("Attached to nothing") { text kept.unattached.to_s }
+            end
+          end
+        end
+
+        private def render_storage_tools(tools : Array(Instrumentation::StorageTool)) : Nil
+          card "Programs", "terminal", meta: "looked for once a minute" do
+            data_table "Programs that read files", ["Needed for", "Program", "Package"] do
+              tools.each do |tool|
+                tr data_filter: "#{tool.purpose} #{tool.program} #{tool.package}" do
+                  td tool.purpose
+                  td { tool.program.try { |program| badge(Status::Good, program) } || badge(Status::Warn, "not installed") }
+                  td tool.package, class: "azd-mono"
+                end
+              end
             end
           end
         end

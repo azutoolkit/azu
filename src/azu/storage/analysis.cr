@@ -7,6 +7,9 @@ require "./previewer"
 
 module Azu
   module Storage
+    TOOLS << Tool.new("pages of PDFs", "poppler-utils", ["pdfinfo"])
+    TOOLS << Tool.new("size and duration of videos and sounds", "ffmpeg", ["ffprobe"])
+
     class Blob
       # Reads the file and adds to `metadata` what it finds: `width` and `height` of an image or a video as it is shown,
       # `duration` in seconds, `pages` of a PDF, and always `analyzed`. The rest of the metadata stays.
@@ -27,10 +30,23 @@ module Azu
         analyzer = Analyzer.new(config.command, -> { config.transformer })
         head = LocalCopy.head(self)
         if image = ImageType.of?(head)
-          return LocalCopy.open(self) { |source| analyzer.image(source, image) } if byte_size <= config.max_image_bytes
+          return measured { |source| analyzer.image(source, image) } if byte_size <= config.max_image_bytes
         elsif media = MediaType.of?(head)
-          return LocalCopy.open(self) { |source| analyzer.media(source, media) } if byte_size <= config.max_preview_bytes
+          return measured { |source| analyzer.media(source, media) } if byte_size <= config.max_preview_bytes
         end
+        {} of String => JSON::Any
+      end
+
+      private def measured(& : String -> Hash(String, JSON::Any)) : Hash(String, JSON::Any)
+        found = {} of String => JSON::Any
+        LocalCopy.open(self) do |source|
+          Storage.observe("analyze", service_name) do
+            found = yield source
+            byte_size
+          end
+        end
+        found
+      rescue Transformer::Unprocessable | Command::Failed | JSON::ParseException # the file cannot be read
         {} of String => JSON::Any
       end
 

@@ -155,6 +155,44 @@ describe "azu/storage/previews" do
   end
 end
 
+describe "Azu::Instrumentation.on_storage" do
+  it "reports what the programs do, and why they could not, without a name or a key" do
+    need("pdftoppm", "pdfinfo", "vips")
+    events = [] of Azu::Instrumentation::StorageEvent
+    pdf = nil
+    StorageDatabase.open("sqlite") do
+      pdf = keep("pages.pdf")
+      broken = keep("%PDF-1.4\nnothing", "broken.pdf")
+      image = nil
+      Azu::Instrumentation.isolate do
+        Azu::Instrumentation.on_storage { |event| events << event unless event.operation.in?("upload", "download") }
+        image = pdf.variant(resize_to_limit: {50, 50}).processed
+        pdf.variant(resize_to_limit: {50, 50}).processed # it is there
+        pdf.analyze
+        expect_raises(Transformer::Unprocessable) { broken.variant(format: :png).processed }
+        broken.analyze
+        broken.analyzed?.should be_true
+      end
+      events.map { |event| {event.operation, event.error} }.should eq([
+        {"preview", nil}, {"transform", nil}, {"analyze", nil},
+        {"preview", "Azu::Storage::Transformer::Unprocessable"}, {"analyze", "Azu::Storage::Command::Failed"},
+      ])
+      events[1].bytes.should eq(image.try(&.byte_size))
+      events.map(&.service).uniq!.should eq([pdf.service_name])
+      events.to_s.should_not contain("pages")
+      events.to_s.should_not contain(pdf.key)
+      Blob.kept.variants.should eq(1)
+    end
+  end
+
+  it "knows the programs of the modules that are loaded" do
+    tools = Azu::Instrumentation.storage_tools.try(&.call) || [] of Azu::Instrumentation::StorageTool
+    tools.map(&.purpose).should eq(tools.map(&.purpose).uniq!)
+    {"images", "images of PDFs", "images of videos", "pages of PDFs"}.each { |purpose| tools.map(&.purpose).should contain(purpose) }
+    tools.find!(&.purpose.==("images of PDFs")).program.should eq(Process.find_executable("pdftoppm") && "pdftoppm")
+  end
+end
+
 describe "azu/storage/analysis" do
   StorageDatabase.each "adds to the metadata what a file is, and no text of it" do |schema, service|
     need("vipsheader", "ffprobe", "pdfinfo")

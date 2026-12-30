@@ -95,8 +95,9 @@ module Azu
       duration : Time::Span
 
     # One operation of `azu/storage` on a file: "upload", "download" or "delete", the name of the service, how many bytes
-    # went through (nil for a deletion, and when it failed) and the class of the error it ended with. A download's
-    # duration has what its reader did with the content in it. No key, no file name, no address.
+    # went through (nil for a deletion, and when it failed) and the class of the error it ended with. Also a program's work
+    # on a file of that service: "transform" and "preview" with the bytes of the image they made, "analyze" with those of
+    # the file. A download's duration has what its reader did with the content in it. No key, no file name, no address.
     record StorageEvent,
       operation : String,
       service : String,
@@ -108,8 +109,16 @@ module Azu
     # process.
     record StorageService, name : String, kind : String, main : Bool, durable : Bool
 
-    # What the tables of `azu/storage/cql` hold: files, their bytes, and those nothing is attached to.
-    record StorageKept, files : Int64, bytes : Int64, unattached : Int64
+    # What the tables of `azu/storage/cql` hold: files, their bytes, those nothing is attached to, and how many of the files
+    # are variants.
+    record StorageKept, files : Int64, bytes : Int64, unattached : Int64, variants : Int64 = 0_i64
+
+    # What `azu/storage/variants`, `previews` and `analysis` need a program for, the one that was found, and the Debian
+    # package that has it.
+    record StorageTool, purpose : String, program : String?, package : String
+
+    # Set with those modules; nil while the app loads none of them.
+    class_property storage_tools : Proc(Array(StorageTool))? = nil
 
     # Set by `azu/storage`; nil while the app does not load it.
     class_property storage_services : Proc(Configuration, Array(StorageService))? = nil

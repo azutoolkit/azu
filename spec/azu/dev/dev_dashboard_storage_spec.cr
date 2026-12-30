@@ -106,6 +106,22 @@ describe "Dev dashboard Storage tab" do
     panel(store).should contain("Attached to nothing")
   end
 
+  it "shows which programs are missing, and nothing when none is needed" do
+    saved = Azu::Instrumentation.storage_tools
+    Azu::Instrumentation.storage_tools = nil
+    panel(Store.new).should_not contain("Programs that read files")
+    looked = 0
+    Azu::Instrumentation.storage_tools = -> do
+      looked += 1
+      [Azu::Instrumentation::StorageTool.new("images", "vips", "libvips-tools"), Azu::Instrumentation::StorageTool.new("images of PDFs", nil, "poppler-utils")]
+    end
+    store = Store.new
+    2.times { panel(store).should match(/vips.*images of PDFs.*not installed.*poppler-utils/m) }
+    looked.should eq(1)
+  ensure
+    Azu::Instrumentation.storage_tools = saved
+  end
+
   it "shows the page when the tables cannot be counted" do
     saved = Azu::Instrumentation.storage_kept
     Azu::Instrumentation.storage_kept = -> : Azu::Instrumentation::StorageKept { raise "no table" }
@@ -121,14 +137,21 @@ describe "Storage in azu dev's telemetry" do
   it "has the services and the operations, without names of files" do
     Store.instance.clear
     Store.instance.record(event("upload"))
+    Store.instance.record(event("transform", 100_i64))
+    Store.instance.record(event("transform", nil, "Azu::Storage::Transformer::Unprocessable"))
     Store.instance.record(event("download", nil, "Azu::Storage::NotFound"))
+    saved = Azu::Instrumentation.storage_tools
+    Azu::Instrumentation.storage_tools = -> { [Azu::Instrumentation::StorageTool.new("images", nil, "libvips-tools")] }
     data = JSON.parse(Azu::Dev::DashboardSnapshot.new(Azu::PerformanceMetrics.new, Time.utc, Azu::CONFIG.log).telemetry(Azu::CONFIG).to_json)
     data["features"]["storage"].should eq("enabled")
     storage = data["storage"]
-    {storage["operations"], storage["failed"], storage["uploaded_bytes"]}.should eq({2, 1, 2048})
+    {storage["operations"], storage["failed"], storage["uploaded_bytes"]}.should eq({4, 2, 2048})
+    storage["variants"].should eq(1)
+    storage["tools"].should eq(JSON.parse(%([{"purpose":"images","program":null,"package":"libvips-tools"}])))
     storage["recent"][0]["operation"].should eq("download")
     storage["services"][0]["main"].should eq(true)
   ensure
+    Azu::Instrumentation.storage_tools = saved
     Store.instance.clear
   end
 end
