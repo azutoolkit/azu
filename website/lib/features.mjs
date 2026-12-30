@@ -14,6 +14,7 @@ const ICONS = {
   "Templates and helpers": "braces",
   "Background jobs": "queue",
   Mail: "mail",
+  Files: "layers",
   Security: "shield",
   "Performance and operations": "gauge",
   "Developer experience": "terminal",
