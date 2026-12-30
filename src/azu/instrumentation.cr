@@ -166,6 +166,9 @@ module Azu
     @@audit_subscriptions = [] of Subscription(AuditEvent)
     @@mail_subscriptions = [] of Subscription(MailEvent)
     @@llm_subscriptions = [] of Subscription(LLMEvent)
+    @@query_subscriptions = [] of Subscription(QueryMetric)
+    @@transaction_subscriptions = [] of Subscription(TransactionMetric)
+    @@job_subscriptions = [] of Subscription(JobMetric)
     @@prepare_hooks = [] of Hook
     @@finalize_hooks = [] of Hook
 
@@ -269,6 +272,38 @@ module Azu
       notify(@@llm_subscriptions, event)
     end
 
+    # Listens to finished SQL statements, as `QueryStore` keeps them (an integration such as `azu/cql` records them).
+    # The block runs in the fiber that ran the statement, right after it; see `on_cache` for `enabled`.
+    def self.on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->) : Nil
+      @@query_subscriptions << Subscription(QueryMetric).new(enabled, ->(query : QueryMetric) { block.call(query); nil })
+    end
+
+    # Reports a finished statement to the enabled subscribers.
+    def self.report_query(query : QueryMetric) : Nil
+      notify(@@query_subscriptions, query)
+    end
+
+    # Listens to database transactions that were committed or rolled back; see `on_query`.
+    def self.on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->) : Nil
+      @@transaction_subscriptions << Subscription(TransactionMetric).new(enabled, ->(transaction : TransactionMetric) { block.call(transaction); nil })
+    end
+
+    # Reports a finished transaction to the enabled subscribers.
+    def self.report_transaction(transaction : TransactionMetric) : Nil
+      notify(@@transaction_subscriptions, transaction)
+    end
+
+    # Listens to every state a background job reaches in this process, as `JobStore` keeps it. For `running`,
+    # `completed` and `failed` the block runs in the fiber that runs the job; see `on_cache` for `enabled`.
+    def self.on_job(enabled : Proc(Bool) = -> { true }, &block : JobMetric ->) : Nil
+      @@job_subscriptions << Subscription(JobMetric).new(enabled, ->(job : JobMetric) { block.call(job); nil })
+    end
+
+    # Reports a job's new state to the enabled subscribers.
+    def self.report_job(job : JobMetric) : Nil
+      notify(@@job_subscriptions, job)
+    end
+
     # Runs when `Configuration#prepare` starts what an app needs to run.
     def self.on_prepare(&hook : Hook) : Nil
       @@prepare_hooks << hook
@@ -300,6 +335,9 @@ module Azu
         @@finalize_hooks,
         @@mail_subscriptions,
         @@llm_subscriptions,
+        @@query_subscriptions,
+        @@transaction_subscriptions,
+        @@job_subscriptions,
       }
       @@cache_subscriptions = [] of Subscription(CacheOperation)
       @@component_subscriptions = [] of Subscription(ComponentEvent)
@@ -309,12 +347,15 @@ module Azu
       @@audit_subscriptions = [] of Subscription(AuditEvent)
       @@mail_subscriptions = [] of Subscription(MailEvent)
       @@llm_subscriptions = [] of Subscription(LLMEvent)
+      @@query_subscriptions = [] of Subscription(QueryMetric)
+      @@transaction_subscriptions = [] of Subscription(TransactionMetric)
+      @@job_subscriptions = [] of Subscription(JobMetric)
       @@prepare_hooks = [] of Hook
       @@finalize_hooks = [] of Hook
       begin
         yield
       ensure
-        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@llm_subscriptions = saved
+        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@llm_subscriptions, @@query_subscriptions, @@transaction_subscriptions, @@job_subscriptions = saved
       end
     end
 

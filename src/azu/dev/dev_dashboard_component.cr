@@ -11,6 +11,7 @@ require "./dev_dashboard/routes_section"
 require "./dev_dashboard/logs_section"
 require "./dev_dashboard/errors_section"
 require "./dev_dashboard/tracing_section"
+require "./dev_dashboard/traces_section"
 require "./dev_dashboard/database_section"
 require "./dev_dashboard/jobs_section"
 require "./dev_dashboard/mail_section"
@@ -76,6 +77,7 @@ module Azu
       include Dashboard::LogsSection
       include Dashboard::ErrorsSection
       include Dashboard::TracingSection
+      include Dashboard::TracesSection
       include Dashboard::DatabaseSection
       include Dashboard::JobsSection
       include Dashboard::MailSection
@@ -100,7 +102,7 @@ module Azu
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
-        Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes"),
+        Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: each request and job as a waterfall, and the totals"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),

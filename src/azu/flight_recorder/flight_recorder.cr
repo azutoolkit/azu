@@ -203,6 +203,13 @@ module Azu
 
         raw = take_body(request, io)
         return {nil, "more than #{@max_body} bytes"} unless raw
+        scrub_body(type, raw)
+      end
+
+      # :nodoc:
+      #
+      # A body without its credentials and, when it cannot be kept, why. *type* is one of `SCRUBBED_BODY_TYPES`.
+      def scrub_body(type : String, raw : String) : {String?, String?}
         return {nil, nil} if raw.empty?
         {type == "application/json" ? scrub_json(raw) : scrub_form(raw), nil}
       rescue JSON::ParseException

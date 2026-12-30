@@ -1,6 +1,7 @@
 require "json"
 require "socket"
 require "./dashboard_export"
+require "./traces"
 
 module Azu
   module Dev
@@ -54,11 +55,41 @@ module Azu
             sql:       sql(queries, config.database.slow_query_ms),
             errors:    errors(ErrorStore.instance),
             jobs:      jobs(JobStore.instance),
+            traces:    traces(TraceStore.instance),
             database:  queries.adapter.try(&.schema_snapshot),
             dashboard: metrics.try { |monitored| DashboardSnapshot.new(monitored, monitored.start_time, config.log).telemetry(config) },
             runtime:   {heap_bytes: GC.stats.heap_size.to_i64, free_bytes: GC.stats.free_bytes.to_i64},
           }
         end
+      end
+
+      TRACES      = 20
+      TRACE_SPANS = 60
+
+      # The newest traces, and what they did without statements, details or bodies; nil when there are none.
+      def self.traces(store : TraceStore)
+        return unless Traces.enabled?
+        recent = store.traces.first(TRACES)
+        return if recent.empty?
+        recent.map do |trace|
+          {id: trace.id, kind: trace.kind.to_s.downcase, at: trace.at.to_local.to_s("%H:%M:%S"), method: trace.method,
+           path: trace.path[0, 512], endpoint: trace.endpoint.try(&.[0, 256]), request_id: trace.request_id.try(&.[0, 128]),
+           status: trace.status, ms: (trace.duration || 0.0).round(2), end_ms: trace.span_end.round(2), failed: trace.failed?,
+           operations: trace.spans.size + trace.dropped,
+           spans: trace.spans.first(TRACE_SPANS).map do |span|
+             {source: span.source.to_s.downcase, name: exported_name(span), start: span.start.round(2), ms: span.duration.round(2),
+              depth: span.depth, failed: !span.error.nil?, repeated: span.repeated?}
+           end}
+        end
+      end
+
+      # No cache key and no address leaves the application: the operation, and the host that was called.
+      private def self.exported_name(span : Trace::Span) : String
+        case span.source
+        when .cache? then span.name.partition(' ').first
+        when .http?  then span.name.partition('/').first
+        else              span.name
+        end[0, 100]
       end
 
       # The background jobs this process enqueued or ran (`JobStore`, filled by `azu/joobq`); nil when there are none.

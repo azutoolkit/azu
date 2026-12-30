@@ -47,7 +47,7 @@ module Azu
     # kept. The error and the duration belong to one attempt: `running` forgets both, `completed` forgets the error.
     def record(id : String, queue : String, state : String, job_class : String? = nil, request_id : String? = nil,
                duration_ms : Float64? = nil, error : String? = nil) : Nil
-      @mutex.synchronize do
+      job = @mutex.synchronize do
         known = @jobs.delete(id) # re-inserted below, so the job updated longest ago is the one evicted
         unless state == "running"
           duration_ms ||= known.try(&.duration_ms)
@@ -56,6 +56,7 @@ module Azu
         put JobMetric.new(id, queue, state, job_class || known.try(&.job_class), request_id || known.try(&.request_id),
           duration_ms, error)
       end
+      Instrumentation.report_job(job)
     end
 
     # Records who enqueued a job. A job that is already known (a worker of this process can run it before the
@@ -75,9 +76,10 @@ module Azu
       end
     end
 
-    private def put(job : JobMetric) : Nil
+    private def put(job : JobMetric) : JobMetric
       @jobs[job.id] = job
       @jobs.shift if @jobs.size > @capacity
+      job
     end
 
     def known?(id : String) : Bool

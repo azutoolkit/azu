@@ -77,7 +77,8 @@ to reach the database or a validation rule and end in a `500`. Uploaded files ar
 saw no values. A route whose hygiene settings list the allowed types still has to list them.
 
 **Waiting for SQLite's lock no longer stops the whole server.** With `require "azu/cql"` only the fiber that waits is
-stopped. `PRAGMA busy_timeout` reads `0` on these connections; the setting itself works as before. See
+stopped; a `PRAGMA`, and a write outside WAL that meets readers, still stop the thread for a while. `PRAGMA busy_timeout`
+reads `0` on these connections; the setting itself works as before. See
 [CQL bridge](api/cql-bridge.md#waiting-for-sqlites-lock).
 
 **With `transaction: true`, the request's body is read before the transaction opens.** Clients that stalled in the
