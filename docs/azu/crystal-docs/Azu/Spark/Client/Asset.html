@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.35.0">
+<meta name="crystal_docs.project_version" content="1.36.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Spark::Client::Asset - azu 1.35.0</title>
+  <title>Azu::Spark::Client::Asset - azu 1.36.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.35.0
+        1.36.0
       </span>
     </div>
   </div>
@@ -2478,7 +2478,7 @@
 </h1>
 
 
-  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../../Azu/Spark/Client/Asset.html">Azu::Spark::Client::Asset</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../../Azu/Spark/Client/Asset.html">Azu::Spark::Client::Asset</a></li><li class="superclass">Azu::ScriptAsset</li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
 
 
 
@@ -2492,28 +2492,13 @@
     Overview
   </h2>
 
-  <p>Serves the script. With the matching <code>?v=</code> it is cacheable forever; without it the
-browser has to revalidate through the ETag.</p>
+  <p>Serves the script, as <code>ScriptAsset</code> does.</p>
 
 
 
 
 
 
-
-  <h2>
-    <a id="included-modules" class="anchor" href="#included-modules">
-  <svg class="octicon-link" aria-hidden="true">
-    <use href="#octicon-link"/>
-  </svg>
-</a>
-    Included Modules
-  </h2>
-  <ul class="other-types-list">
-    
-      <li class="other-type"><a href="../../../HTTP/Handler.html">HTTP::Handler</a></li>
-    
-  </ul>
 
 
 
@@ -2534,7 +2519,7 @@ browser has to revalidate through the ETag.</p>
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.35.0/src/azu/spark/client.cr#L19" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.36.0/src/azu/spark/client.cr#L19" target="_blank">
         azu/spark/client.cr
       </a>
     
@@ -2546,32 +2531,63 @@ browser has to revalidate through the ETag.</p>
 
 
   
-
-  
-
-  
-
-  
   <h2>
-    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+    <a id="constructors" class="anchor" href="#constructors">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>
-    Instance Method Summary
+    Constructors
   </h2>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#call%28context%3AHTTP%3A%3AServer%3A%3AContext%29-instance-method" class="signature"><strong>#call</strong>(context : HTTP::Server::Context)</a>
+        <a href="#new-class-method" class="signature"><strong>.new</strong></a>
         
       </li>
     
   </ul>
 
 
+  
+
+  
+
+  
+
 
   <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from class <code>Azu::ScriptAsset</code></h3>
+  
+  
+    <a href="../../../Azu/ScriptAsset.html#call%28context%3AHTTP%3A%3AServer%3A%3AContext%29-instance-method" class="tooltip">
+      <span>call(context : HTTP::Server::Context)</span>
+    call</a>
+    
+  
+
+
+      
+
+  <h3>Constructor methods inherited from class <code>Azu::ScriptAsset</code></h3>
+  
+  
+    <a href="../../../Azu/ScriptAsset.html#new%28source%3AString%2Cversion%3AString%3D%28Digest%3A%3ASHA256.hexdigest%28source%29%29%5B0%2C12%5D%29-class-method" class="tooltip">
+      <span>new(source : String, version : String = (<span class="t">Digest</span><span class="t">::</span><span class="t">SHA256</span>.hexdigest(source))[<span class="n">0</span>, <span class="n">12</span>])</span>
+    new</a>
+    
+  
+
+
+      
+
+
+      
+
+
     
       
 
@@ -2647,38 +2663,38 @@ browser has to revalidate through the ETag.</p>
   </div>
 
   
-
-  
-
-  
-
-  
   <h2>
-    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>
-    Instance Method Detail
+    Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="call(context:HTTP::Server::Context)-instance-method">
+    <div class="entry-detail" id="new-class-method">
       <div class="signature">
         
-        def <strong>call</strong>(context : <a href="../../../HTTP/Server/Context.html">HTTP::Server::Context</a>)
+        def self.<strong>new</strong>
 
-        <a class="method-permalink" href="#call%28context%3AHTTP%3A%3AServer%3A%3AContext%29-instance-method">#</a>
+        <a class="method-permalink" href="#new-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.35.0/src/azu/spark/client.cr#L22" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.36.0/src/azu/spark/client.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
   
 
+
+  
+
+  
+
+  
 
 
 </div>
