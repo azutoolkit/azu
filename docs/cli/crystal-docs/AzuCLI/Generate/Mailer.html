@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.9">
+<meta name="crystal_docs.project_version" content="0.5.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Mailer - azu_cli 0.4.9</title>
+  <title>AzuCLI::Generate::Mailer - azu_cli 0.5.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.9
+        0.5.0
       </span>
     </div>
   </div>
@@ -419,6 +419,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/JoobQ" data-name="azucli::commands::joobq">
       <a href="../../AzuCLI/Commands/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailPreview" data-name="azucli::commands::mailpreview">
+      <a href="../../AzuCLI/Commands/MailPreview.html">MailPreview</a>
       
     </li>
   
@@ -1572,6 +1577,26 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Mail" data-name="azucli::mail">
+      <a href="../../AzuCLI/Mail.html">Mail</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mail/Error" data-name="azucli::mail::error">
+      <a href="../../AzuCLI/Mail/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mail/Runner" data-name="azucli::mail::runner">
+      <a href="../../AzuCLI/Mail/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/MCPBridge" data-name="azucli::mcpbridge">
       <a href="../../AzuCLI/MCPBridge.html">MCPBridge</a>
       
@@ -2532,7 +2557,9 @@ method and one pair of Jinja templates per email, and the initializer that loads
 <p>src/mailers/user_mailer.cr
 public/templates/mailers/user/welcome.html.jinja
 public/templates/mailers/user/welcome.text.jinja
-src/initializers/mail.cr</p>
+src/mailers/previews/user_mailer_preview.cr      with an azu that has mail previews
+spec/mailers/user_mailer_spec.cr</p>
+<p>and, once for all mailers, <code>public/templates/mailers/layout.{html,text}.jinja</code> and <code>src/initializers/mail.cr</code>.</p>
 
 
 
@@ -2583,6 +2610,11 @@ src/initializers/mail.cr</p>
       </dt>
       
     
+      <dt class="entry-const" id="HTML_LAYOUT">
+        <strong>HTML_LAYOUT</strong> = <code><span class="s">&quot;&lt;!doctype html&gt;\n&lt;html lang=\&quot;en\&quot;&gt;\n  &lt;head&gt;\n    &lt;meta charset=\&quot;utf-8\&quot;&gt;\n    &lt;meta name=\&quot;viewport\&quot; content=\&quot;width=device-width\&quot;&gt;\n  &lt;/head&gt;\n  &lt;body style=\&quot;margin: 0 auto; padding: 24px; max-width: 600px; font-family: sans-serif; line-height: 1.5\&quot;&gt;\n{% block content %}{% endblock %}\n  &lt;/body&gt;\n&lt;/html&gt;\n&quot;</span></code>
+      </dt>
+      
+    
       <dt class="entry-const" id="INITIALIZER">
         <strong>INITIALIZER</strong> = <code><span class="s">&quot;src/initializers/mail.cr&quot;</span></code>
       </dt>
@@ -2598,6 +2630,11 @@ src/initializers/mail.cr</p>
       </dt>
       
     
+      <dt class="entry-const" id="PROVIDER_NOTES">
+        <strong>PROVIDER_NOTES</strong> = <code><span class="s">&quot;# A provider&#39;s HTTP API instead of SMTP: uncomment one, and set MAIL_URL=postmark:TOKEN, resend:KEY, sendgrid:KEY or ses:REGION\n# require \&quot;azu/mail/postmark\&quot;\n# require \&quot;azu/mail/resend\&quot;\n# require \&quot;azu/mail/sendgrid\&quot;\n# require \&quot;azu/mail/ses\&quot;\n&quot;</span></code>
+      </dt>
+      
+    
       <dt class="entry-const" id="RESERVED">
         <strong>RESERVED</strong> = <code>[<span class="s">&quot;mail&quot;</span>, <span class="s">&quot;initialize&quot;</span>, <span class="s">&quot;default&quot;</span>, <span class="s">&quot;default_from&quot;</span>, <span class="s">&quot;default_reply_to&quot;</span>, <span class="s">&quot;class&quot;</span>, <span class="s">&quot;def&quot;</span>, <span class="s">&quot;end&quot;</span>, <span class="s">&quot;if&quot;</span>, <span class="s">&quot;unless&quot;</span>, <span class="s">&quot;else&quot;</span>, <span class="s">&quot;elsif&quot;</span>, <span class="s">&quot;case&quot;</span>, <span class="s">&quot;when&quot;</span>, <span class="s">&quot;while&quot;</span>, <span class="s">&quot;until&quot;</span>, <span class="s">&quot;do&quot;</span>, <span class="s">&quot;begin&quot;</span>, <span class="s">&quot;rescue&quot;</span>, <span class="s">&quot;ensure&quot;</span>, <span class="s">&quot;return&quot;</span>, <span class="s">&quot;next&quot;</span>, <span class="s">&quot;break&quot;</span>, <span class="s">&quot;yield&quot;</span>, <span class="s">&quot;self&quot;</span>, <span class="s">&quot;super&quot;</span>, <span class="s">&quot;nil&quot;</span>, <span class="s">&quot;true&quot;</span>, <span class="s">&quot;false&quot;</span>, <span class="s">&quot;in&quot;</span>, <span class="s">&quot;of&quot;</span>, <span class="s">&quot;then&quot;</span>, <span class="s">&quot;require&quot;</span>, <span class="s">&quot;include&quot;</span>, <span class="s">&quot;extend&quot;</span>, <span class="s">&quot;module&quot;</span>, <span class="s">&quot;struct&quot;</span>, <span class="s">&quot;enum&quot;</span>, <span class="s">&quot;alias&quot;</span>, <span class="s">&quot;macro&quot;</span>, <span class="s">&quot;fun&quot;</span>, <span class="s">&quot;lib&quot;</span>, <span class="s">&quot;union&quot;</span>, <span class="s">&quot;abstract&quot;</span>, <span class="s">&quot;private&quot;</span>, <span class="s">&quot;protected&quot;</span>, <span class="s">&quot;typeof&quot;</span>, <span class="s">&quot;sizeof&quot;</span>, <span class="s">&quot;select&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
       </dt>
@@ -2605,6 +2642,11 @@ src/initializers/mail.cr</p>
       <dd class="entry-const-doc">
         <p>Methods an <code>Azu::Mailer</code> already has, and Crystal keywords a method cannot be named.</p>
       </dd>
+      
+    
+      <dt class="entry-const" id="TEXT_LAYOUT">
+        <strong>TEXT_LAYOUT</strong> = <code><span class="s">&quot;{% block content %}{% endblock %}\n&quot;</span></code>
+      </dt>
       
     
   </dl>
@@ -2623,9 +2665,9 @@ src/initializers/mail.cr</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28name%3AString%2Cmethods%3AArray%28String%29%3D%5B%5DofString%2Casync%3ABool%3Dtrue%29-class-method" class="signature"><strong>.new</strong>(name : String, methods : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>, async : Bool = <span class="n">true</span>)</a>
+        <a href="#new%28name%3AString%2Cmethods%3AArray%28String%29%3D%5B%5DofString%2Casync%3ABool%3Dtrue%2Cpreviews%3ABool%3Dtrue%29-class-method" class="signature"><strong>.new</strong>(name : String, methods : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>, async : Bool = <span class="n">true</span>, previews : Bool = <span class="n">true</span>)</a>
         
-          <div class="summary"><p><em>name</em> is <code>User</code> or <code>UserMailer</code>; <em>async</em> adds the <code>deliver_later</code> notes (the project has JoobQ).</p></div>
+          <div class="summary"><p><em>name</em> is <code>User</code> or <code>UserMailer</code>; <em>async</em> adds the <code>deliver_later</code> notes (the project has JoobQ); <em>previews</em> is whether the project's azu has <code>Azu::Mail::Preview</code>.</p></div>
         
       </li>
     
@@ -2660,7 +2702,7 @@ src/initializers/mail.cr</p>
       <li class="entry-summary">
         <a href="#files%3AHash%28String%2CString%29-instance-method" class="signature"><strong>#files</strong> : Hash(String, String)</a>
         
-          <div class="summary"><p>Path =&gt; content of everything the generator writes, the initializer aside.</p></div>
+          <div class="summary"><p>Path =&gt; content of what belongs to this mailer.</p></div>
         
       </li>
     
@@ -2690,6 +2732,18 @@ src/initializers/mail.cr</p>
       </li>
     
       <li class="entry-summary">
+        <a href="#preview_source%3AString-instance-method" class="signature"><strong>#preview_source</strong> : String</a>
+        
+          <div class="summary"><p>Example messages for the dev dashboard's Mail tab and <code>azu mail:preview</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#previews%3F%3ABool-instance-method" class="signature"><strong>#previews?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#render%28output_dir%3AString%2Cforce%3ABool%3Dfalse%29%3AArray%28String%29-instance-method" class="signature"><strong>#render</strong>(output_dir : String, force : Bool = <span class="n">false</span>) : Array(String)</a>
         
           <div class="summary"><p>Writes the files below <em>output_dir</em> and returns the paths written.</p></div>
@@ -2697,7 +2751,19 @@ src/initializers/mail.cr</p>
       </li>
     
       <li class="entry-summary">
+        <a href="#shared_files%3AHash%28String%2CString%29-instance-method" class="signature"><strong>#shared_files</strong> : Hash(String, String)</a>
+        
+          <div class="summary"><p>Path =&gt; content of what all mailers share.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#snake_case_name%3AString-instance-method" class="signature"><strong>#snake_case_name</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#spec_source%3AString-instance-method" class="signature"><strong>#spec_source</strong> : String</a>
         
       </li>
     
@@ -2762,17 +2828,18 @@ src/initializers/mail.cr</p>
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(name:String,methods:Array(String)=[]ofString,async:Bool=true)-class-method">
+    <div class="entry-detail" id="new(name:String,methods:Array(String)=[]ofString,async:Bool=true,previews:Bool=true)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(name : String, methods : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>, async : Bool = <span class="n">true</span>)
+        def self.<strong>new</strong>(name : String, methods : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>, async : Bool = <span class="n">true</span>, previews : Bool = <span class="n">true</span>)
 
-        <a class="method-permalink" href="#new%28name%3AString%2Cmethods%3AArray%28String%29%3D%5B%5DofString%2Casync%3ABool%3Dtrue%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28name%3AString%2Cmethods%3AArray%28String%29%3D%5B%5DofString%2Casync%3ABool%3Dtrue%2Cpreviews%3ABool%3Dtrue%29-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p><em>name</em> is <code>User</code> or <code>UserMailer</code>; <em>async</em> adds the <code>deliver_later</code> notes (the project has JoobQ).</p>
+          <p><em>name</em> is <code>User</code> or <code>UserMailer</code>; <em>async</em> adds the <code>deliver_later</code> notes (the project has JoobQ); <em>previews</em> is
+whether the project's azu has <code>Azu::Mail::Preview</code>.</p>
         </div>
       
       <br/>
@@ -2835,7 +2902,7 @@ src/initializers/mail.cr</p>
       
         <div class="doc">
           
-          <p>Path =&gt; content of everything the generator writes, the initializer aside.</p>
+          <p>Path =&gt; content of what belongs to this mailer.</p>
         </div>
       
       <br/>
@@ -2914,6 +2981,39 @@ src/initializers/mail.cr</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="preview_source:String-instance-method">
+      <div class="signature">
+        
+        def <strong>preview_source</strong> : String
+
+        <a class="method-permalink" href="#preview_source%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Example messages for the dev dashboard's Mail tab and <code>azu mail:preview</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="previews?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>previews?</strong> : Bool
+
+        <a class="method-permalink" href="#previews%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="render(output_dir:String,force:Bool=false):Array(String)-instance-method">
       <div class="signature">
         
@@ -2925,7 +3025,26 @@ src/initializers/mail.cr</p>
         <div class="doc">
           
           <p>Writes the files below <em>output_dir</em> and returns the paths written. Refuses to replace a file unless
-<em>force</em>. The initializer is written once and left alone after that.</p>
+<em>force</em>. What all mailers share is written once and left alone after that.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="shared_files:Hash(String,String)-instance-method">
+      <div class="signature">
+        
+        def <strong>shared_files</strong> : Hash(String, String)
+
+        <a class="method-permalink" href="#shared_files%3AHash%28String%2CString%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Path =&gt; content of what all mailers share.</p>
         </div>
       
       <br/>
@@ -2940,6 +3059,20 @@ src/initializers/mail.cr</p>
         def <strong>snake_case_name</strong> : String
 
         <a class="method-permalink" href="#snake_case_name%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="spec_source:String-instance-method">
+      <div class="signature">
+        
+        def <strong>spec_source</strong> : String
+
+        <a class="method-permalink" href="#spec_source%3AString-instance-method">#</a>
       </div>
       
       <br/>

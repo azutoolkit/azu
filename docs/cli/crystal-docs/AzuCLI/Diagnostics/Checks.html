@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.9">
+<meta name="crystal_docs.project_version" content="0.5.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Diagnostics::Checks - azu_cli 0.4.9</title>
+  <title>AzuCLI::Diagnostics::Checks - azu_cli 0.5.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.9
+        0.5.0
       </span>
     </div>
   </div>
@@ -419,6 +419,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/JoobQ" data-name="azucli::commands::joobq">
       <a href="../../AzuCLI/Commands/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailPreview" data-name="azucli::commands::mailpreview">
+      <a href="../../AzuCLI/Commands/MailPreview.html">MailPreview</a>
       
     </li>
   
@@ -1572,6 +1577,26 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Mail" data-name="azucli::mail">
+      <a href="../../AzuCLI/Mail.html">Mail</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mail/Error" data-name="azucli::mail::error">
+      <a href="../../AzuCLI/Mail/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mail/Runner" data-name="azucli::mail::runner">
+      <a href="../../AzuCLI/Mail/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/MCPBridge" data-name="azucli::mcpbridge">
       <a href="../../AzuCLI/MCPBridge.html">MCPBridge</a>
       
@@ -2705,6 +2730,13 @@ changes anything, and none prints the value of a variable or the password of a U
       </li>
     
       <li class="entry-summary">
+        <a href="#mail%3ACheck%7CNil-instance-method" class="signature"><strong>#mail</strong> : Check | Nil</a>
+        
+          <div class="summary"><p>Where mail goes, for a project that loads azu/mail.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#native%3AArray%28Check%29-instance-method" class="signature"><strong>#native</strong> : Array(Check)</a>
         
           <div class="summary"><p>What a project with a desktop window needs to build it.</p></div>
@@ -2718,6 +2750,13 @@ changes anything, and none prints the value of a variable or the password of a U
     
       <li class="entry-summary">
         <a href="#production%3F%3ABool-instance-method" class="signature"><strong>#production?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#public_url%3ACheck%7CNil-instance-method" class="signature"><strong>#public_url</strong> : Check | Nil</a>
+        
+          <div class="summary"><p>Links in a mail start with PUBLIC_URL; azu raises without it in production and staging.</p></div>
         
       </li>
     
@@ -2977,6 +3016,26 @@ only has an upper bound.</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="mail:Check|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>mail</strong> : <a href="../../AzuCLI/Diagnostics/Check.html">Check</a> | Nil
+
+        <a class="method-permalink" href="#mail%3ACheck%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Where mail goes, for a project that loads azu/mail. <code>MAIL_URL</code> holds a password or a key: only the name of a
+transport azu knows is ever printed.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="native:Array(Check)-instance-method">
       <div class="signature">
         
@@ -3017,6 +3076,25 @@ only has an upper bound.</p>
 
         <a class="method-permalink" href="#production%3F%3ABool-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="public_url:Check|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>public_url</strong> : <a href="../../AzuCLI/Diagnostics/Check.html">Check</a> | Nil
+
+        <a class="method-permalink" href="#public_url%3ACheck%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Links in a mail start with PUBLIC_URL; azu raises without it in production and staging.</p>
+        </div>
       
       <br/>
       <div>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.9">
+<meta name="crystal_docs.project_version" content="0.5.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::DevServer::Control - azu_cli 0.4.9</title>
+  <title>AzuCLI::DevServer::Control - azu_cli 0.5.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.9
+        0.5.0
       </span>
     </div>
   </div>
@@ -419,6 +419,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/JoobQ" data-name="azucli::commands::joobq">
       <a href="../../AzuCLI/Commands/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailPreview" data-name="azucli::commands::mailpreview">
+      <a href="../../AzuCLI/Commands/MailPreview.html">MailPreview</a>
       
     </li>
   
@@ -1572,6 +1577,26 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Mail" data-name="azucli::mail">
+      <a href="../../AzuCLI/Mail.html">Mail</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mail/Error" data-name="azucli::mail::error">
+      <a href="../../AzuCLI/Mail/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mail/Runner" data-name="azucli::mail::runner">
+      <a href="../../AzuCLI/Mail/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/MCPBridge" data-name="azucli::mcpbridge">
       <a href="../../AzuCLI/MCPBridge.html">MCPBridge</a>
       
@@ -2614,7 +2639,7 @@ them, or they keep running or own the terminal.</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%29%3AArray%28Command%29-class-method" class="signature"><strong>.catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?) : Array(Command)</a>
+        <a href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%2Cmail%3ABool%3DMail.available%3F%29%3AArray%28Command%29-class-method" class="signature"><strong>.catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?, mail : Bool = <span class="t">Mail</span>.available?) : Array(Command)</a>
         
           <div class="summary"><p>Every other command: they run to an end without a terminal.</p></div>
         
@@ -2670,19 +2695,19 @@ them, or they keep running or own the terminal.</p>
     Class Method Detail
   </h2>
   
-    <div class="entry-detail" id="catalog(shell:String=Control.shell,jobs:Bool=File.exists?(&quot;config/jobs.yml&quot;),runs:Bool=Runs.available?):Array(Command)-class-method">
+    <div class="entry-detail" id="catalog(shell:String=Control.shell,jobs:Bool=File.exists?(&quot;config/jobs.yml&quot;),runs:Bool=Runs.available?,mail:Bool=Mail.available?):Array(Command)-class-method">
       <div class="signature">
         
-        def self.<strong>catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?) : Array(<a href="../../AzuCLI/DevServer/Control/Command.html">Command</a>)
+        def self.<strong>catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?, mail : Bool = <span class="t">Mail</span>.available?) : Array(<a href="../../AzuCLI/DevServer/Control/Command.html">Command</a>)
 
-        <a class="method-permalink" href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%29%3AArray%28Command%29-class-method">#</a>
+        <a class="method-permalink" href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%2Cmail%3ABool%3DMail.available%3F%29%3AArray%28Command%29-class-method">#</a>
       </div>
       
         <div class="doc">
           
           <p>Every other command: they run to an end without a terminal. Commands that would ask &quot;are you sure?&quot; get
 --force: <code>y</code> here is that answer. The jobs commands are listed in JoobQ projects (config/jobs.yml), runs:list
-when the project's azu has durable runs (azu/runs).</p>
+and mail:preview when the project's azu has durable runs and mail previews.</p>
         </div>
       
       <br/>
