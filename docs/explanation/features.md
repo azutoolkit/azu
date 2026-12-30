@@ -72,6 +72,10 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Previews.** `Azu::Mail::Preview` classes show each mail with example data in the dev dashboard. [Mail](../reference/api/mail.md)
 - **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success, or later (`in: 5.minutes`). [Mail](../reference/api/mail.md#queued-delivery).
 
+## Files
+
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. [Storage](../reference/api/storage.md), [Keep files on disk, S3 or Google Cloud Storage](../how-to/file-handling/store-files.md).
+
 ## Security
 
 - **Authentication, roles and policies.** Bearer, JWT and Authly authenticators; roles, permissions and MFA declared per route; `Azu::Policy` structs for what a caller may do with one record, checked by the compiler. [Authentication and authorization](../reference/api/auth.md).
