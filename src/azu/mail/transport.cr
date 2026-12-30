@@ -38,6 +38,32 @@ module Azu
         end
       end
 
+      # Writes each message to a directory as an `.eml` file a mail program opens, instead of sending it:
+      # `MAIL_URL=file:tmp/mails`. Only the owner can read the files. `bcc` is not in them, as in a sent message.
+      class File < Transport
+        getter directory : String
+
+        def initialize(@directory : String)
+          raise ArgumentError.new("file: needs a directory, for example file:tmp/mails") if @directory.blank?
+        end
+
+        # The name is not taken from the message: a subject could be a path. Written under another name first, so
+        # whoever watches the directory never opens half a message.
+        def deliver(message : Message) : Nil
+          Dir.mkdir_p(@directory, 0o700)
+          name = "#{Clock.now.to_utc.to_s("%Y%m%dT%H%M%S%L")}-#{Random::Secure.hex(4)}.eml"
+          path = ::File.join(@directory, name)
+          ::File.write("#{path}.part", message.to_rfc822, perm: 0o600)
+          ::File.rename("#{path}.part", path)
+        rescue ex : ::File::Error
+          raise DeliveryError.new("The mail directory could not be written (#{ex.class.name.split("::").last})", retry: false)
+        end
+
+        def real? : Bool
+          false
+        end
+      end
+
       # Writes who a message was for and its text to the log instead of sending it. The default in
       # development, so a new app "sends" mail without an SMTP server.
       class Log < Transport

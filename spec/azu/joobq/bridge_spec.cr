@@ -60,25 +60,30 @@ end
 private class HoldAndAnswer
   include HTTP::Handler
 
-  def initialize(@status : Int32, @raise : Bool = false)
+  def initialize(@status : Int32, @raise : Bool = false, @delay : Time::Span? = nil)
   end
 
   def call(context : HTTP::Server::Context)
-    Azu::Jobs.enqueue_later(AzuSpecPlainJob.new).should be_true
+    Azu::Jobs.enqueue_later(AzuSpecPlainJob.new, in: @delay).should be_true
     raise "endpoint failed" if @raise
     context.response.status_code = @status
   end
 end
 
-private def serve(status : Int32, raise_error : Bool = false) : Nil
+private def serve(status : Int32, raise_error : Bool = false, delay : Time::Span? = nil) : Nil
   handler = Azu::Jobs::Handler.new
-  handler.next = HoldAndAnswer.new(status, raise_error)
+  handler.next = HoldAndAnswer.new(status, raise_error, delay)
   context, _io = create_context("POST", "/orders")
   handler.call(context)
 end
 
 private def queued : Int64
   JoobQ.store.queue_size(QUEUE)
+end
+
+private def delayed : Array(String)
+  redis = JoobQ.store.as(JoobQ::RedisStore).redis
+  redis.zrangebyscore(JoobQ::RedisStore::DELAYED_SET, "-inf", "+inf").map(&.to_s).select(&.includes?(QUEUE))
 end
 
 private def spec_queue
@@ -239,6 +244,16 @@ describe "azu/joobq" do
       expect_raises(Exception, "endpoint failed") { serve(200, raise_error: true) }
       queued.should eq 0
       Fiber.current.azu_held_jobs.should be_nil
+    end
+
+    it "schedules a held job with a delay on success only" do
+      serve(500, delay: 1.hour)
+      delayed.size.should eq 0
+      serve(201, delay: 1.hour)
+      queued.should eq 0
+      delayed.size.should eq 1
+    ensure
+      delayed.each { |job| JoobQ.store.as(JoobQ::RedisStore).redis.zrem(JoobQ::RedisStore::DELAYED_SET, job) }
     end
 
     it "enqueues at once outside a request" do

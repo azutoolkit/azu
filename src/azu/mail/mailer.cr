@@ -41,9 +41,10 @@ module Azu
       nil
     end
 
-    # A message with its bodies rendered. *data* is what the templates see (a NamedTuple or a Hash).
+    # A message with its bodies rendered. *data* is what the templates see (a NamedTuple or a Hash). The templates
+    # link into the app with `absolute_url("/path")`, which starts at this mailer's `config.public_url`.
     def mail(*, to, subject : String, template : String, data = nil, from = nil, cc = nil, bcc = nil,
-             reply_to = nil) : Mail::Message
+             reply_to = nil, attachments = [] of Mail::Attachment) : Mail::Message
       html = render?("#{template}.html.jinja", data)
       text = render?("#{template}.text.jinja", data)
       unless html || text
@@ -53,11 +54,12 @@ module Azu
       Mail::Message.new(
         to: to, subject: subject, from: from || default_from, cc: cc, bcc: bcc,
         reply_to: reply_to || default_reply_to, text: text, html: html, origin: self.class.name,
+        attachments: attachments.to_a,
       )
     end
 
     private def render?(name : String, data) : String?
-      @config.templates.render(name, data)
+      Azu.with_config(@config) { @config.templates.render(name, data) }
     rescue Crinja::TemplateNotFoundError
       nil
     end

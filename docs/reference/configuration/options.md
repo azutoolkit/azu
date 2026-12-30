@@ -51,6 +51,7 @@ so set environment variables before that (or assign in code).
 | `port` | `Int32` | `4000` | `PORT` |
 | `host` | `String` | `"127.0.0.1"` in development, `"0.0.0.0"` in every other environment | `HOST` |
 | `trusted_proxies` | `Array(String)` | `[]` | `TRUSTED_PROXIES` (comma separated IP addresses and CIDR blocks): the reverse proxies whose `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are believed, by the template variables `client_ip`, `secure` and `current_url` and by `Handler::Throttle` built without `trusted_proxies:`. Nothing a client sends is believed otherwise. A catch-all block raises |
+| `public_url` | `String?` | none | `PUBLIC_URL`: where people reach the app (`https://example.com`), what `Azu.absolute_url(path)` and the template function `absolute_url` start with. Without it they use `http://localhost:<port>`, and raise in a strict environment. A query, fragment or user name in it raises |
 | `port_reuse?` | `Bool` | `true` | `PORT_REUSE` (`"true"` enables) |
 | `threads` | `Int32` | `1` | `SERVER_THREADS`: the threads that serve connections, see [Threads](#threads) |
 | `shutdown_timeout` | `Time::Span` | `30.seconds` | `SHUTDOWN_TIMEOUT` (seconds, never below 0) |

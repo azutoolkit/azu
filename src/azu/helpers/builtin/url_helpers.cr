@@ -22,6 +22,7 @@ module Azu
           register_current_page
           register_active_class
           register_back_url
+          register_absolute_url
         end
 
         private def self.register_link_to : Nil
@@ -230,6 +231,14 @@ module Azu
             referer.empty? ? fallback : Util.safe_url(referer, fallback)
           end
           Registry.register_function(:back_url, func)
+        end
+
+        # `absolute_url("/account")`: for links in mail, feeds and `<link rel="canonical">`.
+        private def self.register_absolute_url : Nil
+          func = Crinja.function({path: "/"}, :absolute_url) do
+            Azu.absolute_url(arguments["path"].to_s)
+          end
+          Registry.register_function(:absolute_url, func)
         end
       end
     end

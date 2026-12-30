@@ -52,11 +52,11 @@ module Azu
 
     class Message
       # Enqueues the delivery. Returns true when the job waits for the request's response, false when it was
-      # enqueued at once (see `Azu::Jobs.enqueue_later`).
-      def deliver_later(queue : String = Mail.config.queue) : Bool
+      # enqueued at once (see `Azu::Jobs.enqueue_later`). *in* sends it that much later: `deliver_later(in: 5.minutes)`.
+      def deliver_later(queue : String = Mail.config.queue, *, in delay : Time::Span? = nil) : Bool
         self.from ||= Mail.config.from
         validate!
-        ::Azu::Jobs.enqueue_later(DeliveryJob.new(self, queue))
+        ::Azu::Jobs.enqueue_later(DeliveryJob.new(self, queue), in: delay)
       end
     end
   end

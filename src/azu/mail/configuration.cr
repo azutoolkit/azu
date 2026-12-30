@@ -4,7 +4,7 @@ module Azu
     #
     # | Variable | Meaning |
     # |---|---|
-    # | `MAIL_URL` | `smtp://user:password@host:587`, `smtps://...`, `log:` or `memory:` |
+    # | `MAIL_URL` | `smtp://user:password@host:587`, `smtps://...`, `log:`, `file:tmp/mails` or `memory:` |
     # | `MAIL_FROM` | the default sender, `noreply@example.com` or `App <noreply@example.com>` |
     # | `MAIL_QUEUE` | the JoobQ queue `deliver_later` uses (`mail`) |
     #
@@ -33,7 +33,9 @@ module Azu
         when nil       then Configuration.test_process? ? Transport::Memory.new : Transport::Log.new
         when "log:"    then Transport::Log.new
         when "memory:" then Transport::Memory.new
-        else                Transport::Smtp.from_url(url, helo: helo_name(from))
+        else
+          directory = url.lchop?("file:")
+          directory ? Transport::File.new(directory.lchop("//")) : Transport::Smtp.from_url(url, helo: helo_name(from))
         end
       rescue ex : ArgumentError | URI::Error
         raise Azu::Configuration::BootError.new("MAIL_URL: #{ex.message}")

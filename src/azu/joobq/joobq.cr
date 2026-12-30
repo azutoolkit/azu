@@ -76,13 +76,40 @@ module Azu
     #
     # Returns true when the job was held, false when it was enqueued at once: outside a request, or when
     # `Azu::Jobs::Handler` is not in the handler chain.
-    def self.enqueue_later(job : ::JoobQ::Job) : Bool
+    #
+    # With *in* the job runs that much later, counted from the call. A job expires some days after it is built
+    # (`JoobQ.config.expires`); the delay is added to that, so a job never expires while it waits.
+    def self.enqueue_later(job : ::JoobQ::Job, *, in delay : Time::Span? = nil) : Bool
+      raise ArgumentError.new("in: must not be negative, got #{delay}") if delay.try(&.negative?)
+      due = nil
+      if delay && delay.positive?
+        # Here, where the job is a local: a job can be a struct, and one read back from `HeldJob` is a copy.
+        job.expires += delay.total_milliseconds.to_i64
+        job.scheduled!
+        due = Time.utc + delay
+      end
+
+      work = HeldJob.new(job, due)
       if held = Fiber.current.azu_held_jobs
-        held << job
+        held << work
         true
       else
-        ::JoobQ.enqueue(job)
+        work.enqueue
         false
+      end
+    end
+
+    # :nodoc:
+    #
+    # A job and when it may run (nil: at once).
+    record HeldJob, job : ::JoobQ::Job, due : Time? do
+      def enqueue : Nil
+        if time = due
+          ::JoobQ.store.schedule(job, time.to_unix_ms)
+          Jobs.note_enqueued(job)
+        else
+          ::JoobQ.enqueue(job)
+        end
       end
     end
 

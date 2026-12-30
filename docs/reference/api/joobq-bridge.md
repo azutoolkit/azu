@@ -49,7 +49,7 @@ Azu::Jobs.install # after JoobQ.configure, before JoobQ.forge
 | `Azu::Jobs.install` | Adds `Azu::Jobs::Middleware` to JoobQ's pipeline and subscribes `Azu::Jobs::Events` to JoobQ's events. Calling it again changes nothing |
 | `Azu::Jobs::Traced` | A job that includes it carries the id of the request that built it |
 | `Azu::Jobs::Middleware` | Runs every job inside an `Azu::RequestContext` and records the run |
-| `Azu::Jobs.enqueue_later(job)` | Holds the job until the response is a success |
+| `Azu::Jobs.enqueue_later(job, in: nil)` | Holds the job until the response is a success; `in: 5.minutes` runs it that much later |
 | `Azu::Jobs::Handler` | The handler that holds and releases those jobs |
 | `Azu::JobStore` | The recent jobs of this process, read by the exception page, the dev dashboard and `azu dev` |
 
@@ -131,6 +131,9 @@ handlers = [
 
 `enqueue_later` returns true when the job was held. It returns false and enqueues at once when there is nothing to
 hold it: outside a request, or when `Azu::Jobs::Handler` is not in the handler chain.
+
+With `in:` the job goes to JoobQ's delayed jobs instead of its queue, and becomes due that long after the call. The delay
+is added to the job's expiry, so a job never expires while it waits.
 
 The jobs are enqueued after the endpoint has returned. If the queue cannot be reached at that moment the response is
 not changed: the failure is logged as an error (`azu.jobs`) and the remaining jobs are still tried. Use
