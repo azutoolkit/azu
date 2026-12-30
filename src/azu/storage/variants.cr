@@ -1,25 +1,15 @@
 # Smaller copies of images: `require "azu/storage/variants"` after `azu/storage/cql`. Needs vips or ImageMagick.
 #
 #   user.avatar.variant(resize_to_limit: {200, 200}, format: :webp).redirect_path
-require "file_utils"
 require "./cql"
+require "./cql/local_copy"
 require "./transformer"
+require "./previewer"
 
 module Azu
   module Storage
-    class Configuration
-      # What makes the variants: without one of yours, the program that is installed.
-      property transformer : Transformer { Transformer.detect(command) }
-      # An image with more pixels, or a larger file, gets no variants. A small file can have very many pixels.
-      property max_image_pixels : Int64 = 50_000_000_i64
-      property max_image_bytes : Int64 = 100_i64 * 1024 * 1024
-    end
-
     # An image made from the image of a blob. It is made when it is first asked for, and kept.
     class Variant
-      # How many bytes tell what an image is.
-      private HEAD = 12
-
       getter blob : Blob
       getter variation : Variation
 
@@ -76,34 +66,30 @@ module Azu
 
       private def make : Blob
         config = Storage.config
-        raise Transformer::Unprocessable.new("The file is too large") if blob.byte_size > config.max_image_bytes
-        type = image_type
+        head = LocalCopy.head(blob)
+        type = ImageType.of?(head)
+        previewer = config.previewers.find(&.accepts?(head)) unless type
+        raise Transformer::Unprocessable.new("No variants can be made of this kind of file") unless type || previewer
+        raise Transformer::Unprocessable.new("The file is too large") if blob.byte_size > (type ? config.max_image_bytes : config.max_preview_bytes)
+        LocalCopy.open(blob) do |source|
+          if previewer
+            image = "#{source}-preview"
+            previewer.preview(source, image)
+            type = File.open(image) { |file| ImageType.of?(LocalCopy.head(file)) }
+            source = image
+          end
+          transform(source, type || raise Transformer::Unprocessable.new("The preview is no image"))
+        end
+      end
+
+      private def transform(source : String, type : ImageType) : Blob
+        config = Storage.config
         format = variation.format || Variation::Format.for(type)
-        within_directory do |directory|
-          source, target = File.join(directory, "source"), File.join(directory, "target.#{format.extension}")
-          File.open(source, "w", perm: 0o600) { |file| blob.download { |chunk| file.write(chunk) } }
-          width, height = config.transformer.size(source, type)
-          raise Transformer::Unprocessable.new("The image has too many pixels") if width.to_i64 * height > config.max_image_pixels
-          config.transformer.transform(source, type, target, format, variation)
-          File.open(target) { |file| Blob.upload!(file, "#{Path[blob.filename].stem}.#{format.extension}", format.content_type) }
-        end
-      end
-
-      # By its first bytes, before the rest is fetched.
-      private def image_type : ImageType
-        head = IO::Memory.new
-        blob.download(0_i64..Math.min(blob.byte_size, HEAD).to_i64 - 1) { |chunk| head.write(chunk) } if blob.byte_size > 0
-        ImageType.of?(head.to_slice) || raise Transformer::Unprocessable.new("The file is no image that variants can be made of")
-      end
-
-      private def within_directory(& : String -> Blob) : Blob
-        directory = File.tempname("azu-variant")
-        Dir.mkdir(directory, 0o700)
-        begin
-          yield directory
-        ensure
-          FileUtils.rm_rf(directory)
-        end
+        width, height = config.transformer.size(source, type)
+        raise Transformer::Unprocessable.new("The image has too many pixels") if width.to_i64 * height > config.max_image_pixels
+        target = File.join(File.dirname(source), "target.#{format.extension}")
+        config.transformer.transform(source, type, target, format, variation)
+        File.open(target) { |file| Blob.upload!(file, "#{Path[blob.filename].stem}.#{format.extension}", format.content_type) }
       end
 
       # :nodoc:

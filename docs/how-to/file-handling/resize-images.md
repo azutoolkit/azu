@@ -98,7 +98,7 @@ end
 | As many programs run as may, and none ends within 5 seconds (`command.patience`) | `503` with `Retry-After` | `Command::Busy` |
 | Neither vips nor ImageMagick is installed | `500`, and the log says what to install | `Command::Missing` |
 
-The first bytes of a file say what it is, not its name. SVG and PDF are refused.
+The first bytes of a file say what it is, not its name. SVG is refused, and so are PDFs and videos without [`azu/storage/previews`](preview-files.md).
 
 ## What to know
 

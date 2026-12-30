@@ -263,9 +263,9 @@ describe Azu::Storage::Variant do
 
   StorageDatabase.each "goes by the content of a file and not by its name" do |schema, service|
     with_transformer(StorageVariantsSpec::Fake.new) do
-      ["<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "%PDF-1.7", ""].each do |content|
+      ["<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "push graphic-context", ""].each do |content|
         blob = Blob.upload!(IO::Memory.new(content), "photo.png", "image/png")
-        expect_raises(Transformer::Unprocessable, "no image") { blob.variant(format: :png).processed }
+        expect_raises(Transformer::Unprocessable, "kind of file") { blob.variant(format: :png).processed }
       end
     end
   end

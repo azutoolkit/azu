@@ -86,8 +86,26 @@ Azu::CONFIG.storage.service = mirrored(Azu::Storage::Service::Disk.new("storage"
 
 An upload then waits for the primary only. The worker has to have the same `config.storage`.
 
+## 5. Analyze later
+
+`analyze_later` has a job read the size, duration or page count of a file: see [Preview PDFs and videos](preview-files.md#2-read-what-a-file-is).
+
+```crystal
+JoobQ.configure do
+  queue Azu::CONFIG.storage.analyze_queue, 1, Azu::Storage::AnalyzeJob # "storage_analyze"
+end
+
+def change_avatar(user : User, io : IO) : Nil
+  user.avatar.attach(io, "me.png")
+  user.avatar.blob.analyze_later
+end
+```
+
+The programs have to be installed where the worker runs.
+
 ## When something fails
 
 - The provider refuses or does not answer: JoobQ tries the job again, also when the row is gone by then.
 - The job cannot be queued, because Redis is down: a blob waits for the next sweep, and a mirror gets its copy right away.
+- Too many programs run at once: JoobQ tries the analysis again. A file that cannot be read is marked `analyzed` and not tried again.
 - A record was given the blob in the meantime: the job leaves it alone.

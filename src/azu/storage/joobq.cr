@@ -4,17 +4,20 @@
 #   JoobQ.configure do
 #     queue Azu::CONFIG.storage.purge_queue, 2, Azu::Storage::PurgeJob
 #     queue Azu::CONFIG.storage.mirror_queue, 2, Azu::Storage::MirrorJob # with a `Service::Mirror`
+#     queue Azu::CONFIG.storage.analyze_queue, 1, Azu::Storage::AnalyzeJob # with `Blob#analyze_later`
 #     scheduler { every 1.day, Azu::Storage::SweepJob }
 #   end
 require "./cql"
+require "./analysis"
 require "../joobq/joobq"
 
 module Azu
   module Storage
     class Configuration
-      # The queues of `PurgeJob` and `MirrorJob`: one runs one kind of job.
+      # The queues of `PurgeJob`, `MirrorJob` and `AnalyzeJob`: one runs one kind of job.
       property purge_queue : String = "storage_purge"
       property mirror_queue : String = "storage_mirror"
+      property analyze_queue : String = "storage_analyze"
     end
 
     # Deletes a blob nothing is attached to, and its file. It has the file's key, so that a try after the row is gone still
@@ -58,6 +61,24 @@ module Azu
       end
     end
 
+    # Does what `Blob#analyze` does. JoobQ tries again when the machine was busy, or the service did not answer.
+    struct AnalyzeJob
+      include ::JoobQ::Job
+      include ::Azu::Jobs::Traced
+
+      getter blob_id : Int64
+
+      def initialize(@blob_id : Int64, queue : String = Storage.config.analyze_queue)
+        @queue = queue
+      end
+
+      def perform
+        blob = Blob.find?(blob_id)
+        blob.analyze if blob && !blob.analyzed?
+      rescue NotFound # deleted meanwhile
+      end
+    end
+
     # Purges the blobs nothing was ever attached to, or that a lost job left: an upload whose form was never sent. Runs in
     # the scheduler, and gives each blob to a `PurgeJob`.
     struct SweepJob
@@ -81,6 +102,14 @@ module Azu
       # for `SweepJob`, and the answer is false; inside a transaction it is always true.
       def purge_later : Bool
         job = PurgeJob.new(id!, key, service_name)
+        queued = true
+        self.class.schema.on_commit { queued = Storage.enqueue(job) }
+        queued
+      end
+
+      # Has a job do what `analyze` does, once the transaction around this commits. False when it could not be queued.
+      def analyze_later : Bool
+        job = AnalyzeJob.new(id!)
         queued = true
         self.class.schema.on_commit { queued = Storage.enqueue(job) }
         queued

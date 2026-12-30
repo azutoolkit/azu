@@ -43,6 +43,7 @@
 * [Attach files to records](how-to/file-handling/attach-files.md)
 * [Upload straight to the storage service](how-to/file-handling/upload-directly.md)
 * [Resize images](how-to/file-handling/resize-images.md)
+* [Preview PDFs and videos](how-to/file-handling/preview-files.md)
 * [Serve kept files](how-to/file-handling/serve-files.md)
 * [Delete and copy files in jobs](how-to/file-handling/storage-jobs.md)
 * [Handle errors gracefully](how-to/errors/handle-errors-gracefully.md)
