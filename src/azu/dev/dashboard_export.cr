@@ -1,6 +1,7 @@
 require "./dashboard_snapshot"
 require "./integration_events"
 require "./mail_store"
+require "./mail_preview_page"
 require "./llm_store"
 
 module Azu::Dev
@@ -15,12 +16,13 @@ module Azu::Dev
       lat = latency
       extensions = IntegrationEvents.snapshot
       mail = MailStore.instance.deliveries
+      previews = mail_previews
       flags = Instrumentation.feature_flags.try(&.call)
       runs = Instrumentation.runs.try(&.call)
       llm = LLMStore.instance.calls
       {
         sessions: extensions[:sessions],
-        mailers:  mail_section(mail, extensions[:mailers]),
+        mailers:  mail_section(mail, extensions[:mailers], previews),
         flags:    flag_section(flags),
         runs:     run_section(runs),
         llm:      llm_section(llm),
@@ -28,7 +30,7 @@ module Azu::Dev
                   uptime_seconds: uptime.total_seconds, crystal: rt.crystal, environment: rt.environment,
                   rss_bytes: rss_bytes, heap_bytes: rt.heap},
         features: {sessions: extensions[:sessions][:backend] ? "enabled" : "unavailable",
-                   mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty?),
+                   mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty? || !previews.empty?),
                    flags: availability(!flags.nil?),
                    runs: availability(!runs.nil?),
                    llm: availability(!llm.empty?),
@@ -83,10 +85,20 @@ module Azu::Dev
        step: event.step.try(&.[0, 256])}
     end
 
+    private def mail_previews : Array(Instrumentation::MailPreview)
+      Instrumentation.mail_previews.try(&.call) || [] of Instrumentation::MailPreview
+    end
+
     # `azu/mail` deliveries (`MailStore`) and the ones an app reported by hand (`IntegrationEvents.delivery`),
     # newest first. Metadata only: who built the message, the transport, how many recipients and how it went.
-    private def mail_section(mail : Array(MailStore::Delivery), reported)
-      {registered: reported[:registered], delivered: mail.count(&.delivered?),
+    # A preview is its name and where the dashboard shows it, never what it shows.
+    private def mail_section(mail : Array(MailStore::Delivery), reported, previews : Array(Instrumentation::MailPreview))
+      registered = reported[:registered].map { |row| {name: row[:name], preview: row[:preview], path: nil.as(String?)} }
+      previews.first(EXPORTED_ROWS).each do |preview|
+        path = ExceptionPage.dashboard_path.try { |dashboard| MailPreviewPage.path(dashboard, preview.name) }
+        registered << {name: preview.name[0, 128], preview: path ? "Open #{path} in a browser" : "Mount the dev dashboard to see it", path: path}
+      end
+      {registered: registered, delivered: mail.count(&.delivered?),
        failed: mail.count { |delivery| !delivery.delivered? }, recent: mail_rows(mail, reported[:recent])}
     end
 

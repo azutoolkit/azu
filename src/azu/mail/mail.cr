@@ -5,6 +5,7 @@ require "./transport"
 require "./smtp"
 require "./configuration"
 require "./mailer"
+require "./preview"
 
 module Azu
   # Email: opt in with `require "azu/mail"`. `require "azu"` alone does not load it.

@@ -56,6 +56,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
+| `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | Any other path | Passed to the next handler |
 
 These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
@@ -67,7 +68,7 @@ Two tabs show the opt-in subsystems when the app loads them:
 
 | Tab | Shows | Source |
 | --- | --- | --- |
-| Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
+| Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](../api/mail.md#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools
@@ -319,6 +320,6 @@ Azu::Dev::IntegrationEvents.delivery("WelcomeMailer", "delivered")
 
 These APIs do nothing outside development. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
 
-Deliveries made through [`azu/mail`](../api/mail.md) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. With [`azu/features`](../api/features.md) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
+Deliveries made through [`azu/mail`](../api/mail.md) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/features`](../api/features.md) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
 
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.

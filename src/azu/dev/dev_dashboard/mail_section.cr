@@ -1,14 +1,17 @@
 require "../mail_store"
+require "../mail_preview_page"
 
 module Azu
   module Components
     module Dashboard
       # "Mail" tab: the deliveries `azu/mail` attempted in this process, newest first, from `Dev::MailStore`.
-      # Metadata only: a message's addresses, subject and body never reach the dashboard.
+      # Metadata only: a message's addresses, subject and body never reach the dashboard. The previews below them
+      # (`Mail::Preview`) are built from the app's example data, each on a page of its own (`Dev::MailPreviewPage`).
       module MailSection
         MAIL_ROWS = 100
 
         abstract def mail : Dev::MailStore
+        abstract def path : String
 
         private def render_mail : Nil
           kept = mail.deliveries
@@ -19,6 +22,23 @@ module Azu
             else
               data_table "Mail deliveries, newest first", ["Time", "Mailer", "Transport", "Recipients", "Outcome", "Duration", "Error"] do
                 kept.last(MAIL_ROWS).reverse_each { |delivery| render_delivery_row(delivery) }
+              end
+            end
+          end
+          Instrumentation.mail_previews.try { |previews| render_mail_previews(previews.call) }
+        end
+
+        private def render_mail_previews(previews : Array(Instrumentation::MailPreview)) : Nil
+          card "Previews", "logs", meta: previews.empty? ? nil : "#{previews.size} defined" do
+            if previews.empty?
+              empty_state "No previews defined", "Subclass Azu::Mail::Preview: each public method that returns a message is listed here.", "logs"
+            else
+              data_table "Mail previews", ["Preview"] do
+                previews.each do |preview|
+                  tr data_filter: preview.name do
+                    td { a preview.name, href: Dev::MailPreviewPage.path(path, preview.name), class: "azd-link azd-mono" }
+                  end
+                end
               end
             end
           end
