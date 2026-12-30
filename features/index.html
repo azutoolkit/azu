@@ -101,7 +101,7 @@
   <div class="wrap">
     <p class="eyebrow">Features</p>
     <h1 class="reveal">Follow the work, from first route to <span class="stroke">production<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
-    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 74 features follows.</p>
+    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 75 features follows.</p>
     <nav class="bench-chips mt-m" aria-label="On this page">
       <a class="chip" href="#build-apis">APIs and routing</a>
       <a class="chip" href="#build-reactive-ui">Reactive UI</a>
@@ -771,7 +771,7 @@ account.withdraw(<span class="tok-n">50</span>)
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></div>
           <h2>Security</h2>
-          <p>7 features</p>
+          <p>8 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Authentication, roles and policies</h3>
@@ -807,6 +807,11 @@ account.withdraw(<span class="tok-n">50</span>)
           <h3>Secrets</h3>
           <p><code>Azu::Env.secret</code> reads a secret from the environment, makes up a random one outside the strict environments (<code>production</code> and <code>staging</code> by default, <code>AZU_STRICT_ENVS</code> replaces the list) and refuses to boot without it inside them; <code>Azu::Env.require_at_boot</code> names the application's own, checked before the server binds.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/configuration/env">Azu::Env</a></p>
+        </li>
+<li>
+          <h3>Declared infrastructure</h3>
+          <p><code>Azu.infrastructure</code> lists the databases, Redis servers and secrets the application needs; a missing one, or an address of the wrong kind, stops the boot in a strict environment.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/configuration/infrastructure">Declared infrastructure</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="performance-and-operations">
@@ -1019,7 +1024,7 @@ account.withdraw(<span class="tok-n">50</span>)
     </nav>
   </div>
   <div class="wrap footer-base">
-    <p>Azu 1.34.0 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
+    <p>Azu 1.35.0 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
   </div>
 </footer>
 <script src="../assets/js/site.js" defer onerror="document.documentElement.className = 'no-js'"></script>
