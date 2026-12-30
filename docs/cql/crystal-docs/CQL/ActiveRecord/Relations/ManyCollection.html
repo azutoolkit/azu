@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.14">
+<meta name="crystal_docs.project_version" content="1.3.0">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ActiveRecord::Relations::ManyCollection(Target, Through, Pk) - cql 1.2.14</title>
+  <title>CQL::ActiveRecord::Relations::ManyCollection(Target, Through, Pk) - cql 1.3.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.14
+        1.3.0
       </span>
     </div>
   </div>
@@ -2945,30 +2945,9 @@ movie.actors.size <span class="c"># =&gt; 1</span></code></pre>
       </li>
     
       <li class="entry-summary">
-        <a href="#exists%3F%28%2A%2Aattributes%29%3ABool-instance-method" class="signature"><strong>#exists?</strong>(**attributes) : Bool</a>
-        
-          <div class="summary"><p>Checks if any records exist with the given attributes - <strong>param</strong> : attributes (NamedTuple) - <strong>return</strong> : Bool</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#find%28%2A%2Aattributes%29-instance-method" class="signature"><strong>#find</strong>(**attributes)</a>
-        
-          <div class="summary"><p>Override find to properly handle many-to-many relationships via join table - <strong>param</strong> : attributes (NamedTuple | Hash(Symbol, DB::Any)) - <strong>return</strong> : Array(Target)</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#find_by%28%2A%2Aattributes%29-instance-method" class="signature"><strong>#find_by</strong>(**attributes)</a>
-        
-          <div class="summary"><p>Override find_by to properly handle many-to-many relationships via join table - <strong>param</strong> : attributes (NamedTuple | Hash(Symbol, DB::Any)) - <strong>return</strong> : Target?</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
         <a href="#ids-instance-method" class="signature"><strong>#ids</strong></a>
         
-          <div class="summary"><p>Get associated record IDs</p></div>
+          <div class="summary"><p>Get associated record IDs: those of the targets a load returns, so a join row given twice counts once and one whose target is gone not at all</p></div>
         
       </li>
     
@@ -3285,11 +3264,6 @@ movie.actors.size <span class="c"># =&gt; 1</span></code></pre>
 
   <h3>Macros inherited from module <code><a href="../../../CQL/ActiveRecord/Relations/BaseRelation.html">CQL::ActiveRecord::Relations::BaseRelation</a></code></h3>
   
-  
-    <a href="../../../CQL/ActiveRecord/Relations/BaseRelation.html#build_query%28model_class%29-macro" class="tooltip">
-      <span>build_query(model_class)</span>
-    build_query</a>, 
-    
   
     <a href="../../../CQL/ActiveRecord/Relations/BaseRelation.html#destroy_dependent%28record%2Cassociation%29-macro" class="tooltip">
       <span>destroy_dependent(record, association)</span>
@@ -3698,79 +3672,6 @@ The records themselves stay, since they may belong to other parents;
       </div>
     </div>
   
-    <div class="entry-detail" id="exists?(**attributes):Bool-instance-method">
-      <div class="signature">
-        
-        def <strong>exists?</strong>(**attributes) : Bool
-
-        <a class="method-permalink" href="#exists%3F%28%2A%2Aattributes%29%3ABool-instance-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-            <div class="doc-inherited">
-              Description copied from class <a href="../../../CQL/ActiveRecord/Relations/Collection.html">CQL::ActiveRecord::Relations::Collection(Target, Pk)</a>
-            </div>
-          
-          <p>Checks if any records exist with the given attributes</p>
-<ul>
-<li><strong>param</strong> : attributes (NamedTuple)</li>
-<li><strong>return</strong> : Bool</li>
-</ul>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="find(**attributes)-instance-method">
-      <div class="signature">
-        
-        def <strong>find</strong>(**attributes)
-
-        <a class="method-permalink" href="#find%28%2A%2Aattributes%29-instance-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-          <p>Override find to properly handle many-to-many relationships via join table</p>
-<ul>
-<li><strong>param</strong> : attributes (NamedTuple | Hash(Symbol, DB::Any))</li>
-<li><strong>return</strong> : Array(Target)</li>
-</ul>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="find_by(**attributes)-instance-method">
-      <div class="signature">
-        
-        def <strong>find_by</strong>(**attributes)
-
-        <a class="method-permalink" href="#find_by%28%2A%2Aattributes%29-instance-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-          <p>Override find_by to properly handle many-to-many relationships via join table</p>
-<ul>
-<li><strong>param</strong> : attributes (NamedTuple | Hash(Symbol, DB::Any))</li>
-<li><strong>return</strong> : Target?</li>
-</ul>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
     <div class="entry-detail" id="ids-instance-method">
       <div class="signature">
         
@@ -3781,7 +3682,8 @@ The records themselves stay, since they may belong to other parents;
       
         <div class="doc">
           
-          <p>Get associated record IDs</p>
+          <p>Get associated record IDs: those of the targets a load returns, so a join row given twice counts once and one
+whose target is gone not at all</p>
         </div>
       
       <br/>

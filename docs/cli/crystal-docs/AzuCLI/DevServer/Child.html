@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::DevServer::Child - azu_cli 0.4.8</title>
+  <title>AzuCLI::DevServer::Child - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2575,6 +2615,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#fresh_env%3AProc%28Hash%28String%2CString%7CNil%29%29%7CNil-instance-method" class="signature"><strong>#fresh_env</strong> : Proc(Hash(String, String | Nil)) | Nil</a>
+        
+          <div class="summary"><p>What each start adds below <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">#env</a></code>: the <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">.env</a></code> files as they are now (nil unsets a name).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fresh_env%3D%28fresh_env%3AProc%28Hash%28String%2CString%7CNil%29%29%7CNil%29-instance-method" class="signature"><strong>#fresh_env=</strong>(fresh_env : Proc(Hash(String, String | Nil)) | Nil)</a>
+        
+          <div class="summary"><p>What each start adds below <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">#env</a></code>: the <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">.env</a></code> files as they are now (nil unsets a name).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#on_output%3AProc%28String%2CBool%2CNil%29%7CNil-instance-method" class="signature"><strong>#on_output</strong> : Proc(String, Bool, Nil) | Nil</a>
         
           <div class="summary"><p>When set, the app's stdout and stderr go through pipes to this (line, from stderr?) instead of the terminal.</p></div>
@@ -2605,6 +2659,13 @@
     
       <li class="entry-summary">
         <a href="#start%3ANil-instance-method" class="signature"><strong>#start</strong> : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#start_env%3AHash%28String%2CString%7CNil%29-instance-method" class="signature"><strong>#start_env</strong> : Hash(String, String | Nil)</a>
+        
+          <div class="summary"><p><code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">#env</a></code> over <code><a href="../../AzuCLI/DevServer/Child.html#fresh_env%3AProc%28Hash%28String%2CString%7CNil%29%29%7CNil-instance-method">#fresh_env</a></code>, for the next start.</p></div>
         
       </li>
     
@@ -2736,6 +2797,44 @@
       </div>
     </div>
   
+    <div class="entry-detail" id="fresh_env:Proc(Hash(String,String|Nil))|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>fresh_env</strong> : Proc(Hash(String, String | Nil)) | Nil
+
+        <a class="method-permalink" href="#fresh_env%3AProc%28Hash%28String%2CString%7CNil%29%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What each start adds below <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">#env</a></code>: the <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">.env</a></code> files as they are now (nil unsets a name).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fresh_env=(fresh_env:Proc(Hash(String,String|Nil))|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>fresh_env=</strong>(fresh_env : Proc(Hash(String, String | Nil)) | Nil)
+
+        <a class="method-permalink" href="#fresh_env%3D%28fresh_env%3AProc%28Hash%28String%2CString%7CNil%29%29%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What each start adds below <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">#env</a></code>: the <code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">.env</a></code> files as they are now (nil unsets a name).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="on_output:Proc(String,Bool,Nil)|Nil-instance-method">
       <div class="signature">
         
@@ -2823,6 +2922,25 @@
 
         <a class="method-permalink" href="#start%3ANil-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="start_env:Hash(String,String|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>start_env</strong> : Hash(String, String | Nil)
+
+        <a class="method-permalink" href="#start_env%3AHash%28String%2CString%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><code><a href="../../AzuCLI/DevServer/Child.html#env%3AHash%28String%2CString%29-instance-method">#env</a></code> over <code><a href="../../AzuCLI/DevServer/Child.html#fresh_env%3AProc%28Hash%28String%2CString%7CNil%29%29%7CNil-instance-method">#fresh_env</a></code>, for the next start.</p>
+        </div>
       
       <br/>
       <div>

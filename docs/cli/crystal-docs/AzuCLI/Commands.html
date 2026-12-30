@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands - azu_cli 0.4.8</title>
+  <title>AzuCLI::Commands - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2556,6 +2596,11 @@
     <br/>
   
     
+      azu_cli/commands/database/sql_statements.cr
+    
+    <br/>
+  
+    
       azu_cli/commands/db/create.cr
     
     <br/>
@@ -2761,6 +2806,11 @@
     <br/>
   
     
+      azu_cli/commands/taken_module_names.cr
+    
+    <br/>
+  
+    
       azu_cli/commands/test.cr
     
     <br/>
@@ -2787,6 +2837,31 @@
   
 
 
+
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="TAKEN_MODULE_NAMES">
+        <strong>TAKEN_MODULE_NAMES</strong> = <code><span class="t">Set</span> {<span class="s">&quot;Access&quot;</span>, <span class="s">&quot;AccessLog&quot;</span>, <span class="s">&quot;AlwaysInline&quot;</span>, <span class="s">&quot;App&quot;</span>, <span class="s">&quot;ArgumentError&quot;</span>, <span class="s">&quot;Array&quot;</span>, <span class="s">&quot;AssetConfiguration&quot;</span>, <span class="s">&quot;AsyncLogging&quot;</span>, <span class="s">&quot;Atomic&quot;</span>, <span class="s">&quot;AuditConfiguration&quot;</span>, <span class="s">&quot;Auth&quot;</span>, <span class="s">&quot;Authly&quot;</span>, <span class="s">&quot;Azu&quot;</span>, <span class="s">&quot;BareRequest&quot;</span>, <span class="s">&quot;Bool&quot;</span>, <span class="s">&quot;Box&quot;</span>, <span class="s">&quot;Bytes&quot;</span>, <span class="s">&quot;Cache&quot;</span>, <span class="s">&quot;CachedEnvironment&quot;</span>, <span class="s">&quot;CallConvention&quot;</span>, <span class="s">&quot;Channel&quot;</span>, <span class="s">&quot;Char&quot;</span>, <span class="s">&quot;Class&quot;</span>, <span class="s">&quot;Clock&quot;</span>, <span class="s">&quot;Component&quot;</span>, <span class="s">&quot;Components&quot;</span>, <span class="s">&quot;Configuration&quot;</span>, <span class="s">&quot;ConnectionGate&quot;</span>, <span class="s">&quot;ConnectionPool&quot;</span>, <span class="s">&quot;Crinja&quot;</span>, <span class="s">&quot;Crystal&quot;</span>, <span class="s">&quot;DatabaseAdapter&quot;</span>, <span class="s">&quot;DatabaseConfiguration&quot;</span>, <span class="s">&quot;DeclaredEndpoints&quot;</span>, <span class="s">&quot;Deprecated&quot;</span>, <span class="s">&quot;Deque&quot;</span>, <span class="s">&quot;Dev&quot;</span>, <span class="s">&quot;DevelopmentTools&quot;</span>, <span class="s">&quot;Digest&quot;</span>, <span class="s">&quot;Dir&quot;</span>, <span class="s">&quot;DivisionByZeroError&quot;</span>, <span class="s">&quot;Doc&quot;</span>, <span class="s">&quot;Endpoint&quot;</span>, <span class="s">&quot;Enum&quot;</span>, <span class="s">&quot;Enumerable&quot;</span>, <span class="s">&quot;Env&quot;</span>, <span class="s">&quot;Environment&quot;</span>, <span class="s">&quot;Errno&quot;</span>, <span class="s">&quot;Error&quot;</span>, <span class="s">&quot;ErrorContext&quot;</span>, <span class="s">&quot;ErrorEnvelopeConfiguration&quot;</span>, <span class="s">&quot;ErrorFormat&quot;</span>, <span class="s">&quot;ErrorReport&quot;</span>, <span class="s">&quot;ErrorReporter&quot;</span>, <span class="s">&quot;ErrorStore&quot;</span>, <span class="s">&quot;Exception&quot;</span>, <span class="s">&quot;ExceptionPage&quot;</span>, <span class="s">&quot;Experimental&quot;</span>, <span class="s">&quot;Extern&quot;</span>, <span class="s">&quot;Fiber&quot;</span>, <span class="s">&quot;FiberScope&quot;</span>, <span class="s">&quot;FiberThread&quot;</span>, <span class="s">&quot;File&quot;</span>, <span class="s">&quot;Flags&quot;</span>, <span class="s">&quot;Float&quot;</span>, <span class="s">&quot;Float32&quot;</span>, <span class="s">&quot;Float64&quot;</span>, <span class="s">&quot;Handler&quot;</span>, <span class="s">&quot;HandlerPipeline&quot;</span>, <span class="s">&quot;Hash&quot;</span>, <span class="s">&quot;HeadOutput&quot;</span>, <span class="s">&quot;Health&quot;</span>, <span class="s">&quot;Helpers&quot;</span>, <span class="s">&quot;Hygiene&quot;</span>, <span class="s">&quot;HygieneConfiguration&quot;</span>, <span class="s">&quot;I18nConfiguration&quot;</span>, <span class="s">&quot;IndexError&quot;</span>, <span class="s">&quot;Instrumentation&quot;</span>, <span class="s">&quot;Int&quot;</span>, <span class="s">&quot;Int128&quot;</span>, <span class="s">&quot;Int16&quot;</span>, <span class="s">&quot;Int32&quot;</span>, <span class="s">&quot;Int64&quot;</span>, <span class="s">&quot;Int8&quot;</span>, <span class="s">&quot;InvalidByteSequenceError&quot;</span>, <span class="s">&quot;Iterator&quot;</span>, <span class="s">&quot;JobMetric&quot;</span>, <span class="s">&quot;JobStore&quot;</span>, <span class="s">&quot;Json&quot;</span>, <span class="s">&quot;JsonPerformanceReporter&quot;</span>, <span class="s">&quot;KeyError&quot;</span>, <span class="s">&quot;LimitedSocket&quot;</span>, <span class="s">&quot;Link&quot;</span>, <span class="s">&quot;Log&quot;</span>, <span class="s">&quot;LogBudget&quot;</span>, <span class="s">&quot;LogFormat&quot;</span>, <span class="s">&quot;LogPerformanceReporter&quot;</span>, <span class="s">&quot;LogText&quot;</span>, <span class="s">&quot;Markup&quot;</span>, <span class="s">&quot;Method&quot;</span>, <span class="s">&quot;Mutex&quot;</span>, <span class="s">&quot;Naked&quot;</span>, <span class="s">&quot;NamedTuple&quot;</span>, <span class="s">&quot;Negotiation&quot;</span>, <span class="s">&quot;Nil&quot;</span>, <span class="s">&quot;NilAssertionError&quot;</span>, <span class="s">&quot;NoInline&quot;</span>, <span class="s">&quot;NoReturn&quot;</span>, <span class="s">&quot;NotImplementedError&quot;</span>, <span class="s">&quot;Number&quot;</span>, <span class="s">&quot;Object&quot;</span>, <span class="s">&quot;OptionParser&quot;</span>, <span class="s">&quot;OverflowError&quot;</span>, <span class="s">&quot;Packed&quot;</span>, <span class="s">&quot;Params&quot;</span>, <span class="s">&quot;Path&quot;</span>, <span class="s">&quot;PerformanceMetrics&quot;</span>, <span class="s">&quot;PerformanceMonitoringManager&quot;</span>, <span class="s">&quot;PerformanceReportScheduler&quot;</span>, <span class="s">&quot;PerformanceReportService&quot;</span>, <span class="s">&quot;PerformanceReporter&quot;</span>, <span class="s">&quot;Pointer&quot;</span>, <span class="s">&quot;Policy&quot;</span>, <span class="s">&quot;Pool&quot;</span>, <span class="s">&quot;PoolSnapshot&quot;</span>, <span class="s">&quot;Presence&quot;</span>, <span class="s">&quot;PrettyPrint&quot;</span>, <span class="s">&quot;Primitive&quot;</span>, <span class="s">&quot;Proc&quot;</span>, <span class="s">&quot;Process&quot;</span>, <span class="s">&quot;PubSub&quot;</span>, <span class="s">&quot;QueryAnalysis&quot;</span>, <span class="s">&quot;QueryMetric&quot;</span>, <span class="s">&quot;QueryStore&quot;</span>, <span class="s">&quot;Raises&quot;</span>, <span class="s">&quot;Range&quot;</span>, <span class="s">&quot;Redis&quot;</span>, <span class="s">&quot;Reference&quot;</span>, <span class="s">&quot;ReferenceStorage&quot;</span>, <span class="s">&quot;Regex&quot;</span>, <span class="s">&quot;Request&quot;</span>, <span class="s">&quot;RequestClock&quot;</span>, <span class="s">&quot;RequestContext&quot;</span>, <span class="s">&quot;RequestStream&quot;</span>, <span class="s">&quot;RequestValidation&quot;</span>, <span class="s">&quot;Response&quot;</span>, <span class="s">&quot;ReturnsTwice&quot;</span>, <span class="s">&quot;Routable&quot;</span>, <span class="s">&quot;RouteOptions&quot;</span>, <span class="s">&quot;Router&quot;</span>, <span class="s">&quot;RuntimeError&quot;</span>, <span class="s">&quot;Schema&quot;</span>, <span class="s">&quot;SemanticVersion&quot;</span>, <span class="s">&quot;ServerLimits&quot;</span>, <span class="s">&quot;ServerLimitsConfiguration&quot;</span>, <span class="s">&quot;SessionAdapter&quot;</span>, <span class="s">&quot;Set&quot;</span>, <span class="s">&quot;Signal&quot;</span>, <span class="s">&quot;Slice&quot;</span>, <span class="s">&quot;Socket&quot;</span>, <span class="s">&quot;Spark&quot;</span>, <span class="s">&quot;SqlResult&quot;</span>, <span class="s">&quot;StaticArray&quot;</span>, <span class="s">&quot;String&quot;</span>, <span class="s">&quot;StringPool&quot;</span>, <span class="s">&quot;Struct&quot;</span>, <span class="s">&quot;Structured&quot;</span>, <span class="s">&quot;Symbol&quot;</span>, <span class="s">&quot;TargetFeature&quot;</span>, <span class="s">&quot;Templates&quot;</span>, <span class="s">&quot;Thread&quot;</span>, <span class="s">&quot;ThreadLocal&quot;</span>, <span class="s">&quot;ThreadedServer&quot;</span>, <span class="s">&quot;Time&quot;</span>, <span class="s">&quot;TransactionMetric&quot;</span>, <span class="s">&quot;Tuple&quot;</span>, <span class="s">&quot;TypeCastError&quot;</span>, <span class="s">&quot;Unicode&quot;</span>, <span class="s">&quot;Union&quot;</span>, <span class="s">&quot;UploadConfiguration&quot;</span>, <span class="s">&quot;VaList&quot;</span>, <span class="s">&quot;ValidationErrorMode&quot;</span>, <span class="s">&quot;Validator&quot;</span>, <span class="s">&quot;Value&quot;</span>, <span class="s">&quot;Vary&quot;</span>, <span class="s">&quot;Verified&quot;</span>, <span class="s">&quot;Verify&quot;</span>, <span class="s">&quot;Void&quot;</span>, <span class="s">&quot;WaitGroup&quot;</span>, <span class="s">&quot;WasiError&quot;</span>, <span class="s">&quot;WeakRef&quot;</span>, <span class="s">&quot;WebSocketConfiguration&quot;</span>, <span class="s">&quot;WinError&quot;</span>}</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The names a project's module cannot have. The app is <code>module &lt;Name&gt;</code> at the top level with <code>include Azu</code> in it, so
+a name Crystal or a library gives a class does not compile, and one of Azu's own types (<code>Cache</code>, <code>Router</code>) hides it.
+Found by building a generated web app under every such name: the ones missing here (<code><a href="../AzuCLI/Commands/Session.html">Session</a></code>, <code>Http</code>) work.</p>
+      </dd>
+      
+    
+  </dl>
 
 
 

@@ -746,9 +746,10 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Mail
 
-- **Mailers (opt-in: `azu/mail`).** `Azu::Mailer` renders an email's HTML and text bodies from Jinja templates; `Azu::Mail::Message` writes the MIME document, attachments included, and refuses addresses and headers that would inject recipients. [Mail](/azu/reference/api/mail), [Send email](/azu/how-to/mail/send-email).
-- **Transports.** SMTP with required TLS and verified certificates, a log transport for development and an in-memory one for specs (`Azu::Mail.deliveries`). A production app without a real transport refuses to boot. [Mail](/azu/reference/api/mail#transports).
-- **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success. [Mail](/azu/reference/api/mail#queued-delivery).
+- **Mailers (opt-in: `azu/mail`).** `Azu::Mailer` renders an email's HTML and text bodies from Jinja templates; `Azu::Mail::Message` writes the MIME document, attachments and inline images included, and refuses addresses and headers that would inject recipients. [Mail](/azu/reference/api/mail), [Send email](/azu/how-to/mail/send-email).
+- **Transports.** SMTP with required TLS and verified certificates, the HTTP APIs of Postmark, Resend, SendGrid and Amazon SES, a log transport or `.eml` files for development and an in-memory one for specs (`Azu::Mail.deliveries`, `assert_emails`). A production app without a real transport refuses to boot. [Mail](/azu/reference/api/mail#transports).
+- **Previews.** `Azu::Mail::Preview` classes show each mail with example data in the dev dashboard. [Mail](/azu/reference/api/mail)
+- **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success, or later (`in: 5.minutes`). [Mail](/azu/reference/api/mail#queued-delivery).
 
 ## Security
 
@@ -17537,6 +17538,8 @@ To read real mail locally, run a mail catcher and point `MAIL_URL` at it:
 MAIL_URL="smtp://localhost:1025?tls=none"
 ```
 
+Without a catcher, `MAIL_URL="file:tmp/mails"` writes each message as an `.eml` file that a mail program opens.
+
 </div>
 
 
@@ -17548,11 +17551,11 @@ With `CRYSTAL_ENV=test` (or `pipeline`, the name Azu gives a CI run) messages ar
 
 <!-- skip -->
 ```crystal
-it "welcomes a new user" do
-  Azu::Mail.clear_deliveries
-  UserMailer.new.welcome("Ada", "ada@example.com").deliver
+require "azu/mail/testing"
+include Azu::Mail::TestHelper
 
-  mail = Azu::Mail.deliveries.first
+it "welcomes a new user" do
+  mail = assert_emails(1) { UserMailer.new.welcome("Ada", "ada@example.com").deliver }.first
   mail.subject.should eq("Welcome, Ada")
   mail.html.to_s.should contain("Welcome, Ada.")
 end
@@ -17572,6 +17575,10 @@ MAIL_URL="smtp://apikey:secret@smtp.example.com:587"
 MAIL_FROM="Blog <noreply@example.com>"
 ```
 
+Postmark, Resend, SendGrid and Amazon SES can also be used through their HTTP APIs, for hosts that block SMTP: require
+the module, for example `azu/mail/postmark`, and set `MAIL_URL="postmark:SERVER_TOKEN"`. See
+[Transports](/azu/reference/api/mail#transports).
+
 Without `MAIL_URL` a production app refuses to start instead of dropping mail.
 
 </div>
@@ -17580,11 +17587,42 @@ Without `MAIL_URL` a production app refuses to start instead of dropping mail.
 </div>
 
 
+## Link to the app and show an image
+
+A mail needs full addresses. Set `PUBLIC_URL="https://example.com"` and use `absolute_url` in the template; an image
+that travels with the message is named by its content id:
+
+```jinja
+<img src="cid:logo.png" alt="Blog">
+<a href="{{ absolute_url("/account") }}">Your account</a>
+```
+
+```crystal
+UserMailer.new.welcome("Ada", "ada@example.com")
+  .inline("logo.png", File.read("public/logo.png"), "image/png")
+  .deliver
+```
+
+## See a mail while you write it
+
+A preview is a mail built from example data. With the [dev dashboard](/azu/how-to/performance/use-dev-dashboard) mounted, its
+Mail tab lists every preview and opens each with its headers, HTML and text:
+
+```crystal
+class UserMailerPreview < Azu::Mail::Preview
+  def welcome : Azu::Mail::Message
+    UserMailer.new.welcome("Ada", "ada@example.com")
+  end
+end
+```
+
+Reload the page after a change to the template.
+
 ## Send from a background job
 
 An SMTP conversation takes time the request should not wait for. With [JoobQ](/azu/how-to/jobs/background-jobs), require
 `azu/mail/joobq`, register `Azu::Mail::DeliveryJob` on the `mail` queue and call `deliver_later` instead of
-`deliver`. The [Mail reference](/azu/reference/api/mail#queued-delivery) has the setup.
+`deliver`; `deliver_later(in: 1.hour)` waits first. The [Mail reference](/azu/reference/api/mail#queued-delivery) has the setup.
 
 ## See also
 
@@ -26401,6 +26439,15 @@ URL (a scheme other than http, https, mailto or tel, such as `javascript:`):
 {{ link_to("Back", back_url(fallback="/posts")) }}
 ```
 
+### absolute_url
+
+A path as a full address, for links in mail and feeds: `config.public_url` (`PUBLIC_URL`) followed by the path. The
+request's `Host` is never used.
+
+```jinja
+<a href="{{ absolute_url("/account") }}">Your account</a>
+```
+
 ---
 
 ## Type-safe endpoint helpers
@@ -30261,7 +30308,7 @@ Azu::Jobs.install # after JoobQ.configure, before JoobQ.forge
 | `Azu::Jobs.install` | Adds `Azu::Jobs::Middleware` to JoobQ's pipeline and subscribes `Azu::Jobs::Events` to JoobQ's events. Calling it again changes nothing |
 | `Azu::Jobs::Traced` | A job that includes it carries the id of the request that built it |
 | `Azu::Jobs::Middleware` | Runs every job inside an `Azu::RequestContext` and records the run |
-| `Azu::Jobs.enqueue_later(job)` | Holds the job until the response is a success |
+| `Azu::Jobs.enqueue_later(job, in: nil)` | Holds the job until the response is a success; `in: 5.minutes` runs it that much later |
 | `Azu::Jobs::Handler` | The handler that holds and releases those jobs |
 | `Azu::JobStore` | The recent jobs of this process, read by the exception page, the dev dashboard and `azu dev` |
 
@@ -30343,6 +30390,9 @@ handlers = [
 
 `enqueue_later` returns true when the job was held. It returns false and enqueues at once when there is nothing to
 hold it: outside a request, or when `Azu::Jobs::Handler` is not in the handler chain.
+
+With `in:` the job goes to JoobQ's delayed jobs instead of its queue, and becomes due that long after the call. The delay
+is added to the job's expiry, so a job never expires while it waits.
 
 The jobs are enqueued after the endpoint has returned. If the queue cannot be reached at that moment the response is
 not changed: the failure is logged as an error (`azu.jobs`) and the remaining jobs are still tried. Use
@@ -32024,6 +32074,7 @@ so set environment variables before that (or assign in code).
 | `port` | `Int32` | `4000` | `PORT` |
 | `host` | `String` | `"127.0.0.1"` in development, `"0.0.0.0"` in every other environment | `HOST` |
 | `trusted_proxies` | `Array(String)` | `[]` | `TRUSTED_PROXIES` (comma separated IP addresses and CIDR blocks): the reverse proxies whose `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are believed, by the template variables `client_ip`, `secure` and `current_url` and by `Handler::Throttle` built without `trusted_proxies:`. Nothing a client sends is believed otherwise. A catch-all block raises |
+| `public_url` | `String?` | none | `PUBLIC_URL`: where people reach the app (`https://example.com`), what `Azu.absolute_url(path)` and the template function `absolute_url` start with. Without it they use `http://localhost:<port>`, and raise in a strict environment. A query, fragment or user name in it raises |
 | `port_reuse?` | `Bool` | `true` | `PORT_REUSE` (`"true"` enables) |
 | `threads` | `Int32` | `1` | `SERVER_THREADS`: the threads that serve connections, see [Threads](#threads) |
 | `shutdown_timeout` | `Time::Span` | `30.seconds` | `SHUTDOWN_TIMEOUT` (seconds, never below 0) |
@@ -33546,6 +33597,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](/azu/how-to/errors/debug-exceptions#find-every-error-in-the-dev-dashboard) |
+| `GET {path}/mail/preview?name=<preview>` | One [mail preview](/azu/reference/api/mail#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | Any other path | Passed to the next handler |
 
 These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
@@ -33557,7 +33609,7 @@ Two tabs show the opt-in subsystems when the app loads them:
 
 | Tab | Shows | Source |
 | --- | --- | --- |
-| Mail | The last 100 deliveries of [`azu/mail`](/azu/reference/api/mail), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
+| Mail | The last 100 deliveries of [`azu/mail`](/azu/reference/api/mail), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](/azu/reference/api/mail#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Features | Every flag of [`azu/features`](/azu/reference/api/features): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools
@@ -33610,7 +33662,38 @@ end
 * A run cannot be stopped, and one that computes without waiting for IO holds up the app's requests.
 * A task is offered in development only. A name can be defined once; a second definition raises `ArgumentError`.
 
-The two runners execute code, so they answer only the dashboard's own page in a browser on the machine that runs the
+**A tab of your own**, or of a library, is a class and one call:
+
+```crystal
+require "azu"
+require "azu/dev"
+
+class QueuePanel < Azu::Dev::Panel
+  def content : Nil
+    card "Queue", "clock" do
+      paragraph "3 jobs wait"
+      action_button "Empty it", "empty", confirm: "Drop every waiting job?"
+    end
+  end
+
+  def perform(action : String, value : String) : String
+    return super unless action == "empty"
+    "Emptied"
+  end
+end
+
+Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Tools") { QueuePanel.new }
+```
+
+* `content` has the Markup DSL, which escapes every value, and the dashboard's widgets: `card`, `data_table`, `badge`,
+  `facts`, `kpi`, `code_block`, `empty_state`. A new panel is made for each page and each live refresh, so read the data
+  in there. A panel that raises shows the error in its own tab.
+* `count` is the small number next to the tab's label.
+* `action_button(label, action, value, confirm:)` calls `perform` and shows the sentence it returns; raise
+  `Azu::Dev::Panel::Refused` to say why not. Start long work in a fiber or a process and return: the request waits.
+* An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
+
+The runners and the panels' buttons execute code, so they answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
 address of another machine in `X-Forwarded-For` or `Forwarded`. Everyone else gets `403`. That includes a browser outside
 the container the app runs in.
@@ -33809,7 +33892,7 @@ Azu::Dev::IntegrationEvents.delivery("WelcomeMailer", "delivered")
 
 These APIs do nothing outside development. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
 
-Deliveries made through [`azu/mail`](/azu/reference/api/mail) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. With [`azu/features`](/azu/reference/api/features) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
+Deliveries made through [`azu/mail`](/azu/reference/api/mail) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/features`](/azu/reference/api/features) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
 
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.
 
@@ -34228,7 +34311,7 @@ The errors array contains up to ten reports from the existing development rescue
 
 `require "azu/mail"` adds email: mailers that render Jinja templates, a message type that writes its own MIME
 document, and transports that deliver it. It is opt-in (`require "azu"` alone does not load it) and needs no
-extra shard. It sends mail; it does not receive it, and it has no provider HTTP APIs: delivery is SMTP.
+extra shard. It sends mail, over SMTP or a provider's HTTP API; it does not receive it.
 
 <!-- prelude -->
 ```crystal
@@ -34257,7 +34340,7 @@ directories. One of the two is enough; with both the message is `multipart/alter
 |---|---|---|
 | `Mailer.new(config = Azu.current_config)` | the mailer | `config` supplies the templates and the default sender |
 | `default from:, reply_to:` (macro) | | the sender and reply address of every message this mailer builds |
-| `mail(to:, subject:, template:, data: nil, from: nil, cc: nil, bcc: nil, reply_to: nil)` | `Mail::Message` | `to`, `cc` and `bcc` take a `String`, an `Address` or a list of either |
+| `mail(to:, subject:, template:, data: nil, from: nil, cc: nil, bcc: nil, reply_to: nil, attachments: [])` | `Mail::Message` | `to`, `cc` and `bcc` take a `String`, an `Address` or a list of either; `attachments` takes `Mail::Attachment`s |
 
 ### `Azu::Mail::Message`
 
@@ -34265,11 +34348,12 @@ directories. One of the two is enough; with both the message is `multipart/alter
 |---|---|---|
 | `Message.new(to:, subject:, from: nil, cc: nil, bcc: nil, reply_to: nil, text: nil, html: nil)` | the message | for mail that needs no template |
 | `attach(filename, content, content_type = "application/octet-stream")` | `self` | `content` is `Bytes` or a `String` |
+| `inline(filename, content, content_type, cid = filename)` | `self` | a file the HTML body shows with `<img src="cid:logo.png">` |
 | `header(name, value)` | `self` | an extra header; the message's own (`From`, `Subject`, `Content-Type`, ...) cannot be replaced |
 | `recipients` | `Array(Mail::Address)` | `to`, `cc` and `bcc`, each address once |
-| `validate!` | `Nil` | raises `InvalidMessage` unless there is a sender, a recipient, a one-line subject and a body |
+| `validate!` | `Nil` | raises `InvalidMessage` unless there is a sender, a recipient, a one-line subject and a body, and an HTML body when there are inline files |
 | `deliver(transport = Azu::Mail.config.transport)` | `Nil` | sends now; raises what the transport raises |
-| `deliver_later(queue = Azu::Mail.config.queue)` | `Bool` | with `require "azu/mail/joobq"`; see [Queued delivery](#queued-delivery) |
+| `deliver_later(queue = Azu::Mail.config.queue, in: nil)` | `Bool` | with `require "azu/mail/joobq"`; see [Queued delivery](#queued-delivery) |
 | `to_rfc822` | `String` | the message as it travels |
 
 ### `Azu::Mail::Address`
@@ -34283,10 +34367,16 @@ cannot add recipients or headers.
 | Transport | Delivers | Chosen by |
 |---|---|---|
 | `Transport::Smtp` | over SMTP | `MAIL_URL=smtp://...` or `smtps://...` |
+| `Transport::Postmark` | over Postmark's API | `require "azu/mail/postmark"` and `MAIL_URL=postmark:SERVER_TOKEN`; `?stream=broadcasts` names a message stream |
+| `Transport::Resend` | over Resend's API | `require "azu/mail/resend"` and `MAIL_URL=resend:API_KEY` |
+| `Transport::SendGrid` | over SendGrid's API | `require "azu/mail/sendgrid"` and `MAIL_URL=sendgrid:API_KEY` |
+| `Transport::Ses` | over Amazon SES's API v2 | `require "azu/mail/ses"` and `MAIL_URL=ses:eu-west-1`, with `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and, for a temporary key, `AWS_SESSION_TOKEN`; `?configuration_set=NAME` |
 | `Transport::Log` | nothing; logs the subject and recipients at `info`, the body at `debug` | `MAIL_URL=log:`, and the default outside a test process |
+| `Transport::File` | nothing; writes each message to a directory as an `.eml` file | `MAIL_URL=file:tmp/mails` |
 | `Transport::Memory` | nothing; keeps the messages for `Azu::Mail.deliveries` | `MAIL_URL=memory:`, and the default in a test process (`CRYSTAL_ENV=test` or `pipeline`) |
 
-A transport of your own subclasses `Azu::Mail::Transport` and implements `deliver(message : Message) : Nil`.
+A transport of your own subclasses `Azu::Mail::Transport` and implements `deliver(message : Message) : Nil`. With
+`Azu::Mail::Transport.register("name") { |value, from| ... }` it is chosen by `MAIL_URL=name:value`.
 
 ### `Azu::Mail`
 
@@ -34295,6 +34385,24 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 | `Azu::Mail.config` | `Mail::Configuration` | the current app's `config.mail` |
 | `Azu::Mail.deliveries` | `Array(Mail::Message)` | what the `Memory` transport holds; empty with another transport |
 | `Azu::Mail.clear_deliveries` | `Nil` | |
+
+### `Azu::Mail::Preview`
+
+A subclass has one public method without arguments per preview, which returns a `Mail::Message`. `UserMailerPreview`
+with a method `welcome` is listed as `UserMailer#welcome` in the dev dashboard's Mail tab. The method runs each time the
+page opens, so it must not deliver the message or write anything. Previews are shown in development only.
+
+### `Azu::Mail::TestHelper`
+
+`require "azu/mail/testing"` in a spec and include the module. Both need the `Memory` transport, the default in a test
+process.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `assert_emails(count, &)` | `Array(Mail::Message)` | fails unless the block delivers exactly `count` messages; returns them in order |
+| `assert_no_emails(&)` | `Nil` | |
+
+`deliver_later` delivers when the job runs, so neither counts a message that is only queued.
 
 ## Options
 
@@ -34311,10 +34419,16 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 | `smtp://user:password@host:587` | STARTTLS, required |
 | `smtps://user:password@host` | TLS from the first byte, port 465 |
 | `smtp://localhost:1025?tls=none` | no TLS, for a local mail catcher |
+| `file:tmp/mails` | none: `.eml` files in that directory, which a mail program opens |
 
 ## Behavior
 
 - **Escaping.** The `.html.jinja` template is autoescaped like a page. The `.text.jinja` template is not.
+- **Links.** `{{ absolute_url("/account") }}` in a template is a full address below the `public_url` of the mailer's
+  configuration (`PUBLIC_URL`). It never comes from a request, whose `Host` header the client chooses.
+- **Layouts.** A template extends a layout like any page: `{% extends "layouts/mailer.html.jinja" %}`.
+- **Inline files.** The HTML body and its `inline` files travel as one `multipart/related` part. A content id has letters,
+  digits, `.`, `_`, `+` and `-`; give `cid:` when the file name has others.
 - **Sender.** A message without `from` takes the mailer's `default from:`, then `config.mail.from`. Without any,
   `deliver` raises `InvalidMessage`.
 - **`Bcc`.** `bcc` addresses receive the message and are not written into it.
@@ -34324,12 +34438,21 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 - **Errors.** `Transport::Smtp` raises `Azu::Mail::DeliveryError`. `retry?` is true for a `4xx` answer or a network
   failure, false for a `5xx` answer or a certificate that was not accepted. The message never quotes the
   server's answer. Once the server has accepted the message, a failure while saying goodbye is not an error.
+- **Provider APIs.** They follow the same rule: `retry?` is true for `408`, `429`, `5xx`, a network failure and an answer
+  that did not come within 30 seconds (`transport.deadline`), false for anything else the provider refuses. The error
+  names the status and the provider's error code, never its sentence, which can quote an address. No redirect is
+  followed. An answer that got lost can mean that the message was sent, so a retry can send it twice.
+- **SES keys.** Only the three variables are read: a key from an instance or container role is not looked up. Pass
+  `Cloud::Credentials` to `Transport::Ses.new` to use one, and replace the transport before it expires.
 - **Boot check.** In a strict environment (`production` and `staging` by default) `App#start` raises
-  `Configuration::BootError` when the transport is `Log` or `Memory`: mail would be lost silently. A process
+  `Configuration::BootError` when the transport is `Log`, `File` or `Memory`: mail would be lost silently. A process
   started with `CRYSTAL_ENV=test` or `pipeline` is exempt.
 - **Instrumentation.** Each attempt is reported to `Azu::Instrumentation.on_mail` as a `MailEvent`: the mailer's
   name, the transport, the number of recipients, the outcome and the duration. It carries no address, subject
   or body. With `azu/dev` the dev dashboard's Mail tab lists the deliveries.
+- **Previews.** The HTML body is shown in a frame without scripts, forms or access to the dashboard; inline files are put
+  in place of their `cid:`. A message that could not be sent as it is says why. A preview that raises answers with the
+  exception page.
 
 ### Queued delivery
 
@@ -34351,12 +34474,12 @@ UserMailer.new.welcome("Ada", "ada@example.com").deliver_later
 The rendered message is stored in the job, attachments included, so the worker sends exactly what the request
 rendered and needs no template. `deliver_later` follows
 [`Azu::Jobs.enqueue_later`](/azu/reference/api/joobq-bridge): inside a request the job is enqueued once the response is a
-success. The job raises a `DeliveryError` that is worth a retry, so JoobQ retries it, and logs and drops one
+success. `deliver_later(in: 5.minutes)` sends it that much later. The job raises a `DeliveryError` that is worth a retry, so JoobQ retries it, and logs and drops one
 that is not.
 
 ## Limits
 
-- No inline images (`cid:` parts), no DKIM signing and no connection reuse: each delivery opens one SMTP
+- No DKIM signing and no connection reuse: each delivery opens one SMTP
   connection. Sign and pool at the relay.
 - A queued message lives in Redis until it is sent, body and attachments included. Keep large attachments out
   of `deliver_later`.
@@ -39322,7 +39445,7 @@ Each tab shows one database's `shard.yml` dependencies, `require` lines, and the
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
   sqlite3:
     github: crystal-lang/crystal-sqlite3
 ```
@@ -39343,7 +39466,7 @@ CQL::Adapter::SQLite # "sqlite3://./db/app.db"
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
   # No driver shard: CQL ships its own PostgreSQL driver
 ```
 
@@ -39374,7 +39497,7 @@ If your app requires the `pg` shard anywhere, that shard serves `postgres://` UR
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
   mysql:
     github: crystal-lang/crystal-mysql
 ```
@@ -39395,7 +39518,7 @@ CQL::Adapter::MySql # "mysql://app:secret@localhost:3306/app"
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
   # No driver shard: CQL's PostgreSQL driver also serves CockroachDB
 ```
 
@@ -39517,7 +39640,7 @@ Add to `shard.yml`:
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
   sqlite3:
     github: crystal-lang/crystal-sqlite3
 ```
@@ -39921,7 +40044,7 @@ Add CQL to `shard.yml` and keep your existing driver; PostgreSQL needs no extra 
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
 ```
 
 ```bash
@@ -40288,7 +40411,7 @@ Add to `shard.yml`:
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.2
+    version: ~> 1.3
   sqlite3:
     github: crystal-lang/crystal-sqlite3
 ```
@@ -42623,6 +42746,8 @@ User.count_only_deleted      # same as User.only_deleted.count
 User.only_deleted.where(name: "Ada").order_by(deleted_at: :desc).all
 ```
 
+Associations hide soft-deleted records too, read lazily or preloaded. To read them, start from the model: `Comment.with_deleted.where(post_id: post.id)`.
+
 ## Delete Permanently
 
 ```crystal
@@ -44336,7 +44461,10 @@ user.posts.exists?(published: true)   # => Bool
 user.posts.where(published: true).order_by(id: :desc).limit(5).all
 user.posts.where { title.starts_with("H") }.pluck(:title, as: String)
 user.posts.query.ids         # query: the scoped relation, for any other query method
-# The association does not hide soft-deleted posts (Post.query does): add where(deleted_at: nil)
+
+# Soft-deleted posts and those outside Post's default_scope are hidden, here and in preload.
+# To read them, start from the model:
+Post.unscoped.where(user_id: user.id) # a soft-deletable Post also has with_deleted and only_deleted
 
 User.preload(:posts).all    # one extra query per chunk of the bind limit
 ```
@@ -44470,7 +44598,7 @@ With `dependent: :destroy`, `clear` calls each post's `delete!` in one transacti
 
 ## When the Parent Is Deleted
 
-`dependent:` chooses what `user.delete!` does with the user's posts. It reads them from the database, so it covers posts never loaded or added since `user.posts` was loaded:
+`dependent:` chooses what `user.delete!` does with the user's posts. It reads them from the database, so it covers posts never loaded or added since `user.posts` was loaded, and posts the association hides (outside `Post`'s `default_scope`, or soft deleted). `clear` covers those too:
 
 | `dependent:` | Effect on the posts |
 |---|---|
@@ -44678,6 +44806,8 @@ post.tags.find_by(name: "Crystal")  # => Tag?
 post.tags.exists?(name: "Crystal")  # => Bool
 crystal.posts.map(&.title)          # => ["Hello"]
 ```
+
+`tags_count`, `tags_any?`, `tags_include?` and `tags_ids` answer for the tags `post.tags` loads, without loading them: a tag linked by two join rows counts once, and a join row whose tag no longer exists, is soft deleted or is outside the tag's `default_scope` does not count. `remove_tag`, `clear` and `dependent:` cover the hidden tags too.
 
 ## Unlink Records
 
@@ -45683,7 +45813,7 @@ User.order_by(created_at: :desc, name: :asc)
 # ... ORDER BY users.created_at DESC, users.name ASC
 ```
 
-The untyped `order(name: :asc)` works too, without the compile-time check.
+The untyped `order(name: :asc)` works too, without the compile-time check. Both take the direction as text too (`order(name: "desc")`); anything but a direction raises `ArgumentError`.
 
 Add `_nulls_first` or `_nulls_last` to place NULLs (SQLite 3.30 or later) (MySQL has no `NULLS` clause, so CQL sorts on `IS NULL` first there):
 
@@ -46101,8 +46231,8 @@ Where it applies:
 | Applies | Does not apply |
 | :--- | :--- |
 | Every query from the model class: `where`, `find`, `find_by`, `count`, `exists?`, `pluck`, `update_all(**)`, `delete_all` on a relation | `Post.unscoped`, which also drops the soft-delete filter |
-| `has_one` and `belongs_to` readers, `preload`, many-to-many lookups | A `has_many` collection read lazily (`user.posts`), as with soft deletes: add the condition after it |
-| `with_deleted` and `only_deleted` on a soft-deletable model | Reading back a created row, `reload!`, `uniqueness:` checks and `dependent:` deletes, which see every row |
+| Associations, read lazily or with `preload` or `eager_load`, and a collection's `update_all` | Reading back a created row, `reload!`, `uniqueness:` checks, a collection's `clear` and its `dependent:` deletes, which see every row (a `has_one`'s `dependent:` does apply it) |
+| `with_deleted` and `only_deleted` on a soft-deletable model | |
 | | On a model that is not soft-deletable, the class methods `Post.delete!(id)`, `Post.update_all(hash)` and `Post.delete_all`, which write whatever rows the key or table names |
 
 `default_scope` does not set attributes on new records: `Post.create!` writes what you pass, and returns the record
@@ -46157,7 +46287,7 @@ Post.page(3, per_page: 25)  # rows 51-75; SELECT ... FROM posts LIMIT ? OFFSET ?
 Post.per_page(5)            # the first 5 rows; SELECT ... FROM posts LIMIT ?
 ```
 
-They read the whole table with no `WHERE` and no `ORDER BY`. To page a filtered or ordered query, use `limit` and `offset` as above. A page, a page size or a cursor `limit` below 1 raises `ArgumentError`.
+They read the whole table with no `WHERE` and no `ORDER BY`. To page a filtered or ordered query, use `limit` and `offset` as above. A page, a page size or a cursor `limit` below 1 raises `ArgumentError`; a page past the last row is empty, however large its number.
 
 ## Return Page Metadata
 
@@ -46165,7 +46295,7 @@ They read the whole table with no `WHERE` and no `ORDER BY`. To page a filtered 
 def paginate(query, page : Int32 = 1, per_page : Int32 = 10)
   total = query.count # SELECT COUNT(*) ..., without the ORDER BY
   {
-    items:       query.limit(per_page).offset((page - 1) * per_page).all,
+    items:       query.limit(per_page).offset(CQL::Paging.offset(page, per_page)).all,
     page:        page,
     total:       total,
     total_pages: (total / per_page).ceil.to_i,
@@ -46179,6 +46309,8 @@ result[:total]            # => 20
 result[:total_pages]      # => 3
 result[:page] < result[:total_pages] # => true: there is a next page
 ```
+
+`CQL::Paging.offset(page, per_page)` is `(page - 1) * per_page`, except that a page number too large for an `Int32` offset gives the largest offset (and so no rows) instead of raising `OverflowError`.
 
 ## Read Page Parameters Safely
 
@@ -56464,7 +56596,7 @@ Done means implemented and covered by the spec listed. Partial names what is mis
 | not (block form — grouped NOT clause) | Done | `spec/expression/predicates_spec.cr` | — | — |
 | merge (combining query relations) | Done | `spec/patterns/active_record/query_builder_spec.cr` | — | — |
 | named scopes | Done | `spec/patterns/active_record/scopes_spec.cr` | — | — |
-| default_scope | Partial | `spec/patterns/active_record/default_scope_spec.cr` | Not applied by a lazily read has_many collection; does not set attributes on new records; not on model subclasses. | Phase 4 (query parity) |
+| default_scope | Partial | `spec/patterns/active_record/default_scope_spec.cr` | Does not set attributes on new records; not on model subclasses. | Phase 4 (query parity) |
 | unscoped | Partial | `spec/patterns/active_record/default_scope_spec.cr` | Model.unscoped only; no block form that lifts the scope for the queries run inside it. | Phase 4 (query parity) |
 | unscope (remove specific query clauses) | Done | `spec/patterns/active_record/queryable_spec.cr`, `spec/patterns/active_record/query_builder_spec.cr` | — | — |
 | extending (adding methods to a relation at runtime) | N/A | — | Ruby runtime module extension; Crystal types are closed at compile time (scopes add relation methods instead). | — |
@@ -86732,7 +86864,7 @@ azu g component UserCard name:string --dry-run
 azu g component UserCard name:string age:int32 active:bool tags:array
 ```
 
-Each attribute is `name:type`. Unknown types become `String`. The types and defaults are in the table below.
+Each attribute is `name:type`. An unknown type is refused. The types and defaults are in the table below; a `?` after the type (`int32?`) makes the property nilable, without a default.
 
 </Tab>
 
@@ -86765,12 +86897,11 @@ azu g component UserCard name:string --dry-run   # list the file, write nothing
 | `float32` | `Float32` | none |
 | `float64`, `float` | `Float64` | none |
 | `bool`, `boolean` | `Bool` | `false` |
-| `time`, `datetime` | `Time` | none |
-| `date` | `Date` | none |
+| `time`, `datetime`, `date` | `Time` | none |
 | `array` | `Array(String)` | `[] of String` |
 | `hash` | `Hash(String, String)` | `{} of String => String` |
 | `json` | `JSON::Any` | none |
-| anything else | `String` | none |
+| `uuid` | `UUID` | none |
 
 ## Realistic output
 
@@ -87898,7 +88029,7 @@ Origins are checked against `WEBSOCKET_ALLOWED_ORIGINS`, and messages above `WEB
 # Mailer
 
 `azu generate mailer` writes a mailer on azu's `azu/mail`: a class with one method per email, an HTML and a
-text template for each, and the initializer that loads mail.
+text template for each, a preview, a spec, and the layout and initializer all mailers share.
 
 ## Overview & visual demo
 
@@ -87908,6 +88039,7 @@ text template for each, and the initializer that loads mail.
 flowchart LR
   A["azu g mailer User welcome"] --> B["src/mailers/user_mailer.cr"]
   A --> C["public/templates/mailers/user/welcome.html.jinja and .text.jinja"]
+  A --> P["src/mailers/previews/user_mailer_preview.cr"]
   A --> D["src/initializers/mail.cr (once)"]
   B --> E["UserMailer.new.welcome(to).deliver"]
   E --> F["MAIL_URL: SMTP, or the log in development"]
@@ -87955,7 +88087,11 @@ public/templates/mailers/user/welcome.html.jinja
 public/templates/mailers/user/welcome.text.jinja
 public/templates/mailers/user/password_reset.html.jinja
 public/templates/mailers/user/password_reset.text.jinja
-src/initializers/mail.cr          once; later mailers leave it alone
+src/mailers/previews/user_mailer_preview.cr
+spec/mailers/user_mailer_spec.cr
+public/templates/mailers/layout.html.jinja     once; later mailers leave it alone
+public/templates/mailers/layout.text.jinja     once
+src/initializers/mail.cr                       once
 .env.example                      MAIL_URL and MAIL_FROM, commented, once
 ```
 
@@ -87976,6 +88112,10 @@ class UserMailer < Azu::Mailer
   end
 end
 ```
+
+The templates extend `mailers/layout.html.jinja` and `mailers/layout.text.jinja`: change those for a header, footer or
+style every mail has. The preview shows each mail with example data in the Mail tab of `/dev-dashboard` and with
+[`azu mail:preview`](/cli/command-reference/azu-mail). It is left out when the project's azu has no previews yet.
 
 Add parameters to a method and pass them in `data:`; the templates read them by name. The HTML template is
 escaped like a page.
@@ -90042,6 +90182,7 @@ azu serve
 | `azu contracts:accept` | Pin the app's promises in `azu.contracts.lock` after a person has read the changes | [verify](/cli/command-reference/azu-verify#a-promise-changed) |
 | `azu db:*` | Create, migrate, roll back, seed and inspect the database | [database](/cli/command-reference/azu-db) |
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
+| `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
@@ -90271,7 +90412,7 @@ azu new shop --db mysql --yes
 | `--yes` | No prompts: take the defaults and the flags | off |
 | `--ui MODE` | `rich` (wizard and cards), `plain` (lines) or `json` (NDJSON events) | `rich` on a terminal |
 
-Names must start with a letter and contain only letters, digits, `_` and `-`. They cannot start or end with `-` or `_`, cannot be a Crystal keyword, and must give a valid module name. An existing directory is never overwritten.
+Names must start with a letter and contain only letters, digits, `_` and `-`. They cannot start or end with `-` or `_`, cannot be a Crystal keyword, and must give a valid module name. A module name Crystal or Azu already has (`Log`, `Json`, `Cache`) is refused: keep the project name and choose the module with `--module`. An existing directory is never overwritten.
 
 ## Realistic output
 
@@ -90764,11 +90905,11 @@ On a terminal, `azu generate` shows what it is about to do before it does it:
 
 1. The generator runs in a copy of the project in the temp directory. `lib/` is linked; `bin/`, `.git/`, `node_modules/`, `tmp/`, `log/`, `.crystal/`, `.shards/` and database files (`*.db`, `*.sqlite3`) are left out.
 2. A file list shows every file it would create (`+`) and change (`~`), with the selected file or its diff on the right. Meanwhile the copy is type-checked with `crystal build --no-codegen`, and the result shows under the list.
-3. Enter writes exactly the files shown, each through a temporary file and a rename. Esc writes nothing.
+3. Enter writes exactly the files shown, each through a temporary file and a rename. Esc writes nothing. If a file in the list was edited while the preview was open, nothing is written: run the generator again.
 
 `azu generate` with no arguments opens a menu on a terminal (the generator, then its name and fields, then the same preview). Without a terminal it prints the help.
 
-Every write through the preview keeps an undo record in `$XDG_STATE_HOME/azu` (default `~/.local/state/azu`), outside the project. `azu undo` reverts the most recent one: it deletes the files it created and puts back the files it changed. `azu undo --list` lists the records, `azu undo --dry-run` shows what it would do, and `azu undo --help` shows the options.
+Every write through the preview keeps an undo record in `$XDG_STATE_HOME/azu` (default `~/.local/state/azu`), outside the project. `azu undo` reverts the most recent one: it deletes the files it created and puts back the files it changed. A changed file you edited since is left alone; its original is kept, and `azu undo` prints where. `azu undo --list` lists the records, `azu undo --dry-run` shows what it would do, and `azu undo --help` shows the options.
 
 </details>
 
@@ -91896,6 +92037,8 @@ The checks, in the order they run:
 | `docker`       | Docker is installed. Only a warning when the project has a `Dockerfile`.                                          |
 | `gitignore`    | `.env`, if present, is git-ignored. A tracked `.env` fails.                                                       |
 | `agents`       | Says whether the project has an `AGENTS.md` (optional). Warns when `.mcp.json` starts an azu server that is not installed. |
+| `mail`         | Only in a project that loads `azu/mail`: `MAIL_URL` names a transport azu knows and the app requires. In production and staging mail that is only recorded fails. |
+| `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -92284,7 +92427,7 @@ The first of these that is set wins:
 | `AZU_DB_ADAPTER`                                             | The adapter. Without it, the driver in `shard.yml` decides (`pg`, then `sqlite3` or `mysql`) |
 | `AZU_DB_POOL_SIZE`, `AZU_DB_POOL_TIMEOUT`, `AZU_DB_CHECKOUT_TIMEOUT` | Pool size (10) and timeouts in seconds (5)   |
 
-Without a name, the database is `<project>_<environment>`, from the name of the current directory. The environment is `AZU_ENV`, then `CRYSTAL_ENV`, then `development`. Before the command starts, the CLI loads the project's `.env` files for that environment. A variable already set in the shell wins over them.
+Without a name, the database is `<project>_<environment>`: the name the project's CQL initializer falls back to, else the one in `shard.yml`, else the current directory. The environment is `AZU_ENV`, then `CRYSTAL_ENV`, then `development`. Before the command starts, the CLI loads the project's `.env` files for that environment. A variable already set in the shell wins over them. A command that destroys data (`db:drop`, `db:create --force`, `db:reset`, `db:rollback`, `db:schema:load --force`) refuses to run with exit `2` when that would turn `--env` around: `--env` was given, a `DATABASE_URL` is set in the shell, and the project's files name another database for that environment.
 
 ### azu db:create
 
@@ -92315,7 +92458,7 @@ azu db:drop --force
 | `--force`         | `-f`  | Do not ask first                         | off     |
 | `--env ENV`       | `-e`  | As for `db:create`                       | environment |
 
-It asks `Are you sure you want to drop database '<name>'? [y/N]:` unless `--force` is set. On PostgreSQL and MySQL it runs CQL's `CQL::Database.drop` in a script compiled in the project; on PostgreSQL with `force: true`, which ends the other connections first (`WITH (FORCE)`, PostgreSQL 13 or later). CQL refuses to drop a database in a protected environment (`production` by default) unless `CQL_ALLOW_DESTRUCTIVE=1` is set; `db:reset` drops too, so the same applies. On SQLite it deletes the file and its `-wal`, `-shm` and `-journal` files.
+It asks `Are you sure you want to drop database '<name>'? [y/N]:` unless `--force` is set. On PostgreSQL and MySQL it runs CQL's `CQL::Database.drop` in a script compiled in the project; on PostgreSQL with `force: true`, which ends the other connections first (`WITH (FORCE)`, PostgreSQL 13 or later). In the `production` environment it is refused, with every adapter, unless `CQL_ALLOW_DESTRUCTIVE=1` is set; the same applies to `db:reset`, `db:create --force` and `db:schema:load --force`. CQL also refuses in the other environments the project protects (`protected_environments`), on PostgreSQL and MySQL. On SQLite it deletes the file and its `-wal`, `-shm` and `-journal` files.
 
 ### azu db:migrate
 
@@ -92331,12 +92474,14 @@ azu db:migrate --dry-run
 | `--steps N`         | `-s`  | Apply the next `N` pending migrations                                | all pending |
 | `--version N`       | `-v`  | Migrate up to version `N` (CQL's `up_to`)                            | all pending |
 | `--dry-run`         |       | List what would run. Writes nothing, creates no SQLite file          | off         |
-| `--test-rollback`   |       | Test the rollback of the latest applied migration, instead of migrating | off      |
+| `--test-rollback`   |       | Prove that every migration reverses, instead of migrating                | off      |
 | `--skip-validation` |       | Skip the migration checks that run first                             | off         |
 | `--verbose`         |       | Show the database details                                            | off         |
 | `--env ENV`         | `-e`  | As for `db:create`                                                   | environment |
 
-Before it runs anything, it validates the migration files; an error stops the run unless `--skip-validation` is set. For SQLite, a missing file is created. For PostgreSQL or MySQL the database must exist. The migrations are the `.cr` files in `src/db/migrations/`. When `src/db/schema.cr` declares the schema with `Azu::CQL.schema`, CQL's migrator regenerates it from the database after migrating (and after `db:rollback`), under the same declaration: edit the database with a migration, not that file, since hand edits are replaced. A schema file written another way is left alone, and so is the file in a project whose cql is older than 1.2.1 (`shards update cql` after requiring `>= 1.2.8, < 2.0`). `db:verify` and `--test-rollback` never rewrite it.
+Before it runs anything, it validates the migration files; an error stops the run unless `--skip-validation` is set. For SQLite, a missing file is created. For PostgreSQL or MySQL the database must exist. The migrations are the `.cr` files in `src/db/migrations/`. When `src/db/schema.cr` declares the schema with `Azu::CQL.schema`, CQL's migrator regenerates it from the database after migrating (and after `db:rollback`), under the same declaration: edit the database with a migration, not that file, since hand edits are replaced. A schema file written another way is left alone, and so is the file in a project whose cql is older than 1.2.1 (`shards update cql` after requiring `>= 1.2.8, < 2.0`). `db:migrations:verify` and `--test-rollback` never rewrite it.
+
+`--test-rollback` applies every migration to a new, empty database, rolls them back one at a time and applies them again, then drops that database. Yours is not touched. On PostgreSQL and MySQL the user needs the right to create a database. `db:migrations:verify` does the same unless `--no-rollback` is given.
 
 ### azu db:rollback
 
@@ -92350,7 +92495,7 @@ azu db:rollback --dry-run
 | Option        | Short | Meaning                                                              | Default |
 | ------------- | ----- | -------------------------------------------------------------------- | ------- |
 | `--steps N`   | `-s`  | Roll back the last `N` applied migrations                            | `1`     |
-| `--version N` | `-v`  | Roll back every applied migration at or after version `N`            | off     |
+| `--version N` | `-v`  | Roll back every applied migration after version `N`, which stays      | off     |
 | `--dry-run`   |       | List what would be rolled back. Writes nothing                       | off     |
 | `--force`     | `-f`  | Skip the warning and the question                                    | off     |
 | `--verbose`   |       | Show the database details                                            | off     |
@@ -92372,7 +92517,7 @@ azu db:reset --force --seed
 | `--no-seed` |       | Do not seed                                                        | off     |
 | `--env ENV` | `-e`  | As for `db:create`                                                 | environment |
 
-It drops the database if it exists, creates it, runs every migration and then seeds it, unless `--no-seed` is given or the project has no seed file.
+It drops the database if it exists, creates it, runs every migration and then seeds it, unless `--no-seed` is given or the project has no seed file. A seed that fails makes the reset exit `1`.
 
 ### azu db:setup
 
@@ -92384,10 +92529,10 @@ azu db:setup --seed
 | Option      | Meaning                                                                  | Default |
 | ----------- | ------------------------------------------------------------------------ | ------- |
 | `--seed`    | Seed after the migrations                                                | off     |
-| `--no-seed` | Do not seed                                                              | off     |
+| `--no-seed` | Do not seed                                                              | on      |
 | `--env ENV` | As for `db:create`                                                       | environment |
 
-It creates the database when it is missing, then migrates. With `--seed` it runs `db:seed`, when the project has a seed file. A seed failure does not fail the setup.
+It creates the database when it is missing, then migrates. With `--seed` it runs `db:seed`, when the project has a seed file. A seed that fails makes the setup exit `1`; the database stays created and migrated.
 
 ### azu db:seed
 
@@ -92425,10 +92570,12 @@ Lists every migration with its version, name and applied time, or `pending`. On 
 
 | Command                    | Does                                                    | Options                                                                  |
 | -------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `azu db:schema:load`       | Load schema from file                                   | `--file PATH` (`-f`), `--force`, `--env` (`-e`)                          |
+| `azu db:schema:load`       | Load schema from file                                   | `--file PATH` (`-f`), `--force`, `--yes` (`-y`), `--env` (`-e`) |
 | `azu db:data:migrate`      | Run pending data migrations                             | `--version N` (`-v`), `--steps N` (`-s`), `--verbose`, `--dry-run`, `--env` (`-e`) |
 | `azu db:migrations:verify` | Verify all migrations can be applied and rolled back    | `--no-rollback`, `--verbose`, `--env` (`-e`)                             |
 | `azu db:validate`          | Validate database configuration and connectivity        | `--no-connection`, `--no-permissions`, `--no-migrations`, `--env` (`-e`) |
+
+`db:schema:load` reads `src/db/schema.cr`, or the file `--file` names. `--force` drops the schema's tables, with their rows, and creates them again; it asks first, unless `--yes` is given. A `.sql` file is run whole: on PostgreSQL and SQLite in one transaction, so a file with an error loads nothing. A PostgreSQL dump that holds rows as `COPY ... FROM stdin` needs `psql`; make it with `pg_dump --schema-only` or `--inserts` to load it here.
 
 </details>
 
@@ -92649,6 +92796,74 @@ failures are reported. For the terminal dashboard, use `azu joobq` instead.
 Clear and DLQ purge delete work. They preserve active processing lists, but deleted
 waiting jobs cannot be recovered by the CLI. Prefer pause when stopping intake.
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-mail -->
+# azu mail:preview
+
+## Overview
+
+`azu mail:preview` builds a mail from example data and shows it. It compiles and loads `src/<project>.cr` (the server is
+not started) and never sends anything. A preview is a method of an `Azu::Mail::Preview` class; `azu generate mailer`
+writes one per email to `src/mailers/previews/`.
+
+<figure><img src="../assets/terminal-ui/19-dev-commands.png" alt="The Commands panel of azu dev, listing the commands it can run"><figcaption><p>The Commands panel of <code>azu dev</code>, which lists <code>mail:preview</code> under App in a project whose azu has mail previews (the screenshot was taken before it was added).</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  CLI[azu mail:preview] --> Script[Compile a script against the app]
+  Script --> Preview["UserMailerPreview#welcome"]
+  Preview --> Mail[Headers, text and HTML]
+```
+
+::: info
+The command needs an azu that has mail previews. With an older one it says so and ends with exit code 1.
+:::
+
+## Quickstart
+
+```sh
+azu mail:preview
+azu mail:preview 'UserMailer#welcome'
+azu mail:preview 'UserMailer#welcome' --part html --output welcome.html
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `preview` | Which preview to build | list them all |
+| `--part text\|html` | The body to show | `text`, or `html` for a mail without a text body |
+| `--output FILE` | Write the body to a file, replacing it | print it |
+| `--json` | One document with the headers, both bodies and the attachments' names | off |
+
+## Realistic output
+
+```text
+Subject: Welcome
+From: App <noreply@example.com>
+To: ada@example.com
+
+Welcome
+
+This message was sent to ada@example.com.
+```
+
+A line `Cannot be sent:` says what is missing, for example a sender when `MAIL_FROM` is not set.
+
+## Do's and don'ts
+
+::: tip
+Do open the Mail tab of `/dev-dashboard` to see a mail as a mail program shows it, with its inline images.
+:::
+
+::: danger
+Don't deliver mail or write to the database in a preview: listing it does not run it, but opening it does.
+:::
+
+## See also
+
+- [Mailer generator](/cli/generators/mailer)
+- [azu doctor](/cli/command-reference/azu-doctor), which checks `MAIL_URL` and `PUBLIC_URL`
 
 ---
 

@@ -2560,7 +2560,7 @@ azu g component UserCard name:string --dry-run
 azu g component UserCard name:string age:int32 active:bool tags:array
 ```
 
-Each attribute is `name:type`. Unknown types become `String`. The types and defaults are in the table below.
+Each attribute is `name:type`. An unknown type is refused. The types and defaults are in the table below; a `?` after the type (`int32?`) makes the property nilable, without a default.
 
 </Tab>
 
@@ -2593,12 +2593,11 @@ azu g component UserCard name:string --dry-run   # list the file, write nothing
 | `float32` | `Float32` | none |
 | `float64`, `float` | `Float64` | none |
 | `bool`, `boolean` | `Bool` | `false` |
-| `time`, `datetime` | `Time` | none |
-| `date` | `Date` | none |
+| `time`, `datetime`, `date` | `Time` | none |
 | `array` | `Array(String)` | `[] of String` |
 | `hash` | `Hash(String, String)` | `{} of String => String` |
 | `json` | `JSON::Any` | none |
-| anything else | `String` | none |
+| `uuid` | `UUID` | none |
 
 ## Realistic output
 
@@ -3726,7 +3725,7 @@ Origins are checked against `WEBSOCKET_ALLOWED_ORIGINS`, and messages above `WEB
 # Mailer
 
 `azu generate mailer` writes a mailer on azu's `azu/mail`: a class with one method per email, an HTML and a
-text template for each, and the initializer that loads mail.
+text template for each, a preview, a spec, and the layout and initializer all mailers share.
 
 ## Overview & visual demo
 
@@ -3736,6 +3735,7 @@ text template for each, and the initializer that loads mail.
 flowchart LR
   A["azu g mailer User welcome"] --> B["src/mailers/user_mailer.cr"]
   A --> C["public/templates/mailers/user/welcome.html.jinja and .text.jinja"]
+  A --> P["src/mailers/previews/user_mailer_preview.cr"]
   A --> D["src/initializers/mail.cr (once)"]
   B --> E["UserMailer.new.welcome(to).deliver"]
   E --> F["MAIL_URL: SMTP, or the log in development"]
@@ -3783,7 +3783,11 @@ public/templates/mailers/user/welcome.html.jinja
 public/templates/mailers/user/welcome.text.jinja
 public/templates/mailers/user/password_reset.html.jinja
 public/templates/mailers/user/password_reset.text.jinja
-src/initializers/mail.cr          once; later mailers leave it alone
+src/mailers/previews/user_mailer_preview.cr
+spec/mailers/user_mailer_spec.cr
+public/templates/mailers/layout.html.jinja     once; later mailers leave it alone
+public/templates/mailers/layout.text.jinja     once
+src/initializers/mail.cr                       once
 .env.example                      MAIL_URL and MAIL_FROM, commented, once
 ```
 
@@ -3804,6 +3808,10 @@ class UserMailer < Azu::Mailer
   end
 end
 ```
+
+The templates extend `mailers/layout.html.jinja` and `mailers/layout.text.jinja`: change those for a header, footer or
+style every mail has. The preview shows each mail with example data in the Mail tab of `/dev-dashboard` and with
+[`azu mail:preview`](/cli/command-reference/azu-mail). It is left out when the project's azu has no previews yet.
 
 Add parameters to a method and pass them in `data:`; the templates read them by name. The HTML template is
 escaped like a page.
@@ -5870,6 +5878,7 @@ azu serve
 | `azu contracts:accept` | Pin the app's promises in `azu.contracts.lock` after a person has read the changes | [verify](/cli/command-reference/azu-verify#a-promise-changed) |
 | `azu db:*` | Create, migrate, roll back, seed and inspect the database | [database](/cli/command-reference/azu-db) |
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
+| `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
@@ -6099,7 +6108,7 @@ azu new shop --db mysql --yes
 | `--yes` | No prompts: take the defaults and the flags | off |
 | `--ui MODE` | `rich` (wizard and cards), `plain` (lines) or `json` (NDJSON events) | `rich` on a terminal |
 
-Names must start with a letter and contain only letters, digits, `_` and `-`. They cannot start or end with `-` or `_`, cannot be a Crystal keyword, and must give a valid module name. An existing directory is never overwritten.
+Names must start with a letter and contain only letters, digits, `_` and `-`. They cannot start or end with `-` or `_`, cannot be a Crystal keyword, and must give a valid module name. A module name Crystal or Azu already has (`Log`, `Json`, `Cache`) is refused: keep the project name and choose the module with `--module`. An existing directory is never overwritten.
 
 ## Realistic output
 
@@ -6592,11 +6601,11 @@ On a terminal, `azu generate` shows what it is about to do before it does it:
 
 1. The generator runs in a copy of the project in the temp directory. `lib/` is linked; `bin/`, `.git/`, `node_modules/`, `tmp/`, `log/`, `.crystal/`, `.shards/` and database files (`*.db`, `*.sqlite3`) are left out.
 2. A file list shows every file it would create (`+`) and change (`~`), with the selected file or its diff on the right. Meanwhile the copy is type-checked with `crystal build --no-codegen`, and the result shows under the list.
-3. Enter writes exactly the files shown, each through a temporary file and a rename. Esc writes nothing.
+3. Enter writes exactly the files shown, each through a temporary file and a rename. Esc writes nothing. If a file in the list was edited while the preview was open, nothing is written: run the generator again.
 
 `azu generate` with no arguments opens a menu on a terminal (the generator, then its name and fields, then the same preview). Without a terminal it prints the help.
 
-Every write through the preview keeps an undo record in `$XDG_STATE_HOME/azu` (default `~/.local/state/azu`), outside the project. `azu undo` reverts the most recent one: it deletes the files it created and puts back the files it changed. `azu undo --list` lists the records, `azu undo --dry-run` shows what it would do, and `azu undo --help` shows the options.
+Every write through the preview keeps an undo record in `$XDG_STATE_HOME/azu` (default `~/.local/state/azu`), outside the project. `azu undo` reverts the most recent one: it deletes the files it created and puts back the files it changed. A changed file you edited since is left alone; its original is kept, and `azu undo` prints where. `azu undo --list` lists the records, `azu undo --dry-run` shows what it would do, and `azu undo --help` shows the options.
 
 </details>
 
@@ -7724,6 +7733,8 @@ The checks, in the order they run:
 | `docker`       | Docker is installed. Only a warning when the project has a `Dockerfile`.                                          |
 | `gitignore`    | `.env`, if present, is git-ignored. A tracked `.env` fails.                                                       |
 | `agents`       | Says whether the project has an `AGENTS.md` (optional). Warns when `.mcp.json` starts an azu server that is not installed. |
+| `mail`         | Only in a project that loads `azu/mail`: `MAIL_URL` names a transport azu knows and the app requires. In production and staging mail that is only recorded fails. |
+| `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -8112,7 +8123,7 @@ The first of these that is set wins:
 | `AZU_DB_ADAPTER`                                             | The adapter. Without it, the driver in `shard.yml` decides (`pg`, then `sqlite3` or `mysql`) |
 | `AZU_DB_POOL_SIZE`, `AZU_DB_POOL_TIMEOUT`, `AZU_DB_CHECKOUT_TIMEOUT` | Pool size (10) and timeouts in seconds (5)   |
 
-Without a name, the database is `<project>_<environment>`, from the name of the current directory. The environment is `AZU_ENV`, then `CRYSTAL_ENV`, then `development`. Before the command starts, the CLI loads the project's `.env` files for that environment. A variable already set in the shell wins over them.
+Without a name, the database is `<project>_<environment>`: the name the project's CQL initializer falls back to, else the one in `shard.yml`, else the current directory. The environment is `AZU_ENV`, then `CRYSTAL_ENV`, then `development`. Before the command starts, the CLI loads the project's `.env` files for that environment. A variable already set in the shell wins over them. A command that destroys data (`db:drop`, `db:create --force`, `db:reset`, `db:rollback`, `db:schema:load --force`) refuses to run with exit `2` when that would turn `--env` around: `--env` was given, a `DATABASE_URL` is set in the shell, and the project's files name another database for that environment.
 
 ### azu db:create
 
@@ -8143,7 +8154,7 @@ azu db:drop --force
 | `--force`         | `-f`  | Do not ask first                         | off     |
 | `--env ENV`       | `-e`  | As for `db:create`                       | environment |
 
-It asks `Are you sure you want to drop database '<name>'? [y/N]:` unless `--force` is set. On PostgreSQL and MySQL it runs CQL's `CQL::Database.drop` in a script compiled in the project; on PostgreSQL with `force: true`, which ends the other connections first (`WITH (FORCE)`, PostgreSQL 13 or later). CQL refuses to drop a database in a protected environment (`production` by default) unless `CQL_ALLOW_DESTRUCTIVE=1` is set; `db:reset` drops too, so the same applies. On SQLite it deletes the file and its `-wal`, `-shm` and `-journal` files.
+It asks `Are you sure you want to drop database '<name>'? [y/N]:` unless `--force` is set. On PostgreSQL and MySQL it runs CQL's `CQL::Database.drop` in a script compiled in the project; on PostgreSQL with `force: true`, which ends the other connections first (`WITH (FORCE)`, PostgreSQL 13 or later). In the `production` environment it is refused, with every adapter, unless `CQL_ALLOW_DESTRUCTIVE=1` is set; the same applies to `db:reset`, `db:create --force` and `db:schema:load --force`. CQL also refuses in the other environments the project protects (`protected_environments`), on PostgreSQL and MySQL. On SQLite it deletes the file and its `-wal`, `-shm` and `-journal` files.
 
 ### azu db:migrate
 
@@ -8159,12 +8170,14 @@ azu db:migrate --dry-run
 | `--steps N`         | `-s`  | Apply the next `N` pending migrations                                | all pending |
 | `--version N`       | `-v`  | Migrate up to version `N` (CQL's `up_to`)                            | all pending |
 | `--dry-run`         |       | List what would run. Writes nothing, creates no SQLite file          | off         |
-| `--test-rollback`   |       | Test the rollback of the latest applied migration, instead of migrating | off      |
+| `--test-rollback`   |       | Prove that every migration reverses, instead of migrating                | off      |
 | `--skip-validation` |       | Skip the migration checks that run first                             | off         |
 | `--verbose`         |       | Show the database details                                            | off         |
 | `--env ENV`         | `-e`  | As for `db:create`                                                   | environment |
 
-Before it runs anything, it validates the migration files; an error stops the run unless `--skip-validation` is set. For SQLite, a missing file is created. For PostgreSQL or MySQL the database must exist. The migrations are the `.cr` files in `src/db/migrations/`. When `src/db/schema.cr` declares the schema with `Azu::CQL.schema`, CQL's migrator regenerates it from the database after migrating (and after `db:rollback`), under the same declaration: edit the database with a migration, not that file, since hand edits are replaced. A schema file written another way is left alone, and so is the file in a project whose cql is older than 1.2.1 (`shards update cql` after requiring `>= 1.2.8, < 2.0`). `db:verify` and `--test-rollback` never rewrite it.
+Before it runs anything, it validates the migration files; an error stops the run unless `--skip-validation` is set. For SQLite, a missing file is created. For PostgreSQL or MySQL the database must exist. The migrations are the `.cr` files in `src/db/migrations/`. When `src/db/schema.cr` declares the schema with `Azu::CQL.schema`, CQL's migrator regenerates it from the database after migrating (and after `db:rollback`), under the same declaration: edit the database with a migration, not that file, since hand edits are replaced. A schema file written another way is left alone, and so is the file in a project whose cql is older than 1.2.1 (`shards update cql` after requiring `>= 1.2.8, < 2.0`). `db:migrations:verify` and `--test-rollback` never rewrite it.
+
+`--test-rollback` applies every migration to a new, empty database, rolls them back one at a time and applies them again, then drops that database. Yours is not touched. On PostgreSQL and MySQL the user needs the right to create a database. `db:migrations:verify` does the same unless `--no-rollback` is given.
 
 ### azu db:rollback
 
@@ -8178,7 +8191,7 @@ azu db:rollback --dry-run
 | Option        | Short | Meaning                                                              | Default |
 | ------------- | ----- | -------------------------------------------------------------------- | ------- |
 | `--steps N`   | `-s`  | Roll back the last `N` applied migrations                            | `1`     |
-| `--version N` | `-v`  | Roll back every applied migration at or after version `N`            | off     |
+| `--version N` | `-v`  | Roll back every applied migration after version `N`, which stays      | off     |
 | `--dry-run`   |       | List what would be rolled back. Writes nothing                       | off     |
 | `--force`     | `-f`  | Skip the warning and the question                                    | off     |
 | `--verbose`   |       | Show the database details                                            | off     |
@@ -8200,7 +8213,7 @@ azu db:reset --force --seed
 | `--no-seed` |       | Do not seed                                                        | off     |
 | `--env ENV` | `-e`  | As for `db:create`                                                 | environment |
 
-It drops the database if it exists, creates it, runs every migration and then seeds it, unless `--no-seed` is given or the project has no seed file.
+It drops the database if it exists, creates it, runs every migration and then seeds it, unless `--no-seed` is given or the project has no seed file. A seed that fails makes the reset exit `1`.
 
 ### azu db:setup
 
@@ -8212,10 +8225,10 @@ azu db:setup --seed
 | Option      | Meaning                                                                  | Default |
 | ----------- | ------------------------------------------------------------------------ | ------- |
 | `--seed`    | Seed after the migrations                                                | off     |
-| `--no-seed` | Do not seed                                                              | off     |
+| `--no-seed` | Do not seed                                                              | on      |
 | `--env ENV` | As for `db:create`                                                       | environment |
 
-It creates the database when it is missing, then migrates. With `--seed` it runs `db:seed`, when the project has a seed file. A seed failure does not fail the setup.
+It creates the database when it is missing, then migrates. With `--seed` it runs `db:seed`, when the project has a seed file. A seed that fails makes the setup exit `1`; the database stays created and migrated.
 
 ### azu db:seed
 
@@ -8253,10 +8266,12 @@ Lists every migration with its version, name and applied time, or `pending`. On 
 
 | Command                    | Does                                                    | Options                                                                  |
 | -------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `azu db:schema:load`       | Load schema from file                                   | `--file PATH` (`-f`), `--force`, `--env` (`-e`)                          |
+| `azu db:schema:load`       | Load schema from file                                   | `--file PATH` (`-f`), `--force`, `--yes` (`-y`), `--env` (`-e`) |
 | `azu db:data:migrate`      | Run pending data migrations                             | `--version N` (`-v`), `--steps N` (`-s`), `--verbose`, `--dry-run`, `--env` (`-e`) |
 | `azu db:migrations:verify` | Verify all migrations can be applied and rolled back    | `--no-rollback`, `--verbose`, `--env` (`-e`)                             |
 | `azu db:validate`          | Validate database configuration and connectivity        | `--no-connection`, `--no-permissions`, `--no-migrations`, `--env` (`-e`) |
+
+`db:schema:load` reads `src/db/schema.cr`, or the file `--file` names. `--force` drops the schema's tables, with their rows, and creates them again; it asks first, unless `--yes` is given. A `.sql` file is run whole: on PostgreSQL and SQLite in one transaction, so a file with an error loads nothing. A PostgreSQL dump that holds rows as `COPY ... FROM stdin` needs `psql`; make it with `pg_dump --schema-only` or `--inserts` to load it here.
 
 </details>
 
@@ -8477,6 +8492,74 @@ failures are reported. For the terminal dashboard, use `azu joobq` instead.
 Clear and DLQ purge delete work. They preserve active processing lists, but deleted
 waiting jobs cannot be recovered by the CLI. Prefer pause when stopping intake.
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-mail -->
+# azu mail:preview
+
+## Overview
+
+`azu mail:preview` builds a mail from example data and shows it. It compiles and loads `src/<project>.cr` (the server is
+not started) and never sends anything. A preview is a method of an `Azu::Mail::Preview` class; `azu generate mailer`
+writes one per email to `src/mailers/previews/`.
+
+<figure><img src="../assets/terminal-ui/19-dev-commands.png" alt="The Commands panel of azu dev, listing the commands it can run"><figcaption><p>The Commands panel of <code>azu dev</code>, which lists <code>mail:preview</code> under App in a project whose azu has mail previews (the screenshot was taken before it was added).</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  CLI[azu mail:preview] --> Script[Compile a script against the app]
+  Script --> Preview["UserMailerPreview#welcome"]
+  Preview --> Mail[Headers, text and HTML]
+```
+
+::: info
+The command needs an azu that has mail previews. With an older one it says so and ends with exit code 1.
+:::
+
+## Quickstart
+
+```sh
+azu mail:preview
+azu mail:preview 'UserMailer#welcome'
+azu mail:preview 'UserMailer#welcome' --part html --output welcome.html
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `preview` | Which preview to build | list them all |
+| `--part text\|html` | The body to show | `text`, or `html` for a mail without a text body |
+| `--output FILE` | Write the body to a file, replacing it | print it |
+| `--json` | One document with the headers, both bodies and the attachments' names | off |
+
+## Realistic output
+
+```text
+Subject: Welcome
+From: App <noreply@example.com>
+To: ada@example.com
+
+Welcome
+
+This message was sent to ada@example.com.
+```
+
+A line `Cannot be sent:` says what is missing, for example a sender when `MAIL_FROM` is not set.
+
+## Do's and don'ts
+
+::: tip
+Do open the Mail tab of `/dev-dashboard` to see a mail as a mail program shows it, with its inline images.
+:::
+
+::: danger
+Don't deliver mail or write to the database in a preview: listing it does not run it, but opening it does.
+:::
+
+## See also
+
+- [Mailer generator](/cli/generators/mailer)
+- [azu doctor](/cli/command-reference/azu-doctor), which checks `MAIL_URL` and `PUBLIC_URL`
 
 ---
 

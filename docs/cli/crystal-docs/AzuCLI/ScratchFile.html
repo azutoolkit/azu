@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::ScratchFile - azu_cli 0.4.8</title>
+  <title>AzuCLI::ScratchFile - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2585,6 +2625,20 @@ interrupted or terminated. The process running from it is stopped with the comma
       </li>
     
       <li class="entry-summary">
+        <a href="#remove_with%28path%3AString%29%3AString-class-method" class="signature"><strong>.remove_with</strong>(path : String) : String</a>
+        
+          <div class="summary"><p>Removes <em>path</em> with the scratch file: what was built from it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#run%28command%3AString%2Cargs%3AArray%28String%29%2Cenv%3AProcess%3A%3AEnv%3Dnil%2Coutput%3AProcess%3A%3AStdio%3DProcess%3A%3ARedirect%3A%3AClose%2Cerror%3AProcess%3A%3AStdio%3DProcess%3A%3ARedirect%3A%3AClose%29%3AProcess%3A%3AStatus-class-method" class="signature"><strong>.run</strong>(command : String, args : Array(String), env : Process::Env = <span class="n">nil</span>, output : Process::Stdio = <span class="t">Process</span><span class="t">::</span><span class="t">Redirect</span><span class="t">::</span><span class="t">Close</span>, error : Process::Stdio = <span class="t">Process</span><span class="t">::</span><span class="t">Redirect</span><span class="t">::</span><span class="t">Close</span>) : Process::Status</a>
+        
+          <div class="summary"><p><code>Process.run</code> for a program that must not outlive the command: a signal to the CLI stops it too.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#watch%28process%3AProcess%29%3AProcess-class-method" class="signature"><strong>.watch</strong>(process : Process) : Process</a>
         
           <div class="summary"><p>Registers a process started inside <code><a href="../AzuCLI/ScratchFile.html#with%28prefix%3AString%2Ccontent%3AString%2Cdir%3AString%3DDir.current%2Cignore_interrupt%3ABool%3Dfalse%2C%26%3AString-%3ET%29%3ATforallT-class-method">.with</a></code>, so SIGTERM/SIGHUP (and Ctrl-C, unless <code>ignore_interrupt</code>) stops it too.</p></div>
@@ -2699,6 +2753,44 @@ block ends or raises, and when the command is interrupted or terminated.</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="remove_with(path:String):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>remove_with</strong>(path : String) : String
+
+        <a class="method-permalink" href="#remove_with%28path%3AString%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Removes <em>path</em> with the scratch file: what was built from it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="run(command:String,args:Array(String),env:Process::Env=nil,output:Process::Stdio=Process::Redirect::Close,error:Process::Stdio=Process::Redirect::Close):Process::Status-class-method">
+      <div class="signature">
+        
+        def self.<strong>run</strong>(command : String, args : Array(String), env : Process::Env = <span class="n">nil</span>, output : Process::Stdio = <span class="t">Process</span><span class="t">::</span><span class="t">Redirect</span><span class="t">::</span><span class="t">Close</span>, error : Process::Stdio = <span class="t">Process</span><span class="t">::</span><span class="t">Redirect</span><span class="t">::</span><span class="t">Close</span>) : Process::Status
+
+        <a class="method-permalink" href="#run%28command%3AString%2Cargs%3AArray%28String%29%2Cenv%3AProcess%3A%3AEnv%3Dnil%2Coutput%3AProcess%3A%3AStdio%3DProcess%3A%3ARedirect%3A%3AClose%2Cerror%3AProcess%3A%3AStdio%3DProcess%3A%3ARedirect%3A%3AClose%29%3AProcess%3A%3AStatus-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><code>Process.run</code> for a program that must not outlive the command: a signal to the CLI stops it too.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="watch(process:Process):Process-class-method">
       <div class="signature">
         
@@ -2732,7 +2824,7 @@ block ends or raises, and when the command is interrupted or terminated.</p>
 terminal (the interpreter) instead of ending the CLI; SIGTERM and SIGHUP still clean up and exit. Processes
 given to <code><a href="../AzuCLI/ScratchFile.html#watch%28process%3AProcess%29%3AProcess-class-method">.watch</a></code> inside the block are terminated (with their children) when the command is terminated. The
 handler is installed before the file exists, so a signal cannot leave it behind; scopes nest, and the
-innermost one decides.</p>
+innermost one decides (see <code><a href="../AzuCLI/Termination.html">Termination</a></code>).</p>
         </div>
       
       <br/>

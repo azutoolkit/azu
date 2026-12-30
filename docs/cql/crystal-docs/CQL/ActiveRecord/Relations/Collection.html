@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.14">
+<meta name="crystal_docs.project_version" content="1.3.0">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::ActiveRecord::Relations::Collection(Target, Pk) - cql 1.2.14</title>
+  <title>CQL::ActiveRecord::Relations::Collection(Target, Pk) - cql 1.3.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.14
+        1.3.0
       </span>
     </div>
   </div>
@@ -3256,11 +3256,6 @@ user.posts.size <span class="c"># =&gt; 1</span></code></pre>
   <h3>Macros inherited from module <code><a href="../../../CQL/ActiveRecord/Relations/BaseRelation.html">CQL::ActiveRecord::Relations::BaseRelation</a></code></h3>
   
   
-    <a href="../../../CQL/ActiveRecord/Relations/BaseRelation.html#build_query%28model_class%29-macro" class="tooltip">
-      <span>build_query(model_class)</span>
-    build_query</a>, 
-    
-  
     <a href="../../../CQL/ActiveRecord/Relations/BaseRelation.html#destroy_dependent%28record%2Cassociation%29-macro" class="tooltip">
       <span>destroy_dependent(record, association)</span>
     destroy_dependent</a>, 
@@ -4403,7 +4398,8 @@ user.posts.delete(post) <span class="c"># =&gt; true</span></code></pre>
         <div class="doc">
           
           <p>The association as a relation: a <code>QueryBuilder(Target)</code> scoped to the parent record, so every query method
-(typed blocks, <code><a href="../../../CQL/ActiveRecord/Relations/Collection.html#order_by%28%2A%2Afields%29-instance-method">#order_by</a></code>, <code>joins</code>, <code>pluck</code>, scopes ...) works on it.</p>
+(typed blocks, <code><a href="../../../CQL/ActiveRecord/Relations/Collection.html#order_by%28%2A%2Afields%29-instance-method">#order_by</a></code>, <code>joins</code>, <code>pluck</code>, scopes ...) works on it. It starts from the target model's query, so
+its <code>default_scope</code> and soft-delete filter apply, as they do to <code>preload</code>.</p>
 <pre><code class="language-crystal">user.posts.query.where { published <span class="o">==</span> <span class="n">true</span> }.order_by(id: <span class="n">:desc</span>).limit(<span class="n">5</span>).all</code></pre>
         </div>
       

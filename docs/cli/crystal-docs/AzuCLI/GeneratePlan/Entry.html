@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::GeneratePlan::Entry - azu_cli 0.4.8</title>
+  <title>AzuCLI::GeneratePlan::Entry - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2478,6 +2518,17 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p><code><a href="../../AzuCLI/GeneratePlan/Entry.html#before%3AString%7CNil-instance-method">#before</a></code> is the digest of the project's file the plan was compared with, nil when there was none.</p>
+
 
 
 
@@ -2524,7 +2575,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28path%3AString%2Ckind%3AKind%2Clines%3AInt32%2Cdiff%3AArray%28DiffLine%29%29-class-method" class="signature"><strong>.new</strong>(path : String, kind : Kind, lines : Int32, diff : Array(DiffLine))</a>
+        <a href="#new%28path%3AString%2Ckind%3AKind%2Clines%3AInt32%2Cdiff%3AArray%28DiffLine%29%2Cbefore%3AString%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(path : String, kind : Kind, lines : Int32, diff : Array(DiffLine), before : String | Nil = <span class="n">nil</span>)</a>
         
       </li>
     
@@ -2547,12 +2598,17 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#before%3AString%7CNil-instance-method" class="signature"><strong>#before</strong> : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#clone-instance-method" class="signature"><strong>#clone</strong></a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28path_path%3D%40path%2Ckind_kind%3D%40kind%2Clines_lines%3D%40lines%2Cdiff_diff%3D%40diff%29-instance-method" class="signature"><strong>#copy_with</strong>(path _path = @path, kind _kind = @kind, lines _lines = @lines, diff _diff = @diff)</a>
+        <a href="#copy_with%28path_path%3D%40path%2Ckind_kind%3D%40kind%2Clines_lines%3D%40lines%2Cdiff_diff%3D%40diff%2Cbefore_before%3D%40before%29-instance-method" class="signature"><strong>#copy_with</strong>(path _path = @path, kind _kind = @kind, lines _lines = @lines, diff _diff = @diff, before _before = @before)</a>
         
       </li>
     
@@ -2633,12 +2689,12 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(path:String,kind:Kind,lines:Int32,diff:Array(DiffLine))-class-method">
+    <div class="entry-detail" id="new(path:String,kind:Kind,lines:Int32,diff:Array(DiffLine),before:String|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(path : String, kind : <a href="../../AzuCLI/GeneratePlan/Kind.html">Kind</a>, lines : Int32, diff : Array(<a href="../../AzuCLI/GeneratePlan/DiffLine.html">DiffLine</a>))
+        def self.<strong>new</strong>(path : String, kind : <a href="../../AzuCLI/GeneratePlan/Kind.html">Kind</a>, lines : Int32, diff : Array(<a href="../../AzuCLI/GeneratePlan/DiffLine.html">DiffLine</a>), before : String | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28path%3AString%2Ckind%3AKind%2Clines%3AInt32%2Cdiff%3AArray%28DiffLine%29%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28path%3AString%2Ckind%3AKind%2Clines%3AInt32%2Cdiff%3AArray%28DiffLine%29%2Cbefore%3AString%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
@@ -2663,6 +2719,20 @@
     Instance Method Detail
   </h2>
   
+    <div class="entry-detail" id="before:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>before</strong> : String | Nil
+
+        <a class="method-permalink" href="#before%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="clone-instance-method">
       <div class="signature">
         
@@ -2677,12 +2747,12 @@
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(path_path=@path,kind_kind=@kind,lines_lines=@lines,diff_diff=@diff)-instance-method">
+    <div class="entry-detail" id="copy_with(path_path=@path,kind_kind=@kind,lines_lines=@lines,diff_diff=@diff,before_before=@before)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(path _path = @path, kind _kind = @kind, lines _lines = @lines, diff _diff = @diff)
+        def <strong>copy_with</strong>(path _path = @path, kind _kind = @kind, lines _lines = @lines, diff _diff = @diff, before _before = @before)
 
-        <a class="method-permalink" href="#copy_with%28path_path%3D%40path%2Ckind_kind%3D%40kind%2Clines_lines%3D%40lines%2Cdiff_diff%3D%40diff%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28path_path%3D%40path%2Ckind_kind%3D%40kind%2Clines_lines%3D%40lines%2Cdiff_diff%3D%40diff%2Cbefore_before%3D%40before%29-instance-method">#</a>
       </div>
       
       <br/>

@@ -125,7 +125,7 @@
 - [Testing](https://azutoolkit.org/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket.
 - [Dev tools](https://azutoolkit.org/docs/azu/reference/dev/azu-dev): What `require \"azu/dev\"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers.
 - [Database dashboard](https://azutoolkit.org/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it.
-- [Mail](https://azutoolkit.org/docs/azu/reference/api/mail): Azu::Mailer, Azu::Mail::Message and the SMTP, log and memory transports: what they accept, what they refuse and how delivery is configured.
+- [Mail](https://azutoolkit.org/docs/azu/reference/api/mail): Azu::Mailer, Azu::Mail::Message and the SMTP, provider API, log and memory transports: what they accept, what they refuse and how delivery is configured.
 - [Vite](https://azutoolkit.org/docs/azu/reference/templates/vite): The vite_tags template function and config.vite: tags from the Vite dev server in development and from the build manifest elsewhere.
 - [Inertia](https://azutoolkit.org/docs/azu/reference/api/inertia): Azu::Inertia: endpoints that answer with a page component and typed props, and the handler that speaks the rest of the Inertia protocol.
 - [Feature flags](https://azutoolkit.org/docs/azu/reference/api/features): Azu::Features: feature flags with per-scope switches and percentage rollouts, decided by the environment, a memory or Redis store, and the definition.

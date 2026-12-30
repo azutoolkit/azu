@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Database - azu_cli 0.4.8</title>
+  <title>AzuCLI::Commands::Database - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2586,6 +2626,25 @@
       </dt>
       
     
+      <dt class="entry-const" id="INITIALIZER_DATABASE">
+        <strong>INITIALIZER_DATABASE</strong> = <code><span class="s">/ENV\[&quot;DATABASE_URL&quot;\]\?\s*\|\|\s*&quot;[^&quot;]*\/([A-Za-z0-9_][A-Za-z0-9_.\-]*)_\#\{ENV\[&quot;CRYSTAL_ENV&quot;\]/</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The name the generated CQL initializer falls back to: <code>|| &quot;sqlite3://./db/blog_#{ENV[&quot;CRYSTAL_ENV&quot;]? ...</code></p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="MIGRATIONS_GLOB">
+        <strong>MIGRATIONS_GLOB</strong> = <code><span class="s">&quot;./</span><span class="i">#{</span><span class="t">AzuCLI</span><span class="t">::</span><span class="t">Config</span><span class="t">::</span><span class="t">Paths</span><span class="t">::</span><span class="t">MIGRATIONS</span><span class="i">}</span><span class="s">/*&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="SQLITE_SCRIPT">
+        <strong>SQLITE_SCRIPT</strong> = <code><span class="s">&quot;require \&quot;db\&quot;\nrequire \&quot;sqlite3\&quot;\n\nsql = File.read(ENV[\&quot;AZU_SQL_FILE\&quot;])\nsql = \&quot;BEGIN;\\n\#{sql}\\n;COMMIT;\&quot; unless sql.matches?(/^\\s*BEGIN(\\s+(DEFERRED|IMMEDIATE|EXCLUSIVE))?(\\s+TRANSACTION)?\\s*;/im)\nconnection = DB.connect(ENV[\&quot;AZU_TASK_DATABASE_URL\&quot;]).as(SQLite3::Connection)\nif LibSQLite3.exec(connection, sql, nil, nil, nil) != 0\n  STDERR.puts \&quot;SQLite: \#{String.new(LibSQLite3.errmsg(connection))}\&quot;\n  exit 1\nend\n&quot;</span></code>
+      </dt>
+      
+    
   </dl>
 
 
@@ -2773,6 +2832,13 @@
     
       <li class="entry-summary">
         <a href="#port%3D%28port%3AInt32%29-instance-method" class="signature"><strong>#port=</strong>(port : Int32)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#rollback_test_script%28name%3AString%29%3AString-instance-method" class="signature"><strong>#rollback_test_script</strong>(name : String) : String</a>
+        
+          <div class="summary"><p>The program behind <code>migrations_reverse?</code>.</p></div>
         
       </li>
     
@@ -3467,6 +3533,26 @@
 
         <a class="method-permalink" href="#port%3D%28port%3AInt32%29-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="rollback_test_script(name:String):String-instance-method">
+      <div class="signature">
+        
+        def <strong>rollback_test_script</strong>(name : String) : String
+
+        <a class="method-permalink" href="#rollback_test_script%28name%3AString%29%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The program behind <code>migrations_reverse?</code>. It stops before it connects when the project's schema does not take its
+address from DATABASE_URL, which would make it the real database.</p>
+        </div>
       
       <br/>
       <div>

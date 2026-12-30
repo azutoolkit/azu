@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::DotEnv - azu_cli 0.4.8</title>
+  <title>AzuCLI::DotEnv - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2613,6 +2653,20 @@ trust is still unsafe: <code>serve</code>, <code>test</code>, <code>db:*</code> 
       </li>
     
       <li class="entry-summary">
+        <a href="#current%28dir%3AString%3D%22.%22%29%3AHash%28String%2CString%7CNil%29-class-method" class="signature"><strong>.current</strong>(dir : String = <span class="s">&quot;.&quot;</span>) : Hash(String, String | Nil)</a>
+        
+          <div class="summary"><p>What the files say now, for a program restarted while they are edited: every name this process took from them with its present value (nil when it is gone), and the names added since.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#file_value%28name%3AString%2Cdir%3AString%3D%22.%22%29%3AString%7CNil-class-method" class="signature"><strong>.file_value</strong>(name : String, dir : String = <span class="s">&quot;.&quot;</span>) : String | Nil</a>
+        
+          <div class="summary"><p>The value a variable has in the files, whatever the process has.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#load%28path%3AString%3D%22.env%22%29%3AArray%28String%29-class-method" class="signature"><strong>.load</strong>(path : String = <span class="s">&quot;.env&quot;</span>) : Array(String)</a>
         
           <div class="summary"><p>Loads one file; returns the names it set.</p></div>
@@ -2707,6 +2761,46 @@ trust is still unsafe: <code>serve</code>, <code>test</code>, <code>db:*</code> 
           
           <p>The names this process took from <code>.env</code> files. A program it starts would see them as set in the shell, where they
 win over the program's own <code>.env.&lt;environment&gt;</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="current(dir:String=&quot;.&quot;):Hash(String,String|Nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>current</strong>(dir : String = <span class="s">&quot;.&quot;</span>) : Hash(String, String | Nil)
+
+        <a class="method-permalink" href="#current%28dir%3AString%3D%22.%22%29%3AHash%28String%2CString%7CNil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What the files say now, for a program restarted while they are edited: every name this process took from them
+with its present value (nil when it is gone), and the names added since. A variable of the shell still wins. While
+a file cannot be read the names are only unset: the program reads the files itself and reports the mistake.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="file_value(name:String,dir:String=&quot;.&quot;):String|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>file_value</strong>(name : String, dir : String = <span class="s">&quot;.&quot;</span>) : String | Nil
+
+        <a class="method-permalink" href="#file_value%28name%3AString%2Cdir%3AString%3D%22.%22%29%3AString%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The value a variable has in the files, whatever the process has.</p>
         </div>
       
       <br/>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.2.14">
+<meta name="crystal_docs.project_version" content="1.3.0">
 <meta name="crystal_docs.project_name" content="cql">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="cql">
-  <title>CQL::Query - cql 1.2.14</title>
+  <title>CQL::Query - cql 1.3.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.2.14
+        1.3.0
       </span>
     </div>
   </div>
@@ -3098,7 +3098,7 @@ users <span class="o">=</span> query.from(<span class="n">:users</span>).where(n
       <li class="entry-summary">
         <a href="#first%28askind%29-instance-method" class="signature"><strong>#first</strong>(as kind)</a>
         
-          <div class="summary"><p>The first row mapped to <em>kind</em>, rendered with <code>LIMIT 1</code> instead of on a clone.</p></div>
+          <div class="summary"><p>The first row mapped to <em>kind</em>, rendered with <code>LIMIT 1</code> instead of on a clone; nil for a <code><a href="../CQL/Query.html#limit%28value%3AInt32%29-instance-method">#limit(0)</a></code>.</p></div>
         
       </li>
     
@@ -4485,7 +4485,7 @@ inside OR groups or negations, ranges, lists and raw SQL fix nothing and are ski
       
         <div class="doc">
           
-          <p>The first row mapped to <em>kind</em>, rendered with <code>LIMIT 1</code> instead of on a clone.</p>
+          <p>The first row mapped to <em>kind</em>, rendered with <code>LIMIT 1</code> instead of on a clone; nil for a <code><a href="../CQL/Query.html#limit%28value%3AInt32%29-instance-method">#limit(0)</a></code>.</p>
         </div>
       
       <br/>
@@ -5254,8 +5254,9 @@ Handles qualified columns like <code><a href="../CQL/Query.html#order%28%2Afield
           <p>Specifies the columns to order by with direction.
 Handles qualified columns or aliases in keys.</p>
 <ul>
-<li><strong>@param</strong> fields [Hash(Symbol | String, Symbol)] Column =&gt; :asc/:desc, or either with <code>_nulls_first</code> /
-<code>_nulls_last</code> (<code>score: :desc_nulls_last</code>)</li>
+<li><strong>@param</strong> fields [Hash(Symbol | String, Symbol | String)] Column =&gt; :asc/:desc (or &quot;asc&quot;/&quot;desc&quot;), or either
+with <code>_nulls_first</code> / <code>_nulls_last</code> (<code>score: :desc_nulls_last</code>)</li>
+<li><strong>@raise</strong> [ArgumentError] for any other direction</li>
 <li><strong>@return</strong> [Query] The query object</li>
 </ul>
         </div>

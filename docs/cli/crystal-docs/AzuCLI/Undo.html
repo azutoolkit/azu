@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.4.8">
+<meta name="crystal_docs.project_version" content="0.4.9">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Undo - azu_cli 0.4.8</title>
+  <title>AzuCLI::Undo - azu_cli 0.4.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.4.8
+        0.4.9
       </span>
     </div>
   </div>
@@ -549,6 +549,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
+      <a href="../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
       
     </li>
   
@@ -1477,6 +1482,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/GeneratePlan/Stale" data-name="azucli::generateplan::stale">
+      <a href="../AzuCLI/GeneratePlan/Stale.html">Stale</a>
+      
+    </li>
+  
 </ul>
 
       
@@ -1649,6 +1659,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/MySQLConnection/ScriptStatement" data-name="azucli::mysqlconnection::scriptstatement">
+      <a href="../AzuCLI/MySQLConnection/ScriptStatement.html">ScriptStatement</a>
       
     </li>
   
@@ -2067,6 +2082,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
+      <a href="../AzuCLI/Termination.html">Termination</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Termination/Scope" data-name="azucli::termination::scope">
+      <a href="../AzuCLI/Termination/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/UI" data-name="azucli::ui">
       <a href="../AzuCLI/UI.html">UI</a>
       
@@ -2132,8 +2162,18 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
+  <li class="parent " data-id="azu_cli/AzuCLI/UI/Input" data-name="azucli::ui::input">
       <a href="../AzuCLI/UI/Input.html">Input</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/UI/Input/Decoder" data-name="azucli::ui::input::decoder">
+      <a href="../AzuCLI/UI/Input/Decoder.html">Decoder</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2542,7 +2582,21 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#current_digest%28path%3AString%29%3AString%7CNil-class-method" class="signature"><strong>.current_digest</strong>(path : String) : String | Nil</a>
+        
+          <div class="summary"><p>nil when there is no such file.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#digest%28content%3AString%29%3AString-class-method" class="signature"><strong>.digest</strong>(content : String) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#kept_directory%28record%3AString%29%3AString-class-method" class="signature"><strong>.kept_directory</strong>(record : String) : String</a>
+        
+          <div class="summary"><p>Where the originals of files an undo skipped are kept, beside the records.</p></div>
         
       </li>
     
@@ -2614,7 +2668,27 @@
       
         <div class="doc">
           
-          <p>Applies the steps that are safe and removes the record.</p>
+          <p>Applies the steps that are safe and removes the record. When a changed file was skipped because it was edited, the
+record holds its only original, so it moves to <code><a href="../AzuCLI/Undo.html#kept_directory%28record%3AString%29%3AString-class-method">.kept_directory</a></code> instead.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="current_digest(path:String):String|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>current_digest</strong>(path : String) : String | Nil
+
+        <a class="method-permalink" href="#current_digest%28path%3AString%29%3AString%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>nil when there is no such file.</p>
         </div>
       
       <br/>
@@ -2630,6 +2704,25 @@
 
         <a class="method-permalink" href="#digest%28content%3AString%29%3AString-class-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="kept_directory(record:String):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>kept_directory</strong>(record : String) : String
+
+        <a class="method-permalink" href="#kept_directory%28record%3AString%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Where the originals of files an undo skipped are kept, beside the records.</p>
+        </div>
       
       <br/>
       <div>
