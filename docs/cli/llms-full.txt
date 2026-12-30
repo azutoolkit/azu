@@ -1403,6 +1403,17 @@ azu db:migrate
 - An API takes the files as `multipart/form-data` (`curl -F title=Hi -F cover=@a.png`) and answers `{filename, content_type, byte_size, path}` for each.
 - The record and its files are saved in one transaction, and the files are deleted with the record.
 
+With `--direct-uploads` the browser sends each file to the storage service itself, and the form only carries a signed id:
+
+```bash
+azu g scaffold post title:string cover:attachment --direct-uploads
+```
+
+- The form loads `/files/azu_storage.js`. Without JavaScript the files still come with the form.
+- `POST /direct_uploads` (`src/endpoints/direct_uploads/create_endpoint.cr`) says where to send a file of up to 20 MB. It is written once, and yours to change.
+- After `azu generate auth` only a signed-in user may upload. Without it **anyone may**: say in the endpoint who, before the app is public.
+- A bucket needs a CORS rule for your pages: see "Upload straight to the storage service" in azu's documentation. This needs azu 1.36.0 or later.
+
 Fields for files are never required, and any type up to azu's upload limit (10 MB) is taken: check the type in the service's `attach` when it matters. They cannot be used with `--spark` or `--inertia`.
 
 ::: warning
@@ -6990,7 +7001,7 @@ Don't stop `azu dev` with SIGKILL. It cannot stop the app then, and the app keep
 | Requests | Rate, p50 and p95, 4xx and 5xx counts, and the last requests (from the app) |
 | Tracing | The newest requests and jobs. The selected one shows what it did, with a bar where each query, transaction, cache read, mail, model call and outgoing request ran, and `N+1` on a `SELECT` that ran again with other values. Below them the slowest requests and the endpoints. The statements themselves are in the browser's dashboard |
 | SQL | Live statements, duration and origin; pool checkouts, latency histogram and N+1 warnings |
-| Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
+| Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. With a newer azu also variants, previews and analyses, and the programs they need. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
 | Errors | Recent exceptions, route, redacted parameters, stack trace and normalized RFC 7807 details |
 | Jobs | Pending, busy and failed jobs per queue in `config/jobs.yml`, read from `REDIS_URL` (default `redis://localhost:6379`) |
 | Log | The app's stdout and stderr |
@@ -7948,6 +7959,7 @@ The checks, in the order they run:
 | `mail`         | Only in a project that loads `azu/mail`: `MAIL_URL` names a transport azu knows and the app requires. In production and staging mail that is only recorded fails. |
 | `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
 | `storage`      | Only in a project that loads `azu/storage`: `STORAGE_URL` names a service azu knows and the app requires, and a directory can be written to. Production and staging need a place that lasts and `STORAGE_SECRET`. A bucket is not tried, and its name is not printed. |
+| `storage programs` | Only in a project that loads `azu/storage/variants`, `previews` or `analysis`: the programs they run (vips or ImageMagick, `pdftoppm`, `pdfinfo`, `ffmpeg`, `ffprobe`) are installed. Warns with the packages to install. |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -8805,6 +8817,7 @@ flowchart LR
 
 ```sh
 azu storage:install
+azu storage:install --with variants
 azu generate scaffold Post title:string cover:attachment photos:attachments
 azu db:migrate
 azu storage:status
@@ -8820,6 +8833,15 @@ initializer when it exists.
 |---|---|---|
 | `STORAGE_URL` | `disk:PATH`, `s3://bucket?region=eu-west-1` or `gcs://bucket`; S3 and Google need their `require` in the initializer | the directory `storage/`; production does not boot without it |
 | `STORAGE_SECRET` | Signs the addresses of files | required in production |
+
+`--with variants,previews,analysis` also loads azu's modules for resized images, images of PDFs and videos, and sizes and
+durations, now or later in a project that has the initializer. They run programs: the runtime stage of the `Dockerfile`
+gets their packages, and [azu doctor](/cli/command-reference/azu-doctor) names those missing on this machine. An azu without the module is refused.
+
+| Module | Packages |
+|---|---|
+| `variants` | `libvips-tools` (or ImageMagick) |
+| `previews`, `analysis` | `libvips-tools`, `poppler-utils`, `ffmpeg` |
 
 | Option of `storage:purge` | Meaning | Default |
 |---|---|---|

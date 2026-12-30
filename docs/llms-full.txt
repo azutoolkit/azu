@@ -204,7 +204,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
 | Desktop apps | [Build and sign](/azu/how-to/native/build-and-sign) · [Publish updates](/azu/how-to/native/publish-updates) · [Use pages built to files](/azu/how-to/native/use-built-pages) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
-| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Upload directly](/azu/how-to/file-handling/upload-directly) · [Resize images](/azu/how-to/file-handling/resize-images) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
+| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Upload directly](/azu/how-to/file-handling/upload-directly) · [Resize images](/azu/how-to/file-handling/resize-images) · [Preview PDFs and videos](/azu/how-to/file-handling/preview-files) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
@@ -510,7 +510,7 @@ The monitor exists only while monitoring is on, so restart with the variable set
 PERFORMANCE_MONITORING=true crystal run src/server.cr
 ```
 
-Open <http://127.0.0.1:4000/hello?name=Ada> a few times, then <http://127.0.0.1:4000/dev-dashboard>. Your requests are under **Logs** and **Performance Tracing**.
+Open <http://127.0.0.1:4000/hello?name=Ada> a few times, then <http://127.0.0.1:4000/dev-dashboard>. Your requests are under **Requests** and **Logs**.
 
 ![The development dashboard overview](../assets/dev-dashboard/overview-light-desktop.png)
 
@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Files
 
-- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, `direct_upload!` and a small script let the browser send the files of a form to the bucket itself, with progress, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly), [Resize images](/azu/how-to/file-handling/resize-images), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files). `variant` makes smaller copies of images with vips or ImageMagick, and refuses what is no image or too large (`azu/storage/variants`).
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, `direct_upload!` and a small script let the browser send the files of a form to the bucket itself, with progress, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly), [Resize images](/azu/how-to/file-handling/resize-images), [Preview PDFs and videos](/azu/how-to/file-handling/preview-files), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files). `variant` makes smaller copies of images with vips or ImageMagick, and refuses what is no image or too large (`azu/storage/variants`); PDFs and videos get an image too (`azu/storage/previews`), and `analyze` reads sizes, durations and page counts (`azu/storage/analysis`).
 
 ## Security
 
@@ -7014,7 +7014,7 @@ end
 | As many programs run as may, and none ends within 5 seconds (`command.patience`) | `503` with `Retry-After` | `Command::Busy` |
 | Neither vips nor ImageMagick is installed | `500`, and the log says what to install | `Command::Missing` |
 
-The first bytes of a file say what it is, not its name. SVG and PDF are refused.
+The first bytes of a file say what it is, not its name. SVG is refused, and so are PDFs and videos without [`azu/storage/previews`](/azu/how-to/file-handling/preview-files).
 
 ## What to know
 
@@ -7022,6 +7022,103 @@ The first bytes of a file say what it is, not its name. SVG and PDF are refused.
 - ImageMagick drops the color profile, so photos with a wide range of colors look a little different. vips converts them.
 - Variants go when their image is deleted.
 - A `Storage::Transformer` of your own, set as `config.storage.transformer`, can use another program or a service.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/preview-files -->
+# Preview PDFs and videos
+
+A list of documents is easier to read with a picture of each one. With `azu/storage/previews`, `variant` takes PDFs and videos
+like photos: it shows the first page, or a frame one second after the start.
+
+## Prerequisites
+
+- Variants of images work: [Resize images](/azu/how-to/file-handling/resize-images)
+- Where the app runs, Poppler for PDFs and FFmpeg for videos
+
+```bash
+apt-get install -y poppler-utils ffmpeg
+```
+
+## 1. Ask for the image
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+require "azu/storage/previews"
+require "azu/storage/analysis"
+
+AppDB = Azu::CQL.schema do
+  table :documents do
+    primary :id, Int64
+    text :title
+  end
+end
+Azu::Storage.bind(AppDB)
+
+class Document
+  include CQL::ActiveRecord::Model(Int64)
+  include Azu::Storage::Attachments
+  db_context AppDB, :documents
+
+  property id : Int64?
+  property title : String
+
+  has_one_attached :file
+
+  def initialize(@title : String)
+  end
+end
+```
+
+```crystal
+def cover(document : Document) : String
+  document.file.variant(resize_to_limit: {300, 300}).redirect_path
+end
+```
+
+The image is made when a browser first asks for it, and kept, as with photos. Without a `format` it is a PNG of a PDF and a JPEG of a video.
+
+A file nobody can make an image of answers `422`: a text, a PDF with a password, a broken video. To choose which files get an image, look at
+`document.file.content_type` first.
+
+## 2. Read what a file is
+
+```crystal
+def describe(document : Document) : String
+  blob = document.file.blob
+  blob.analyze unless blob.analyzed?
+  "#{blob.metadata["pages"]?} pages, #{blob.metadata["duration"]?} seconds"
+end
+```
+
+| Kind of file | What `metadata` gets | Program |
+|---|---|---|
+| JPEG, PNG, GIF, WebP, HEIC, AVIF | `width`, `height` as shown | vips or ImageMagick |
+| MP4, QuickTime, WebM, Matroska | `width`, `height` as shown, `duration` in seconds | `ffprobe` |
+| MP3, M4A, Ogg, WAV, FLAC | `duration` | `ffprobe` |
+| PDF | `pages` | `pdfinfo` |
+
+Each also gets `analyzed: true`, and so does a file that cannot be read. What you put into the metadata stays, unless it has one of these names.
+Titles and other text inside a file are not read.
+
+Nothing is analyzed until you ask. To have it done after the request, use `analyze_later`: see
+[Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs#5-analyze-later).
+
+## 3. Set the limit
+
+```crystal
+Azu::CONFIG.storage.max_preview_bytes = 100_i64 * 1024 * 1024 # default: 500 MB
+```
+
+A larger PDF, video or sound gets no image, and only `analyzed`. The app fetches the whole file from the service for each new size of a video, so keep this low
+when your files are far away. The time limit and the number of programs at once are those of [Resize images](/azu/how-to/file-handling/resize-images#3-set-the-limits).
+
+## What to know
+
+- The first bytes of a file say what it is, not its name. Playlists are refused, because they can make FFmpeg open other files and addresses.
+- For other kinds of files, write an `Azu::Storage::Previewer` and put it first: `Azu::CONFIG.storage.previewers.unshift(mine)`.
 
 ---
 
@@ -11889,10 +11986,28 @@ Azu::CONFIG.storage.service = mirrored(Azu::Storage::Service::Disk.new("storage"
 
 An upload then waits for the primary only. The worker has to have the same `config.storage`.
 
+## 5. Analyze later
+
+`analyze_later` has a job read the size, duration or page count of a file: see [Preview PDFs and videos](/azu/how-to/file-handling/preview-files#2-read-what-a-file-is).
+
+```crystal
+JoobQ.configure do
+  queue Azu::CONFIG.storage.analyze_queue, 1, Azu::Storage::AnalyzeJob # "storage_analyze"
+end
+
+def change_avatar(user : User, io : IO) : Nil
+  user.avatar.attach(io, "me.png")
+  user.avatar.blob.analyze_later
+end
+```
+
+The programs have to be installed where the worker runs.
+
 ## When something fails
 
 - The provider refuses or does not answer: JoobQ tries the job again, also when the row is gone by then.
 - The job cannot be queued, because Redis is down: a blob waits for the next sweep, and a mirror gets its copy right away.
+- Too many programs run at once: JoobQ tries the analysis again. A file that cannot be read is marked `analyzed` and not tried again.
 - A record was given the blob in the meantime: the job leaves it alone.
 
 ---
@@ -15444,8 +15559,8 @@ requests before the logger and the monitor see them, so its page and refreshes a
 PERFORMANCE_MONITORING=true crystal run src/server.cr
 ```
 
-Without the variable there is no monitor: the dashboard still serves, but Overview, Logs and Performance Tracing
-show no requests.
+Without the variable there is no monitor: the dashboard still serves, but Overview, Requests, Logs and Performance
+Tracing show no requests. Overview then says what is missing, with the lines to copy, and gives no health score.
 
 </div>
 
@@ -15464,8 +15579,8 @@ Send a few requests to your app, then open <http://127.0.0.1:4000/dev-dashboard>
 
 ![The development dashboard overview](../../assets/dev-dashboard/overview-light-desktop.png)
 
-The page refreshes itself every 15 seconds, and skips a refresh while you are busy with it: a log entry or the
-command palette open, focus inside a panel, text selected, or the browser tab hidden. **Live** pauses and resumes
+The page refreshes itself every 15 seconds, and skips a refresh while you are busy with it: a log entry, a trace or
+the command palette open, focus inside a panel, text selected, or the browser tab hidden. **Live** pauses and resumes
 the refresh. Press `/` to filter the current tab, `Ctrl K` (`Cmd K` on macOS) to search routes, logs and tabs, and
 the trash button to clear the recorded numbers.
 
@@ -15473,14 +15588,15 @@ the trash button to clear the recorded numbers.
 
 | Tab | Shows | Filled by |
 | --- | --- | --- |
-| Overview | What needs attention, uptime, memory, latency, routes, traffic, errors, cache, database, components and runtime | All of the below |
-| Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector | The monitor; cache and component events while monitoring is on |
+| Overview | What needs attention, then traffic of the last minute, latency, failed requests (5xx and 4xx apart) and queries; click one of these four for the list behind it. Errors, cache, database, components, memory and runtime below | All of the below |
+| Requests | [Traces](#see-what-a-request-did): what each request and job did, as a waterfall. Narrow them to 5xx, 4xx, slow (500 ms or more), N+1 or jobs | The monitor |
+| Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector, with a link to its trace | The monitor; cache and component events while monitoring is on |
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](/azu/how-to/errors/debug-exceptions)) | `Rescuer`, in development, with or without the monitor |
 | Routes | The handler pipeline given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list), and every registered route | The app itself |
-| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields and access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
+| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields, their `validate` rules and its access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
-| Performance Tracing | [Traces](#see-what-a-request-did): what each request and job did, as a waterfall. Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
-| Database | Query KPIs, slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](/azu/reference/database-dashboard)) |
+| Performance Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
+| Database | Query KPIs, recent queries (narrow them to slow, N+1 or failed), slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](/azu/reference/database-dashboard)) |
 | Jobs | The background jobs this process enqueued or ran, newest first: class, queue, state, the request behind each, duration and error | A job integration: `require "azu/joobq"` ([JoobQ bridge](/azu/reference/api/joobq-bridge)), with or without the monitor |
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
 | Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
@@ -15510,10 +15626,11 @@ curl http://localhost:4000/dev-dashboard/catalog.json
 
 ## See what a request did
 
-Performance Tracing lists the newest requests and jobs. **Open** one for its waterfall: a row for each SQL statement,
+The Requests tab lists the newest requests and jobs. **Open** one for its waterfall, beside the list (or as a page of
+its own, with `Ctrl` or `Cmd` held); logs, slow requests and queries link to it too. It has a row for each SQL statement,
 transaction, cache and Redis operation, component step, mail, file operation, model call and request the app sent with `HTTP::Client`,
 drawn where it ran. Click a row for the whole statement. A `SELECT` that ran several times with only its values
-changing is marked **N+1**. A job is listed under the request that enqueued it when it carries that request's id
+changing is marked **N+1**. The address keeps the filter: `/dev-dashboard#requests/5xx`. A job is listed under the request that enqueued it when it carries that request's id
 ([`Azu::Jobs::Traced`](/azu/reference/api/joobq-bridge)) and ran in this process.
 
 The same as JSON, first the list and then one of them by its `id`:
@@ -23028,7 +23145,8 @@ a key, a file name or an address.
 
 Each upload, download and deletion is reported to `Azu::Instrumentation.on_storage` as a `StorageEvent`: `operation`, `service`,
 `bytes` (nil for a deletion or a failure), `error` (the class) and `duration`. A download's duration includes what your block
-did with the content. The [development dashboard](/azu/reference/dev/azu-dev) shows them in its Storage tab. A service of your own
+did with the content. The work of a program on a file is reported too: `transform` ([a variant](/azu/how-to/file-handling/resize-images)),
+`preview` and `analyze` ([PDFs and videos](/azu/how-to/file-handling/preview-files)). The [development dashboard](/azu/reference/dev/azu-dev) shows them in its Storage tab. A service of your own
 reports its operations when it wraps them in `observe("upload") { ... }`, whose block answers the bytes.
 
 ## See also
@@ -23138,7 +23256,10 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | `proxy_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that gives the file itself; needs the same |
 | `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address of the provider, or for the disk a path of the app |
 | `service` | `Service` | the service that has the file, by `service_name` |
-| `variant(resize_to_limit, resize_to_fill, format, quality)` | `Variant` | an image made from this one; with `azu/storage/variants` |
+| `variant(resize_to_limit, resize_to_fill, format, quality)` | `Variant` | an image made from this one; with `azu/storage/variants`, and of PDFs and videos with [`azu/storage/previews`](/azu/how-to/file-handling/preview-files) |
+| `analyze` | `self` | adds `width`, `height`, `duration` or `pages` to `metadata`, and `analyzed`; with `azu/storage/analysis` |
+| `analyzed?` | `Bool` | |
+| `analyze_later` | `Bool` | has a job do that; with `azu/storage/joobq` |
 
 - `filename` is what the visitor sent without directories and control characters, 255 characters at most. Escape it where you print it.
 - `content_type` is what the visitor said, else what the name says, else `application/octet-stream`. Nobody checked the content.
@@ -34080,7 +34201,7 @@ end
 | `on_cache(enabled : Proc(Bool) = -> { true }, &block : CacheOperation ->)` | Called after each operation of an `Azu::Cache::Manager` (`Azu.cache`) |
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
-| `on_storage(enabled : Proc(Bool) = -> { true }, &block : StorageEvent ->)` | Called after each upload, download and deletion of [`azu/storage`](/azu/reference/api/storage): the operation, the service, the bytes, the duration and the error's class, never a key or a file name |
+| `on_storage(enabled : Proc(Bool) = -> { true }, &block : StorageEvent ->)` | Called after each upload, download and deletion of [`azu/storage`](/azu/reference/api/storage), and after a program made a variant (`transform`) or a `preview`, or read a file (`analyze`): the operation, the service, the bytes, the duration and the error's class, never a key or a file name |
 | `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](/azu/reference/api/llm), with the prompt's digest and never its text |
 | `on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->)` | Called after each SQL statement that `azu/cql` records, in the fiber that ran it |
 | `on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->)` | Called after each commit or rollback, with its state and duration |
@@ -34715,7 +34836,7 @@ Two tabs show the opt-in subsystems when the app loads them:
 | Tab | Shows | Source |
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](/azu/reference/api/mail), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](/azu/reference/api/mail#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
-| Storage | The services [`azu/storage`](/azu/reference/api/storage) knows, how many files the tables of [`azu/storage/cql`](/azu/reference/api/storage-records) hold, their size and how many are attached to nothing (counted once a minute), and the last 100 uploads, downloads and deletions: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
+| Storage | The services [`azu/storage`](/azu/reference/api/storage) knows, how many files the tables of [`azu/storage/cql`](/azu/reference/api/storage-records) hold, their size, how many are variants and how many are attached to nothing (counted once a minute), the programs that variants, previews and analysis need and whether they are installed, and the last 100 uploads, downloads, deletions, variants, previews and analyses: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
 | Features | Every flag of [`azu/features`](/azu/reference/api/features): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools
@@ -34948,6 +35069,7 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 | `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?`. A statement also has `statement`, itself without its values, and `caller`, the line that sent it |
 | `payload` | Headers and bodies, only with `traces.payloads` |
 
+- **Where.** The Requests tab lists them. `{path}#requests/<flag>` opens it narrowed to `5xx`, `4xx`, `slow`, `n1` or `job`.
 - **How many.** The newest 200, and apart from them the newest 50 that failed or took 500 ms or more; 500 operations
   each, after which `dropped` counts. They are in memory: a restart loses them.
 - **As JSON.** `{path}/traces.json` is `{"v": 1, "enabled": true, "traces": [...]}`. Each has the fields above but `spans`
@@ -34973,13 +35095,15 @@ tab shows it, and `{path}/catalog.json` answers it:
 | Field | Value |
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
-| `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`), `response`, `tool`, `request_schema`, `response_schema` |
+| `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
 | `tables` | `name`, `columns`, `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](/azu/reference/api/joobq-bridge)), `runs` ([`azu/runs`](/azu/reference/api/runs)), `mailers` ([`azu/mail`](/azu/reference/api/mail)), `tools` ([`azu/mcp`](/azu/reference/api/mcp)), and what a library adds with [`Instrumentation.catalog`](/azu/reference/api/instrumentation) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
 - **`access`** is `public`, the endpoint's requirement in words, or `none declared`.
 - **`service`** is the namespace of the handler, without the one the whole application shares.
+- **`rules`** are the `validate` rules of a field as JSON Schema keywords, such as `minLength 2, maxLength 50`, and `null` when
+  there are none. A rule without a JSON Schema form is not listed; an `in:` list shows as the field's type.
 - **`response`** is empty for an answer that is not `JSON::Serializable`: its shape cannot be read from the type.
 - **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
   come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
@@ -35002,7 +35126,8 @@ tab shows it, and `{path}/catalog.json` answers it:
   [Environments](/azu/reference/configuration/environments#what-depends-on-the-environment).
 - **Request data.** The dashboard's request panels read the metrics of `Azu::CONFIG.performance_monitor` (or the
   `metrics:` you pass), which exists only with `PERFORMANCE_MONITORING=true`, and that monitor must be in the handler
-  chain. Without one, building the dashboard in development logs a warning and its request panels stay empty.
+  chain. Without one, building the dashboard in development logs a warning, its request panels stay empty, and Overview says
+  what to add.
 - **Access.** The page has no login of its own. In development Azu binds `127.0.0.1` unless `HOST` or `config.host`
   says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address. Open it
   by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
@@ -35033,7 +35158,7 @@ tab shows it, and `{path}/catalog.json` answers it:
 
 ## Shared terminal dashboard
 
-`Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights, p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
+`Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights (`health.measured` is false until a request is recorded, and the score then means nothing), p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
 
 `azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata, and the migrations the database has recorded (read again after five seconds), without adding a second CQL subscriber.
 
@@ -35202,6 +35327,12 @@ call site and the open transaction are no longer visible. Without `azu/cql` the 
 monitor (when `cql` is required before `azu`), or shows an "n/a" card that says how to install the bridge. While the
 store is enabled, its statements take precedence. While the database is down the tab still renders: the pool card shows
 no open connections and the SQL editor reports the connection error.
+
+### Recent queries
+
+The newest 200 statements, each with the request that ran it; the request links to its [trace](/azu/reference/dev/azu-dev#traces) while
+that is kept. The buttons above narrow the list to **Slow** (`database.slow_query_ms`), **N+1** (part of an
+[alert](#n1-detection)) or **Failed** statements.
 
 ### What the tab shows of your data
 
@@ -86921,6 +87052,17 @@ azu db:migrate
 - An API takes the files as `multipart/form-data` (`curl -F title=Hi -F cover=@a.png`) and answers `{filename, content_type, byte_size, path}` for each.
 - The record and its files are saved in one transaction, and the files are deleted with the record.
 
+With `--direct-uploads` the browser sends each file to the storage service itself, and the form only carries a signed id:
+
+```bash
+azu g scaffold post title:string cover:attachment --direct-uploads
+```
+
+- The form loads `/files/azu_storage.js`. Without JavaScript the files still come with the form.
+- `POST /direct_uploads` (`src/endpoints/direct_uploads/create_endpoint.cr`) says where to send a file of up to 20 MB. It is written once, and yours to change.
+- After `azu generate auth` only a signed-in user may upload. Without it **anyone may**: say in the endpoint who, before the app is public.
+- A bucket needs a CORS rule for your pages: see "Upload straight to the storage service" in azu's documentation. This needs azu 1.36.0 or later.
+
 Fields for files are never required, and any type up to azu's upload limit (10 MB) is taken: check the type in the service's `attach` when it matters. They cannot be used with `--spark` or `--inertia`.
 
 ::: warning
@@ -92508,7 +92650,7 @@ Don't stop `azu dev` with SIGKILL. It cannot stop the app then, and the app keep
 | Requests | Rate, p50 and p95, 4xx and 5xx counts, and the last requests (from the app) |
 | Tracing | The newest requests and jobs. The selected one shows what it did, with a bar where each query, transaction, cache read, mail, model call and outgoing request ran, and `N+1` on a `SELECT` that ran again with other values. Below them the slowest requests and the endpoints. The statements themselves are in the browser's dashboard |
 | SQL | Live statements, duration and origin; pool checkouts, latency histogram and N+1 warnings |
-| Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
+| Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. With a newer azu also variants, previews and analyses, and the programs they need. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
 | Errors | Recent exceptions, route, redacted parameters, stack trace and normalized RFC 7807 details |
 | Jobs | Pending, busy and failed jobs per queue in `config/jobs.yml`, read from `REDIS_URL` (default `redis://localhost:6379`) |
 | Log | The app's stdout and stderr |
@@ -93466,6 +93608,7 @@ The checks, in the order they run:
 | `mail`         | Only in a project that loads `azu/mail`: `MAIL_URL` names a transport azu knows and the app requires. In production and staging mail that is only recorded fails. |
 | `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
 | `storage`      | Only in a project that loads `azu/storage`: `STORAGE_URL` names a service azu knows and the app requires, and a directory can be written to. Production and staging need a place that lasts and `STORAGE_SECRET`. A bucket is not tried, and its name is not printed. |
+| `storage programs` | Only in a project that loads `azu/storage/variants`, `previews` or `analysis`: the programs they run (vips or ImageMagick, `pdftoppm`, `pdfinfo`, `ffmpeg`, `ffprobe`) are installed. Warns with the packages to install. |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -94323,6 +94466,7 @@ flowchart LR
 
 ```sh
 azu storage:install
+azu storage:install --with variants
 azu generate scaffold Post title:string cover:attachment photos:attachments
 azu db:migrate
 azu storage:status
@@ -94338,6 +94482,15 @@ initializer when it exists.
 |---|---|---|
 | `STORAGE_URL` | `disk:PATH`, `s3://bucket?region=eu-west-1` or `gcs://bucket`; S3 and Google need their `require` in the initializer | the directory `storage/`; production does not boot without it |
 | `STORAGE_SECRET` | Signs the addresses of files | required in production |
+
+`--with variants,previews,analysis` also loads azu's modules for resized images, images of PDFs and videos, and sizes and
+durations, now or later in a project that has the initializer. They run programs: the runtime stage of the `Dockerfile`
+gets their packages, and [azu doctor](/cli/command-reference/azu-doctor) names those missing on this machine. An azu without the module is refused.
+
+| Module | Packages |
+|---|---|
+| `variants` | `libvips-tools` (or ImageMagick) |
+| `previews`, `analysis` | `libvips-tools`, `poppler-utils`, `ffmpeg` |
 
 | Option of `storage:purge` | Meaning | Default |
 |---|---|---|

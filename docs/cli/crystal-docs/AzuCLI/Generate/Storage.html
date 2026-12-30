@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.8.0">
+<meta name="crystal_docs.project_version" content="0.9.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Storage - azu_cli 0.8.0</title>
+  <title>AzuCLI::Generate::Storage - azu_cli 0.9.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.8.0
+        0.9.0
       </span>
     </div>
   </div>
@@ -1327,6 +1327,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/DirectUploads" data-name="azucli::generate::directuploads">
+      <a href="../../AzuCLI/Generate/DirectUploads.html">DirectUploads</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Endpoint" data-name="azucli::generate::endpoint">
       <a href="../../AzuCLI/Generate/Endpoint.html">Endpoint</a>
       
@@ -2177,6 +2182,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Storage/Program" data-name="azucli::storage::program">
+      <a href="../../AzuCLI/Storage/Program.html">Program</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Storage/Runner" data-name="azucli::storage::runner">
       <a href="../../AzuCLI/Storage/Runner.html">Runner</a>
       
@@ -2720,8 +2730,18 @@ src/initializers/storage.cr</p>
   
   <dl>
     
+      <dt class="entry-const" id="CQL_REQUIRE">
+        <strong>CQL_REQUIRE</strong> = <code><span class="s">/^require &quot;azu\/storage\/cql&quot;$/</span>m</code>
+      </dt>
+      
+    
       <dt class="entry-const" id="MIGRATION">
         <strong>MIGRATION</strong> = <code><span class="s">&quot;create_azu_storage&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="RUNTIME_PACKAGES">
+        <strong>RUNTIME_PACKAGES</strong> = <code><span class="s">/apt-get install -y --no-install-recommends ca-certificates(?: [a-z0-9.+-]+)*/</span></code>
       </dt>
       
     
@@ -2751,7 +2771,7 @@ src/initializers/storage.cr</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28app_module%3AString%2Cschema%3AString%3DUtils.schema_name%2Croot%3AString%3D%22.%22%29-class-method" class="signature"><strong>.new</strong>(app_module : String, schema : String = <span class="t">Utils</span>.schema_name, root : String = <span class="s">&quot;.&quot;</span>)</a>
+        <a href="#new%28app_module%3AString%2Cschema%3AString%3DUtils.schema_name%2Croot%3AString%3D%22.%22%2Cmodules%3AArray%28String%29%3D%5B%5DofString%29-class-method" class="signature"><strong>.new</strong>(app_module : String, schema : String = <span class="t">Utils</span>.schema_name, root : String = <span class="s">&quot;.&quot;</span>, modules : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>)</a>
         
       </li>
     
@@ -2772,6 +2792,13 @@ src/initializers/storage.cr</p>
     Instance Method Summary
   </h2>
   <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#add_modules%28root%3AString%29%3AAppWiring-instance-method" class="signature"><strong>#add_modules</strong>(root : String) : AppWiring</a>
+        
+          <div class="summary"><p>For a project that has the initializer: loads the modules in it, and has the Dockerfile install their programs.</p></div>
+        
+      </li>
     
       <li class="entry-summary">
         <a href="#files%3AHash%28String%2CString%29-instance-method" class="signature"><strong>#files</strong> : Hash(String, String)</a>
@@ -2886,12 +2913,12 @@ src/initializers/storage.cr</p>
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(app_module:String,schema:String=Utils.schema_name,root:String=&quot;.&quot;)-class-method">
+    <div class="entry-detail" id="new(app_module:String,schema:String=Utils.schema_name,root:String=&quot;.&quot;,modules:Array(String)=[]ofString)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(app_module : String, schema : String = <span class="t">Utils</span>.schema_name, root : String = <span class="s">&quot;.&quot;</span>)
+        def self.<strong>new</strong>(app_module : String, schema : String = <span class="t">Utils</span>.schema_name, root : String = <span class="s">&quot;.&quot;</span>, modules : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>)
 
-        <a class="method-permalink" href="#new%28app_module%3AString%2Cschema%3AString%3DUtils.schema_name%2Croot%3AString%3D%22.%22%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28app_module%3AString%2Cschema%3AString%3DUtils.schema_name%2Croot%3AString%3D%22.%22%2Cmodules%3AArray%28String%29%3D%5B%5DofString%29-class-method">#</a>
       </div>
       
       <br/>
@@ -2915,6 +2942,25 @@ src/initializers/storage.cr</p>
 </a>
     Instance Method Detail
   </h2>
+  
+    <div class="entry-detail" id="add_modules(root:String):AppWiring-instance-method">
+      <div class="signature">
+        
+        def <strong>add_modules</strong>(root : String) : <a href="../../AzuCLI/Generate/AppWiring.html">AppWiring</a>
+
+        <a class="method-permalink" href="#add_modules%28root%3AString%29%3AAppWiring-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>For a project that has the initializer: loads the modules in it, and has the Dockerfile install their programs.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="files:Hash(String,String)-instance-method">
       <div class="signature">

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.8.0">
+<meta name="crystal_docs.project_version" content="0.9.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Storage - azu_cli 0.8.0</title>
+  <title>AzuCLI::Storage - azu_cli 0.9.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.8.0
+        0.9.0
       </span>
     </div>
   </div>
@@ -1327,6 +1327,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/DirectUploads" data-name="azucli::generate::directuploads">
+      <a href="../AzuCLI/Generate/DirectUploads.html">DirectUploads</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Endpoint" data-name="azucli::generate::endpoint">
       <a href="../AzuCLI/Generate/Endpoint.html">Endpoint</a>
       
@@ -2177,6 +2182,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Storage/Program" data-name="azucli::storage::program">
+      <a href="../AzuCLI/Storage/Program.html">Program</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Storage/Runner" data-name="azucli::storage::runner">
       <a href="../AzuCLI/Storage/Runner.html">Runner</a>
       
@@ -2717,6 +2727,11 @@ not started) with a small script that asks azu, and writes one JSON document. No
   
   <dl>
     
+      <dt class="entry-const" id="IMAGES">
+        <strong>IMAGES</strong> = <code><span class="t">Program</span>.new(<span class="s">&quot;images&quot;</span>, [{<span class="s">&quot;vips&quot;</span>, <span class="s">&quot;--version&quot;</span>}, {<span class="s">&quot;magick&quot;</span>, <span class="s">&quot;-version&quot;</span>}, {<span class="s">&quot;convert&quot;</span>, <span class="s">&quot;-version&quot;</span>}], <span class="s">&quot;libvips-tools&quot;</span>)</code>
+      </dt>
+      
+    
       <dt class="entry-const" id="INITIALIZER">
         <strong>INITIALIZER</strong> = <code><span class="s">&quot;src/initializers/storage.cr&quot;</span></code>
       </dt>
@@ -2728,6 +2743,15 @@ not started) with a small script that asks azu, and writes one JSON document. No
       
       <dd class="entry-const-doc">
         <p>The file an azu that keeps files for records installs.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="MODULES">
+        <strong>MODULES</strong> = <code>{<span class="s">&quot;variants&quot;</span> <span class="o">=&gt;</span> [<span class="t">IMAGES</span>], <span class="s">&quot;previews&quot;</span> <span class="o">=&gt;</span> [<span class="t">IMAGES</span>, <span class="t">Program</span>.new(<span class="s">&quot;images of PDFs&quot;</span>, [{<span class="s">&quot;pdftoppm&quot;</span>, <span class="s">&quot;-v&quot;</span>}], <span class="s">&quot;poppler-utils&quot;</span>), <span class="t">Program</span>.new(<span class="s">&quot;images of videos&quot;</span>, [{<span class="s">&quot;ffmpeg&quot;</span>, <span class="s">&quot;-version&quot;</span>}], <span class="s">&quot;ffmpeg&quot;</span>)], <span class="s">&quot;analysis&quot;</span> <span class="o">=&gt;</span> [<span class="t">IMAGES</span>, <span class="t">Program</span>.new(<span class="s">&quot;pages of PDFs&quot;</span>, [{<span class="s">&quot;pdfinfo&quot;</span>, <span class="s">&quot;-v&quot;</span>}], <span class="s">&quot;poppler-utils&quot;</span>), <span class="t">Program</span>.new(<span class="s">&quot;size and duration of videos and sounds&quot;</span>, [{<span class="s">&quot;ffprobe&quot;</span>, <span class="s">&quot;-version&quot;</span>}], <span class="s">&quot;ffmpeg&quot;</span>)]}</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>What the opt-in modules <code>azu/storage/&lt;name&gt;</code> need installed where the app runs.</p>
       </dd>
       
     
@@ -2824,6 +2848,20 @@ not started) with a small script that asks azu, and writes one JSON document. No
         <a href="#lines%28status%3AJSON%3A%3AAny%29%3AArray%28String%29-class-method" class="signature"><strong>.lines</strong>(status : JSON::Any) : Array(String)</a>
         
           <div class="summary"><p>The status as a person reads it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#module%3F%28name%3AString%2Cdir%3AString%3D%22.%22%29%3ABool-class-method" class="signature"><strong>.module?</strong>(name : String, dir : String = <span class="s">&quot;.&quot;</span>) : Bool</a>
+        
+          <div class="summary"><p>Whether the installed azu has the module.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#packages%28modules%3AEnumerable%28String%29%29%3AArray%28String%29-class-method" class="signature"><strong>.packages</strong>(modules : Enumerable(String)) : Array(String)</a>
+        
+          <div class="summary"><p>The Debian packages with the programs of <em>modules</em>.</p></div>
         
       </li>
     
@@ -2959,6 +2997,44 @@ not started) with a small script that asks azu, and writes one JSON document. No
         <div class="doc">
           
           <p>The status as a person reads it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="module?(name:String,dir:String=&quot;.&quot;):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>module?</strong>(name : String, dir : String = <span class="s">&quot;.&quot;</span>) : Bool
+
+        <a class="method-permalink" href="#module%3F%28name%3AString%2Cdir%3AString%3D%22.%22%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the installed azu has the module.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="packages(modules:Enumerable(String)):Array(String)-class-method">
+      <div class="signature">
+        
+        def self.<strong>packages</strong>(modules : Enumerable(String)) : Array(String)
+
+        <a class="method-permalink" href="#packages%28modules%3AEnumerable%28String%29%29%3AArray%28String%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The Debian packages with the programs of <em>modules</em>.</p>
         </div>
       
       <br/>

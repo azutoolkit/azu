@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.8.0">
+<meta name="crystal_docs.project_version" content="0.9.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Endpoint - azu_cli 0.8.0</title>
+  <title>AzuCLI::Generate::Endpoint - azu_cli 0.9.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.8.0
+        0.9.0
       </span>
     </div>
   </div>
@@ -1327,6 +1327,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/DirectUploads" data-name="azucli::generate::directuploads">
+      <a href="../../AzuCLI/Generate/DirectUploads.html">DirectUploads</a>
+      
+    </li>
+  
   <li class=" current" data-id="azu_cli/AzuCLI/Generate/Endpoint" data-name="azucli::generate::endpoint">
       <a href="../../AzuCLI/Generate/Endpoint.html">Endpoint</a>
       
@@ -2177,6 +2182,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Storage/Program" data-name="azucli::storage::program">
+      <a href="../../AzuCLI/Storage/Program.html">Program</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Storage/Runner" data-name="azucli::storage::runner">
       <a href="../../AzuCLI/Storage/Runner.html">Runner</a>
       
@@ -2851,7 +2861,7 @@
       <li class="entry-summary">
         <a href="#service_arguments%28request%3AString%29%3AString-instance-method" class="signature"><strong>#service_arguments</strong>(request : String) : String</a>
         
-          <div class="summary"><p>What a create or update service gets: the request and, for a record with attachments, the uploaded files.</p></div>
+          <div class="summary"><p>What a create or update service gets: the request and, for a record with attachments, the uploaded files and the signed ids of those the browser sent to the storage service itself.</p></div>
         
       </li>
     
@@ -2904,6 +2914,21 @@
     <a href="../../AzuCLI/Generate/Resource.html#create_migration_name%3AString-instance-method" class="tooltip">
       <span>create_migration_name : String</span>
     create_migration_name</a>, 
+    
+  
+    <a href="../../AzuCLI/Generate/Resource.html#direct%3F%3ABool-instance-method" class="tooltip">
+      <span>direct? : Bool</span>
+    direct?</a>, 
+    
+  
+    <a href="../../AzuCLI/Generate/Resource.html#direct_uploads%3D%28direct_uploads%3ABool%29-instance-method" class="tooltip">
+      <span>direct_uploads=(direct_uploads : Bool)</span>
+    direct_uploads=</a>, 
+    
+  
+    <a href="../../AzuCLI/Generate/Resource.html#direct_uploads%3F%3ABool-instance-method" class="tooltip">
+      <span>direct_uploads? : Bool</span>
+    direct_uploads?</a>, 
     
   
     <a href="../../AzuCLI/Generate/Resource.html#fields%3AArray%28Field%29-instance-method" class="tooltip">
@@ -3312,7 +3337,8 @@ for an update: its JSON body does not carry the id of the path.</p>
       
         <div class="doc">
           
-          <p>What a create or update service gets: the request and, for a record with attachments, the uploaded files.</p>
+          <p>What a create or update service gets: the request and, for a record with attachments, the uploaded files and the
+signed ids of those the browser sent to the storage service itself.</p>
         </div>
       
       <br/>
