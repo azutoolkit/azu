@@ -505,11 +505,12 @@
   position: relative; display: block; width: 100%; border: 0; outline: none; resize: none; overflow: auto; background: transparent;
   color: transparent; caret-color: var(--text);
 }
+.azd .azd-editor textarea::placeholder { color: var(--faint); }
 .azd .azd-editor textarea::selection { color: transparent; background: color-mix(in srgb, var(--info) 35%, transparent); }
 .azd .azd-editor:has(.azd-suggest:not([hidden])), .azd .azd-editor-body:has(.azd-suggest:not([hidden])) { overflow: visible; }
 .azd .azd-sql-keyword { color: var(--info); font-weight: 600; }
 .azd .azd-sql-text { color: var(--good); }
-.azd .azd-sql-number { color: var(--warn); }
+.azd .azd-sql-number, .azd .azd-sql-symbol { color: var(--warn); }
 .azd .azd-sql-comment { color: var(--muted); font-style: italic; }
 .azd .azd-sql-table { color: var(--accent); }
 .azd .azd-sql-column, .azd .azd-sql-function { color: var(--v-patch); }
@@ -522,6 +523,7 @@
 .azd .azd-suggest li .azd-muted { font-size: 11.5px; white-space: nowrap; }
 .azd .azd-suggest li[aria-selected="true"] { background: var(--active); }
 .azd .azd-sql-check { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; color: var(--muted); font-size: 12.5px; }
+.azd .azd-sql-check > span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .azd .azd-sql-check.is-good { color: var(--good); }
 .azd .azd-sql-check.is-bad { color: var(--bad); }
 

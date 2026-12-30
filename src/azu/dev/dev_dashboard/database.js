@@ -4,9 +4,8 @@
  *
  *   sections  Activity | Browse; `#database/browse/<table>` is a link to one
  *   rows      one page of a table from `<dashboard>/data`: sort, filter, follow foreign keys, show a hidden column
- *   editor    a <textarea> over a coloured copy of its text; the browser keeps typing, undo, selection and input methods
- *   check     the server's word on the statement while it is written, underlined at its place
- *   suggest   keywords, tables and columns of the declared schema
+ *   editor    the SQL editor: `editor.js` with SQL's colours, the server's word on the statement, and keywords, tables
+ *             and columns of the declared schema to suggest
  *
  * What the server sends is written with textContent, never innerHTML.
  */
@@ -36,7 +35,7 @@ window.azdDatabase = (helpers) => {
       el.setAttribute('aria-pressed', String(el.dataset.view === view));
       if (focus && el.dataset.view === view) el.focus();
     });
-    if (view === 'browse') paint(); // hidden, the editor had no height
+    if (view === 'browse') editor.paint(); // hidden, the editor had no height
   }
 
   // What follows `#database`: the section and the table that are open.
@@ -255,7 +254,7 @@ window.azdDatabase = (helpers) => {
     return bar;
   }
 
-  // ---------- editor: colours, lines, the underline ----------
+  // ---------- editor: what `editor.js` asks about SQL ----------
   const KEYWORDS = `select from where join left right inner outer full cross on using group by order having limit offset distinct as and or not in is null
     like ilike between exists case when then else end union all intersect except with recursive asc desc nulls first last explain analyze
     cast over partition window filter true false`.split(/\s+/);
@@ -264,10 +263,6 @@ window.azdDatabase = (helpers) => {
     '(?<comment>--[^\\n]*|/\\*[\\s\\S]*?(?:\\*/|$))', "(?<text>'(?:[^']|'')*(?:'|$))", '(?<quoted>"(?:[^"]|"")*(?:"|$)|`[^`]*(?:`|$))',
     '(?<number>\\b\\d+(?:\\.\\d+)?\\b)', `(?<word>${NAME})`,
   ].join('|'), 'gu');
-
-  const area = () => $('#azd-sql');
-  let problem = null; // { start, end } of the underline, in the text it was found in
-  let problemText = '';
 
   // The parts of the text with the class each one is coloured by; what no rule names is left plain.
   function* parts(text) {
@@ -288,120 +283,37 @@ window.azdDatabase = (helpers) => {
     if (at < text.length) yield [text.slice(at), ''];
   }
 
-  function paint() {
-    const input = area();
-    if (!input) return;
-    const text = input.value;
-    const marked = problem && problemText === text ? problem : null;
-    const layer = $('.azd-editor-paint');
-    const pieces = [];
-    let at = 0;
-    for (const [part, kind] of parts(text)) {
-      const cuts = marked ? [marked.start, marked.end].map((cut) => Math.min(Math.max(cut - at, 0), part.length)) : [0, 0];
-      [[part.slice(0, cuts[0]), ''], [part.slice(...cuts), ' is-wrong'], [part.slice(cuts[1]), '']].forEach(([piece, wrong]) => {
-        if (piece) pieces.push(node('span', piece, `${kind && `azd-sql-${kind}`}${wrong}`.trim()));
-      });
-      at += part.length;
-    }
-    layer.replaceChildren(...pieces, '\n');
-    const count = text.split('\n').length;
-    const wrongLine = marked ? text.slice(0, marked.start).split('\n').length : 0;
-    $('.azd-editor-lines').replaceChildren(...Array.from({ length: count }, (_, i) => node('span', String(i + 1), i + 1 === wrongLine ? 'is-wrong' : '')));
-    input.rows = Math.min(Math.max(count, 4), 18);
-    follows();
-  }
-
-  // The coloured copy and the line numbers go where the textarea is scrolled to.
-  function follows() {
-    const input = area();
-    $('.azd-editor-paint').style.transform = `translate(${-input.scrollLeft}px, ${-input.scrollTop}px)`;
-    $('.azd-editor-lines').style.transform = `translateY(${-input.scrollTop}px)`;
-  }
-
-  // Replaces a stretch of the text as typing does, so that undo takes it back.
-  function write(start, end, text) {
-    const input = area();
-    input.focus();
-    input.setSelectionRange(start, end);
-    if (!document.execCommand('insertText', false, text)) {
-      input.setRangeText(text, start, end, 'end');
-      edited();
+  async function check(sql) {
+    try {
+      const { valid, planned, problem } = await callTool('sql', { sql, mode: 'validate' });
+      if (!valid) return { problem };
+      return { good: true, words: planned ? 'The database accepts this statement.' : 'One statement that reads. The database checks an EXPLAIN when it runs.' };
+    } catch (error) {
+      return { problem: { error: error.message } };
     }
   }
 
-  function edited({ suggest = false } = {}) {
-    paint();
-    suggest ? openSuggestions() : closeSuggestions();
-    checkSoon();
-  }
+  const insert = ({ name, quote }) => (quote ? quoteName(name) : name);
+  const editor = window.azdEditor(helpers, 'azd-sql', { parts, candidates, insert, check, run: () => run() });
 
   function openStatement(sql) {
     showView('browse');
     showTab('database');
-    area().value = sql;
     $('#azd-sql-result').replaceChildren();
-    edited();
-    $('#azd-editor').scrollIntoView({ block: 'center' });
-    area().focus({ preventScroll: true });
-  }
-
-  // ---------- check ----------
-  let checkTimer;
-  let checks = 0;
-
-  function checkSoon() {
-    clearTimeout(checkTimer);
-    checks += 1; // an answer on its way is about an older text
-    verdict('');
-    checkTimer = setTimeout(check, 350);
-  }
-
-  // Characters as the server counts them, in the units a textarea counts in.
-  const unit = (text, characters) => [...text].slice(0, characters).join('').length;
-
-  async function check() {
-    const text = area()?.value;
-    if (text === undefined) return;
-    const asked = ++checks;
-    if (!text.trim()) { problem = null; paint(); verdict(''); return; }
-    let answer;
-    try { answer = await callTool('sql', { sql: text, mode: 'validate' }); } catch (error) { answer = { valid: false, problem: { error: error.message } }; }
-    if (asked === checks) showCheck(text, answer);
-  }
-
-  function showCheck(text, { valid, planned, problem: found }) {
-    problem = null;
-    if (!valid && Number.isInteger(found.offset)) {
-      const start = unit(text, found.offset);
-      problem = { start, end: Math.max(unit(text, found.offset + (found.length || 1)), start + 1) };
-      problemText = text;
-    }
-    paint();
-    if (valid) verdict(planned ? 'The database accepts this statement.' : 'One statement that reads. The database checks an EXPLAIN when it runs.', 'is-good');
-    else verdict(found.error, 'is-bad', found);
-  }
-
-  function verdict(words, status = '', found = {}) {
-    const box = $('#azd-sql-check');
-    box.className = `azd-sql-check ${status}`.trim();
-    box.replaceChildren();
-    if (found.line) box.append(button(`Line ${found.line}, column ${found.column}`, 'sql-goto', {}, 'azd-link'));
-    box.append(node('span', words, ''));
-    if (found.suggestion && problem) box.append(button(`Use ${found.suggestion}`, 'sql-fix', { name: found.suggestion }, 'azd-link'));
+    editor.open(sql);
   }
 
   // ---------- run ----------
   let running = false;
 
   async function run(mode = 'run') {
-    const input = area();
-    if (!input || running) return;
-    const text = input.value;
+    const text = editor.text();
+    if (text === undefined || running) return;
     const out = $('#azd-sql-result');
     running = true;
     $$('[data-action="sql-run"]').forEach((el) => { el.disabled = true; });
     out.replaceChildren(node('p', 'Running', 'azd-muted'));
-    closeSuggestions();
+    editor.closeSuggestions();
     if (text.trim()) remember('sql', text);
     history();
     try {
@@ -409,7 +321,7 @@ window.azdDatabase = (helpers) => {
       showResult(out, response);
     } catch (error) {
       out.replaceChildren(node('p', error.message, 'azd-sql-error'));
-      if (error.answer?.error && input.value === text) { checks += 1; showCheck(text, { valid: false, problem: error.answer }); }
+      if (error.answer?.error) editor.fail(text, error.answer);
     }
     running = false;
     $$('[data-action="sql-run"]').forEach((el) => { el.disabled = false; });
@@ -448,7 +360,6 @@ window.azdDatabase = (helpers) => {
   const history = () => renderHistory($('#azd-sql-history'), 'sql', (sql) => sql.replace(/\s+/g, ' '));
 
   // ---------- suggestions ----------
-  const suggest = { items: [], active: 0, start: 0 };
   const quoteName = (name) => {
     if (/^[a-z_][a-z0-9_]*$/.test(name) && !KEYWORDS.includes(name)) return name;
     return dialect() === 'mysql' ? `\`${name.replaceAll('`', '``')}\`` : `"${name.replaceAll('"', '""')}"`;
@@ -467,94 +378,20 @@ window.azdDatabase = (helpers) => {
     return found;
   }
 
-  function insideText(text, caret) {
-    for (const match of text.matchAll(TOKEN)) {
-      if (match.index >= caret) return false;
-      const open = match.groups.comment || match.groups.text;
-      if (open && caret < match.index + open.length + (/^--|[^']$/.test(open) ? 1 : 0)) return true;
-    }
-    return false;
-  }
-
   function candidates(text, caret, asked) {
     const before = text.slice(0, caret);
     const word = before.match(new RegExp(`${NAME}$`, 'u'))?.[0] || '';
     const lead = before.slice(0, before.length - word.length);
     const owner = lead.match(new RegExp(`(${NAME})\\.$`, 'u'))?.[1];
     const used = aliases(text);
-    const columns = (tables) => [...new Map(tables.flatMap((table) => table.columns.map((c) => [c.name, { name: c.name, note: `${table.name} · ${c.type}`, quote: true }]))).values()];
-    const tables = schema().map((table) => ({ name: table.name, note: 'table', quote: true }));
+    const columns = (tables) => [...new Map(tables.flatMap((table) => table.columns.map((c) => [c.name, { name: c.name, note: `${table.name} · ${c.type}`, quote: true, within: true }]))).values()];
+    const tables = schema().map((table) => ({ name: table.name, note: 'table', quote: true, within: true }));
     let pool;
     if (owner) pool = used.has(owner.toLowerCase()) ? columns([used.get(owner.toLowerCase())]) : [];
     else if (/\b(?:from|join)\s+$/i.test(lead) || /\bfrom\s+[^()]*,\s*$/i.test(lead)) pool = tables;
     else if (!word && !asked) pool = [];
     else pool = [...columns([...new Set(used.values())]), ...tables, ...KEYWORDS.map((name) => ({ name: name.toUpperCase(), note: '' })), ...FUNCTIONS.map((name) => ({ name, note: 'function' }))];
-    const typed = word.toLowerCase();
-    const starts = pool.filter(({ name }) => name.toLowerCase().startsWith(typed));
-    const holds = typed.length > 1 ? pool.filter(({ name, quote }) => quote && name.toLowerCase().indexOf(typed) > 0) : [];
-    const items = [...starts, ...holds].slice(0, 8);
-    const finished = items.some(({ name }) => name.toLowerCase() === typed); // nothing left to complete
-    return { items: finished ? [] : items, start: caret - word.length };
-  }
-
-  function openSuggestions(asked = false) {
-    const input = area();
-    const caret = input.selectionStart;
-    if (caret !== input.selectionEnd || insideText(input.value, caret)) { closeSuggestions(); return; }
-    Object.assign(suggest, candidates(input.value, caret, asked), { active: 0 });
-    const list = $('#azd-sql-suggest');
-    list.hidden = !suggest.items.length;
-    list.replaceChildren(...suggest.items.map((item, index) => {
-      const option = node('li', item.name, '');
-      option.id = `azd-suggest-${index}`;
-      option.setAttribute('role', 'option');
-      option.dataset.index = index;
-      if (item.note) option.append(node('span', item.note, 'azd-muted'));
-      return option;
-    }));
-    placeSuggestions(list, input);
-    markSuggestion();
-  }
-
-  function placeSuggestions(list, input) {
-    if (list.hidden) return;
-    const range = document.createRange();
-    const walker = document.createTreeWalker($('.azd-editor-paint'), NodeFilter.SHOW_TEXT);
-    let left = suggest.start;
-    let text = walker.nextNode();
-    while (text && left > text.length) { left -= text.length; text = walker.nextNode(); }
-    if (!text) return;
-    range.setStart(text, left);
-    range.collapse(true);
-    const place = range.getClientRects()[0] || text.parentElement.getBoundingClientRect();
-    const box = input.getBoundingClientRect();
-    list.style.top = `${place.bottom - box.top + 2}px`;
-    list.style.left = `${Math.max(0, Math.min(place.left - box.left, box.width - list.offsetWidth))}px`;
-  }
-
-  function markSuggestion() {
-    const input = area();
-    $$('#azd-sql-suggest [role="option"]').forEach((option, index) => {
-      option.setAttribute('aria-selected', String(index === suggest.active));
-      if (index === suggest.active) option.scrollIntoView({ block: 'nearest' });
-    });
-    if (suggest.items.length) input.setAttribute('aria-activedescendant', `azd-suggest-${suggest.active}`);
-    else input.removeAttribute('aria-activedescendant');
-  }
-
-  function closeSuggestions() {
-    suggest.items = [];
-    const list = $('#azd-sql-suggest');
-    if (!list) return;
-    list.hidden = true;
-    markSuggestion();
-  }
-
-  function accept(index = suggest.active) {
-    const item = suggest.items[index];
-    if (!item) return;
-    write(suggest.start, area().selectionStart, item.quote ? quoteName(item.name) : item.name);
-    closeSuggestions();
+    return window.azdEditor.match(pool, word, caret - word.length);
   }
 
   // ---------- events ----------
@@ -570,58 +407,27 @@ window.azdDatabase = (helpers) => {
     'rows-follow': ({ dataset }) => browse({ table: dataset.table, sort: null, desc: false, page: 1, reveal: [], filters: [{ column: dataset.column, op: '=', value: dataset.value }] }),
     'sql-run': (el) => run(el.dataset.mode),
     'sql-open': (el) => openStatement(el.dataset.sql),
-    'sql-goto': () => { if (problem) { area().focus(); area().setSelectionRange(problem.start, problem.end); } },
-    'sql-fix': (el) => { if (problem && problemText === area().value) write(problem.start, problem.end, quoteName(el.dataset.name)); },
     'sql-reveal': (el) => el.replaceWith(node('div', secret.get(el), 'azd-cell')),
   };
 
-  // Whether the key was the editor's.
-  function key(event) {
-    if (event.target !== area()) return false;
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { run(); return true; }
-    if (event.key === ' ' && event.ctrlKey) { openSuggestions(true); return true; }
-    if (!suggest.items.length || event.isComposing) return false;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const count = suggest.items.length;
-      suggest.active = (suggest.active + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
-      markSuggestion();
-    } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) accept();
-    else if (event.key === 'Escape') closeSuggestions();
-    else return false;
-    return true;
-  }
-
-  function input(event) {
-    if (event.target !== area()) return false;
-    edited({ suggest: (event.inputType === 'insertText' && event.data?.length === 1) || (event.inputType?.startsWith('delete') && suggest.items.length > 0) });
-    return true;
-  }
-
   function start() {
     history();
-    if (!area()) return;
-    area().addEventListener('scroll', () => { follows(); closeSuggestions(); });
-    area().addEventListener('blur', closeSuggestions);
-    $('#azd-sql-suggest').addEventListener('mousedown', (event) => {
-      event.preventDefault(); // the caret stays where it is
-      const option = event.target.closest('[role="option"]');
-      if (option) accept(Number(option.dataset.index));
-    });
-    $('#azd-sql-history').addEventListener('change', (event) => {
+    editor.start();
+    $('#azd-sql-history')?.addEventListener('change', (event) => {
       const sql = readHistory('sql')[event.target.value];
       event.target.selectedIndex = 0;
       if (sql) openStatement(sql);
     });
-    paint();
   }
 
   // After a refresh: the list of tables is new, what is `data-keep` is not.
   function refreshed() {
+    editor.start();
     showView();
     markTable();
   }
 
   const palette = () => schema().map((table) => ({ name: table.name, run: () => actions['browse-table']({ dataset: { table: table.name } }) }));
 
-  return { actions, key, input, start, refreshed, follow, route, palette };
+  return { actions, start, refreshed, follow, route, palette };
 };

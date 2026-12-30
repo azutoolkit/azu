@@ -1,4 +1,5 @@
 require "../data_browser"
+require "./editor"
 
 module Azu
   module Components
@@ -7,6 +8,8 @@ module Azu
       # fills it: rows come from `<dashboard>/data` (`Dev::DataBrowser`), statements go to `<dashboard>/sql`
       # (`Dev::SQLBox`). The list of tables is drawn anew by a refresh; the rest is `data-keep`.
       module BrowseSection
+        include Editor
+
         private abstract def provider : DashboardDataProvider
 
         private def render_browse : Nil
@@ -69,19 +72,7 @@ module Azu
         private def render_sql_editor : Nil
           card "SQL editor", "terminal", meta: "read-only, rolled back, development only" do
             div class: "azd-sql" do
-              label "SQL statement", for: "azd-sql", class: "azd-sr"
-              div id: "azd-editor", class: "azd-editor azd-mono" do
-                div class: "azd-editor-lines", aria_hidden: "true"
-                div class: "azd-editor-body" do
-                  pre class: "azd-editor-paint", aria_hidden: "true"
-                  textarea id: "azd-sql", rows: "4", wrap: "off", spellcheck: "false", autocomplete: "off", autocapitalize: "off",
-                    aria_autocomplete: "list", aria_controls: "azd-sql-suggest", aria_describedby: "azd-sql-check", aria_keyshortcuts: "Control+Enter Meta+Enter" do
-                    text "SELECT 1"
-                  end
-                  tag "ul", id: "azd-sql-suggest", class: "azd-suggest", role: "listbox", aria_label: "Suggestions", hidden: nil
-                end
-              end
-              div id: "azd-sql-check", class: "azd-sql-check", role: "status"
+              render_editor "azd-sql", "SQL statement", "Control+Enter Meta+Enter", value: "SELECT 1"
               div class: "azd-sql-actions" do
                 button type: "button", class: "azd-btn azd-btn-primary", data_action: "sql-run", data_mode: "run" do
                   icon "play"

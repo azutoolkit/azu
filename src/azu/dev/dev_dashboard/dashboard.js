@@ -8,8 +8,9 @@
  *   drawer   one trace beside the list, taken from the trace's own page
  *   palette  the Ctrl/Cmd+K command palette (a native modal <dialog>, so focus is trapped)
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
- *   database the Database tab's sections, rows and SQL editor live in `database.js`
- *   tools    the CQL runner, REST client and task runner; their forms are `[data-keep]`, so a refresh leaves them alone
+ *   database the Database tab's sections, rows and SQL editor live in `database.js`, the CQL Runner in `cql.js`; their
+ *            editor is `editor.js`
+ *   tools    the REST client and task runner; their forms are `[data-keep]`, so a refresh leaves them alone
  *   wiring   one delegated click handler (data-action), one keydown and one input handler
  *
  * All server data is read from the DOM and written back with textContent / DOM
@@ -490,6 +491,7 @@
         scrolled.forEach(([node, left, top]) => { node.scrollLeft = left; node.scrollTop = top; }); // lost on the way
       });
       database.refreshed();
+      cql.start();
       selectTab(state.tab, { hash: false });
       syncToggles();
       applyFilters();
@@ -556,68 +558,6 @@
   }
 
   const output = (text) => { const node = sqlNode('pre', text, 'azd-output'); node.tabIndex = 0; return node; };
-
-  // ---------- tools: CQL runner ----------
-  const cqlHistory = () => renderHistory($('#azd-cql-history'), 'cql', (code) => code.replace(/\s+/g, ' '));
-
-  async function runCql(mode = 'run') {
-    const code = $('#azd-cql-code')?.value;
-    const buttons = $$('[data-action="cql-run"]');
-    if (!code?.trim() || buttons[0].disabled) return;
-    const commit = $('#azd-cql-commit').checked;
-    const out = $('#azd-cql-result');
-    remember('cql', code);
-    cqlHistory();
-    const focused = document.activeElement;
-    buttons.forEach((button) => { button.disabled = true; });
-    out.replaceChildren(sqlNode('p', 'Compiling and running. The first run takes longest.', 'azd-muted'));
-    try {
-      showCql(out, await callTool('cql', { code, commit, mode }), mode);
-    } catch (error) {
-      out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
-    }
-    buttons.forEach((button) => { button.disabled = false; });
-    if (document.activeElement === document.body && buttons.includes(focused)) focused.focus(); // disabling took it away
-  }
-
-  // The database's plan for each statement the snippet sent.
-  function showPlans(out, result, mode) {
-    const analyze = mode === 'explain_analyze';
-    if (analyze && !result.analyzes) out.append(sqlNode('p', 'The runner can only time statements on PostgreSQL. This is the plan without times.', 'azd-muted'));
-    if (!result.plans.length) out.append(sqlNode('p', 'The snippet sent no statement that has a plan.', 'azd-muted'));
-    for (const plan of result.plans) {
-      out.append(sqlNode('h4', plan.count > 1 ? `Plan (sent ${plan.count} times)` : 'Plan'), sqlNode('code', plan.sql, 'azd-plan-sql'));
-      if (analyze && result.analyzes && !plan.analyzed && !plan.error) out.append(sqlNode('p', 'Not timed: only a read is run a second time.', 'azd-muted'));
-      if (plan.error) out.append(sqlNode('p', plan.error, 'azd-sql-error'));
-      else out.append(plan.text ? output(plan.text) : sqlNode('p', 'The database has no steps to show for it.', 'azd-muted'));
-    }
-    const more = result.plan_count - result.plans.length;
-    if (more > 0) out.append(sqlNode('p', `${more} more statement(s) were not explained.`, 'azd-muted'));
-  }
-
-  function showCql(out, run, mode) {
-    const result = run.result;
-    const error = run.error || result?.error;
-    const times = [`compiled in ${(run.compile_ms / 1000).toFixed(1)} s`];
-    if (result && !result.plans) times.unshift(`ran in ${result.ms.toFixed(1)} ms`); // with plans, the time to explain is in it
-    if (result) times.unshift(result.committed ? 'Committed' : 'Rolled back');
-    out.replaceChildren(sqlNode('p', times.join(', '), 'azd-muted'));
-    if (error) out.append(sqlNode('p', run.line ? `Line ${run.line}: ${error}` : error, 'azd-sql-error'));
-    if (result?.plans) showPlans(out, result, mode);
-    const value = result?.plans ? null : result?.value; // the plans are what was asked for
-    if (value?.columns) {
-      out.append(sqlNode('p', `${value.rows.length} row(s)${value.truncated ? ', more were left out' : ''}`, 'azd-muted'));
-      out.append(resultTable(value.columns, value.rows));
-    } else if (value) {
-      out.append(output(value.text + (value.truncated ? '\n... (cut)' : '')));
-    }
-    if (run.output) out.append(sqlNode('h4', 'Printed'), output(run.output));
-    if (result?.statements.length) {
-      const more = result.statement_count - result.statements.length;
-      out.append(sqlNode('h4', `SQL${more > 0 ? ` (the first ${result.statements.length} of ${result.statement_count})` : ''}`));
-      out.append(resultTable(['Statement', 'Time'], result.statements.map((s) => [s.error ? `${s.sql}\n${s.error}` : s.sql, `${s.ms.toFixed(2)} ms`])));
-    }
-  }
 
   // ---------- tools: REST client ----------
   const REST_SHOWN = 1000000; // characters of a response body that are shown
@@ -839,6 +779,8 @@
   const showTab = (id) => selectTab(id);
   const database = window.azdDatabase({ $, $$, callTool, node: sqlNode, remember, readHistory, renderHistory, showTab });
 
+  const cql = window.azdCQL({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, renderHistory });
+
   // ---------- wiring ----------
   const actions = {
     tab: (el) => selectTab(el.dataset.tab, { focus: el.matches('[role="tab"]') }),
@@ -849,7 +791,7 @@
     refresh: () => refresh(true),
     clear: clearMetrics,
     ...database.actions,
-    'cql-run': (el) => runCql(el.dataset.mode),
+    ...cql.actions,
     'rest-try': tryRoute,
     'rest-send': sendRest,
     'rest-stop': () => restAbort?.abort(),
@@ -887,13 +829,13 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (database.key(event)) { event.preventDefault(); return; }
+    if (event.defaultPrevented) return; // an editor's
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette.dialog.open ? palette.dialog.close() : openPalette();
     } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && event.target.closest?.('#azd-cql, #azd-rest')) {
       event.preventDefault();
-      event.target.closest('#azd-cql') ? runCql() : sendRest();
+      event.target.closest('#azd-cql') ? cql.run() : sendRest();
     } else if (event.target === palette.input) {
       paletteKey(event);
     } else if (event.target.matches?.('[role="tab"]') && tabKey(event)) {
@@ -914,8 +856,6 @@
       applyFilters();
     } else if (event.target === palette.input) {
       renderPalette();
-    } else if (database.input(event)) {
-      // the SQL editor's
     } else if (event.target.id === 'azd-rest-path') {
       renderRestParams();
     }
@@ -925,7 +865,7 @@
     const { id, value } = event.target;
     if (!value) return;
     if (id === 'azd-cql-history') {
-      $('#azd-cql-code').value = readHistory('cql')[value] ?? '';
+      cql.open(readHistory('cql')[value]);
       event.target.selectedIndex = 0;
     } else if (id === 'azd-rest-history') {
       const entry = readHistory('rest')[value];
@@ -962,10 +902,10 @@
   syncOrientation();
   syncToggles();
   database.start();
+  cql.start();
   database.refreshed();
   openHash('overview');
   renderStatus();
-  cqlHistory();
   restHistory();
   setInterval(renderStatus, 1000);
   setInterval(() => { if (state.auto) refresh(); }, REFRESH_MS);

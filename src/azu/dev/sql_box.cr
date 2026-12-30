@@ -1,5 +1,6 @@
 require "levenshtein"
 require "./data_browser"
+require "./problem"
 
 module Azu
   module Dev
@@ -10,28 +11,7 @@ module Azu
       ROW_LIMIT = 200
       MODES     = %w[run explain explain_analyze validate]
 
-      # Why a statement was not run, and where in it: lines and columns count from 1, `offset` and `length` are in
-      # characters. The place is left out when it is not known.
-      struct Problem
-        include JSON::Serializable
-
-        getter error : String
-        getter line : Int32?
-        getter column : Int32?
-        getter offset : Int32?
-        getter length : Int32?
-        # A declared name close to one the database does not know.
-        getter suggestion : String?
-
-        def initialize(@error, sql : String = "", offset : Int32? = nil, size : Int32 = 1, @suggestion = nil)
-          return unless offset
-          before = sql[0, offset]
-          @offset = offset
-          @length = size
-          @line = before.count('\n') + 1
-          @column = offset - (before.rindex('\n') || -1)
-        end
-      end
+      alias Problem = Dev::Problem
 
       # The statement may not run: it is not one statement that reads.
       class Refused < Exception

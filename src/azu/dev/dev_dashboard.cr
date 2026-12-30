@@ -317,14 +317,18 @@ module Azu
         adapter unless refused?(context)
       end
 
-      # Compiles and runs a CQL snippet (`Dev::CQLRunner`).
+      # Checks a CQL snippet, or compiles and runs it (`Dev::CQLRunner`).
       private def run_cql(context : HTTP::Server::Context) : Nil
         return unless input = local_input(context)
         code = input["code"]?.try(&.as_s?) || ""
         return respond_json(context, 400, {error: "Write a CQL expression first"}) if code.blank?
 
+        case input["mode"]?.try(&.as_s?)
+        when "validate" then return respond_json(context, 200, Dev::CQLRunner.syntax(code))
+        when "check"    then return respond_json(context, 200, Dev::CQLRunner.check(code))
+        end
         mode = input["mode"]? ? Dev::CQLRunner::Mode.parse?(input["mode"].as_s? || "") : Dev::CQLRunner::Mode::Run
-        return respond_json(context, 400, {error: "The mode is run, explain or explain_analyze"}) unless mode
+        return respond_json(context, 400, {error: "The mode is run, explain, explain_analyze, check or validate"}) unless mode
 
         result = Dev::CQLRunner.run(code, commit: input["commit"]?.try(&.as_bool?) || false, mode: mode)
         respond_json(context, 200, result)
