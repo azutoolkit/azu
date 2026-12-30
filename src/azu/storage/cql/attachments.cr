@@ -16,7 +16,7 @@ module Azu
     # ```
     #
     # A file that is replaced, purged or left by a deleted record goes when the transaction commits, and never before.
-    # `dependent: false` keeps the blob.
+    # `dependent: false` keeps the blob, and `dependent: :purge_later` has a job delete it (`require "azu/storage/joobq"`).
     module Attachments
       abstract def azu_attachment_owner : Owner
 
@@ -124,18 +124,31 @@ module Azu
       # :nodoc:
       macro declare(name, dependent, kind)
         {% raise "has_one_attached and has_many_attached take a name: has_one_attached :avatar" unless name.is_a?(SymbolLiteral) || name.is_a?(StringLiteral) %}
-        {% raise "dependent: for #{name} is :purge or false, not #{dependent}" unless dependent == :purge || dependent == false %}
+        {% unless {:purge, :purge_later, false}.includes?(dependent) %}
+          {% raise "dependent: for #{name} is :purge, :purge_later or false, not #{dependent}" %}
+        {% end %}
+        {% if dependent == :purge_later && !::Azu::Storage.has_constant?(:PurgeJob) %}
+          {% raise "dependent: :purge_later for #{name} needs a job: add `require \"azu/storage/joobq\"` before the model" %}
+        {% end %}
 
         def {{ name.id }} : ::Azu::Storage::{{ kind }}
-          ::Azu::Storage::{{ kind }}.new(azu_attachment_owner, {{ name.id.stringify }}, {{ dependent == :purge }})
+          ::Azu::Storage::{{ kind }}.new(azu_attachment_owner, {{ name.id.stringify }}, ::Azu::Storage::Dependent::{{ (dependent || :keep).id.camelcase }})
         end
       end
+    end
+
+    # :nodoc:
+    # What becomes of the blob of a file that was detached.
+    enum Dependent
+      Keep
+      Purge
+      PurgeLater
     end
 
     # What `One` and `Many` share: the files of one record under one name.
     abstract class Attached
       # :nodoc:
-      def initialize(@owner : Attachments::Owner, @name : String, @purges : Bool)
+      def initialize(@owner : Attachments::Owner, @name : String, @dependent : Dependent)
       end
 
       def attached? : Bool
@@ -174,12 +187,12 @@ module Azu
 
       # Detaches the files and deletes them, unless another record has them too.
       def purge : Nil
-        remove(files, purge: true)
+        remove(files, Dependent::Purge)
       end
 
       # Detaches the files and keeps them, for `Blob`s that go on to another record.
       def detach : Nil
-        remove(files, purge: false)
+        remove(files, Dependent::Keep)
       end
 
       # Asks the database again the next time.
@@ -192,7 +205,7 @@ module Azu
       # What happens to the files of a deleted record.
       def release : Nil
         reload
-        remove(files, purge: @purges)
+        remove(files, @dependent)
       end
 
       # What a new file does to the others.
@@ -202,13 +215,17 @@ module Azu
         @owner.files(@name)
       end
 
-      protected def remove(attachments : Array(Attachment), purge : Bool) : Nil
+      protected def remove(attachments : Array(Attachment), dependent : Dependent) : Nil
         return if attachments.empty?
         change do
           attachments.each do |attachment|
             blob = attachment.blob
             Attachment.delete!(attachment.id!)
-            blob.purge if purge
+            case dependent
+            in .keep?
+            in .purge?       then blob.purge
+            in .purge_later? then blob.purge_after_detaching
+            end
           end
         end
       end
@@ -261,7 +278,7 @@ module Azu
 
       # Under the lock of `attach`, so of two at the same time the later one stays.
       protected def settle(attachment : Attachment) : Nil
-        remove(files.reject { |file| file.id == attachment.id }, purge: @purges)
+        remove(files.reject { |file| file.id == attachment.id }, @dependent)
       end
     end
 
@@ -288,7 +305,7 @@ module Azu
       # Detaches one of them and deletes it, unless another record has it too. Answers false for an id of another record.
       def purge(attachment_id : Int64) : Bool
         found = files.select { |file| file.id == attachment_id }
-        remove(found, purge: true)
+        remove(found, Dependent::Purge)
         !found.empty?
       end
 

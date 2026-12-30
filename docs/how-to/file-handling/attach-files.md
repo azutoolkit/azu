@@ -92,4 +92,4 @@ def clean(user : User, document_id : Int64) : Nil
 end
 ```
 
-`user.delete!` takes its files along. `User.delete!(id)` and `delete_all` run no callbacks, so they leave the files.
+`user.delete!` takes its files along. To have a job delete them, see [Delete and copy files in jobs](storage-jobs.md). `User.delete!(id)` and `delete_all` run no callbacks, so they leave the files.

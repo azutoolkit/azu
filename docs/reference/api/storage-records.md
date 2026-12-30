@@ -90,6 +90,8 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 |---|---|---|
 | `Blob.upload!(io, filename, content_type = nil, metadata = nil, service = Storage.service)` | `Blob` | keeps the content in chunks, measures it on the way, and writes the row |
 | `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
+| `purge_later` | `Bool` | has a job do that, queued with the commit; `false` when it could not be queued. With [`azu/storage/joobq`](../../how-to/file-handling/storage-jobs.md) |
+| `Blob.each_unattached(older_than = 2.days, batch = 100, &)` | `Nil` | the blobs no record has, oldest first |
 | `download(range = nil, &)` | `Nil` | as [`Service#download`](storage.md) |
 | `read` | `Bytes` | the whole content, for a file known to be small |
 | `redirect_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that goes on to the file; needs [`Azu::Storage.app`](../../how-to/file-handling/serve-files.md) |
@@ -116,7 +118,7 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `has_one_attached :avatar, dependent: :purge` | | `record.avatar` is a `Storage::One`; `dependent: false` keeps the blob of a replaced file or a deleted record |
+| `has_one_attached :avatar, dependent: :purge` | | `record.avatar` is a `Storage::One`; what happens to the blob of a replaced file or a deleted record: `:purge`, `:purge_later` (with `azu/storage/joobq`) or `false`, which keeps it |
 | `has_many_attached :documents, dependent: :purge` | | `record.documents` is a `Storage::Many` |
 | `Model.preload_attachments(records)` | `Nil` | reads every file of these records in two queries |
 
@@ -129,6 +131,7 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 | `attach(blob)` | `Attachment` | a blob that is kept already; several records can have it |
 | `attached?` | `Bool` | |
 | `purge` | `Nil` | detaches, and deletes what no other record has |
+| `purge_later` | `Nil` | detaches, and has a job delete; with `azu/storage/joobq` |
 | `detach` | `Nil` | detaches and keeps the blobs |
 | `reload` | `self` | asks the database again; a record remembers its files |
 
@@ -144,7 +147,7 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 - When the transaction around `upload!` rolls back, the file is deleted. When the row cannot be written, too.
 - `purge` deletes the file after the commit. When it rolls back, both the row and the file stay.
 - A process that is killed between the two steps leaves a file without a row. It costs space and nothing else.
-- When the service cannot delete the file, the row is gone and CQL logs the failure.
+- When the service cannot delete the file, the row is gone and CQL logs the failure. `purge_later` tries again.
 
 ## See also
 
