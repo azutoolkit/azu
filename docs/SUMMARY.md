@@ -132,6 +132,7 @@
 * [JoobQ bridge](reference/api/joobq-bridge.md)
 * [Mail](reference/api/mail.md)
 * [Storage](reference/api/storage.md)
+* [Storage records](reference/api/storage-records.md)
 * [Inertia](reference/api/inertia.md)
 * [Native apps](reference/api/native.md)
 * [Feature flags](reference/api/features.md)
