@@ -115,6 +115,7 @@ docs/how-to/mail/send-email.md
 docs/reference/api/storage.md
 docs/reference/api/storage-records.md
 docs/how-to/file-handling/store-files.md
+docs/how-to/file-handling/attach-files.md
 docs/how-to/templates/use-vite.md
 docs/reference/api/inertia.md
 docs/reference/api/native.md
