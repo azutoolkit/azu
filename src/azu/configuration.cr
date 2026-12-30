@@ -302,6 +302,39 @@ module Azu
       @trusted_proxy_networks
     end
 
+    # Where people reach the app, for links that leave it (`PUBLIC_URL`, `https://example.com` or
+    # `https://example.com/app`): what `Azu.absolute_url` and the `absolute_url()` template function start with. A
+    # mail or a signed link must not take its host from a request, whose `Host` the client chooses.
+    getter public_url : String? = Env.fetch?("PUBLIC_URL").try { |value| Configuration.checked_public_url(value) }
+
+    def public_url=(value : String?) : String?
+      @public_url = value.try { |url| Configuration.checked_public_url(url) }
+    end
+
+    # :nodoc:
+    def self.checked_public_url(value : String) : String
+      uri = URI.parse(value.strip)
+      if !uri.scheme.in?("http", "https") || uri.host.presence.nil? || uri.query || uri.fragment || uri.user
+        raise ArgumentError.new("PUBLIC_URL (config.public_url) is an address like https://example.com, without a query, fragment or user name")
+      end
+      value.strip.rstrip('/')
+    rescue URI::Error
+      raise ArgumentError.new("PUBLIC_URL (config.public_url) is not an address")
+    end
+
+    # *path* as a full address below `public_url`; an `http(s)` address is returned as it is. Without `public_url` it
+    # is the local address in development and tests, and an error in a strict environment.
+    def absolute_url(path : String) : String
+      return path if path.matches?(/\Ahttps?:\/\//i)
+      raise ArgumentError.new("absolute_url takes a path that starts with /, got #{path.inspect}") unless path.starts_with?('/')
+      base = public_url
+      if base.nil?
+        raise ArgumentError.new("Set PUBLIC_URL (config.public_url), for example https://example.com: links that leave the app start with it") if strict_environment?
+        base = "http://localhost:#{port}"
+      end
+      "#{base}#{path}"
+    end
+
     property ssl_cert : String = ENV.fetch("SSL_CERT", "")
     property ssl_key : String = ENV.fetch("SSL_KEY", "")
     property ssl_ca : String = ENV.fetch("SSL_CA", "")

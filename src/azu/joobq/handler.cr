@@ -3,7 +3,7 @@ require "http/server/handler"
 class Fiber
   # :nodoc:
   # The jobs `Azu::Jobs.enqueue_later` holds for the request this fiber serves.
-  property azu_held_jobs : Array(::JoobQ::Job)?
+  property azu_held_jobs : Array(::Azu::Jobs::HeldJob)?
 end
 
 module Azu
@@ -22,7 +22,7 @@ module Azu
       def call(context : HTTP::Server::Context)
         fiber = Fiber.current
         outer = fiber.azu_held_jobs
-        held = fiber.azu_held_jobs = [] of ::JoobQ::Job
+        held = fiber.azu_held_jobs = [] of HeldJob
         begin
           call_next(context)
         ensure
@@ -31,17 +31,17 @@ module Azu
         release(held, context.response.status_code)
       end
 
-      private def release(held : Array(::JoobQ::Job), status : Int32) : Nil
+      private def release(held : Array(HeldJob), status : Int32) : Nil
         return if held.empty?
         if status >= 400
           Log.debug { "#{held.size} held job(s) dropped: the response is #{status}" }
           return
         end
 
-        held.each do |job|
-          ::JoobQ.enqueue(job)
+        held.each do |work|
+          work.enqueue
         rescue ex
-          Log.error(exception: ex) { "held job #{job.class.name} #{job.jid} was not enqueued" }
+          Log.error(exception: ex) { "held job #{work.job.class.name} #{work.job.jid} was not enqueued" }
         end
       end
     end

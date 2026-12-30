@@ -73,6 +73,10 @@ private class SpecMailer < Azu::Mailer
     mail to: email, subject: "Plain", template: "mailers/spec/plain", data: {name: "<b>"}
   end
 
+  def with_file(email : String) : Azu::Mail::Message
+    mail to: email, subject: "File", template: "mailers/spec/plain", attachments: [Azu::Mail::Attachment.new("a.txt", "x")]
+  end
+
   def missing(email : String) : Azu::Mail::Message
     mail to: email, subject: "x", template: "mailers/spec/none"
   end
@@ -144,6 +148,22 @@ describe Azu::Mail do
       raw.should contain(Base64.strict_encode("a,b\n1,2"))
     end
 
+    it "puts inline files next to the HTML body and other files around the whole" do
+      raw = message(html: %(<img src="cid:logo.png">)).inline("logo.png", Bytes[1, 2], "image/png").attach("a.txt", "x", "text/plain").to_rfc822
+      kinds = raw.scan(/Content-Type: ([\w\/]+)/).map(&.[1])
+      kinds.should eq(%w[multipart/mixed multipart/alternative text/plain multipart/related text/html image/png text/plain])
+      raw.should contain("Content-ID: <logo.png>\r\nContent-Disposition: inline; filename=\"logo.png\"\r\n")
+      raw.scan(/boundary="([^"]+)"/).each { |found| raw.should contain("\r\n--#{found[1]}--") }
+    end
+
+    it "refuses inline files it cannot show" do
+      expect_raises(Azu::Mail::InvalidMessage, /no HTML body/) { message.inline("a.png", "x", "image/png").to_rfc822 }
+      expect_raises(Azu::Mail::InvalidMessage, /same content id/) { message(html: "x").inline("a.png", "x", "image/png").inline("b.png", "x", "image/png", cid: "a.png").to_rfc822 }
+      ["my logo.png", "a>\r\nBcc: eve@example.com", ""].each do |id|
+        expect_raises(Azu::Mail::InvalidMessage, /content id/) { message.inline("a.png", "x", "image/png", cid: id) }
+      end
+    end
+
     it "encodes a non-ASCII subject" do
       raw = message(subject: "Größe ✓").to_rfc822
       raw.should contain("Subject: =?UTF-8?B?#{Base64.strict_encode("Größe ✓")}?=")
@@ -168,6 +188,9 @@ describe Azu::Mail do
       copy.to.map(&.email).should eq(["ada@example.com"])
       copy.html.should eq("<p>Hi</p>")
       copy.attachments.first.content.should eq(Bytes[0, 255, 10])
+      copy.attachments.first.inline?.should be_false
+      inline = Azu::Mail::Message.from_json(message(html: "x").inline("l.png", "x", "image/png").to_json)
+      inline.attachments.first.content_id.should eq("l.png")
     end
   end
 
@@ -224,6 +247,15 @@ describe Azu::Mail do
       end
     end
 
+    it "takes attachments, and links to the app of its own configuration" do
+      with_templates do |config|
+        config.public_url = "https://shop.example.com/"
+        File.write(File.join(config.templates.path.last, "mailers/spec/plain.text.jinja"), "{{ absolute_url('/orders/1') }}")
+        SpecMailer.new(config).text_only("ada@example.com").text.should eq("https://shop.example.com/orders/1")
+        SpecMailer.new(config).with_file("ada@example.com").attachments.map(&.filename).should eq(["a.txt"])
+      end
+    end
+
     it "names the files it looked for when there is no template" do
       with_templates do |config|
         expect_raises(Azu::Mail::InvalidMessage, /mailers\/spec\/none\.html\.jinja/) { SpecMailer.new(config).missing("ada@example.com") }
@@ -254,6 +286,32 @@ describe Azu::Mail do
       expect_raises(Azu::Configuration::BootError, /MAIL_URL/) { config.check_boot!(strict: true) }
       config.transport = Azu::Mail::Transport::Smtp.new("smtp.example.com")
       config.check_boot!(strict: true)
+    end
+  end
+
+  describe Azu::Mail::Transport::File do
+    it "writes each message as an .eml only its owner reads" do
+      dir = File.join(Dir.tempdir, "azu-mail-files-#{Random::Secure.hex(4)}")
+      transport = Azu::Mail::Configuration.transport_from("file:#{dir}")
+      transport.should be_a(Azu::Mail::Transport::File)
+      transport.real?.should be_false
+      2.times { transport.deliver(message(subject: "../../x", bcc: "hidden@example.com")) }
+
+      files = Dir.children(dir)
+      files.size.should eq(2)
+      files.all?(&.ends_with?(".eml")).should be_true
+      path = File.join(dir, files.first)
+      File.info(path).permissions.value.should eq(0o600)
+      File.read(path).should contain("Subject: ../../x\r\n")
+      File.read(path).should_not contain("hidden@example.com")
+    ensure
+      FileUtils.rm_rf(dir) if dir
+    end
+
+    it "refuses a URL without a directory, and reports a directory it cannot write" do
+      expect_raises(Azu::Configuration::BootError, /directory/) { Azu::Mail::Configuration.transport_from("file:") }
+      error = expect_raises(Azu::Mail::DeliveryError) { Azu::Mail::Transport::File.new("/dev/null/mails").deliver(message) }
+      error.retry?.should be_false
     end
   end
 

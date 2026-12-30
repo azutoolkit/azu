@@ -62,4 +62,24 @@ describe "azu/mail/joobq" do
   ensure
     JoobQ.store.clear_queue(MAIL_QUEUE)
   end
+
+  it "keeps a delayed message out of the queue until it is due, and unexpired by then" do
+    JoobQ.store.clear_queue(MAIL_QUEUE)
+    before = Time.utc
+    message.deliver_later(MAIL_QUEUE, in: 5.days).should be_false
+    JoobQ.store.queue_size(MAIL_QUEUE).should eq(0)
+
+    store = JoobQ.store.as(JoobQ::RedisStore)
+    waiting = store.redis.zrangebyscore(JoobQ::RedisStore::DELAYED_SET, "-inf", "+inf").map(&.to_s).select(&.includes?(MAIL_QUEUE))
+    waiting.size.should eq(1)
+    due = store.redis.zscore(JoobQ::RedisStore::DELAYED_SET, waiting.first).to_s.to_f
+    due.should be_close((before + 5.days).to_unix_ms, 5000)
+    Azu::Mail::DeliveryJob.from_json(waiting.first).expires.should be > due
+  ensure
+    waiting.try &.each { |job| JoobQ.store.as(JoobQ::RedisStore).redis.zrem(JoobQ::RedisStore::DELAYED_SET, job) }
+  end
+
+  it "refuses a negative delay" do
+    expect_raises(ArgumentError, /negative/) { message.deliver_later(MAIL_QUEUE, in: -1.second) }
+  end
 end

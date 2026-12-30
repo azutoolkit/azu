@@ -57,6 +57,8 @@ To read real mail locally, run a mail catcher and point `MAIL_URL` at it:
 ```bash
 MAIL_URL="smtp://localhost:1025?tls=none"
 ```
+
+Without a catcher, `MAIL_URL="file:tmp/mails"` writes each message as an `.eml` file that a mail program opens.
 {% endstep %}
 
 {% step %}
@@ -91,11 +93,27 @@ Without `MAIL_URL` a production app refuses to start instead of dropping mail.
 {% endstep %}
 {% endstepper %}
 
+## Link to the app and show an image
+
+A mail needs full addresses. Set `PUBLIC_URL="https://example.com"` and use `absolute_url` in the template; an image
+that travels with the message is named by its content id:
+
+```jinja
+<img src="cid:logo.png" alt="Blog">
+<a href="{{ absolute_url("/account") }}">Your account</a>
+```
+
+```crystal
+UserMailer.new.welcome("Ada", "ada@example.com")
+  .inline("logo.png", File.read("public/logo.png"), "image/png")
+  .deliver
+```
+
 ## Send from a background job
 
 An SMTP conversation takes time the request should not wait for. With [JoobQ](../jobs/background-jobs.md), require
 `azu/mail/joobq`, register `Azu::Mail::DeliveryJob` on the `mail` queue and call `deliver_later` instead of
-`deliver`. The [Mail reference](../../reference/api/mail.md#queued-delivery) has the setup.
+`deliver`; `deliver_later(in: 1.hour)` waits first. The [Mail reference](../../reference/api/mail.md#queued-delivery) has the setup.
 
 ## See also
 

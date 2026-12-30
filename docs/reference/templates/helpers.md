@@ -382,6 +382,15 @@ URL (a scheme other than http, https, mailto or tel, such as `javascript:`):
 {{ link_to("Back", back_url(fallback="/posts")) }}
 ```
 
+### absolute_url
+
+A path as a full address, for links in mail and feeds: `config.public_url` (`PUBLIC_URL`) followed by the path. The
+request's `Host` is never used.
+
+```jinja
+<a href="{{ absolute_url("/account") }}">Your account</a>
+```
+
 ---
 
 ## Type-safe endpoint helpers
