@@ -56,7 +56,12 @@ module Azu
     end
 
     def []?(key)
-      path[key]? || query[key]? || form[key]?
+      path[key]? || query[key]? || form_value(key)
+    end
+
+    # The first of several values, but the last one of a multipart form.
+    private def form_value(key) : String?
+      Body.multipart?(@request) ? form.fetch_all(key).last? : form[key]?
     end
 
     def fetch_all(key)
@@ -366,6 +371,12 @@ module Azu
         raise Response::BadRequest.new("Malformed Content-Type header")
       end
 
+      def self.multipart?(request : HTTP::Request) : Bool
+        sub_type(request) == "form-data"
+      rescue MIME::Error
+        false
+      end
+
       # Without a Content-Type there is no body format to parse; this skips building the "text/plain" default
       private def self.sub_type(request : HTTP::Request) : String?
         return unless format?(request)
@@ -574,7 +585,7 @@ module Azu
                 raise ex
               end
             else
-              multipart_params[upload.name] = Body.read(upload.body)
+              multipart_params.add(upload.name, Body.read(upload.body))
             end
           end
         rescue ex : FileUploadError

@@ -348,6 +348,19 @@ describe Azu::Params do
       order.address.not_nil!.city.should eq("B")
     end
 
+    it "keeps every value of a repeated field of a multipart form" do
+      fields = {"tags" => ["a", "b"], "notes[]" => ["c", "d"], "gift" => ["false", "true"]}
+      io = IO::Memory.new
+      HTTP::FormData.build(io, "spec") { |form| fields.each { |name, values| values.each { |value| form.field(name, value) } } }
+      request = HTTP::Request.new("POST", "/orders", HTTP::Headers{"Content-Type" => "multipart/form-data; boundary=spec"}, io.to_s)
+      params = Azu::Params(RepeatedParamsSpec::Order).new(request)
+
+      params.fetch_all("tags").should eq(["a", "b"])
+      params["gift"].should eq("true") # the checkbox, sent after its hidden field
+      order = params.typed_request
+      {order.tags, order.notes, order.gift}.should eq({["a", "b"], ["c", "d"], true})
+    end
+
     it "builds the typed request without letting a value set other fields" do
       request = HTTP::Request.new("GET", "/test?name=x%26email%3Devil%40example.com")
       params = Azu::Params(TestRequest).new(request)

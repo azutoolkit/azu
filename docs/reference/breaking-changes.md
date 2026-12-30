@@ -14,6 +14,10 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**A multipart form keeps every value of a repeated field.** Only the last one was kept, so a list lost the others.
+`params.form["name"]` now answers the first value, as with other forms; `params["name"]` and request contracts still answer the
+last one, and `params.fetch_all("name")` and `Array` properties all of them.
+
 **An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
 point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
 `Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
