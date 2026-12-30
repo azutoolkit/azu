@@ -597,6 +597,7 @@ meta tag of a page carries the same token. The class methods act on `CSRF.defaul
 | `CSRF.use_signed_double_submit!`, `use_synchronizer_token!`, `use_double_submit!` | `Strategy` | Set the strategy of `default` |
 | `CSRF.strategy`, `secret_key`, `cookie_name`, `header_name`, `param_name`, `cookie_max_age`, `secure_cookies` | | Read and write (`=`) the settings of `default`; `secret_key=` also applies to instances built afterwards without a key |
 | `CSRF.exempt(path : String)` | `Nil` | Exempts one exact path for every instance |
+| `CSRF.exempt { \|path\| ... }` | `Nil` | The same for paths known only later, such as those of a mounted app: asked with each path that is checked |
 | `CSRF.in_use?` | `Bool` | True once any `CSRF` was built in the process; templates get `csrf_token`, `csrf_tag` and `csrf_metatag` only then |
 
 ```crystal

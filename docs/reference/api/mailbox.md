@@ -1,12 +1,12 @@
 ---
-description: "Azu::Mailbox: reads a raw email into its addresses, bodies and files, keeps each inbound mail once in the database, and its limits."
+description: "Azu::Mailbox: reads a raw email into its addresses, bodies and files, keeps each inbound mail once in the database, receives it over HTTP, and its limits."
 ---
 
 # Mailbox
 
 `require "azu/mailbox"` reads email that others send. It is opt-in (`require "azu"` alone does not load it), loads
-[`azu/mail`](mail.md) and needs no extra shard. So far it reads mail and [keeps it](#keep-mail): receiving it from a provider
-and routing it to your code are not there yet, so you hand it the raw message yourself.
+[`azu/mail`](mail.md) and needs no extra shard. It reads mail, [keeps it](#keep-mail) and
+[receives it](#receive-mail) from a mail server or a provider. Routing it to your code is not there yet.
 
 <!-- prelude -->
 ```crystal
@@ -167,6 +167,40 @@ A CQL model with `checksum`, `status`, `provider`, `recipient`, `mailbox`, `byte
 table has from before are still read there. `config.mailbox.sources = Azu::Mailbox::Sources::Table.new` keeps using the table.
 
 Use it on MySQL: its `BLOB` column ends at 64 KB. MySQL is not tested.
+
+## Receive mail
+
+`require "azu/mailbox/ingress"` loads `azu/mailbox/cql` and takes mail over HTTP.
+[Receive email](../../how-to/mail/receive-mail.md) says how to set up each sender.
+
+```crystal
+require "azu/mailbox/ingress"
+
+Azu::App.default.routes { mount Azu::Mailbox.app, at: "/inbound" }
+```
+
+| Address | On when this is set | Proof | Raw mail | Recipient |
+|---|---|---|---|---|
+| `/relay` | `MAILBOX_RELAY_PASSWORD` | Basic authentication | the body, `message/rfc822` | the header `X-Original-To` |
+| `/postmark` | `MAILBOX_POSTMARK_PASSWORD` | Basic authentication | JSON, `RawEmail` | `OriginalRecipient` |
+| `/sendgrid` | `MAILBOX_SENDGRID_PASSWORD` | Basic authentication | form, `email` | `to` in `envelope` |
+| `/mailgun/mime` | `MAILBOX_MAILGUN_SIGNING_KEY` | HMAC-SHA256 of `timestamp` and `token` | form, `body-mime` | `recipient` |
+
+- 204 is answered once the mail is committed. A mail that is there already is a 204 too. One mail to several recipients is
+  kept once for each.
+- The name in Basic authentication does not matter. The password is checked before the body is read.
+- A mail over `limits.bytes` is refused with 413, to Postmark with 403 and to Mailgun with 406, which end their retries. A body
+  that no mail within the limit can have is not read to its end. `config.upload` does not count here.
+- The log names the provider, the row and the size. It has no address, subject or text.
+- `Handler::CSRF` lets these exact addresses through, and no others under the same prefix.
+
+| Setting | Default | Notes |
+|---|---|---|
+| `config.mailbox.relay_password`, `postmark_password`, `sendgrid_password`, `mailgun_signing_key` | the variables above | nil turns the address off |
+| `config.mailbox.replays` | `Replays::Memory.new` | the used tokens of Mailgun. `Replays::Redis.new(Azu::Redis.acquire)` shares them between processes; without Redis no mail passes, and Mailgun sends it again |
+
+In a strict environment the app does not start when `Mailbox.app` is used and no variable is set, or a password has fewer than
+20 characters.
 
 ## Limits
 
