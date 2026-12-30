@@ -63,6 +63,15 @@ describe Azu::Handler::DevDashboard do
       io.gets_to_end.should contain("mermaid")
     end
 
+    it "serves the workflow canvas, built from the source that is checked in" do
+      context, io = create_context("GET", "/dash/flow.js")
+      Azu::Handler::DevDashboard.new(path: "/dash").call(context)
+      context.response.close
+      io.rewind
+      source = File.read("js/azu-flow.js")
+      io.gets_to_end.should contain("azu-flow src-sha256:#{Digest::SHA256.hexdigest(source)}"), "run `npm run build` in js/"
+    end
+
     it "passes through non-dashboard requests" do
       handler = Azu::Handler::DevDashboard.new
       next_handler, verify = create_next_handler(1)

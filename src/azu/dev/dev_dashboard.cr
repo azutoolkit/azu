@@ -83,7 +83,8 @@ module Azu
         when @path                   then render_dashboard(context)
         when "#{@path}/sql"          then run_playground(context)
         when "#{@path}/data"         then browse_data(context)
-        when "#{@path}/mermaid.js"   then respond_mermaid(context)
+        when "#{@path}/mermaid.js"   then respond_script(context, MERMAID)
+        when "#{@path}/flow.js"      then respond_script(context, FLOW)
         when "#{@path}/cql"          then run_cql(context)
         when "#{@path}/csrf.json"    then respond_csrf(context)
         when "#{@path}/tasks/run"    then run_task(context)
@@ -118,10 +119,13 @@ module Azu
       # so the dashboard still makes no request outside the app; the browser keeps it for a day.
       MERMAID = {{ read_file("#{__DIR__}/dev_dashboard/vendor/mermaid.min.js") }}
 
-      private def respond_mermaid(context : HTTP::Server::Context) : Nil
+      # Vue Flow with dagre, for a panel's `workflow` (js/azu-flow.js, built; the licences are in `vendor/FLOW_LICENSES`).
+      FLOW = {{ read_file("#{__DIR__}/dev_dashboard/vendor/azu_flow.js") }}
+
+      private def respond_script(context : HTTP::Server::Context, script : String) : Nil
         context.response.content_type = "text/javascript; charset=utf-8"
         context.response.headers["Cache-Control"] = "private, max-age=86400"
-        context.response.print(MERMAID)
+        context.response.print(script)
       end
 
       # The dashboard shows request data, SQL and configuration: development only, whatever the handler list says.

@@ -110,9 +110,28 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await page.locator("#azd-task-result .azd-output", { hasText: "3 open" }).waitFor();
     console.log("ok   a task takes its argument");
 
+    // A panel's workflow is a canvas that stays while its steps change; on a phone it is a list
+    await page.goto(`${board}#ship`);
+    const canvas = page.locator("#azd-flow-ship, #azd-flow-deploy");
+    await canvas.locator('[data-running]', { hasText: "pull" }).waitFor();
+    assert.equal(await canvas.getByText("web1: <b>ok</b>").count(), 1);
+    assert.equal(await canvas.locator(".vue-flow__edge").count(), 1);
+    await canvas.getByRole("button", { name: "Zoom in" }).click();
+    await page.waitForTimeout(400);
+    const view = () => canvas.locator(".vue-flow__transformationpane").getAttribute("style");
+    const zoomed = await view();
+    await page.getByRole("button", { name: "Go on" }).click();
+    await canvas.locator('[data-running]', { hasText: "start" }).waitFor();
+    assert.equal(await view(), zoomed, "a new state moved the canvas");
+    assert(!(await page.locator("#panel-ship ol[data-flow]").isVisible()));
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.locator("#panel-ship ol[data-flow]").waitFor();
+    assert(!(await canvas.isVisible()));
+    console.log("ok   a workflow is drawn on a canvas, follows its steps, and is a list on a phone");
+
     // Everything fits a phone
     await page.setViewportSize({ width: 390, height: 800 });
-    for (const tab of ["rest", "config", "features", "catalog/services", "tasks"]) {
+    for (const tab of ["rest", "config", "features", "catalog/services", "tasks", "ship"]) {
       await page.goto(`${board}#${tab}`);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(over <= 0, `#${tab} is ${over}px too wide`);

@@ -126,18 +126,22 @@ module Azu
         end
 
         private def string(name : String, schema : OpenAPI::Map) : String
-          case schema["format"]?
-          when "email"          then return "ada@example.com"
-          when "uuid"           then return UUID
-          when "date"           then return "2030-01-15"
-          when "date-time"      then return "2030-01-15T09:30:00Z"
-          when "uri"            then return "https://example.com"
-          when "binary", "byte" then return ""
-          end
+          by_format(schema["format"]?).try { |text| return text }
           text = by_name(name) || "example"
           least, most = number(schema, "minLength").try(&.to_i) || 0, number(schema, "maxLength").try(&.to_i)
           text = text.ljust(least, 'x') if least <= 10_000
           most ? text[0, Math.max(most, 0)] : text
+        end
+
+        private def by_format(format : OpenAPI::Value) : String?
+          case format
+          when "email"          then "ada@example.com"
+          when "uuid"           then UUID
+          when "date"           then "2030-01-15"
+          when "date-time"      then "2030-01-15T09:30:00Z"
+          when "uri"            then "https://example.com"
+          when "binary", "byte" then ""
+          end
         end
 
         private def by_name(name : String) : String?

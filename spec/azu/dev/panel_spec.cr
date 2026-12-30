@@ -103,7 +103,7 @@ private class FlowPanel < Azu::Dev::Panel
   def content : Nil
     part_tabs panel_id, {"now" => {"Now", nil}, "old" => {"Before", 2}} of String => {String, Int32?} do |part|
       if part == "now"
-        workflow "What a deploy does", [FlowStep.new("pull", "get <it>", Status::Good, "done", [{Status::Bad, "web2: full"}])]
+        workflow "deploy", "What a deploy does", [FlowStep.new("pull", "get <it>", Status::Good, "done", [{Status::Bad, "web2: full"}]), FlowStep.new("start", "", Status::Idle, "pending")]
       else
         action_field "Name", "Plan it", "plan", placeholder: "12", pattern: "[a-z0-9]+"
       end
@@ -120,6 +120,11 @@ describe "the widgets of a panel" do
     html.should contain "<li class='azd-flow-step' data-status='good'>"
     html.should contain "get &lt;it&gt;"
     html.should contain "web2: full"
+    html.should contain "<div id='azd-flow-deploy' class='azd-flow-canvas'"
+    steps = JSON.parse(HTML.unescape(html[/data-flow='([^']*)'/, 1]))
+    steps.as_a.map(&.["needs"].as_a.map(&.as_s)).should eq [[] of String, ["pull"]]
+    steps[0]["about"].should eq "get <it>"
+    steps[0]["notes"].should eq [["bad", "web2: full"]]
     html.should match /<form id='azd-field-flow-spec-plan'[^>]*data-form='panel' data-panel='flow-spec' data-run='plan'/
   end
 end

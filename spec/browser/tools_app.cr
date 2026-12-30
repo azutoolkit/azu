@@ -57,6 +57,27 @@ end
 
 Azu::Features.define :new_checkout, description: "The checkout in one page"
 
+# A workflow whose first step its button finishes.
+class DeployPanel < Azu::Dev::Panel
+  class_property? done = false
+
+  def content : Nil
+    done = self.class.done?
+    action_button "Go on", "go"
+    workflow "deploy", "A deploy", [
+      FlowStep.new("pull", "get the image", done ? Status::Good : Status::Idle, done ? "done" : "running", [{Status::Good, "web1: <b>ok</b>"}]),
+      FlowStep.new("start", "start it", Status::Idle, done ? "running" : "pending"),
+    ]
+  end
+
+  def perform(action : String, value : String) : String
+    self.class.done = true
+    "Went on"
+  end
+end
+
+Azu::Dev.panel("ship", "Ship") { DeployPanel.new }
+
 ToolsApp.start [
   Azu::Handler::DevDashboard.new, Azu::Handler::Rescuer.new, Azu::Handler::Authentication.new(Azu::CONFIG),
 ] of HTTP::Handler

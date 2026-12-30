@@ -124,19 +124,18 @@
     listsClosed.add(box.id);
   }
 
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    document.head.append(Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject }));
+  });
+
   // Draws the charts of the tab that is open: a hidden one has no size to lay it out by.
   function drawCharts() {
+    drawFlows();
     $$('.azd-panel.is-active .azd-mermaid').forEach((box) => {
       const source = chartSource(box);
       const drawn = drawings.get(box.id);
       if (drawn?.source === source) { showChart(box, drawn.svg); return; }
-      mermaidLoad ??= new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = box.dataset.mermaid;
-        script.onload = () => resolve(window.mermaid);
-        script.onerror = reject;
-        document.head.append(script);
-      });
+      mermaidLoad ??= loadScript(box.dataset.mermaid).then(() => window.mermaid);
       mermaidLoad.then((mermaid) => {
         mermaid.initialize({
           startOnLoad: false, securityLevel: 'strict', theme: 'base',
@@ -154,6 +153,34 @@
       }).catch((error) => { console.warn(`azu dashboard: ${box.dataset.chart} not drawn`, error); });
     });
   }
+
+  // ---------- workflows (Vue Flow) ----------
+  // The server writes a list of steps with their data; on a page wide enough the canvas before it draws them instead. The
+  // canvas is `[data-keep]`: a refresh leaves it, and brings a new list to draw.
+  let flowLoad = null;
+  const wide = window.matchMedia('(min-width: 721px)');
+
+  function drawFlows() {
+    $$('.azd-panel.is-active [data-flow]').forEach((list) => {
+      const box = list.previousElementSibling;
+      if (!wide.matches) { box.hidden = true; list.hidden = false; return; }
+      if (list.closest('[hidden]:not([data-flow])')) return; // in a part that is not open
+      flowLoad ??= loadScript(`${location.pathname}/flow.js`);
+      flowLoad.then(() => {
+        if (!list.isConnected || list.closest('[hidden]:not([data-flow])')) return;
+        box.hidden = false;
+        list.hidden = true;
+        const sameBefore = box.dataset.drawn === list.dataset.flow;
+        box.dataset.drawn = list.dataset.flow;
+        if (!sameBefore) window.AzuFlow.draw(box, JSON.parse(list.dataset.flow));
+      }).catch((error) => {
+        box.hidden = true;
+        list.hidden = false;
+        console.warn('azu dashboard: workflow not drawn', error);
+      });
+    });
+  }
+  wide.addEventListener('change', drawFlows);
 
   function showPart(tab, part) {
     const buttons = $$(`[data-action="part"][data-tab="${CSS.escape(tab)}"]`);

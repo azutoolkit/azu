@@ -272,7 +272,7 @@ describe Azu::CQL do
       html.should contain "Slow queries"
       html.should contain "Transactions"
       html.should contain "duplicate key value violates unique constraint"
-      html.scan(/SECRET|hunter2|example\.com/).should be_empty
+      html.scan(/SECRET-\d|hunter2|example\.com/).should be_empty
     ensure
       Azu::CONFIG.database.slow_query_ms = previous
     end

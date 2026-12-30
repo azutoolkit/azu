@@ -180,12 +180,16 @@ module Azu
           end
         end
 
-        # One box of a `workflow`. `notes` are the lines under its name, each with the state it is in.
-        record FlowStep, name : String, about : String, status : Status, state : String, notes : Array({Status, String}) = [] of {Status, String}
+        # One step of a `workflow`. `notes` are the lines under its name, each with the state it is in. `needs` are the names of the
+        # steps it waits for; without them it follows the step before it.
+        record FlowStep, name : String, about : String, status : Status, state : String, notes : Array({Status, String}) = [] of {Status, String},
+          needs : Array(String)? = nil
 
-        # What happens one after the other, drawn as boxes with arrows between them; they wrap where the page is narrow.
-        private def workflow(description : String, steps : Array(FlowStep)) : Nil
-          ol class: "azd-flow", aria_label: description do
+        # Steps and what each waits for, on a canvas to pan and zoom (Vue Flow, `js/azu-flow.js`). *id* names the canvas, which
+        # stays while its steps change. On a narrow page, and without the script, they are the list of boxes this writes.
+        private def workflow(id : String, description : String, steps : Array(FlowStep)) : Nil
+          div id: "azd-flow-#{id}", class: "azd-flow-canvas", role: "group", aria_label: description, data_keep: nil, hidden: nil
+          ol class: "azd-flow", aria_label: description, data_flow: flow_json(steps) do
             steps.each do |step|
               li class: "azd-flow-step", data_status: step.status.to_s.downcase do
                 div class: "azd-flow-head" do
@@ -197,6 +201,14 @@ module Azu
               end
             end
           end
+        end
+
+        private def flow_json(steps : Array(FlowStep)) : String
+          steps.map_with_index do |step, index|
+            before = index > 0 ? [steps[index - 1].name] : [] of String
+            {id: step.name, name: step.name, about: step.about, status: step.status.to_s.downcase, state: step.state,
+             notes: step.notes.map { |status, note| {status.to_s.downcase, note} }, needs: step.needs || before}
+          end.to_json
         end
 
         # A labelled field of a dialog's form, with a hint under its name.
