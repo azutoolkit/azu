@@ -1,4 +1,5 @@
 require "mime"
+require "../byte_range"
 
 module Azu
   module Handler
@@ -6,7 +7,7 @@ module Azu
       ZIPPED_FILE_EXTENSIONS = %w[.htm .html .txt .css .js .mjs .svg .json .jsonld .xml .xhtml .csv .vtt .ics .webmanifest .rss .atom .map .eot .otf .ttf]
 
       # A single byte range: `bytes=first-last`, `bytes=first-` or `bytes=-suffix`
-      RANGE_HEADER = /\Abytes=(\d*)-(\d*)\z/
+      RANGE_HEADER = ByteRange::HEADER
 
       # A content hash in the file name (`app-3f2a9c1b.css`, `logo.8c1d0e5f.png`): the name
       # changes whenever the content does, so the file may be cached for as long as wanted.
@@ -554,22 +555,11 @@ module Azu
         end
       end
 
-      # A byte range resolved against the size of the file it applies to
-      private record ByteRange, first : Int64, last : Int64 do
-        def length : Int64
-          last - first + 1
-        end
-
-        def satisfiable? : Bool
-          length > 0
-        end
-      end
-
       # Serves the requested byte range (RFC 7233): 206 with exactly those bytes, 416 when the
       # range lies past the end, or the whole file when the header is not a range we understand.
       private def serve_range(file, env)
         size = file.size
-        return send_whole(file, env) unless range = byte_range(env.request.headers["Range"], size)
+        return send_whole(file, env) unless range = ByteRange.parse(env.request.headers["Range"], size)
 
         if range.satisfiable?
           env.response.status_code = 206
@@ -587,26 +577,6 @@ module Azu
       private def send_whole(file, env)
         env.response.content_length = file.size
         IO.copy(file, env.response)
-      end
-
-      # nil means the header is not a single, well-formed byte range (another unit, several
-      # ranges, reversed bounds), which a server may ignore. An end past the file is clamped to
-      # its last byte; a range that starts past it comes back unsatisfiable.
-      private def byte_range(header : String, size : Int64) : ByteRange?
-        return unless match = RANGE_HEADER.match(header.strip)
-        from, to = match[1], match[2]
-
-        if from.empty?
-          return if to.empty?
-          suffix = to.to_i64? || size
-          return ByteRange.new(Math.max(size - suffix, 0_i64), size - 1)
-        end
-
-        first = from.to_i64? || return
-        requested_last = to.to_i64? || Int64::MAX
-        return if requested_last < first
-
-        ByteRange.new(first, Math.min(requested_last, size - 1))
       end
     end
   end

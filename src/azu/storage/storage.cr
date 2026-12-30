@@ -2,10 +2,13 @@ require "base64"
 require "digest/md5"
 require "../../azu"
 require "./service"
+require "./service/local"
 require "./service/disk"
 require "./service/memory"
 require "./service/mirror"
 require "./configuration"
+require "./delivery"
+require "./serving"
 
 module Azu
   # Files: opt in with `require "azu/storage"`. `require "azu"` alone does not load it.
@@ -83,6 +86,15 @@ module Azu
     # :ditto:
     def self.checksum(content : String | Bytes) : String
       Digest::MD5.base64digest(content)
+    end
+
+    # What a browser shows without running anything of the file's.
+    INLINE = /\A(?:image\/(?:png|jpeg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)|(?:audio|video)\/[a-z0-9.+-]+|application\/pdf|text\/plain)\z/
+
+    # `"inline"` only for a type of `INLINE`: HTML, SVG and types nobody knows are saved instead of shown, since they would
+    # run their scripts at the address they are served from.
+    def self.safe_disposition(wanted : String, content_type : String) : String
+      wanted == "inline" && content_type.matches?(INLINE) ? "inline" : "attachment"
     end
 
     # A `Content-Disposition` header for *filename*, any Unicode included, that a quote or a line break cannot leave.

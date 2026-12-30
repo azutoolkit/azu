@@ -3,6 +3,8 @@ module Azu
     abstract class Service
       # Keeps files in the process, for specs: the default in the test environment.
       class Memory < Service
+        include Local
+
         @files = {} of String => Bytes
         @lock = Mutex.new
 
@@ -37,6 +39,11 @@ module Azu
         def exist?(key : String) : Bool
           Storage.check_key!(key)
           @lock.synchronize { @files.has_key?(key) }
+        end
+
+        def size(key : String) : Int64
+          Storage.check_key!(key)
+          @lock.synchronize { @files[key]?.try(&.size.to_i64) } || missing!
         end
 
         # The keys it has, for what a spec wants to know about them.

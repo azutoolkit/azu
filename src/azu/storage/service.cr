@@ -31,7 +31,7 @@ module Azu
 
       # Where a browser may put one file of exactly this type, length and checksum, for *expires_in*.
       def url_for_direct_upload(key : String, expires_in : Time::Span, content_type : String, content_length : Int64, checksum : String) : DirectUpload
-        raise ServiceError.new("The #{name} service has no addresses")
+        raise ServiceError.new("The #{name} service takes no file from a browser")
       end
 
       # The whole content at once, for a file known to be small.

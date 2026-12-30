@@ -63,9 +63,10 @@ module Azu
         service.read(key)
       end
 
-      # A signed address of the provider; the disk has none.
+      # A signed address that gives the file to who has it: the provider's, or for the disk a path of this app. A type that
+      # could run scripts is always an attachment.
       def url(expires_in : Time::Span = 5.minutes, disposition : String = "attachment") : String
-        service.url(key, expires_in, filename, disposition, content_type)
+        service.url(key, expires_in, filename, Storage.safe_disposition(disposition, content_type), content_type)
       end
 
       # Deletes the row, and the file once that is committed. Does nothing and answers false while the blob is attached to

@@ -74,7 +74,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Files
 
-- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. [Storage](../reference/api/storage.md), [Storage records](../reference/api/storage-records.md), [Attach files to records](../how-to/file-handling/attach-files.md), [Keep files on disk, S3 or Google Cloud Storage](../how-to/file-handling/store-files.md).
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges. [Storage](../reference/api/storage.md), [Storage records](../reference/api/storage-records.md), [Attach files to records](../how-to/file-handling/attach-files.md), [Serve kept files](../how-to/file-handling/serve-files.md), [Keep files on disk, S3 or Google Cloud Storage](../how-to/file-handling/store-files.md).
 
 ## Security
 

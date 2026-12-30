@@ -41,6 +41,7 @@
 * [Validate file types](how-to/file-handling/validate-file-types.md)
 * [Keep files on disk, S3 or Google Cloud Storage](how-to/file-handling/store-files.md)
 * [Attach files to records](how-to/file-handling/attach-files.md)
+* [Serve kept files](how-to/file-handling/serve-files.md)
 * [Handle errors gracefully](how-to/errors/handle-errors-gracefully.md)
 * [Create custom errors](how-to/errors/create-custom-errors.md)
 * [Debug exceptions](how-to/errors/debug-exceptions.md)
