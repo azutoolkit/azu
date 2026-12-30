@@ -113,10 +113,12 @@ server = app.server([*app.default_handlers, handler] of HTTP::Handler)
   path-named fields out. The keys follow the parser: `@[JSON::Field(key:)]` renames a field in the JSON body only;
   query parameters and form fields always use the variable name.
 - **Response.** If the response type includes `JSON::Serializable` the success response carries its schema
-  as `application/json`; `Azu::Response::Json(T)` is described by `T` (when `T` is `JSON::Serializable`), since that is its body. The
+  as `application/json`; `Azu::Response::Json(T)` is described by `T`, since that is its body: any type of the [table](#types) below, so
+  `Json(Array(User))` is a list of users. A response of your own that writes something else than itself says what with
+  `def self.openapi_type`. The
   success response is `200` unless the endpoint declares `success_status 201` (or `204`, which has no content): the endpoint still sets
   the status itself with `status` in `call`; the declaration only tells the document. A `Response::Negotiable` lists every media type it renders, with the schema under
-  `application/json` and `{"type": "string"}` under the others.
+  `application/json` (`{}` when there is none) and `{"type": "string"}` under the others.
 - **Security and route metadata.** Operations carry any `summary` and `description` declared on the endpoint or route (`RouteOptions`). When `config.auth` is enabled or a route has an effective access requirement, `components.securitySchemes` includes the HTTP bearer security scheme (`config.auth.security_scheme_name`, `"bearerAuth"` by default, with optional `bearerFormat` such as `"JWT"`), protected operations emit `security: [{"bearerAuth": [...]}]`, and `public: true` routes emit `security: []`. When `config.auth.document_requirements_in_description?` is `true`, the operation description also includes a human-readable summary of required roles and scopes.
 - **Errors.** An operation with request fields adds `400` and `422`; one with a path parameter adds `404`; a protected operation adds `401` and `403`; a route with a body size limit adds `413`; a route with content-type restrictions adds `415`.
   They reference shared `components`: `Azu.ValidationProblem` is the RFC 7807 problem body (listed as
@@ -227,7 +229,7 @@ and the mounted apps. Treat it like source code you would show to a client.
 - **JSON only.** There is no YAML writer (`JSON.parse(document.to_json).to_yaml`, with `require "yaml"`,
   converts it and keeps the key order). The `docs:` page is read-only; for "try it out", point Swagger UI, Redoc or
   any other tool at the URL.
-- A response that is not `JSON::Serializable` has no schema, and neither has a request that is the bare
+- A response that is not `JSON::Serializable` and has no `openapi_type` has no schema, and neither has a request that is the bare
   `Azu::Request`: nothing says what they carry. Wrong or missing is better than invented.
 - A `render` that does not write the type's own `to_json` makes the document wrong; Azu cannot check it.
 - Hand written `Routable` and `HTTP::Handler` routes have no operation and are left out. So are WebSocket
