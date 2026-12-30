@@ -3,7 +3,7 @@ require "../data_browser"
 module Azu
   module Components
     module Dashboard
-      # The Browse section of the "Database" tab: the declared tables, the rows of one, and the SQL editor. `database.js`
+      # The Browse section of the "Database" tab: the SQL editor, the declared tables and the rows of one. `database.js`
       # fills it: rows come from `<dashboard>/data` (`Dev::DataBrowser`), statements go to `<dashboard>/sql`
       # (`Dev::SQLBox`). The list of tables is drawn anew by a refresh; the rest is `data-keep`.
       module BrowseSection
@@ -18,11 +18,11 @@ module Azu
           end
 
           tables = provider.database_tables
+          div(id: "azd-sql-box", class: "azd-sql-box", data_keep: nil) { render_sql_editor }
           div class: "azd-browse" do
             render_table_list(tables)
             div id: "azd-browse-main", class: "azd-browse-main", data_keep: nil do
               render_rows_card unless tables.empty?
-              render_sql_editor
             end
           end
         end
@@ -59,7 +59,7 @@ module Azu
         end
 
         private def render_rows_card : Nil
-          card "Rows", "logs", meta: "read-only" do
+          card "Rows", "list", meta: "read-only" do
             div id: "azd-rows", class: "azd-rows" do
               empty_state "Choose a table", "Its rows appear here, a page at a time, to sort, filter and follow along foreign keys.", "database"
             end
@@ -74,7 +74,7 @@ module Azu
                 div class: "azd-editor-lines", aria_hidden: "true"
                 div class: "azd-editor-body" do
                   pre class: "azd-editor-paint", aria_hidden: "true"
-                  textarea id: "azd-sql", rows: "6", wrap: "off", spellcheck: "false", autocomplete: "off", autocapitalize: "off",
+                  textarea id: "azd-sql", rows: "4", wrap: "off", spellcheck: "false", autocomplete: "off", autocapitalize: "off",
                     aria_autocomplete: "list", aria_controls: "azd-sql-suggest", aria_describedby: "azd-sql-check", aria_keyshortcuts: "Control+Enter Meta+Enter" do
                     text "SELECT 1"
                   end

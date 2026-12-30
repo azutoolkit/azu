@@ -100,13 +100,13 @@ module Azu
 
       TABS = [
         Tab.new("overview", "Overview", "overview", "Monitor", "Health, traffic and runtime at a glance"),
-        Tab.new("logs", "Logs", "logs", "Monitor", "Requests, cache operations and component events as they happen"),
+        Tab.new("logs", "Logs", "list", "Monitor", "Requests, cache operations and component events as they happen"),
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
-        Tab.new("catalog", "Catalog", "components", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
+        Tab.new("catalog", "Catalog", "map", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
-        Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
-        Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
+        Tab.new("mail", "Mail", "mail", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
+        Tab.new("features", "Features", "flag", "Application", "The feature flags and what decides each one right now"),
         Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: each request and job as a waterfall, and the totals"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns; the rows of each table and an SQL editor"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
@@ -203,6 +203,10 @@ module Azu
       private def render_header : Nil
         header class: "azd-top" do
           h1 "Azu Development Dashboard", class: "azd-sr"
+          button type: "button", class: "azd-icon-btn azd-side-toggle", data_action: "sidebar", title: "Collapse sidebar ([)", aria_label: "Collapse sidebar",
+            aria_expanded: "true", aria_controls: "azd-nav", aria_keyshortcuts: "[" do
+            icon "sidebar"
+          end
           render_filter
           span Azu.current_config.env.to_s.downcase, class: "azd-chip azd-env"
           render_actions
@@ -247,12 +251,6 @@ module Azu
             span "Dev", class: "azd-brand-tag azd-side-label"
           end
           render_nav
-          div class: "azd-side-foot" do
-            button type: "button", class: "azd-collapse", data_action: "sidebar", aria_label: "Collapse sidebar", aria_pressed: "false", aria_controls: "azd-nav" do
-              icon "collapse"
-              span "Collapse", class: "azd-side-label"
-            end
-          end
         end
       end
 
@@ -271,7 +269,7 @@ module Azu
 
       private def render_tab(tab : Tab, selected : Bool) : Nil
         button type: "button", role: "tab", id: "tab-#{tab.id}", class: "azd-tab", data_action: "tab", data_tab: tab.id,
-          aria_controls: "panel-#{tab.id}", aria_selected: selected.to_s, tabindex: selected ? "0" : "-1", title: tab.label do
+          aria_controls: "panel-#{tab.id}", aria_selected: selected.to_s, tabindex: selected ? "0" : "-1" do
           icon tab.icon
           span tab.label, class: "azd-tab-label"
           render_tab_count(tab)

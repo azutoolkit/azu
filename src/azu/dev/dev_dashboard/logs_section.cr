@@ -14,7 +14,7 @@ module Azu
 
         private def render_logs : Nil
           entries = provider.log_entries
-          card "Event stream", "logs", meta: "UTC" do
+          card "Event stream", "list", meta: "UTC" do
             render_level_toggles(entries)
             if entries.empty?
               empty_state "No events recorded yet", "Requests, cache operations and component events appear here once the PerformanceMonitor handler records them.", "logs"

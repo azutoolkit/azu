@@ -78,6 +78,9 @@ the trash button to clear the recorded numbers.
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
 | Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
 
+The button left of the filter, or the `[` key, collapses the sidebar into icons. Point at one for its name; counts that need
+attention stay on it. The browser remembers the choice.
+
 ## See what the app is made of
 
 The Catalog tab starts with a map: a box for each service, table, job, schedule, run and mailer, and for each cache,
@@ -142,14 +145,16 @@ What is kept, and for how long: [Traces](../../reference/dev/azu-dev.md#traces).
 Open the **Database** tab and choose **Browse**. It needs a schema attached with
 [`azu/cql`](../../reference/database-dashboard.md).
 
-1. Choose a table. Sort by a heading, or filter by a column.
-2. Click a foreign key to go to the row it names, or a "Referred to by" link for the rows that point here.
-3. Columns that look like secrets say "Hidden". Click one to see it.
-
-Below the rows is an SQL editor. It suggests names as you type, underlines what the database would refuse, and runs the
+At the top is an SQL editor. It suggests names as you type, underlines what the database would refuse, and runs the
 statement with `Ctrl Enter`. It only reads: a statement that writes is refused, and everything is rolled back. From the
 **Activity** section, the terminal button beside a recorded query opens it there. [What each part does](../../reference/database-dashboard.md#sql-editor)
 has the details.
+
+Below it are the tables:
+
+1. Choose a table. Sort by a heading, or filter by a column.
+2. Click a foreign key to go to the row it names, or a "Referred to by" link for the rows that point here.
+3. Columns that look like secrets say "Hidden". Click one to see it.
 
 ## Time your own code
 

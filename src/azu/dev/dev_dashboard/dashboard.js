@@ -211,10 +211,34 @@
   function setCollapsed(collapsed) {
     root.dataset.collapsed = String(collapsed);
     const button = $('[data-action="sidebar"]');
-    button.setAttribute('aria-pressed', String(collapsed));
-    button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.setAttribute('aria-label', label);
+    button.title = `${label} ([)`;
     store.set('sidebar', collapsed ? 'collapsed' : 'open');
+    hideTip();
   }
+  const toggleSidebar = () => setCollapsed(root.dataset.collapsed !== 'true');
+
+  // The name of an icon, beside it: the sidebar scrolls, so a label inside it would be cut off.
+  const tip = document.createElement('div');
+  tip.className = 'azd-tip';
+  tip.hidden = true;
+  tip.setAttribute('aria-hidden', 'true'); // the tab is named already
+  root.append(tip);
+  const hideTip = () => { tip.hidden = true; };
+  function showTip(event) {
+    const tab = root.dataset.collapsed === 'true' && event.target.closest?.('.azd-tab');
+    if (!tab) { hideTip(); return; }
+    const box = tab.getBoundingClientRect();
+    tip.textContent = $('.azd-tab-label', tab).textContent;
+    tip.style.left = `${box.right + 10}px`;
+    tip.style.top = `${box.top + box.height / 2}px`;
+    tip.hidden = false;
+  }
+  document.addEventListener('pointerover', showTip);
+  document.addEventListener('focusin', showTip);
+  $('#azd-nav').addEventListener('scroll', hideTip);
 
   // ---------- clipboard and toast ----------
   let toastTimer;
@@ -285,7 +309,7 @@
       item('Action', 'Toggle light / dark theme', toggleTheme),
       item('Action', 'Refresh data now', () => refresh(true)),
       item('Action', 'Toggle live auto-refresh', toggleAuto),
-      item('Action', 'Collapse / expand sidebar', () => setCollapsed(root.dataset.collapsed !== 'true')),
+      item('Action', 'Collapse / expand sidebar', toggleSidebar),
       item('Action', 'Clear recorded metrics', clearMetrics),
     ];
     const routes = $$('[data-route]').map((row) => item('Route', `${row.dataset.method} ${row.dataset.route}`, () => showRoute(row)));
@@ -759,7 +783,7 @@
     tab: (el) => selectTab(el.dataset.tab, { focus: el.matches('[role="tab"]') }),
     palette: openPalette,
     theme: toggleTheme,
-    sidebar: () => setCollapsed(root.dataset.collapsed !== 'true'),
+    sidebar: toggleSidebar,
     auto: toggleAuto,
     refresh: () => refresh(true),
     clear: clearMetrics,
@@ -803,6 +827,8 @@
     } else if (event.key === '/' && !isTyping(event.target) && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       filterInput.focus();
+    } else if (event.key === '[' && !isTyping(event.target) && !event.metaKey && !event.ctrlKey) {
+      toggleSidebar();
     } else if (event.key === 'Escape' && event.target === filterInput) {
       if (filterInput.value) clearFilters(); else filterInput.blur();
     }

@@ -65,6 +65,7 @@ window.azdDatabase = (helpers) => {
     if (!same || back) rows.page = null;
     showTab('database');
     renderRows();
+    if (!same) reveal();
     try {
       const page = await callTool('data', query);
       if (asked !== rows.asked) return; // another table was asked for meanwhile
@@ -74,6 +75,13 @@ window.azdDatabase = (helpers) => {
       Object.assign(rows, { page: null, error: error.message, busy: false });
     }
     renderRows();
+  }
+
+  // The rows stand below the editor and its result: a table that was just chosen is brought into view.
+  function reveal() {
+    const card = $('#azd-browse-main');
+    const { top } = card.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight * 0.6) card.scrollIntoView({ block: 'start' });
   }
 
   function renderRows() {
@@ -299,7 +307,7 @@ window.azdDatabase = (helpers) => {
     const count = text.split('\n').length;
     const wrongLine = marked ? text.slice(0, marked.start).split('\n').length : 0;
     $('.azd-editor-lines').replaceChildren(...Array.from({ length: count }, (_, i) => node('span', String(i + 1), i + 1 === wrongLine ? 'is-wrong' : '')));
-    input.rows = Math.min(Math.max(count, 6), 18);
+    input.rows = Math.min(Math.max(count, 4), 18);
     follows();
   }
 

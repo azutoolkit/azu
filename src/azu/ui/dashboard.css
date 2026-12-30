@@ -129,13 +129,11 @@
 .azd .azd-side .azd-brand { flex: none; height: var(--top-h); padding: 0 20px; border-bottom: 1px solid var(--border); }
 .azd .azd-side .azd-brand:focus-visible, .azd .azd-tab:focus-visible { outline-offset: -2px; }
 .azd .azd-brand-tag { padding: 1px 7px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--hover); color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
-.azd .azd-side-foot { flex: none; padding: 12px; border-top: 1px solid var(--border); }
-.azd .azd-collapse {
-  display: flex; align-items: center; gap: 12px; width: 100%; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm);
-  background: transparent; color: var(--muted); font-size: 12px; font-weight: 500;
+/* Collapsed, the name of the icon under the pointer or the focus. */
+.azd .azd-tip {
+  position: fixed; z-index: 40; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--glass-solid); color: var(--text); font-size: 12px; font-weight: 500; white-space: nowrap; pointer-events: none; transform: translateY(-50%);
 }
-.azd .azd-collapse:hover { background: var(--hover); color: var(--text); }
-.azd[data-collapsed="true"] .azd-collapse .azd-icon { transform: scaleX(-1); }
 
 .azd .azd-top {
   position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px;
@@ -143,6 +141,7 @@
 }
 .azd .azd-chip { padding: 2px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--hover); color: var(--muted); font-size: 12px; font-weight: 500; text-transform: capitalize; }
 
+.azd .azd-side-toggle { flex: none; margin-left: -10px; }
 .azd .azd-filter { position: relative; display: flex; align-items: center; flex: 1 1 200px; max-width: 320px; margin-inline: 0 auto; }
 .azd .azd-filter .azd-icon { position: absolute; left: 11px; color: var(--muted); pointer-events: none; }
 .azd .azd-filter input {
@@ -179,13 +178,16 @@
 .azd .azd-tab[aria-selected="true"] { background: var(--active); color: var(--text); font-weight: 500; }
 .azd .azd-tab[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--accent); }
 .azd .azd-tab .azd-count { margin-left: auto; }
-.azd[data-collapsed="true"] .azd-side-label, .azd[data-collapsed="true"] .azd-tab-label, .azd[data-collapsed="true"] .azd-tab .azd-count {
+.azd[data-collapsed="true"] .azd-side-label, .azd[data-collapsed="true"] .azd-tab-label {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0;
 }
+/* Collapsed, a count that wants attention is a small one on the icon; the others are left out. */
+.azd[data-collapsed="true"] .azd-tab .azd-count { position: absolute; top: 2px; right: 2px; min-width: 16px; margin: 0; padding: 0 3px; font-size: 10px; line-height: 14px; }
+.azd[data-collapsed="true"] .azd-tab .azd-count:not(.is-bad):not(.is-warn) { display: none; }
 /* Collapsed, a rule stands where a group's name was. */
 .azd[data-collapsed="true"] .azd-nav-group { height: 1px; margin: 6px 8px; padding: 0; overflow: hidden; background: var(--border); color: transparent; }
 .azd[data-collapsed="true"] .azd-nav-group:first-child { display: none; }
-.azd[data-collapsed="true"] .azd-tab, .azd[data-collapsed="true"] .azd-collapse, .azd[data-collapsed="true"] .azd-side .azd-brand { justify-content: center; padding-inline: 0; }
+.azd[data-collapsed="true"] .azd-tab, .azd[data-collapsed="true"] .azd-side .azd-brand { justify-content: center; padding-inline: 0; }
 
 .azd .azd-count {
   min-width: 22px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--hover); color: var(--muted);
@@ -440,7 +442,8 @@
 /* Database tab, Browse: the tables beside the rows of one, and the SQL editor. */
 .azd .azd-view > * + * { margin-top: 16px; }
 .azd .azd-browse { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 16px; align-items: start; }
-.azd .azd-browse-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.azd .azd-sql-box { margin-bottom: 16px; }
+.azd .azd-browse-main { min-width: 0; scroll-margin-top: calc(var(--top-h) + 12px); }
 .azd .azd-tables { display: flex; flex-direction: column; gap: 2px; max-height: 620px; margin: 0 -8px; overflow-y: auto; }
 .azd .azd-table-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px;
@@ -574,7 +577,7 @@
 @media (max-width: 860px) {
   .azd .azd-browse { grid-template-columns: minmax(0, 1fr); }
   .azd .azd-tables { max-height: 200px; }
-  .azd .azd-side-foot, .azd .azd-env, .azd .azd-btn-label, .azd .azd-mod, .azd .azd-nav .azd-nav-group { display: none; }
+  .azd .azd-side-toggle, .azd .azd-tip, .azd .azd-env, .azd .azd-btn-label, .azd .azd-mod, .azd .azd-nav .azd-nav-group { display: none; }
   .azd .azd-shell { grid-template-columns: auto minmax(0, 1fr); }
   .azd .azd-side, .azd .azd-content, .azd .azd-shell .azd-top { display: contents; }
   .azd .azd-side .azd-brand { grid-area: 1 / 1; height: 56px; padding: 0 0 0 16px; border: 0; }
@@ -590,6 +593,7 @@
   .azd .azd-tab[aria-selected="true"]::before { left: 10px; right: 10px; top: auto; bottom: 0; width: auto; height: 2px; }
   .azd[data-collapsed="true"] .azd-side .azd-brand { padding-left: 16px; }
   .azd[data-collapsed="true"] .azd-side-label, .azd[data-collapsed="true"] .azd-tab-label, .azd[data-collapsed="true"] .azd-tab .azd-count { position: static; width: auto; height: auto; clip-path: none; }
+  .azd[data-collapsed="true"] .azd-tab .azd-count:not(.is-bad):not(.is-warn):not(:empty) { display: inline; }
   .azd .azd-main { padding: 16px; }
   .azd .azd-attention { flex-direction: column; align-items: flex-start; }
   .azd .azd-log > summary { grid-template-columns: 48px auto minmax(0, 1fr) 72px; row-gap: 0; }
