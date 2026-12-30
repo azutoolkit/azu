@@ -8,6 +8,7 @@ require "./dev_dashboard_component"
 require "./error_store"
 require "./local_request"
 require "./tasks"
+require "./panel"
 require "./cql_runner"
 
 module Azu
@@ -57,6 +58,7 @@ module Azu
         # Guarded by `Dev::LocalRequest`, the same way.
         CSRF.exempt("#{@path}/cql")
         CSRF.exempt("#{@path}/tasks/run")
+        CSRF.exempt("#{@path}/panels/run")
         if !serving?
           @log.warn { "Handler::DevDashboard was built in the #{Azu.current_config.env.to_s.downcase} environment: it only serves in development and passes every request on" }
         elsif monitored.nil?
@@ -75,6 +77,7 @@ module Azu
         when "#{@path}/cql"         then run_cql(context)
         when "#{@path}/csrf.json"   then respond_csrf(context)
         when "#{@path}/tasks/run"   then run_task(context)
+        when "#{@path}/panels/run"  then run_panel(context)
         when "#{@path}/errors.json" then respond_errors(context)
         else
           if id = path.lchop?("#{@path}/errors/")
@@ -242,6 +245,15 @@ module Azu
         respond_json(context, 404, {error: ex.message})
       rescue ex : Dev::Tasks::Running
         respond_json(context, 409, {error: ex.message})
+      end
+
+      # What a button of an added panel asks for (`Dev::Panel#perform`).
+      private def run_panel(context : HTTP::Server::Context) : Nil
+        return unless input = local_input(context)
+        panel, action, value = {"panel", "action", "value"}.map { |key| input[key]?.try(&.as_s?) || "" }
+        respond_json(context, 200, {message: Dev::Panels.instance[panel].build.perform(action, value)})
+      rescue ex : Dev::Panel::Refused
+        respond_json(context, 422, {error: ex.message})
       end
 
       private def respond_task_run(context : HTTP::Server::Context, id : String) : Nil
