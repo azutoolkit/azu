@@ -21,6 +21,7 @@ require "./dev_dashboard/config_section"
 require "./dev_dashboard/cql_section"
 require "./dev_dashboard/rest_section"
 require "./dev_dashboard/tasks_section"
+require "./panel"
 
 module Azu
   module Components
@@ -124,6 +125,21 @@ module Azu
       getter mail : Dev::MailStore
 
       private getter provider : DashboardDataProvider
+
+      # The tabs of `TABS` and of `Azu::Dev.panel`, each of those after the last one of its group.
+      private getter tabs : Array(Tab) do
+        Dev::Panels.instance.definitions.each_with_object(TABS.dup) do |panel, all|
+          tab = Tab.new(panel.id, panel.label, panel.icon, panel.group, panel.summary)
+          all.insert((all.rindex { |other| other.group == tab.group } || all.size - 1) + 1, tab)
+        end
+      end
+
+      @panels = {} of String => Dev::Panel
+
+      # The added panel by its tab id, built once per page.
+      private def added_panel(id : String) : Dev::Panel?
+        @panels[id]? || Dev::Panels.instance.definitions.find { |panel| panel.id == id }.try { |panel| @panels[id] = panel.build }
+      end
 
       # `start_time` should be when the app booted (the handler passes its own), so
       # uptime is meaningful even though a component is built per request.
@@ -235,7 +251,7 @@ module Azu
         nav id: "azd-nav", class: "azd-nav", aria_label: "Dashboard sections" do
           div class: "azd-tablist", role: "tablist", aria_orientation: "vertical" do
             previous_group = nil
-            TABS.each_with_index do |tab, index|
+            tabs.each_with_index do |tab, index|
               span tab.group, class: "azd-nav-group", aria_hidden: "true" unless tab.group == previous_group
               previous_group = tab.group
               render_tab(tab, index.zero?)
@@ -263,7 +279,7 @@ module Azu
                         when "database" then {provider.database_stats.slow, Status::Warn}
                         when "jobs"     then {jobs.jobs.count(&.failed?), Status::Bad}
                         when "mail"     then {mail.failed, Status::Bad}
-                        else                 {0, Status::Idle}
+                        else                 {panel_count(tab.id), Status::Idle}
                         end
         span count.zero? ? "" : count.to_s, id: "count-#{tab.id}", class: "azd-count #{status.css}", data_live: nil
       end
@@ -289,7 +305,7 @@ module Azu
       end
 
       private def render_panels : Nil
-        TABS.each_with_index do |tab, index|
+        tabs.each_with_index do |tab, index|
           section id: "panel-#{tab.id}", class: "azd-panel#{" is-active" if index.zero?}", role: "tabpanel", aria_labelledby: "tab-#{tab.id}" do
             header class: "azd-panel-head" do
               h2 tab.label
@@ -331,7 +347,23 @@ module Azu
         when "cql"   then render_cql
         when "rest"  then render_rest
         when "tasks" then render_tasks
+        else              render_added_panel(id)
         end
+      end
+
+      private def panel_count(id : String) : Int32
+        added_panel(id).try(&.count) || 0
+      rescue
+        0
+      end
+
+      # A panel that fails shows why, and leaves the rest of the dashboard alone.
+      private def render_added_panel(id : String) : Nil
+        return unless panel = added_panel(id)
+        raw panel.render
+      rescue ex
+        log.error(exception: ex) { "The dashboard panel #{id} failed" }
+        empty_state "This panel failed", "#{ex.class}: #{ex.message}", "alert"
       end
 
       # Ctrl/Cmd+K palette. A native modal <dialog> supplies the focus trap, Esc to
