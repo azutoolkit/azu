@@ -367,7 +367,7 @@ export const projects = [
     ],
     install: {
       file: "flint-install.sh", title: "terminal", heading: "Install it",
-      text: "Take the archive for your system from the releases. On Linux with an Intel or AMD processor:",
+      text: "On Linux, or macOS 15 and newer. The command takes the release for your system and processor:",
     },
     start: { file: "flint-deploy.yml", title: "deploy.yml", caption: "The whole description of a deploy with a worker and a migration. Run <code>flint setup</code> once, then <code>flint deploy</code>. <code>flint config</code> checks the file." },
     extra: `

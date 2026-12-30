@@ -1,4 +1,3 @@
-curl -fsSLO https://github.com/azutoolkit/flint/releases/latest/download/flint-linux-x86_64.tar.gz
-tar -xzf flint-linux-x86_64.tar.gz flint
-sudo install flint /usr/local/bin/
+curl -fsSL "https://github.com/azutoolkit/flint/releases/latest/download/flint-$(uname -s | tr A-Z a-z)-$(uname -m | sed s/aarch64/arm64/).tar.gz" | tar -xz flint
+sudo mkdir -p /usr/local/bin && sudo install flint /usr/local/bin/
 flint version
