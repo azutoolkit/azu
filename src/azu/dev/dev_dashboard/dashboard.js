@@ -536,6 +536,7 @@
       });
       database.refreshed();
       cql.start();
+      rest.start();
       showParts();
       selectTab(state.tab, { hash: false });
       syncToggles();
@@ -603,207 +604,6 @@
   }
 
   const output = (text) => { const node = sqlNode('pre', text, 'azd-output'); node.tabIndex = 0; return node; };
-
-  // ---------- tools: REST client ----------
-  const REST_SHOWN = 1000000; // characters of a response body that are shown
-  let restAbort = null;
-  let restExamples = []; // of the route that was picked
-  const restField = (name) => $(`#azd-rest-${name}`);
-  const restHistory = () => renderHistory(restField('history'), 'rest', (entry) => `${entry.method} ${entry.path}`);
-
-  // One input per `:param` or `*glob` in the path; values already typed stay.
-  function renderRestParams(values = {}) {
-    const box = restField('params');
-    if (!box) return;
-    const typed = Object.fromEntries($$('input', box).map((input) => [input.dataset.param, input.value]));
-    const names = [...restField('path').value.matchAll(/\/([:*]\w+)/g)].map((found) => found[1]);
-    box.replaceChildren(...names.map((name) => {
-      const field = sqlNode('label', name, 'azd-rest-param');
-      const input = document.createElement('input');
-      input.id = `azd-rest-param-${name.slice(1)}`;
-      input.className = 'azd-input azd-mono';
-      input.dataset.param = name;
-      input.value = values[name.slice(1)] ?? typed[name] ?? '';
-      field.append(input);
-      return field;
-    }));
-  }
-
-  function fillRest({ method, path, params = {}, query = '', body = '' }) {
-    if (method) restField('method').value = method;
-    if (path) restField('path').value = path;
-    restField('query').value = query;
-    restField('body').value = body;
-    renderRestParams(params);
-    showRestPart(body || !query ? 'body' : 'query');
-  }
-
-  function showRestPart(part) {
-    $$('[data-rest-part]').forEach((el) => el.classList.toggle('is-off', el.dataset.restPart !== part));
-    $$('[data-action="rest-part"]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.part === part)));
-  }
-
-  // Fills in a route: its first example and who may call it. What is typed meanwhile is not overwritten.
-  async function pickRoute(method, path) {
-    const route = `${method} ${path}`;
-    restField('route').value = route;
-    fillRest({ method, path });
-    showExamples([]);
-    const untouched = () => restField('route').value === route && restField('path').value === path && !restField('body').value && !restField('query').value;
-    try {
-      const example = await callTool(`example.json?${new URLSearchParams({ method, path })}`);
-      if (!untouched()) return;
-      showExamples(example.variants);
-      restField('roles').value = example.roles.join(' ');
-      restField('scopes').value = example.scopes.join(' ');
-      restField('mfa').checked = example.mfa;
-      restField('access').textContent = `Who may call it: ${example.access}`;
-      restField('access').hidden = false;
-      fillRest(example.variants[0]);
-    } catch { /* a route without a description is filled in by hand */ }
-  }
-
-  function showExamples(variants) {
-    restExamples = variants;
-    const select = restField('example');
-    select.replaceChildren(select.options[0], ...variants.map((variant, i) => new Option(variant.name, i)));
-    select.disabled = !variants.length;
-    select.value = variants.length ? '0' : '';
-  }
-
-  function tryRoute(button) {
-    selectTab('rest');
-    pickRoute(button.dataset.verb, button.dataset.path);
-    $('[data-action="rest-send"]').focus();
-  }
-
-  // Who the request is from, for `Dev::SignIn`; ASCII, since it goes in a header.
-  function signIn() {
-    if (!restField('signed').checked) return null;
-    const words = (name) => restField(name).value.split(/[\s,]+/).filter(Boolean);
-    const person = { name: restField('name').value.trim(), roles: words('roles'), scopes: words('scopes'), mfa: restField('mfa').checked };
-    return JSON.stringify(person).replace(/[\u007f-\uffff]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
-  }
-
-  const lines = (text, separator) => text.split('\n').filter((line) => line.trim()).map((line) => {
-    const at = line.indexOf(separator);
-    return at < 0 ? [line.trim(), ''] : [line.slice(0, at).trim(), line.slice(at + 1).trim()];
-  });
-
-  // The request the form describes; throws with what is wrong with it.
-  function restRequest() {
-    const method = restField('method').value;
-    const params = Object.fromEntries($$('input', restField('params')).map((input) => [input.dataset.param, input.value]));
-    const path = restField('path').value.trim().replace(/\/([:*]\w+)/g, (_, name) => {
-      if (!params[name]) throw new Error(`Give ${name} a value`);
-      return `/${name[0] === '*' ? params[name].split('/').map(encodeURIComponent).join('/') : encodeURIComponent(params[name])}`;
-    });
-    const url = new URL(path, location.origin);
-    if (!path.startsWith('/') || url.origin !== location.origin) throw new Error('The path must start with / and stay in this app');
-    lines(restField('query').value, '=').forEach(([name, value]) => url.searchParams.append(name, value));
-    const headers = new Headers(lines(restField('headers').value, ':'));
-    const person = signIn();
-    if (person) {
-      headers.set('X-Azu-Sign-In', person);
-      headers.set('X-Requested-With', 'azu-dashboard');
-    }
-    const text = restField('body').value;
-    const body = text && !['GET', 'HEAD'].includes(method) ? text : undefined;
-    if (body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-    return { method, url, headers, body };
-  }
-
-  async function sendRest() {
-    if (restAbort) return;
-    const out = restField('result');
-    let request;
-    try {
-      request = restRequest();
-    } catch (error) {
-      out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
-      return;
-    }
-    const params = Object.fromEntries($$('input', restField('params')).map((input) => [input.dataset.param.slice(1), input.value]));
-    remember('rest', { ...Object.fromEntries(['method', 'path', 'query', 'body'].map((name) => [name, restField(name).value])), params });
-    restHistory();
-    restAbort = new AbortController();
-    restButtons();
-    out.replaceChildren(sqlNode('p', 'Sending', 'azd-muted'));
-    const cookies = restField('cookies').checked;
-    try {
-      if (cookies && restField('csrf')?.checked && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
-        const { header, token } = await callTool('csrf.json');
-        if (header && !request.headers.has(header)) request.headers.set(header, token);
-      }
-      const started = performance.now();
-      const response = await fetch(request.url, {
-        method: request.method, headers: request.headers, body: request.body, cache: 'no-store',
-        credentials: cookies ? 'same-origin' : 'omit', signal: restAbort.signal,
-      });
-      await showResponse(out, response, started);
-    } catch (error) {
-      const stopped = error.name === 'AbortError';
-      if (!stopped || !$('.azd-output', out)) out.replaceChildren();
-      out.append(sqlNode('p', stopped ? 'Stopped' : error.message, stopped ? 'azd-muted' : 'azd-sql-error'));
-    }
-    restAbort = null;
-    restButtons();
-  }
-
-  function restButtons() {
-    $('[data-action="rest-send"]').disabled = !!restAbort;
-    $('[data-action="rest-stop"]').disabled = !restAbort;
-  }
-
-  // Shows the status and headers at once and the body as it arrives, so an event stream can be watched.
-  async function showResponse(out, response, started) {
-    const summary = sqlNode('p', '');
-    const badge = sqlNode('strong', `${response.status} ${response.statusText}`.trim(), response.ok ? '' : 'azd-sql-error');
-    const facts = sqlNode('span', '', 'azd-muted');
-    summary.append(badge, facts);
-    const body = output('');
-    out.replaceChildren(summary);
-    if (response.redirected) out.append(sqlNode('p', `Redirected to ${response.url}`, 'azd-muted'));
-    const received = [...response.headers];
-    const headers = document.createElement('details');
-    headers.append(sqlNode('summary', `${received.length} headers`), resultTable(['Name', 'Value'], received));
-    out.append(body, headers);
-
-    const type = response.headers.get('Content-Type') || '';
-    const readable = !type || /^text\/|json|xml|javascript|x-www-form-urlencoded/i.test(type);
-    const decoder = new TextDecoder();
-    let text = '';
-    let size = 0;
-    const measure = () => { facts.textContent = ` in ${Math.round(performance.now() - started)} ms, ${size} bytes`; };
-    measure();
-    const reader = response.body?.getReader();
-    while (reader) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      measure();
-      if (!readable || text.length >= REST_SHOWN) continue;
-      text += decoder.decode(value, { stream: true });
-      body.textContent = text;
-    }
-    if (!readable) text = `${size} bytes of ${type}`;
-    else if (text.length > REST_SHOWN) text = `${text.slice(0, REST_SHOWN)}\n... (cut)`;
-    else if (/json/i.test(type)) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch { /* shown as it came */ } }
-    body.textContent = text || '(empty)';
-  }
-
-  async function copyAsCommand() {
-    const quote = (text) => `'${text.replaceAll("'", "'\\''")}'`;
-    try {
-      const { method, url, headers, body } = restRequest();
-      const parts = ['curl', method === 'HEAD' ? '--head' : `-X ${method}`, quote(url.href)];
-      headers.forEach((value, name) => parts.push(`-H ${quote(`${name}: ${value}`)}`));
-      if (body) parts.push(`--data-raw ${quote(body)}`);
-      toast((await copyText(parts.join(' '))) ? 'Copied as curl' : 'Copy failed');
-    } catch (error) {
-      toast(error.message);
-    }
-  }
 
   // ---------- tools: task runner ----------
   let taskShown = null; // the run whose output is on screen
@@ -953,6 +753,8 @@
 
   const cql = window.azdCQL({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, renderHistory });
 
+  const rest = window.azdRest({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, toast, copyText, showTab });
+
   // ---------- wiring ----------
   const actions = {
     tab: (el) => selectTab(el.dataset.tab, { focus: el.matches('[role="tab"]') }),
@@ -964,11 +766,7 @@
     clear: clearMetrics,
     ...database.actions,
     ...cql.actions,
-    'rest-try': tryRoute,
-    'rest-send': sendRest,
-    'rest-part': (el) => showRestPart(el.dataset.part),
-    'rest-stop': () => restAbort?.abort(),
-    'rest-curl': copyAsCommand,
+    ...rest.actions,
     'task-run': (el) => runTask(el),
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
@@ -1026,9 +824,9 @@
       palette.dialog.open ? palette.dialog.close() : openPalette();
     } else if (event.key === 'Enter' && event.target.dataset?.argument) {
       runTask(event.target.closest('td').querySelector('[data-action="task-run"]'));
-    } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && event.target.closest?.('#azd-cql, #azd-rest')) {
+    } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && event.target.closest?.('#azd-cql')) {
       event.preventDefault();
-      event.target.closest('#azd-cql') ? cql.run() : sendRest();
+      cql.run();
     } else if (event.target === palette.input) {
       paletteKey(event);
     } else if (event.target.matches?.('[role="tab"]') && tabKey(event)) {
@@ -1049,8 +847,6 @@
       applyFilters();
     } else if (event.target === palette.input) {
       renderPalette();
-    } else if (event.target.id === 'azd-rest-path') {
-      renderRestParams();
     }
   });
 
@@ -1060,19 +856,6 @@
     if (id === 'azd-cql-history') {
       cql.open(readHistory('cql')[value]);
       event.target.selectedIndex = 0;
-    } else if (id === 'azd-rest-history') {
-      const entry = readHistory('rest')[value];
-      if (entry) {
-        restField('route').value = '';
-        showExamples([]);
-        fillRest(entry);
-      }
-      event.target.selectedIndex = 0;
-    } else if (id === 'azd-rest-route') {
-      const [method, path] = value.split(' ');
-      pickRoute(method, path);
-    } else if (id === 'azd-rest-example') {
-      fillRest(restExamples[value]);
     }
   });
 
@@ -1104,10 +887,10 @@
   database.start();
   showParts();
   cql.start();
+  rest.start();
   database.refreshed();
   openHash('overview');
   renderStatus();
-  restHistory();
   setInterval(renderStatus, 1000);
   setInterval(() => { if (state.auto) refresh(); }, REFRESH_MS);
 })();

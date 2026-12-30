@@ -25,29 +25,83 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
 
     // The REST client: a route is enough. It is filled in, signed in and accepted.
     await page.goto(`${board}#rest`);
-    const rest = page.locator("#azd-rest");
+    const rest = page.locator("#azd-rest-form");
+    const part = (name) => rest.locator('[data-action="rest-part"]').filter({ hasText: new RegExp(`^${name}`) });
     const send = async (status) => {
       await rest.getByRole("button", { name: "Send", exact: true }).click();
       await rest.locator("#azd-rest-result strong", { hasText: String(status) }).waitFor();
     };
-    await rest.getByLabel("Registered route").selectOption("PUT /orders/:id");
+    const route = (name) => page.locator("#azd-rest-routes").getByRole("button", { name, exact: true });
+    await page.getByLabel("Filter routes and recent requests").fill("put ord");
+    assert(!(await route("GET /orders").isVisible()));
+    await route("PUT /orders/:id").click();
     await page.waitForFunction(() => document.querySelector("#azd-rest-body").value.includes("ada@example.com"));
     assert.equal(await rest.locator("#azd-rest-roles").inputValue(), "clerk");
     assert.equal(await rest.locator("#azd-rest-param-id").inputValue(), "1");
     await send(200);
     assert.deepEqual(JSON.parse(await rest.locator(".azd-output").textContent()), { id: 1, email: "ada@example.com", by: "developer" });
+    await part("Sign in").click();
     await rest.locator("#azd-rest-name").fill("Zoë");
     await send(200);
     assert.equal(JSON.parse(await rest.locator(".azd-output").textContent()).by, "Zoë");
     await rest.getByLabel("Example requests").selectOption({ label: "Without the required fields" });
     await send(422);
+    await part("Sign in").click();
     await rest.locator("#azd-rest-roles").fill("guest");
     await send(403);
     await rest.locator("#azd-rest-signed").uncheck();
     await send(401);
+    await rest.getByRole("button", { name: "Change who signs in" }).click();
     await refresh();
     assert.equal(await rest.locator("#azd-rest-name").inputValue(), "Zoë", "a refresh emptied the form");
+    assert.equal(await page.getByLabel("Filter routes and recent requests").inputValue(), "put ord", "a refresh emptied the filter");
+    assert(!(await route("GET /orders").isVisible()), "a refresh forgot the filter");
     console.log("ok   the REST client fills a route in, signs itself in, and shows what refuses it");
+
+    // The body: colours, a mistake at its place, the contract's fields, and an indentation that changes no number
+    const body = rest.locator("#azd-rest-body");
+    await part("Body").click();
+    assert.equal(await rest.locator(".azd-editor-paint .azd-sql-column").first().textContent(), '"quantity"');
+    await body.fill('{"id": 9007199254740993,\n "x" 1}');
+    await rest.getByText("A colon goes after the name").waitFor();
+    assert.equal(await rest.locator(".azd-editor-paint .is-wrong").textContent(), "1");
+    await body.fill('{"id": 9007199254740993, "tags": []}');
+    await rest.getByRole("button", { name: "Format" }).click();
+    assert.equal(await body.inputValue(), '{\n  "id": 9007199254740993,\n  "tags": []\n}');
+    await body.fill("{");
+    await body.pressSequentially("quan");
+    await rest.getByRole("option", { name: "quantity" }).waitFor();
+    await body.press("Enter");
+    assert.equal(await body.inputValue(), '{"quantity": 2');
+
+    // Query rows, and an answer to fold
+    await page.getByLabel("Filter routes and recent requests").fill("");
+    await route("GET /orders").click();
+    await part("Params").click();
+    await page.waitForFunction(() => document.querySelector("#azd-rest-query input[type=text]").value === "page");
+    const query = rest.locator("#azd-rest-query .azd-rest-row");
+    await query.nth(0).getByLabel("Value of the parameter").fill("3");
+    await rest.getByLabel("Path", { exact: true }).press("Enter");
+    await rest.locator(".azd-json").waitFor();
+    const answer = await rest.locator(".azd-json").textContent();
+    assert(answer.includes('"page": 3') && answer.includes("9007199254740993") && answer.includes("<b>new</b>"), answer);
+    const last = rest.locator(".azd-json-line", { hasText: "<b>new</b>" });
+    await rest.getByRole("button", { name: "Lines 9 to 12" }).click();
+    assert(!(await last.isVisible()));
+    await rest.getByRole("button", { name: "Lines 4 to 13" }).click();
+    await rest.getByRole("button", { name: "Lines 4 to 13" }).click();
+    assert(await rest.locator(".azd-json-line", { hasText: "9007199254740993" }).isVisible());
+    assert(!(await last.isVisible()), "a part folded inside another one opened with it");
+    await query.nth(0).getByLabel("Send this parameter").uncheck();
+    await query.nth(1).getByLabel("Name of the parameter").fill("html");
+    await query.nth(1).getByLabel("Value of the parameter").fill("1");
+    assert((await rest.locator("#azd-rest-url").textContent()).endsWith("/orders?html=1"));
+    await send(200);
+    await rest.getByRole("button", { name: "Preview" }).click();
+    await page.frameLocator(".azd-rest-preview").getByRole("heading", { name: "Orders" }).waitFor();
+    await page.locator("#azd-rest-recent button").nth(1).click();
+    assert.equal(await query.nth(0).getByLabel("Value of the parameter").inputValue(), "3");
+    console.log("ok   the REST client colours and checks JSON, folds an answer, shows a page and goes back to a request");
 
     // Settings: no value in the page; one is shown when asked for, and a new one is saved
     await page.goto(`${board}#config`);
@@ -98,8 +152,9 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await refresh();
     assert(await page.locator("#azd-catalog-services").isVisible() && !(await page.locator("#azd-catalog-map").isVisible()));
     await page.reload();
-    await page.locator("#azd-catalog-services .azd-entry summary").first().click();
-    await page.getByRole("button", { name: "Try it in the REST client" }).first().click();
+    const entry = page.locator("#azd-catalog-services .azd-entry", { hasText: "/orders/:id" });
+    await entry.locator("summary").click();
+    await entry.getByRole("button", { name: "Try it in the REST client" }).click();
     await page.waitForFunction(() => document.querySelector("#azd-rest-body").value.includes("ada@example.com"));
     console.log("ok   the catalog opens in parts, and hands a route to the REST client");
 

@@ -47,6 +47,35 @@ module ToolsApp
     end
   end
 
+  struct ListOrders
+    include Azu::Request
+    getter page : Int32 = 1
+  end
+
+  struct OrderList
+    include Azu::Response
+
+    def initialize(@text : String)
+    end
+
+    def render
+      @text
+    end
+  end
+
+  # The orders, and a page of them for a browser.
+  struct Orders::IndexEndpoint
+    include Azu::Endpoint(ListOrders, OrderList)
+
+    get "/orders", public: true
+
+    def call : OrderList
+      content_type params["html"]? ? "text/html" : "application/json"
+      return OrderList.new("<h1>Orders</h1>") if params["html"]?
+      OrderList.new(%({"page":#{list_orders.page},"orders":[{"id":9007199254740993,"tags":[]},{"id":2,"tags":["<b>new</b>"]}]}))
+    end
+  end
+
   configure do |config|
     config.auth.enabled = true
     config.auth.roles = [:guest, :clerk]

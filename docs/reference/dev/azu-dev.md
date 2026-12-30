@@ -114,15 +114,19 @@ a table of at most 200 rows, anything else as text, followed by what the snippet
   the run.
 
 **REST Client** sends a request from the browser to this app, through its real handler chain, so it also shows up in the
-Requests tab. Choose a route (or press the arrow next to one on the Routes tab):
+Requests tab. Choose a route from the list beside it, or press the arrow next to one on the Routes tab:
 
 * Its path, query and body are **filled in from the request contract**: names, types and `validate` rules decide the values, and a
-  `GET` takes its fields in the query.
-* **Examples** offers more: every field, only the required ones, or without the required ones, which should be refused.
-* **Sign in as** sends the request as a person with a name, roles and scopes. "What this route needs" fills them in from the
-  endpoint's `requires:`. azu's own access rules see that person as the request's principal.
-* A browser does not let a page set `Cookie`, `Host` or `Origin`: use "Copy as curl" for those. Recent requests are kept in
-  the browser with their path, query and body, never their headers.
+  `GET` takes its fields in the query. The list next to the address has more examples: every field, only the required ones, or
+  without the required ones, which should be refused.
+* **Params** and **Headers** are rows; untick one to leave it out. **Body** is an editor with colours that underlines a mistake
+  in the JSON and suggests the fields of the contract. "Format" indents it.
+* **Sign in** sends the request as a person with a name, roles and scopes, filled in from the endpoint's `requires:`. azu's own
+  access rules see that person as the request's principal.
+* The **response** shows as it arrives. JSON gets colours, line numbers and parts to fold, and its numbers stay as they were sent. An
+  HTML page has a preview, in which no script runs.
+* The last requests are listed above the routes. The browser keeps their path, query and body, never their headers or who signed in.
+* `Ctrl`/`Cmd` + `Enter` sends. A browser does not let a page set `Cookie`, `Host` or `Origin`: use "Copy as curl" for those.
 
 An app that keeps people in a session of its own says how to sign one in. The block gets the request and the name:
 

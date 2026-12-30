@@ -105,7 +105,7 @@ const Canvas = {
 
 function addStyles() {
   if (document.getElementById("azd-flow-css")) return;
-  const style = Object.assign(document.createElement("style"), { id: "azd-flow-css", textContent: flow + controls + minimap });
+  const style = Object.assign(document.createElement("style"), { id: "azd-flow-css", textContent: (flow + controls + minimap).replace(/box-shadow:[^;}]*/g, "") });
   document.head.prepend(style); // the dashboard's own rules win
 }
 

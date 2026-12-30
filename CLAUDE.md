@@ -18,7 +18,7 @@ crystal build playground/example_app.cr  # Build example app
 
 # Test
 crystal spec                # Run all tests
-scripts/run_specs.sh        # Run all tests as CI does: in two programs, the compiler gone before the specs run (16 GB is not enough for `crystal spec` on everything)
+scripts/run_specs.sh        # Run all tests as CI does: in three programs, the compiler gone before the specs run (16 GB is not enough for `crystal spec` on everything)
 crystal spec spec/integration/  # Run integration tests only
 crystal spec --tag focus    # Run focused tests
 crystal spec -Dazu_sim spec/azu/sim  # Simulator specs (empty without the flag)
@@ -118,7 +118,7 @@ src/azu/
 │   ├── tasks.cr                # The runs of the app's tasks for the Task Runner tab; `Azu::Dev.task` is the older name of the app's `task`
 │   ├── settings.cr             # Dev::Settings: the Config tab's settings; writes only git-ignored `.env.local`/`.env` (tempfile + rename, 0600), a secret shown one at a time
 │   ├── flags.cr                # Dev::Flags: a new flag, defined at once (`Instrumentation.feature_control`) and in `src/initializers/features.cr`
-│   ├── sign_in.cr + example.cr # The REST client: `X-Azu-Sign-In` makes the request's principal (LocalRequest rules; `Azu::Dev.sign_in` for an app's own sessions), `Example` fills a route in from its contract
+│   ├── sign_in.cr + example.cr # The REST client: `X-Azu-Sign-In` makes the request's principal (LocalRequest rules; `Azu::Dev.sign_in` for an app's own sessions), `Example` fills a route in from its contract; dev_dashboard/rest.js is the tab (`azdJSON`: colours, mistakes and indentation of JSON without parsing its numbers, tested by js/test/json.test.mjs)
 │   ├── cql_runner.cr + cql_runner/program.cr  # The CQL Runner tab: a snippet compiled with `config.cql_runner.requires` in a directory that stays the same (Crystal caches by path) and run as a child process, rolled back unless committed; `Mode` explain and explain_analyze show the plan of each statement it sent and never commit; program.cr is the child's half and is loaded by nothing else; `syntax` asks `crystal tool format` while the snippet is typed (no lock), `check` compiles with `--no-codegen`; dev_dashboard/cql.js colours and suggests (its method lists are checked against CQL by cql_editor_spec.cr). dev_dashboard/editor.js + editor.cr are the editor it shares with the SQL editor: a language gives it `parts`, `candidates`, `insert`, `check`, `run`; problem.cr is an error with its place
 │   ├── data_browser.cr + sql_box.cr  # The Database tab's Browse section (dev_dashboard/browse_section.cr, run by dev_dashboard/database.js, a script of its own before dashboard.js): `DataBrowser` reads one page of a declared table (`POST <path>/data`; names checked and quoted, values bound by the column's type, secret columns never read until revealed), `SQLBox` checks a statement with `EXPLAIN` (`validate`) and runs it (`POST <path>/sql`), a problem with its place and the closest name
 │   ├── exception_signals.cr    # The exception page's "Performance context" panel
