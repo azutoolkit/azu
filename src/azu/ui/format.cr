@@ -15,10 +15,14 @@ module Azu
 
         # Number and unit apart, so KPI cards can style the unit separately.
         def ms_parts(value : Float64) : Tuple(String, String)
-          value >= 1000 ? {(value / 1000).round(2).to_s, "s"} : {value.round(value < 10 ? 2 : 1).to_s, "ms"}
+          return {(value / 1000).round(2).to_s, "s"} if value >= 1000
+          return {(value * 1000).round.to_i.to_s, "µs"} if 0 < value < 0.1
+          {value.zero? ? "0" : value.format(decimal_places: value < 10 ? 2 : 1), "ms"}
         end
 
+        # In MB, or in KB below a tenth of one.
         def megabytes(bytes : Int) : String
+          return "#{(bytes / 1024.0).round(1)} KB" if 0 < bytes.abs < 104_858
           "#{(bytes / 1024.0 / 1024.0).round(1)} MB"
         end
 

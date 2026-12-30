@@ -24,7 +24,7 @@ module Azu
             if events.empty?
               empty_state "No component events recorded", "Mount, unmount and refresh events appear as live components run.", "components"
             else
-              data_table "Recent component events", ["Time", "Component", "Event", "Duration", "Memory change"] do
+              data_table "Recent component events", ["Time", "Component", "Event", "Duration", "Memory change"], numbers: ["Duration", "Memory change"] do
                 events.each { |event| render_component_row(event) }
               end
             end
@@ -36,8 +36,8 @@ module Azu
             td Format.clock(event.timestamp), class: "azd-mono"
             td event.component_type, class: "azd-mono"
             td event.event
-            td { present(event.processing_time) { |millis| text Format.ms(millis) } }
-            td { present(event.memory_delta) { |bytes| text Format.megabytes(bytes) } }
+            td(class: "azd-num") { present(event.processing_time) { |millis| text Format.ms(millis) } }
+            td(class: "azd-num") { present(event.memory_delta) { |bytes| text Format.megabytes(bytes) } }
           end
         end
       end

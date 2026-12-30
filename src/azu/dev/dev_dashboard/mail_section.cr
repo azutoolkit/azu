@@ -18,9 +18,9 @@ module Azu
           card "Mail deliveries", "mail", meta: kept.empty? ? nil : mail_summary(kept) do
             if kept.empty?
               empty_state "No mail delivered",
-                "Deliveries appear here once the app requires azu/mail and a mailer delivers. In development the Log transport writes each message to the log instead of sending it.", "logs"
+                "Deliveries appear here once the app requires azu/mail and a mailer delivers. In development the Log transport writes each message to the log instead of sending it.", "mail"
             else
-              data_table "Mail deliveries, newest first", ["Time", "Mailer", "Transport", "Recipients", "Outcome", "Duration", "Error"] do
+              data_table "Mail deliveries, newest first", ["Time", "Mailer", "Transport", "Recipients", "Outcome", "Duration", "Error"], numbers: ["Recipients", "Duration"] do
                 kept.last(MAIL_ROWS).reverse_each { |delivery| render_delivery_row(delivery) }
               end
             end
@@ -31,7 +31,7 @@ module Azu
         private def render_mail_previews(previews : Array(Instrumentation::MailPreview)) : Nil
           card "Previews", "mail", meta: previews.empty? ? nil : "#{previews.size} defined" do
             if previews.empty?
-              empty_state "No previews defined", "Subclass Azu::Mail::Preview: each public method that returns a message is listed here.", "logs"
+              empty_state "No previews defined", "Subclass Azu::Mail::Preview: each public method that returns a message is listed here.", "mail"
             else
               data_table "Mail previews", ["Preview"] do
                 previews.each do |preview|

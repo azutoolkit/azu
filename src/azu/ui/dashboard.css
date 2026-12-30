@@ -108,6 +108,9 @@
 .azd .azd-na { color: var(--faint); font-style: italic; }
 .azd .azd-trunc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .azd .azd-wrap { overflow-wrap: anywhere; }
+/* A short text that stays on one line; a very long one ends in an ellipsis. */
+.azd .azd-keep { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.azd .azd-keep p { overflow: hidden; text-overflow: ellipsis; }
 .azd kbd {
   padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px;
   font-size: 11px; color: var(--muted); background: var(--glass);
@@ -157,7 +160,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border);
   border-radius: var(--radius-sm); background: transparent; color: var(--text);
 }
-.azd .azd-btn { height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; }
+.azd .azd-btn { height: 36px; padding: 0 12px; white-space: nowrap; font-size: 13px; font-weight: 500; }
 .azd .azd-icon-btn { width: 32px; height: 32px; padding: 0; border-color: transparent; color: var(--muted); }
 .azd .azd-actions .azd-icon-btn { width: 36px; height: 36px; }
 .azd .azd-btn:hover, .azd .azd-icon-btn:hover { background: var(--active); color: var(--text); }
@@ -172,7 +175,7 @@
 .azd .azd-nav-group { padding: 10px 8px 4px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
 .azd .azd-nav-group:first-child { padding-top: 4px; }
 .azd .azd-tab {
-  position: relative; display: flex; flex: none; align-items: center; gap: 12px; width: 100%; height: 36px; padding: 0 12px;
+  position: relative; display: flex; flex: none; align-items: center; gap: 12px; width: 100%; height: 32px; padding: 0 12px;
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); text-align: left; font-size: 13px;
 }
 .azd .azd-tab:hover { background: var(--hover); color: var(--text); }
@@ -217,9 +220,12 @@
 /* ---------- 4. Widgets ---------- */
 .azd .azd-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass); }
 .azd .azd-card-head, .azd .azd-kpi-head { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-.azd .azd-card-head { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.azd .azd-card-head { flex-wrap: wrap; min-height: 45px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
 .azd .azd-card-head h3, .azd .azd-kpi-head h3 { font-size: 13px; font-weight: 500; }
 .azd .azd-card-head h3 { color: var(--text); font-weight: 600; letter-spacing: -0.01em; }
+.azd .azd-card-tools { display: flex; align-items: center; gap: 8px; margin-block: -4px; }
+.azd .azd-card-head h3 + .azd-card-tools { margin-left: auto; }
+.azd .azd-card-tools .azd-btn { height: 30px; }
 .azd .azd-card-meta { margin-left: auto; color: var(--faint); font-size: 12px; }
 .azd .azd-card-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
 .azd .azd-card-body > .azd-scroll { margin: -14px -16px -16px; }
@@ -229,9 +235,15 @@
 .azd .azd-grid { display: grid; gap: 16px; }
 .azd .azd-kpis { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .azd .azd-cards { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.azd .azd-overview { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.azd .azd-overview > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* Cards of different heights, packed in columns. */
+.azd .azd-pack { columns: 3 300px; column-gap: 16px; }
+.azd .azd-pack > .azd-card { break-inside: avoid; margin-bottom: 16px; }
 .azd .azd-two { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); align-items: start; }
 
 .azd .azd-kpi { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.azd .azd-kpi-head { min-height: 22px; }
 .azd .azd-kpi-head .azd-badge { margin-left: auto; }
 /* The button of a card that opens a tab covers the card. */
 .azd .azd-kpi:has(> .azd-kpi-head .azd-kpi-open) { position: relative; }
@@ -254,7 +266,7 @@
 .azd .azd-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 .azd .azd-verb {
-  display: inline-block; flex: none; min-width: 58px; max-width: 96px; padding: 1px 8px; border-radius: 6px; text-align: center;
+  display: inline-block; flex: none; vertical-align: middle; min-width: 58px; max-width: 96px; padding: 1px 8px; border-radius: 6px; text-align: center;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
   font: 600 11px/18px var(--font-mono); letter-spacing: 0.04em;
@@ -262,7 +274,8 @@
 .azd .v-get { --c: var(--v-get); } .azd .v-post { --c: var(--v-post); } .azd .v-put { --c: var(--v-put); }
 .azd .v-patch { --c: var(--v-patch); } .azd .v-delete { --c: var(--v-delete); } .azd .v-other { --c: var(--v-other); }
 
-.azd .azd-spark { display: block; width: 100%; height: 36px; margin-top: 4px; overflow: visible; }
+.azd .azd-kpi > .azd-spark { margin-top: auto; }
+.azd .azd-spark { display: block; width: 100%; height: 36px; overflow: visible; }
 .azd .azd-spark polyline { fill: none; stroke: var(--chart); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .azd .azd-spark polygon { fill: color-mix(in srgb, var(--chart) 16%, transparent); stroke: none; }
 
@@ -286,8 +299,15 @@
   letter-spacing: 0.04em; text-align: left; text-transform: uppercase; white-space: nowrap;
 }
 .azd .azd-table td { padding: 8px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.azd .azd-table td.azd-wrap { min-width: 180px; }
+.azd .azd-table td.azd-wrap.azd-sql-cell { min-width: 300px; }
 .azd .azd-table tbody tr:last-child td { border-bottom: 0; }
 .azd .azd-table tbody tr:hover { background: var(--hover); }
+
+/* In lists what went well is quiet, so that what did not stands out; a method is a coloured word, not a box. */
+.azd .azd-table .azd-badge.is-good { padding: 0; border-color: transparent; background: none; color: var(--muted); }
+.azd .azd-table .azd-badge.is-good .azd-dot { background: var(--good); }
+.azd .azd-table .azd-verb, .azd .azd-log .azd-verb, .azd .azd-bars .azd-verb { min-width: 48px; padding-inline: 0; border-color: transparent; background: none; text-align: left; }
 
 .azd .azd-code { position: relative; }
 .azd .azd-code pre {
@@ -316,7 +336,8 @@
 .azd .azd-ring text { fill: var(--text); font: 600 18px var(--font-sans); }
 .azd .azd-insights { display: flex; flex-direction: column; gap: 8px; }
 .azd .azd-insight { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.azd .azd-insight > div { display: flex; flex-direction: column; flex: 1; min-width: 180px; }
+.azd .azd-insight > .azd-badge { min-width: 80px; }
+.azd .azd-insight > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .azd .azd-insight .azd-icon-btn { margin-left: auto; }
 .azd .azd-mini-list { display: flex; flex-direction: column; gap: 6px; }
 .azd .azd-mini-list li { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; }
@@ -399,6 +420,7 @@
 .azd .lvl-error .azd-level { color: var(--bad); }
 .azd .lvl-warn .azd-level { color: var(--warn); }
 .azd .azd-log-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.azd .azd-log .azd-http.is-good, .azd .azd-log .azd-dur.is-good { --c: var(--muted); font-weight: 400; }
 .azd .azd-http, .azd .azd-dur { color: var(--c); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .azd .azd-log-body { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 12px 52px 14px 16px; background: var(--hover); }
 .azd .azd-log-body > .azd-icon-btn { position: absolute; top: 8px; right: 10px; }
@@ -418,6 +440,7 @@
 .azd .azd-flag-list { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .azd .azd-flag-list > .azd-scroll { margin: 0 -16px -16px; border-top: 1px solid var(--border); }
 .azd .azd-trace-row { position: relative; }
+.azd .azd-trace-row td { white-space: nowrap; }
 .azd .azd-trace-row [data-action="trace"]::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
 .azd .azd-trace-row:focus-within { background: var(--hover); }
 .azd .azd-log-link { display: flex; flex-wrap: wrap; gap: 12px; grid-column: 1 / -1; }
@@ -441,7 +464,9 @@
 .azd .azd-lane-error { color: var(--bad); overflow-wrap: anywhere; }
 
 .azd .azd-queries { display: flex; flex-direction: column; gap: 14px; }
-.azd .azd-query-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 12.5px; }
+.azd .azd-hint { margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+.azd .azd-query-meta .azd-icon-btn { margin-left: auto; }
+.azd .azd-query-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 12.5px; }
 
 /* Database tab: recent-query rows keep their buttons beside the SQL; the editors of the Tools tabs share `.azd-sql*`. */
 .azd .azd-table td .azd-icon-btn { margin-left: 8px; vertical-align: middle; width: 24px; height: 24px; }
@@ -599,7 +624,7 @@
   .azd .azd-rest { grid-template-columns: minmax(0, 1fr); }
   .azd .azd-rest-list { max-height: 190px; }
 }
-.azd .azd-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px 28px; margin: 0; padding: 0; list-style: none; }
+.azd .azd-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px 28px; list-style: none; }
 .azd .azd-flow-step {
   position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px; font-size: 12.5px;
   border: 1px solid var(--border-strong); border-top: 3px solid var(--faint); border-radius: var(--radius-sm); background: var(--glass-solid);
@@ -655,7 +680,9 @@
 .azd .azd-err-class { color: var(--bad); font: 600 12.5px var(--font-mono); overflow-wrap: anywhere; }
 .azd .azd-err-msg { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 .azd .azd-err-req { display: flex; align-items: center; gap: 8px; max-width: 280px; }
-.azd .azd-num { text-align: right; font-weight: 600; }
+.azd .azd-num { font-weight: 500; }
+.azd .azd-table .azd-num { text-align: right; }
+.azd .azd-num.is-slow { color: var(--warn); font-weight: 600; }
 .azd .azd-strip { display: flex; align-items: flex-end; gap: 2px; width: 84px; height: 22px; }
 .azd .azd-strip-bar { flex: 1; min-height: 2px; border-radius: 2px; background: var(--bad); opacity: 0.85; }
 .azd .azd-strip-bar.is-empty { background: var(--track); opacity: 1; }
@@ -704,6 +731,16 @@
 .azd .azd-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .azd .azd-form .azd-toolbar { margin: -8px 0 0; }
 .azd td.azd-row-tools { white-space: nowrap; text-align: right; }
+.azd .azd-flag-state { white-space: nowrap; }
+.azd .azd-flag-state .azd-link { margin-left: 10px; }
+/* A switch: its state in a word, and a knob at the side it is on. */
+.azd .azd-switch { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12.5px; }
+.azd .azd-switch-track { display: block; width: 34px; height: 20px; padding: 2px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--hover); }
+.azd .azd-switch-track::after { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); }
+.azd .azd-switch[data-to="off"] { color: var(--text); }
+.azd .azd-switch[data-to="off"] .azd-switch-track { border-color: var(--good); background: var(--good); }
+.azd .azd-switch[data-to="off"] .azd-switch-track::after { margin-left: 14px; background: var(--glass-solid); }
+.azd .azd-switch:hover .azd-switch-track { border-color: var(--text); }
 .azd .azd-row-tools .azd-btn, .azd .azd-task-run .azd-btn { height: 30px; }
 .azd .azd-row-tools .azd-btn + .azd-btn { margin-left: 6px; }
 .azd td.azd-task-run { white-space: nowrap; text-align: right; }
@@ -718,6 +755,7 @@
 
 /* ---------- 7. Responsive: tabs become a horizontal bar on narrow screens and in small iframes ---------- */
 @media (max-width: 1080px) {
+  .azd .azd-overview { grid-template-columns: minmax(0, 1fr); }
   .azd .azd-shell .azd-env, .azd .azd-shell .azd-top .azd-btn-label, .azd .azd-shell .azd-mod { display: none; }
   .azd .azd-route { grid-template-columns: 66px minmax(0, 1fr) auto; }
   .azd .azd-handler { display: none; }

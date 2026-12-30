@@ -57,7 +57,7 @@ module Azu
             else
               flags = queries.map { |query| provider.query_flags(query) }
               flag_list "queries", "Which queries to show", queries.size, query_flag_counts(flags) do
-                data_table "Recent queries", ["Time", "SQL", "Rows", "Request", "Call site"] do
+                data_table "Recent queries", ["Time", "SQL", "Rows", "Request", "Call site"], numbers: ["Rows"] do
                   queries.each_with_index { |query, index| render_recent_query(query, flags[index]) }
                 end
               end
@@ -75,7 +75,7 @@ module Azu
         private def render_recent_query(query : QueryMetric, flags : Array(String)) : Nil
           tr data_filter: query.sql, data_flags: flags.join(' ') do
             td { render_query_time(query, flags) }
-            td class: "azd-mono azd-wrap" do
+            td class: "azd-mono azd-wrap azd-sql-cell" do
               text query.sql
               copy_button "SQL", query.sql
               open_in_editor query.sql
@@ -83,12 +83,12 @@ module Azu
               paragraph "tag: #{query.context}", class: "azd-muted" if query.context
               paragraph query.error.to_s, class: "azd-muted" if query.error?
             end
-            td query.rows.try(&.to_s) || "-"
-            td class: "azd-wrap" do
+            td query.rows.try(&.to_s) || "-", class: "azd-num"
+            td class: "azd-keep" do
               trace_link provider.trace_url(query.request_id), [query.method, query.path].compact.join(" ").presence || "-"
               paragraph query.endpoint.to_s, class: "azd-muted" if query.endpoint
             end
-            td query.caller || "-", class: "azd-mono azd-wrap"
+            td query.caller || "-", class: "azd-mono azd-keep"
           end
         end
 
@@ -106,7 +106,7 @@ module Azu
             if transactions.empty?
               empty_state "No transactions yet", "Wrap writes in Azu::CQL.transaction (or schema.transaction) to see them here.", "database"
             else
-              data_table "Transactions", ["Transaction", "State", "Queries", "Duration", "Request"] do
+              data_table "Transactions", ["Transaction", "State", "Queries", "Duration", "Request"], numbers: ["Queries", "Duration"] do
                 transactions.each do |transaction|
                   tr data_filter: nil do
                     td "##{transaction.id}#{" (nested)" if transaction.nested}"
@@ -114,8 +114,8 @@ module Azu
                       badge transaction_status(transaction.state), transaction.state.tr("_", " ")
                       paragraph transaction.error.to_s, class: "azd-muted" if transaction.error
                     end
-                    td transaction.query_count.to_s
-                    td transaction.state == "open" ? "running" : Format.ms(transaction.duration_ms)
+                    td transaction.query_count.to_s, class: "azd-num"
+                    td transaction.state == "open" ? "running" : Format.ms(transaction.duration_ms), class: "azd-num"
                     td transaction.endpoint || transaction.request_id || "-"
                   end
                 end
@@ -228,14 +228,14 @@ module Azu
             if patterns.empty?
               empty_state "No query patterns recorded", "Patterns appear as queries run.", "logs"
             else
-              data_table "Query patterns", ["Pattern", "Executions", "Average", "Score"] do
+              data_table "Query patterns", ["Pattern", "Executions", "Average", "Score"], numbers: ["Executions", "Average"] do
                 patterns.each do |pattern|
                   tr data_filter: nil do
-                    td class: "azd-mono azd-wrap" do
+                    td class: "azd-mono azd-wrap azd-sql-cell" do
                       text pattern.sql
                     end
-                    td Format.number(pattern.executions)
-                    td Format.ms(pattern.avg_ms)
+                    td Format.number(pattern.executions), class: "azd-num"
+                    td Format.ms(pattern.avg_ms), class: "azd-num"
                     td { badge Status.floor(pattern.score, 80.0, 60.0), pattern.score.round(0).to_i.to_s }
                   end
                 end
@@ -250,7 +250,7 @@ module Azu
             if issues.empty?
               empty_state "No N+1 patterns detected", "Repeated per-row queries would be listed here.", "check"
             else
-              ul class: "azd-insights" do
+              ul class: "azd-queries" do
                 issues.each { |issue| render_n_plus_one_issue(issue) }
               end
             end
@@ -258,10 +258,19 @@ module Azu
         end
 
         private def render_n_plus_one_issue(issue : DatabaseData::NPlusOneIssue) : Nil
-          li class: "azd-insight", data_filter: nil do
-            badge n_plus_one_status(issue.severity), issue.severity.capitalize
-            span issue.message
-            copy_button "N+1 issue", issue.message
+          sql = issue.sql
+          li data_filter: issue.message do
+            div class: "azd-query-meta" do
+              badge n_plus_one_status(issue.severity), issue.severity.capitalize
+              if sql
+                strong "#{issue.count} times in one request"
+                span "seen in #{issue.requests} request#{"s" unless issue.requests == 1}", class: "azd-muted"
+                span issue.place, class: "azd-mono azd-muted azd-wrap"
+              end
+              copy_button "N+1 issue", issue.message unless sql
+            end
+            sql ? code_block(sql, "SQL") : paragraph(issue.message)
+            issue.hint.try { |hint| paragraph hint, class: "azd-hint" }
           end
         end
 

@@ -10,8 +10,10 @@ module Azu
         private abstract def provider : DashboardDataProvider
 
         private def render_routes : Nil
-          render_pipeline
-          render_route_tree
+          parts = {"endpoints" => {"Endpoints", provider.routes.size}, "middleware" => {"Middleware", provider.pipeline_steps.size}} of String => {String, Int32?}
+          part_tabs "routes", parts do |part|
+            part == "middleware" ? render_pipeline : render_route_tree
+          end
         end
 
         # The flowchart: the request goes down through each handler to the router and the endpoint, and the

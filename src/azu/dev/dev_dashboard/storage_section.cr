@@ -75,7 +75,7 @@ module Azu
             if kept.empty?
               empty_state "No file was read or written", "Uploads, downloads and deletions of this process appear here.", "storage"
             else
-              data_table "Storage operations, newest first", ["Time", "Operation", "Service", "Size", "Outcome", "Duration", "Error"] do
+              data_table "Storage operations, newest first", ["Time", "Operation", "Service", "Size", "Outcome", "Duration", "Error"], numbers: ["Size", "Duration"] do
                 kept.last(STORAGE_ROWS).reverse_each { |operation| render_storage_row(operation) }
               end
             end

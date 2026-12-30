@@ -54,6 +54,12 @@
     return part > 0 ? `/${state.parts[id]}` : ''; // the first is what a tab opens with
   }
 
+  // On a narrow page the tabs are a row that scrolls: the open one goes to its middle. The page itself never moves.
+  function centreTab(tab) {
+    const nav = tab.closest('.azd-nav');
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft += tab.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - tab.offsetWidth) / 2;
+  }
+
   function selectTab(id, { focus = false, hash = true } = {}) {
     const tab = document.getElementById(`tab-${id}`);
     if (!tab) return;
@@ -62,6 +68,7 @@
       t.setAttribute('aria-selected', String(t === tab));
       t.tabIndex = t === tab ? 0 : -1;
     });
+    centreTab(tab);
     $$('.azd-panel').forEach((panel) => panel.classList.toggle('is-active', panel.id === `panel-${id}`));
     if (focus) tab.focus();
     if (hash) { try { history.replaceState(null, '', `#${id}${addressOf(id)}`); } catch { /* sandboxed frame */ } }

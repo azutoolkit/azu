@@ -97,7 +97,8 @@ const Canvas = {
       default: () => [
         h(Background, { gap: 20, patternColor: "var(--border-strong)" }),
         h(Controls, { position: "bottom-left", showInteractive: false }),
-        h(MiniMap, { position: "bottom-right", pannable: true, zoomable: true, maskColor: "color-mix(in srgb, var(--muted) 22%, transparent)", ariaLabel: "Map of the workflow", nodeColor: ({ data }) => `var(--${{ good: "good", warn: "warn", bad: "bad" }[data.step.status] ?? "faint"})` }),
+        state.steps.length > 8 && h(MiniMap, { // a small workflow fits the canvas: the map would only cover it
+           position: "bottom-right", pannable: true, zoomable: true, maskColor: "color-mix(in srgb, var(--muted) 22%, transparent)", ariaLabel: "Map of the workflow", nodeColor: ({ data }) => `var(--${{ good: "good", warn: "warn", bad: "bad" }[data.step.status] ?? "faint"})` }),
       ],
     });
   },

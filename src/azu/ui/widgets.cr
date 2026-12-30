@@ -29,13 +29,16 @@ module Azu
           raw %(<svg class="azd-icon #{::HTML.escape(classes)}" aria-hidden="true" focusable="false"><use href="#i-#{::HTML.escape(name)}"/></svg>)
         end
 
-        # Card with a titled header; `meta` is a muted note on its right.
-        private def card(title : String, icon_name : String, meta : String? = nil, &block : ->) : Nil
+        # Card with a titled header; `meta` is a muted note on its right, and `tools` draws the buttons after it.
+        private def card(title : String, icon_name : String, meta : String? = nil, tools : Proc(Nil)? = nil, &block : ->) : Nil
           section class: "azd-card" do
             header class: "azd-card-head" do
               icon icon_name
               h3 title
               span meta, class: "azd-card-meta" if meta
+              if tools
+                div(class: "azd-card-tools") { tools.call.as(Nil) }
+              end
             end
             div class: "azd-card-body" do
               block.call
@@ -257,13 +260,14 @@ module Azu
           fact(label) { text value }
         end
 
-        # Table inside a keyboard-scrollable region, so wide tables work on narrow screens.
-        private def data_table(description : String, columns : Array(String), &block : ->) : Nil
+        # Table inside a keyboard-scrollable region, so wide tables work on narrow screens. The columns named in `numbers`
+        # are aligned right, as their cells are with the class `azd-num`.
+        private def data_table(description : String, columns : Array(String), numbers : Array(String) = [] of String, &block : ->) : Nil
           div class: "azd-scroll", role: "group", aria_label: description, tabindex: "0" do
             table class: "azd-table" do
               caption description, class: "azd-sr"
               thead do
-                tr { columns.each { |column| th column, scope: "col" } }
+                tr { columns.each { |column| th column, scope: "col", class: numbers.includes?(column) ? "azd-num" : nil } }
               end
               tbody do
                 block.call

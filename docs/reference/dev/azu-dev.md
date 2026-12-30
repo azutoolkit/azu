@@ -288,7 +288,7 @@ The hourly and daily reports cover the last hour and the last day. A JSON report
 | `report` | `String` | Starts with `=== Profiler Report ===` |
 | `clear` | `Nil` | |
 
-The dashboard's Performance Tracing tab lists the ten names with the most total time.
+The dashboard's Tracing tab lists the ten names with the most total time.
 
 **`MemoryLeakDetector`**:
 

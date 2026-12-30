@@ -3,7 +3,7 @@ require "./data_provider"
 module Azu
   module Components
     module Dashboard
-      # "Performance Tracing" tab: where request time goes (a single request is in the Requests tab). Latency histogram,
+      # "Tracing" tab: where request time goes (a single request is in the Requests tab). Latency histogram,
       # slowest requests drawn as proportional bars, per-endpoint statistics, the
       # profiler spans and the GC heap trend. Everything is derived from the
       # retained request window and the DevelopmentTools singletons.
@@ -82,7 +82,7 @@ module Azu
             if endpoints.empty?
               empty_state "No endpoint data", "Endpoint statistics appear once requests are recorded.", "routes"
             else
-              data_table "Per-endpoint latency", ["Endpoint", "Requests", "Average", "p95", "Max", "Errors"] do
+              data_table "Per-endpoint latency", ["Endpoint", "Requests", "Average", "p95", "Max", "Errors"], numbers: ["Requests", "Average", "p95", "Max"] do
                 endpoints.each { |endpoint| render_endpoint_row(endpoint) }
               end
             end
@@ -92,10 +92,10 @@ module Azu
         private def render_endpoint_row(endpoint : DashboardDataProvider::EndpointStat) : Nil
           tr data_filter: nil do
             td endpoint.name, class: "azd-mono"
-            td Format.number(endpoint.count)
-            td Format.ms(endpoint.avg)
-            td { badge Status.latency(endpoint.p95), Format.ms(endpoint.p95) }
-            td Format.ms(endpoint.max)
+            td Format.number(endpoint.count), class: "azd-num"
+            td Format.ms(endpoint.avg), class: "azd-num"
+            td Format.ms(endpoint.p95), class: "azd-num #{Status.latency(endpoint.p95).good? ? "" : "is-slow"}"
+            td Format.ms(endpoint.max), class: "azd-num"
             td { badge Status.ceiling(endpoint.error_rate, 1.0, 5.0), Format.percent(endpoint.error_rate) }
           end
         end

@@ -115,7 +115,7 @@ module Azu
 
     # Adds a tab to the dashboard; the block makes its `Panel`, once per page. `group` is the sidebar section it goes
     # under and `icon` one of `ui/icons.svg`. Raises `ArgumentError` for an id already taken.
-    def self.panel(id : String, label : String, summary : String = "", *, icon : String = "components", group : String = "Tools",
+    def self.panel(id : String, label : String, summary : String = "", *, icon : String = "panel", group : String = "Tools",
                    &block : -> Panel) : Nil
       if Components::DevDashboardComponent::TABS.any? { |tab| tab.id == id }
         raise ArgumentError.new("The dashboard has a tab #{id.inspect} of its own")

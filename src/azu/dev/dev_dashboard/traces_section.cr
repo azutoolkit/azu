@@ -18,7 +18,7 @@ module Azu
                 "Each request the PerformanceMonitor handler sees is kept here with its queries, cache reads, mail and calls.", "logs"
             else
               flag_list "requests", "Which requests to show", traces.size, trace_flag_counts(traces) do
-                data_table "Requests and jobs, newest first", ["Request or job", "Result", "Duration", "What it did", "At", ""] do
+                data_table "Requests and jobs, newest first", ["Request or job", "Result", "Duration", "What it did", "At", ""], numbers: ["Duration"] do
                   traces.each { |trace| render_trace_row(trace) }
                 end
               end
@@ -46,7 +46,7 @@ module Azu
           tr class: "azd-trace-row", data_filter: "#{trace.name} #{trace.endpoint} #{trace.request_id} #{trace.error}", data_flags: trace_flags(trace).join(' ') do
             td { trace_label trace.method, trace.kind.job? ? trace.name : trace.path }
             td { trace_result(trace) }
-            td Format.ms(trace.duration || 0.0), class: "azd-num"
+            td Format.ms(trace.duration || 0.0), class: trace.slow? ? "azd-num is-slow" : "azd-num"
             td do
               text trace_summary(trace)
               if trace.spans.any?(&.repeated?)
@@ -54,7 +54,7 @@ module Azu
                 badge Status::Warn, "N+1"
               end
             end
-            td trace.at.to_local.to_s("%H:%M:%S"), class: "azd-mono"
+            td trace.at.to_local.to_s("%H:%M:%S"), class: "azd-mono azd-muted"
             td { a "Open", href: "#{path}/traces/#{trace.id}", class: "azd-link", data_action: "trace", aria_label: "Open the trace of #{trace.name}" }
           end
         end
@@ -234,7 +234,7 @@ module Azu
           return if related.empty? && waiting.empty?
 
           card "Same request", "pipeline", meta: id do
-            data_table "What else this request did", ["Request or job", "Result", "Duration", "What it did", "At", ""] do
+            data_table "What else this request did", ["Request or job", "Result", "Duration", "What it did", "At", ""], numbers: ["Duration"] do
               related.each { |other| render_trace_row(other) }
               waiting.each do |job|
                 tr do

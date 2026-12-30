@@ -107,17 +107,17 @@ module Azu
         Tab.new("requests", "Requests", "logs", "Monitor", "What each request and job did: open one for its queries, cache reads, mail and calls over time"),
         Tab.new("logs", "Logs", "list", "Monitor", "Requests, cache operations and component events as they happen"),
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
-        Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
+        Tab.new("routes", "Routes", "routes", "Application", "Every registered endpoint, and the middleware a request goes through"),
         Tab.new("catalog", "Catalog", "map", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("mail", "Mail", "mail", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("storage", "Storage", "storage", "Application", "Where azu/storage keeps files, how many there are, and each upload, download and deletion (never a name or an address)"),
         Tab.new("features", "Features", "flag", "Application", "The feature flags and what decides each one right now"),
-        Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: latency, the slowest requests and endpoints, and your own spans"),
+        Tab.new("tracing", "Tracing", "tracing", "Performance", "Where request time goes: latency, the slowest requests and endpoints, and your own spans"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns; the rows of each table and an SQL editor"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
-        Tab.new("cql", "CQL Runner", "terminal", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
+        Tab.new("cql", "CQL Runner", "code", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
         Tab.new("rest", "REST Client", "send", "Tools", "Call this app's routes through its real handler chain"),
         Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks of the app, from src/tasks"),
         Tab.new("config", "Config", "config", "System", "The secrets and settings of the app, and what it runs with"),
@@ -234,7 +234,7 @@ module Azu
         div class: "azd-filter" do
           icon "search"
           label "Filter this view", for: "azd-filter", class: "azd-sr"
-          input id: "azd-filter", type: "search", placeholder: "Filter routes, logs, tables", autocomplete: "off", spellcheck: "false"
+          input id: "azd-filter", type: "search", placeholder: "Filter this page", autocomplete: "off", spellcheck: "false"
           kbd "/"
         end
       end

@@ -69,7 +69,7 @@ module Azu
       end
 
       private def render_headers : Nil
-        card "Message", "logs" do
+        card "Message", "mail" do
           @content.problem.try { |problem| paragraph { badge Status::Bad, "cannot be sent"; text " #{problem}" } }
           data_table "Headers", ["Header", "Value"] do
             @content.headers.each do |name, value|
@@ -89,7 +89,7 @@ module Azu
       end
 
       private def render_body : Nil
-        card "Body", "logs" do
+        card "Body", "mail" do
           nav aria_label: "Body format", class: "azd-actions" do
             render_format("HTML", "html", !@text) if @content.html
             render_format("Text", "text", @text) if @content.text

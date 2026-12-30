@@ -12,7 +12,7 @@ module Azu
         private def render_config : Nil
           config = Azu.current_config
           render_settings
-          div class: "azd-grid azd-cards" do
+          div class: "azd-pack" do
             render_server_config(config)
             render_templates_config(config)
             render_cache_config(config.cache_config)
@@ -24,13 +24,7 @@ module Azu
         private def render_settings : Nil
           reader = Dev::Settings.new
           settings = reader.all
-          card "Secrets and settings", "lock", meta: "saved in the git-ignored .env files" do
-            div class: "azd-toolbar" do
-              button type: "button", class: "azd-btn", data_action: "setting-edit", data_name: "" do
-                icon "plus"
-                text "Add a setting"
-              end
-            end
+          card "Secrets and settings", "lock", "saved in the git-ignored .env files", -> { render_add_setting } do
             reader.problems.each { |problem| paragraph "Not read: #{problem}", class: "azd-sql-error" }
             if settings.empty?
               empty_state "Nothing is configured by variables", "What the .env files, .env.example, Azu.infrastructure and Azu::Env.require_at_boot name is listed here.", "config"
@@ -41,6 +35,13 @@ module Azu
                 end
               end
             end
+          end
+        end
+
+        private def render_add_setting : Nil
+          button type: "button", class: "azd-btn azd-btn-primary", data_action: "setting-edit", data_name: "" do
+            icon "plus"
+            text "Add a setting"
           end
         end
 
@@ -100,7 +101,7 @@ module Azu
         end
 
         private def render_templates_config(config : Configuration) : Nil
-          card "Templates", "logs" do
+          card "Templates", "code" do
             facts do
               fact("Hot reload (HMR)") { flag config.template_hot_reload? }
             end

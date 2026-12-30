@@ -209,8 +209,9 @@ mount `Azu::CQL::Middleware.new(AppDB, query_cache: true)` and read `Azu::CQL.re
 ### Browse the rows
 
 The Browse section appears when the environment is development, an adapter is attached (`Azu::CQL.schema` or `attach`)
-and `database.playground?` is on. It lists the tables the schema declares; choose one for its rows, 50 a page in the
-order of the primary key. From there:
+and `database.playground?` is on. It is one screen: the tables the schema declares on the left, the SQL editor and
+one Results table on the right. Choose a table for its rows, 50 a page in the order of the primary key, or run a statement:
+both answer in Results. From a table's rows:
 
 - **Sort** by a column's heading, once for ascending and again for descending.
 - **Filter** by a column: `=`, `!=`, `<`, `<=`, `>`, `>=`, `contains` (upper and lower case alike), `is null` and `is not null`.

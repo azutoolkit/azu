@@ -63,11 +63,11 @@ const ROW = "#panel-requests .azd-trace-row:visible";
       assert(await link.evaluate((el) => el === document.activeElement), `focus is lost after closing with ${name}`);
     }
 
-    // So do the links of Performance Tracing
+    // So do the links of Tracing
     await page.evaluate(() => { location.hash = "#tracing"; });
     await page.locator("#panel-tracing a[data-action='trace']").first().click();
     await drawer.locator("h1, h2").first().waitFor();
-    assert.equal(new URL(page.url()).pathname, "/dev-dashboard", "Performance Tracing was left");
+    assert.equal(new URL(page.url()).pathname, "/dev-dashboard", "Tracing was left");
     await page.keyboard.press("Escape");
     await page.evaluate(() => { location.hash = "#requests/4xx"; });
 

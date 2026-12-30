@@ -299,10 +299,10 @@ describe Azu::Handler::DevDashboard do
       html.should contain("<section id='panel-overview'")
     end
 
-    it "ships the Overview, Routes, Performance Tracing and Config tabs plus the data tabs" do
+    it "ships the Overview, Routes, Tracing and Config tabs plus the data tabs" do
       html = dashboard_html
 
-      ["Overview", "Routes", "Performance Tracing", "Config", "Logs", "Database", "Cache", "Components"].each do |label|
+      ["Overview", "Routes", "Tracing", "Config", "Logs", "Database", "Cache", "Components"].each do |label|
         html.should contain(">#{label}</span>")
       end
     end

@@ -46,13 +46,13 @@ module Azu
 
         private def render_task_runs(runs : Array(Dev::TaskRun)) : Nil
           card "Recent runs", "clock", meta: "newest first" do
-            data_table "Recent runs", ["Started", "Task", "State", "Duration", ""] do
+            data_table "Recent runs", ["Started", "Task", "State", "Duration", ""], numbers: ["Duration"] do
               runs.each do |run|
                 tr data_filter: "#{run.task} #{run.state}" do
                   td run.started_at.to_local.to_s("%H:%M:%S"), class: "azd-mono"
                   td run.task, class: "azd-mono"
                   td { render_run_state(run) }
-                  td Format.ms(run.duration.total_milliseconds)
+                  td Format.ms(run.duration.total_milliseconds), class: "azd-num"
                   td do
                     button "Show output", type: "button", class: "azd-btn", data_action: "task-show", data_run: run.id
                   end

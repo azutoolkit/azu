@@ -13,34 +13,41 @@ module Azu
 
         private def render_features : Nil
           flags = feature_flags
-          div class: "azd-toolbar" do
-            button type: "button", class: "azd-btn azd-btn-primary", data_action: "flag-new" do
-              icon "flag"
-              text "New flag"
-            end
-          end
-          card "Feature flags", "config", meta: flags.try { |list| features_summary(list) unless list.empty? } do
+          card "Feature flags", "flag", flags.try { |list| features_summary(list) unless list.empty? }, -> { render_new_flag } do
             if flags.nil?
               empty_state "Feature flags are not loaded", "New flag writes src/initializers/features.cr, which loads azu/features.", "config"
             elsif flags.empty?
               empty_state "No feature flags defined", "New flag defines one here and in src/initializers/features.cr.", "config"
             else
-              data_table "Feature flags", ["Flag", "State", "Decided by", "Rollout", "Default", "Scoped switches", "Description", ""] do
+              data_table "Feature flags", ["Flag", "State", "Decided by", "Default", "Rollout", "Scoped switches"], numbers: ["Rollout", "Scoped switches"] do
                 flags.sort_by(&.name).each { |flag| render_flag_row(flag) }
               end
             end
           end
         end
 
+        private def render_new_flag : Nil
+          button type: "button", class: "azd-btn azd-btn-primary", data_action: "flag-new" do
+            icon "plus"
+            text "New flag"
+          end
+        end
+
         private def render_flag_switches(flag : Instrumentation::FeatureFlag) : Nil
           if flag.source == "environment"
             span "set by FEATURE_#{flag.name.upcase}", class: "azd-muted"
+            text " "
+            badge flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off"
             return
           end
           wanted = flag.active ? "off" : "on"
-          button "Turn #{wanted}", type: "button", class: "azd-btn", data_action: "flag-switch", data_name: flag.name, data_to: wanted, aria_label: "Turn #{flag.name} #{wanted}"
-          return unless flag.source == "switch"
-          button "Reset", type: "button", class: "azd-btn", data_action: "flag-switch", data_name: flag.name, data_to: "reset", aria_label: "Reset #{flag.name}"
+          button type: "button", class: "azd-switch", data_action: "flag-switch", data_name: flag.name, data_to: wanted, aria_label: "Turn #{flag.name} #{wanted}" do
+            text flag.active ? "on" : "off"
+            span class: "azd-switch-track", aria_hidden: "true"
+          end
+          if flag.source == "switch"
+            button "Reset", type: "button", class: "azd-link", data_action: "flag-switch", data_name: flag.name, data_to: "reset", aria_label: "Reset #{flag.name}"
+          end
         end
 
         # Outside what a refresh draws anew, like the drawer.
@@ -73,14 +80,15 @@ module Azu
 
         private def render_flag_row(flag : Instrumentation::FeatureFlag) : Nil
           tr data_filter: "#{flag.name} #{flag.source} #{flag.description}" do
-            td flag.name, class: "azd-mono", title: "FEATURE_#{flag.name.upcase}"
-            td { badge flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off" }
+            td class: "azd-wrap", title: "FEATURE_#{flag.name.upcase}" do
+              strong flag.name, class: "azd-mono"
+              flag.description.try { |about| paragraph about, class: "azd-muted" }
+            end
+            td(class: "azd-flag-state") { render_flag_switches(flag) }
             td flag.source
-            td flag.percentage.try { |percentage| "#{percentage}%" } || "", class: "azd-num"
             td flag.default ? "on" : "off"
+            td flag.percentage.try { |percentage| "#{percentage}%" } || "", class: "azd-num"
             td flag.scoped.zero? ? "" : flag.scoped.to_s, class: "azd-num"
-            td flag.description || "", class: "azd-wrap"
-            td(class: "azd-row-tools") { render_flag_switches(flag) }
           end
         end
       end
