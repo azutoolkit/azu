@@ -274,6 +274,62 @@ describe Azu::Dev::Traces do
     store.traces.size.should eq before
   end
 
+  it "lists the requests in a tab of their own, each row with the flags it can be narrowed by" do
+    request("/missing") { |context| context.response.status_code = 404 }
+    request("/fails") { |context| context.response.status_code = 503 }
+    threshold = Azu.current_config.database.n_plus_one_threshold
+    request("/repeats") { |_context| threshold.times { |i| query("SELECT * FROM users WHERE id = #{i}") } }
+    slow = store.open { |id| Trace.new(id, :request, "GET", "/slow") }
+    slow.status = 200
+    store.close(slow, Azu::Dev::TraceStore::SLOW_MS)
+    job = store.open { |id| Trace.new(id, :job, "JOB", "mail", "WelcomeJob") }
+    store.close(job, 1.0)
+
+    html = page("")[1]
+    rows = html.scan(/<tr class='azd-trace-row' data-filter='([^']*)' data-flags='([^']*)'/).to_h { |row| {row[1], row[2]} }
+    flags = ->(name : String) { rows.find!(&.[0].includes?(name))[1] }
+    flags.call("/missing").should eq "4xx"
+    flags.call("/fails").should eq "5xx"
+    flags.call("/repeats").should eq "2xx n1"
+    flags.call("/slow").should eq "2xx slow"
+    flags.call("WelcomeJob").should eq "job"
+
+    panel = html[html.index!("id='panel-requests'")...html.index!("id='panel-logs'")]
+    counts = panel.scan(/data-flag='([^']*)'[^>]*>[^<]*<span class='azd-count'>(\d+)</).to_h { |chip| {chip[1], chip[2].to_i} }
+    counts.should eq({"" => 5, "5xx" => 1, "4xx" => 1, "slow" => 1, "n1" => 1, "job" => 1})
+    html[html.index!("id='panel-tracing'")...html.index!("id='panel-database'")].should_not contain "azd-trace-row"
+
+    Azu.current_config.traces.enabled = false
+    page("")[1].should contain "Traces are off"
+  end
+
+  it "links a request to its trace wherever it is listed, while the trace is kept" do
+    metrics = Azu::PerformanceMetrics.new
+    monitor = Azu::Handler::PerformanceMonitor.new(metrics)
+    monitor.next = ->(context : HTTP::Server::Context) { context.response.print "ok" }
+    headers = HTTP::Headers{"X-Request-ID" => "linked-request"}
+    monitor.call(create_context("GET", "/linked", headers)[0])
+    url = "/dev-dashboard/traces/#{store.traces.first.id}"
+    render = -> { Azu::Components::DevDashboardComponent.new(metrics).render }
+    panel = ->(html : String, id : String, after : String) { html[html.index!("id='panel-#{id}'")...html.index!("id='panel-#{after}'")] }
+
+    html = render.call
+    panel.call(html, "logs", "errors").should contain "<a href='#{url}' class='azd-link' data-action='trace'>Open the trace</a>"
+    panel.call(html, "tracing", "database").should contain "<a href='#{url}' class='azd-link' data-action='trace'>/linked</a>"
+
+    store.clear
+    html = render.call
+    html.should_not contain url
+    panel.call(html, "tracing", "database").should contain "/linked"
+  end
+
+  it "takes the newest trace of an id that a client sent twice" do
+    headers = HTTP::Headers{"X-Request-ID" => "twice"}
+    request("/first", headers: headers) { |_context| nil }
+    second = request("/second", headers: headers) { |_context| nil }
+    store.by_request["twice"].should eq second.id
+  end
+
   it "escapes what a client sent, and answers only its own host" do
     trace = request("/<script>alert(1)</script>") { |_context| query("SELECT '<img src=x>' FROM users") }
     html = page("/traces/#{trace.id}")[1]

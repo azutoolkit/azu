@@ -5,6 +5,7 @@
  *   state    one object holding everything the UI can change
  *   helpers  DOM shortcuts and guarded localStorage
  *   views    small functions that apply `state` to the DOM (tabs, filters, theme, ...)
+ *   drawer   one trace beside the list, taken from the trace's own page
  *   palette  the Ctrl/Cmd+K command palette (a native modal <dialog>, so focus is trapped)
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
  *   database the Database tab's sections, rows and SQL editor live in `database.js`
@@ -31,6 +32,7 @@
     query: '',
     methods: new Set(), // HTTP verbs the route list is limited to (empty = all)
     levelsOff: new Set(['debug']), // log levels currently hidden
+    flags: {}, // the flag each `[data-flag-list]` is narrowed to ('' or missing = all)
     auto: store.get('auto') !== 'off',
     updatedAt: Date.now(),
   };
@@ -42,6 +44,12 @@
   // ---------- tabs ----------
   const tabs = () => $$('[role="tab"]');
 
+  // What follows a tab's name in the address: the open table, or the requests that are shown.
+  function addressOf(id) {
+    if (id === 'database') return database.route();
+    return id === 'requests' && state.flags.requests ? `/${state.flags.requests}` : '';
+  }
+
   function selectTab(id, { focus = false, hash = true } = {}) {
     const tab = document.getElementById(`tab-${id}`);
     if (!tab) return;
@@ -52,7 +60,7 @@
     });
     $$('.azd-panel').forEach((panel) => panel.classList.toggle('is-active', panel.id === `panel-${id}`));
     if (focus) tab.focus();
-    if (hash) { try { history.replaceState(null, '', `#${id}${id === 'database' ? database.route() : ''}`); } catch { /* sandboxed frame */ } }
+    if (hash) { try { history.replaceState(null, '', `#${id}${addressOf(id)}`); } catch { /* sandboxed frame */ } }
     announceFilter();
     drawCharts();
   }
@@ -164,12 +172,27 @@
     return haystacks.get(el);
   };
 
+  const flagOf = (el) => state.flags[el.closest('[data-flag-list]')?.dataset.flagList] || '';
+  const flagOk = (el) => {
+    const flag = el.dataset.flags !== undefined && flagOf(el);
+    return !flag || el.dataset.flags.split(' ').includes(flag);
+  };
+
+  function setFlag(list, flag) {
+    state.flags[list] = $(`[data-flag-list="${list}"] [data-flag="${CSS.escape(flag)}"]`) ? flag : '';
+    syncToggles();
+    applyFilters();
+  }
+
   function applyFilters() {
     const query = state.query.trim().toLowerCase();
     $$('[data-filter]').forEach((el) => {
       const verb = el.dataset.method;
       const verbOk = !verb || !state.methods.size || state.methods.has(verb);
-      el.hidden = !(verbOk && haystack(el).includes(query));
+      el.hidden = !(verbOk && flagOk(el) && haystack(el).includes(query));
+    });
+    $$('[data-flag-list]').forEach((list) => {
+      $('.azd-flag-none', list).hidden = !!$('[data-flags]:not([hidden])', list);
     });
     $$('[data-group]').forEach((group) => { group.hidden = !$('[data-filter]:not([hidden])', group); });
     announceFilter();
@@ -178,7 +201,8 @@
   // Screen-reader summary of the active panel while a filter is in effect.
   function announceFilter() {
     const live = $('#azd-announce');
-    if (!state.query.trim() && !state.methods.size) { live.textContent = ''; return; }
+    const list = $('.azd-panel.is-active [data-flag-list]');
+    if (!state.query.trim() && !state.methods.size && !(list && flagOf(list))) { live.textContent = ''; return; }
     const rows = $$('[data-filter]', $('.azd-panel.is-active'));
     live.textContent = `${rows.filter((row) => !row.hidden).length} of ${rows.length} results`;
   }
@@ -195,6 +219,7 @@
     $$('.azd-stream').forEach((stream) => { stream.dataset.off = [...state.levelsOff].join(' '); });
     $$('[data-action="level"]').forEach((b) => b.setAttribute('aria-pressed', String(!state.levelsOff.has(b.dataset.level))));
     $$('[data-action="method"]').forEach((b) => b.setAttribute('aria-pressed', String(state.methods.has(b.dataset.method))));
+    $$('[data-action="flag"]').forEach((b) => b.setAttribute('aria-pressed', String(flagOf(b) === b.dataset.flag)));
   }
 
   // ---------- theme and sidebar ----------
@@ -278,6 +303,41 @@
     toast((await copyText(text)) ? `Copied ${what}` : 'Copy failed: select the text manually');
   }
 
+  // ---------- trace drawer ----------
+  const drawer = { dialog: $('#azd-drawer'), body: $('#azd-drawer-body'), page: $('#azd-drawer-page'), from: null, wanted: '' };
+
+  // Shows the trace a link leads to: the content of its page, which the server escaped.
+  async function openTrace(link) {
+    const url = link.href;
+    drawer.wanted = url;
+    drawer.page.href = url;
+    if (!drawer.dialog.open) {
+      drawer.from = link;
+      drawer.dialog.showModal();
+    }
+    drawer.body.replaceChildren(sqlNode('p', 'Loading', 'azd-muted'));
+    drawer.body.focus();
+    let content;
+    try {
+      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+      const main = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('.azd-trace-page');
+      if (!main) throw new Error(`The trace could not be read: HTTP ${response.status}`); // one no longer kept has a page that says so
+      $('.azd-trace-back', main)?.remove();
+      content = [...document.importNode(main, true).childNodes];
+    } catch (error) {
+      content = [sqlNode('p', error.message, 'azd-sql-error')];
+    }
+    if (drawer.wanted !== url || !drawer.dialog.open) return; // another one was asked for, or it was closed
+    drawer.body.replaceChildren(...content);
+    drawer.body.scrollTop = 0;
+  }
+
+  drawer.dialog.addEventListener('close', () => {
+    drawer.wanted = '';
+    drawer.body.replaceChildren();
+    if (drawer.from?.isConnected) drawer.from.focus();
+  });
+
   // ---------- command palette ----------
   const palette = { dialog: $('#azd-palette'), input: $('#azd-palette-input'), list: $('#azd-palette-list'), sources: [], items: [], active: 0 };
 
@@ -359,6 +419,7 @@
 
   function openPalette() {
     if (palette.dialog.open) return;
+    if (drawer.dialog.open) drawer.dialog.close();
     palette.sources = paletteSources();
     palette.input.value = '';
     renderPalette();
@@ -401,7 +462,7 @@
 
   // Automatic refreshes wait while the user is mid-task: palette open, an inspector drawer open,
   // focus inside the panels (it would be lost on swap) or text selected for copying.
-  const userBusy = () => document.hidden || palette.dialog.open || $('.azd-log[open]')
+  const userBusy = () => document.hidden || palette.dialog.open || drawer.dialog.open || $('.azd-log[open]')
     || $('#azd-panels').contains(document.activeElement) || String(getSelection()).length > 0;
 
   // Re-fetch the page and swap only the [data-live] regions, so the open tab, filters and toggles survive.
@@ -797,16 +858,23 @@
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
     copy: copyFrom,
+    trace: openTrace,
+    'drawer-close': () => drawer.dialog.close(),
+    flag: (el) => {
+      setFlag(el.closest('[data-flag-list]').dataset.flagList, el.dataset.flag);
+      selectTab(state.tab); // the address says which
+    },
     level: (el) => { toggleSet(state.levelsOff, el.dataset.level); syncToggles(); },
     method: (el) => { toggleSet(state.methods, el.dataset.method); syncToggles(); applyFilters(); },
   };
 
   document.addEventListener('click', (event) => {
-    if (event.target === palette.dialog) { palette.dialog.close(); return; }
+    if (event.target === palette.dialog || event.target === drawer.dialog) { event.target.close(); return; }
     const option = event.target.closest('#azd-palette-list [data-index]');
     if (option) { runPaletteItem(Number(option.dataset.index)); return; }
     const trigger = event.target.closest('[data-action]');
-    if (trigger) {
+    // A link opened in another tab or window goes to its page.
+    if (trigger && !(trigger.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))) {
       event.preventDefault();
       actions[trigger.dataset.action]?.(trigger);
     }
@@ -864,11 +932,12 @@
   });
 
   prefersLight.addEventListener('change', () => { if (!store.get('theme')) setTheme(prefersLight.matches ? 'light' : 'dark', false); });
-  // `#tab`, or `#database/<section>/<table>`.
+  // `#tab`, `#requests/<flag>` or `#database/<section>/<table>`.
   function openHash(fallback) {
     const [id, ...rest] = location.hash.slice(1).split('/');
     const known = document.getElementById(`tab-${id}`);
     if (id === 'database') database.follow(rest.join('/'));
+    if (id === 'requests') setFlag('requests', rest[0] || '');
     selectTab(known ? id : fallback, { hash: false });
   }
   addEventListener('hashchange', () => openHash(state.tab));

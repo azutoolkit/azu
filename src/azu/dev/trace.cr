@@ -158,6 +158,10 @@ module Azu
         kind.job? ? (endpoint || path) : "#{method} #{path}"
       end
 
+      def slow? : Bool
+        (duration || 0.0) >= TraceStore::SLOW_MS
+      end
+
       def failed? : Bool
         !error.nil? || (status || 0) >= 500
       end
@@ -237,7 +241,7 @@ module Azu
           trace.duration = duration
           @open.reject!(&.same?(trace))
           keep(@recent, trace, @capacity)
-          keep(@notable, trace, @notable_capacity) if trace.failed? || duration >= SLOW_MS
+          keep(@notable, trace, @notable_capacity) if trace.failed? || trace.slow?
         end
       end
 
@@ -260,6 +264,17 @@ module Azu
           {@open, @recent}.each do |traces|
             found = traces.reverse_each.find { |trace| trace.kind.request? && trace.request_id == request_id }
             return found if found
+          end
+        end
+      end
+
+      # The id of the newest kept trace of each request, by the id of the request.
+      def by_request : Hash(String, String)
+        @mutex.synchronize do
+          {@notable, @recent}.each_with_object({} of String => String) do |traces, found|
+            traces.each do |trace|
+              trace.request_id.try { |request_id| found[request_id] = trace.id } if trace.kind.request?
+            end
           end
         end
       end

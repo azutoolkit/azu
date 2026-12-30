@@ -105,6 +105,31 @@ module Azu
           icon_button "Copy #{label}", "copy", "copy", data_copy: value
         end
 
+        # Text that opens the trace at *url* (in the drawer, when the script runs), or plain text without one.
+        private def trace_link(url : String?, label : String) : Nil
+          url ? a(label, href: url, class: "azd-link", data_action: "trace") : text(label)
+        end
+
+        # A row of buttons that narrows one list to the rows with a flag: `flags` names each flag and says how many rows
+        # have it. The list goes in the block, its rows carrying `data_flags` (separated by spaces) and `data_filter`.
+        private def flag_list(id : String, label : String, total : Int32, flags : Hash(String, {String, Int32}), &block : ->) : Nil
+          div class: "azd-flag-list", data_flag_list: id do
+            div class: "azd-seg", role: "group", aria_label: label do
+              flag_button "", "All", total
+              flags.each { |flag, (name, count)| flag_button flag, name, count }
+            end
+            paragraph "Nothing in this list matches the filters.", class: "azd-muted azd-flag-none", hidden: nil
+            block.call
+          end
+        end
+
+        private def flag_button(flag : String, name : String, count : Int32) : Nil
+          button type: "button", class: "azd-seg-btn", data_action: "flag", data_flag: flag, aria_pressed: flag.empty?.to_s do
+            text name
+            span count.to_s, class: "azd-count"
+          end
+        end
+
         # Monospace block with a copy button, for SQL and other copyable text.
         private def code_block(source : String, label : String) : Nil
           div class: "azd-code" do

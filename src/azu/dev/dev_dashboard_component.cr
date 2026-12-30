@@ -37,6 +37,8 @@ module Azu
     # * Header and quick filter: `render_header` and `render_filter`; `.azd-top`, `applyFilters` in the script
     # * Sidebar and tabs: `render_nav` and `render_panels`; `.azd-nav`, ARIA tablist driven by `selectTab`
     # * Command palette: `render_palette`, a native modal `<dialog>`; `.azd-palette`, `openPalette`
+    # * Requests and the trace drawer: `TracesSection`, `render_drawer`; `.azd-drawer`, `openTrace`
+    # * Lists narrowed by a flag: `Widgets#flag_list`; `[data-flag-list]`, `setFlag`
     # * Theme and toast: the header theme button and the `#azd-toast` live region; `light-dark()` tokens, `setTheme`, `toast`
     # * KPI and metric cards: `Widgets#kpi` and `Widgets#card`; `.azd-kpi`, `.azd-card`, `.azd-spark`
     # * Log viewer and request inspector: `LogsSection`, one `<details>` drawer per entry; level toggles, `.azd-log`
@@ -102,6 +104,7 @@ module Azu
 
       TABS = [
         Tab.new("overview", "Overview", "overview", "Monitor", "Health, traffic and runtime at a glance"),
+        Tab.new("requests", "Requests", "logs", "Monitor", "What each request and job did: open one for its queries, cache reads, mail and calls over time"),
         Tab.new("logs", "Logs", "list", "Monitor", "Requests, cache operations and component events as they happen"),
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
@@ -110,7 +113,7 @@ module Azu
         Tab.new("mail", "Mail", "mail", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("storage", "Storage", "storage", "Application", "Where azu/storage keeps files, how many there are, and each upload, download and deletion (never a name or an address)"),
         Tab.new("features", "Features", "flag", "Application", "The feature flags and what decides each one right now"),
-        Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: each request and job as a waterfall, and the totals"),
+        Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: latency, the slowest requests and endpoints, and your own spans"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns; the rows of each table and an SQL editor"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
@@ -197,6 +200,7 @@ module Azu
               end
             end
             render_palette
+            render_drawer
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
             script { raw DATABASE }
@@ -332,6 +336,7 @@ module Azu
       private def render_tab_content(id : String) : Nil
         case id
         when "overview"   then render_overview
+        when "requests"   then render_traces
         when "logs"       then render_logs
         when "errors"     then render_errors
         when "routes"     then render_routes
@@ -386,6 +391,18 @@ module Azu
       rescue ex
         log.error(exception: ex) { "The dashboard panel #{id} failed" }
         empty_state "This panel failed", "#{ex.class}: #{ex.message}", "alert"
+      end
+
+      # The trace of one request or job, beside the list it was opened from: dashboard.js puts the content of the trace's
+      # page in it. A native modal <dialog>, like the palette.
+      private def render_drawer : Nil
+        dialog id: "azd-drawer", class: "azd-drawer", aria_label: "Trace" do
+          header class: "azd-drawer-head" do
+            a "Open as a page", href: "#requests", id: "azd-drawer-page", class: "azd-link"
+            icon_button "Close", "close", "drawer-close"
+          end
+          div id: "azd-drawer-body", class: "azd-drawer-body azd-trace-page", tabindex: "-1"
+        end
       end
 
       # Ctrl/Cmd+K palette. A native modal <dialog> supplies the focus trap, Esc to

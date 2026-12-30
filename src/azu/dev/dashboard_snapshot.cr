@@ -4,6 +4,7 @@ require "../ui/format"
 require "../ui/status"
 require "./dev_dashboard/database_data"
 require "./error_store"
+require "./trace"
 
 module Azu
   module Dev
@@ -43,9 +44,10 @@ module Azu
 
       # One titled group of key/value rows inside a log entry's inspector.
       record Pane, title : String, rows : Array(Tuple(String, String))
-      # `link` is the exception page of a request that failed with a server error, while the dashboard keeps it.
+      # `link` is the exception page of a request that failed with a server error, while the dashboard keeps it, and
+      # `trace` the page of what a request did.
       record LogEntry, time : Time, level : Level, tag : String, message : String,
-        status : Int32?, duration_ms : Float64?, panes : Array(Pane), link : String? = nil do
+        status : Int32?, duration_ms : Float64?, panes : Array(Pane), link : String? = nil, trace : String? = nil do
         # Plain-text rendering, used both for clipboard copies and as the search haystack.
         def to_text : String
           String.build do |io|
@@ -69,6 +71,13 @@ module Azu
 
       def initialize(@metrics : PerformanceMetrics, @start_time : Time, @log : ::Log,
                      @errors : ErrorStore = ErrorStore.instance, @path : String = Handler::DevDashboard::DEFAULT_PATH)
+      end
+
+      private getter trace_ids : Hash(String, String) { TraceStore.instance.by_request }
+
+      # The page of what a request did, nil when it was not traced or its trace is no longer kept.
+      def trace_url(request_id : String?) : String?
+        request_id.try { |id| trace_ids[id]? }.try { |trace| "#{@path}/traces/#{trace}" }
       end
 
       def uptime : Time::Span
@@ -377,9 +386,9 @@ module Azu
           Pane.new("Response", [
             {"Status", request.status_code.to_s}, {"Duration", Format.ms(request.processing_time)},
             {"Memory before", Format.megabytes(request.memory_before)}, {"Memory after", Format.megabytes(request.memory_after)},
-            {"Memory delta", Format.megabytes(request.memory_delta)},
+            {"GC heap change (whole process)", Format.megabytes(request.memory_delta)},
           ]),
-        ], error_link(request))
+        ], error_link(request), trace_url(request.request_id))
       end
 
       private def error_link(request : PerformanceMetrics::RequestMetric) : String?

@@ -79,7 +79,7 @@ module Azu
             end
             td query.rows.try(&.to_s) || "-"
             td class: "azd-wrap" do
-              text [query.method, query.path].compact.join(" ").presence || "-"
+              trace_link provider.trace_url(query.request_id), [query.method, query.path].compact.join(" ").presence || "-"
               paragraph query.endpoint.to_s, class: "azd-muted" if query.endpoint
             end
             td query.caller || "-", class: "azd-mono azd-wrap"
@@ -197,7 +197,12 @@ module Azu
               span "waited #{Format.ms(query.pool_wait_ms)} for a connection", class: "azd-muted" if query.pool_wait_ms >= DatabaseData::POOL_WAIT_NOTICE_MS
               time Format.clock(query.at), datetime: query.at.to_rfc3339, class: "azd-muted"
             end
-            paragraph [query.request, query.caller].compact.join(" at "), class: "azd-muted azd-mono" if query.request || query.caller
+            if query.request || query.caller
+              paragraph class: "azd-muted azd-mono" do
+                query.request.try { |request| trace_link provider.trace_url(query.request_id), request }
+                query.caller.try { |place| text query.request ? " at #{place}" : place }
+              end
+            end
             paragraph query.error.to_s, class: "azd-muted" if query.error
             code_block query.sql, "SQL"
             open_in_editor query.sql

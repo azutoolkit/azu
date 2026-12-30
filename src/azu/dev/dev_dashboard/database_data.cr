@@ -23,7 +23,7 @@ module Azu
         POOL_WAIT_NOTICE_MS = 1.0
 
         record SlowQuery, sql : String, ms : Float64, rows : Int64, at : Time,
-          request : String? = nil, caller : String? = nil, pool_wait_ms : Float64 = 0.0, error : String? = nil
+          request : String? = nil, caller : String? = nil, pool_wait_ms : Float64 = 0.0, error : String? = nil, request_id : String? = nil
         record QueryPattern, sql : String, executions : Int32, avg_ms : Float64, score : Float64
         record NPlusOneIssue, severity : String, message : String
 
@@ -162,7 +162,7 @@ module Azu
             .map do |query|
               request = [query.method, query.path].compact.join(" ").presence
               SlowQuery.new(query.sql, query.duration_ms, query.rows || 0_i64, Time.unix_ms(query.started_ms),
-                request, query.caller, query.pool_wait_ms, query.error)
+                request, query.caller, query.pool_wait_ms, query.error, query.request_id)
             end
         end
 

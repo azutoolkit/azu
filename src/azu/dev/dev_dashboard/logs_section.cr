@@ -51,7 +51,12 @@ module Azu
             end
             div class: "azd-log-body" do
               entry.panes.each { |pane| render_pane(pane) }
-              entry.link.try { |url| a "Open the exception page", href: url, class: "azd-link azd-log-link" }
+              if entry.link || entry.trace
+                div class: "azd-log-link" do
+                  entry.trace.try { |url| trace_link url, "Open the trace" }
+                  entry.link.try { |url| a "Open the exception page", href: url, class: "azd-link" }
+                end
+              end
               copy_button "log entry"
             end
           end
