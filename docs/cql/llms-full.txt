@@ -4986,7 +4986,7 @@ database: the old row keeps its `user_id` until you clear it.
 
 ## When the Parent Is Deleted
 
-With `dependent:` declared, `user.delete!` reads the profile from the database (not the cache) and disposes of it first:
+With `dependent:` declared, `user.delete!` reads the profile from the database (not the cache) and disposes of it first, also when `Profile`'s `default_scope` or soft-delete filter hides it:
 
 | `dependent:` | Effect on the profile |
 |---|---|
@@ -4994,6 +4994,8 @@ With `dependent:` declared, `user.delete!` reads the profile from the database (
 | `:delete` | Deletes its row without callbacks |
 | `:nullify` | Sets `user_id` to NULL and saves it |
 | not declared | Nothing; the database's foreign key decides |
+
+A `default_scope` that tells kinds of rows apart (`where(kind: "avatar")` on a table of attachments) does not limit this: the user's rows of every kind are disposed of. Leave `dependent:` out there, and delete the profile yourself, in one transaction with the user.
 
 The strategy and the user's `DELETE` run in one transaction, soft deletes apply it too, and `User.where(...).delete_all` goes record by record, as for [has_many](/cql/how-to/relationships/has-many#when-the-parent-is-deleted).
 
@@ -6848,12 +6850,12 @@ Where it applies:
 | Applies | Does not apply |
 | :--- | :--- |
 | Every query from the model class: `where`, `find`, `find_by`, `count`, `exists?`, `pluck`, `update_all(**)`, `delete_all` on a relation | `Post.unscoped`, which also drops the soft-delete filter |
-| Associations, read lazily or with `preload` or `eager_load`, and a collection's `update_all` | Reading back a created row, `reload!`, `uniqueness:` checks, a collection's `clear` and its `dependent:` deletes, which see every row (a `has_one`'s `dependent:` does apply it) |
+| Associations, read lazily or with `preload` or `eager_load`, and a collection's `update_all` | Reading back a created row, `reload!`, `uniqueness:` checks, a collection's `clear` and its `dependent:` deletes, which see every row |
 | `with_deleted` and `only_deleted` on a soft-deletable model | |
 | | On a model that is not soft-deletable, the class methods `Post.delete!(id)`, `Post.update_all(hash)` and `Post.delete_all`, which write whatever rows the key or table names |
 
 `default_scope` does not set attributes on new records: `Post.create!` writes what you pass, and returns the record
-even when the default scope would hide it. Declare it on the model class itself; a subclass of a model cannot.
+even when the default scope would hide it. A loaded collection leaves such a record out of its list, as a reload would. Declare it on the model class itself; a subclass of a model cannot.
 
 ## List a Model's Scopes
 
@@ -11112,6 +11114,8 @@ CQL.configure { |config| config.db = "sqlite3://#{db_path}" }
 ::: warning
 Write an in-memory database as `sqlite3::memory:`; `sqlite3://:memory:` does not parse. Each connection gets its own in-memory database, so keep the pool at one connection or use a file URL.
 :::
+
+While another connection holds the write lock, a statement waits up to `busy_timeout`, then raises "database is locked". Only the waiting fiber stops: the others run, so the one holding the lock can commit. Two waits still stop the thread: a `PRAGMA`'s, and, outside WAL, a write's that meets readers, for up to 100 ms at a time so that new ones cannot hold it off. `PRAGMA busy_timeout` reads 0, as CQL does the waiting; do not set it by hand, which has SQLite stop the whole thread instead. A transaction that read before it writes fails at once when another connection wrote in between; run it again.
 
 ## Test the connection
 
@@ -16160,7 +16164,7 @@ CQL.configure do |c|
   c.sqlite.synchronous = "full"    # synchronous=full
   c.sqlite.cache_size = -8000      # cache_size=-8000
   c.sqlite.foreign_keys = false    # foreign_keys=0
-  c.sqlite.busy_timeout = 10_000   # busy_timeout=10000
+  c.sqlite.busy_timeout = 10_000   # busy_timeout=10000 (how long a fiber waits for a lock)
 end
 ```
 
@@ -16934,7 +16938,7 @@ Done means implemented and covered by the spec listed. Partial names what is mis
 | connected_to(role: :reading) implies prevent_writes | Done | `spec/core/routed_source_spec.cr` | — | — |
 | Adapter capability predicates (supports_partial_index?, supports_json?, supports_insert_returning?, supports_ddl_transactions?, ...) | Partial | `spec/integration/dialects/cockroach_dialect_spec.cr` | Only supports_returning?, supports_transactional_ddl?, supports_row_locks? and max_bind_params; other features raise DialectError instead of exposing predicates (no supports_partial_index?/supports_json?). | Later |
 | Adapter identity and server info (adapter_name, database_version, current_database, raw_connection) | Partial | `spec/postgres/handshake_spec.cr` | Schema#adapter and dialect.display_name, plus server parameters kept by the PostgreSQL session; no database_version/current_database API. | Later |
-| SQLite adapter defaults and PRAGMA configuration (foreign_keys, journal_mode, busy_timeout, synchronous) | Done | `spec/configure/configure_spec.cr`, `spec/configure/environment_strategy_spec.cr` | — | — |
+| SQLite adapter defaults and PRAGMA configuration (foreign_keys, journal_mode, busy_timeout, synchronous) | Done | `spec/configure/configure_spec.cr`, `spec/configure/environment_strategy_spec.cr`, `spec/sqlite/lock_wait_spec.cr` | — | — |
 | Adapter session variables (PostgreSQL statement_timeout/lock_timeout/search_path/application_name, MySQL variables/sql_mode) | Partial | `spec/postgres/handshake_spec.cr`, `spec/postgres/pool_spec.cr` | PostgreSQL URL query parameters become startup parameters and the pool has a setup hook; no variables: option in CQL.configure and nothing for MySQL variables/sql_mode beyond encoding. | Later |
 | Test-support helpers (disable_referential_integrity, truncate_tables, reset_pk_sequence!) | Partial | `spec/core/table_spec.cr` | Only Table#truncate!; no disable_referential_integrity, truncate_tables (many) or reset_pk_sequence!. | Later |
 | Literal question-mark escaping in raw SQL fragments | Done | `spec/expression/raw_spec.cr` | — | — |

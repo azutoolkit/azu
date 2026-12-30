@@ -1045,7 +1045,7 @@ Text-entry views keep letters as input. Ctrl-P remains available from the consol
 
 | Group | Views and purpose |
 | --- | --- |
-| Observe | Overview health/cards; Errors and exception details; Tracing distributions/endpoints; highlighted Logs; Profiler spans and GC trend |
+| Observe | Overview health/cards; Errors and exception details; Tracing: each request and job as a waterfall, distributions, endpoints; highlighted Logs; Profiler spans and GC trend |
 | Data & Access | Sessions lifecycle and backend; Database summary, SQL/pool, schema, migrations; Cache operations |
 | Jobs | JoobQ workers/workflows/DLQ; Queues & Activity counters |
 | Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features |
@@ -5357,6 +5357,10 @@ Azu::Dev::IntegrationEvents.session("sign-in", "accepted")
 
 Supported session backends are `cookie`, `redis`, and `memory`. Applications with an authoritative server-side inventory may supply `active: count.to_i64` to `sessions`. Cookie backends always export an unavailable count. Events accept only defined lifecycle names/outcomes and never accept session values or credentials.
 
+### Deployments
+
+`flint/dev` publishes a stream of its own on the same socket, `{"v": 1, "stream": "deploy", "deploy": {...}}`. It replaces nothing in the application's snapshot. Fields: `service`, `serving` (the release that serves), and `recent`, newest first, each with `id`, `kind`, `version`, `status`, `at` (milliseconds), `reason`, `steps` (`id`, `targets` with `host`, `progress` and `error`) and, for the newest, `lines`. The view only shows it, and `--snapshot` files leave it out.
+
 ### Mailers
 
 Mail sent through `azu/mail` reports each delivery or failure by itself (the mailer's name and the outcome, never an address or a body). Other mailers can use the same optional seam:
@@ -6653,7 +6657,7 @@ Press `[` / `]` to change Overview pages or Database subviews, Tab to move focus
 
 The full card grid needs the additive shared dashboard snapshot in Azu. Older v1 applications retain existing request, SQL, and error feeds. For SQL, load `azu/cql`, attach the schema with `Azu::CQL.attach { AppDB }`, and run application queries. A missing query is different from a zero-duration query; Esc clears any active filter.
 
-Generated authentication reports verified sign-in/out/up outcomes. Cookie sessions have no active-session inventory. Generated mailers register static previews and delivery outcomes without exporting real recipients or bodies. With `azu/mail`, **Mailers** lists every delivery the app attempted: the mailer, the transport, the number of recipients, the duration and, for a failure, the error class. With `azu/features`, **Features** lists every flag: on or off for a request without a scope, what decided it, the rollout percentage and how many scopes have a switch of their own. Both are read-only and need an azu that exports them; an older app shows the view as unavailable. **Pipeline** draws the app's handler chain as a flowchart: the request goes down from the client through each handler, in the order given to `start`, to the router and the endpoint, and the response comes back up through the same handlers; each of Azu's own handlers carries a note on what it does. `M` switches the view to the same chain as [Mermaid](https://mermaid.js.org) source, to copy into a document, and back. An app whose azu does not send the chain says so. See [integration architecture](/cli/architecture/mission-control).
+Generated authentication reports verified sign-in/out/up outcomes. Cookie sessions have no active-session inventory. Generated mailers register static previews and delivery outcomes without exporting real recipients or bodies. With `azu/mail`, **Mailers** lists every delivery the app attempted: the mailer, the transport, the number of recipients, the duration and, for a failure, the error class. With `azu/features`, **Features** lists every flag: on or off for a request without a scope, what decided it, the rollout percentage and how many scopes have a switch of their own. Both are read-only and need an azu that exports them; an older app shows the view as unavailable. **Pipeline** draws the app's handler chain as a flowchart: the request goes down from the client through each handler, in the order given to `start`, to the router and the endpoint, and the response comes back up through the same handlers; each of Azu's own handlers carries a note on what it does. `M` switches the view to the same chain as [Mermaid](https://mermaid.js.org) source, to copy into a document, and back. An app whose azu does not send the chain says so. **Deployments** appears once the app loads `flint/dev` ([Flint](https://github.com/azutoolkit/flint)): the deploys of this checkout with their steps on each server, the output of the newest one, and the command to run when one waits for a person. It is read-only. See [integration architecture](/cli/architecture/mission-control).
 
 ## Overview & visual demo
 
@@ -6779,13 +6783,14 @@ Don't stop `azu dev` with SIGKILL. It cannot stop the app then, and the app keep
 | Build | The compiler's stage while it builds, the build time, the last builds and the changed files |
 | App | pid, uptime, restarts, crashes, resident memory and its trend, the GC heap |
 | Requests | Rate, p50 and p95, 4xx and 5xx counts, and the last requests (from the app) |
+| Tracing | The newest requests and jobs. The selected one shows what it did, with a bar where each query, transaction, cache read, mail, model call and outgoing request ran, and `N+1` on a `SELECT` that ran again with other values. Below them the slowest requests and the endpoints. The statements themselves are in the browser's dashboard |
 | SQL | Live statements, duration and origin; pool checkouts, latency histogram and N+1 warnings |
 | Errors | Recent exceptions, route, redacted parameters, stack trace and normalized RFC 7807 details |
 | Jobs | Pending, busy and failed jobs per queue in `config/jobs.yml`, read from `REDIS_URL` (default `redis://localhost:6379`) |
 | Log | The app's stdout and stderr |
 | Config | What the app runs with, as `azu config` last read it: server, TLS, templates, database, limits, uploads, WebSocket, i18n, assets; secrets only as set or not set |
 
-Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features and `p` Pipeline. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
+Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
 
 SQL and Errors use a master/detail viewport: Tab switches panes, arrows select or scroll, and PgUp/PgDn and Home/End navigate longer content. Block scrollbars mark overflow; selected IDs remain stable across refreshes.
 

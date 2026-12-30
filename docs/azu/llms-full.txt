@@ -14867,12 +14867,72 @@ the trash button to clear the recorded numbers.
 | Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector | The monitor; cache and component events while monitoring is on |
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](/azu/how-to/errors/debug-exceptions)) | `Rescuer`, in development, with or without the monitor |
 | Routes | The handler pipeline given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list), and every registered route | The app itself |
+| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields and access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
-| Performance Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
+| Performance Tracing | [Traces](#see-what-a-request-did): what each request and job did, as a waterfall. Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, slow queries, patterns, N+1 analysis, transactions, connection pool, SQL playground | An ORM integration: `require "azu/cql"` ([Database dashboard](/azu/reference/database-dashboard)) |
 | Jobs | The background jobs this process enqueued or ran, newest first: class, queue, state, the request behind each, duration and error | A job integration: `require "azu/joobq"` ([JoobQ bridge](/azu/reference/api/joobq-bridge)), with or without the monitor |
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
 | Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
+
+## See what the app is made of
+
+The Catalog tab starts with a map: a box for each service, table, job, schedule, run and mailer, and for each cache,
+host and model the app was seen using.
+
+- A **solid** line is declared: a foreign key, or the job of a schedule.
+- A **dotted** line is what this process did since it started: a service read a table, enqueued a job, sent a mail or
+  called a host. Call an endpoint and its lines appear at the next refresh. The text above the map says how many
+  endpoints have been called; the others have no dotted line yet, which does not mean that they use nothing.
+
+A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`. Below the map, open an
+endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
+from there. The filter at the top of the page searches all of it.
+
+For a script or an agent, the same is one JSON document, with the full schemas:
+
+```bash
+curl http://localhost:4000/dev-dashboard/catalog.json
+```
+
+## See what a request did
+
+Performance Tracing lists the newest requests and jobs. **Open** one for its waterfall: a row for each SQL statement,
+transaction, cache and Redis operation, component step, mail, model call and request the app sent with `HTTP::Client`,
+drawn where it ran. Click a row for the whole statement. A `SELECT` that ran several times with only its values
+changing is marked **N+1**. A job is listed under the request that enqueued it when it carries that request's id
+([`Azu::Jobs::Traced`](/azu/reference/api/joobq-bridge)) and ran in this process.
+
+To also keep headers and bodies, with the credentials in them replaced:
+
+```crystal
+require "azu"
+require "azu/dev"
+
+module MyApp
+  include Azu
+
+  configure do |config|
+    config.traces.payloads = true # or AZU_TRACE_PAYLOADS=true
+  end
+end
+```
+
+Work in a fiber your code starts belongs to no request, unless the fiber takes the request along:
+
+```crystal
+require "azu"
+
+if info = Azu::RequestContext.current?
+  spawn do
+    Azu::RequestContext.with(info.request_id, method: info.method, path: info.path) do
+      # what runs here is in the request's trace
+    end
+  end
+end
+```
+
+What is kept, and for how long: [Traces](/azu/reference/dev/azu-dev#traces).
 
 ## Time your own code
 
@@ -22504,7 +22564,8 @@ to reach the database or a validation rule and end in a `500`. Uploaded files ar
 saw no values. A route whose hygiene settings list the allowed types still has to list them.
 
 **Waiting for SQLite's lock no longer stops the whole server.** With `require "azu/cql"` only the fiber that waits is
-stopped. `PRAGMA busy_timeout` reads `0` on these connections; the setting itself works as before. See
+stopped; a `PRAGMA`, and a write outside WAL that meets readers, still stop the thread for a while. `PRAGMA busy_timeout`
+reads `0` on these connections; the setting itself works as before. See
 [CQL bridge](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock).
 
 **With `transaction: true`, the request's body is read before the transaction opens.** Clients that stalled in the
@@ -30144,9 +30205,14 @@ connection's `busy_timeout` has passed (5 seconds by default, `c.sqlite.busy_tim
 `database is locked`. With `require "azu/cql"` only the fiber that waits is stopped. SQLite's own wait stops the whole
 program, the fiber that holds the lock included (it is still used while a connection opens and switches the database to WAL).
 
-For that the bridge installs a busy handler on every SQLite connection that has a `busy_timeout`, so
+For that the bridge, or CQL itself in versions that do this, installs a busy handler on every SQLite connection that has a `busy_timeout`, so
 `PRAGMA busy_timeout` reads `0`. Do not set the pragma yourself: it puts SQLite's own wait back. A transaction that
 reads first and writes later is still refused at once when another connection has written in between: run it again.
+
+Two waits still stop the program for a while. A `PRAGMA`, such as `wal_checkpoint(TRUNCATE)`, waits up to `busy_timeout`,
+because it can meet a lock without raising. Outside WAL, a write that waits only for readers to finish does so for up to
+100 milliseconds at a time: that keeps new readers out, which could otherwise hold it off for good. Other fibers on that
+thread, the readers among them included, go on in between.
 
 ### Repeated queries per request
 
@@ -33000,6 +33066,10 @@ end
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
 | `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](/azu/reference/api/llm), with the prompt's digest and never its text |
+| `on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->)` | Called after each SQL statement that `azu/cql` records, in the fiber that ran it |
+| `on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->)` | Called after each commit or rollback, with its state and duration |
+| `on_job(enabled : Proc(Bool) = -> { true }, &block : JobMetric ->)` | Called for each state a background job reaches in this process ([`azu/joobq`](/azu/reference/api/joobq-bridge), [`azu/runs`](/azu/reference/api/runs)) |
+| `catalog(name : String, &block : Configuration -> Array(CatalogEntry))` | Adds a section to the [Catalog tab](/azu/reference/dev/azu-dev#catalog); the block is asked each time the tab is drawn |
 | `on_prepare(&hook : Configuration ->)` | Runs when `Configuration#prepare` starts what an app needs (`App#start` calls it) |
 | `on_finalize(&hook : Configuration ->)` | Runs when a `Configuration` is garbage collected |
 | `prepare(config : Configuration)` | Runs the `on_prepare` hooks; `Configuration#prepare` calls it |
@@ -33046,6 +33116,22 @@ is off.
 | `age` | `Time::Span` | Time since the component was mounted |
 | `duration_ms` | `Float64` | Time the step took |
 | `memory_before`, `memory_after` | `Int64` | GC heap size in bytes before and after the step |
+
+### Catalog entries
+
+`Instrumentation::CatalogEntry.new(name, facts, links)` is one row of a catalog section. `facts` is a
+`Hash(String, String)` of what is worth knowing, `links` what the entry is declared to use, each as `{section, name}`:
+
+```crystal
+require "azu"
+
+Azu::Instrumentation.catalog("webhooks") do |_config|
+  [Azu::Instrumentation::CatalogEntry.new("invoice.paid", {"sent to" => "2 subscribers"}, [{"jobs", "WebhookJob"}])]
+end
+```
+
+Names and settings only: the tab and `catalog.json` show them as they are, so never put a secret in one. A block that
+raises leaves its section empty.
 
 ## Behavior
 
@@ -33592,12 +33678,14 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs` and the kept mail deliveries, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
 | `{path}/sql` | The SQL playground: see [Database dashboard](/azu/reference/database-dashboard#sql-playground) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](/azu/how-to/errors/debug-exceptions#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](/azu/reference/api/mail#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
+| `GET {path}/catalog.json` | The [catalog](#catalog) |
+| `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
 
 These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
@@ -33820,11 +33908,61 @@ than 50 MB allocated since the last collection.
 | `performance_memory_monitoring?` | `Bool` | `true` in development, `false` elsewhere | `PERFORMANCE_MEMORY_MONITORING` |
 | `cql_runner.enabled?` | `Bool` | `true` | `AZU_CQL_RUNNER`: offer the dashboard's [CQL Runner](#tools) |
 | `cql_runner.requires` | `Array(String)` | `src/initializers/cql_config.cr`, `src/db/schema.cr`, `src/models/**` | The files a snippet is compiled with, in order |
+| `traces.enabled?` | `Bool` | `true` | Keep [traces](#traces), in development |
+| `traces.payloads?` | `Bool` | `false` | `AZU_TRACE_PAYLOADS`: keep headers and bodies in them |
+| `traces.max_body` | `Int32` | `16384` | A larger body is not kept, in bytes |
 | `development_tools` | `DevelopmentTools` | | |
 
 `performance_enabled=` and `performance_monitor=` set the first two from code. The monitor's slow-request and memory
 warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THRESHOLD`; their defaults are in
 [Configuration options](/azu/reference/configuration/options#environment-variables).
+
+## Traces
+
+In development `Handler::PerformanceMonitor` keeps a trace of every request it sees, and a job that runs in the same
+process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces` (newest first), `find(id)`, `clear`.
+
+| A `Trace` has | |
+| --- | --- |
+| `id`, `kind` (`Request`, `Job`), `at`, `duration` in ms | |
+| `method`, `path`, `endpoint`, `status`, `request_id` | For a job: `JOB`, the queue, its class, no status, and the id of the request that enqueued it |
+| `error` | The class of the exception that failed the request, or the job's error |
+| `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?` |
+| `payload` | Headers and bodies, only with `traces.payloads` |
+
+- **How many.** The newest 200, and apart from them the newest 50 that failed or took 500 ms or more; 500 operations
+  each, after which `dropped` counts. They are in memory: a restart loses them.
+- **N+1.** `repeated?` marks a `SELECT` that ran at least `database.n_plus_one_threshold` times in the trace with only its
+  values changing.
+- **What is not kept.** Secrets in a request's query are replaced as in the rest of the dashboard. A request the app sends
+  is kept without its query, and a part of its path that looks like a key shows as `[key]`. Statements show their bound
+  values only with `database.show_params`. Payloads go through the scrubbing of the
+  [Flight Recorder](/azu/reference/api/flight-recorder): only JSON and form bodies are kept, and names you add to
+  `Azu::FlightRecorder.recorder.scrub` count here too.
+- **What is missing.** Work in a fiber the app starts, unless it runs in `Azu::RequestContext.with` with the request's id.
+  What a WebSocket does after its handshake. Requests sent without `HTTP::Client`.
+- **`azu dev`** gets the newest 20, with 60 operations each: names and times, no statement, cache key, path of a request
+  sent or payload.
+
+## Catalog
+
+`Azu::Dev::Catalog.new` reads what the application declares. It runs none of its code and asks no database. The Catalog
+tab shows it, and `{path}/catalog.json` answers it:
+
+| Field | Value |
+| --- | --- |
+| `v` | `1`. Fields are added, not renamed |
+| `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`), `response`, `tool`, `request_schema`, `response_schema` |
+| `tables` | `name`, `columns`, `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](/azu/reference/api/joobq-bridge)), `runs` ([`azu/runs`](/azu/reference/api/runs)), `mailers` ([`azu/mail`](/azu/reference/api/mail)), `tools` ([`azu/mcp`](/azu/reference/api/mcp)), and what a library adds with [`Instrumentation.catalog`](/azu/reference/api/instrumentation) |
+| `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
+
+- **`access`** is `public`, the endpoint's requirement in words, or `none declared`.
+- **`service`** is the namespace of the handler, without the one the whole application shares.
+- **`response`** is empty for an answer that is not `JSON::Serializable`: its shape cannot be read from the type.
+- **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
+  come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
+  leaves the solid lines only. A table that was used but is in no schema shows as "not declared".
 
 ## Behavior
 
@@ -34002,6 +34140,7 @@ The abstract class an integration subclasses for the pool card and the SQL playg
 | `read_only(sql : String, limit : Int32)` | `{Array(String), Array(Array(String?))}` | Runs the statement, which the playground has already checked, in a transaction that is always rolled back; at most `limit` rows, values as text, `nil` for NULL |
 | `pool` | `PoolSnapshot?` | `PoolSnapshot.new(open, idle, in_flight, max)` |
 | `dialect` | `String` | Picks the EXPLAIN syntax: `"sqlite"`, `"postgres"`, anything else gets plain `EXPLAIN` |
+| `tables` | `Array(Table)?` | Optional; what the application declares, for the [Catalog tab](/azu/reference/dev/azu-dev#catalog): `Table.new(name, columns, references)`. `nil`, the default, means that the adapter cannot say |
 | `adapter_name`, `connection_source` | `String?` | Optional; shown on the pool card |
 
 ## Options
@@ -34133,7 +34272,7 @@ statement. `{path}/sql` is exempt from CSRF checks.
   put `?sslmode=require` in the URL yourself.
 * **SQLite defaults.** For a `sqlite3://` URL taken from `CQL.config`, the `c.sqlite` settings (`journal_mode` WAL,
   `foreign_keys` on, `busy_timeout` 5000, `synchronous`, `cache_size`) are appended the same way, so the schema opens
-  connections the way `CQL.build_schema` does. `busy_timeout` stops only the fiber that waits
+  connections the way `CQL.build_schema` does. For most statements `busy_timeout` stops only the fiber that waits
   ([Waiting for SQLite's lock](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock)). An explicit `uri` argument is used as given.
   Rows or fixtures that violate a foreign key fail with `FOREIGN KEY constraint failed`. Opt out with
   `CQL.configure { |c| c.sqlite.foreign_keys = false }` (or `busy_timeout`, `journal_mode`, ...), or per URL with
