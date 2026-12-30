@@ -1,12 +1,12 @@
 ---
-description: "Azu::Mailer, Azu::Mail::Message and the SMTP, log and memory transports: what they accept, what they refuse and how delivery is configured."
+description: "Azu::Mailer, Azu::Mail::Message and the SMTP, provider API, log and memory transports: what they accept, what they refuse and how delivery is configured."
 ---
 
 # Mail
 
 `require "azu/mail"` adds email: mailers that render Jinja templates, a message type that writes its own MIME
 document, and transports that deliver it. It is opt-in (`require "azu"` alone does not load it) and needs no
-extra shard. It sends mail; it does not receive it, and it has no provider HTTP APIs: delivery is SMTP.
+extra shard. It sends mail, over SMTP or a provider's HTTP API; it does not receive it.
 
 <!-- prelude -->
 ```crystal
@@ -62,11 +62,16 @@ cannot add recipients or headers.
 | Transport | Delivers | Chosen by |
 |---|---|---|
 | `Transport::Smtp` | over SMTP | `MAIL_URL=smtp://...` or `smtps://...` |
+| `Transport::Postmark` | over Postmark's API | `require "azu/mail/postmark"` and `MAIL_URL=postmark:SERVER_TOKEN`; `?stream=broadcasts` names a message stream |
+| `Transport::Resend` | over Resend's API | `require "azu/mail/resend"` and `MAIL_URL=resend:API_KEY` |
+| `Transport::SendGrid` | over SendGrid's API | `require "azu/mail/sendgrid"` and `MAIL_URL=sendgrid:API_KEY` |
+| `Transport::Ses` | over Amazon SES's API v2 | `require "azu/mail/ses"` and `MAIL_URL=ses:eu-west-1`, with `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and, for a temporary key, `AWS_SESSION_TOKEN`; `?configuration_set=NAME` |
 | `Transport::Log` | nothing; logs the subject and recipients at `info`, the body at `debug` | `MAIL_URL=log:`, and the default outside a test process |
 | `Transport::File` | nothing; writes each message to a directory as an `.eml` file | `MAIL_URL=file:tmp/mails` |
 | `Transport::Memory` | nothing; keeps the messages for `Azu::Mail.deliveries` | `MAIL_URL=memory:`, and the default in a test process (`CRYSTAL_ENV=test` or `pipeline`) |
 
-A transport of your own subclasses `Azu::Mail::Transport` and implements `deliver(message : Message) : Nil`.
+A transport of your own subclasses `Azu::Mail::Transport` and implements `deliver(message : Message) : Nil`. With
+`Azu::Mail::Transport.register("name") { |value, from| ... }` it is chosen by `MAIL_URL=name:value`.
 
 ### `Azu::Mail`
 
@@ -128,6 +133,12 @@ process.
 - **Errors.** `Transport::Smtp` raises `Azu::Mail::DeliveryError`. `retry?` is true for a `4xx` answer or a network
   failure, false for a `5xx` answer or a certificate that was not accepted. The message never quotes the
   server's answer. Once the server has accepted the message, a failure while saying goodbye is not an error.
+- **Provider APIs.** They follow the same rule: `retry?` is true for `408`, `429`, `5xx`, a network failure and an answer
+  that did not come within 30 seconds (`transport.deadline`), false for anything else the provider refuses. The error
+  names the status and the provider's error code, never its sentence, which can quote an address. No redirect is
+  followed. An answer that got lost can mean that the message was sent, so a retry can send it twice.
+- **SES keys.** Only the three variables are read: a key from an instance or container role is not looked up. Pass
+  `Cloud::Credentials` to `Transport::Ses.new` to use one, and replace the transport before it expires.
 - **Boot check.** In a strict environment (`production` and `staging` by default) `App#start` raises
   `Configuration::BootError` when the transport is `Log`, `File` or `Memory`: mail would be lost silently. A process
   started with `CRYSTAL_ENV=test` or `pipeline` is exempt.

@@ -89,6 +89,10 @@ MAIL_URL="smtp://apikey:secret@smtp.example.com:587"
 MAIL_FROM="Blog <noreply@example.com>"
 ```
 
+Postmark, Resend, SendGrid and Amazon SES can also be used through their HTTP APIs, for hosts that block SMTP: require
+the module, for example `azu/mail/postmark`, and set `MAIL_URL="postmark:SERVER_TOKEN"`. See
+[Transports](../../reference/api/mail.md#transports).
+
 Without `MAIL_URL` a production app refuses to start instead of dropping mail.
 {% endstep %}
 {% endstepper %}

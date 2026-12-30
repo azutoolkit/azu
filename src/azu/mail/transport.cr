@@ -16,6 +16,17 @@ module Azu
         true
       end
 
+      # The transports a module of its own adds, by the scheme `MAIL_URL` names them with.
+      SCHEMES = {} of String => Proc(String, Address?, Transport)
+      # Those that come with Azu, for the error that says what to require.
+      OPTIONAL = %w[postmark resend sendgrid ses]
+
+      # Makes `MAIL_URL=scheme:value` build a transport: the block gets what follows the colon, and the default sender.
+      # An `ArgumentError` it raises becomes the boot error; do not quote the value in it, which can hold a key.
+      def self.register(scheme : String, &block : String, Address? -> Transport) : Nil
+        SCHEMES[scheme] = block
+      end
+
       # Keeps what is sent, for specs: `Azu::Mail.deliveries`. The default in the test environment.
       class Memory < Transport
         @messages = [] of Message
