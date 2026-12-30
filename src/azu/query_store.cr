@@ -346,6 +346,7 @@ module Azu
         entry
       end
       warn_if_slow(metric)
+      Instrumentation.report_query(metric)
       metric
     end
 
@@ -369,13 +370,15 @@ module Azu
     end
 
     def record_transaction_end(id : Int64, committed : Bool, duration_ms : Float64, error : String? = nil) : Nil
-      @@mutex.synchronize do
-        if tx = @open_transactions.delete(id)
+      ended = @@mutex.synchronize do
+        @open_transactions.delete(id).try do |tx|
           tx.state = committed ? "committed" : "rolled_back"
           tx.duration_ms = duration_ms
           tx.error = error
+          tx
         end
       end
+      Instrumentation.report_transaction(ended) if ended
     end
 
     # Queries newer than `since` (an id), oldest first.

@@ -11,6 +11,7 @@ module Azu
         private abstract def provider : DashboardDataProvider
 
         private def render_tracing : Nil
+          render_traces
           div class: "azd-grid azd-two" do
             render_histogram
             render_slowest_requests

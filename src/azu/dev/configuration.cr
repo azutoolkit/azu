@@ -2,6 +2,7 @@ require "../../azu"
 require "./development_tools"
 require "./performance_monitor"
 require "./cql_runner"
+require "./trace"
 
 module Azu
   class Configuration
@@ -36,6 +37,9 @@ module Azu
 
     # The dashboard's CQL Runner tab: whether it is offered, and which files define the app's models.
     getter cql_runner : Dev::CQLRunner::Settings = Dev::CQLRunner::Settings.new
+
+    # What the traces of requests and jobs keep (`Dev::Traces`, development only).
+    getter traces : Dev::TraceSettings = Dev::TraceSettings.new
 
     def development_tools
       DevelopmentTools
