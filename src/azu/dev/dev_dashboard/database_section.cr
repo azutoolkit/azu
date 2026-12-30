@@ -1,14 +1,30 @@
+require "./browse_section"
 require "./data_provider"
 
 module Azu
   module Components
     module Dashboard
-      # "Database" tab: CQL query statistics. Without an active CQL monitor the
-      # whole tab collapses into one explanatory "n/a" card.
+      # "Database" tab, in two sections: Activity, what the app asked of the database, and Browse (`BrowseSection`), what
+      # is in it. Without an active CQL monitor Activity collapses into one explanatory "n/a" card.
       module DatabaseSection
+        include BrowseSection
+
+        VIEWS = {"activity" => "Activity", "browse" => "Browse"}
+
         private abstract def provider : DashboardDataProvider
 
+        # `database.js` shows one section at a time; without it both are there.
         private def render_database : Nil
+          div class: "azd-seg", role: "group", aria_label: "Sections of the Database tab" do
+            VIEWS.each do |view, name|
+              button name, type: "button", class: "azd-seg-btn", data_action: "database-view", data_view: view, aria_pressed: (view == "activity").to_s
+            end
+          end
+          div id: "azd-database-activity", class: "azd-view", data_database: "activity" { render_database_activity }
+          div id: "azd-database-browse", class: "azd-view", data_database: "browse" { render_browse }
+        end
+
+        private def render_database_activity : Nil
           db = provider.database_stats
           unless db.active
             card "Database monitoring", "database" do
@@ -24,7 +40,6 @@ module Azu
           render_query_patterns
           render_database_transactions
           render_database_pool
-          render_sql_playground
         end
 
         # Green under 5 ms, yellow under 50 ms, red beyond: the thresholds for a single statement.
@@ -57,6 +72,7 @@ module Azu
             td class: "azd-mono azd-wrap" do
               text query.sql
               copy_button "SQL", query.sql
+              open_in_editor query.sql
               paragraph "params: #{query.params.join(", ")}", class: "azd-muted" if query.params_shown?
               paragraph "tag: #{query.context}", class: "azd-muted" if query.context
               paragraph query.error.to_s, class: "azd-muted" if query.error?
@@ -132,23 +148,10 @@ module Azu
           "#{db.pool_waits} statements, longest #{Format.ms(db.max_pool_wait_ms)}"
         end
 
-        # Read-only SELECT / EXPLAIN against the app database; `dashboard.js` posts to `<dashboard>/sql`.
-        private def render_sql_playground : Nil
-          return unless provider.store_backed? && provider.sql_playground?
-          card "SQL playground", "database", meta: "read-only, rolled back, development only" do
-            div class: "azd-sql" do
-              label "SQL statement", for: "azd-sql", class: "azd-sr"
-              textarea id: "azd-sql", class: "azd-sql-editor azd-mono", rows: "5", spellcheck: "false", autocomplete: "off" do
-                text "SELECT 1"
-              end
-              div class: "azd-sql-actions" do
-                button "Run", type: "button", class: "azd-btn azd-btn-primary", data_action: "sql-run", data_mode: "run"
-                button "Explain", type: "button", class: "azd-btn", data_action: "sql-run", data_mode: "explain"
-                button "Explain analyze", type: "button", class: "azd-btn", data_action: "sql-run", data_mode: "explain_analyze"
-              end
-              div id: "azd-sql-result", class: "azd-sql-result", aria_live: "polite"
-            end
-          end
+        # Puts a statement in the SQL editor, where the reader fills in its values.
+        private def open_in_editor(sql : String) : Nil
+          return unless provider.sql_playground? && Azu::SQLCheck.new(sql, provider.database_dialect).query?
+          icon_button "Open in the SQL editor", "terminal", "sql-open", data_sql: sql
         end
 
         private def render_database_kpis(db : DatabaseData::DatabaseStats) : Nil
@@ -197,6 +200,7 @@ module Azu
             paragraph [query.request, query.caller].compact.join(" at "), class: "azd-muted azd-mono" if query.request || query.caller
             paragraph query.error.to_s, class: "azd-muted" if query.error
             code_block query.sql, "SQL"
+            open_in_editor query.sql
           end
         end
 

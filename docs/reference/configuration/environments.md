@@ -105,7 +105,7 @@ Inside a request, `Azu.current_config.env` is the environment of the app serving
 | Spark error frames carry the real message | at a local host name | at a local host name | no | no | no |
 | Profiler and memory monitor (`azu/dev`) default | on | off | off | off | off |
 | `Handler::DevDashboard` (`azu/dev`) serves | yes | no, passes through | no, passes through | no, passes through | no, passes through |
-| Database SQL playground of the dashboard | allowed | no | no | no | no |
+| Rows and SQL editor of the dashboard | allowed | no | no | no | no |
 | CQL and task runners of the dashboard | allowed | no | no | no | no |
 | Default bind host (when neither `HOST` nor `config.host` is set) | `127.0.0.1` | `0.0.0.0` | `0.0.0.0` | `0.0.0.0` | `0.0.0.0` |
 
@@ -124,12 +124,12 @@ Notes on the rows:
   [Spark configuration](spark.md#the-secret).
 - `Handler::DevDashboard` checks `Azu.current_config.env.development?` on every request, so the environment of the app serving
   the request decides, whatever the handler list contains. Outside development it calls the next handler (the router
-  answers `404` for an unrouted `/dev-dashboard`) and never renders the dashboard or the SQL playground; building it
+  answers `404` for an unrouted `/dev-dashboard`) and never renders the dashboard, rows or the SQL editor; building it
   there logs one `WARN`. There is no option to allow it in production. `Handler::PerformanceMonitor` answers no
   request of its own (it only records metrics), so it has nothing to gate.
 - The profiler and memory monitor exist after `require "azu/dev"`; `PERFORMANCE_PROFILING` and
   `PERFORMANCE_MEMORY_MONITORING` set them explicitly.
-- The dashboard's SQL playground is further limited to loopback clients that open it at `localhost` or a loopback address, and `config.database.playground?`.
+- The dashboard's rows and SQL editor are further limited to loopback clients that open it at `localhost` or a loopback address, and `config.database.playground?`.
 
 Everything else, including the log level, the cache store, the port and the handler stack, is independent of the
 environment. Azu sets no log level and no cache store per environment; the configuration below does.

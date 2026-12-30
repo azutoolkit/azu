@@ -167,6 +167,42 @@ module OpenAPISpec
     end
   end
 
+  struct NegotiatedList
+    include Azu::Response::Negotiable
+
+    def self.openapi_type : Array(UserView).class
+      Array(UserView)
+    end
+
+    def render_json : String
+      [UserView.new].to_json
+    end
+  end
+
+  struct NegotiatedListEndpoint
+    include Azu::Endpoint(Azu::Request, NegotiatedList)
+
+    def call : NegotiatedList
+      NegotiatedList.new
+    end
+  end
+
+  struct NegotiatedText
+    include Azu::Response::Negotiable
+
+    def render_json : String
+      %({"free": "form"})
+    end
+  end
+
+  struct NegotiatedTextEndpoint
+    include Azu::Endpoint(Azu::Request, NegotiatedText)
+
+    def call : NegotiatedText
+      NegotiatedText.new
+    end
+  end
+
   # Routed but hand written: no operation.
   struct Ping
     include Azu::Routable
@@ -484,6 +520,28 @@ describe Azu::OpenAPI do
 
     it "gives a response that is not JSON::Serializable no body schema" do
       document["paths"]["/api/users/{id}"]["delete"]["responses"]["200"].as_h.has_key?("content").should be_false
+    end
+
+    it "describes a Response::Json of a list, and nothing for a type it cannot" do
+      operation = Azu::OpenAPI::Operation.of(OpenAPISpec::Users::ListEndpoint, Azu::Request, Azu::Response::Json(Array(OpenAPISpec::UserView)))
+      operation.response_schema.should eq({"type" => "array", "items" => {"$ref" => "#/components/schemas/OpenAPISpec.UserView"}})
+      operation.components.schemas.has_key?("OpenAPISpec.UserView").should be_true
+
+      unknown = Azu::OpenAPI::Operation.of(OpenAPISpec::Users::ListEndpoint, Azu::Request, Azu::Response::Json(OpenAPISpec::Text))
+      unknown.response_schema.should be_nil
+    end
+
+    it "describes the JSON of a negotiated response by its openapi_type, and claims nothing about it without one" do
+      app = Azu::App.new
+      app.routes do
+        get "/named", OpenAPISpec::NegotiatedListEndpoint
+        get "/unnamed", OpenAPISpec::NegotiatedTextEndpoint
+      end
+      paths = JSON.parse(Azu::OpenAPI.document(app, OpenAPISpec.info).to_json)["paths"]
+      content = ->(path : String) { paths[path]["get"]["responses"]["200"]["content"]["application/json"]["schema"].to_json }
+
+      content.call("/named").should eq %({"items":{"$ref":"#/components/schemas/OpenAPISpec.UserView"},"type":"array"})
+      content.call("/unnamed").should eq "{}"
     end
 
     it "describes a Response::Json by the type it wraps, and documents a declared success status" do

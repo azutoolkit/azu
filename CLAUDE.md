@@ -75,7 +75,8 @@ src/azu/
 ├── instrumentation.cr  # The seam optional subsystems plug into: cache/component/exception hooks, prepare/finalize hooks, `on_mail`
 ├── exception_page.cr + exception_page/  # Development exception page: Report (frames, redacted request), triage hints (`ExceptionPage.hint`), panels (`ExceptionPage.on_panels`, core Database panel), page.cr/css/js; production uses templates/error.html
 ├── ui/                 # Markup widgets, status/format vocabulary, dashboard.css, theme_boot.js, icons.svg: shared by the dev dashboard and the exception page
-├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard)
+├── query_store.cr      # Query/transaction telemetry + N+1 analysis (fed by azu/cql, read by the dashboard); `DatabaseAdapter` (the read-only door to the database: every statement goes through `SQLCheck` first)
+├── sql_check.cr        # Azu::SQLCheck: a scanner of one SQL statement per dialect: refuses what could write, points at open quotes, parentheses and placeholders, blanks comments; no database asked
 ├── access_log.cr       # The request lines of a server with several threads: each `ThreadedServer::Worker` has a Lane, one fiber on the first thread passes them to `Log` in batches (a line at a time makes the threads wait for each other); flushed by `App#start` and `Azu.shutdown`, closed `at_exit` before `Log`
 ├── signed_token.cr     # Azu::SignedToken: HMAC tokens for one kind of use, expiring or not (Spark's tokens, storage addresses); byte_range.cr: `Range` headers (Static, storage)
 ├── request_context.cr  # Fiber-keyed current request for tagging SQL/logs
@@ -112,6 +113,7 @@ src/azu/
 │   ├── panel.cr                # `Azu::Dev.panel("id", "Label") { MyPanel.new }`: a dashboard tab of a library or the app (`Dev::Panel`: `content`, `count`, `perform` for its `action_button`s, posted to `<path>/panels/run`)
 │   ├── tasks.cr                # `Azu::Dev.task "name", "what" { |task| }` and its runs, for the Task Runner tab
 │   ├── cql_runner.cr + cql_runner/program.cr  # The CQL Runner tab: a snippet compiled with `config.cql_runner.requires` in a directory that stays the same (Crystal caches by path) and run as a child process, rolled back unless committed; `Mode` explain and explain_analyze show the plan of each statement it sent and never commit; program.cr is the child's half and is loaded by nothing else
+│   ├── data_browser.cr + sql_box.cr  # The Database tab's Browse section (dev_dashboard/browse_section.cr, run by dev_dashboard/database.js, a script of its own before dashboard.js): `DataBrowser` reads one page of a declared table (`POST <path>/data`; names checked and quoted, values bound by the column's type, secret columns never read until revealed), `SQLBox` checks a statement with `EXPLAIN` (`validate`) and runs it (`POST <path>/sql`), a problem with its place and the closest name
 │   ├── exception_signals.cr    # The exception page's "Performance context" panel
 │   └── dev_dashboard_component.cr + dev_dashboard/  # The dashboard page and its sections
 └── helpers/            # Template helpers DSL

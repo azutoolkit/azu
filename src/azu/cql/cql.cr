@@ -60,7 +60,7 @@ module Azu
       ::CQL.reset_config!
     end
 
-    # Defines a schema and wires instrumentation and the playground to it.
+    # Defines a schema and wires instrumentation and the dashboard to it.
     #
     # The URL is, in order: the `uri` argument, `CQL.config.db` once it has been set,
     # `Azu::CONFIG.database.uri` (deprecated, defaults to `DATABASE_URL`). The adapter is picked from
@@ -85,7 +85,7 @@ module Azu
       attach(schema)
     end
 
-    # Wires instrumentation and the dashboard playground to an existing schema.
+    # Wires instrumentation and the dashboard to an existing schema.
     def self.attach(schema : ::CQL::Schema) : ::CQL::Schema
       Instrumentor.install
       track(schema)

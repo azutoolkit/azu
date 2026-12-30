@@ -62,9 +62,9 @@ Open <http://127.0.0.1:4000/__dev> and choose **Database** in the sidebar. The p
 | Slow queries / Query patterns | slowest statements and the most executed statement shapes |
 | Transactions | open / committed / rolled back, number of queries, duration |
 | Connection pool | connections in use, open, idle and the limit |
-| SQL playground | run a read-only `SELECT`, `EXPLAIN` or `EXPLAIN ANALYZE` against the app database |
+| Browse | the rows of each table, and an SQL editor to run a read-only `SELECT`, `EXPLAIN` or `EXPLAIN ANALYZE` against the app database |
 
-The SQL playground is only available in development, to clients on a loopback address.
+The rows and the SQL editor are only available in development, to clients on a loopback address.
 It accepts one `SELECT`/`WITH`/`EXPLAIN` statement and always rolls back.
 
 This demo mounts the dashboard without the performance monitor, so the request tabs (Overview, Logs, Performance
@@ -94,7 +94,7 @@ CqlDemo.start [
 ```
 
 `Azu::CQL.schema` subscribes to CQL's query and transaction events (`CQL::Telemetry`) and attaches the schema to the
-dashboard's pool card and SQL playground. Each query is tagged with the request id, endpoint, path and fiber of the
+dashboard's pool card and Browse section. Each query is tagged with the request id, endpoint, path and fiber of the
 HTTP request that issued it.
 
 > CQL models that reference each other must use fully qualified names inside a namespace
@@ -117,7 +117,7 @@ Same curl scenario as above, without the `DELETE`;
 `/slow` also logs `Slow query (...ms, limit 50.0ms) in SlowEndpoint: SELECT pg_sleep(0.2)`.
 
 The connection is lazy: `SKIP_SEED=1 crystal run playground/azu_cql_postgres/app.cr` boots without a database (the
-Database tab renders, the SQL playground reports the connection error) and the first request after PostgreSQL comes up
+Database tab renders, the SQL editor reports the connection error) and the first request after PostgreSQL comes up
 connects.
 
 ## Spark demo

@@ -647,7 +647,7 @@ module Azu
     property n_plus_one_threshold : Int32 = ENV.fetch("AZU_DB_N_PLUS_ONE_THRESHOLD", "3").to_i
     # Queries slower than this (ms) are flagged as slow.
     property slow_query_ms : Float64 = ENV.fetch("AZU_DB_SLOW_QUERY_MS", "50").to_f
-    # Enables the dashboard SQL playground (still limited to Development + loopback clients).
+    # Enables the rows and the SQL editor of the dashboard (still limited to Development + loopback clients).
     property? playground : Bool = ENV.fetch("AZU_DB_PLAYGROUND", "true") == "true"
   end
 

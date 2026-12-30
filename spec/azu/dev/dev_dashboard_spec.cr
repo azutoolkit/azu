@@ -346,13 +346,19 @@ describe Azu::Handler::DevDashboard do
       css.should_not match(/gradient\(|blur\(|box-shadow/)
     end
 
-    it "keeps the brand and the collapse button in the sidebar" do
+    it "keeps the brand in the sidebar and the button that collapses it in the header" do
       html = dashboard_html
       sidebar = html[html.index!("<div class='azd-side'>")...html.index!("<div class='azd-content'>")]
 
       sidebar.should contain("class='azd-brand'")
       sidebar.should contain("<nav id='azd-nav'")
-      sidebar.should match(/<button[^>]*data-action='sidebar'[^>]*aria-label='Collapse sidebar'/)
+      html[html.index!("<header class='azd-top'")..].should match(/<button[^>]*data-action='sidebar'[^>]*aria-label='Collapse sidebar'[^>]*aria-expanded='true'/)
+    end
+
+    it "gives every tab an icon of its own, the only thing left of it in a collapsed sidebar" do
+      icons = Azu::Components::DevDashboardComponent::TABS.map(&.icon)
+      icons.uniq.should eq icons
+      icons.each { |name| Azu::Components::DevDashboardComponent::ICONS.should contain %(id="i-#{name}") }
     end
 
     it "scopes every CSS rule under the .azd root class" do
@@ -384,7 +390,7 @@ describe Azu::Handler::DevDashboard do
       ["<script>alert(1)", "<img src=x", "<svg onload", "<b>Endpoint</b>"].each { |payload| html.should_not contain(payload) }
       html.should contain("&lt;script&gt;alert(1)&lt;/script&gt;")
       html.should contain("&lt;img src=x onerror=alert(1)&gt;")
-      html.scan("</script>").size.should eq(2) # theme boot + dashboard script, nothing injected
+      html.scan("</script>").size.should eq(3) # theme boot, database and dashboard script, nothing injected
     end
 
     it "builds the log stream with level, search text and a copyable inspector" do

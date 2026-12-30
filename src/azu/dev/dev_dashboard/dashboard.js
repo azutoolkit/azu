@@ -7,6 +7,7 @@
  *   views    small functions that apply `state` to the DOM (tabs, filters, theme, ...)
  *   palette  the Ctrl/Cmd+K command palette (a native modal <dialog>, so focus is trapped)
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
+ *   database the Database tab's sections, rows and SQL editor live in `database.js`
  *   tools    the CQL runner, REST client and task runner; their forms are `[data-keep]`, so a refresh leaves them alone
  *   wiring   one delegated click handler (data-action), one keydown and one input handler
  *
@@ -32,7 +33,6 @@
     levelsOff: new Set(['debug']), // log levels currently hidden
     auto: store.get('auto') !== 'off',
     updatedAt: Date.now(),
-    sql: { text: 'SELECT 1', result: null, error: null, busy: false }, // Database tab playground
   };
 
   const filterInput = $('#azd-filter');
@@ -52,7 +52,7 @@
     });
     $$('.azd-panel').forEach((panel) => panel.classList.toggle('is-active', panel.id === `panel-${id}`));
     if (focus) tab.focus();
-    if (hash) { try { history.replaceState(null, '', `#${id}`); } catch { /* sandboxed frame */ } }
+    if (hash) { try { history.replaceState(null, '', `#${id}${id === 'database' ? database.route() : ''}`); } catch { /* sandboxed frame */ } }
     announceFilter();
     drawCharts();
   }
@@ -211,10 +211,34 @@
   function setCollapsed(collapsed) {
     root.dataset.collapsed = String(collapsed);
     const button = $('[data-action="sidebar"]');
-    button.setAttribute('aria-pressed', String(collapsed));
-    button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.setAttribute('aria-label', label);
+    button.title = `${label} ([)`;
     store.set('sidebar', collapsed ? 'collapsed' : 'open');
+    hideTip();
   }
+  const toggleSidebar = () => setCollapsed(root.dataset.collapsed !== 'true');
+
+  // The name of an icon, beside it: the sidebar scrolls, so a label inside it would be cut off.
+  const tip = document.createElement('div');
+  tip.className = 'azd-tip';
+  tip.hidden = true;
+  tip.setAttribute('aria-hidden', 'true'); // the tab is named already
+  root.append(tip);
+  const hideTip = () => { tip.hidden = true; };
+  function showTip(event) {
+    const tab = root.dataset.collapsed === 'true' && event.target.closest?.('.azd-tab');
+    if (!tab) { hideTip(); return; }
+    const box = tab.getBoundingClientRect();
+    tip.textContent = $('.azd-tab-label', tab).textContent;
+    tip.style.left = `${box.right + 10}px`;
+    tip.style.top = `${box.top + box.height / 2}px`;
+    tip.hidden = false;
+  }
+  document.addEventListener('pointerover', showTip);
+  document.addEventListener('focusin', showTip);
+  $('#azd-nav').addEventListener('scroll', hideTip);
 
   // ---------- clipboard and toast ----------
   let toastTimer;
@@ -285,14 +309,15 @@
       item('Action', 'Toggle light / dark theme', toggleTheme),
       item('Action', 'Refresh data now', () => refresh(true)),
       item('Action', 'Toggle live auto-refresh', toggleAuto),
-      item('Action', 'Collapse / expand sidebar', () => setCollapsed(root.dataset.collapsed !== 'true')),
+      item('Action', 'Collapse / expand sidebar', toggleSidebar),
       item('Action', 'Clear recorded metrics', clearMetrics),
     ];
     const routes = $$('[data-route]').map((row) => item('Route', `${row.dataset.method} ${row.dataset.route}`, () => showRoute(row)));
     const logs = $$('[data-palette="log"]').map((entry) => item(
       'Log', $$('summary > *', entry).map((part) => part.textContent).join(' '), () => showLog(entry), entry.dataset.filter,
     ));
-    return [...go, ...actions, ...routes, ...logs];
+    const tables = database.palette().map(({ name, run }) => item('Table', name, run));
+    return [...go, ...actions, ...routes, ...tables, ...logs];
   }
 
   function renderPalette() {
@@ -390,6 +415,8 @@
         const fresh = next.getElementById(el.id);
         if (!fresh) return;
         const clone = document.importNode(fresh, true);
+        const scrolled = $$('[data-keep], [data-keep] *', el).filter((node) => node.scrollTop || node.scrollLeft)
+          .map((node) => [node, node.scrollLeft, node.scrollTop]);
         $$('[data-keep]', clone).forEach((node) => {
           const kept = document.getElementById(node.id);
           if (kept) node.replaceWith(kept); // moved, with what was typed and shown in it
@@ -399,11 +426,12 @@
           if (same) same.open = fold.open; // as the reader left it
         });
         el.replaceWith(clone);
+        scrolled.forEach(([node, left, top]) => { node.scrollLeft = left; node.scrollTop = top; }); // lost on the way
       });
+      database.refreshed();
       selectTab(state.tab, { hash: false });
       syncToggles();
       applyFilters();
-      renderSql();
       state.updatedAt = Date.now();
     } catch {
       $('#azd-updated').textContent = 'Offline';
@@ -411,29 +439,13 @@
     }
   }
 
-  // ---------- SQL playground (Database tab) ----------
+  // ---------- results ----------
   const sqlNode = (tag, text, className) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
     node.textContent = text;
     return node;
   };
-
-  // Rebuilds the editor and result from `state.sql`, so a soft refresh never loses them.
-  function renderSql() {
-    const area = $('#azd-sql');
-    const out = $('#azd-sql-result');
-    if (!area || !out) return;
-    if (area !== document.activeElement) area.value = state.sql.text;
-    $$('[data-action="sql-run"]').forEach((button) => { button.disabled = state.sql.busy; });
-    out.replaceChildren();
-    if (state.sql.error) out.append(sqlNode('p', state.sql.error, 'azd-sql-error'));
-    const result = state.sql.result;
-    if (!result) return;
-
-    out.append(sqlNode('p', `${result.rows.length} row(s) in ${result.duration_ms.toFixed(2)} ms${result.truncated ? ' (truncated)' : ''}`, 'azd-muted'));
-    out.append(resultTable(result.columns, result.rows));
-  }
 
   function resultTable(columns, rows) {
     const table = sqlNode('table', '', 'azd-table');
@@ -449,28 +461,6 @@
     return scroll;
   }
 
-  async function runSql(mode) {
-    const area = $('#azd-sql');
-    if (!area) return;
-    state.sql = { text: area.value, result: null, error: null, busy: true };
-    renderSql();
-    try {
-      const response = await fetch(`${location.pathname}/sql`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'azu-dashboard' },
-        body: JSON.stringify({ sql: state.sql.text, mode }),
-      });
-      const body = await response.json();
-      state.sql = response.ok
-        ? { ...state.sql, busy: false, result: body }
-        : { ...state.sql, busy: false, error: body.error || `HTTP ${response.status}` };
-    } catch (error) {
-      state.sql = { ...state.sql, busy: false, error: String(error) };
-    }
-    renderSql();
-  }
-
   // ---------- tools: shared ----------
   const HISTORY = 20;
 
@@ -484,7 +474,7 @@
       body: body && JSON.stringify(body),
     });
     const answer = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(answer.error || `HTTP ${response.status}`);
+    if (!response.ok) throw Object.assign(new Error(answer.error || `HTTP ${response.status}`), { answer });
     return answer;
   }
 
@@ -784,16 +774,20 @@
     toast('Metrics cleared');
   }
 
+  // ---------- Database tab ----------
+  const showTab = (id) => selectTab(id);
+  const database = window.azdDatabase({ $, $$, callTool, node: sqlNode, remember, readHistory, renderHistory, showTab });
+
   // ---------- wiring ----------
   const actions = {
     tab: (el) => selectTab(el.dataset.tab, { focus: el.matches('[role="tab"]') }),
     palette: openPalette,
     theme: toggleTheme,
-    sidebar: () => setCollapsed(root.dataset.collapsed !== 'true'),
+    sidebar: toggleSidebar,
     auto: toggleAuto,
     refresh: () => refresh(true),
     clear: clearMetrics,
-    'sql-run': (el) => runSql(el.dataset.mode),
+    ...database.actions,
     'cql-run': (el) => runCql(el.dataset.mode),
     'rest-try': tryRoute,
     'rest-send': sendRest,
@@ -819,6 +813,7 @@
   });
 
   document.addEventListener('keydown', (event) => {
+    if (database.key(event)) { event.preventDefault(); return; }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette.dialog.open ? palette.dialog.close() : openPalette();
@@ -832,6 +827,8 @@
     } else if (event.key === '/' && !isTyping(event.target) && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       filterInput.focus();
+    } else if (event.key === '[' && !isTyping(event.target) && !event.metaKey && !event.ctrlKey) {
+      toggleSidebar();
     } else if (event.key === 'Escape' && event.target === filterInput) {
       if (filterInput.value) clearFilters(); else filterInput.blur();
     }
@@ -843,8 +840,8 @@
       applyFilters();
     } else if (event.target === palette.input) {
       renderPalette();
-    } else if (event.target.id === 'azd-sql') {
-      state.sql.text = event.target.value;
+    } else if (database.input(event)) {
+      // the SQL editor's
     } else if (event.target.id === 'azd-rest-path') {
       renderRestParams();
     }
@@ -867,7 +864,14 @@
   });
 
   prefersLight.addEventListener('change', () => { if (!store.get('theme')) setTheme(prefersLight.matches ? 'light' : 'dark', false); });
-  addEventListener('hashchange', () => selectTab(location.hash.slice(1), { hash: false }));
+  // `#tab`, or `#database/<section>/<table>`.
+  function openHash(fallback) {
+    const [id, ...rest] = location.hash.slice(1).split('/');
+    const known = document.getElementById(`tab-${id}`);
+    if (id === 'database') database.follow(rest.join('/'));
+    selectTab(known ? id : fallback, { hash: false });
+  }
+  addEventListener('hashchange', () => openHash(state.tab));
 
   // The tab list is vertical beside the content and horizontal on narrow screens / small iframes.
   const narrow = matchMedia('(max-width: 860px)');
@@ -882,9 +886,10 @@
   $('[data-action="auto"]').setAttribute('aria-pressed', String(state.auto));
   syncOrientation();
   syncToggles();
-  selectTab(document.getElementById(`tab-${location.hash.slice(1)}`) ? location.hash.slice(1) : 'overview', { hash: false });
+  database.start();
+  database.refreshed();
+  openHash('overview');
   renderStatus();
-  renderSql();
   cqlHistory();
   restHistory();
   setInterval(renderStatus, 1000);

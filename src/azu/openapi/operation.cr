@@ -58,10 +58,12 @@ module Azu::OpenAPI
     end
 
     # The schema of a response. A response type that has `openapi_type` (`Response::Json(T)`) is described by
-    # the type it wraps, because that is what its body is; any other by itself when it is `JSON::Serializable`.
+    # the type that names, because that is what its body is: any type `Schema` understands, so a list too. Any other
+    # is described by itself when it is `JSON::Serializable`.
     private def self.response_schema_of(type : T.class, components : Components) : Map? forall T
       if type.responds_to?(:openapi_type)
-        schema_of(type.openapi_type, components)
+        schema = Schema.of(type.openapi_type, components)
+        schema unless schema.empty?
       else
         schema_of(type, components)
       end

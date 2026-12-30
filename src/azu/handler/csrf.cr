@@ -200,7 +200,7 @@ module Azu
       @@exempt_paths = Set(String).new
 
       # Exempts one exact path from the check, for an endpoint that protects itself another way
-      # (the dev dashboard's SQL playground does: development only, loopback clients only, same
+      # (the dev dashboard's SQL editor does: development only, loopback clients only, same
       # origin and a custom header). Order independent: it applies to every CSRF handler, wherever
       # it sits in the pipeline relative to the registering handler.
       def self.exempt(path : String) : Nil

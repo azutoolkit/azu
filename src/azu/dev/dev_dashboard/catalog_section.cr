@@ -145,7 +145,10 @@ module Azu
                     code table.name, class: "azd-path"
                     span "#{table.columns.size} columns", class: "azd-handler"
                   end
-                  div class: "azd-entry-body" { render_columns(table) }
+                  div class: "azd-entry-body" do
+                    render_columns(table)
+                    button "Browse the rows", type: "button", class: "azd-btn", data_action: "browse-table", data_table: table.name if provider.sql_playground?
+                  end
                 end
               end
             end
