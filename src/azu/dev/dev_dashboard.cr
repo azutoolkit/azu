@@ -141,6 +141,7 @@ module Azu
           @errors.clear
           @jobs.clear
           Dev::MailStore.instance.clear
+          Dev::StorageStore.instance.clear
           Dev::TraceStore.instance.clear
           Dev::Seen.instance.clear
           @log.info { "Development dashboard metrics cleared" }

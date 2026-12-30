@@ -71,6 +71,7 @@ module Azu
           Dev::Trace::Source::Redis       => "Redis",
           Dev::Trace::Source::Component   => "component",
           Dev::Trace::Source::Mail        => "mail",
+          Dev::Trace::Source::Storage     => "storage",
           Dev::Trace::Source::Model       => "model",
           Dev::Trace::Source::Http        => "HTTP",
         }

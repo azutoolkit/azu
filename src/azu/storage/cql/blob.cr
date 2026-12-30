@@ -79,14 +79,23 @@ module Azu
       # Yields the blobs nothing is attached to that were made longer ago than *older_than*, oldest first. A younger one may
       # be waiting for its form to be sent.
       def self.each_unattached(older_than : Time::Span = 2.days, batch : Int32 = 100, & : Blob ->) : Nil
-        attached = "NOT EXISTS (SELECT 1 FROM #{Attachment.table} a WHERE a.blob_id = #{table}.id)"
         before, last = Clock.now - older_than, 0_i64
         loop do
-          blobs = where(attached).where { (id > last) & (created_at < before) }.order_by(id: :asc).limit(batch).all
+          blobs = unattached.where { (id > last) & (created_at < before) }.order_by(id: :asc).limit(batch).all
           blobs.each { |blob| yield blob }
           break if blobs.size < batch
           last = blobs.last.id!
         end
+      end
+
+      private def self.unattached
+        where("NOT EXISTS (SELECT 1 FROM #{Attachment.table} a WHERE a.blob_id = #{table}.id)")
+      end
+
+      # :nodoc:
+      # What the development dashboard shows.
+      def self.kept : Instrumentation::StorageKept
+        Instrumentation::StorageKept.new(count.to_i64, sum(:byte_size).to_i64, unattached.count.to_i64)
       end
 
       # :nodoc:

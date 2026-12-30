@@ -31,6 +31,7 @@ module Azu
         Redis
         Component
         Mail
+        Storage
         Model
         Http
       end

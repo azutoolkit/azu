@@ -11,6 +11,7 @@ module Azu
     def self.bind(schema : ::CQL::Schema) : Nil
       Blob.bind(schema)
       Attachment.bind(schema)
+      Instrumentation.storage_kept = -> { Blob.kept }
     end
   end
 end

@@ -58,6 +58,12 @@ module Azu
         end
       end
 
+      # :nodoc:
+      # Every service it knows, for the development dashboard; the app's own first.
+      def services : Array(Service)
+        @lock.synchronize { [service] + @services.values.reject(&.same?(service)) }
+      end
+
       # A process that runs specs: `CRYSTAL_ENV=test`, or `pipeline`, the name CI gives the same thing.
       def self.test_process? : Bool
         Env.environment.in?("test", "pipeline")
@@ -102,6 +108,13 @@ module Azu
     def check_boot : Nil
       previous_def
       storage.check_boot!(strict_environment? && !Storage::Configuration.test_process?)
+    end
+  end
+
+  Instrumentation.storage_services = ->(config : Configuration) do
+    storage = config.storage
+    storage.services.map do |service|
+      Instrumentation::StorageService.new(service.name, service.class.name.lchop("Azu::Storage::"), service.same?(storage.service), service.durable?)
     end
   end
 end

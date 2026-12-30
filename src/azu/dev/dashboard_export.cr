@@ -20,9 +20,11 @@ module Azu::Dev
       flags = Instrumentation.feature_flags.try(&.call)
       runs = Instrumentation.runs.try(&.call)
       llm = LLMStore.instance.calls
+      storage = storage_section(config)
       {
         sessions: extensions[:sessions],
         mailers:  mail_section(mail, extensions[:mailers], previews),
+        storage:  storage,
         flags:    flag_section(flags),
         runs:     run_section(runs),
         llm:      llm_section(llm),
@@ -31,6 +33,7 @@ module Azu::Dev
                   rss_bytes: rss_bytes, heap_bytes: rt.heap},
         features: {sessions: extensions[:sessions][:backend] ? "enabled" : "unavailable",
                    mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty? || !previews.empty?),
+                   storage: availability(!storage.nil?),
                    flags: availability(!flags.nil?),
                    runs: availability(!runs.nil?),
                    llm: availability(!llm.empty?),
@@ -100,6 +103,24 @@ module Azu::Dev
       end
       {registered: registered, delivered: mail.count(&.delivered?),
        failed: mail.count { |delivery| !delivery.delivered? }, recent: mail_rows(mail, reported[:recent])}
+    end
+
+    # `azu/storage`: the services and the operations (`StorageStore`), newest first; nil while the app does not load it.
+    # Names of services, bytes and outcomes: no key, no file name. What the tables hold is not here, since this runs
+    # every second.
+    private def storage_section(config : Configuration)
+      return unless services = Instrumentation.storage_services.try(&.call(config))
+      kept = StorageStore.instance.operations
+      {services: services.map { |service| {name: service.name[0, 128], kind: service.kind[0, 128], main: service.main, durable: service.durable} },
+       operations: kept.size, failed: kept.count(&.error), uploaded_bytes: storage_bytes(kept, "upload"), downloaded_bytes: storage_bytes(kept, "download"),
+       recent: kept.last(EXPORTED_ROWS).reverse.map do |operation|
+         {at: operation.at.to_utc.to_rfc3339, operation: operation.operation, service: operation.service[0, 128], bytes: operation.bytes,
+          ms: operation.duration.total_milliseconds.round(2), error: operation.error.try(&.[0, 512])}
+       end}
+    end
+
+    private def storage_bytes(kept : Array(StorageStore::Operation), name : String) : Int64
+      kept.sum(0_i64) { |operation| operation.operation == name ? operation.bytes || 0_i64 : 0_i64 }
     end
 
     private def flag_section(flags : Array(Instrumentation::FeatureFlag)?)
