@@ -65,8 +65,7 @@ const ROW = "#panel-requests .azd-trace-row:visible";
 
     // A modified click is the browser's: the trace's page in a tab of its own, with a way back to the list
     const [tab] = await Promise.all([page.context().waitForEvent("page"), link.click({ modifiers: ["ControlOrMeta"] })]);
-    // Not `waitForLoadState`: a new tab is loaded at about:blank before it goes anywhere
-    await tab.waitForURL((url) => url.pathname.startsWith("/dev-dashboard/traces/"));
+    await tab.waitForURL(/\/dev-dashboard\/traces\//); // it starts out blank
     assert(await drawer.isHidden());
     assert.equal(await tab.locator('a[href$="#requests"]').count() > 0, true);
 
