@@ -100,7 +100,10 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | `proxy_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that gives the file itself; needs the same |
 | `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address of the provider, or for the disk a path of the app |
 | `service` | `Service` | the service that has the file, by `service_name` |
-| `variant(resize_to_limit, resize_to_fill, format, quality)` | `Variant` | an image made from this one; with `azu/storage/variants` |
+| `variant(resize_to_limit, resize_to_fill, format, quality)` | `Variant` | an image made from this one; with `azu/storage/variants`, and of PDFs and videos with [`azu/storage/previews`](../../how-to/file-handling/preview-files.md) |
+| `analyze` | `self` | adds `width`, `height`, `duration` or `pages` to `metadata`, and `analyzed`; with `azu/storage/analysis` |
+| `analyzed?` | `Bool` | |
+| `analyze_later` | `Bool` | has a job do that; with `azu/storage/joobq` |
 
 - `filename` is what the visitor sent without directories and control characters, 255 characters at most. Escape it where you print it.
 - `content_type` is what the visitor said, else what the name says, else `application/octet-stream`. Nobody checked the content.

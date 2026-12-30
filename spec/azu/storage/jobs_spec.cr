@@ -54,7 +54,8 @@ private def with_queues(&)
   config = Storage.config
   config.purge_queue = "azu_spec_purge"
   config.mirror_queue = "azu_spec_mirror"
-  names = [config.purge_queue, config.mirror_queue]
+  config.analyze_queue = "azu_spec_analyze"
+  names = [config.purge_queue, config.mirror_queue, config.analyze_queue]
   names.each { |name| JoobQ.store.clear_queue(name) }
   yield
 ensure
@@ -119,6 +120,33 @@ describe "azu/storage/joobq" do
       service.down = false
       job.perform
       service.keys.should be_empty
+      job.perform
+    end
+  end
+
+  StorageDatabase.each("analyzes a file in a job, once, and tries again when the machine was busy") do |schema, service|
+    with_queues do
+      blob = Blob.upload!(IO::Memory.new("no known file"), "a.bin", metadata: JSON.parse(%({"source":"import"})))
+      schema.transaction do
+        blob.analyze_later.should be_true
+        queued("azu_spec_analyze").should be_empty
+      end
+      job = Storage::AnalyzeJob.from_json(queued("azu_spec_analyze").first)
+
+      command = Storage.config.command
+      begin
+        Storage.config.command = Storage::Command.new(1).tap(&.patience=(20.milliseconds))
+        Storage.config.command.slot { expect_raises(Storage::Command::Busy) { job.perform } }
+        Blob.find!(blob.id!).analyzed?.should be_false
+        job.perform
+      ensure
+        Storage.config.command = command
+      end
+      Blob.find!(blob.id!).metadata.should eq(JSON.parse(%({"source":"import","analyzed":true})))
+
+      service.delete(blob.key)
+      job.perform # it does not read the file again
+      blob.purge
       job.perform
     end
   end

@@ -98,6 +98,17 @@ module Azu
       # Width and height of the image in the file *source*, without decoding it.
       abstract def size(source : String, type : ImageType) : {Int32, Int32}
 
+      # As `size`, but with the orientation of a photo: as wide and high as it is shown.
+      def shown_size(source : String, type : ImageType) : {Int32, Int32}
+        width, height = size(source, type)
+        sideways?(source, type) ? {height, width} : {width, height}
+      end
+
+      # Whether the image says that it has to be turned by a quarter.
+      protected def sideways?(source : String, type : ImageType) : Bool
+        false
+      end
+
       # Writes the image in *source* to the file *target* as *variation* says, in *format*: upright, only its first frame,
       # and without its metadata, which can say where a photo was taken.
       abstract def transform(source : String, type : ImageType, target : String, format : Variation::Format, variation : Variation) : Nil
@@ -141,6 +152,12 @@ module Azu
           parse_size(run("vipsheader", [source], source, ENVIRONMENT), /: (\d{1,9})x(\d{1,9}) /)
         end
 
+        protected def sideways?(source : String, type : ImageType) : Bool
+          run("vipsheader", ["-f", "orientation", source], source, ENVIRONMENT).strip.in?("5", "6", "7", "8")
+        rescue Unprocessable # it says nothing about it
+          false
+        end
+
         def transform(source : String, type : ImageType, target : String, format : Variation::Format, variation : Variation) : Nil
           width, height = variation.size || {ANY, ANY}
           options = ["strip"]
@@ -161,7 +178,15 @@ module Azu
         end
 
         def size(source : String, type : ImageType) : {Int32, Int32}
-          parse_size(run(@identify.first, @identify[1..] + ["-ping", "-format", "%w %h\n", input(source, type)], source), /\A(\d{1,9}) (\d{1,9})$/)
+          parse_size(identify("%w %h\n", source, type), /\A(\d{1,9}) (\d{1,9})$/)
+        end
+
+        protected def sideways?(source : String, type : ImageType) : Bool
+          identify("%[orientation]", source, type).strip.in?("LeftTop", "RightTop", "RightBottom", "LeftBottom")
+        end
+
+        private def identify(format : String, source : String, type : ImageType) : String
+          run(@identify.first, @identify[1..] + ["-ping", "-format", format, input(source, type)], source)
         end
 
         def transform(source : String, type : ImageType, target : String, format : Variation::Format, variation : Variation) : Nil
@@ -181,6 +206,14 @@ module Azu
           "#{type.to_s.downcase}:#{source}[0]"
         end
       end
+    end
+
+    class Configuration
+      # What makes the variants: without one of yours, the program that is installed.
+      property transformer : Transformer { Transformer.detect(command) }
+      # An image with more pixels, or a larger file, gets no variants. A small file can have very many pixels.
+      property max_image_pixels : Int64 = 50_000_000_i64
+      property max_image_bytes : Int64 = 100_i64 * 1024 * 1024
     end
   end
 end
