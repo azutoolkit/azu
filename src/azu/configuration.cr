@@ -202,6 +202,7 @@ module Azu
       check_threads
       check_auth_boot!
       Env.check_required_at_boot!(strict_environment?)
+      Infrastructure.check_boot!(strict_environment?)
     end
 
     def self.hot_reload_default

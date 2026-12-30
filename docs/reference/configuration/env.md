@@ -80,6 +80,9 @@ require "azu"
 Azu::Env.require_at_boot("SESSION_SECRET", "DATABASE_URL")
 ```
 
+Databases and Redis servers are better [declared](infrastructure.md): that registers the variable too, and says what kind
+of address belongs in it.
+
 {% hint style="warning" %}
 **The random fallback is per process.** Two processes, or one process after a restart, get different values, so signed
 cookies, CSRF tokens and sessions stop validating. `secret` logs one warning per name when it falls back; set the

@@ -56,6 +56,7 @@ docs/how-to/middleware/create-custom-middleware.md
 docs/reference/configuration/options.md
 docs/reference/configuration/environments.md
 docs/reference/configuration/env.md
+docs/reference/configuration/infrastructure.md
 docs/reference/api/cache.md
 docs/reference/api/redis.md
 docs/how-to/caching/setup-redis-cache.md
