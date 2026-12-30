@@ -14,10 +14,10 @@
 <meta property="og:title" content="Flint: zero-downtime deploys to your own servers · Azu Toolkit">
 <meta property="og:description" content="Flint deploys containers to your own Linux servers over SSH, without dropping requests. A failed deploy undoes itself. One binary, for Crystal and Azu apps.">
 <meta property="og:url" content="https://azutoolkit.org/ecosystem/flint/">
-<meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Azu, the full-stack web framework for Crystal">
+<meta property="og:image" content="https://azutoolkit.org/assets/img/og-flint.jpg">
+<meta property="og:image:width" content="1408">
+<meta property="og:image:height" content="704">
+<meta property="og:image:alt" content="Flint: zero-downtime deploys for Azu">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Flint: zero-downtime deploys to your own servers · Azu Toolkit">
@@ -58,7 +58,7 @@
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.500 21V4M5.500 4.500c3.500-1.800 6 1.800 9.500 0 1.200-.6 2.300-.8 3.500-.5v9c-1.200-.3-2.300-.1-3.500.5-3.500 1.800-6-1.800-9.500 0"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
-    <symbol id="i-deploy" viewBox="0 0 24 24"><rect x="3.500" y="14.500" width="17" height="6" rx="1.500"/><path d="M12 11.500v-8M8.500 7 12 3.500 15.500 7M7 17.500h.01M10.500 17.500h6"/></symbol>
+    <symbol id="i-flint" viewBox="0 0 24 24"><path d="M8.300 9.500 3.500 17l8.500 4.700L20.500 17l-4.800-7.500M3.500 17l4.700-1.300L12 19.300l3.800-3.600L20.500 17M8.200 15.700 12 12.200l3.800 3.500M12 19.300v2.400M12 9.300v-7M9.400 5.100 12 2.300l2.600 2.800"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
     <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.800"/><path d="M5 6v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800v-6"/></symbol>
     <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="4" rx="1.500"/><rect x="3.500" y="10.500" width="12" height="4" rx="1.500"/><rect x="3.500" y="16" width="7" height="4" rx="1.500"/></symbol>
@@ -98,12 +98,13 @@
   </div>
 </header>
 <main id="main">
-
+<div class="brand-flint">
 <section class="page-hero">
   <div class="wrap">
+   <div>
     <p class="crumbs"><a href="../../ecosystem/">Ecosystem</a> <span aria-hidden="true">/</span> Flint</p>
     <div class="kit-title reveal">
-      <div class="card-icon accent-amber"><svg class="i" aria-hidden="true"><use href="#i-deploy"/></svg></div>
+      <img class="kit-mark" src="../../assets/img/flint-mark-dark.svg" width="76" height="76" alt="">
       <h1>Flint</h1>
     </div>
     <p class="kit-tagline">Deploys to your own Linux servers, undone when a step fails.</p>
@@ -113,6 +114,8 @@
       <a class="btn btn-ghost" href="https://azutoolkit.org/docs/flint/">Documentation <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
     </div>
     <ul class="hero-meta"><li class="pill">MIT</li><li class="pill">Linux · macOS</li><li class="pill">x86-64 · ARM64</li><li class="pill">Any image with a Dockerfile</li></ul>
+   </div>
+   <img class="brand-art" src="../../assets/img/flint-mascot.webp" width="833" height="840" alt="Flint's mascot, a figure of dark faceted stone with ember eyes: a server in one hand, a spark above the other.">
   </div>
 </section>
 
@@ -135,12 +138,11 @@
     <div>
       <p class="eyebrow">Start here</p>
       <h2>Install it</h2>
-      <p class="lead">Take the archive for your system from the releases. On Linux with an Intel or AMD processor:</p>
+      <p class="lead">On Linux, or macOS 15 and newer. The command takes the release for your system and processor:</p>
       <div class="window" data-copy>
 <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
-<pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">curl</span> <span class="tok-y">-fsSLO</span> https://github.com/azutoolkit/flint/releases/latest/download/flint-linux-x86_64.tar.gz
-<span class="tok-d">tar</span> <span class="tok-y">-xzf</span> flint-linux-x86_64.tar.gz flint
-<span class="tok-d">sudo</span> install flint /usr/local/bin/
+<pre class="code" data-lang="sh" tabindex="0"><code><span class="tok-d">curl</span> <span class="tok-y">-fsSL</span> <span class="tok-s">&quot;https://github.com/azutoolkit/flint/releases/latest/download/flint-$(uname -s | tr A-Z a-z)-$(uname -m | sed s/aarch64/arm64/).tar.gz&quot;</span> | tar <span class="tok-y">-xz</span> flint
+<span class="tok-d">sudo</span> mkdir <span class="tok-y">-p</span> /usr/local/bin &amp;&amp; sudo install flint /usr/local/bin/
 <span class="tok-d">flint</span> version</code></pre>
 </div>
     </div>
@@ -239,7 +241,7 @@
 </div>
   </div>
 </section>
-
+</div>
 <section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The rest of the toolkit</p>
