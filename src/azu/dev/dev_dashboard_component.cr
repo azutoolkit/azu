@@ -98,7 +98,7 @@ module Azu
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
-        Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted: mailer, transport and outcome, never the message"),
+        Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
         Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns"),

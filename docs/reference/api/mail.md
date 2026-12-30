@@ -76,6 +76,24 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 | `Azu::Mail.deliveries` | `Array(Mail::Message)` | what the `Memory` transport holds; empty with another transport |
 | `Azu::Mail.clear_deliveries` | `Nil` | |
 
+### `Azu::Mail::Preview`
+
+A subclass has one public method without arguments per preview, which returns a `Mail::Message`. `UserMailerPreview`
+with a method `welcome` is listed as `UserMailer#welcome` in the dev dashboard's Mail tab. The method runs each time the
+page opens, so it must not deliver the message or write anything. Previews are shown in development only.
+
+### `Azu::Mail::TestHelper`
+
+`require "azu/mail/testing"` in a spec and include the module. Both need the `Memory` transport, the default in a test
+process.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `assert_emails(count, &)` | `Array(Mail::Message)` | fails unless the block delivers exactly `count` messages; returns them in order |
+| `assert_no_emails(&)` | `Nil` | |
+
+`deliver_later` delivers when the job runs, so neither counts a message that is only queued.
+
 ## Options
 
 | Option | Type | Default | Environment variable |
@@ -116,6 +134,9 @@ A transport of your own subclasses `Azu::Mail::Transport` and implements `delive
 - **Instrumentation.** Each attempt is reported to `Azu::Instrumentation.on_mail` as a `MailEvent`: the mailer's
   name, the transport, the number of recipients, the outcome and the duration. It carries no address, subject
   or body. With `azu/dev` the dev dashboard's Mail tab lists the deliveries.
+- **Previews.** The HTML body is shown in a frame without scripts, forms or access to the dashboard; inline files are put
+  in place of their `cid:`. A message that could not be sent as it is says why. A preview that raises answers with the
+  exception page.
 
 ### Queued delivery
 

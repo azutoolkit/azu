@@ -124,6 +124,21 @@ module Azu
     # Set by `azu/features`; nil while the app does not load it.
     class_property feature_flags : Proc(Array(FeatureFlag))? = nil
 
+    # What a mail preview shows (`azu/mail`'s `Mail::Preview`): the message a mailer built from example data. `problem`
+    # is why it could not be sent as it is.
+    record MailPreviewContent,
+      headers : Array({String, String}),
+      html : String?,
+      text : String?,
+      attachments : Array({String, String, Int32}),
+      problem : String?
+
+    # One preview: `UserMailer#welcome` and the block that builds its message anew.
+    record MailPreview, name : String, build : Proc(MailPreviewContent)
+
+    # Set by `azu/mail`; nil while the app does not load it.
+    class_property mail_previews : Proc(Array(MailPreview))? = nil
+
     # One durable run as a development tool shows it (`azu/runs`): its definition, its state, who started it and the
     # approval step it waits on. Names, states and errors only: never a run's input or output.
     record RunRow,

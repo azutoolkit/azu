@@ -68,7 +68,8 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 ## Mail
 
 - **Mailers (opt-in: `azu/mail`).** `Azu::Mailer` renders an email's HTML and text bodies from Jinja templates; `Azu::Mail::Message` writes the MIME document, attachments and inline images included, and refuses addresses and headers that would inject recipients. [Mail](../reference/api/mail.md), [Send email](../how-to/mail/send-email.md).
-- **Transports.** SMTP with required TLS and verified certificates, a log transport or `.eml` files for development and an in-memory one for specs (`Azu::Mail.deliveries`). A production app without a real transport refuses to boot. [Mail](../reference/api/mail.md#transports).
+- **Transports.** SMTP with required TLS and verified certificates, a log transport or `.eml` files for development and an in-memory one for specs (`Azu::Mail.deliveries`, `assert_emails`). A production app without a real transport refuses to boot. [Mail](../reference/api/mail.md#transports).
+- **Previews.** `Azu::Mail::Preview` classes show each mail with example data in the dev dashboard. [Mail](../reference/api/mail.md)
 - **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success, or later (`in: 5.minutes`). [Mail](../reference/api/mail.md#queued-delivery).
 
 ## Security

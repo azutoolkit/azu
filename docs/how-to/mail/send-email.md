@@ -68,11 +68,11 @@ With `CRYSTAL_ENV=test` (or `pipeline`, the name Azu gives a CI run) messages ar
 
 <!-- skip -->
 ```crystal
-it "welcomes a new user" do
-  Azu::Mail.clear_deliveries
-  UserMailer.new.welcome("Ada", "ada@example.com").deliver
+require "azu/mail/testing"
+include Azu::Mail::TestHelper
 
-  mail = Azu::Mail.deliveries.first
+it "welcomes a new user" do
+  mail = assert_emails(1) { UserMailer.new.welcome("Ada", "ada@example.com").deliver }.first
   mail.subject.should eq("Welcome, Ada")
   mail.html.to_s.should contain("Welcome, Ada.")
 end
@@ -108,6 +108,21 @@ UserMailer.new.welcome("Ada", "ada@example.com")
   .inline("logo.png", File.read("public/logo.png"), "image/png")
   .deliver
 ```
+
+## See a mail while you write it
+
+A preview is a mail built from example data. With the [dev dashboard](../performance/use-dev-dashboard.md) mounted, its
+Mail tab lists every preview and opens each with its headers, HTML and text:
+
+```crystal
+class UserMailerPreview < Azu::Mail::Preview
+  def welcome : Azu::Mail::Message
+    UserMailer.new.welcome("Ada", "ada@example.com")
+  end
+end
+```
+
+Reload the page after a change to the template.
 
 ## Send from a background job
 

@@ -8,6 +8,7 @@ require "./dev_dashboard_component"
 require "./error_store"
 require "./local_request"
 require "./tasks"
+require "./mail_preview_page"
 require "./panel"
 require "./cql_runner"
 
@@ -71,14 +72,15 @@ module Azu
 
         path = context.request.path
         case path
-        when @path                  then render_dashboard(context)
-        when "#{@path}/sql"         then run_playground(context)
-        when "#{@path}/mermaid.js"  then respond_mermaid(context)
-        when "#{@path}/cql"         then run_cql(context)
-        when "#{@path}/csrf.json"   then respond_csrf(context)
-        when "#{@path}/tasks/run"   then run_task(context)
-        when "#{@path}/panels/run"  then run_panel(context)
-        when "#{@path}/errors.json" then respond_errors(context)
+        when @path                   then render_dashboard(context)
+        when "#{@path}/sql"          then run_playground(context)
+        when "#{@path}/mermaid.js"   then respond_mermaid(context)
+        when "#{@path}/cql"          then run_cql(context)
+        when "#{@path}/csrf.json"    then respond_csrf(context)
+        when "#{@path}/tasks/run"    then run_task(context)
+        when "#{@path}/errors.json"  then respond_errors(context)
+        when "#{@path}/panels/run"   then run_panel(context)
+        when "#{@path}/mail/preview" then render_mail_preview(context)
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
@@ -169,6 +171,40 @@ module Azu
           context.response.content_type = "text/html; charset=utf-8"
           context.response.print(ExceptionPage.new(report, @errors.occurrence(report)).render)
         end
+      end
+
+      # A preview of `azu/mail`, built anew; `part=body` is its HTML body alone, which the page frames. A preview that
+      # raises is answered with the exception page, like an endpoint of the app.
+      private def render_mail_preview(context : HTTP::Server::Context) : Nil
+        return if page_refused?(context, json: false)
+        params = context.request.query_params
+        name, part = params["name"]?, params["part"]?
+        preview = Instrumentation.mail_previews.try(&.call.find { |candidate| candidate.name == name })
+        return respond_text(context, 404, "No mail preview has this name") unless name && preview
+
+        begin
+          content = preview.build.call
+        rescue ex
+          context.response.status_code = 500
+          return respond_html(context, ExceptionPage.redacted(context, ex).render)
+        end
+
+        if part == "body"
+          context.response.headers["Content-Security-Policy"] = Dev::MailPreviewPage::BODY_POLICY
+          return respond_html(context, content.html.to_s)
+        end
+        respond_html(context, Dev::MailPreviewPage.new(@path, name, content, content.html.nil? || part == "text").render)
+      end
+
+      private def respond_html(context : HTTP::Server::Context, html : String) : Nil
+        context.response.content_type = "text/html; charset=utf-8"
+        context.response.print(html)
+      end
+
+      private def respond_text(context : HTTP::Server::Context, status : Int32, message : String) : Nil
+        context.response.status_code = status
+        context.response.content_type = "text/plain; charset=utf-8"
+        context.response.print(message)
       end
 
       private def respond_errors(context : HTTP::Server::Context) : Nil
