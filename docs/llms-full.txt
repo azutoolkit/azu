@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Files
 
-- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, `direct_upload!` lets the browser send a file to the bucket itself, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, `direct_upload!` and a small script let the browser send the files of a form to the bucket itself, with progress, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
 
 ## Security
 
@@ -6811,38 +6811,60 @@ end
 A file that is too big, or of another type, is a 422. Put a limit on how often one person may ask, with
 [`Azu::Handler::Throttle`](/azu/reference/handlers/built-in#handlerthrottle): each request writes a row.
 
-## 2. Send the file
+## 2. Mark the file field
 
-The browser sends the description as JSON:
+Mount [`Azu::Storage.app`](/azu/how-to/file-handling/serve-files): it serves the script that uploads the files.
 
-```json
-{"filename": "me.png", "content_type": "image/png", "byte_size": 6, "checksum": "05mEggjai4CjBq8P1iuwPw=="}
+```html
+<script src="/files/azu_storage.js" defer></script>
+
+<form action="/profile" method="post">
+  <!-- csrf_tag() -->
+  <input type="file" name="avatar" data-direct-upload="/direct_uploads">
+  <button>Save</button>
+</form>
 ```
 
-`checksum` is the MD5 of the content in Base64. Browsers have no MD5 of their own: use a library such as `spark-md5`. The answer:
+When the form is submitted, the script uploads the files first. It then sends the form with the signed id of each file in place
+of the file, under the same name. With `multiple` there is one value for each file: read them with an `Array(String)` in your
+request contract. A form that Spark handles works the same way: its event gets the ids.
 
-```json
-{"signed_id": "eyJ...", "url": "https://bucket.s3...", "headers": {"Content-Type": "image/png", "Content-MD5": "05mE..."}}
-```
+The CSRF token comes from the form's `csrf_tag()` or the page's `csrf_metatag()`. Only your app gets it, never the bucket.
+
+### Show the progress
+
+The field fires events, which bubble:
+
+| Event | `detail` |
+|---|---|
+| `azu-upload:start` | `file` |
+| `azu-upload:progress` | `file`, `loaded` and `total` in bytes |
+| `azu-upload:done` | `file`, `signedId` |
+| `azu-upload:error` | `file`, `error`: its `message`, the `status` of the answer, and the `body` when your endpoint refused |
 
 ```javascript
-async function upload(file, checksum, csrf) {
-  const asked = await fetch("/direct_uploads", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf },
-    body: JSON.stringify({ filename: file.name, content_type: file.type, byte_size: file.size, checksum }),
-  });
-  if (!asked.ok) throw new Error(`refused: ${asked.status}`);
-  const { signed_id, url, headers } = await asked.json();
-  const own = url.startsWith("/") ? { "X-CSRF-TOKEN": csrf } : {};
-  const sent = await fetch(url, { method: "PUT", headers: { ...headers, ...own }, body: file });
-  if (!sent.ok) throw new Error(`not stored: ${sent.status}`);
-  return signed_id;
-}
+document.addEventListener("azu-upload:progress", (event) => {
+  document.querySelector("progress").value = event.detail.loaded / event.detail.total;
+});
+document.addEventListener("azu-upload:error", (event) => {
+  event.preventDefault(); // no alert
+  document.querySelector("#problem").textContent = event.detail.error.message;
+});
 ```
 
+When an upload fails the form is not sent, and the person can try again: files that arrived are not sent twice. While files are on their way
+the form has `aria-busy="true"`.
+
+### Without a form
+
+```javascript
+const signedId = await AzuStorage.upload(file, { url: "/direct_uploads", onProgress: (loaded, total) => {} });
+```
+
+To write a client of your own, see [what it sends](/azu/reference/api/storage-records#direct-uploads).
+
 The address is good for five minutes, and for this one file: another size, type or content is refused. Pass `expires_in:` to
-change the time.
+`direct_upload!` to change the time.
 
 ## 3. Attach it
 
@@ -23061,6 +23083,19 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 - `Azu::Storage::DirectUploadRequest`, the request contract: `filename`, `byte_size`, `checksum` (as `Storage.checksum`) and `content_type`.
 - `Azu::Storage::DirectUploadResponse`, the JSON answer: `signed_id`, and the `url` and `headers` of the `PUT`.
 
+The request and its answer:
+
+```json
+{"filename": "me.png", "content_type": "image/png", "byte_size": 6, "checksum": "05mEggjai4CjBq8P1iuwPw=="}
+```
+
+```json
+{"signed_id": "eyJ...", "url": "https://bucket.s3...", "headers": {"Content-Type": "image/png", "Content-MD5": "05mE..."}}
+```
+
+`checksum` is the MD5 of the content in Base64. The client then sends the file to `url` with a `PUT` and these `headers`; to a path
+of the app also with the CSRF token. `azu_storage.js` does all of it; its types are in `js/azu-storage-global.d.ts`.
+
 azu has no route for it. You write the endpoint, with its access rules:
 [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly).
 
@@ -23298,6 +23333,10 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**A multipart form keeps every value of a repeated field.** Only the last one was kept, so a list lost the others.
+`params.form["name"]` now answers the first value, as with other forms; `params["name"]` and request contracts still answer the
+last one, and `params.fetch_all("name")` and `Array` properties all of them.
 
 **An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
 point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
