@@ -123,6 +123,7 @@
 * [Spark configuration](reference/configuration/spark.md)
 * [Environments](reference/configuration/environments.md)
 * [Azu::Env](reference/configuration/env.md)
+* [Declared infrastructure](reference/configuration/infrastructure.md)
 * [Templates and Renderable](reference/templates/renderable.md)
 * [Template engine](reference/templates/engine.md)
 * [Template helpers](reference/templates/helpers.md)

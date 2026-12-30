@@ -9,6 +9,7 @@ module Azu
         # Titles of the sections Azu's modules add; another one is titled by its name.
         SECTION_TITLES = {
           "jobs" => "Jobs", "schedules" => "Schedules", "runs" => "Durable runs", "mailers" => "Mailers", "tools" => "Tools for agents (MCP)",
+          "infrastructure" => "Infrastructure",
         }
 
         private def render_catalog : Nil
