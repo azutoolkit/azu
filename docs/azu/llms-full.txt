@@ -15251,7 +15251,7 @@ curl http://localhost:4000/dev-dashboard/catalog.json
 ## See what a request did
 
 Performance Tracing lists the newest requests and jobs. **Open** one for its waterfall: a row for each SQL statement,
-transaction, cache and Redis operation, component step, mail, model call and request the app sent with `HTTP::Client`,
+transaction, cache and Redis operation, component step, mail, file operation, model call and request the app sent with `HTTP::Client`,
 drawn where it ran. Click a row for the whole statement. A `SELECT` that ran several times with only its values
 changing is marked **N+1**. A job is listed under the request that enqueued it when it carries that request's id
 ([`Azu::Jobs::Traced`](/azu/reference/api/joobq-bridge)) and ran in this process.
@@ -22756,6 +22756,13 @@ process.
 
 All but the last are `Azu::Storage::Error`. A message names the service, the status and the provider's error code, never
 a key, a file name or an address.
+
+## Instrumentation
+
+Each upload, download and deletion is reported to `Azu::Instrumentation.on_storage` as a `StorageEvent`: `operation`, `service`,
+`bytes` (nil for a deletion or a failure), `error` (the class) and `duration`. A download's duration includes what your block
+did with the content. The [development dashboard](/azu/reference/dev/azu-dev) shows them in its Storage tab. A service of your own
+reports its operations when it wraps them in `observe("upload") { ... }`, whose block answers the bytes.
 
 ## See also
 
@@ -33704,6 +33711,7 @@ end
 | `on_cache(enabled : Proc(Bool) = -> { true }, &block : CacheOperation ->)` | Called after each operation of an `Azu::Cache::Manager` (`Azu.cache`) |
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
+| `on_storage(enabled : Proc(Bool) = -> { true }, &block : StorageEvent ->)` | Called after each upload, download and deletion of [`azu/storage`](/azu/reference/api/storage): the operation, the service, the bytes, the duration and the error's class, never a key or a file name |
 | `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](/azu/reference/api/llm), with the prompt's digest and never its text |
 | `on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->)` | Called after each SQL statement that `azu/cql` records, in the fiber that ran it |
 | `on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->)` | Called after each commit or rollback, with its state and duration |
@@ -34317,7 +34325,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries and file operations, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
 | `POST {path}/sql`, `POST {path}/data` | The SQL editor and the rows of a table: see [Database dashboard](/azu/reference/database-dashboard#browse-the-rows) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
@@ -34337,6 +34345,7 @@ Two tabs show the opt-in subsystems when the app loads them:
 | Tab | Shows | Source |
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](/azu/reference/api/mail), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](/azu/reference/api/mail#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
+| Storage | The services [`azu/storage`](/azu/reference/api/storage) knows, how many files the tables of [`azu/storage/cql`](/azu/reference/api/storage-records) hold, their size and how many are attached to nothing (counted once a minute), and the last 100 uploads, downloads and deletions: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
 | Features | Every flag of [`azu/features`](/azu/reference/api/features): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools
@@ -34669,7 +34678,7 @@ Azu::Dev::IntegrationEvents.delivery("WelcomeMailer", "delivered")
 
 These APIs do nothing outside development. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
 
-Deliveries made through [`azu/mail`](/azu/reference/api/mail) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/features`](/azu/reference/api/features) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
+Deliveries made through [`azu/mail`](/azu/reference/api/mail) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/storage`](/azu/reference/api/storage) loaded, the snapshot has the services and the newest file operations: the service, the bytes, the outcome, the duration and the error class, never a key or a file name. With [`azu/features`](/azu/reference/api/features) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
 
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.
 
