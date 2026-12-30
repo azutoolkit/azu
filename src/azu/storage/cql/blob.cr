@@ -105,7 +105,7 @@ module Azu
       end
 
       # :nodoc:
-      # Deletes the row unless a record has the blob, and says whether it did.
+      # Deletes the row and the variants unless a record has the blob, and says whether it did.
       def forget : Bool
         forget { }
       end
@@ -113,7 +113,10 @@ module Azu
       private def forget(& : ::CQL::Schema ->) : Bool
         forgotten = false
         Attachment.change do |schema|
+          # A variant that is being made waits, and then finds no blob
+          self.class.where(id: id!).lock.first if schema.dialect.supports_row_locks?
           unless Attachment.where(blob_id: id!).exists?
+            VariantRecord.where(blob_id: id!).all.each(&.delete!)
             self.class.delete!(id!)
             yield schema
             forgotten = true

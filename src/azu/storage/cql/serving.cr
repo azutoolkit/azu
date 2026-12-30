@@ -20,9 +20,12 @@ module Azu
       end
 
       protected def serve(context : HTTP::Server::Context, claims : JSON::Any) : Nil
-        wanted = Claims.from_json(claims.to_json)
-        blob = Blob.find?(wanted.id) || raise NotFound.new("There is no such blob")
-        serve(context, blob, wanted.disposition)
+        serve(context, find(claims), claims["disposition"].as_s)
+      end
+
+      # The blob an address is for.
+      protected def find(claims : JSON::Any) : Blob
+        Blob.find?(claims["id"].as_i64) || raise NotFound.new("There is no such blob")
       end
 
       protected abstract def serve(context : HTTP::Server::Context, blob : Blob, disposition : String) : Nil
