@@ -26,7 +26,8 @@ module Azu
 
       # :nodoc:
       def self.bind(schema : ::CQL::Schema) : Nil
-        Blob.db_context(schema: schema)
+        # Without `self` this is the macro of the same name
+        self.db_context(schema: schema) # ameba:disable Style/RedundantSelf
       end
 
       # Keeps the content of *io* and its row. The file is deleted again when the row cannot be written, or when the

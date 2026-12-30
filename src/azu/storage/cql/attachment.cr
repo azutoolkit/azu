@@ -23,7 +23,8 @@ module Azu
 
       # :nodoc:
       def self.bind(schema : ::CQL::Schema) : Nil
-        Attachment.db_context(schema: schema)
+        # Without `self` this is the macro of the same name
+        self.db_context(schema: schema) # ameba:disable Style/RedundantSelf
       end
 
       # :nodoc:
