@@ -232,6 +232,13 @@
 
 .azd .azd-kpi { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
 .azd .azd-kpi-head .azd-badge { margin-left: auto; }
+/* The button of a card that opens a tab covers the card. */
+.azd .azd-kpi:has(> .azd-kpi-head .azd-kpi-open) { position: relative; }
+.azd .azd-kpi:has(> .azd-kpi-head .azd-kpi-open):hover { border-color: var(--border-strong); }
+.azd .azd-kpi-open { padding: 0; border: 0; background: none; }
+.azd .azd-kpi-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.azd .azd-kpi-open:focus-visible { outline: none; }
+.azd .azd-kpi-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
 .azd .azd-kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .azd .azd-kpi-value { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .azd .azd-kpi-value.is-na { color: var(--faint); font-size: 22px; font-weight: 600; letter-spacing: 0; }

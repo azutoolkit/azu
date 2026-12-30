@@ -173,6 +173,18 @@ module Azu
         seconds > 0 ? stats.total_requests / seconds : 0.0
       end
 
+      # Requests that ended within the last minute.
+      def requests_last_minute : Int32
+        since = Time.utc - 1.minute
+        first = requests.rindex { |request| request.timestamp < since }
+        requests.size - (first ? first + 1 : 0)
+      end
+
+      # How many of the requests were answered with a 4xx, and how many with a 5xx.
+      getter failures : {client: Int32, server: Int32} do
+        {client: requests.count { |request| 400 <= request.status_code < 500 }, server: requests.count(&.status_code.>=(500))}
+      end
+
       # Durations (ms) of the newest requests, oldest first.
       def latency_series(points : Int32 = 40) : Array(Float64)
         requests.last(points).map(&.processing_time)

@@ -859,6 +859,12 @@
     'panel-run': runPanel,
     copy: copyFrom,
     trace: openTrace,
+    // A card that opens a tab, with its list narrowed to what the card counts.
+    show: ({ dataset: { tab, flag } }) => {
+      if (tab === 'database') database.follow('');
+      setFlag(tab === 'database' ? 'queries' : tab, flag);
+      selectTab(tab, { focus: true });
+    },
     'drawer-close': () => drawer.dialog.close(),
     flag: (el) => {
       setFlag(el.closest('[data-flag-list]').dataset.flagList, el.dataset.flag);

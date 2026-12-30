@@ -125,12 +125,13 @@ module Azu
         end
 
         private def render_fields(endpoint : Dev::Catalog::Endpoint) : Nil
-          data_table "Fields of #{endpoint.id}", ["Field", "Type", "Required"] do
+          data_table "Fields of #{endpoint.id}", ["Field", "Type", "Required", "Rules"] do
             endpoint.fields.each do |field|
               tr do
                 td field.name, class: "azd-mono"
                 td field.type, class: "azd-mono"
                 td field.required ? "yes" : ""
+                td field.rules || "", class: "azd-mono azd-wrap"
               end
             end
           end

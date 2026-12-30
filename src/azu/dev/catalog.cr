@@ -1,4 +1,5 @@
 require "../openapi/document"
+require "../openapi/docs_page"
 require "../query_store"
 require "../instrumentation"
 require "./seen"
@@ -14,7 +15,8 @@ module Azu
       include JSON::Serializable
 
       # One field of a contract, as a person reads it.
-      record Field, name : String, type : String, required : Bool do
+      # `rules` are its `validate` rules, as far as JSON Schema has a keyword for them: `minLength 2, maxLength 50`.
+      record Field, name : String, type : String, required : Bool, rules : String? = nil do
         include JSON::Serializable
       end
 
@@ -113,7 +115,17 @@ module Azu
       def self.fields(schema : OpenAPI::Map?) : Array(Field)
         properties = schema.try(&.["properties"]?).as?(OpenAPI::Map) || return [] of Field
         required = schema.try(&.["required"]?).as?(Array) || [] of OpenAPI::Value
-        properties.map { |name, type| Field.new(name, type_name(type), required.includes?(name)) }
+        properties.map { |name, type| Field.new(name, type_name(type), required.includes?(name), rules(type)) }
+      end
+
+      # An `enum` is left to `type_name`, which shows the values. A field that may be null has its rules in a variant.
+      def self.rules(schema : OpenAPI::Value) : String?
+        return unless schema.is_a?(OpenAPI::Map)
+        found = (OpenAPI::DocsPage::CONSTRAINTS - ["enum"]).compact_map do |keyword|
+          schema[keyword]?.try { |value| "#{keyword} #{value.is_a?(String) ? value : OpenAPI.encode(value)}" }
+        end
+        (schema["anyOf"]? || schema["oneOf"]?).as?(Array).try(&.each { |one| rules(one).try { |text| found << text } })
+        found.join(", ") unless found.empty?
       end
 
       # A schema as one short phrase: `string`, `integer[]`, `User`, `"draft" | "published"`.

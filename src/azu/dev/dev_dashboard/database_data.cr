@@ -77,9 +77,26 @@ module Azu
           [] of NPlusOneIssue
         end
 
+        RECENT_QUERIES = 200
+
         # Newest first: the statements an ORM integration (`azu/cql`) recorded, with their request.
-        def recent_queries(limit : Int32 = 40) : Array(QueryMetric)
+        def recent_queries(limit : Int32 = RECENT_QUERIES) : Array(QueryMetric)
           QueryStore.instance.queries(0_i64, limit).reverse
+        end
+
+        # What a recorded statement can be found by: `slow`, `n1` (one of a statement repeated within its request) and
+        # `failed`.
+        def query_flags(query : QueryMetric) : Array(String)
+          flags = [] of String
+          flags << "slow" if query.duration_ms >= Azu.current_config.database.slow_query_ms
+          flags << "n1" if repeated_queries.includes?({query.request_id, query.normalized_sql})
+          flags << "failed" if query.error?
+          flags
+        end
+
+        private getter repeated_queries : Set({String?, String}) do
+          QueryAnalysis.n_plus_one(store_queries, Azu.current_config.database.n_plus_one_threshold)
+            .map { |alert| {alert.request_id, alert.normalized_sql} }.to_set
         end
 
         def database_transactions(limit : Int32 = 15) : Array(TransactionMetric)

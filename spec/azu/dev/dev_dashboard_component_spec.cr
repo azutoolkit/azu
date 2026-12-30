@@ -20,6 +20,20 @@ private class DashboardSpecHandler
   end
 end
 
+# Metrics whose first `aged` requests ended `age` ago.
+private class AgedMetrics < Azu::PerformanceMetrics
+  property age : Time::Span = 0.seconds
+  property aged : Int32 = 0
+
+  def recent_requests(limit : Int32 = 100) : Array(RequestMetric)
+    super.map_with_index do |request, index|
+      next request if index >= aged
+      RequestMetric.new(request.endpoint, request.method, request.path, request.processing_time, 0_i64, 0_i64,
+        request.status_code, request.timestamp - age, request.request_id)
+    end
+  end
+end
+
 describe Azu::Components::DevDashboardComponent do
   it "renders a complete document without the Component wrapper" do
     html = Azu::Components::DevDashboardComponent.new(Azu::PerformanceMetrics.new).render
@@ -137,11 +151,54 @@ describe Azu::Components::DevDashboardComponent do
     busy = Azu::Components::DevDashboardComponent.new(metrics).render
     busy.should_not contain("No requests recorded yet")
     busy.should contain(">p50<")
-    busy.should contain(">p99<")
+    busy.should contain(">p95<")
+    busy.should contain("p99 12.0ms")
+  end
+end
+
+describe "Headline figures of the Overview" do
+  opens = ->(html : String, label : String) do
+    found = html.match!(/data-action='show' data-tab='([^']*)' data-flag='([^']*)'>#{label}</)
+    {found[1], found[2]}
+  end
+
+  it "opens the requests a figure counts" do
+    metrics = Azu::PerformanceMetrics.new
+    record_request(metrics, 5.0)
+    calm = Azu::Components::DevDashboardComponent.new(metrics).render
+    opens.call(calm, "Traffic").should eq({"requests", ""})
+    opens.call(calm, "Latency").should eq({"requests", ""})
+    opens.call(calm, "Failed requests").should eq({"requests", ""})
+
+    record_request(metrics, 5.0, 404)
+    opens.call(Azu::Components::DevDashboardComponent.new(metrics).render, "Failed requests").should eq({"requests", "4xx"})
+
+    record_request(metrics, 900.0, 500)
+    troubled = Azu::Components::DevDashboardComponent.new(metrics).render
+    opens.call(troubled, "Latency").should eq({"requests", "slow"})
+    opens.call(troubled, "Failed requests").should eq({"requests", "5xx"})
+  end
+
+  it "counts what the app failed apart from what it refused" do
+    metrics = Azu::PerformanceMetrics.new
+    [200, 404, 422, 500].each { |status| record_request(metrics, 5.0, status) }
+    provider_for(metrics).failures.should eq({client: 2, server: 1})
   end
 end
 
 describe Azu::Components::DashboardDataProvider do
+  it "counts the requests of the last minute" do
+    metrics = AgedMetrics.new
+    provider_for(metrics).requests_last_minute.should eq 0
+    metrics.age = 2.minutes
+    record_request(metrics, 1.0)
+    provider_for(metrics).requests_last_minute.should eq 1
+    metrics.aged = 1
+    provider_for(metrics).requests_last_minute.should eq 0
+    3.times { record_request(metrics, 1.0) }
+    provider_for(metrics).requests_last_minute.should eq 3
+  end
+
   describe "#latency" do
     it "is nil until a request is recorded" do
       provider_for(Azu::PerformanceMetrics.new).latency.should be_nil

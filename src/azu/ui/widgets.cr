@@ -43,12 +43,19 @@ module Azu
           end
         end
 
-        # Headline metric card. `status` adds a badge captioned `badge_text`.
-        private def kpi(label : String, icon_name : String, status : Status? = nil, badge_text : String = "", &block : ->) : Nil
+        # Headline metric card. `status` adds a badge captioned `badge_text`. With `opens`, a tab and the flag to narrow its
+        # list to (`flag_list`; "" for all), the whole card is a button that goes there.
+        private def kpi(label : String, icon_name : String, status : Status? = nil, badge_text : String = "", opens : {String, String}? = nil, &block : ->) : Nil
           article class: "azd-card azd-kpi" do
             header class: "azd-kpi-head" do
               icon icon_name
-              h3 label
+              h3 do
+                if opens
+                  button label, type: "button", class: "azd-kpi-open", data_action: "show", data_tab: opens[0], data_flag: opens[1]
+                else
+                  text label
+                end
+              end
               badge(status, badge_text) if status
             end
             block.call
