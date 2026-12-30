@@ -304,7 +304,7 @@ module Azu::OpenAPI
         response["content"] = Map{"application/json" => Map{"schema" => schema}} if schema
       else
         response["content"] = operation.response_types.each_with_object(Map.new) do |media_type, content|
-          content[media_type] = Map{"schema" => media_type == "application/json" && schema ? schema : Map{"type" => "string"}}
+          content[media_type] = Map{"schema" => media_type == "application/json" ? schema || Map.new : Map{"type" => "string"}}
         end
       end
       response
