@@ -51,12 +51,13 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs` and the kept mail deliveries, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries and the traces, then `302` with `Location: {path}` and an empty body |
 | `{path}/sql` | The SQL playground: see [Database dashboard](../database-dashboard.md#sql-playground) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
+| `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
 
 These pages need a `Host` that is an IP address, `localhost` or a name under `.localhost`; any other name gets `403`
@@ -279,11 +280,41 @@ than 50 MB allocated since the last collection.
 | `performance_memory_monitoring?` | `Bool` | `true` in development, `false` elsewhere | `PERFORMANCE_MEMORY_MONITORING` |
 | `cql_runner.enabled?` | `Bool` | `true` | `AZU_CQL_RUNNER`: offer the dashboard's [CQL Runner](#tools) |
 | `cql_runner.requires` | `Array(String)` | `src/initializers/cql_config.cr`, `src/db/schema.cr`, `src/models/**` | The files a snippet is compiled with, in order |
+| `traces.enabled?` | `Bool` | `true` | Keep [traces](#traces), in development |
+| `traces.payloads?` | `Bool` | `false` | `AZU_TRACE_PAYLOADS`: keep headers and bodies in them |
+| `traces.max_body` | `Int32` | `16384` | A larger body is not kept, in bytes |
 | `development_tools` | `DevelopmentTools` | | |
 
 `performance_enabled=` and `performance_monitor=` set the first two from code. The monitor's slow-request and memory
 warnings follow `PERFORMANCE_SLOW_REQUEST_THRESHOLD` and `PERFORMANCE_MEMORY_THRESHOLD`; their defaults are in
 [Configuration options](../configuration/options.md#environment-variables).
+
+## Traces
+
+In development `Handler::PerformanceMonitor` keeps a trace of every request it sees, and a job that runs in the same
+process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces` (newest first), `find(id)`, `clear`.
+
+| A `Trace` has | |
+| --- | --- |
+| `id`, `kind` (`Request`, `Job`), `at`, `duration` in ms | |
+| `method`, `path`, `endpoint`, `status`, `request_id` | For a job: `JOB`, the queue, its class, no status, and the id of the request that enqueued it |
+| `error` | The class of the exception that failed the request, or the job's error |
+| `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?` |
+| `payload` | Headers and bodies, only with `traces.payloads` |
+
+- **How many.** The newest 200, and apart from them the newest 50 that failed or took 500 ms or more; 500 operations
+  each, after which `dropped` counts. They are in memory: a restart loses them.
+- **N+1.** `repeated?` marks a `SELECT` that ran at least `database.n_plus_one_threshold` times in the trace with only its
+  values changing.
+- **What is not kept.** Secrets in a request's query are replaced as in the rest of the dashboard. A request the app sends
+  is kept without its query, and a part of its path that looks like a key shows as `[key]`. Statements show their bound
+  values only with `database.show_params`. Payloads go through the scrubbing of the
+  [Flight Recorder](../api/flight-recorder.md): only JSON and form bodies are kept, and names you add to
+  `Azu::FlightRecorder.recorder.scrub` count here too.
+- **What is missing.** Work in a fiber the app starts, unless it runs in `Azu::RequestContext.with` with the request's id.
+  What a WebSocket does after its handshake. Requests sent without `HTTP::Client`.
+- **`azu dev`** gets the newest 20, with 60 operations each: names and times, no statement, cache key, path of a request
+  sent or payload.
 
 ## Behavior
 

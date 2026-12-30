@@ -28,6 +28,9 @@ end
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
 | `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](llm.md), with the prompt's digest and never its text |
+| `on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->)` | Called after each SQL statement that `azu/cql` records, in the fiber that ran it |
+| `on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->)` | Called after each commit or rollback, with its state and duration |
+| `on_job(enabled : Proc(Bool) = -> { true }, &block : JobMetric ->)` | Called for each state a background job reaches in this process ([`azu/joobq`](joobq-bridge.md), [`azu/runs`](runs.md)) |
 | `on_prepare(&hook : Configuration ->)` | Runs when `Configuration#prepare` starts what an app needs (`App#start` calls it) |
 | `on_finalize(&hook : Configuration ->)` | Runs when a `Configuration` is garbage collected |
 | `prepare(config : Configuration)` | Runs the `on_prepare` hooks; `Configuration#prepare` calls it |

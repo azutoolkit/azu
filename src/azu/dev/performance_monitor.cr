@@ -1,5 +1,6 @@
 require "http/server/handler"
 require "./performance_metrics"
+require "./traces"
 
 module Azu
   module Handler
@@ -24,15 +25,20 @@ module Azu
 
         # Add request ID to context for logging
         context.request.headers["X-Request-ID"] = request_id
+        trace = Dev::Traces.open(context)
 
         begin
           call_next(context)
+        rescue ex
+          trace.try { |opened| Dev::Traces.fail(opened, ex) }
+          raise ex
         ensure
           end_time = Time.instant
           memory_after = PerformanceMetrics.current_memory_usage
           processing_time = (end_time - start_time).total_milliseconds
 
           endpoint_name = get_endpoint_name(context)
+          trace.try { |opened| Dev::Traces.close(opened, context, endpoint_name, processing_time) }
 
           @metrics.record_request(
             endpoint: endpoint_name,

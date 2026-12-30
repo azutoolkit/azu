@@ -392,6 +392,24 @@
 .azd .azd-bar { height: 10px; overflow: hidden; border-radius: 999px; background: var(--track); }
 .azd .azd-bar-fill { height: 100%; border-radius: inherit; background: var(--c, var(--chart)); }
 
+/* A trace's own page: one row per operation, its bar placed where it ran. */
+.azd .azd-trace-page { display: flex; flex-direction: column; gap: 16px; }
+.azd .azd-trace-page > .azd-link { align-self: flex-start; }
+.azd .azd-trace-title { font-family: var(--font-mono); font-size: 18px; overflow-wrap: anywhere; }
+.azd .azd-trace-warning { margin-bottom: 8px; }
+.azd .azd-waterfall { display: flex; flex-direction: column; }
+.azd .azd-waterfall summary { display: grid; grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1fr) 72px; align-items: center; gap: 12px; min-height: 28px; padding: 2px 4px; border-radius: var(--radius-sm); cursor: pointer; list-style: none; }
+.azd .azd-waterfall summary::-webkit-details-marker { display: none; }
+.azd .azd-waterfall summary:hover { background: var(--hover); }
+.azd .azd-waterfall .azd-bar-label { font-family: var(--font-mono); color: var(--text); }
+.azd .azd-lane-kind { flex: none; width: 78px; color: var(--muted); }
+.azd .azd-trace-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.azd .azd-lane { position: relative; display: block; height: 12px; border-radius: 3px; background: var(--track); }
+.azd .azd-lane-bar { position: absolute; top: 0; height: 100%; min-width: 2px; border-radius: 3px; background: var(--c, var(--chart)); }
+.azd .azd-lane-bar.is-idle { background: var(--chart); }
+.azd .azd-lane-detail { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px 14px; color: var(--muted); }
+.azd .azd-lane-error { color: var(--bad); overflow-wrap: anywhere; }
+
 .azd .azd-queries { display: flex; flex-direction: column; gap: 14px; }
 .azd .azd-query-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 12.5px; }
 
@@ -499,6 +517,8 @@
   .azd .azd-log-body > .azd-icon-btn { position: static; justify-self: end; }
   .azd .azd-bars li, .azd .azd-trace li { grid-template-columns: minmax(0, 1fr) 64px; }
   .azd .azd-bar { grid-column: 1 / -1; grid-row: 2; }
+  .azd .azd-waterfall summary { grid-template-columns: minmax(0, 1fr) 64px; row-gap: 4px; padding-block: 6px; }
+  .azd .azd-lane { grid-column: 1 / -1; grid-row: 2; }
 }
 
 @media (max-width: 480px) {

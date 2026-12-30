@@ -71,11 +71,50 @@ the trash button to clear the recorded numbers.
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](../errors/debug-exceptions.md)) | `Rescuer`, in development, with or without the monitor |
 | Routes | The handler pipeline given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list), and every registered route | The app itself |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
-| Performance Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
+| Performance Tracing | [Traces](#see-what-a-request-did): what each request and job did, as a waterfall. Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, slow queries, patterns, N+1 analysis, transactions, connection pool, SQL playground | An ORM integration: `require "azu/cql"` ([Database dashboard](../../reference/database-dashboard.md)) |
 | Jobs | The background jobs this process enqueued or ran, newest first: class, queue, state, the request behind each, duration and error | A job integration: `require "azu/joobq"` ([JoobQ bridge](../../reference/api/joobq-bridge.md)), with or without the monitor |
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
 | Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
+
+## See what a request did
+
+Performance Tracing lists the newest requests and jobs. **Open** one for its waterfall: a row for each SQL statement,
+transaction, cache and Redis operation, component step, mail, model call and request the app sent with `HTTP::Client`,
+drawn where it ran. Click a row for the whole statement. A `SELECT` that ran several times with only its values
+changing is marked **N+1**. A job is listed under the request that enqueued it when it carries that request's id
+([`Azu::Jobs::Traced`](../../reference/api/joobq-bridge.md)) and ran in this process.
+
+To also keep headers and bodies, with the credentials in them replaced:
+
+```crystal
+require "azu"
+require "azu/dev"
+
+module MyApp
+  include Azu
+
+  configure do |config|
+    config.traces.payloads = true # or AZU_TRACE_PAYLOADS=true
+  end
+end
+```
+
+Work in a fiber your code starts belongs to no request, unless the fiber takes the request along:
+
+```crystal
+require "azu"
+
+if info = Azu::RequestContext.current?
+  spawn do
+    Azu::RequestContext.with(info.request_id, method: info.method, path: info.path) do
+      # what runs here is in the request's trace
+    end
+  end
+end
+```
+
+What is kept, and for how long: [Traces](../../reference/dev/azu-dev.md#traces).
 
 ## Time your own code
 

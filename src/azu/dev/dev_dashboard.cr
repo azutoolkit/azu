@@ -84,6 +84,8 @@ module Azu
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
+          elsif id = path.lchop?("#{@path}/traces/")
+            render_trace(context, id)
           elsif id = path.lchop?("#{@path}/tasks/runs/")
             respond_task_run(context, id)
           else
@@ -135,6 +137,7 @@ module Azu
           @errors.clear
           @jobs.clear
           Dev::MailStore.instance.clear
+          Dev::TraceStore.instance.clear
           @log.info { "Development dashboard metrics cleared" }
           context.response.status_code = 302
           context.response.headers["Location"] = @path
@@ -205,6 +208,23 @@ module Azu
         context.response.status_code = status
         context.response.content_type = "text/plain; charset=utf-8"
         context.response.print(message)
+      end
+
+      # A trace's own page, or the same as JSON (`<id>.json`).
+      private def render_trace(context : HTTP::Server::Context, id : String) : Nil
+        json = id.ends_with?(".json")
+        return if page_refused?(context, json)
+
+        trace = Dev::TraceStore.instance.find(id.rchop(".json"))
+        context.response.status_code = 404 unless trace
+        if !json
+          context.response.content_type = "text/html; charset=utf-8"
+          context.response.print(Components::TracePage.new(trace, @path).render)
+        elsif trace
+          respond_json(context, 200, trace)
+        else
+          respond_json(context, 404, {error: "This trace is no longer kept"})
+        end
       end
 
       private def respond_errors(context : HTTP::Server::Context) : Nil
