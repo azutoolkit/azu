@@ -105,6 +105,13 @@ process.
 All but the last are `Azu::Storage::Error`. A message names the service, the status and the provider's error code, never
 a key, a file name or an address.
 
+## Instrumentation
+
+Each upload, download and deletion is reported to `Azu::Instrumentation.on_storage` as a `StorageEvent`: `operation`, `service`,
+`bytes` (nil for a deletion or a failure), `error` (the class) and `duration`. A download's duration includes what your block
+did with the content. The [development dashboard](../dev/azu-dev.md) shows them in its Storage tab. A service of your own
+reports its operations when it wraps them in `observe("upload") { ... }`, whose block answers the bytes.
+
 ## See also
 
 - [Storage records](storage-records.md): a row for every file

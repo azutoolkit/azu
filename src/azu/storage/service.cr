@@ -46,6 +46,33 @@ module Azu
         true
       end
 
+      # Reports one operation to `Instrumentation.on_storage`. The block answers how many bytes went through.
+      protected def observe(operation : String, & : -> Int64?) : Nil
+        started = Clock.instant
+        begin
+          bytes = yield
+        rescue ex
+          # Who read the file through the app has left: nothing went wrong here
+          report(operation, nil, ex.is_a?(HTTP::Server::ClientError) ? nil : ex.class.name, started)
+          raise ex
+        end
+        report(operation, bytes, nil, started)
+      end
+
+      private def report(operation : String, bytes : Int64?, error : String?, started : Time::Instant) : Nil
+        return unless Instrumentation.storage?
+        Instrumentation.report_storage(Instrumentation::StorageEvent.new(operation, name, bytes, error, Clock.instant - started))
+      end
+
+      # `observe` for a download: counts what *block* is given.
+      protected def observe_download(block : Bytes ->, & : (Bytes ->) ->) : Nil
+        observe("download") do
+          bytes = 0_i64
+          yield ->(chunk : Bytes) { bytes += chunk.size; block.call(chunk) }
+          bytes
+        end
+      end
+
       protected def verify!(actual : String, expected : String?) : Nil
         raise IntegrityError.new("The file does not match its checksum") if expected && expected != actual
       end

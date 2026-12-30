@@ -94,6 +94,29 @@ module Azu
       error : String?,
       duration : Time::Span
 
+    # One operation of `azu/storage` on a file: "upload", "download" or "delete", the name of the service, how many bytes
+    # went through (nil for a deletion, and when it failed) and the class of the error it ended with. A download's
+    # duration has what its reader did with the content in it. No key, no file name, no address.
+    record StorageEvent,
+      operation : String,
+      service : String,
+      bytes : Int64?,
+      error : String?,
+      duration : Time::Span
+
+    # One service `config.storage` knows: its name, its class, whether new files go there and whether files outlive the
+    # process.
+    record StorageService, name : String, kind : String, main : Bool, durable : Bool
+
+    # What the tables of `azu/storage/cql` hold: files, their bytes, and those nothing is attached to.
+    record StorageKept, files : Int64, bytes : Int64, unattached : Int64
+
+    # Set by `azu/storage`; nil while the app does not load it.
+    class_property storage_services : Proc(Configuration, Array(StorageService))? = nil
+
+    # Set by `azu/storage/cql`: asks the database. Nil while the app does not load it.
+    class_property storage_kept : Proc(StorageKept)? = nil
+
     # One model call made through `Azu::LLM.call`: the model, the SHA-256 of the prompt (never its text), the tokens
     # in and out when the call reported them, how long it took and how it ended (`outcome`: "ok", "error",
     # "replayed" when a retried run step got the answer it recorded the first time, or "stopped" when the caller ended it
@@ -185,6 +208,7 @@ module Azu
     @@response_subscriptions = [] of Subscription(RequestEvent)
     @@audit_subscriptions = [] of Subscription(AuditEvent)
     @@mail_subscriptions = [] of Subscription(MailEvent)
+    @@storage_subscriptions = [] of Subscription(StorageEvent)
     @@llm_subscriptions = [] of Subscription(LLMEvent)
     @@query_subscriptions = [] of Subscription(QueryMetric)
     @@transaction_subscriptions = [] of Subscription(TransactionMetric)
@@ -277,6 +301,21 @@ module Azu
       notify(@@mail_subscriptions, event)
     end
 
+    # Listens to file operations (`StorageEvent`, reported by `azu/storage`); see `on_cache` for `enabled`.
+    def self.on_storage(enabled : Proc(Bool) = -> { true }, &block : StorageEvent ->) : Nil
+      @@storage_subscriptions << Subscription(StorageEvent).new(enabled, ->(event : StorageEvent) { block.call(event); nil })
+    end
+
+    # Whether any storage subscriber is enabled.
+    def self.storage? : Bool
+      active?(@@storage_subscriptions)
+    end
+
+    # Reports a file operation to the enabled storage subscribers.
+    def self.report_storage(event : StorageEvent) : Nil
+      notify(@@storage_subscriptions, event)
+    end
+
     # Listens to model calls (`LLMEvent`, reported by `Azu::LLM.call`); see `on_cache` for `enabled`.
     def self.on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->) : Nil
       @@llm_subscriptions << Subscription(LLMEvent).new(enabled, ->(event : LLMEvent) { block.call(event); nil })
@@ -354,6 +393,7 @@ module Azu
         @@prepare_hooks,
         @@finalize_hooks,
         @@mail_subscriptions,
+        @@storage_subscriptions,
         @@llm_subscriptions,
         @@query_subscriptions,
         @@transaction_subscriptions,
@@ -366,6 +406,7 @@ module Azu
       @@response_subscriptions = [] of Subscription(RequestEvent)
       @@audit_subscriptions = [] of Subscription(AuditEvent)
       @@mail_subscriptions = [] of Subscription(MailEvent)
+      @@storage_subscriptions = [] of Subscription(StorageEvent)
       @@llm_subscriptions = [] of Subscription(LLMEvent)
       @@query_subscriptions = [] of Subscription(QueryMetric)
       @@transaction_subscriptions = [] of Subscription(TransactionMetric)
@@ -375,7 +416,7 @@ module Azu
       begin
         yield
       ensure
-        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@llm_subscriptions, @@query_subscriptions, @@transaction_subscriptions, @@job_subscriptions = saved
+        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@storage_subscriptions, @@llm_subscriptions, @@query_subscriptions, @@transaction_subscriptions, @@job_subscriptions = saved
       end
     end
 

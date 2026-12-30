@@ -237,6 +237,11 @@ module Azu
         Traces.add :mail, event.origin, event.duration.total_milliseconds, "through #{event.transport}, to #{event.recipients}", event.error
       end
 
+      Instrumentation.on_storage(ENABLED) do |event|
+        Traces.touch({"stores", "#{event.service} files"})
+        Traces.add :storage, "#{event.operation} (#{event.service})", event.duration.total_milliseconds, event.bytes.try(&.humanize_bytes) || "", event.error
+      end
+
       Instrumentation.on_llm(ENABLED) do |event|
         Traces.touch({"models", event.model})
         Traces.add :model, event.model, event.duration.total_milliseconds,

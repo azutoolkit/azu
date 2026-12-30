@@ -104,7 +104,7 @@ curl http://localhost:4000/dev-dashboard/catalog.json
 ## See what a request did
 
 Performance Tracing lists the newest requests and jobs. **Open** one for its waterfall: a row for each SQL statement,
-transaction, cache and Redis operation, component step, mail, model call and request the app sent with `HTTP::Client`,
+transaction, cache and Redis operation, component step, mail, file operation, model call and request the app sent with `HTTP::Client`,
 drawn where it ran. Click a row for the whole statement. A `SELECT` that ran several times with only its values
 changing is marked **N+1**. A job is listed under the request that enqueued it when it carries that request's id
 ([`Azu::Jobs::Traced`](../../reference/api/joobq-bridge.md)) and ran in this process.

@@ -10,13 +10,20 @@ module Azu
 
         def upload(key : String, io : IO, checksum : String? = nil, content_type : String? = nil) : Nil
           Storage.check_key!(key)
-          content = io.getb_to_end
-          verify!(Storage.checksum(content), checksum)
-          @lock.synchronize { @files[key] = content }
+          observe("upload") do
+            content = io.getb_to_end
+            verify!(Storage.checksum(content), checksum)
+            @lock.synchronize { @files[key] = content }
+            content.size.to_i64
+          end
         end
 
         def download(key : String, range : Range(Int64, Int64)? = nil, &block : Bytes ->) : Nil
           Storage.check_key!(key)
+          observe_download(block) { |counted| give(key, range, counted) }
+        end
+
+        private def give(key : String, range : Range(Int64, Int64)?, block : Bytes ->) : Nil
           content = @lock.synchronize { @files[key]? } || missing!
           if range
             check_range!(range)
@@ -33,7 +40,10 @@ module Azu
 
         def delete(key : String) : Nil
           Storage.check_key!(key)
-          @lock.synchronize { @files.delete(key) }
+          observe("delete") do
+            @lock.synchronize { @files.delete(key) }
+            nil
+          end
         end
 
         def exist?(key : String) : Bool

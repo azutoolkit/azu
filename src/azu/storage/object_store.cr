@@ -40,12 +40,17 @@ module Azu
 
         def upload(key : String, io : IO, checksum : String? = nil, content_type : String? = nil) : Nil
           address = address(key)
+          observe("upload") { put(address, io, checksum, content_type) }
+        end
+
+        private def put(address : URI, io : IO, checksum : String?, content_type : String?) : Int64
           headers = HTTP::Headers{"Content-Type" => content_type || "application/octet-stream"}
           digest = Digest::MD5.new
           part = IO::Memory.new
           if fill(part, io, digest) < @part_size
             verify!(Base64.strict_encode(digest.final), checksum)
             send("PUT", address, headers, part.to_slice, &.status_code)
+            part.bytesize.to_i64
           else
             upload_parts(address, headers, part, io, digest, checksum)
           end
@@ -53,11 +58,16 @@ module Azu
 
         def download(key : String, range : Range(Int64, Int64)? = nil, &block : Bytes ->) : Nil
           range.try { |bytes| check_range!(bytes) }
+          address = address(key)
+          observe_download(block) { |counted| give(address, range, counted) }
+        end
+
+        private def give(address : URI, range : Range(Int64, Int64)?, block : Bytes ->) : Nil
           headers = HTTP::Headers.new
           range.try { |bytes| headers["Range"] = "bytes=#{bytes.begin}-#{bytes.end}" }
           failure = nil
           started = false
-          send("GET", address(key), headers, again: -> { !started }) do |response|
+          send("GET", address, headers, again: -> { !started }) do |response|
             started = true
             raise ServiceError.new("The #{name} service did not give the range") if range && response.status_code != 206
             each_chunk(response) do |chunk|
@@ -73,9 +83,14 @@ module Azu
         end
 
         def delete(key : String) : Nil
-          send("DELETE", address(key), &.status_code)
-        rescue NotFound
-          # Google says so; Amazon does not.
+          address = address(key)
+          observe("delete") do
+            send("DELETE", address, &.status_code)
+            nil
+          rescue NotFound
+            # Google says so; Amazon does not.
+            nil
+          end
         end
 
         def exist?(key : String) : Bool
@@ -101,19 +116,22 @@ module Azu
           DirectUpload.new(url.to_s, headers.to_h.transform_values(&.as(Array(String) | String)).transform_values { |value| value.is_a?(Array) ? value.first : value })
         end
 
-        private def upload_parts(address : URI, headers : HTTP::Headers, part : IO::Memory, io : IO, digest : Digest::MD5, checksum : String?) : Nil
+        private def upload_parts(address : URI, headers : HTTP::Headers, part : IO::Memory, io : IO, digest : Digest::MD5, checksum : String?) : Int64
           id = start(address, headers)
           begin
             tags = [] of String
+            size = 0_i64
             while part.bytesize > 0
               raise ServiceError.new("The file has more than #{MAX_PARTS} parts: raise part_size") if tags.size == MAX_PARTS
               tags << send_part(address, id, tags.size + 1, part.to_slice)
+              size += part.bytesize
               full = part.bytesize == @part_size
               part.clear
               fill(part, io, digest) if full
             end
             verify!(Base64.strict_encode(digest.final), checksum)
             complete(address, id, tags)
+            size
           rescue ex
             abandon(address, id)
             raise ex

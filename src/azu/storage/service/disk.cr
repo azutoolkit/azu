@@ -19,12 +19,18 @@ module Azu
         # Written beside the others first and renamed when it is complete and its checksum is right.
         def upload(key : String, io : IO, checksum : String? = nil, content_type : String? = nil) : Nil
           target = path_for(key)
+          observe("upload") { put(target, io, checksum) }
+        end
+
+        private def put(target : String, io : IO, checksum : String?) : Int64
           draft = File.join(directory(File.join(@root, "tmp")), Random::Secure.hex(16))
           begin
             digest = write(draft, io)
+            size = File.size(draft).to_i64
             verify!(digest, checksum)
             directory(File.dirname(target))
             File.rename(draft, target)
+            size
           ensure
             File.delete?(draft)
           end
@@ -32,6 +38,10 @@ module Azu
 
         def download(key : String, range : Range(Int64, Int64)? = nil, &block : Bytes ->) : Nil
           range.try { |bytes| check_range!(bytes) }
+          observe_download(block) { |counted| give(key, range, counted) }
+        end
+
+        private def give(key : String, range : Range(Int64, Int64)?, block : Bytes ->) : Nil
           open(key) do |file|
             left = file.size
             if range
@@ -50,7 +60,11 @@ module Azu
         end
 
         def delete(key : String) : Nil
-          File.delete?(path_for(key))
+          path = path_for(key)
+          observe("delete") do
+            File.delete?(path)
+            nil
+          end
         end
 
         def exist?(key : String) : Bool

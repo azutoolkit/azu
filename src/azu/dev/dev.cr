@@ -9,6 +9,7 @@ require "./configuration"
 require "./performance_reporter"
 require "./error_store"
 require "./mail_store"
+require "./storage_store"
 require "./llm_store"
 require "./traces"
 require "./tasks"
@@ -55,6 +56,11 @@ module Azu
   # the outcome, never the message.
   Instrumentation.on_mail(-> { Azu.current_config.env.development? }) do |event|
     Dev::MailStore.instance.record(event)
+  end
+
+  # File operations of `azu/storage`, for the Storage tab and the telemetry: the service, the bytes and the outcome.
+  Instrumentation.on_storage(-> { Azu.current_config.env.development? }) do |event|
+    Dev::StorageStore.instance.record(event)
   end
 
   # Model calls (`Azu::LLM.call`), for the telemetry `azu dev` reads: the model, the prompt's digest, tokens and the
