@@ -40,6 +40,7 @@ const ROW = "#panel-requests .azd-trace-row:visible";
     await page.locator('[data-action="refresh"]').first().click();
     await page.waitForFunction(([row, n]) => [...document.querySelectorAll(row)].filter((r) => !r.hidden).length > n, ["#panel-requests .azd-trace-row", failed]);
     assert.equal(await pressed(), "4xx");
+    assert.equal(await page.locator(".azd-panel.is-entering").count(), 0, "a refresh faded the page in again");
     assert((await page.locator(ROW).evaluateAll((rows) => rows.every((row) => row.dataset.flags.split(" ").includes("4xx")))));
 
     // The address alone brings the same list back

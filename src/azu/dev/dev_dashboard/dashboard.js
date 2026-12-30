@@ -63,13 +63,19 @@
   function selectTab(id, { focus = false, hash = true } = {}) {
     const tab = document.getElementById(`tab-${id}`);
     if (!tab) return;
+    const entering = state.tab !== id;
     state.tab = id;
     tabs().forEach((t) => {
       t.setAttribute('aria-selected', String(t === tab));
       t.tabIndex = t === tab ? 0 : -1;
     });
     centreTab(tab);
-    $$('.azd-panel').forEach((panel) => panel.classList.toggle('is-active', panel.id === `panel-${id}`));
+    // It fades in when a person opens it, never when a refresh puts new markup in its place
+    $$('.azd-panel').forEach((panel) => {
+      const open = panel.id === `panel-${id}`;
+      panel.classList.toggle('is-active', open);
+      panel.classList.toggle('is-entering', open && entering);
+    });
     if (focus) tab.focus();
     if (hash) { try { history.replaceState(null, '', `#${id}${addressOf(id)}`); } catch { /* sandboxed frame */ } }
     announceFilter();

@@ -806,7 +806,7 @@
 /* ---------- 8. Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .azd .azd-btn, .azd .azd-icon-btn, .azd .azd-tab, .azd .azd-route, .azd .azd-meter-fill, .azd .azd-bar-fill { transition: background-color 0.15s, color 0.15s, width 0.4s ease; }
-  .azd .azd-panel.is-active { animation: azd-fade 0.18s ease-out; }
+  .azd .azd-panel.is-entering { animation: azd-fade 0.18s ease-out; }
   .azd .azd-toast:not(:empty) { animation: azd-appear 0.15s ease-out; }
   .azd .azd-drawer[open] { animation: azd-slide 0.16s ease-out; }
   .azd .azd-palette[open] .azd-palette-box { animation: azd-pop 0.14s ease-out; }

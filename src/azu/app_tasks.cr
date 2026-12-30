@@ -1,3 +1,5 @@
+require "levenshtein"
+
 module Azu
   # A task of an app: work a person starts by name, from the terminal or the dev dashboard. Defined with `task` in the
   # app's module or on an `Azu::App`; see `AppTasks`.

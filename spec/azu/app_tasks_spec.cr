@@ -114,5 +114,13 @@ describe Azu::AppTasks do
       JSON.parse(call(app, ["--json"])[1])["tasks"][1].should eq JSON.parse(%({"name":"users:seed","description":"Create users","arguments":["count"],"needs":[]}))
       call(Azu::App.new)[1].should contain "No tasks"
     end
+
+    # The specs load azu/dev too, whose requires would hide one that is missing here.
+    it "compiles in an app that loads azu only" do
+      output = IO::Memory.new
+      code = "require \"./src/azu\"\nexit Azu::AppTasks.main(ARGV)"
+      status = Process.run("crystal", ["build", "--no-codegen", "--no-color", "--stdin-filename", "app_tasks_check.cr"], input: IO::Memory.new(code), output: output, error: output)
+      status.success?.should be_true, output.to_s
+    end
   end
 end
