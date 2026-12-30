@@ -64,6 +64,10 @@ export default defineConfig({
     // The same title the browser tab shows (titleTemplate), for link previews.
     const title = page.title ? `${page.title} · Azu Toolkit docs` : "Azu Toolkit docs"
     page.frontmatter.head ??= []
+    // A project with a brand of its own (`card` in projects.mjs) has its colours in theme/custom.css, under this class.
+    const project = generated.projects.find(p => page.relativePath.startsWith(`${p.slug}/`))
+    if (project?.card) page.frontmatter.pageClass = `project-${project.slug}`
+    const card = project?.card ?? { file: "og.png", width: 1200, height: 630 }
     page.frontmatter.head.push(["link", { rel: "canonical", href: url }])
     // Link previews on Slack, Discord, X and the forums: the website's card image, with the page's own title.
     page.frontmatter.head.push(
@@ -71,9 +75,9 @@ export default defineConfig({
       ["meta", { property: "og:site_name", content: "Azu Toolkit" }],
       ["meta", { property: "og:title", content: title }],
       ["meta", { property: "og:url", content: url }],
-      ["meta", { property: "og:image", content: `${SITE}/assets/img/og.png` }],
-      ["meta", { property: "og:image:width", content: "1200" }],
-      ["meta", { property: "og:image:height", content: "630" }],
+      ["meta", { property: "og:image", content: `${SITE}/assets/img/${card.file}` }],
+      ["meta", { property: "og:image:width", content: String(card.width) }],
+      ["meta", { property: "og:image:height", content: String(card.height) }],
       ["meta", { name: "twitter:card", content: "summary_large_image" }],
     )
     if (description) page.frontmatter.head.push(["meta", { property: "og:description", content: description }])

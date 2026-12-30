@@ -157,7 +157,13 @@ function build() {
         .replaceAll("{{root}}", root)
         .replaceAll("{{blob}}", blob)
     const azu = { repo: REPO_URL, docs: `${DOCS_URL}azu/`, crystal, version }
+    // The picture of a link preview: the site's, or the project's own.
+    const preview = meta.card || { file: "og.png", width: 1200, height: 630, alt: "Azu, the full-stack web framework for Crystal" }
     const vars = {
+      card_file: preview.file,
+      card_width: String(preview.width),
+      card_height: String(preview.height),
+      card_alt: preview.alt,
       title: meta.title,
       description: meta.description,
       root,

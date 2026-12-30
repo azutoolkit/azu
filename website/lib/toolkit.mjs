@@ -349,8 +349,15 @@ export const projects = [
     slug: "flint",
     seo: { title: "Flint: zero-downtime deploys to your own servers", description: "Flint deploys containers to your own Linux servers over SSH, without dropping requests. A failed deploy undoes itself. One binary, for Crystal and Azu apps." },
     name: "Flint",
-    icon: "deploy",
-    accent: "amber",
+    icon: "flint",
+    accent: "ember",
+    // Flint's own brand: a class that sets the colours and the heading font (site.css), its mark, its mascot in the
+    // hero and its card for link previews.
+    brand: {
+      mark: "flint-mark-dark.svg",
+      art: { file: "flint-mascot.webp", width: 833, height: 840, alt: "Flint's mascot, a figure of dark faceted stone with ember eyes: a server in one hand, a spark above the other." },
+      card: { file: "og-flint.jpg", width: 1408, height: 704, alt: "Flint: zero-downtime deploys for Azu" },
+    },
     repo: `${GITHUB}/flint`,
     docs: `${DOCS_URL}flint/`,
     short: "Deploys to your own Linux servers over SSH: planned, resumable, and undone when a step fails.",
@@ -425,14 +432,15 @@ const window_ = ({ file, title }) => `<div class="window" data-copy>\n${bar(titl
 
 // The source of one project's page, in the same form as a file in src/pages.
 export function page(project) {
-  const { slug, name, azu } = project
+  const { slug, name, azu, brand } = project
   const others = projects.filter(other => other !== project)
-  const body = `
+  const body = `${brand ? `<div class="brand-${slug}">` : ""}
 <section class="page-hero">
   <div class="wrap">
+   <div>
     <p class="crumbs"><a href="{{root}}ecosystem/">Ecosystem</a> <span aria-hidden="true">/</span> ${name}</p>
     <div class="kit-title reveal">
-      <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
+      ${brand ? `<img class="kit-mark" src="{{root}}assets/img/${brand.mark}" width="76" height="76" alt="">` : `<div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>`}
       <h1>${name}</h1>
     </div>
     <p class="kit-tagline">${project.tagline}</p>
@@ -442,6 +450,8 @@ export function page(project) {
       <a class="btn btn-ghost" href="${project.docs}">${project.docsLabel || "Documentation"} <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
     </div>
     <ul class="hero-meta">${project.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+   </div>${brand ? `
+   <img class="brand-art" src="{{root}}assets/img/${brand.art.file}" width="${brand.art.width}" height="${brand.art.height}" alt="${brand.art.alt}">` : ""}
   </div>
 </section>
 
@@ -490,7 +500,7 @@ ${
   </div>
 </section>`
 }
-
+${brand ? "</div>" : ""}
 <section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The rest of the toolkit</p>
@@ -513,6 +523,7 @@ ${others.map(card).join("\n")}
       title: project.seo ? `${project.seo.title} · Azu Toolkit` : `${name} · The Azu Toolkit`,
       description: project.seo ? project.seo.description : `${project.tagline} ${project.short}`,
       software: { name, description: project.tagline, repo: project.repo },
+      card: brand && brand.card,
       out: `ecosystem/${slug}/index.html`,
       page: "ecosystem",
     },
@@ -576,7 +587,7 @@ const pieces = azu => [
     facts: ["Cookie · memory · Redis", "Clustered Redis"],
     does: ["The session is a class with typed properties", "Stores change without changing your code", "Reads and writes through Azu's session adapter"],
     add: "toolkit/session-install.yml", page: "{{root}}ecosystem/session/", docs: `${DOCS_URL}session/`, repo: `${GITHUB}/session` },
-  { slug: "flint", name: "flint", icon: "deploy", accent: "violet", compact: "Deploys that undo themselves when they fail.",
+  { slug: "flint", name: "flint", icon: "flint", accent: "ember", compact: "Deploys that undo themselves when they fail.",
     purpose: "Shipping: deploys containers to your own Linux servers over SSH.",
     facts: ["Linux · macOS", "Installed, not a dependency"],
     does: ["A new release without downtime, rolled back when it fails", "Databases with daily backups, and pull request previews", "An agent plans a deploy, a person approves it"],
