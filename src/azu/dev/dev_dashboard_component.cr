@@ -125,6 +125,7 @@ module Azu
 
       STYLES     = {{ read_file("#{__DIR__}/../ui/dashboard.css") }}
       SCRIPT     = {{ read_file("#{__DIR__}/dev_dashboard/dashboard.js") }}
+      EDITOR     = {{ read_file("#{__DIR__}/dev_dashboard/editor.js") }}
       DATABASE   = {{ read_file("#{__DIR__}/dev_dashboard/database.js") }}
       THEME_BOOT = {{ read_file("#{__DIR__}/../ui/theme_boot.js") }}
       ICONS      = {{ read_file("#{__DIR__}/../ui/icons.svg") }}
@@ -203,6 +204,7 @@ module Azu
             render_drawer
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
+            script { raw EDITOR }
             script { raw DATABASE }
             script { raw SCRIPT }
           end

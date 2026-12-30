@@ -1,10 +1,13 @@
 require "../cql_runner"
+require "./editor"
 
 module Azu
   module Components
     module Dashboard
       # "CQL Runner" tab: `dashboard.js` posts the snippet to `<dashboard>/cql` (`Dev::CQLRunner`).
       module CQLSection
+        include Editor
+
         CQL_HINT = "User.where(name: \"Ada\").all"
 
         private def render_cql : Nil
@@ -36,14 +39,6 @@ module Azu
               render_history "azd-cql-history", "Recent snippets"
             end
             div id: "azd-cql-result", class: "azd-sql-result", aria_live: "polite"
-          end
-        end
-
-        # A list `dashboard.js` fills from localStorage; choosing an entry puts it back in the form.
-        private def render_history(id : String, title : String) : Nil
-          label title, for: id, class: "azd-sr"
-          tag "select", id: id, class: "azd-input azd-history" do
-            option title, value: ""
           end
         end
       end

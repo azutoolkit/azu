@@ -25,8 +25,8 @@ const COMMAND = process.env.CQL_SERVER_CMD || "crystal run spec/browser/cql_app.
     const check = page.locator("#azd-sql-check");
     const options = page.locator('#azd-sql-suggest [role="option"]:visible');
     const names = () => options.evaluateAll((all) => all.map((option) => option.firstChild.textContent));
-    const painted = (kind) => page.locator(`#azd-editor .azd-sql-${kind}`).allTextContents();
-    const wrong = () => page.locator("#azd-editor .azd-editor-paint .is-wrong").allTextContents();
+    const painted = (kind) => page.locator(`#azd-sql-box .azd-sql-${kind}`).allTextContents();
+    const wrong = () => page.locator("#azd-sql-box .azd-editor-paint .is-wrong").allTextContents();
     const type = async (text) => { await area.fill(""); await area.pressSequentially(text); };
 
     // Colours and line numbers follow the text
@@ -37,14 +37,14 @@ const COMMAND = process.env.CQL_SERVER_CMD || "crystal run spec/browser/cql_app.
     assert.deepEqual(await painted("text"), ["'Ada'"]);
     assert.deepEqual(await painted("number"), ["1"]);
     assert.deepEqual(await painted("comment"), ["-- all"]);
-    assert.equal(await page.locator("#azd-editor .azd-editor-lines span").count(), 2);
+    assert.equal(await page.locator("#azd-sql-box .azd-editor-lines span").count(), 2);
     await check.getByText("The database accepts this statement.").waitFor();
 
     // A name the database does not know is underlined at its place, and the closest one put there
     await area.fill("SELECT name\nFROM peple");
     await check.getByText("no such table: peple").waitFor();
     assert.deepEqual(await wrong(), ["peple"]);
-    assert.deepEqual(await page.locator("#azd-editor .azd-editor-lines .is-wrong").allTextContents(), ["2"]);
+    assert.deepEqual(await page.locator("#azd-sql-box .azd-editor-lines .is-wrong").allTextContents(), ["2"]);
     await check.getByRole("button", { name: "Line 2, column 6" }).click();
     assert.deepEqual(await area.evaluate((el) => [el.selectionStart, el.selectionEnd]), [17, 22]);
     await check.getByRole("button", { name: "Use people" }).click();

@@ -887,7 +887,7 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (database.key(event)) { event.preventDefault(); return; }
+    if (event.defaultPrevented) return; // an editor's
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette.dialog.open ? palette.dialog.close() : openPalette();
@@ -914,8 +914,6 @@
       applyFilters();
     } else if (event.target === palette.input) {
       renderPalette();
-    } else if (database.input(event)) {
-      // the SQL editor's
     } else if (event.target.id === 'azd-rest-path') {
       renderRestParams();
     }
