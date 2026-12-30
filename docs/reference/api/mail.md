@@ -6,7 +6,8 @@ description: "Azu::Mailer, Azu::Mail::Message and the SMTP, provider API, log an
 
 `require "azu/mail"` adds email: mailers that render Jinja templates, a message type that writes its own MIME
 document, and transports that deliver it. It is opt-in (`require "azu"` alone does not load it) and needs no
-extra shard. It sends mail, over SMTP or a provider's HTTP API; it does not receive it.
+extra shard. It sends mail, over SMTP or a provider's HTTP API. To read mail others send, see
+[Mailbox](mailbox.md).
 
 <!-- prelude -->
 ```crystal

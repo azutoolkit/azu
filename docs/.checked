@@ -112,6 +112,7 @@ docs/how-to/middleware/authenticate-and-authorize.md
 docs/how-to/middleware/identify-agents.md
 docs/reference/api/auth.md
 docs/reference/api/mail.md
+docs/reference/api/mailbox.md
 docs/how-to/mail/send-email.md
 docs/reference/api/storage.md
 docs/reference/api/storage-records.md
