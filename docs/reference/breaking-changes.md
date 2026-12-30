@@ -16,11 +16,23 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 **A `validate` in a subclass no longer changes its parent.** The rules of a request contract were kept in one place for a
 class and all its subclasses, so the last `validate` for a field applied to every one of them, and `use` in a subclass
-registered the validator for the parent too. Each type now has its own: a subclass inherits its parent's rules, and its own
-`validate` for a field replaces them for itself only. If a parent or a sibling relied on a rule written in a subclass, write
-the rule there too. A subclass that includes `Azu::Request` once more was checked against its own rules only; it now inherits
-its parent's as well. The OpenAPI document now includes the constraints of a subclass, which it left out, and the contracts
-lockfile has entries for them: write it again after you update. See [Subclasses](api/request.md#subclasses).
+registered the validator for the parent too. Each type now has its own. A subclass inherits its parent's rules, and a rule
+it repeats for a field overrides that one rule, for itself only. Check these:
+
+- If a parent or a sibling relied on a rule written in a subclass, write the rule there too.
+- A `validate` in a subclass replaced every rule of the parent for that field. The parent's other rules now run as well: with
+  `gt: 0, lt: 150` in the parent and `gt: 18` in the subclass, `lt: 150` applies too. To keep a rule away from a subclass,
+  move it from the parent to the subclasses that need it.
+- A subclass that includes `Azu::Request` once more was checked against its own rules only. It now inherits its parent's.
+- The OpenAPI document now includes the constraints of a subclass, which it left out, and the contracts lockfile has entries
+  for them: write it again after you update.
+
+See [Subclasses](api/request.md#subclasses).
+
+**Rules for one field in separate `validate` calls all apply.** Before 1.30.3 the last call replaced the others, and since then
+a second call did not compile. Now only a rule the field already has, such as a second `gt:`, does not compile. If you come
+from a version before 1.30.3, rules that were dropped without a word are enforced. See
+[Several calls for one field](api/request.md#several-calls-for-one-field).
 
 **Deleting a kept file needs the table `azu_storage_variant_records`.** `Blob#purge` now deletes the resized copies of an image
 too. The migration in [Storage records](api/storage-records.md) and `azu storage:install` have always created the table; if you

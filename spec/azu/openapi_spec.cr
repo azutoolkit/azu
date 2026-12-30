@@ -991,11 +991,12 @@ module InheritedRulesSpec
     getter name : String = "Ada"
 
     validate age, gt: 0
+    validate :age, lt: 150, message: "is too old"
     validate name, size: NAMES
   end
 
   class AdultRequest < PersonRequest
-    validate age, gte: 18
+    validate age, gt: 18
   end
 
   class SeniorRequest < PersonRequest
@@ -1008,11 +1009,11 @@ private def request_properties(type : T.class) : JSON::Any forall T
   JSON.parse(Azu::OpenAPI.encode(schema))["properties"]
 end
 
-describe "validations of a subclass" do
-  it "describes the parent and each subclass by its own rules" do
-    request_properties(InheritedRulesSpec::PersonRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "exclusiveMinimum": 0}))
-    request_properties(InheritedRulesSpec::AdultRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "minimum": 18}))
-    request_properties(InheritedRulesSpec::SeniorRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "minimum": 65}))
+describe "validations in separate calls and in subclasses" do
+  it "describes every rule of a field, and the parent and each subclass by its own" do
+    request_properties(InheritedRulesSpec::PersonRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "exclusiveMinimum": 0, "exclusiveMaximum": 150}))
+    request_properties(InheritedRulesSpec::AdultRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "exclusiveMinimum": 18, "exclusiveMaximum": 150}))
+    request_properties(InheritedRulesSpec::SeniorRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "minimum": 65, "exclusiveMinimum": 0, "exclusiveMaximum": 150}))
   end
 
   it "describes a field with the rule the subclass inherits" do

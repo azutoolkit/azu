@@ -136,6 +136,7 @@ module ContractDSLSpec
 
   class LargeTransferRequest < AuditedTransferRequest
     validate amount, gt: 1000
+    validate amount, exclude: [1313], message: "is unlucky"
   end
 
   struct TransferResponse
@@ -324,7 +325,7 @@ describe Azu::Contract::Lock do
 
     entries["ContractDSLSpec::TransferRequest.amount"].text.should eq "{gt: 0}"
     entries["ContractDSLSpec::AuditedTransferRequest.amount"].text.should eq "{gt: 0}"
-    entries["ContractDSLSpec::LargeTransferRequest.amount"].text.should eq "{gt: 1000}"
+    entries["ContractDSLSpec::LargeTransferRequest.amount"].text.should eq %({exclude: [1313], message: "is unlucky"}, {gt: 1000})
     entries["openapi"].kind.should eq "openapi"
     entries["openapi"].text.should_not contain %("info")
   end

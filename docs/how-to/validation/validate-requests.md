@@ -95,12 +95,6 @@ end
 
 Validate numbers with `gt`, `gte`, `lt`, `lte` and `eq`.
 
-{% hint style="warning" %}
-Put all the rules of one field in one `validate` call. A second `validate` for the same field in the same type, such as
-`validate age, gt: 0` followed by `validate age, lt: 150`, stops the build with `age already has validation rules; put them in
-one validate call`.
-{% endhint %}
-
 ```crystal
 struct OrderLineRequest
   include Azu::Request
@@ -177,10 +171,27 @@ struct RegistrationRequest
 end
 ```
 
+The rules can also stand in separate calls, which gives each its own message. A field takes each rule once: a second
+`size:` for `password` would stop the build.
+
+```crystal
+struct PasswordRequest
+  include Azu::Request
+
+  getter password : String
+
+  def initialize(@password = "")
+  end
+
+  validate password, size: 8..128, message: "must have 8 to 128 characters"
+  validate password, match: /\d/, message: "must have a digit"
+end
+```
+
 ## Share rules with a subclass
 
-A subclass inherits the rules of its parent. A `validate` for a field the parent validates replaces the parent's rules for
-that field in the subclass, and leaves the parent and its other subclasses alone:
+A subclass inherits the rules of its parent and can add its own. When it repeats a rule the parent has for a field, its
+version overrides that one rule; the others still run, and the parent does not change:
 
 ```crystal
 class PersonRequest
@@ -192,12 +203,12 @@ class PersonRequest
   def initialize(@age = 0, @name = "")
   end
 
-  validate age, gt: 0
+  validate age, gt: 0, lt: 150
   validate name, presence: true
 end
 
 class AdultRequest < PersonRequest
-  validate age, gte: 18 # name is still required
+  validate age, gt: 18 # checks gt: 18 and lt: 150, and name is still required
 end
 ```
 

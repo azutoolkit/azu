@@ -111,9 +111,8 @@ end
 ### Comparisons
 
 Validate numbers and times with `gt`, `gte`, `lt`, `lte` and `eq`. The compared value must have the same kind of
-type as the field (an `Int32` field against an integer, a `Float64` field against a float). Put all rules for the
-same field in one `validate` call: a second one for that field in the same type does not compile
-([subclasses](#subclasses) may have their own).
+type as the field (an `Int32` field against an integer, a `Float64` field against a float). See
+[several calls for one field](#several-calls-for-one-field) for rules in separate calls.
 
 ```crystal
 struct AgeRequest
@@ -212,34 +211,66 @@ Raise when the request is invalid.
 NamedRequest.new(name: "").validate! # raises Schema::Validation::ValidationError
 ```
 
+### Several calls for one field
+
+The rules of a field can stand in one `validate` call or in several; all of them are checked. Each call has its own
+`message:`. A module the type includes can add rules too.
+
+```crystal
+module Aged
+  macro included
+    validate age, lt: 150, message: "is too old"
+  end
+end
+
+struct MemberRequest
+  include Azu::Request
+  include Aged
+
+  getter age : Int32
+
+  def initialize(@age = 0)
+  end
+
+  validate age, gt: 0, message: "is too young"
+end
+
+MemberRequest.new(0).error_messages   # => ["is too young"]
+MemberRequest.new(150).error_messages # => ["is too old"]
+```
+
+A field takes each rule once. `validate age, gt: 0` and `validate age, gt: 1` in the same type stop the build, wherever
+the two stand (a [subclass](#subclasses) may override a rule): `age already has the rule gt; a field takes each rule once`.
+
 ### Subclasses
 
-A subclass is checked against the rules of its parent as well as its own. A `validate` for a field the parent also
-validates replaces the parent's rules for that field, in the subclass only: the parent and other subclasses keep theirs.
-Repeat the parent's rules you still want.
+A subclass is checked against the rules of its parent as well as its own. A rule the parent already has for the field, such
+as a second `gt:`, overrides that one rule in the subclass: the parent's other rules for the field still run, with their
+messages, and the parent and its other subclasses do not change.
 
 ```crystal
 class PersonRequest
   include Azu::Request
 
   getter age : Int32
-  getter name : String
 
-  def initialize(@age = 0, @name = "")
+  def initialize(@age = 0)
   end
 
   validate age, gt: 0, lt: 150
-  validate name, presence: true
 end
 
 class AdultRequest < PersonRequest
-  validate age, gte: 18, lt: 150 # instead of gt: 0, lt: 150
+  validate age, gt: 18 # checks gt: 18 and lt: 150
 end
 
-PersonRequest.new(10, "Ada").valid? # => true
-AdultRequest.new(10, "Ada").valid?  # => false
-AdultRequest.new(18, "").valid?     # => false, name is still required
+PersonRequest.new(10).valid? # => true
+AdultRequest.new(10).valid?  # => false
+AdultRequest.new(150).valid? # => false
 ```
+
+The override is silent: nothing warns that the parent has the rule too. `gt:` and `gte:` are different rules, so `gte: 18`
+would run next to the parent's `gt: 0`. A subclass cannot drop a rule; move it from the parent to the subclasses that need it.
 
 The validators a parent registers with `use` always run for its subclasses too. The OpenAPI document describes each
 type by the rules that apply to it.

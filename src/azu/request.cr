@@ -102,18 +102,19 @@ module Azu
   #
   # The rules of a contract. `Schema::Validation` gives only the type that includes it the constants that hold them,
   # and a subclass would write its own into its parent's. Here every subclass has constants of its own: it is checked
-  # against the rules of its parent, except those of the fields it validates itself, and then against its own.
+  # against the rules of its parent, except those it has itself for the same field (the `gt` of `age`), and then
+  # against its own.
   module RequestValidation
-    DECLARED = {} of Nil => Nil
-
-    # Refuses a second `validate` for a field in the same type.
+    # Adds rules for a field to those the type already has. `SCHEMA_VALIDATIONS` holds the options of every call, by
+    # the name of the field: a call has a message of its own. Refuses a rule the field already has.
     macro validate(attribute, **options)
-      {% declared = ::Azu::RequestValidation::DECLARED[@type] || [] of Nil %}
-      {% if declared.includes?(attribute.id.stringify) %}
-        {% raise "#{attribute.id} already has validation rules; put them in one validate call" %}
+      {% calls = SCHEMA_VALIDATIONS[attribute.id] || [] of Nil %}
+      {% for rule in options.keys.map(&.stringify).reject(&.==("message")) %}
+        {% if calls.any?(&.keys.map(&.stringify).includes?(rule)) %}
+          {% raise "#{attribute.id} already has the rule #{rule.id}; a field takes each rule once" %}
+        {% end %}
       {% end %}
-      {% ::Azu::RequestValidation::DECLARED[@type] = declared + [attribute.id.stringify] %}
-      {% SCHEMA_VALIDATIONS[attribute] = options %}
+      {% SCHEMA_VALIDATIONS[attribute.id] = calls + [options] %}
     end
 
     macro inherit_validation
@@ -123,16 +124,23 @@ module Azu
       macro finished
         create_validator({{ @type }})
 
-        \{% names = SCHEMA_VALIDATIONS.keys.map(&.id.symbolize) %}
+        \{% own = [] of Nil %}
+        \{% for name, calls in SCHEMA_VALIDATIONS %}
+          \{% for options in calls %}
+            \{% for rule in options.keys.map(&.stringify).reject(&.==("message")) %}
+              \{% own << {name.symbolize, rule.id.symbolize} %}
+            \{% end %}
+          \{% end %}
+        \{% end %}
         # :nodoc:
         def __azu_rule_errors(replaced = Tuple.new) : Array(Schema::Error)
-          super(\{% if names.empty? %}replaced\{% else %}replaced + { \{{ names.splat }} }\{% end %}) + Validator.validate(self, replaced)
+          super(\{% if own.empty? %}replaced\{% else %}replaced + { \{{ own.splat }} }\{% end %}) + Validator.validate(self, replaced)
         end
       end
     end
 
     # The validator of the rules one type declares, written out in that type so that a rule finds the constants it
-    # names. `replaced` holds the fields a subclass has rules of its own for.
+    # names. `replaced` holds the rules a subclass has its own version of, as `{:age, :gt}`.
     macro create_validator(type_validator)
       class Validator
         def self.validate(instance, replaced = Tuple.new) : Array(::Schema::Error)
@@ -141,16 +149,16 @@ module Azu
             rules << {{ validator }}.new(instance)
           {% end %}
           rules << ::Schema::Constraint.new do |rule, errors|
-            {% for name, options in SCHEMA_VALIDATIONS %}
-              unless replaced.includes?({{ name.id.symbolize }})
+            {% for name, calls in SCHEMA_VALIDATIONS %}
+              {% for options in calls %}
                 {% for predicate, expected in options %}
                   {% unless predicate.stringify == "message" %}
-                    unless rule.{{ predicate.id }}?(instance.{{ name.id }}, {{ expected }})
-                      errors << ::Schema::Error.new({{ name.id.symbolize }}, {{ options["message"] || "Invalid field: " + name.stringify }})
+                    unless replaced.includes?({ {{ name.symbolize }}, {{ predicate.id.symbolize }} }) || rule.{{ predicate.id }}?(instance.{{ name }}, {{ expected }})
+                      errors << ::Schema::Error.new({{ name.symbolize }}, {{ options["message"] || "Invalid field: " + name.stringify }})
                     end
                   {% end %}
                 {% end %}
-              end
+              {% end %}
             {% end %}
           end
           rules.flat_map(&.valid?)
