@@ -1,4 +1,4 @@
-// Builds the shipped browser scripts from the readable sources: the Spark client, and the page script of the
+// Builds the shipped browser scripts from the readable sources: the Spark client, the direct uploads of azu/storage, and the page script of the
 // desktop shell (native/shell).
 //
 //   node build.mjs           write every artifact of SCRIPTS
@@ -17,6 +17,7 @@ import { build } from "esbuild";
 const here = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = {
   "azu-spark": "src/azu/spark/client/azu_spark.js",
+  "azu-storage": "src/azu/storage/client/azu_storage.js",
   "azu-native": "native/shell/page/azu_native.js",
 };
 
