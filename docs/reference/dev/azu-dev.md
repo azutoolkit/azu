@@ -123,6 +123,9 @@ end
 **A tab of your own**, or of a library, is a class and one call:
 
 ```crystal
+require "azu"
+require "azu/dev"
+
 class QueuePanel < Azu::Dev::Panel
   def content : Nil
     card "Queue", "clock" do
