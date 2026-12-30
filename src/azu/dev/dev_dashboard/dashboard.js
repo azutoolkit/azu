@@ -744,9 +744,11 @@
     }
   }
 
-  async function runTask(name) {
+  // Arguments left empty are not sent: the task's own default counts.
+  async function runTask(button) {
+    const given = [...button.closest('td').querySelectorAll('[data-argument]')].filter((field) => field.value !== '');
     try {
-      const { id } = await callTool('tasks/run', { name });
+      const { id } = await callTool('tasks/run', { name: button.dataset.task, arguments: given.map((field) => `${field.dataset.argument}=${field.value}`) });
       refresh(true);
       await followTask(id);
       refresh(true);
@@ -796,7 +798,7 @@
     'rest-send': sendRest,
     'rest-stop': () => restAbort?.abort(),
     'rest-curl': copyAsCommand,
-    'task-run': (el) => runTask(el.dataset.task),
+    'task-run': (el) => runTask(el),
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
     copy: copyFrom,
@@ -833,6 +835,8 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette.dialog.open ? palette.dialog.close() : openPalette();
+    } else if (event.key === 'Enter' && event.target.dataset?.argument) {
+      runTask(event.target.closest('td').querySelector('[data-action="task-run"]'));
     } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && event.target.closest?.('#azd-cql, #azd-rest')) {
       event.preventDefault();
       event.target.closest('#azd-cql') ? cql.run() : sendRest();

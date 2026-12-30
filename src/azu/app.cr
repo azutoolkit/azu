@@ -48,6 +48,8 @@ module Azu
     end
 
     getter config : Configuration
+    # The app's tasks: `app.tasks.define`, or `task` in a module that includes `Azu`.
+    getter tasks = AppTasks.new
 
     @@default : App?
     @@default_lock = Mutex.new

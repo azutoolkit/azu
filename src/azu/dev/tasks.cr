@@ -3,19 +3,13 @@ require "../../azu"
 
 module Azu
   module Dev
-    # Defines a task the dashboard's Task Runner tab offers. The block runs in a fiber of the app when someone presses
-    # Run; what it writes to `task` (an `IO`) is shown as it comes. Raises `ArgumentError` for a name already taken.
-    #
-    # ```
-    # Azu::Dev.task "users:seed", "Create ten demo users" do |task|
-    #   10.times { |i| User.create!(name: "User #{i}"); task.puts "created #{i}" }
-    # end
-    # ```
-    def self.task(name : String, description : String = "", &block : TaskRun ->) : Nil
-      Tasks.instance.define(name, description, &block)
+    # The older name of `task` in the app's module (`Azu::AppTasks`), for a program that has no such module: defines
+    # the task on `App.default`.
+    def self.task(name : String, description : String = "", &block : AppTask::Run ->) : Nil
+      App.default.tasks.define(name, description, &block)
     end
 
-    # One run of a task, and the `IO` its block writes to.
+    # One run of a task from the dashboard: its output and how it ended.
     class TaskRun < IO
       # Output past this many bytes is dropped.
       MAX_OUTPUT = 262_144
@@ -86,14 +80,9 @@ module Azu
       end
     end
 
-    # The tasks defined with `Azu::Dev.task`, and their latest runs.
+    # The latest runs of the app's tasks (`App#tasks`) the dashboard started.
     class Tasks
       MAX_RUNS = 20
-
-      record Definition, name : String, description : String, block : Proc(TaskRun, Nil)
-
-      class Unknown < Exception
-      end
 
       class Running < Exception
       end
@@ -101,21 +90,13 @@ module Azu
       class_getter instance : Tasks = Tasks.new
 
       def initialize
-        @definitions = {} of String => Definition
         @runs = Deque(TaskRun).new
         @mutex = Mutex.new
       end
 
-      def define(name : String, description : String = "", &block : TaskRun ->) : Nil
-        raise ArgumentError.new("A task needs a name") if name.blank?
-        @mutex.synchronize do
-          raise ArgumentError.new("The task #{name.inspect} is already defined") if @definitions.has_key?(name)
-          @definitions[name] = Definition.new(name, description, block)
-        end
-      end
-
-      def definitions : Array(Definition)
-        @mutex.synchronize { @definitions.values }
+      # The tasks of the app being served.
+      def definitions : Array(AppTask)
+        app.tasks.all
       end
 
       # Newest first.
@@ -128,26 +109,29 @@ module Azu
       end
 
       # Starts the task in a fiber of its own, under the configuration of the app being served. One run of a task at a
-      # time. Its SQL is tagged with the task in the Database tab.
-      def start(name : String) : TaskRun
-        definition, run = @mutex.synchronize do
-          found = @definitions[name]? || raise Unknown.new("No task is named #{name.inspect}")
-          raise Running.new("#{name} is still running") if @runs.any? { |run| run.running? && run.task == name }
-          started = TaskRun.new(Random::Secure.hex(8), name)
-          keep(started)
-          {found, started}
+      # time. Its SQL is tagged with the task in the Database tab. Raises `AppTasks::Unknown` and `AppTasks::Misused`.
+      def start(name : String, arguments : Array(String) = [] of String) : TaskRun
+        app = self.app
+        app.tasks.check(name, arguments)
+        run = @mutex.synchronize do
+          raise Running.new("#{name} is still running") if @runs.any? { |kept| kept.running? && kept.task == name }
+          TaskRun.new(Random::Secure.hex(8), name).tap { |started| keep(started) }
         end
         config = Azu.current_config
-        spawn(name: "azu-task #{name}") { Azu.with_config(config) { perform(definition, run, config) } }
+        spawn(name: "azu-task #{name}") { Azu.with_scope(app, config) { perform(app.tasks, run, arguments, config) } }
         run
       end
 
-      private def perform(definition : Definition, run : TaskRun, config : Configuration) : Nil
-        RequestContext.with("task_#{run.id}", "TASK", definition.name, "Task #{definition.name}") { definition.block.call(run) }
+      private def app : App
+        Azu.current_app || App.default
+      end
+
+      private def perform(tasks : AppTasks, run : TaskRun, arguments : Array(String), config : Configuration) : Nil
+        RequestContext.with("task_#{run.id}", "TASK", run.task, "Task #{run.task}") { tasks.run(run.task, arguments, run) }
         run.finish
       rescue ex
         run.finish(ex)
-        config.log.error(exception: ex) { "Task #{definition.name} failed" }
+        config.log.error(exception: ex) { "Task #{run.task} failed" }
       end
 
       # Forgets the oldest finished runs over the limit; a running one is always kept.

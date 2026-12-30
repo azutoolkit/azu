@@ -119,7 +119,7 @@ module Azu
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
         Tab.new("cql", "CQL Runner", "terminal", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
         Tab.new("rest", "REST Client", "send", "Tools", "Call this app's routes through its real handler chain"),
-        Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks the app defines with Azu::Dev.task"),
+        Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks of the app, from src/tasks"),
         Tab.new("config", "Config", "config", "System", "Operational switches of the running app"),
       ]
 

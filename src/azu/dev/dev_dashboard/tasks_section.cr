@@ -3,7 +3,7 @@ require "../tasks"
 module Azu
   module Components
     module Dashboard
-      # "Task Runner" tab: the tasks of `Azu::Dev.task` and their latest runs. `dashboard.js` starts one at
+      # "Task Runner" tab: the app's tasks (`Azu::AppTasks`) and their latest runs. `dashboard.js` starts one at
       # `<dashboard>/tasks/run` and follows its output at `<dashboard>/tasks/runs/<id>`.
       module TasksSection
         private def render_tasks : Nil
@@ -11,10 +11,10 @@ module Azu
           runs = Dev::Tasks.instance.runs
           card "Tasks", "play", meta: "#{tasks.size} defined" do
             if tasks.empty?
-              empty_state "No tasks defined", "Define one with Azu::Dev.task \"name\", \"what it does\" do |task| ... end.", "play"
+              empty_state "No tasks defined", "Run azu generate task users:seed, or define one in src/tasks/: task \"users:seed\", \"what it does\" do |task| ... end.", "play"
             else
               data_table "Tasks", ["Task", "Description", "Last run", ""] do
-                tasks.sort_by(&.name).each { |task| render_task_row(task, runs.find { |run| run.task == task.name }) }
+                tasks.each { |task| render_task_row(task, runs.find { |run| run.task == task.name }) }
               end
             end
           end
@@ -27,12 +27,18 @@ module Azu
           render_task_runs(runs) unless runs.empty?
         end
 
-        private def render_task_row(task : Dev::Tasks::Definition, last : Dev::TaskRun?) : Nil
+        private def render_task_row(task : AppTask, last : Dev::TaskRun?) : Nil
           tr data_filter: "#{task.name} #{task.description}" do
             td task.name, class: "azd-mono"
-            td task.description, class: "azd-wrap"
+            td class: "azd-wrap" do
+              text task.description
+              small "after #{task.needs.join(", ")}", class: "azd-muted azd-task-needs" unless task.needs.empty?
+            end
             td { last ? render_run_state(last) : text("never") }
-            td do
+            td id: "azd-task-#{task.name}", class: "azd-task-run", data_keep: nil do
+              task.arguments.each do |argument|
+                input type: "text", class: "azd-search", placeholder: argument, data_argument: argument, aria_label: "#{argument} for #{task.name}"
+              end
               button "Run", type: "button", class: "azd-btn", data_action: "task-run", data_task: task.name, aria_label: "Run #{task.name}"
             end
           end

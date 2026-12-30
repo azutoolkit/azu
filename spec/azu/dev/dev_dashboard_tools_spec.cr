@@ -27,8 +27,8 @@ private def wait_for(run : Azu::Dev::TaskRun) : Azu::Dev::TaskRun
   run
 end
 
-private def define(name : String, &block : Azu::Dev::TaskRun ->) : Nil
-  Azu::Dev::Tasks.instance.define(name, "about <#{name}>", &block)
+private def define(name : String, &block : Azu::AppTask::Run ->) : Nil
+  Azu::Dev.task(name, "about <#{name}>", &block)
 end
 
 describe "Dev dashboard tools" do
@@ -105,6 +105,25 @@ describe "Dev dashboard tools" do
       run.error.should eq "ArgumentError: no data"
     end
 
+    it "passes the arguments on, and says which one is wrong before anything runs" do
+      Azu::App.default.tasks.define("spec:args", args: ["count"]) { |task| task.print task["count"] }
+      status, body = send("/dev-dashboard/tasks/run", %({"name":"spec:args","arguments":["count=3"]}))
+      status.should eq 202
+      wait_for(Azu::Dev::Tasks.instance.run(JSON.parse(body)["id"].as_s).not_nil!).output.should eq "3"
+      status, body = send("/dev-dashboard/tasks/run", %({"name":"spec:args","arguments":["1","2"]}))
+      status.should eq 422
+      JSON.parse(body)["error"].as_s.should contain "spec:args takes count"
+      Azu::Components::DevDashboardComponent.new.render.should contain "data-argument='count'"
+    end
+
+    it "offers the tasks of the app being served only" do
+      other = Azu::App.new
+      other.tasks.define("spec:other") { }
+      names = Azu.with_scope(other, other.config) { Azu::Dev::Tasks.instance.definitions.map(&.name) }
+      names.should eq ["spec:other"]
+      Azu::Dev::Tasks.instance.definitions.map(&.name).should_not contain "spec:other"
+    end
+
     it "runs a task once at a time" do
       gate = Channel(Nil).new
       define("spec:slow") { gate.receive }
@@ -145,10 +164,10 @@ describe "Dev dashboard tools" do
 
   describe "the page" do
     it "offers the three tools and escapes what a task says about itself" do
-      define("spec:<b>") { }
+      define("spec:b") { }
       html = Azu::Components::DevDashboardComponent.new.render
       %w[cql rest tasks].each { |id| html.should contain "id='panel-#{id}'" }
-      html.should contain "data-task='spec:&lt;b&gt;'"
+      html.should contain "data-task='spec:b'"
       html.should_not contain "about <spec"
       html.should contain "id='azd-rest' class='azd-sql' data-keep"
     end

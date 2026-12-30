@@ -302,6 +302,12 @@ module Azu
       CONFIG
     end
 
+    # Defines a task of the app, run from the terminal or the dev dashboard: see `Azu::AppTasks`.
+    def self.task(name : String, description : String = "", *, args : Enumerable(String) = [] of String,
+                  needs : Enumerable(String) = [] of String, &block : Azu::AppTask::Run ->) : Nil
+      Azu::App.default.tasks.define(name, description, args, needs, &block)
+    end
+
     # Serves `Azu::App.default` with `Azu::App#default_handlers` until SIGINT or SIGTERM: `Azu::App#start`.
     def self.start
       Azu::App.default.start

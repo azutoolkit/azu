@@ -340,9 +340,12 @@ module Azu
 
       private def run_task(context : HTTP::Server::Context) : Nil
         return unless input = local_input(context)
-        respond_json(context, 202, Dev::Tasks.instance.start(input["name"]?.try(&.as_s?) || ""))
-      rescue ex : Dev::Tasks::Unknown
+        arguments = input["arguments"]?.try(&.as_a?).try(&.compact_map(&.as_s?)) || [] of String
+        respond_json(context, 202, Dev::Tasks.instance.start(input["name"]?.try(&.as_s?) || "", arguments))
+      rescue ex : AppTasks::Unknown
         respond_json(context, 404, {error: ex.message})
+      rescue ex : AppTasks::Misused
+        respond_json(context, 422, {error: ex.message})
       rescue ex : Dev::Tasks::Running
         respond_json(context, 409, {error: ex.message})
       end
