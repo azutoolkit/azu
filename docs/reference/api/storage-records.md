@@ -153,6 +153,19 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 - `Azu::Storage::DirectUploadRequest`, the request contract: `filename`, `byte_size`, `checksum` (as `Storage.checksum`) and `content_type`.
 - `Azu::Storage::DirectUploadResponse`, the JSON answer: `signed_id`, and the `url` and `headers` of the `PUT`.
 
+The request and its answer:
+
+```json
+{"filename": "me.png", "content_type": "image/png", "byte_size": 6, "checksum": "05mEggjai4CjBq8P1iuwPw=="}
+```
+
+```json
+{"signed_id": "eyJ...", "url": "https://bucket.s3...", "headers": {"Content-Type": "image/png", "Content-MD5": "05mE..."}}
+```
+
+`checksum` is the MD5 of the content in Base64. The client then sends the file to `url` with a `PUT` and these `headers`; to a path
+of the app also with the CSRF token. `azu_storage.js` does all of it; its types are in `js/azu-storage-global.d.ts`.
+
 azu has no route for it. You write the endpoint, with its access rules:
 [Upload straight to the storage service](../../how-to/file-handling/upload-directly.md).
 

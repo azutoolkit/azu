@@ -44,38 +44,60 @@ end
 A file that is too big, or of another type, is a 422. Put a limit on how often one person may ask, with
 [`Azu::Handler::Throttle`](../../reference/handlers/built-in.md#handlerthrottle): each request writes a row.
 
-## 2. Send the file
+## 2. Mark the file field
 
-The browser sends the description as JSON:
+Mount [`Azu::Storage.app`](serve-files.md): it serves the script that uploads the files.
 
-```json
-{"filename": "me.png", "content_type": "image/png", "byte_size": 6, "checksum": "05mEggjai4CjBq8P1iuwPw=="}
+```html
+<script src="/files/azu_storage.js" defer></script>
+
+<form action="/profile" method="post">
+  <!-- csrf_tag() -->
+  <input type="file" name="avatar" data-direct-upload="/direct_uploads">
+  <button>Save</button>
+</form>
 ```
 
-`checksum` is the MD5 of the content in Base64. Browsers have no MD5 of their own: use a library such as `spark-md5`. The answer:
+When the form is submitted, the script uploads the files first. It then sends the form with the signed id of each file in place
+of the file, under the same name. With `multiple` there is one value for each file: read them with an `Array(String)` in your
+request contract. A form that Spark handles works the same way: its event gets the ids.
 
-```json
-{"signed_id": "eyJ...", "url": "https://bucket.s3...", "headers": {"Content-Type": "image/png", "Content-MD5": "05mE..."}}
-```
+The CSRF token comes from the form's `csrf_tag()` or the page's `csrf_metatag()`. Only your app gets it, never the bucket.
+
+### Show the progress
+
+The field fires events, which bubble:
+
+| Event | `detail` |
+|---|---|
+| `azu-upload:start` | `file` |
+| `azu-upload:progress` | `file`, `loaded` and `total` in bytes |
+| `azu-upload:done` | `file`, `signedId` |
+| `azu-upload:error` | `file`, `error`: its `message`, the `status` of the answer, and the `body` when your endpoint refused |
 
 ```javascript
-async function upload(file, checksum, csrf) {
-  const asked = await fetch("/direct_uploads", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf },
-    body: JSON.stringify({ filename: file.name, content_type: file.type, byte_size: file.size, checksum }),
-  });
-  if (!asked.ok) throw new Error(`refused: ${asked.status}`);
-  const { signed_id, url, headers } = await asked.json();
-  const own = url.startsWith("/") ? { "X-CSRF-TOKEN": csrf } : {};
-  const sent = await fetch(url, { method: "PUT", headers: { ...headers, ...own }, body: file });
-  if (!sent.ok) throw new Error(`not stored: ${sent.status}`);
-  return signed_id;
-}
+document.addEventListener("azu-upload:progress", (event) => {
+  document.querySelector("progress").value = event.detail.loaded / event.detail.total;
+});
+document.addEventListener("azu-upload:error", (event) => {
+  event.preventDefault(); // no alert
+  document.querySelector("#problem").textContent = event.detail.error.message;
+});
 ```
 
+When an upload fails the form is not sent, and the person can try again: files that arrived are not sent twice. While files are on their way
+the form has `aria-busy="true"`.
+
+### Without a form
+
+```javascript
+const signedId = await AzuStorage.upload(file, { url: "/direct_uploads", onProgress: (loaded, total) => {} });
+```
+
+To write a client of your own, see [what it sends](../../reference/api/storage-records.md#direct-uploads).
+
 The address is good for five minutes, and for this one file: another size, type or content is refused. Pass `expires_in:` to
-change the time.
+`direct_upload!` to change the time.
 
 ## 3. Attach it
 

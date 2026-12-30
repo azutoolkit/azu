@@ -58,7 +58,7 @@ jobs:
                 playground/native_terminal/frontend/*|playground/native_terminal/package*) spark=true; code=true ;;
                 native/*) native=true; spark=true; code=true ;;
                 src/azu/native/*|spec/azu/native/*) native=true; code=true ;;
-                src/azu/spark/client/*) spark=true; code=true ;;
+                src/azu/spark/client/*|src/azu/storage/client/*) spark=true; code=true ;;
                 # The review document (a sign-off is no release); its evidence files stay code.
                 release/*.md) ;;
                 .claude/*|.github/ISSUE_TEMPLATE/*|.github/*.md|LICENSE) ;;

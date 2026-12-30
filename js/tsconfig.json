@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "files": ["azu-spark.js"]
+  "files": ["azu-spark.js", "azu-storage.js"]
 }

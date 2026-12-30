@@ -1,3 +1,4 @@
+require "../script_asset"
 require "../signed_token"
 
 module Azu
@@ -24,6 +25,11 @@ module Azu
     # :nodoc:
     # What `app` answers. `azu/storage/cql` adds its own.
     ROUTES = [] of {String, HTTP::Handler}
+
+    # The script that sends the files of a form to the service itself: `<input type="file" data-direct-upload="...">`.
+    # Built from js/azu-storage.js.
+    CLIENT_SOURCE = {{ read_file("#{__DIR__}/client/azu_storage.js") }}
+    ROUTES << {"/azu_storage.js", ScriptAsset.new(CLIENT_SOURCE).as(HTTP::Handler)}
 
     # :nodoc:
     # The path of *claims* where the app is mounted. The token is a parameter and not a part of the path, so that logs

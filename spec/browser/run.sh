@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Runs the browser tests: the security scenarios (CSRF, cross-origin POST, WebSocket origins, proxy trust), a real
 # server restart, and the Spark client (reconnect, rehydration, queue, heartbeat; event delivery; hidden-tab idle,
-# live region; compressed frames; patch engine). CI runs it in .github/workflows/browser.yml.
+# live region; compressed frames; patch engine), and the direct uploads of azu/storage. CI runs it in .github/workflows/browser.yml.
 #
 #   spec/browser/run.sh
 #
 # Needs crystal, node and playwright with chromium (npm i playwright && npx playwright install
 # chromium). Without them it prints SKIP and exits 0; SPARK_BROWSER_REQUIRED=1 makes that a failure.
 # The apps are compiled once, before the first test: playground/spark_demo/app.cr, playground/example_app.cr and
-# spec/browser/broken_playground.cr (the playground without one CSRF check, for the negative controls). Override how
-# one starts with SPARK_SERVER_CMD, PLAYGROUND_SERVER_CMD or BROKEN_PLAYGROUND_SERVER_CMD: the command gets PORT, HOST
+# spec/browser/broken_playground.cr (the playground without one CSRF check, for the negative controls) and
+# spec/browser/storage_app.cr. Override how
+# one starts with SPARK_SERVER_CMD, PLAYGROUND_SERVER_CMD, BROKEN_PLAYGROUND_SERVER_CMD or STORAGE_SERVER_CMD: the command gets PORT, HOST
 # and the settings of the scenario (SPARK_HEARTBEAT_INTERVAL, TRUSTED_PROXIES, ...) in its environment; a docker
 # wrapper must forward them, and should stop its container when the command ends: the test kills only its own process
 # group. CHROMIUM_PATH overrides the browser and PLAYWRIGHT_MODULE the module. It is not part of `crystal spec`.
@@ -34,10 +35,11 @@ app() {
 app SPARK_SERVER_CMD playground/spark_demo/app.cr
 app PLAYGROUND_SERVER_CMD playground/example_app.cr
 app BROKEN_PLAYGROUND_SERVER_CMD spec/browser/broken_playground.cr
+app STORAGE_SERVER_CMD spec/browser/storage_app.cr
 
 # Every script runs also when one fails, so that one run reports them all.
 failed=0
-for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch; do
+for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch storage_upload; do
   echo "== $test"
   node "spec/browser/$test.cjs" || failed=1
 done
