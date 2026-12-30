@@ -93,6 +93,27 @@ describe "Dev dashboard Database tab backed by the query store" do
     dashboard_page.should contain("CQL performance monitoring is not active")
   end
 
+  it "says which queries are slow, repeated within their request or failed" do
+    store.enabled = true
+    threshold = Azu.current_config.database.n_plus_one_threshold
+    threshold.times { |i| add_query(store, "SELECT * FROM posts WHERE user_id = #{i}") }
+    add_query(store, "SELECT * FROM posts WHERE user_id = 99", request: "req-2") # the same statement once elsewhere
+    add_query(store, "SELECT pg_sleep(1)", ms: 120.0)
+    add_query(store, "INSERT INTO nope", error: "relation does not exist")
+
+    html = dashboard_page
+    flags = html.scan(/<tr data-filter='([^']*)' data-flags='([^']*)'/).to_h { |row| {row[1], row[2]} }
+    flags["SELECT * FROM posts WHERE user_id = 0"].should eq "n1"
+    flags["SELECT * FROM posts WHERE user_id = 99"].should eq ""
+    flags["SELECT pg_sleep(1)"].should eq "slow"
+    flags["INSERT INTO nope"].should eq "failed"
+
+    list = html[html.index!("data-flag-list='queries'")..]
+    counts = list.scan(/data-flag='([^']*)'[^>]*>[^<]*<span class='azd-count'>(\d+)</).first(4).to_h { |chip| {chip[1], chip[2].to_i} }
+    counts.should eq({"" => threshold + 3, "slow" => 1, "n1" => threshold, "failed" => 1})
+    html.should contain "data-action='show' data-tab='database' data-flag='n1'>Queries<"
+  end
+
   it "shows recorded queries with their request, call site and timing badge" do
     store.enabled = true
     add_query(store, "SELECT * FROM users WHERE id = 1", ms: 2.0)

@@ -23,7 +23,7 @@ module Azu
         POOL_WAIT_NOTICE_MS = 1.0
 
         record SlowQuery, sql : String, ms : Float64, rows : Int64, at : Time,
-          request : String? = nil, caller : String? = nil, pool_wait_ms : Float64 = 0.0, error : String? = nil
+          request : String? = nil, caller : String? = nil, pool_wait_ms : Float64 = 0.0, error : String? = nil, request_id : String? = nil
         record QueryPattern, sql : String, executions : Int32, avg_ms : Float64, score : Float64
         record NPlusOneIssue, severity : String, message : String
 
@@ -77,9 +77,26 @@ module Azu
           [] of NPlusOneIssue
         end
 
+        RECENT_QUERIES = 200
+
         # Newest first: the statements an ORM integration (`azu/cql`) recorded, with their request.
-        def recent_queries(limit : Int32 = 40) : Array(QueryMetric)
+        def recent_queries(limit : Int32 = RECENT_QUERIES) : Array(QueryMetric)
           QueryStore.instance.queries(0_i64, limit).reverse
+        end
+
+        # What a recorded statement can be found by: `slow`, `n1` (one of a statement repeated within its request) and
+        # `failed`.
+        def query_flags(query : QueryMetric) : Array(String)
+          flags = [] of String
+          flags << "slow" if query.duration_ms >= Azu.current_config.database.slow_query_ms
+          flags << "n1" if repeated_queries.includes?({query.request_id, query.normalized_sql})
+          flags << "failed" if query.error?
+          flags
+        end
+
+        private getter repeated_queries : Set({String?, String}) do
+          QueryAnalysis.n_plus_one(store_queries, Azu.current_config.database.n_plus_one_threshold)
+            .map { |alert| {alert.request_id, alert.normalized_sql} }.to_set
         end
 
         def database_transactions(limit : Int32 = 15) : Array(TransactionMetric)
@@ -162,7 +179,7 @@ module Azu
             .map do |query|
               request = [query.method, query.path].compact.join(" ").presence
               SlowQuery.new(query.sql, query.duration_ms, query.rows || 0_i64, Time.unix_ms(query.started_ms),
-                request, query.caller, query.pool_wait_ms, query.error)
+                request, query.caller, query.pool_wait_ms, query.error, query.request_id)
             end
         end
 

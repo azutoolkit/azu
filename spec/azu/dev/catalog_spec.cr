@@ -52,7 +52,11 @@ module CatalogSpecShop
       include Azu::Request
       getter title : String = ""
       getter tags : Array(String) = [] of String
-      validate title, presence: true
+      getter state : String = "draft"
+      getter rating : Int32 = 1
+      validate title, presence: true, size: 2..50
+      validate state, in: ["draft", "published"]
+      validate rating, gte: 1
     end
 
     struct IndexEndpoint
@@ -134,6 +138,16 @@ describe Catalog do
     catalog.endpoints.map { |found| {found.id, found.access} }.should eq [
       {"GET /posts", "public"}, {"POST /posts", "role editor"}, {"GET /users", "none declared"},
     ]
+  end
+
+  it "gives the rules of a field, and leaves an enum to its type" do
+    fields = Catalog.new(config, adapter).endpoints.find!(&.method.==("POST")).fields.to_h { |field| {field.name, field} }
+
+    fields["title"].rules.should eq "minLength 2, maxLength 50"
+    fields["rating"].rules.should eq "minimum 1"
+    fields["tags"].rules.should be_nil
+    fields["state"].rules.should be_nil
+    fields["state"].type.should eq %("draft" | "published")
   end
 
   it "names a service by its namespace, without the application's own" do
@@ -277,6 +291,7 @@ describe Azu::Handler::DevDashboard do
       status.should eq 200
       page.should contain "id='azd-map'"
       page.should contain "CatalogSpecShop::Posts::CreateEndpoint"
+      page.should contain "minLength 2, maxLength 50"
 
       status, body = get.call("/catalog.json", "evil.example.com")
       status.should eq 403

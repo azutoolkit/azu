@@ -51,24 +51,30 @@ module Azu
         private def render_recent_queries : Nil
           return unless provider.store_backed?
           queries = provider.recent_queries
-          card "Recent queries", "logs", meta: "newest first, with the request that ran them" do
+          card "Recent queries", "logs", meta: "the newest #{DatabaseData::RECENT_QUERIES}, with the request that ran them" do
             if queries.empty?
               empty_state "No queries recorded yet", "Hit an endpoint that talks to the database.", "database"
             else
-              data_table "Recent queries", ["Time", "SQL", "Rows", "Request", "Call site"] do
-                queries.each { |query| render_recent_query(query) }
+              flags = queries.map { |query| provider.query_flags(query) }
+              flag_list "queries", "Which queries to show", queries.size, query_flag_counts(flags) do
+                data_table "Recent queries", ["Time", "SQL", "Rows", "Request", "Call site"] do
+                  queries.each_with_index { |query, index| render_recent_query(query, flags[index]) }
+                end
               end
             end
           end
         end
 
-        private def render_recent_query(query : QueryMetric) : Nil
-          tr data_filter: query.sql do
-            td do
-              badge query_status(query.duration_ms), Format.ms(query.duration_ms)
-              badge Status::Bad, "Error" if query.error?
-              paragraph "waited #{Format.ms(query.pool_wait_ms)} for a connection", class: "azd-muted" if query.pool_wait_ms >= DatabaseData::POOL_WAIT_NOTICE_MS
-            end
+        QUERY_FLAGS = {"slow" => "Slow", "n1" => "N+1", "failed" => "Failed"}
+
+        private def query_flag_counts(flags : Array(Array(String))) : Hash(String, {String, Int32})
+          counts = flags.flatten.tally
+          QUERY_FLAGS.map { |flag, name| {flag, {name, counts.fetch(flag, 0)}} }.to_h
+        end
+
+        private def render_recent_query(query : QueryMetric, flags : Array(String)) : Nil
+          tr data_filter: query.sql, data_flags: flags.join(' ') do
+            td { render_query_time(query, flags) }
             td class: "azd-mono azd-wrap" do
               text query.sql
               copy_button "SQL", query.sql
@@ -79,11 +85,18 @@ module Azu
             end
             td query.rows.try(&.to_s) || "-"
             td class: "azd-wrap" do
-              text [query.method, query.path].compact.join(" ").presence || "-"
+              trace_link provider.trace_url(query.request_id), [query.method, query.path].compact.join(" ").presence || "-"
               paragraph query.endpoint.to_s, class: "azd-muted" if query.endpoint
             end
             td query.caller || "-", class: "azd-mono azd-wrap"
           end
+        end
+
+        private def render_query_time(query : QueryMetric, flags : Array(String)) : Nil
+          badge query_status(query.duration_ms), Format.ms(query.duration_ms)
+          badge Status::Bad, "Error" if query.error?
+          badge Status::Warn, "N+1" if flags.includes?("n1")
+          paragraph "waited #{Format.ms(query.pool_wait_ms)} for a connection", class: "azd-muted" if query.pool_wait_ms >= DatabaseData::POOL_WAIT_NOTICE_MS
         end
 
         private def render_database_transactions : Nil
@@ -197,7 +210,12 @@ module Azu
               span "waited #{Format.ms(query.pool_wait_ms)} for a connection", class: "azd-muted" if query.pool_wait_ms >= DatabaseData::POOL_WAIT_NOTICE_MS
               time Format.clock(query.at), datetime: query.at.to_rfc3339, class: "azd-muted"
             end
-            paragraph [query.request, query.caller].compact.join(" at "), class: "azd-muted azd-mono" if query.request || query.caller
+            if query.request || query.caller
+              paragraph class: "azd-muted azd-mono" do
+                query.request.try { |request| trace_link provider.trace_url(query.request_id), request }
+                query.caller.try { |place| text query.request ? " at #{place}" : place }
+              end
+            end
             paragraph query.error.to_s, class: "azd-muted" if query.error
             code_block query.sql, "SQL"
             open_in_editor query.sql

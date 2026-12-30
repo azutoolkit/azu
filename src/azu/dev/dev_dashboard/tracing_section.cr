@@ -3,7 +3,7 @@ require "./data_provider"
 module Azu
   module Components
     module Dashboard
-      # "Performance Tracing" tab: where request time goes. Latency histogram,
+      # "Performance Tracing" tab: where request time goes (a single request is in the Requests tab). Latency histogram,
       # slowest requests drawn as proportional bars, per-endpoint statistics, the
       # profiler spans and the GC heap trend. Everything is derived from the
       # retained request window and the DevelopmentTools singletons.
@@ -11,7 +11,6 @@ module Azu
         private abstract def provider : DashboardDataProvider
 
         private def render_tracing : Nil
-          render_traces
           div class: "azd-grid azd-two" do
             render_histogram
             render_slowest_requests
@@ -63,7 +62,7 @@ module Azu
           li data_filter: "#{request.method} #{request.path} #{request.endpoint}" do
             span class: "azd-bar-label" do
               verb_chip request.method
-              span request.path, class: "azd-trunc"
+              span(class: "azd-trunc") { trace_link provider.trace_url(request.request_id), request.path }
             end
             bar request.processing_time * 100.0 / {slowest_ms, 0.001}.max, Status.latency(request.processing_time)
             span Format.ms(request.processing_time), class: "azd-bar-value"

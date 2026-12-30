@@ -4,6 +4,7 @@ require "../ui/format"
 require "../ui/status"
 require "./dev_dashboard/database_data"
 require "./error_store"
+require "./trace"
 
 module Azu
   module Dev
@@ -43,9 +44,10 @@ module Azu
 
       # One titled group of key/value rows inside a log entry's inspector.
       record Pane, title : String, rows : Array(Tuple(String, String))
-      # `link` is the exception page of a request that failed with a server error, while the dashboard keeps it.
+      # `link` is the exception page of a request that failed with a server error, while the dashboard keeps it, and
+      # `trace` the page of what a request did.
       record LogEntry, time : Time, level : Level, tag : String, message : String,
-        status : Int32?, duration_ms : Float64?, panes : Array(Pane), link : String? = nil do
+        status : Int32?, duration_ms : Float64?, panes : Array(Pane), link : String? = nil, trace : String? = nil do
         # Plain-text rendering, used both for clipboard copies and as the search haystack.
         def to_text : String
           String.build do |io|
@@ -69,6 +71,13 @@ module Azu
 
       def initialize(@metrics : PerformanceMetrics, @start_time : Time, @log : ::Log,
                      @errors : ErrorStore = ErrorStore.instance, @path : String = Handler::DevDashboard::DEFAULT_PATH)
+      end
+
+      private getter trace_ids : Hash(String, String) { TraceStore.instance.by_request }
+
+      # The page of what a request did, nil when it was not traced or its trace is no longer kept.
+      def trace_url(request_id : String?) : String?
+        request_id.try { |id| trace_ids[id]? }.try { |trace| "#{@path}/traces/#{trace}" }
       end
 
       def uptime : Time::Span
@@ -112,6 +121,34 @@ module Azu
         false # analyze_leak raises until the first snapshot exists
       end
 
+      # Whether requests are recorded into the metrics shown here and, if not, why.
+      enum Monitoring
+        Recording
+        # There is no monitor: `PERFORMANCE_MONITORING` is not set.
+        Off
+        # There is one, but it is not in the handler chain.
+        NotMounted
+        # The one in the handler chain records into metrics of its own.
+        OtherMonitor
+      end
+
+      getter monitoring : Monitoring do
+        config = Azu.current_config
+        mounted = config.handlers.select(Handler::PerformanceMonitor)
+        if !requests.empty? || mounted.any?(&.metrics.same?(@metrics))
+          Monitoring::Recording
+        elsif !mounted.empty?
+          Monitoring::OtherMonitor
+        else
+          config.performance_monitor ? Monitoring::NotMounted : Monitoring::Off
+        end
+      end
+
+      # Whether there is a request to judge the app's health by. Without one `health_score` is 100, which says nothing.
+      def measured? : Bool
+        !requests.empty?
+      end
+
       # --- Requests ---------------------------------------------------------
 
       # The retained request window, oldest first.
@@ -134,6 +171,18 @@ module Azu
       def requests_per_second : Float64
         seconds = (Time.utc - @metrics.start_time).total_seconds
         seconds > 0 ? stats.total_requests / seconds : 0.0
+      end
+
+      # Requests that ended within the last minute.
+      def requests_last_minute : Int32
+        since = Time.utc - 1.minute
+        first = requests.rindex { |request| request.timestamp < since }
+        requests.size - (first ? first + 1 : 0)
+      end
+
+      # How many of the requests were answered with a 4xx, and how many with a 5xx.
+      getter failures : {client: Int32, server: Int32} do
+        {client: requests.count { |request| 400 <= request.status_code < 500 }, server: requests.count(&.status_code.>=(500))}
       end
 
       # Durations (ms) of the newest requests, oldest first.
@@ -318,11 +367,12 @@ module Azu
 
       # Things worth the developer's attention, most severe first.
       def insights : Array(Insight)
-        [error_insight, latency_insight, n_plus_one_insight, cache_insight, slow_query_insight].compact.sort_by!(&.status).reverse!
+        [error_insight, kept_error_insight, latency_insight, n_plus_one_insight, cache_insight, slow_query_insight].compact.sort_by!(&.status).reverse!
       end
 
+      # The nearest rank: with few requests a high percentile is the slowest one, not the one before it.
       private def percentile(sorted : Array(Float64), quantile : Float64) : Float64
-        sorted[(quantile * (sorted.size - 1)).to_i]
+        sorted[((quantile * sorted.size).ceil.to_i - 1).clamp(0, sorted.size - 1)]
       end
 
       # Off Linux there is no /proc, so ask `ps` (one short-lived process per render).
@@ -349,9 +399,9 @@ module Azu
           Pane.new("Response", [
             {"Status", request.status_code.to_s}, {"Duration", Format.ms(request.processing_time)},
             {"Memory before", Format.megabytes(request.memory_before)}, {"Memory after", Format.megabytes(request.memory_after)},
-            {"Memory delta", Format.megabytes(request.memory_delta)},
+            {"GC heap change (whole process)", Format.megabytes(request.memory_delta)},
           ]),
-        ], error_link(request))
+        ], error_link(request), trace_url(request.request_id))
       end
 
       private def error_link(request : PerformanceMetrics::RequestMetric) : String?
@@ -395,6 +445,13 @@ module Azu
         return if rate <= 2
 
         Insight.new(rate > 5 ? Status::Bad : Status::Warn, rate > 5 ? "High error rate detected" : "Elevated error rate", "#{Format.percent(rate)} of requests are failing", "logs")
+      end
+
+      # The errors the Errors tab keeps with or without a monitor; with one, `error_insight` speaks for them.
+      private def kept_error_insight : Insight?
+        return if measured?
+        count = @errors.groups.sum(&.count)
+        Insight.new(Status::Bad, "Server errors since boot", "#{count} recorded, each with its exception page", "errors") if count > 0
       end
 
       private def latency_insight : Insight?

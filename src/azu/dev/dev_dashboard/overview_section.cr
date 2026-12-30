@@ -10,15 +10,15 @@ module Azu
         private abstract def provider : DashboardDataProvider
 
         private def render_overview : Nil
+          render_setup(provider.monitoring) unless provider.monitoring.recording?
           render_attention
           div class: "azd-grid azd-kpis" do
-            render_uptime_kpi
-            render_memory_kpi
+            render_traffic_kpi
             render_latency_kpi
-            render_routes_kpi
+            render_failures_kpi
+            render_queries_kpi
           end
           div class: "azd-grid azd-cards" do
-            render_traffic_card
             render_errors_card
             render_cache_summary
             render_database_summary
@@ -27,15 +27,46 @@ module Azu
           end
         end
 
+        MONITORING_COMMAND = "PERFORMANCE_MONITORING=true crystal run src/server.cr"
+        MOUNT_SNIPPET      = <<-CRYSTAL
+          if monitor = Azu::CONFIG.performance_monitor
+            handlers.unshift monitor
+          end
+          handlers.unshift Azu::Handler::DevDashboard.new
+          CRYSTAL
+        SHARED_SNIPPET = <<-CRYSTAL
+          handlers.unshift monitor # the Azu::Handler::PerformanceMonitor of yours
+          handlers.unshift Azu::Handler::DevDashboard.new(metrics: monitor.metrics)
+          CRYSTAL
+
+        # Why the request panels are empty, and what fills them.
+        private def render_setup(monitoring : Dev::DashboardSnapshot::Monitoring) : Nil
+          card "Requests are not recorded", "alert" do
+            case monitoring
+            when .off?
+              paragraph "Request monitoring is off. Start the app with it on:"
+              code_block MONITORING_COMMAND, "command"
+              paragraph "The monitor must also be in the handler chain, behind the dashboard:"
+              code_block MOUNT_SNIPPET, "handler setup"
+            when .not_mounted?
+              paragraph "Request monitoring is on, but the monitor is not in the handler chain. Put it behind the dashboard:"
+              code_block MOUNT_SNIPPET, "handler setup"
+            else
+              paragraph "The monitor in the handler chain is not the one this dashboard reads. Give the dashboard its metrics:"
+              code_block SHARED_SNIPPET, "handler setup"
+            end
+            paragraph "Errors, queries, routes and configuration are shown either way.", class: "azd-muted"
+          end
+        end
+
         private def render_attention : Nil
-          score = provider.health_score
           insights = provider.insights
           section class: "azd-card azd-attention" do
-            render_health_ring(score, Status.floor(score.to_f, 90.0, 70.0))
+            render_health_ring
             div class: "azd-attention-body" do
-              h3 insights.empty? ? "All systems nominal" : "#{insights.size} #{insights.size == 1 ? "item needs" : "items need"} attention"
+              h3 attention_title(insights.size)
               if insights.empty?
-                paragraph "No errors, slow responses or query problems in the recorded traffic."
+                paragraph provider.measured? ? "No errors, slow responses or query problems in the recorded traffic." : "The score appears with the first recorded request."
               else
                 ul class: "azd-insights" do
                   insights.first(5).each { |insight| render_insight(insight) }
@@ -45,7 +76,20 @@ module Azu
           end
         end
 
-        private def render_health_ring(score : Int32, status : Status) : Nil
+        private def attention_title(count : Int32) : String
+          return "#{count} #{count == 1 ? "item needs" : "items need"} attention" if count > 0
+          provider.measured? ? "All systems nominal" : "Nothing measured yet"
+        end
+
+        private def render_health_ring : Nil
+          unless provider.measured?
+            raw %(<svg class="azd-ring" viewBox="0 0 64 64" role="img" aria-label="Health score not available">) +
+                %(<circle class="azd-ring-track" cx="32" cy="32" r="26"/><text x="32" y="37" text-anchor="middle">n/a</text></svg>)
+            return
+          end
+
+          score = provider.health_score
+          status = Status.floor(score.to_f, 90.0, 70.0)
           circumference = 2 * Math::PI * 26
           raw %(<svg class="azd-ring #{status.css}" viewBox="0 0 64 64" role="img" aria-label="Health score #{score} out of 100">) +
               %(<circle class="azd-ring-track" cx="32" cy="32" r="26"/>) +
@@ -64,20 +108,14 @@ module Azu
           end
         end
 
-        private def render_uptime_kpi : Nil
-          kpi "Uptime", "clock" do
-            kpi_value Format.uptime(provider.uptime), caption: "Since #{provider.start_time.to_s("%b %-d, %H:%M:%S")} UTC"
-          end
-        end
-
-        private def render_memory_kpi : Nil
-          rss = provider.rss_bytes
-          heap = Format.megabytes(provider.runtime.heap)
-          leak = provider.memory_leak_suspected?
-          kpi "Memory (RSS)", "memory", leak ? Status::Warn : nil, "Possible leak" do
-            kpi_value rss.try { |bytes| (bytes / 1024.0 / 1024.0).round(1).to_s }, "MB",
-              caption: rss ? "GC heap #{heap}" : "RSS unavailable on this OS - GC heap #{heap}"
-            sparkline provider.memory_series, "GC heap samples"
+        private def render_traffic_kpi : Nil
+          kpi "Traffic", "logs", opens: {"requests", ""} do
+            if provider.measured?
+              kpi_value Format.number(provider.requests_last_minute), "req/min", caption: "#{Format.number(provider.stats.total_requests)} recorded"
+              sparkline provider.traffic_series, "Requests over time"
+            else
+              kpi_value nil, caption: "No requests recorded yet"
+            end
           end
         end
 
@@ -85,12 +123,14 @@ module Azu
           latency = provider.latency
           status = latency.try { |stats| Status.latency(stats.p99) }
           wording = status.try(&.pick("Fast", "Slow", "Spike")) || ""
-          kpi("Latency", "tracing", status, wording) do
+          slow = provider.requests.any?(&.processing_time.>=(Dev::TraceStore::SLOW_MS))
+          kpi("Latency", "tracing", status, wording, opens: {"requests", slow ? "slow" : ""}) do
             if latency
               div class: "azd-kpi-pair" do
                 kpi_value(*Format.ms_parts(latency.p50), caption: "p50")
-                kpi_value(*Format.ms_parts(latency.p99), caption: "p99")
+                kpi_value(*Format.ms_parts(latency.p95), caption: "p95")
               end
+              paragraph "p99 #{Format.ms(latency.p99)}", class: "azd-kpi-sub"
               sparkline provider.latency_series, "Latency of the newest requests"
             else
               kpi_value nil, caption: "No requests recorded yet"
@@ -98,20 +138,37 @@ module Azu
           end
         end
 
-        private def render_routes_kpi : Nil
-          routes = provider.routes
-          kpi "Active routes", "routes" do
-            kpi_value routes.size.to_s, caption: routes.empty? ? "No routes registered" : routes.group_by { |route| route["method"] }.map { |verb, group| "#{group.size} #{verb}" }.join(" / ")
+        # The server's failures apart from the requests it refused, which may well be right.
+        private def render_failures_kpi : Nil
+          failed = provider.failures
+          status = failed[:server] > 0 ? Status::Bad : zero_is_good(failed[:client], Status::Warn)
+          opens = {"requests", status.pick("", "4xx", "5xx")}
+          kpi "Failed requests", "alert", provider.measured? ? status : nil, status.pick("Clear", "Refused", "Failing"), opens: opens do
+            if provider.measured?
+              div class: "azd-kpi-pair" do
+                kpi_value Format.number(failed[:server]), caption: "5xx, the app failed"
+                kpi_value Format.number(failed[:client]), caption: "4xx, it refused"
+              end
+            else
+              kpi_value nil, caption: "No requests recorded yet"
+            end
           end
         end
 
-        private def render_traffic_card : Nil
-          card "Traffic", "tracing" do
-            facts do
-              fact "Requests", Format.number(provider.stats.total_requests)
-              fact "Throughput", "#{provider.requests_per_second.round(2)} req/s"
+        private def render_queries_kpi : Nil
+          db = provider.database_stats
+          status = db.n_plus_one > 0 ? Status::Bad : zero_is_good(db.slow, Status::Warn)
+          opens = {"database", status.pick("", "slow", "n1")}
+          kpi "Queries", "database", db.active ? status : nil, status.pick("Clear", "Slow", "N+1"), opens: opens do
+            if db.active
+              div class: "azd-kpi-pair" do
+                kpi_value db.n_plus_one.to_s, caption: "N+1 patterns"
+                kpi_value db.slow.to_s, caption: "slow queries"
+              end
+              paragraph "#{Format.number(db.queries)} recorded, #{Format.ms(db.avg_ms)} on average", class: "azd-kpi-sub"
+            else
+              kpi_value nil, caption: "Queries are not recorded"
             end
-            sparkline provider.traffic_series, "Requests over time"
           end
         end
 
@@ -119,6 +176,8 @@ module Azu
           rate = provider.stats.error_rate
           errors = provider.recent_errors
           card "Errors", "alert" do
+            next empty_state("n/a", "No requests recorded yet.", "alert") unless provider.measured?
+
             facts do
               fact("Error rate") { badge Status.ceiling(rate, 1.0, 5.0), Format.percent(rate) }
               fact "Failed requests", Format.number(provider.stats.error_requests)
@@ -191,12 +250,25 @@ module Azu
           runtime = provider.runtime
           card "Runtime", "config" do
             facts do
+              fact "Uptime", Format.uptime(provider.uptime)
+              fact "Started", "#{provider.start_time.to_s("%b %-d, %H:%M:%S")} UTC"
+              fact("Memory (RSS)") { render_memory }
+              fact "GC heap", Format.megabytes(runtime.heap)
+              fact "Routes", provider.routes.size.to_s
               fact "Crystal", runtime.crystal
               fact "Environment", runtime.environment
               fact "Process ID", runtime.pid.to_s
-              fact "GC heap", Format.megabytes(runtime.heap)
             end
+            sparkline provider.memory_series, "GC heap samples"
           end
+        end
+
+        private def render_memory : Nil
+          if provider.memory_leak_suspected?
+            badge Status::Warn, "Possible leak"
+            text " "
+          end
+          text provider.rss_bytes.try { |bytes| Format.megabytes(bytes) } || "unavailable on this OS"
         end
       end
     end

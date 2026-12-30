@@ -114,6 +114,7 @@
 }
 .azd .azd-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .azd .azd-link { min-height: 24px; padding: 0 4px; border: 0; background: none; color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; }
+.azd td a.azd-link { padding: 0; }
 .azd .azd-link:hover { text-decoration-color: currentColor; }
 
 /* ---------- 3. Shell: sidebar, header, panels ---------- */
@@ -232,6 +233,13 @@
 
 .azd .azd-kpi { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
 .azd .azd-kpi-head .azd-badge { margin-left: auto; }
+/* The button of a card that opens a tab covers the card. */
+.azd .azd-kpi:has(> .azd-kpi-head .azd-kpi-open) { position: relative; }
+.azd .azd-kpi:has(> .azd-kpi-head .azd-kpi-open):hover { border-color: var(--border-strong); }
+.azd .azd-kpi-open { padding: 0; border: 0; background: none; }
+.azd .azd-kpi-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.azd .azd-kpi-open:focus-visible { outline: none; }
+.azd .azd-kpi-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
 .azd .azd-kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .azd .azd-kpi-value { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .azd .azd-kpi-value.is-na { color: var(--faint); font-size: 22px; font-weight: 600; letter-spacing: 0; }
@@ -283,7 +291,7 @@
 
 .azd .azd-code { position: relative; }
 .azd .azd-code pre {
-  max-height: 180px; overflow: auto; padding: 10px 40px 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  max-height: 180px; margin: 0; overflow: auto; padding: 10px 40px 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--hover); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .azd .azd-code .azd-icon-btn { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; }
@@ -405,6 +413,14 @@
 .azd .azd-bar-value { color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
 .azd .azd-bar { height: 10px; overflow: hidden; border-radius: 999px; background: var(--track); }
 .azd .azd-bar-fill { height: 100%; border-radius: inherit; background: var(--c, var(--chart)); }
+
+/* A list narrowed by its buttons, and the rows of requests, which open wherever they are clicked. */
+.azd .azd-flag-list { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.azd .azd-flag-list > .azd-scroll { margin: 0 -16px -16px; border-top: 1px solid var(--border); }
+.azd .azd-trace-row { position: relative; }
+.azd .azd-trace-row [data-action="trace"]::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+.azd .azd-trace-row:focus-within { background: var(--hover); }
+.azd .azd-log-link { display: flex; flex-wrap: wrap; gap: 12px; grid-column: 1 / -1; }
 
 /* A trace's own page: one row per operation, its bar placed where it ran. */
 .azd .azd-trace-page { display: flex; flex-direction: column; gap: 16px; }
@@ -559,6 +575,18 @@
 .azd .azd-palette-empty { padding: 18px; color: var(--muted); text-align: center; }
 .azd .azd-palette-hint { padding: 8px 16px; border-top: 1px solid var(--border); color: var(--faint); font-size: 12px; }
 
+/* One trace, over the right side of the page. */
+.azd .azd-drawer {
+  width: min(860px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--border-strong);
+  background: var(--bg); color: inherit; overflow: hidden;
+}
+.azd .azd-drawer[open] { display: flex; flex-direction: column; }
+.azd .azd-drawer::backdrop { background: rgb(0 0 0 / 0.6); }
+.azd .azd-drawer-head { display: flex; align-items: center; justify-content: space-between; flex: none; height: 56px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--border); }
+.azd .azd-drawer-body { flex: 1; min-height: 0; padding: 20px; overflow-y: auto; }
+.azd .azd-drawer-body:focus { outline: none; }
+.azd .azd-drawer-body > * { flex: none; }
+
 .azd .azd-toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 200; max-width: calc(100vw - 32px); padding: 9px 16px; transform: translateX(-50%);
   border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--glass-solid); font-weight: 500;
@@ -619,10 +647,12 @@
   .azd .azd-btn, .azd .azd-icon-btn, .azd .azd-tab, .azd .azd-route, .azd .azd-meter-fill, .azd .azd-bar-fill { transition: background-color 0.15s, color 0.15s, width 0.4s ease; }
   .azd .azd-panel.is-active { animation: azd-fade 0.18s ease-out; }
   .azd .azd-toast:not(:empty) { animation: azd-appear 0.15s ease-out; }
+  .azd .azd-drawer[open] { animation: azd-slide 0.16s ease-out; }
   .azd .azd-palette[open] .azd-palette-box { animation: azd-pop 0.14s ease-out; }
 }
 @keyframes azd-appear { from { opacity: 0; } }
 @keyframes azd-fade { from { opacity: 0; transform: translateY(4px); } }
+@keyframes azd-slide { from { opacity: 0; transform: translateX(24px); } }
 @keyframes azd-pop { from { opacity: 0; transform: scale(0.98) translateY(-6px); } }
 
 @media (prefers-reduced-motion: reduce) {

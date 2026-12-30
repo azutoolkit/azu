@@ -42,7 +42,7 @@ module Azu::Dev
                    database: database.active ? "enabled" : "unavailable",
                    components: config.performance_enabled? ? "enabled" : "unavailable",
                    profiler: config.performance_profiling_enabled? ? "enabled" : "disabled"},
-        health:   {score: health_score, insights: insights.map { |i| {status: i.status.to_s, message: i.message, detail: i.detail, section: i.tab} }},
+        health:   {score: health_score, measured: measured?, insights: insights.map { |i| {status: i.status.to_s, message: i.message, detail: i.detail, section: i.tab} }},
         requests: {total: stats.total_requests, failed: stats.error_requests, error_rate: stats.error_rate,
                    rps: requests_per_second, p50_ms: lat.try(&.p50), p95_ms: lat.try(&.p95), p99_ms: lat.try(&.p99),
                    recent_errors: recent_errors.first(10).map { |request| {method: request.method, path: Env.redact_url(request.path)[0, 512], status: request.status_code} }},

@@ -3,32 +3,47 @@ require "../trace"
 module Azu
   module Components
     module Dashboard
-      # The "Traces" card of the Performance Tracing tab: the kept requests and jobs, each with a link to its waterfall.
+      # "Requests" tab: the kept requests and jobs, to narrow by how they went. Each opens its waterfall, in the drawer
+      # beside the list or, without the script, on a page of its own (`TracePage`).
       module TracesSection
-        TRACE_ROWS = 50
-
         abstract def path : String
 
         private def render_traces : Nil
           traces = Dev::Traces.enabled? ? Dev::TraceStore.instance.traces : [] of Dev::Trace
-          card "Traces", "tracing", meta: traces.empty? ? nil : traces_meta(traces.size) do
-            if traces.empty?
+          card "Requests and jobs", "logs", meta: traces.empty? ? nil : "the newest #{Dev::TraceStore::MAX_TRACES}, and slow or failed ones longer" do
+            if !Dev::Traces.enabled?
+              empty_state "Traces are off", "config.traces.enabled is false. The Logs tab still lists the requests, without what they did.", "logs"
+            elsif traces.empty?
               empty_state "No traces recorded yet",
-                "Each request the PerformanceMonitor handler sees is kept here with its queries, cache reads, mail and calls, in development.", "tracing"
+                "Each request the PerformanceMonitor handler sees is kept here with its queries, cache reads, mail and calls.", "logs"
             else
-              data_table "Requests and jobs, newest first", ["Request or job", "Result", "Duration", "What it did", "At", ""] do
-                traces.first(TRACE_ROWS).each { |trace| render_trace_row(trace) }
+              flag_list "requests", "Which requests to show", traces.size, trace_flag_counts(traces) do
+                data_table "Requests and jobs, newest first", ["Request or job", "Result", "Duration", "What it did", "At", ""] do
+                  traces.each { |trace| render_trace_row(trace) }
+                end
               end
             end
           end
         end
 
-        private def traces_meta(kept : Int32) : String
-          kept > TRACE_ROWS ? "the newest #{TRACE_ROWS} of #{kept}" : "#{kept} kept"
+        TRACE_FLAGS = {"5xx" => "5xx", "4xx" => "4xx", "slow" => "Slow", "n1" => "N+1", "job" => "Jobs"}
+
+        private def trace_flag_counts(traces : Array(Dev::Trace)) : Hash(String, {String, Int32})
+          counts = traces.flat_map { |trace| trace_flags(trace) }.tally
+          TRACE_FLAGS.map { |flag, name| {flag, {name, counts.fetch(flag, 0)}} }.to_h
+        end
+
+        private def trace_flags(trace : Dev::Trace) : Array(String)
+          flags = [] of String
+          flags << "#{trace.status.try(&.//(100))}xx" if trace.status
+          flags << "slow" if trace.slow?
+          flags << "n1" if trace.spans.any?(&.repeated?)
+          flags << "job" if trace.kind.job?
+          flags
         end
 
         private def render_trace_row(trace : Dev::Trace) : Nil
-          tr data_filter: "#{trace.name} #{trace.endpoint} #{trace.request_id} #{trace.error}" do
+          tr class: "azd-trace-row", data_filter: "#{trace.name} #{trace.endpoint} #{trace.request_id} #{trace.error}", data_flags: trace_flags(trace).join(' ') do
             td { trace_label trace.method, trace.kind.job? ? trace.name : trace.path }
             td { trace_result(trace) }
             td Format.ms(trace.duration || 0.0), class: "azd-num"
@@ -40,7 +55,7 @@ module Azu
               end
             end
             td trace.at.to_local.to_s("%H:%M:%S"), class: "azd-mono"
-            td { a "Open", href: "#{path}/traces/#{trace.id}", class: "azd-link", aria_label: "Open the trace of #{trace.name}" }
+            td { a "Open", href: "#{path}/traces/#{trace.id}", class: "azd-link", data_action: "trace", aria_label: "Open the trace of #{trace.name}" }
           end
         end
 
@@ -105,14 +120,15 @@ module Azu
               script { raw DevDashboardComponent::THEME_BOOT }
               raw DevDashboardComponent::ICONS
               header class: "azd-top" do
-                a href: "#{@path}#tracing", class: "azd-brand" do
+                a href: "#{@path}#requests", class: "azd-brand" do
                   icon "gem"
                   text "Azu"
                   span "Dev", class: "azd-brand-tag"
                 end
               end
+              # The dashboard's drawer shows what is in here, without the link back.
               main class: "azd-main azd-trace-page" do
-                a "Back to the traces", href: "#{@path}#tracing", class: "azd-link"
+                a "Back to the requests", href: "#{@path}#requests", class: "azd-link azd-trace-back"
                 trace ? render_page(trace) : render_missing
               end
             end
