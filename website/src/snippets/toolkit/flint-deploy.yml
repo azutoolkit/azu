@@ -1,0 +1,12 @@
+service: shop
+image: ghcr.io/acme/shop
+registry: { server: ghcr.io, username: acme, password: { secret: REGISTRY_TOKEN } }
+ssh: { user: deploy }
+roles:
+  web: { hosts: [203.0.113.10], port: 4000 }
+  worker: { hosts: [203.0.113.10], command: ["./shop", "worker"] }
+proxy: { host: shop.example.com }
+env:
+  clear: { CRYSTAL_ENV: production }
+  secret: [DATABASE_URL, CSRF_SECRET]
+migrate: { command: ["./shop", "db:migrate"] }

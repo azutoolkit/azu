@@ -107,6 +107,9 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    `-bank`, which are about the panel on the right, at 920x900), `deviceScaleFactor: 2`, `colorScheme: "dark"`.
 10. `native-window` is `docs/assets/native/window.png` of `azutoolkit/azu_cli` (an installed app on Linux), saved as
     lossless WebP. When that image is retaken, convert it again.
+11. `flint-deploy` and `flint-undo` are flint 0.1.0 in a pseudo-terminal of 92 columns (steps 2 and 3), typed in a checkout of
+    the app in Flint's `spec/e2e/app`, with the two servers of its `spec/e2e/lab.py`. The second one deploys the app's mode
+    `bad-worker`.
 
 The files are 9 to 207 KB, about 3.2 MB together. Keep a new one under about 250 KB.
 
@@ -131,7 +134,7 @@ light one. The choice is kept in `localStorage` (`azu-theme`) and applied by the
 
 ## Toolkit pages
 
-`lib/toolkit.mjs` has one entry per toolkit project (CQL, JoobQ, Authly, Session, Azu CLI). Each entry becomes a
+`lib/toolkit.mjs` has one entry per toolkit project (CQL, JoobQ, Authly, Session, Azu CLI, Flint). Each entry becomes a
 page under `ecosystem/<slug>/` and a footer link. The cards of the ecosystem page (`grid()`) and the compact ones of
 the home page (`compact()`) come from `pieces()`, which also has Azu (its facts come from `shard.yml`), http2 and schema
 (no page of their own: they link to GitHub). Their code
@@ -180,5 +183,5 @@ goes to the page on the docs portal (`lib/docs.mjs`). The links in `features.md`
 ## Docs portal
 
 `portal/` builds <https://azutoolkit.org/docs/> with VitePress from the `docs/` folder of each toolkit
-repository (Azu, CQL, JoobQ, Authly, Session, CLI, Authority, Vintage, Northstar Ledger). The pages stay in those repositories; see
+repository (Azu, CQL, JoobQ, Authly, Session, CLI, Flint, Authority, Vintage, Northstar Ledger). The pages stay in those repositories; see
 `portal/README.md`.
