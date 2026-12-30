@@ -257,7 +257,7 @@ module Azu
         blob? || raise NotFound.new("The #{@owner.record_type} has no #{@name}")
       end
 
-      delegate filename, content_type, byte_size, metadata, url, download, read, to: blob
+      delegate filename, content_type, byte_size, metadata, url, redirect_path, proxy_path, download, read, to: blob
 
       # Under the lock of `attach`, so of two at the same time the later one stays.
       protected def settle(attachment : Attachment) : Nil

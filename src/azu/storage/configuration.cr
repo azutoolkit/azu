@@ -18,6 +18,17 @@ module Azu
       @lock = Mutex.new(:reentrant)
       @chosen = false
 
+      # The `Cache-Control` of a file that goes through the app (`Blob#proxy_path`). A cache that others use too, a CDN, needs
+      # `"public, max-age=31536000, immutable"`; say so only when every such file may be seen by who has its address.
+      property proxy_cache_control : String = "private, max-age=3600"
+
+      # Signs the addresses of files, from `STORAGE_SECRET`. Another one makes every address invalid.
+      property secret : String { Env.secret("STORAGE_SECRET", Azu.strict_environment?) }
+
+      # :nodoc:
+      # The app that answers for the files, once `Storage.app` has built it.
+      property serving : App?
+
       # The service new files go to.
       def service : Service
         @lock.synchronize { @service ||= add(Configuration.service_from(Env.fetch?("STORAGE_URL"))) }
@@ -77,6 +88,7 @@ module Azu
       def check_boot!(strict : Bool) : Nil
         service
         return unless strict
+        secret if serving
         return if service.durable? && (@chosen || Env.fetch?("STORAGE_URL").presence)
         raise Azu::Configuration::BootError.new("Uploaded files would be lost: set STORAGE_URL (s3://bucket?region=eu-west-1, gcs://bucket, or disk:/path on a volume) or config.storage.service")
       end
@@ -84,7 +96,7 @@ module Azu
   end
 
   class Configuration
-    getter storage : Storage::Configuration = Storage::Configuration.new
+    property storage : Storage::Configuration = Storage::Configuration.new
 
     # Adds storage to the boot checks. A test process is exempt whatever `env` a spec gave this configuration.
     def check_boot : Nil

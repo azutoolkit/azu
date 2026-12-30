@@ -66,11 +66,11 @@ A new `avatar` takes the place of the one before, whose file is deleted. A new d
 
 ```crystal
 def avatar_address(user : User) : String?
-  user.avatar.url if user.avatar.attached?
+  user.avatar.redirect_path if user.avatar.attached?
 end
 ```
 
-The disk has no addresses. Stream the content there with `user.avatar.download { |chunk| ... }`.
+This needs `Azu::Storage.app` in your routes: see [Serve kept files](serve-files.md).
 
 ## 5. List many records
 

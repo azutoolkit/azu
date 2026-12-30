@@ -32,7 +32,8 @@ end
 
 ## 3. Give it back
 
-An address of the provider spares your app the transfer. The disk has none, so stream the content there:
+An address of the provider spares your app the transfer. For the disk it is a path of your app, which
+[`Azu::Storage.app`](serve-files.md) answers:
 
 ```crystal
 def address(key : String, filename : String) : String

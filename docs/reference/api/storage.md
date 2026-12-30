@@ -35,7 +35,7 @@ Google Cloud Storage holds one part (8 MiB) at a time.
 | `read(key)` | `Bytes` | the whole content, for a file known to be small |
 | `delete(key)` | `Nil` | a file that is not there is no error |
 | `exist?(key)` | `Bool` | |
-| `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; S3 and Google Cloud Storage only |
+| `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; for the disk and the memory a path of the app, once `Azu::Storage.app` is mounted |
 | `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; S3 and Google Cloud Storage only |
 | `name` / `name=` | `String` | what `config.storage[name]` finds it by: `disk`, `memory`, `s3`, `gcs`, `mirror` unless you set it |
 
@@ -71,6 +71,8 @@ A copy that fails is logged and does not undo the upload.
 | Signature | Returns | Notes |
 |---|---|---|
 | `Azu::Storage.service` | `Service` | the current app's `config.storage.service` |
+| `Azu::Storage.app` | `App` | serves files at signed addresses: [Serve kept files](../../how-to/file-handling/serve-files.md) |
+| `Azu::Storage.safe_disposition(wanted, content_type)` | `String` | `"attachment"` for a type that could run scripts |
 | `Azu::Storage.generate_key` | `String` | 28 random lowercase letters and digits |
 | `Azu::Storage.checksum(io_or_content)` | `String` | the MD5 in Base64, the value of a `Content-MD5` header |
 | `Azu::Storage.content_disposition(disposition, filename)` | `String` | a header value for any file name |
@@ -80,6 +82,8 @@ A copy that fails is logged and does not undo the upload.
 | Option | Type | Default | Environment variable |
 |---|---|---|---|
 | `config.storage.service` | `Storage::Service` | from `STORAGE_URL` | `STORAGE_URL` |
+| `config.storage.secret` | `String` | random outside production and staging, an error there | `STORAGE_SECRET` |
+| `config.storage.proxy_cache_control` | `String` | `private, max-age=3600` | |
 | `config.storage.add(service)` | `Storage::Service` | | |
 | `config.storage[name]` | `Storage::Service` | | |
 

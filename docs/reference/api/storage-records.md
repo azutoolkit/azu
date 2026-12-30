@@ -92,7 +92,9 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
 | `download(range = nil, &)` | `Nil` | as [`Service#download`](storage.md) |
 | `read` | `Bytes` | the whole content, for a file known to be small |
-| `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address; S3 and Google Cloud Storage only |
+| `redirect_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that goes on to the file; needs [`Azu::Storage.app`](../../how-to/file-handling/serve-files.md) |
+| `proxy_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that gives the file itself; needs the same |
+| `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address of the provider, or for the disk a path of the app |
 | `service` | `Service` | the service that has the file, by `service_name` |
 
 - `filename` is what the visitor sent without directories and control characters, 255 characters at most. Escape it where you print it.
@@ -130,8 +132,8 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 | `detach` | `Nil` | detaches and keeps the blobs |
 | `reload` | `self` | asks the database again; a record remembers its files |
 
-`One` also has `blob`, `blob?`, `attachment?`, `filename`, `content_type`, `byte_size`, `metadata`, `url`, `download` and
-`read`. `blob` and those after `attachment?` raise `Storage::NotFound` when nothing is attached. `Many` is an
+`One` also has `blob`, `blob?`, `attachment?`, `filename`, `content_type`, `byte_size`, `metadata`, `url`,
+`redirect_path`, `proxy_path`, `download` and `read`. `blob` and those after `attachment?` raise `Storage::NotFound` when nothing is attached. `Many` is an
 `Enumerable(Attachment)` with `size`, `empty?`, `blobs` and `purge(attachment_id)`.
 
 `record_type` is the name of the class. When you rename the class, update the rows.

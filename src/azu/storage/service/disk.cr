@@ -7,6 +7,8 @@ module Azu
       # A directory: `STORAGE_URL=disk:storage`. `ab12...` is the file `ab/12/ab12...`, so that no directory grows with
       # the number of files. Only the owner can read them, and nothing serves the directory: keep it outside `public`.
       class Disk < Service
+        include Local
+
         getter root : String
 
         def initialize(root : String | Path)
@@ -55,6 +57,10 @@ module Azu
           File.file?(path_for(key))
         end
 
+        def size(key : String) : Int64
+          open(key, &.size.to_i64)
+        end
+
         # Where the file of *key* is, whether there is one or not.
         def path_for(key : String) : String
           Storage.check_key!(key)
@@ -64,7 +70,7 @@ module Azu
           File.join(@root, shard[0, 2], shard[2, 2], file)
         end
 
-        private def open(key : String, & : File ->) : Nil
+        private def open(key : String, & : File -> T) : T forall T
           file = begin
             File.new(path_for(key))
           rescue File::NotFoundError
