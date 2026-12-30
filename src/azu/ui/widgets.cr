@@ -164,6 +164,59 @@ module Azu
           end
         end
 
+        # The parts of a tab, one shown at a time: a row of buttons, then `part` for each. *tab* is the tab's id; the open
+        # part is in the address (`#catalog/data`) and stays open through a refresh.
+        private def part_tabs(tab : String, parts : Hash(String, {String, Int32?}), &block : String ->) : Nil
+          div class: "azd-seg azd-parts", role: "group", aria_label: "Parts of this page" do
+            parts.each_with_index do |(part, (name, count)), index|
+              button type: "button", class: "azd-seg-btn", data_action: "part", data_tab: tab, data_part: part, aria_pressed: index == 0 ? "true" : "false" do
+                text name
+                span count.to_s, class: "azd-count" if count
+              end
+            end
+          end
+          parts.each_key do |part|
+            div(id: "azd-#{tab}-#{part}", class: "azd-view", data_part_of: "#{tab}/#{part}") { block.call(part) }
+          end
+        end
+
+        # One box of a `workflow`. `notes` are the lines under its name, each with the state it is in.
+        record FlowStep, name : String, about : String, status : Status, state : String, notes : Array({Status, String}) = [] of {Status, String}
+
+        # What happens one after the other, drawn as boxes with arrows between them; they wrap where the page is narrow.
+        private def workflow(description : String, steps : Array(FlowStep)) : Nil
+          ol class: "azd-flow", aria_label: description do
+            steps.each do |step|
+              li class: "azd-flow-step", data_status: step.status.to_s.downcase do
+                div class: "azd-flow-head" do
+                  strong step.name, class: "azd-mono"
+                  badge step.status, step.state
+                end
+                paragraph step.about unless step.about.empty?
+                step.notes.each { |status, note| span note, class: "azd-flow-note", data_status: status.to_s.downcase }
+              end
+            end
+          end
+        end
+
+        # A labelled field of a dialog's form, with a hint under its name.
+        private def form_field(name : String, hint : String, &block : ->) : Nil
+          label class: "azd-field" do
+            span name, class: "azd-field-name"
+            small hint, class: "azd-muted"
+            block.call
+          end
+        end
+
+        # What a dialog's form ends with: why it was refused, Cancel, and the button that sends it.
+        private def render_dialog_actions(submit : String) : Nil
+          paragraph "", class: "azd-sql-error", data_problem: nil, role: "alert", hidden: nil
+          div class: "azd-dialog-actions" do
+            button "Cancel", type: "button", class: "azd-btn", data_action: "dialog-close"
+            button submit, type: "submit", class: "azd-btn azd-btn-primary"
+          end
+        end
+
         private def empty_state(title : String, hint : String, icon_name : String = "check") : Nil
           div class: "azd-empty" do
             icon icon_name

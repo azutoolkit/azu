@@ -37,7 +37,7 @@ module Azu
             td { last ? render_run_state(last) : text("never") }
             td id: "azd-task-#{task.name}", class: "azd-task-run", data_keep: nil do
               task.arguments.each do |argument|
-                input type: "text", class: "azd-search", placeholder: argument, data_argument: argument, aria_label: "#{argument} for #{task.name}"
+                input type: "text", class: "azd-search azd-input", placeholder: argument, data_argument: argument, aria_label: "#{argument} for #{task.name}"
               end
               button "Run", type: "button", class: "azd-btn", data_action: "task-run", data_task: task.name, aria_label: "Run #{task.name}"
             end

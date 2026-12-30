@@ -8,6 +8,10 @@ require "./dev_dashboard_component"
 require "./error_store"
 require "./local_request"
 require "./tasks"
+require "./settings"
+require "./flags"
+require "./sign_in"
+require "./example"
 require "./mail_preview_page"
 require "./panel"
 require "./cql_runner"
@@ -62,6 +66,8 @@ module Azu
         CSRF.exempt("#{@path}/cql")
         CSRF.exempt("#{@path}/tasks/run")
         CSRF.exempt("#{@path}/panels/run")
+        CSRF.exempt("#{@path}/settings")
+        CSRF.exempt("#{@path}/features")
         if !serving?
           @log.warn { "Handler::DevDashboard was built in the #{Azu.current_config.env.to_s.downcase} environment: it only serves in development and passes every request on" }
         elsif monitored.nil?
@@ -83,8 +89,11 @@ module Azu
         when "#{@path}/tasks/run"    then run_task(context)
         when "#{@path}/mail/preview" then render_mail_preview(context)
         when "#{@path}/panels/run"   then run_panel(context)
+        when "#{@path}/settings"     then change_setting(context)
+        when "#{@path}/features"     then change_feature(context)
         when "#{@path}/errors.json"  then respond_errors(context)
         when "#{@path}/catalog.json" then respond_catalog(context)
+        when "#{@path}/example.json" then respond_example(context)
         when "#{@path}/traces.json"  then respond_traces(context)
         else
           if id = path.lchop?("#{@path}/errors/")
@@ -94,7 +103,8 @@ module Azu
           elsif id = path.lchop?("#{@path}/tasks/runs/")
             respond_task_run(context, id)
           else
-            call_next(context)
+            refusal = Dev::SignIn.apply(context)
+            refusal ? respond_json(context, 403, {error: refusal}) : call_next(context)
           end
         end
       rescue ex : Exception
@@ -348,6 +358,60 @@ module Azu
         respond_json(context, 422, {error: ex.message})
       rescue ex : Dev::Tasks::Running
         respond_json(context, 409, {error: ex.message})
+      end
+
+      # Shows one setting, or saves another value for it (`Dev::Settings`). Kept by nobody on the way.
+      private def change_setting(context : HTTP::Server::Context) : Nil
+        context.response.headers["Cache-Control"] = "no-store"
+        return unless input = local_input(context)
+        settings = Dev::Settings.new
+        name = input["name"]?.try(&.as_s?) || ""
+        case input["action"]?.try(&.as_s?)
+        when "show"     then respond_json(context, 200, {secret: settings.reveal(name)})
+        when "save"     then respond_json(context, 200, {message: saved_words(name, settings.save(name, input["secret"]?.try(&.as_s?) || ""))})
+        when "generate" then respond_json(context, 200, {message: saved_words(name, settings.generate(name))})
+        else                 respond_json(context, 400, {error: "The action is show, save or generate"})
+        end
+      rescue ex : Dev::Settings::Refused | Env::ParseError
+        respond_json(context, 422, {error: ex.message})
+      end
+
+      private def saved_words(name : String, file : String) : String
+        "#{name} is saved in #{file}. Restart the app to use it (azu dev does that by itself)."
+      end
+
+      # What the REST client fills in for the route `?method=&path=`.
+      private def respond_example(context : HTTP::Server::Context) : Nil
+        return if page_refused?(context, json: true)
+        query = context.request.query_params
+        example = Dev::Example.for(query["method"]? || "", query["path"]? || "")
+        example ? respond_json(context, 200, example) : respond_json(context, 404, {error: "The app has no such route"})
+      end
+
+      private def change_feature(context : HTTP::Server::Context) : Nil
+        return unless input = local_input(context)
+        name = input["name"]?.try(&.as_s?) || ""
+        message = case action = input["action"]?.try(&.as_s?) || ""
+                  when "create"             then create_feature(name, input)
+                  when "on", "off", "reset" then switch_feature(name, action)
+                  end
+        return respond_json(context, 200, {message: message}) if message
+        respond_json(context, 400, {error: "The action is create, on, off or reset"})
+      rescue ex : Dev::Flags::Refused
+        respond_json(context, 422, {error: ex.message})
+      end
+
+      private def create_feature(name : String, input : JSON::Any) : String
+        Dev::Flags.new.create(name, default: input["default"]?.try(&.as_bool?) || false,
+          percentage: input["percentage"]?.try(&.as_i?), description: input["description"]?.try(&.as_s?))
+      end
+
+      private def switch_feature(name : String, action : String) : String
+        control = Instrumentation.feature_control
+        known = Instrumentation.feature_flags.try(&.call.any? { |flag| flag.name == name })
+        raise Dev::Flags::Refused.new("No feature is named #{name.inspect}") unless control && known
+        control.switch(name, action == "reset" ? nil : action == "on")
+        action == "reset" ? "#{name} follows its definition again" : "#{name} is #{action} for everyone"
       end
 
       # What a button of an added panel asks for (`Dev::Panel#perform`).

@@ -169,7 +169,7 @@ describe "Dev dashboard tools" do
       %w[cql rest tasks].each { |id| html.should contain "id='panel-#{id}'" }
       html.should contain "data-task='spec:b'"
       html.should_not contain "about <spec"
-      html.should contain "id='azd-rest' class='azd-sql' data-keep"
+      html.should contain "id='azd-rest' class='azd-rest' data-keep"
     end
 
     it "offers the three ways to run CQL, and refuses any other" do

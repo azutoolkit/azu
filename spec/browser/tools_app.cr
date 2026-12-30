@@ -1,0 +1,62 @@
+# The app of dashboard_tools.cjs: a small project in a folder of its own, with an access rule, a flag, a task and settings.
+#
+#   crystal run spec/browser/tools_app.cr
+require "file_utils"
+require "../../src/azu"
+PROJECT = File.tempname("azu-tools-app")
+FileUtils.mkdir_p(File.join(PROJECT, "src/initializers"))
+Dir.cd(PROJECT)
+File.write(".gitignore", ".env\n.env.local\n")
+File.write(".env", "PAYMENT_API_KEY=sk-first\nSTORE_NAME=corner\n")
+File.write(".env.example", "PAYMENT_API_KEY=\nMAILER_TOKEN=\n")
+Process.run("git", ["init", "-q"])
+Azu::Env.load_all
+require "../../src/azu/dev"
+require "../../src/azu/features"
+
+module ToolsApp
+  include Azu
+
+  struct NewOrder
+    include Azu::Request
+    getter id : Int64 = 0_i64
+    getter email : String = ""
+    getter quantity : Int32 = 1
+    getter note : String?
+    validate email, presence: true, match: /@/
+    validate quantity, gte: 2
+  end
+
+  struct Order
+    include JSON::Serializable
+    getter id : Int64
+    getter email : String
+    getter by : String?
+
+    def initialize(@id, @email, @by)
+    end
+  end
+
+  struct Orders::UpdateEndpoint
+    include Azu::Endpoint(NewOrder, Azu::Response::Json(Order))
+
+    put "/orders/:id", requires: Azu::Access.role(:clerk), summary: "Change an order"
+
+    def call : Azu::Response::Json(Order)
+      Azu::Response::Json.new(Order.new(params["id"].to_i64, new_order.email, context.principal.try(&.id)))
+    end
+  end
+
+  configure do |config|
+    config.auth.enabled = true
+    config.auth.roles = [:guest, :clerk]
+  end
+
+  task "orders:count", "Counts the orders", args: ["state"] { |task| task.puts "3 #{task["state"]}" }
+end
+
+Azu::Features.define :new_checkout, description: "The checkout in one page"
+
+ToolsApp.start [
+  Azu::Handler::DevDashboard.new, Azu::Handler::Rescuer.new, Azu::Handler::Authentication.new(Azu::CONFIG),
+] of HTTP::Handler

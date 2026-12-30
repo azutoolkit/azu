@@ -120,7 +120,7 @@ module Azu
         Tab.new("cql", "CQL Runner", "terminal", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
         Tab.new("rest", "REST Client", "send", "Tools", "Call this app's routes through its real handler chain"),
         Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks of the app, from src/tasks"),
-        Tab.new("config", "Config", "config", "System", "Operational switches of the running app"),
+        Tab.new("config", "Config", "config", "System", "The secrets and settings of the app, and what it runs with"),
       ]
 
       STYLES     = {{ read_file("#{__DIR__}/../ui/dashboard.css") }}
@@ -203,6 +203,8 @@ module Azu
             end
             render_palette
             render_drawer
+            render_setting_dialog
+            render_flag_dialog
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
             script { raw EDITOR }

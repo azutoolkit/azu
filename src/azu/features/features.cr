@@ -79,6 +79,18 @@ module Azu
 
     register
     Instrumentation.feature_flags = -> { registry.flags }
+
+    private class Control < Instrumentation::FeatureControl
+      def define(name : String, default : Bool, percentage : Int32?, description : String?) : Nil
+        Features.define(name, default: default, percentage: percentage, description: description)
+      end
+
+      def switch(name : String, enabled : Bool?) : Nil
+        enabled.nil? ? Features.reset(name) : Features.registry.switch(name, enabled)
+      end
+    end
+
+    Instrumentation.feature_control = Control.new
   end
 
   class Configuration

@@ -33,6 +33,7 @@
     query: '',
     methods: new Set(), // HTTP verbs the route list is limited to (empty = all)
     levelsOff: new Set(['debug']), // log levels currently hidden
+    parts: {}, // the open part of each tab that has parts (see `part_tabs`)
     flags: {}, // the flag each `[data-flag-list]` is narrowed to ('' or missing = all)
     auto: store.get('auto') !== 'off',
     updatedAt: Date.now(),
@@ -48,7 +49,9 @@
   // What follows a tab's name in the address: the open table, or the requests that are shown.
   function addressOf(id) {
     if (id === 'database') return database.route();
-    return id === 'requests' && state.flags.requests ? `/${state.flags.requests}` : '';
+    if (id === 'requests') return state.flags.requests ? `/${state.flags.requests}` : '';
+    const part = $$(`[data-action="part"][data-tab="${CSS.escape(id)}"]`).findIndex((el) => el.dataset.part === state.parts[id]);
+    return part > 0 ? `/${state.parts[id]}` : ''; // the first is what a tab opens with
   }
 
   function selectTab(id, { focus = false, hash = true } = {}) {
@@ -151,6 +154,20 @@
       }).catch((error) => { console.warn(`azu dashboard: ${box.dataset.chart} not drawn`, error); });
     });
   }
+
+  function showPart(tab, part) {
+    const buttons = $$(`[data-action="part"][data-tab="${CSS.escape(tab)}"]`);
+    if (!buttons.length) return;
+    const open = buttons.find((el) => el.dataset.part === part) || buttons[0];
+    state.parts[tab] = open.dataset.part;
+    buttons.forEach((el) => el.setAttribute('aria-pressed', String(el === open)));
+    $$('[data-part-of]').forEach((el) => {
+      const [of, name] = el.dataset.partOf.split('/');
+      if (of === tab) el.hidden = name !== state.parts[tab];
+    });
+  }
+
+  const showParts = () => new Set($$('[data-action="part"]').map((el) => el.dataset.tab)).forEach((tab) => showPart(tab, state.parts[tab]));
 
   // Arrow keys move between tabs (roving tabindex, automatic activation).
   function tabKey(event) {
@@ -272,7 +289,7 @@
     const el = $('#azd-toast');
     el.textContent = message;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.textContent = ''; }, 1800);
+    toastTimer = setTimeout(() => { el.textContent = ''; }, Math.max(1800, message.length * 60));
   }
 
   async function copyText(text) {
@@ -492,6 +509,7 @@
       });
       database.refreshed();
       cql.start();
+      showParts();
       selectTab(state.tab, { hash: false });
       syncToggles();
       applyFilters();
@@ -562,43 +580,82 @@
   // ---------- tools: REST client ----------
   const REST_SHOWN = 1000000; // characters of a response body that are shown
   let restAbort = null;
+  let restExamples = []; // of the route that was picked
   const restField = (name) => $(`#azd-rest-${name}`);
   const restHistory = () => renderHistory(restField('history'), 'rest', (entry) => `${entry.method} ${entry.path}`);
 
   // One input per `:param` or `*glob` in the path; values already typed stay.
-  function renderRestParams() {
+  function renderRestParams(values = {}) {
     const box = restField('params');
     if (!box) return;
     const typed = Object.fromEntries($$('input', box).map((input) => [input.dataset.param, input.value]));
     const names = [...restField('path').value.matchAll(/\/([:*]\w+)/g)].map((found) => found[1]);
-    if (names.join() === Object.keys(typed).join()) return;
     box.replaceChildren(...names.map((name) => {
-      const field = sqlNode('div', '', 'azd-rest-field');
-      const title = sqlNode('label', name);
+      const field = sqlNode('label', name, 'azd-rest-param');
       const input = document.createElement('input');
       input.id = `azd-rest-param-${name.slice(1)}`;
       input.className = 'azd-input azd-mono';
       input.dataset.param = name;
-      input.value = typed[name] || '';
-      title.htmlFor = input.id;
-      field.append(title, input);
+      input.value = values[name.slice(1)] ?? typed[name] ?? '';
+      field.append(input);
       return field;
     }));
   }
 
-  function fillRest({ method, path, query = '', body = '' }) {
-    restField('method').value = method;
-    restField('path').value = path;
+  function fillRest({ method, path, params = {}, query = '', body = '' }) {
+    if (method) restField('method').value = method;
+    if (path) restField('path').value = path;
     restField('query').value = query;
     restField('body').value = body;
-    renderRestParams();
+    renderRestParams(params);
+    showRestPart(body || !query ? 'body' : 'query');
+  }
+
+  function showRestPart(part) {
+    $$('[data-rest-part]').forEach((el) => el.classList.toggle('is-off', el.dataset.restPart !== part));
+    $$('[data-action="rest-part"]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.part === part)));
+  }
+
+  // Fills in a route: its first example and who may call it. What is typed meanwhile is not overwritten.
+  async function pickRoute(method, path) {
+    const route = `${method} ${path}`;
+    restField('route').value = route;
+    fillRest({ method, path });
+    showExamples([]);
+    const untouched = () => restField('route').value === route && restField('path').value === path && !restField('body').value && !restField('query').value;
+    try {
+      const example = await callTool(`example.json?${new URLSearchParams({ method, path })}`);
+      if (!untouched()) return;
+      showExamples(example.variants);
+      restField('roles').value = example.roles.join(' ');
+      restField('scopes').value = example.scopes.join(' ');
+      restField('mfa').checked = example.mfa;
+      restField('access').textContent = `Who may call it: ${example.access}`;
+      restField('access').hidden = false;
+      fillRest(example.variants[0]);
+    } catch { /* a route without a description is filled in by hand */ }
+  }
+
+  function showExamples(variants) {
+    restExamples = variants;
+    const select = restField('example');
+    select.replaceChildren(select.options[0], ...variants.map((variant, i) => new Option(variant.name, i)));
+    select.disabled = !variants.length;
+    select.value = variants.length ? '0' : '';
   }
 
   function tryRoute(button) {
     selectTab('rest');
-    fillRest({ method: button.dataset.verb, path: button.dataset.path });
-    restField('route').value = `${button.dataset.verb} ${button.dataset.path}`;
-    ($('input', restField('params')) || restField('path')).focus();
+    pickRoute(button.dataset.verb, button.dataset.path);
+    $('[data-action="rest-send"]').focus();
+  }
+
+  // Who the request is from, for `Dev::SignIn`; ASCII, since it goes in a header.
+  function signIn() {
+    if (!restField('signed').checked) return null;
+    const words = (name) => restField(name).value.split(/[\s,]+/).filter(Boolean);
+    const person = { name: restField('name').value.trim(), roles: words('roles'), scopes: words('scopes'), mfa: restField('mfa').checked };
+    return JSON.stringify(person).replace(/[\u007f-\uffff]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
   }
 
   const lines = (text, separator) => text.split('\n').filter((line) => line.trim()).map((line) => {
@@ -618,6 +675,11 @@
     if (!path.startsWith('/') || url.origin !== location.origin) throw new Error('The path must start with / and stay in this app');
     lines(restField('query').value, '=').forEach(([name, value]) => url.searchParams.append(name, value));
     const headers = new Headers(lines(restField('headers').value, ':'));
+    const person = signIn();
+    if (person) {
+      headers.set('X-Azu-Sign-In', person);
+      headers.set('X-Requested-With', 'azu-dashboard');
+    }
     const text = restField('body').value;
     const body = text && !['GET', 'HEAD'].includes(method) ? text : undefined;
     if (body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -634,7 +696,8 @@
       out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
       return;
     }
-    remember('rest', Object.fromEntries(['method', 'path', 'query', 'body'].map((name) => [name, restField(name).value])));
+    const params = Object.fromEntries($$('input', restField('params')).map((input) => [input.dataset.param.slice(1), input.value]));
+    remember('rest', { ...Object.fromEntries(['method', 'path', 'query', 'body'].map((name) => [name, restField(name).value])), params });
     restHistory();
     restAbort = new AbortController();
     restButtons();
@@ -674,7 +737,10 @@
     const body = output('');
     out.replaceChildren(summary);
     if (response.redirected) out.append(sqlNode('p', `Redirected to ${response.url}`, 'azd-muted'));
-    out.append(sqlNode('h4', 'Body'), body, sqlNode('h4', 'Headers'), resultTable(['Name', 'Value'], [...response.headers]));
+    const received = [...response.headers];
+    const headers = document.createElement('details');
+    headers.append(sqlNode('summary', `${received.length} headers`), resultTable(['Name', 'Value'], received));
+    out.append(body, headers);
 
     const type = response.headers.get('Content-Type') || '';
     const readable = !type || /^text\/|json|xml|javascript|x-www-form-urlencoded/i.test(type);
@@ -770,6 +836,83 @@
     refresh(true);
   }
 
+  // ---------- settings and flags ----------
+  // Both are native modal dialogs with a form, outside what a refresh draws anew.
+  function openDialog(id, values = {}) {
+    const dialog = $(id);
+    const form = $('form', dialog);
+    form.reset();
+    problem(form, '');
+    Object.entries(values).forEach(([name, value]) => { form.elements[name].value = value; });
+    dialog.showModal();
+    ([...form.elements].find((el) => el.matches('input') && !el.value && !el.readOnly) || form.elements[0]).focus();
+    return form;
+  }
+
+  function problem(form, message) {
+    const el = $('[data-problem]', form);
+    el.textContent = message;
+    el.hidden = !message;
+  }
+
+  // Sends what a dialog asks for; it stays open with the reason when that is refused.
+  async function submitDialog(form, path, body) {
+    try {
+      const { message } = await callTool(path, body);
+      form.closest('dialog').close();
+      form.reset();
+      toast(message);
+      refresh(true);
+    } catch (error) {
+      problem(form, error.message);
+    }
+  }
+
+  function editSetting(name) {
+    const form = openDialog('#azd-setting', { name });
+    form.elements.name.readOnly = !!name;
+    showSecret(form, false);
+    $('#azd-setting-title').textContent = name ? `Change ${name}` : 'Add a setting';
+    return form;
+  }
+
+  function showSecret(form, shown) {
+    form.elements.secret.type = shown ? 'text' : 'password';
+    $('[data-action="setting-reveal"]', form).setAttribute('aria-pressed', String(shown));
+  }
+
+  // What was typed is shown as it is; the value in use is asked for only while nothing was.
+  async function revealSetting(form) {
+    const { secret, name } = form.elements;
+    const shown = secret.type === 'password';
+    showSecret(form, shown);
+    if (!shown || secret.value || !name.readOnly) return;
+    try {
+      const answer = await callTool('settings', { action: 'show', name: name.value });
+      if (form.closest('dialog').open) secret.value = answer.secret;
+    } catch (error) {
+      problem(form, error.message);
+    }
+  }
+
+  const forms = {
+    panel: ({ dataset, elements }) => runPanel({ dataset: { ...dataset, value: elements.value.value.trim() } }),
+    setting: (form) => submitDialog(form, 'settings', { action: 'save', name: form.elements.name.value, secret: form.elements.secret.value }),
+    flag: ({ elements, elements: { name, description, percentage } }) => submitDialog(name.form, 'features', {
+      action: 'create', name: name.value, description: description.value, default: elements.default.checked,
+      percentage: percentage.value === '' ? null : Number(percentage.value),
+    }),
+  };
+
+  async function switchFlag({ name, to }) {
+    try {
+      toast((await callTool('features', { action: to, name })).message);
+    } catch (error) {
+      toast(error.message);
+    }
+    refresh(true);
+  }
+
   async function clearMetrics() {
     if (!confirm('Clear all recorded metrics? This resets request, cache and component history.')) return;
     await fetch(`${location.pathname}?clear=true`, { redirect: 'manual' });
@@ -796,6 +939,7 @@
     ...cql.actions,
     'rest-try': tryRoute,
     'rest-send': sendRest,
+    'rest-part': (el) => showRestPart(el.dataset.part),
     'rest-stop': () => restAbort?.abort(),
     'rest-curl': copyAsCommand,
     'task-run': (el) => runTask(el),
@@ -810,6 +954,14 @@
       selectTab(tab, { focus: true });
     },
     'drawer-close': () => drawer.dialog.close(),
+    'dialog-close': (el) => el.closest('dialog').close(),
+    'setting-edit': (el) => editSetting(el.dataset.name),
+    'setting-show': (el) => revealSetting(editSetting(el.dataset.name)),
+    'setting-reveal': (el) => revealSetting(el.form),
+    'setting-generate': ({ form }) => { if (form.reportValidity()) submitDialog(form, 'settings', { action: 'generate', name: form.elements.name.value }); },
+    'flag-new': () => openDialog('#azd-flag'),
+    'flag-switch': (el) => switchFlag(el.dataset),
+    part: ({ dataset }) => { showPart(dataset.tab, dataset.part); selectTab(state.tab); },
     flag: (el) => {
       setFlag(el.closest('[data-flag-list]').dataset.flagList, el.dataset.flag);
       selectTab(state.tab); // the address says which
@@ -829,6 +981,16 @@
       actions[trigger.dataset.action]?.(trigger);
     }
   });
+
+  document.addEventListener('submit', (event) => {
+    const { form } = event.target.dataset;
+    if (!form) return;
+    event.preventDefault();
+    forms[form](event.target);
+  });
+
+  // A value that was shown or typed does not stay behind a closed dialog.
+  $('#azd-setting').addEventListener('close', ({ target }) => $('form', target).reset());
 
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented) return; // an editor's
@@ -873,11 +1035,17 @@
       event.target.selectedIndex = 0;
     } else if (id === 'azd-rest-history') {
       const entry = readHistory('rest')[value];
-      if (entry) fillRest(entry);
+      if (entry) {
+        restField('route').value = '';
+        showExamples([]);
+        fillRest(entry);
+      }
       event.target.selectedIndex = 0;
     } else if (id === 'azd-rest-route') {
       const [method, path] = value.split(' ');
-      fillRest({ method, path });
+      pickRoute(method, path);
+    } else if (id === 'azd-rest-example') {
+      fillRest(restExamples[value]);
     }
   });
 
@@ -888,6 +1056,7 @@
     const known = document.getElementById(`tab-${id}`);
     if (id === 'database') database.follow(rest.join('/'));
     if (id === 'requests') setFlag('requests', rest[0] || '');
+    showPart(id, rest[0]);
     selectTab(known ? id : fallback, { hash: false });
   }
   addEventListener('hashchange', () => openHash(state.tab));
@@ -906,6 +1075,7 @@
   syncOrientation();
   syncToggles();
   database.start();
+  showParts();
   cql.start();
   database.refreshed();
   openHash('overview');

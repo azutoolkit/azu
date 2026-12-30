@@ -63,6 +63,14 @@ const ROW = "#panel-requests .azd-trace-row:visible";
       assert(await link.evaluate((el) => el === document.activeElement), `focus is lost after closing with ${name}`);
     }
 
+    // So do the links of Performance Tracing
+    await page.evaluate(() => { location.hash = "#tracing"; });
+    await page.locator("#panel-tracing a[data-action='trace']").first().click();
+    await drawer.locator("h1, h2").first().waitFor();
+    assert.equal(new URL(page.url()).pathname, "/dev-dashboard", "Performance Tracing was left");
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => { location.hash = "#requests/4xx"; });
+
     // A modified click is the browser's: the trace's page in a tab of its own, with a way back to the list
     const [tab] = await Promise.all([page.context().waitForEvent("page"), link.click({ modifiers: ["ControlOrMeta"] })]);
     await tab.waitForURL(/\/dev-dashboard\/traces\//); // it starts out blank

@@ -98,3 +98,28 @@ describe Azu::Dev::Panel do
     end
   end
 end
+
+private class FlowPanel < Azu::Dev::Panel
+  def content : Nil
+    part_tabs panel_id, {"now" => {"Now", nil}, "old" => {"Before", 2}} of String => {String, Int32?} do |part|
+      if part == "now"
+        workflow "What a deploy does", [FlowStep.new("pull", "get <it>", Status::Good, "done", [{Status::Bad, "web2: full"}])]
+      else
+        action_field "Name", "Plan it", "plan", placeholder: "12", pattern: "[a-z0-9]+"
+      end
+    end
+  end
+end
+
+describe "the widgets of a panel" do
+  it "draws a workflow in one part and a field with its action in another" do
+    panel = FlowPanel.new
+    panel.panel_id = "flow-spec"
+    html = panel.render
+    html.should contain "data-part-of='flow-spec/old'"
+    html.should contain "<li class='azd-flow-step' data-status='good'>"
+    html.should contain "get &lt;it&gt;"
+    html.should contain "web2: full"
+    html.should match /<form id='azd-field-flow-spec-plan'[^>]*data-form='panel' data-panel='flow-spec' data-run='plan'/
+  end
+end
