@@ -31,6 +31,7 @@
 - [Keep files on disk, S3 or Google Cloud Storage](https://azutoolkit.org/docs/azu/how-to/file-handling/store-files): Keep uploaded files in a directory while you develop and in S3, Cloudflare R2, MinIO or Google Cloud Storage in production, with the same code.
 - [Attach files to records](https://azutoolkit.org/docs/azu/how-to/file-handling/attach-files): Give a CQL model files with has_one_attached and has_many_attached: take an upload, show it, replace it, and list records without a query for each.
 - [Upload straight to the storage service](https://azutoolkit.org/docs/azu/how-to/file-handling/upload-directly): Let the browser send a file straight to S3, Google Cloud Storage or the disk with Azu::Storage.direct_upload!, and attach it to a record by its signed id.
+- [Resize images](https://azutoolkit.org/docs/azu/how-to/file-handling/resize-images): Show smaller copies of uploaded images, made when they are first asked for.
 - [Serve kept files](https://azutoolkit.org/docs/azu/how-to/file-handling/serve-files): Mount Azu::Storage.app, link to kept files with signed addresses, and choose between sending the browser to the bucket and sending the file through the app.
 - [Handle validation errors](https://azutoolkit.org/docs/azu/how-to/validation/handle-validation-errors): Handle and respond to validation errors in your Azu application.
 - [Handle errors gracefully](https://azutoolkit.org/docs/azu/how-to/errors/handle-errors-gracefully): Catch, format, log and report errors in your Azu application.
