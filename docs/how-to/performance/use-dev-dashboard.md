@@ -109,6 +109,13 @@ drawn where it ran. Click a row for the whole statement. A `SELECT` that ran sev
 changing is marked **N+1**. A job is listed under the request that enqueued it when it carries that request's id
 ([`Azu::Jobs::Traced`](../../reference/api/joobq-bridge.md)) and ran in this process.
 
+The same as JSON, first the list and then one of them by its `id`:
+
+```bash
+curl http://localhost:4000/dev-dashboard/traces.json
+curl http://localhost:4000/dev-dashboard/traces/12.json
+```
+
 To also keep headers and bodies, with the credentials in them replaced:
 
 ```crystal

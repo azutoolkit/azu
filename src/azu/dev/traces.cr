@@ -113,17 +113,19 @@ module Azu
       end
 
       # Adds an operation that ended just now.
-      def self.add(source : Trace::Source, name : String, duration : Float64, detail : String? = nil, error : String? = nil, pattern : String? = nil) : Nil
+      def self.add(source : Trace::Source, name : String, duration : Float64, detail : String? = nil, error : String? = nil, pattern : String? = nil,
+                   statement : String? = nil, caller : String? = nil) : Nil
         return unless trace = current
         start = {(Time.instant - trace.started).total_milliseconds - duration, 0.0}.max
-        TraceStore.instance.push(trace, Trace::Span.new(source, name[0, 200], start, duration, detail.try(&.[0, 4000]), error.try(&.[0, 500]), pattern))
+        TraceStore.instance.push(trace, Trace::Span.new(source, name[0, 200], start, duration, detail.try(&.[0, 4000]),
+          error.try(&.[0, 500]), pattern, statement.try(&.[0, 4000]), caller))
       end
 
       protected def self.query(query : QueryMetric) : Nil
         detail = query.params_shown? && !query.params.empty? ? "#{query.sql}\n#{query.params.join(", ")}" : query.sql
         detail = "#{detail}\n#{query.caller}" if query.caller
         add :sql, {query.operation, query.table}.join(' ').strip, query.duration_ms, detail, query.error,
-          (query.normalized_sql if query.select?)
+          (query.normalized_sql if query.select?), query.normalized_sql, query.caller
         QueryAnalysis.tables(query.sql).each { |table| touch({"tables", table}) }
       end
 

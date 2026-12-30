@@ -235,6 +235,34 @@ describe Azu::Dev::Traces do
     json.to_json.should_not contain SECRET
   end
 
+  it "lists the traces as JSON, and answers one with each statement without its values" do
+    sql = "SELECT * FROM users WHERE name = '#{SECRET}' AND id = 7"
+    request("/users", headers: HTTP::Headers{"X-Request-ID" => "asked-1"}) { |_context| query(sql); query(sql) }
+    trace = request("/notes") { |context| context.response.status_code = 404 }
+
+    status, body = page("/traces.json")
+    status.should eq 200
+    list = JSON.parse(body)
+    list["v"].should eq 1
+    list["enabled"].should eq true
+    list["traces"].as_a.map { |row| {row["path"], row["status"], row["operations"]} }.should eq [{"/notes", 404, 0}, {"/users", 200, 2}]
+    users = list["traces"][1]
+    users["request_id"].should eq "asked-1"
+    users["totals"][0]["source"].should eq "sql"
+    users["totals"][0]["count"].should eq 2
+    body.should_not contain SECRET
+    body.should_not contain "FROM users"
+
+    span = JSON.parse(page("/traces/#{users["id"]}.json")[1])["spans"][0]
+    span["statement"].should eq "SELECT * FROM users WHERE name = ? AND id = ?"
+    span["detail"].as_s.should start_with sql
+    JSON.parse(page("/traces/#{trace.id}.json")[1])["spans"].as_a.should be_empty
+
+    page("/traces.json", HTTP::Headers{"Host" => "evil.example"})[0].should eq 403
+    Azu.current_config.traces.enabled = false
+    JSON.parse(page("/traces.json")[1])["enabled"].should eq false
+  end
+
   it "records nothing outside development, or when turned off" do
     Azu.current_config.traces.enabled = false
     before = store.traces.size

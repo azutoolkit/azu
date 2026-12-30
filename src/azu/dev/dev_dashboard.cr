@@ -85,6 +85,7 @@ module Azu
         when "#{@path}/panels/run"   then run_panel(context)
         when "#{@path}/errors.json"  then respond_errors(context)
         when "#{@path}/catalog.json" then respond_catalog(context)
+        when "#{@path}/traces.json"  then respond_traces(context)
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
@@ -231,6 +232,12 @@ module Azu
         else
           respond_json(context, 404, {error: "This trace is no longer kept"})
         end
+      end
+
+      # The kept traces, newest first, without their operations.
+      private def respond_traces(context : HTTP::Server::Context) : Nil
+        return if page_refused?(context, json: true)
+        respond_json(context, 200, {v: 1, enabled: Dev::Traces.enabled?, traces: Dev::TraceStore.instance.traces.map(&.summary)})
       end
 
       # What the app is made of, as `Dev::Catalog` describes it.
