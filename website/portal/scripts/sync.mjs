@@ -176,6 +176,7 @@ export function sync() {
   mkdirSync(join(content, "public"), { recursive: true })
   cpSync(join(assets, "fonts"), join(content, "public", "fonts"), { recursive: true })
   cpSync(join(portal, "..", "src", "partials", "mark.svg"), join(content, "public", "mark.svg"))
+  for (const mark of ["flint-mark.svg", "flint-mark-dark.svg"]) cpSync(join(assets, "img", mark), join(content, "public", mark))
   mkdirSync(join(portal, ".vitepress", "theme"), { recursive: true })
   writeFileSync(join(portal, ".vitepress", "theme", "tokens.css"), css())
   mkdirSync(join(portal, ".vitepress"), { recursive: true })
@@ -196,6 +197,7 @@ const TASKS = [
   ["Add OAuth sign-in", "authly", "tutorials/authorization-code-pkce.md"],
   ["Generate a project", "cli", "getting-started/quickstart.md"],
   ["Deploy to production", "azu", "tutorials/deploying-to-production.md"],
+  ["Deploy to your own server", "flint", "getting-started.md"],
 ]
 
 // The three ways in, the same as the tracks of the site's get started page: what it builds, then its pages in order.
@@ -246,7 +248,7 @@ export function overview(list, summaries) {
   const pages = list.reduce((sum, p) => sum + p.pages, 0)
   return `---
 title: Documentation
-description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI, Authority, Vintage and Northstar Ledger.
+description: Documentation for Azu, CQL, JoobQ, Authly, Session, the Azu CLI, Flint, Authority, Vintage and Northstar Ledger.
 layout: page
 editLink: false
 ---
@@ -256,7 +258,7 @@ editLink: false
 <header class="kit-hero">
   <p class="kit-eyebrow">Azu Toolkit · ${list.length} projects · ${pages} pages</p>
   <h1>Documentation</h1>
-  <p class="kit-lede">Tutorials, guides and reference for the web framework, the ORM, background jobs, authentication, sessions and the command line. One site, one search.</p>
+  <p class="kit-lede">Tutorials, guides and reference for the web framework, the ORM, background jobs, authentication, sessions, the command line and deploys. One site, one search.</p>
   <div class="kit-actions">
     <a class="kit-button kit-button-brand" href="${DOCS_BASE.replace(/\/$/, "")}${azu.start}">Get started</a>
     <a class="kit-button" href="${DOCS_BASE}azu/">Azu overview</a>

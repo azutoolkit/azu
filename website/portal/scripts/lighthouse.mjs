@@ -9,7 +9,7 @@ import { join } from "node:path"
 import { serve } from "./serve.mjs"
 import { DOCS_BASE } from "../../lib/site.mjs"
 
-const PAGES = ["", "azu/tutorials/getting-started", "azu/reference/api/endpoint", "cql/", "joobq/", "authority/", "vintage/", "vintage/reference/mcp-tools", "northstar-ledger/"]
+const PAGES = ["", "azu/tutorials/getting-started", "azu/reference/api/endpoint", "cql/", "joobq/", "flint/", "authority/", "vintage/", "vintage/reference/mcp-tools", "northstar-ledger/"]
 const MIN = 0.95
 const port = 4175
 const out = mkdtempSync(join(tmpdir(), "lighthouse-"))

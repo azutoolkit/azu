@@ -2,7 +2,7 @@
 // ecosystem/<slug>/ and a footer link; `pieces` has the cards of the ecosystem page and the home page.
 // The applications built with the toolkit are in lib/apps.mjs.
 //
-// The words and the code come from each project's own README (and, for the
+// The words and the code come from each project's own README or docs (and, for the
 // "with Azu" part, from Azu's docs). Those repositories are not checked out
 // when the site is built, so nothing can verify them here: when a project's
 // README changes, update its entry and its files in src/snippets/toolkit/.
@@ -254,7 +254,7 @@ export const projects = [
       ["Ready for coding agents", "Every new project has an <code>AGENTS.md</code> with its commands, layout and rules, and <code>azu mcp</code> connects an assistant to the toolkit. <code>azu verify --json</code> checks a change in one run. <a href=\"{{root}}ecosystem/ai-agents/\">Azu and AI agents</a>."],
       ["OpenAPI", "Export a document from the code, or generate code from a document."],
     ],
-    install: { file: "cli-install.sh", title: "terminal" },
+    install: { file: "cli-install.sh", title: "terminal", heading: "Install it", text: "Build the <code>azu</code> binary from the repository:" },
     start: { file: "cli-quickstart.sh", title: "terminal", caption: "A project, a CRUD scaffold, a database and a running server. Then open <code>http://localhost:4000/posts</code>." },
     extra: `
 <section class="section-tight">
@@ -345,6 +345,85 @@ export const projects = [
 </section>`,
     azu: null,
   },
+  {
+    slug: "flint",
+    seo: { title: "Flint: zero-downtime deploys to your own servers", description: "Flint deploys containers to your own Linux servers over SSH, without dropping requests. A failed deploy undoes itself. One binary, for Crystal and Azu apps." },
+    name: "Flint",
+    icon: "flint",
+    accent: "ember",
+    // Flint's own brand: a class that sets the colours and the heading font (site.css), its mark, its mascot in the
+    // hero and its card for link previews.
+    brand: {
+      mark: "flint-mark-dark.svg",
+      art: { file: "flint-mascot.webp", width: 833, height: 840, alt: "Flint's mascot, a figure of dark faceted stone with ember eyes: a server in one hand, a spark above the other." },
+      card: { file: "og-flint.jpg", width: 1408, height: 704, alt: "Flint: zero-downtime deploys for Azu" },
+    },
+    repo: `${GITHUB}/flint`,
+    docs: `${DOCS_URL}flint/`,
+    short: "Deploys to your own Linux servers over SSH: planned, resumable, and undone when a step fails.",
+    tagline: "Deploys to your own Linux servers, undone when a step fails.",
+    lead: "Flint takes a container from your commit to your servers over SSH. The new release starts next to the old one and gets traffic once it is healthy on every host. One binary on your machine; the servers need only Docker.",
+    facts: ["MIT", "Linux · macOS", "x86-64 · ARM64", "Any image with a Dockerfile"],
+    features: [
+      ["Deploys without downtime", "The swap reloads nothing, and the old release finishes its requests. The tests deploy under constant load and fail on one lost request."],
+      ["A failure undoes itself", "Containers and routes go back, newest step first. A migration stays, unless you ask for a snapshot and its restore."],
+      ["Resumed from anywhere", "Every step is recorded here and on your first web host. After a crash, a colleague or a fresh CI job can go on with <code>--resume</code>."],
+      ["Databases with backups", "PostgreSQL and Redis on your server, and SQLite files: saved every day, to an S3 bucket too. <code>flint accessory verify</code> restores a backup to check it."],
+      ["Previews of pull requests", "<code>flint preview up 12</code> gives a pull request its own address, database and secrets. A forgotten one goes by itself."],
+      ["An agent proposes, you approve", "<code>flint mcp</code> lets an AI agent look at the servers and plan a deploy. It can deploy only the plan a person approved."],
+    ],
+    install: {
+      file: "flint-install.sh", title: "terminal", heading: "Install it",
+      text: "On Linux, or macOS 15 and newer. The command takes the release for your system and processor:",
+    },
+    start: { file: "flint-deploy.yml", title: "deploy.yml", caption: "The whole description of a deploy with a worker and a migration. Run <code>flint setup</code> once, then <code>flint deploy</code>. <code>flint config</code> checks the file." },
+    extra: `
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">flint deploy</p>
+      <h2>Every step, and how long it took</h2>
+      <p class="lead">The old release serves until <code>swap</code>, and stays ready until everything that can fail is behind. <code>flint deploy --plan</code> prints the same steps and changes nothing.</p>
+    </div>
+    {{shot flint-deploy}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">When it fails</p>
+      <h2>Back to the release before</h2>
+      <p class="lead">Here the new worker crashes after the web traffic has moved. Flint sends the traffic back, starts the old worker again and removes the new containers. What a migration did to the database stays, so write migrations that both releases can live with.</p>
+    </div>
+    {{shot flint-undo}}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Around the deploy</p>
+      <h2>The rest of the day on a server</h2>
+      <p class="lead">Logs that go on through a deploy, a shell in a running container, load and requests over the login you already have. Every command takes <code>--json</code>.</p>
+      <p class="actions"><a class="btn btn-ghost btn-small" href="${DOCS_URL}flint/commands">All commands <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div class="window" data-copy>
+      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">terminal</span></div>
+      {{code toolkit/flint-commands.sh}}
+    </div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap reveal">
+    <div class="note"><strong>What it does not do.</strong> Flint creates no servers and does not deploy to Kubernetes or to app platforms. A database it runs is one copy, without failover. When a service first comes to a server, the proxy reloads, and under heavy load that can cost a request: <a href="${DOCS_URL}flint/how-it-works#limits">the limits, measured</a>.</div>
+  </div>
+</section>`,
+    azu: {
+      title: "From <code>azu new</code> to your server",
+      text: `<code>flint init --azu</code> reads the app and writes what a deploy needs: a <code>Dockerfile</code>, a migration task in the app's own binary, a worker for its jobs, and the databases it declares with <code>Azu.infrastructure</code>. <code>require "flint/dev"</code> adds a Deployments tab to the development dashboard.`,
+      code: { file: "flint-azu.sh", title: "terminal" },
+      link: ["Deploying an Azu app", `${DOCS_URL}flint/azu`],
+    },
+  },
 ]
 
 export const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
@@ -353,14 +432,15 @@ const window_ = ({ file, title }) => `<div class="window" data-copy>\n${bar(titl
 
 // The source of one project's page, in the same form as a file in src/pages.
 export function page(project) {
-  const { slug, name, azu } = project
+  const { slug, name, azu, brand } = project
   const others = projects.filter(other => other !== project)
-  const body = `
+  const body = `${brand ? `<div class="brand-${slug}">` : ""}
 <section class="page-hero">
   <div class="wrap">
+   <div>
     <p class="crumbs"><a href="{{root}}ecosystem/">Ecosystem</a> <span aria-hidden="true">/</span> ${name}</p>
     <div class="kit-title reveal">
-      <div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>
+      ${brand ? `<img class="kit-mark" src="{{root}}assets/img/${brand.mark}" width="76" height="76" alt="">` : `<div class="card-icon accent-${project.accent}">${icon(project.icon)}</div>`}
       <h1>${name}</h1>
     </div>
     <p class="kit-tagline">${project.tagline}</p>
@@ -370,6 +450,8 @@ export function page(project) {
       <a class="btn btn-ghost" href="${project.docs}">${project.docsLabel || "Documentation"} <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a>
     </div>
     <ul class="hero-meta">${project.facts.map(fact => `<li class="pill">${fact}</li>`).join("")}</ul>
+   </div>${brand ? `
+   <img class="brand-art" src="{{root}}assets/img/${brand.art.file}" width="${brand.art.width}" height="${brand.art.height}" alt="${brand.art.alt}">` : ""}
   </div>
 </section>
 
@@ -386,8 +468,8 @@ ${project.features.map(([title, text]) => `      <article class="card"><h3>${tit
   <div class="wrap kit-split reveal">
     <div>
       <p class="eyebrow">Start here</p>
-      <h2>${slug === "cli" ? "Install it" : "Add the shard"}</h2>
-      <p class="lead">${slug === "cli" ? "Build the <code>azu</code> binary from the repository:" : "Add it to <code>shard.yml</code> and run <code>shards install</code>:"}</p>
+      <h2>${project.install.heading || "Add the shard"}</h2>
+      <p class="lead">${project.install.text || "Add it to <code>shard.yml</code> and run <code>shards install</code>:"}</p>
       ${window_(project.install)}
     </div>
     <div>
@@ -418,12 +500,12 @@ ${
   </div>
 </section>`
 }
-
+${brand ? "</div>" : ""}
 <section class="section-tight">
   <div class="wrap">
     <p class="eyebrow">The rest of the toolkit</p>
     <h2 class="kit-more">Made to fit together</h2>
-    <div class="kit reveal">
+    <div class="kit kit-six reveal">
       <article class="card">
         <div class="card-icon">${icon("bolt")}</div>
         <h3>Azu</h3>
@@ -441,6 +523,7 @@ ${others.map(card).join("\n")}
       title: project.seo ? `${project.seo.title} · Azu Toolkit` : `${name} · The Azu Toolkit`,
       description: project.seo ? project.seo.description : `${project.tagline} ${project.short}`,
       software: { name, description: project.tagline, repo: project.repo },
+      card: brand && brand.card,
       out: `ecosystem/${slug}/index.html`,
       page: "ecosystem",
     },
@@ -494,16 +577,21 @@ const pieces = azu => [
     facts: ["RFC 9113 · RFC 7541", "New in December 2026"],
     does: ["Written on Crystal's standard library alone", "Passes the h2spec conformance suite", "Early Hints, priorities and bounded limits"],
     add: "site/http2-install.yml", docs: "{{doc docs/how-to/deployment/enable-http2.md}}", docsLabel: "Use it in Azu", repo: `${GITHUB}/http2` },
-  { slug: "schema", name: "schema", icon: "contract", accent: "teal",
+  { slug: "schema", name: "schema", icon: "contract", accent: "teal", compact: "Validation, declared beside the fields.",
     purpose: "Validation: typed objects built from JSON, forms or query parameters.",
     facts: ["JSON · forms · params", "Under every Azu request"],
     does: ["Rules declared beside the fields", "Nested objects and predicates of your own", "<code>valid?</code>, <code>validate!</code> and readable errors"],
     add: "site/schema-install.yml", docs: `${GITHUB}/schema#readme`, repo: `${GITHUB}/schema` },
-  { slug: "session", name: "session", icon: "cookie", accent: "amber",
+  { slug: "session", name: "session", icon: "cookie", accent: "amber", compact: "Typed sessions, signed and encrypted.",
     purpose: "Sessions: typed session objects, signed and encrypted.",
     facts: ["Cookie · memory · Redis", "Clustered Redis"],
     does: ["The session is a class with typed properties", "Stores change without changing your code", "Reads and writes through Azu's session adapter"],
     add: "toolkit/session-install.yml", page: "{{root}}ecosystem/session/", docs: `${DOCS_URL}session/`, repo: `${GITHUB}/session` },
+  { slug: "flint", name: "flint", icon: "flint", accent: "ember", compact: "Deploys that undo themselves when they fail.",
+    purpose: "Shipping: deploys containers to your own Linux servers over SSH.",
+    facts: ["Linux · macOS", "Installed, not a dependency"],
+    does: ["A new release without downtime, rolled back when it fails", "Databases with daily backups, and pull request previews", "An agent plans a deploy, a person approves it"],
+    add: "site/flint.sh", addTitle: "terminal", page: "{{root}}ecosystem/flint/", docs: `${DOCS_URL}flint/`, repo: `${GITHUB}/flint` },
 ]
 
 const pieceCard = piece => `    <article class="kit-card accent-${piece.accent}" id="${piece.slug}">

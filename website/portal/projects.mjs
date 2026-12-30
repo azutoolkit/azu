@@ -5,8 +5,9 @@
 //
 // `branch` is the branch the portal reads a repository at, when it is not its default branch master: the Website
 // workflow clones it (scripts/sources.mjs), and "Edit this page" and links out of docs/ go there. `api: false` is
-// for a project that is an application, not a shard (JoobQUI, Authority, Vintage, Northstar Ledger): it has no crystal docs to link
-// to. `shard` is where the shard.yml that holds the project's version is, when it is not at the root.
+// for a project that is used as a program, not as a library (Flint, JoobQUI, Authority, Vintage, Northstar Ledger): it has no
+// crystal docs to link to. `card` is for a project with a brand of its own: the picture of its link previews (a file of
+// website/src/assets/img); its colours are in .vitepress/theme/custom.css under `.project-<slug>`. `shard` is where the shard.yml that holds the project's version is, when it is not at the root.
 
 export const projects = [
   { slug: "azu", name: "Azu", repo: "azu", tagline: "Type-safe web framework: endpoints, contracts, real-time, templates." },
@@ -16,6 +17,7 @@ export const projects = [
   { slug: "authly", name: "Authly", repo: "authly", tagline: "OAuth 2.0 and OpenID Connect provider." },
   { slug: "session", name: "Session", repo: "session", tagline: "Signed and encrypted sessions: cookie, memory, Redis, clustered." },
   { slug: "cli", name: "CLI", repo: "azu_cli", tagline: "Generators, migrations, a dev server and a terminal dashboard." },
+  { slug: "flint", name: "Flint", repo: "flint", branch: "main", api: false, card: { file: "og-flint.jpg", width: 1408, height: 704 }, tagline: "Deploys to your own Linux servers over SSH: planned, resumable, and undone when a step fails." },
   { slug: "authority", name: "Authority", repo: "authority", branch: "main", api: false, tagline: "One sign-in for all your applications: an OAuth 2 and OpenID Connect server with a console. Built with the toolkit." },
   { slug: "vintage", name: "Vintage", repo: "vintage", branch: "main", api: false, tagline: "Intent-first code review and landing for teams that ship with coding agents. Built with the toolkit." },
   { slug: "northstar-ledger", name: "Northstar Ledger", repo: "northstar-ledger", branch: "main", shard: "server/shard.yml", api: false, tagline: "Bookkeeping where agents prepare the entries, a person decides, and only balanced entries are posted. Built with the toolkit." },

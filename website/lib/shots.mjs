@@ -175,6 +175,23 @@ export const shots = {
     alt: "The Queues page of the JoobQUI console in mock mode: one card per queue with jobs per second, waiting, running and dead counts, utilisation, a concurrency slider, a throttle, and Pause and Clear buttons.",
     caption: "A card per queue: counts, utilisation, concurrency and throttle, and Pause and Clear.",
   },
+  // Flint (azutoolkit/flint), deploying the small app of its end-to-end tests to two servers in containers.
+  "flint-deploy": {
+    ...term,
+    width: 1712,
+    height: 736,
+    title: "flint deploy",
+    alt: "Terminal output of flint deploy: fourteen steps from lock to unlock, each ticked with its duration, roll-worker the longest with 15.8 seconds, then the release's id and that it is live at shop.example.com.",
+    caption: "A small app to two test servers. The 15 seconds of <code>roll-worker</code> are the time a new worker has to stay up before the old one stops.",
+  },
+  "flint-undo": {
+    ...term,
+    width: 1712,
+    height: 976,
+    title: "flint deploy, with a worker that crashes",
+    alt: "Terminal output of a failing flint deploy: nine steps ticked, roll-worker crossed out because the new worker does not stay up, then six steps undone, newest first, and the message that the release before still serves.",
+    caption: "Undone in about a second, newest step first. Undoing <code>migrate</code> removes its container; the database keeps what the migration did.",
+  },
   // An installed desktop app on Linux: the image of azu_cli's docs (docs/assets/native/window.png).
   "native-window": {
     ...web,

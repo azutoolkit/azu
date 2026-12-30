@@ -1,0 +1,2 @@
+flint setup
+flint deploy
