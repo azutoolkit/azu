@@ -42,12 +42,19 @@ module Azu
 
         def preview(source : String, target : String) : Nil
           type = File.open(source) { |file| MediaType.of?(LocalCopy.head(file)) } || raise Transformer::Unprocessable.new("The file is no video")
-          frame(type, source, target, "1")
-          # Shorter than that
-          frame(type, source, target, "0") unless File.exists?(target)
+          frame(type, source, target, "0") unless later_frame?(type, source, target)
           raise Transformer::Unprocessable.new("The video has no picture") unless File.exists?(target)
         rescue Command::Failed
           raise Transformer::Unprocessable.new("The video cannot be shown")
+        end
+
+        # False when the video is shorter than that: up to version 6 FFmpeg then writes nothing, a later one fails.
+        private def later_frame?(type : MediaType, source : String, target : String) : Bool
+          frame(type, source, target, "1")
+          File.exists?(target)
+        rescue ex : Command::Failed
+          raise ex if ex.is_a?(Command::TimedOut)
+          false
         end
 
         private def frame(type : MediaType, source : String, target : String, second : String) : Nil
