@@ -41,6 +41,7 @@
 * [Validate file types](how-to/file-handling/validate-file-types.md)
 * [Keep files on disk, S3 or Google Cloud Storage](how-to/file-handling/store-files.md)
 * [Attach files to records](how-to/file-handling/attach-files.md)
+* [Upload straight to the storage service](how-to/file-handling/upload-directly.md)
 * [Serve kept files](how-to/file-handling/serve-files.md)
 * [Delete and copy files in jobs](how-to/file-handling/storage-jobs.md)
 * [Handle errors gracefully](how-to/errors/handle-errors-gracefully.md)

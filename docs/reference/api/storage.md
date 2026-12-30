@@ -36,7 +36,7 @@ Google Cloud Storage holds one part (8 MiB) at a time.
 | `delete(key)` | `Nil` | a file that is not there is no error |
 | `exist?(key)` | `Bool` | |
 | `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; for the disk and the memory a path of the app, once `Azu::Storage.app` is mounted |
-| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; S3 and Google Cloud Storage only |
+| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; with the disk and memory a path of [`Azu::Storage.app`](../../how-to/file-handling/serve-files.md) |
 | `name` / `name=` | `String` | what `config.storage[name]` finds it by: `disk`, `memory`, `s3`, `gcs`, `mirror` unless you set it |
 
 The block of `download` is captured: leave it by raising, not with `break` or `return`.

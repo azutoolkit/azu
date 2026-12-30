@@ -34,6 +34,11 @@ module Azu
         raise ServiceError.new("The #{name} service takes no file from a browser")
       end
 
+      # :nodoc:
+      # A browser has put the file of *key* here without `upload`.
+      def received(key : String, content_type : String?) : Nil
+      end
+
       # The whole content at once, for a file known to be small.
       def read(key : String) : Bytes
         content = IO::Memory.new

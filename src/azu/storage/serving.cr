@@ -14,7 +14,10 @@ module Azu
       host.storage.serving ||= App.new.tap do |app|
         app.config.storage = host.storage
         app.config.env = host.env
-        app.routes { ROUTES.each { |path, handler| get path, handler, public: true } }
+        app.routes do
+          ROUTES.each { |path, handler| get path, handler, public: true }
+          put "/upload", UploadServer.new, public: true
+        end
       end
     end
 
@@ -44,7 +47,7 @@ module Azu
       rescue ex : ServiceError
         clear(context.response)
         Log.warn { ex.message.to_s }
-        raise Response::ExternalServiceError.new("Storage", "The file cannot be read at the moment")
+        raise Response::ExternalServiceError.new("Storage", "The service of the file does not answer at the moment")
       end
 
       protected abstract def kind : String
@@ -86,5 +89,43 @@ module Azu
     end
 
     ROUTES << {"/file", FileServer.new.as(HTTP::Handler)}
+
+    # :nodoc:
+    # Takes the file a `Service::Local` gave out an address for. The body goes to the service as it arrives, and the
+    # service keeps nothing when its checksum is another.
+    class UploadServer < Server
+      KIND = "storage-upload"
+
+      record Claims, service : String, key : String, content_type : String, length : Int64, checksum : String do
+        include JSON::Serializable
+      end
+
+      protected def kind : String
+        KIND
+      end
+
+      protected def serve(context : HTTP::Server::Context, claims : JSON::Any) : Nil
+        file = Claims.from_json(claims.to_json)
+        service = Storage.config[file.service]?
+        raise NotFound.new("Not a service of this app") unless service.is_a?(Service::Local)
+        request = context.request
+        refuse!("The address is for a file of another type") unless request.headers["Content-Type"]?.to_s.partition(';').first.strip.downcase == file.content_type
+        length = request.content_length
+        refuse!("The address is for a file of another length") if length && length.to_i64 != file.length
+        # One byte more than the file has is enough to see that it is another
+        body = IO::Sized.new(request.body || IO::Memory.new, file.length + 1)
+        service.upload(file.key, body, file.checksum, file.content_type)
+        context.response.status = :no_content
+      rescue IntegrityError
+        refuse!("The file does not match its checksum")
+      end
+
+      # What was not read of the body is in the way of the next request.
+      private def refuse!(message : String) : NoReturn
+        error = Response::BadRequest.new(message)
+        error.headers["Connection"] = "close"
+        raise error
+      end
+    end
   end
 end
