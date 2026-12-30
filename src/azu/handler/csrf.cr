@@ -198,6 +198,7 @@ module Azu
       @@instance_mutex = Mutex.new
       @@shared_secret_key : String? = nil
       @@exempt_paths = Set(String).new
+      @@exempt_rules = [] of Proc(String, Bool)
 
       # Exempts one exact path from the check, for an endpoint that protects itself another way
       # (the dev dashboard's SQL editor does: development only, loopback clients only, same
@@ -207,8 +208,15 @@ module Azu
         @@instance_mutex.synchronize { @@exempt_paths << path }
       end
 
+      # The same for paths that are not known yet, those of an app before it is mounted: *rule* is asked with the path of
+      # each request that changes something. It must name exact paths too.
+      def self.exempt(&rule : String -> Bool) : Nil
+        @@instance_mutex.synchronize { @@exempt_rules += [rule] }
+      end
+
       def self.exempt?(path : String) : Bool
-        @@instance_mutex.synchronize { @@exempt_paths.includes?(path) }
+        paths, rules = @@instance_mutex.synchronize { {@@exempt_paths.includes?(path), @@exempt_rules} }
+        paths || rules.any?(&.call(path))
       end
 
       # Exception for CSRF validation failures

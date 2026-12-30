@@ -74,6 +74,7 @@
 * [Run background jobs](how-to/jobs/background-jobs.md)
 * [Run agent work durably](how-to/jobs/run-agent-work-durably.md)
 * [Send email](how-to/mail/send-email.md)
+* [Receive email](how-to/mail/receive-mail.md)
 * [Test endpoints](how-to/testing/test-endpoints.md)
 * [Test WebSockets](how-to/testing/test-websockets.md)
 * [Simulate your app](how-to/testing/simulate-your-app.md)

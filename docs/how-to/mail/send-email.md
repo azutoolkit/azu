@@ -137,5 +137,6 @@ An SMTP conversation takes time the request should not wait for. With [JoobQ](..
 ## See also
 
 - [Mail](../../reference/api/mail.md)
+- [Receive email](receive-mail.md)
 - [Run background jobs](../jobs/background-jobs.md)
 - [Render HTML templates](../templates/render-html-templates.md)
