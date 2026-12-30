@@ -120,7 +120,35 @@ end
 * A run cannot be stopped, and one that computes without waiting for IO holds up the app's requests.
 * A task is offered in development only. A name can be defined once; a second definition raises `ArgumentError`.
 
-The two runners execute code, so they answer only the dashboard's own page in a browser on the machine that runs the
+**A tab of your own**, or of a library, is a class and one call:
+
+```crystal
+class QueuePanel < Azu::Dev::Panel
+  def content : Nil
+    card "Queue", "clock" do
+      paragraph "3 jobs wait"
+      action_button "Empty it", "empty", confirm: "Drop every waiting job?"
+    end
+  end
+
+  def perform(action : String, value : String) : String
+    return super unless action == "empty"
+    "Emptied"
+  end
+end
+
+Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Tools") { QueuePanel.new }
+```
+
+* `content` has the Markup DSL, which escapes every value, and the dashboard's widgets: `card`, `data_table`, `badge`,
+  `facts`, `kpi`, `code_block`, `empty_state`. A new panel is made for each page and each live refresh, so read the data
+  in there. A panel that raises shows the error in its own tab.
+* `count` is the small number next to the tab's label.
+* `action_button(label, action, value, confirm:)` calls `perform` and shows the sentence it returns; raise
+  `Azu::Dev::Panel::Refused` to say why not. Start long work in a fiber or a process and return: the request waits.
+* An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
+
+The runners and the panels' buttons execute code, so they answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
 address of another machine in `X-Forwarded-For` or `Forwarded`. Everyone else gets `403`. That includes a browser outside
 the container the app runs in.

@@ -103,6 +103,7 @@ src/azu/
 │   ├── llm_store.cr            # Dev::LLMStore: recent `Azu::LLM.call` events for the telemetry's `llm` section (counts, tokens paid for, digests only)
 │   ├── mail_store.cr           # Dev::MailStore: recent azu/mail deliveries for the Mail tab (fed by Instrumentation.on_mail; metadata only). The Features tab reads `Instrumentation.feature_flags`, which azu/features sets
 │   ├── local_request.cr        # Dev::LocalRequest: who may reach the endpoints that run code (loopback client and Host, same origin, no forwarded client)
+│   ├── panel.cr                # `Azu::Dev.panel("id", "Label") { MyPanel.new }`: a dashboard tab of a library or the app (`Dev::Panel`: `content`, `count`, `perform` for its `action_button`s, posted to `<path>/panels/run`)
 │   ├── tasks.cr                # `Azu::Dev.task "name", "what" { |task| }` and its runs, for the Task Runner tab
 │   ├── cql_runner.cr + cql_runner/program.cr  # The CQL Runner tab: a snippet compiled with `config.cql_runner.requires` in a directory that stays the same (Crystal caches by path) and run as a child process, rolled back unless committed; `Mode` explain and explain_analyze show the plan of each statement it sent and never commit; program.cr is the child's half and is loaded by nothing else
 │   ├── exception_signals.cr    # The exception page's "Performance context" panel

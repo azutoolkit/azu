@@ -738,6 +738,19 @@
     }
   }
 
+  // ---------- added panels ----------
+  // A button of a panel made with `Azu::Dev.panel`: the server's `perform` answers the sentence to show.
+  async function runPanel({ dataset }) {
+    if (dataset.confirm && !confirm(dataset.confirm)) return;
+    try {
+      const { message } = await callTool('panels/run', { panel: dataset.panel, action: dataset.run, value: dataset.value });
+      toast(message);
+    } catch (error) {
+      toast(error.message);
+    }
+    refresh(true);
+  }
+
   async function clearMetrics() {
     if (!confirm('Clear all recorded metrics? This resets request, cache and component history.')) return;
     await fetch(`${location.pathname}?clear=true`, { redirect: 'manual' });
@@ -762,6 +775,7 @@
     'rest-curl': copyAsCommand,
     'task-run': (el) => runTask(el.dataset.task),
     'task-show': (el) => followTask(el.dataset.run),
+    'panel-run': runPanel,
     copy: copyFrom,
     level: (el) => { toggleSet(state.levelsOff, el.dataset.level); syncToggles(); },
     method: (el) => { toggleSet(state.methods, el.dataset.method); syncToggles(); applyFilters(); },
