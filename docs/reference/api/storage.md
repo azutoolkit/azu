@@ -6,7 +6,7 @@ description: "Azu::Storage: where an app keeps files. The disk, memory, S3, Goog
 
 `require "azu/storage"` adds one interface over the places files can be kept: a directory, Amazon S3, Cloudflare R2,
 MinIO and Google Cloud Storage. It is opt-in (`require "azu"` alone does not load it) and needs no extra shard. It keeps
-content under a key; names, types and owners are for your own tables.
+content under a key; names, types and owners are for your own tables, or for [`azu/storage/cql`](storage-records.md).
 
 <!-- prelude -->
 ```crystal
@@ -102,5 +102,6 @@ a key, a file name or an address.
 
 ## See also
 
+- [Storage records](storage-records.md): a row for every file
 - [Keep files on disk, S3 or Google Cloud Storage](../../how-to/file-handling/store-files.md)
 - [Handle file uploads](../../how-to/file-handling/handle-file-uploads.md)
