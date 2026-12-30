@@ -32,32 +32,42 @@ module Azu
       end
     end
 
-    # AWS Signature Version 4, in a header (`sign`) or in the address (`presign`). S3 and what speaks its protocol (R2,
-    # MinIO) take the path as it is; the other services take it encoded once more.
-    class SigV4
-      ALGORITHM = "AWS4-HMAC-SHA256"
+    # The signature AWS and Google Cloud Storage share, in a header (`sign`) or in the address (`presign`): `SigV4` and
+    # `Goog4` differ in the key, and in the names of the headers and parameters.
+    abstract class Signer
       # The payload is not part of the signature: for a body whose digest is not known before it is sent.
       UNSIGNED = "UNSIGNED-PAYLOAD"
       # The longest an address can be valid.
       MAX_EXPIRES = 7.days
 
-      getter region : String
-      getter service : String
+      # `AWS4-HMAC-SHA256`, and the word between its parts: `Amz` in `X-Amz-Date`.
+      protected abstract def algorithm : String
+      protected abstract def vendor : String
+      # Who signs, and for what: `20260102/eu-west-1/s3/aws4_request`.
+      protected abstract def account : String
+      protected abstract def scope(time : Time) : String
+      protected abstract def seal(time : Time, text : String) : String
 
-      def initialize(@credentials : Credentials, @region : String, @service : String)
+      protected def session_token : String?
       end
 
-      # Adds what the service asks for (`Host`, `X-Amz-Date`, the session token, for S3 the payload's digest) and the
+      # Whether the service takes the path as it is and wants the payload's digest in a header; the others take the
+      # path encoded once more.
+      protected def objects? : Bool
+        true
+      end
+
+      # Adds what the service asks for (`Host`, the date, the session token, for S3 the payload's digest) and the
       # `Authorization` over every header in *headers*. *payload* is the hex SHA-256 of the body, or `UNSIGNED`.
       def sign(method : String, uri : URI, headers : HTTP::Headers, payload : String, time : Time = Clock.now) : HTTP::Headers
         headers["Host"] = Http.host_header(uri)
-        headers["X-Amz-Date"] = stamp(time)
-        headers["X-Amz-Content-Sha256"] = payload if s3?
-        @credentials.session_token.try { |token| headers["X-Amz-Security-Token"] = token }
+        headers["X-#{vendor}-Date"] = stamp(time)
+        headers["X-#{vendor}-Content-Sha256"] = payload if objects?
+        session_token.try { |token| headers["X-#{vendor}-Security-Token"] = token }
 
         names = signed_names(headers)
         signature = signature(method, uri, query(uri), headers, names, payload, time)
-        headers["Authorization"] = "#{ALGORITHM} Credential=#{@credentials.access_key}/#{scope(time)}, SignedHeaders=#{names.join(';')}, Signature=#{signature}"
+        headers["Authorization"] = "#{algorithm} Credential=#{account}/#{scope(time)}, SignedHeaders=#{names.join(';')}, Signature=#{signature}"
         headers
       end
 
@@ -69,13 +79,14 @@ module Azu
         names = signed_names(headers)
 
         params = query(uri)
-        params << {"X-Amz-Algorithm", ALGORITHM} << {"X-Amz-Credential", "#{@credentials.access_key}/#{scope(time)}"}
-        params << {"X-Amz-Date", stamp(time)} << {"X-Amz-Expires", expires.total_seconds.to_i.to_s} << {"X-Amz-SignedHeaders", names.join(';')}
-        @credentials.session_token.try { |token| params << {"X-Amz-Security-Token", token} }
+        params << {"X-#{vendor}-Algorithm", algorithm} << {"X-#{vendor}-Credential", "#{account}/#{scope(time)}"}
+        params << {"X-#{vendor}-Date", stamp(time)} << {"X-#{vendor}-Expires", expires.total_seconds.to_i.to_s}
+        params << {"X-#{vendor}-SignedHeaders", names.join(';')}
+        session_token.try { |token| params << {"X-#{vendor}-Security-Token", token} }
 
         signed = uri.dup
         signature = signature(method, uri, params, headers, names, UNSIGNED, time)
-        signed.query = "#{SigV4.canonical_query(params)}&X-Amz-Signature=#{signature}"
+        signed.query = "#{Signer.canonical_query(params)}&X-#{vendor}-Signature=#{signature}"
         signed
       end
 
@@ -87,10 +98,6 @@ module Azu
       # :nodoc:
       def self.canonical_query(params : Array({String, String})) : String
         params.map { |name, value| {encode(name), encode(value)} }.sort!.join('&') { |name, value| "#{name}=#{value}" }
-      end
-
-      private def s3? : Bool
-        @service == "s3"
       end
 
       private def query(uri : URI) : Array({String, String})
@@ -105,35 +112,64 @@ module Azu
 
       private def signature(method : String, uri : URI, params : Array({String, String}), headers : HTTP::Headers, names : Array(String), payload : String, time : Time) : String
         request = String.build do |io|
-          io << method << '\n' << canonical_path(uri) << '\n' << SigV4.canonical_query(params) << '\n'
+          io << method << '\n' << canonical_path(uri) << '\n' << Signer.canonical_query(params) << '\n'
           names.each { |name| io << name << ':' << headers.get(name).join(',', &.strip.gsub(/ +/, ' ')) << '\n' }
           io << '\n' << names.join(';') << '\n' << payload
         end
-        to_sign = "#{ALGORITHM}\n#{stamp(time)}\n#{scope(time)}\n#{Digest::SHA256.hexdigest(request)}"
-        OpenSSL::HMAC.hexdigest(:sha256, key(time), to_sign)
+        to_sign = "#{algorithm}\n#{stamp(time)}\n#{scope(time)}\n#{Digest::SHA256.hexdigest(request)}"
+        seal(time, to_sign)
       end
 
       private def canonical_path(uri : URI) : String
         path = uri.path.presence || "/"
-        s3? ? path : path.split('/').join('/') { |segment| SigV4.encode(segment) }
+        objects? ? path : path.split('/').join('/') { |segment| Signer.encode(segment) }
       end
 
-      private def key(time : Time) : Bytes
-        key = "AWS4#{@credentials.secret_key}".to_slice
-        {day(time), @region, @service, "aws4_request"}.each { |part| key = OpenSSL::HMAC.digest(:sha256, key, part) }
-        key
-      end
-
-      private def scope(time : Time) : String
-        "#{day(time)}/#{@region}/#{@service}/aws4_request"
-      end
-
-      private def day(time : Time) : String
+      protected def day(time : Time) : String
         time.to_utc.to_s("%Y%m%d")
       end
 
       private def stamp(time : Time) : String
         time.to_utc.to_s("%Y%m%dT%H%M%SZ")
+      end
+    end
+
+    # AWS Signature Version 4.
+    class SigV4 < Signer
+      getter region : String
+      getter service : String
+
+      def initialize(@credentials : Credentials, @region : String, @service : String)
+      end
+
+      protected def algorithm : String
+        "AWS4-HMAC-SHA256"
+      end
+
+      protected def vendor : String
+        "Amz"
+      end
+
+      protected def account : String
+        @credentials.access_key
+      end
+
+      protected def session_token : String?
+        @credentials.session_token
+      end
+
+      protected def objects? : Bool
+        @service == "s3"
+      end
+
+      protected def scope(time : Time) : String
+        "#{day(time)}/#{@region}/#{@service}/aws4_request"
+      end
+
+      protected def seal(time : Time, text : String) : String
+        key = "AWS4#{@credentials.secret_key}".to_slice
+        {day(time), @region, @service, "aws4_request"}.each { |part| key = OpenSSL::HMAC.digest(:sha256, key, part) }
+        OpenSSL::HMAC.hexdigest(:sha256, key, text)
       end
     end
   end

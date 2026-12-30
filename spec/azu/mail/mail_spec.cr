@@ -385,6 +385,8 @@ describe "Azu::Configuration#check_boot with azu/mail" do
   end
 
   it "refuses a production boot without a real transport, except in a test process" do
+    storage_url = ENV["STORAGE_URL"]?
+    ENV["STORAGE_URL"] = "disk:unused" # see AI_API_KEY below; the first check already chooses the service
     config = Azu::Configuration.new
     config.env = Azu::Environment::Production
     config.host = "127.0.0.1"
@@ -394,7 +396,8 @@ describe "Azu::Configuration#check_boot with azu/mail" do
     original = ENV["CRYSTAL_ENV"]?
     ai_key = ENV["AI_API_KEY"]?
     ENV["CRYSTAL_ENV"] = "production"
-    ENV["AI_API_KEY"] = "unused" # with every spec in one program azu/ai is loaded too, and checks its own part
+    # With every spec in one program azu/ai and azu/storage are loaded too, and check their own part.
+    ENV["AI_API_KEY"] = "unused"
     begin
       expect_raises(Azu::Configuration::BootError, /MAIL_URL/) { config.check_boot }
       config.mail.transport = Azu::Mail::Transport::Smtp.new("smtp.example.com")
@@ -402,6 +405,7 @@ describe "Azu::Configuration#check_boot with azu/mail" do
     ensure
       ENV["CRYSTAL_ENV"] = original
       ENV["AI_API_KEY"] = ai_key
+      ENV["STORAGE_URL"] = storage_url
     end
   end
 end
