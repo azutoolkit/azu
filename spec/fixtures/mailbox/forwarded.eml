@@ -1,0 +1,17 @@
+From: ada@example.com
+To: support@app.example.org
+Subject: Fwd: Hello
+Content-Type: multipart/mixed; boundary=b
+
+--b
+Content-Type: text/plain
+
+See below.
+--b
+Content-Type: message/rfc822
+
+From: mallory@example.net
+Subject: Hello
+
+Please pay.
+--b--

@@ -71,6 +71,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Transports.** SMTP with required TLS and verified certificates, the HTTP APIs of Postmark, Resend, SendGrid and Amazon SES, a log transport or `.eml` files for development and an in-memory one for specs (`Azu::Mail.deliveries`, `assert_emails`). A production app without a real transport refuses to boot. [Mail](../reference/api/mail.md#transports).
 - **Previews.** `Azu::Mail::Preview` classes show each mail with example data in the dev dashboard. [Mail](../reference/api/mail.md)
 - **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success, or later (`in: 5.minutes`). [Mail](../reference/api/mail.md#queued-delivery).
+- **Inbound mail parser (opt-in: `azu/mailbox`).** `Azu::Mailbox.parse` reads a raw email into addresses, bodies and files, with limits, and names what it could not read instead of raising. [Mailbox](../reference/api/mailbox.md)
 
 ## Files
 

@@ -1,0 +1,50 @@
+Return-Path: <ada@example.com>
+Received: from mx.example.org by app.example.org; Thu, 1 Jan 2026 10:00:02 +0000
+Received: from [192.0.2.1]
+	by mx.example.org; Thu, 1 Jan 2026 10:00:01 +0000
+From: "Lovelace, Ada" <ada@example.com>
+To: Support <support@app.example.org>, "Bob (Sales)" <bob@app.example.org>
+Cc: SUPPORT@app.example.org
+Subject: Invoice for January
+	and February
+Date: Thu, 1 Jan 2026 11:00:00 +0100 (CET)
+Message-ID: <one@example.com>
+In-Reply-To: <zero@app.example.org>
+References: <first@app.example.org>
+ <zero@app.example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer"
+
+This is a message in several parts.
+--outer
+Content-Type: multipart/related; boundary="outer-related"
+
+--outer-related
+Content-Type: multipart/alternative; boundary=alt
+
+--alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hello =E2=80=94 a long line that goes =
+on.
+--alt
+Content-Type: text/html; charset=utf-8
+
+<p>Hello <img src="cid:logo@example.com"></p>
+--alt--
+--outer-related
+Content-Type: image/png; name="logo.png"
+Content-Transfer-Encoding: base64
+Content-ID: <logo@example.com>
+Content-Disposition: inline
+
+iVBORw0KGgpub3QgcmVhbGx5
+--outer-related--
+--outer
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="invoice.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQ=
+--outer--

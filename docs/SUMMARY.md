@@ -138,6 +138,7 @@
 * [CQL bridge](reference/api/cql-bridge.md)
 * [JoobQ bridge](reference/api/joobq-bridge.md)
 * [Mail](reference/api/mail.md)
+* [Mailbox](reference/api/mailbox.md)
 * [Storage](reference/api/storage.md)
 * [Storage records](reference/api/storage-records.md)
 * [Inertia](reference/api/inertia.md)
