@@ -176,6 +176,7 @@ export function sync() {
   mkdirSync(join(content, "public"), { recursive: true })
   cpSync(join(assets, "fonts"), join(content, "public", "fonts"), { recursive: true })
   cpSync(join(portal, "..", "src", "partials", "mark.svg"), join(content, "public", "mark.svg"))
+  for (const mark of ["flint-mark.svg", "flint-mark-dark.svg"]) cpSync(join(assets, "img", mark), join(content, "public", mark))
   mkdirSync(join(portal, ".vitepress", "theme"), { recursive: true })
   writeFileSync(join(portal, ".vitepress", "theme", "tokens.css"), css())
   mkdirSync(join(portal, ".vitepress"), { recursive: true })

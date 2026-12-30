@@ -142,6 +142,10 @@ samples are in `src/snippets/toolkit/`, copied from each project's README (the "
 docs). Those repositories are not checked out when the site is built, so `check.mjs` cannot compare them: when a
 project's README changes, update its entry and its snippets by hand.
 
+A project with a brand of its own has a `brand` in its entry: its mark, the picture of its hero and its card for link
+previews. Its colours and heading font are under `.brand-<slug>` in `site.css`, and under `.project-<slug>` in
+`portal/.vitepress/theme/custom.css` for its docs. Flint is the one that has it.
+
 ## The Apps page
 
 `src/pages/apps.html` and `lib/apps.mjs`: the applications built with the toolkit (Authority, Vintage, Northstar Ledger, JoobQUI).

@@ -6,6 +6,7 @@
 @font-face { font-family: "Inter"; src: url("../fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: "Caveat"; src: url("../fonts/caveat.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -36,6 +37,7 @@
   --green-rgb: 134 226 155;
   --violet: #c9b0ff;
   --violet-rgb: 201 176 255;
+  --ember: #f97316;
   --wine: #f08ba4;
   --wine-rgb: 240 139 164;
   --slate: #777773;
@@ -93,6 +95,7 @@
   --green-rgb: 24 117 58;
   --violet: #6238c9;
   --violet-rgb: 98 56 201;
+  --ember: #b93f0a;
   --wine: #a5304f;
   --wine-rgb: 165 48 79;
   --slate: #7b7f87;
@@ -573,6 +576,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-card { --accent: var(--teal); --accent-rgb: var(--teal-rgb); position: relative; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem 1.5rem 1.1rem; overflow: hidden; transition: transform 0.3s var(--ease), border-color 0.3s, background 0.3s; }
 .kit-card.accent-amber { --accent: var(--amber-text); --accent-rgb: 255 184 77; }
 .kit-card.accent-violet { --accent: var(--violet); --accent-rgb: var(--violet-rgb); }
+.kit-card.accent-ember { --accent: var(--ember); --accent-rgb: 249 115 22; }
 .kit-card.accent-wine { --accent: var(--wine); --accent-rgb: var(--wine-rgb); }
 /* The accent: a hand-drawn stroke along the top edge, wider when the card is active. */
 .kit-card::before { content: ""; position: absolute; top: 0; left: 1.5rem; width: 3.25rem; height: 3px; border-radius: 0 0 3px 4px; background: var(--accent); transition: width 0.35s var(--ease); }
@@ -609,6 +613,7 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .card-icon.accent-teal { background: rgb(var(--teal-rgb) / 0.12); color: var(--teal); }
 .card-icon.accent-amber { background: rgb(255 184 77 / 0.14); color: var(--amber-text); }
 .card-icon.accent-violet { background: rgb(var(--violet-rgb) / 0.12); color: var(--violet); }
+.card-icon.accent-ember { background: rgb(249 115 22 / 0.14); color: var(--ember); }
 .card-icon.accent-wine { background: rgb(var(--wine-rgb) / 0.14); color: var(--wine); }
 .crumbs { font-size: 0.9rem; color: var(--faint); margin: 0 0 1.5rem; }
 .crumbs a { color: var(--muted); }
@@ -620,6 +625,24 @@ pre[data-lang="sh"] .tok-y { color: var(--tok-y); }
 .kit-title .kit-mark { width: 64px; height: 64px; flex: none; }
 .built-with { margin-top: clamp(3rem, 6vw, 5rem); }
 .built-with h3 { font-size: clamp(1.7rem, 1.8vw + 1rem, 2.4rem); margin-bottom: 0.9rem; }
+/* A project with a brand of its own (`brand` in lib/toolkit.mjs) gives its colours to the site's tokens, for the part
+   of the page that is about it. Flint: Ember Spark on Obsidian Slate, Basalt Steel lines, Space Grotesk. */
+.brand-flint { --teal: #f97316; --teal-rgb: 249 115 22; --teal-soft: #fdba74; --amber: #f97316; --amber-hover: #fb8a3c; --amber-text: #f97316; --amber-ink: #0f172a; --font-display: "Space Grotesk", var(--font-body); }
+:root[data-theme="light"] .brand-flint { --teal: #b93f0a; --teal-rgb: 185 63 10; --teal-soft: #9a3412; --amber-text: #b93f0a; }
+.brand-flint h1, .brand-flint h2, .brand-flint h3 { font-weight: 700; letter-spacing: -0.025em; }
+.brand-flint .card h3 { font-weight: 600; letter-spacing: -0.01em; }
+.brand-flint .kit-tagline { font-style: normal; font-weight: 500; letter-spacing: -0.01em; }
+.brand-flint .btn-primary, .brand-flint .btn-primary:hover { box-shadow: none; }
+/* The hero is slate in both themes, as the brand's artwork is made for it. */
+.brand-flint .page-hero, :root[data-theme="light"] .brand-flint .page-hero { color-scheme: dark; --text: #f4f4f2; --text-strong: #ffffff; --muted: #cbd5e1; --faint: #94a3b8; --line: #475569; --tint: 255 255 255; --teal: #f97316; --teal-rgb: 249 115 22; --teal-soft: #fdba74; --amber-text: #f97316;
+  color: var(--text); padding-bottom: clamp(2.5rem, 5vw, 4rem); border-bottom: 1px solid #334155;
+  background: linear-gradient(rgb(51 65 85 / 0.38) 1px, transparent 1px) 0 -1px / 76px 76px, linear-gradient(90deg, rgb(51 65 85 / 0.38) 1px, transparent 1px) -1px 0 / 76px 76px, #0f172a; }
+.brand-flint .page-hero::before { display: none; }
+.brand-flint .page-hero + .section-tight { padding-top: clamp(2rem, 4vw, 3rem); }
+.brand-flint .page-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.brand-flint .kit-title .kit-mark { width: 76px; height: 76px; }
+.brand-art { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .brand-flint .page-hero .wrap { grid-template-columns: minmax(0, 1fr); } .brand-art { max-width: 300px; margin: 0 auto; } }
 .kit-tagline { font: italic 480 clamp(1.3rem, 1.2vw + 1rem, 1.7rem)/1.3 var(--font-display); margin: 0 0 0.8rem; max-width: 34rem; }
 .page-hero .hero-cta { margin-top: 1.75rem; }
 .page-hero ul.hero-meta { list-style: none; padding: 0; margin: 0; }

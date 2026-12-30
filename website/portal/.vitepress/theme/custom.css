@@ -1,6 +1,7 @@
 @font-face { font-family: "Fraunces"; src: url("/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 
 :root {
   --vp-font-family-base: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -9,6 +10,8 @@
 }
 
 .vp-doc h1, .VPHero .name, .VPNavBarTitle .title { font-family: var(--azu-font-display); letter-spacing: -0.01em; }
+/* The mark is black in an <img>, where it cannot take the text's colour. */
+.dark .VPNavBarTitle .logo { filter: invert(1); }
 .vp-doc h1 { font-weight: 600; }
 
 /* Tabs */
@@ -77,3 +80,13 @@
 .vp-doc .azu-mermaid { margin: 16px 0; overflow-x: auto; text-align: center; }
 /* Mermaid sizes a label box for its own line height; the doc's 28px paragraphs overflow it. */
 .vp-doc .azu-mermaid foreignObject p, .vp-doc .azu-mermaid foreignObject div { margin: 0; line-height: 1.5; }
+
+/* Flint's own colours and heading font, as on its page of the website (`.brand-flint` in site.css). */
+.project-flint { --vp-c-brand-1: #b93f0a; --vp-c-brand-2: #9a3412; --vp-c-brand-3: #b93f0a; --vp-c-brand-soft: rgb(249 115 22 / 0.14); --vp-c-tip-1: #b93f0a; --vp-c-tip-soft: rgb(249 115 22 / 0.1);
+  --vp-button-brand-bg: #b93f0a; --azu-font-display: "Space Grotesk", var(--vp-font-family-base); --project-mark: url("/flint-mark.svg"); }
+.dark .project-flint { --vp-c-brand-1: #fb8a3c; --vp-c-brand-2: #f97316; --vp-c-brand-3: #f97316; --vp-c-tip-1: #fb8a3c; --vp-button-brand-bg: #f97316; --project-mark: url("/flint-mark-dark.svg"); }
+.project-flint .vp-doc h1 { font-weight: 700; letter-spacing: -0.025em; }
+.project-flint .vp-doc h2, .project-flint .vp-doc h3 { font-family: var(--azu-font-display); }
+.project-flint .VPSidebar .group:first-of-type .VPSidebarItem.level-1 > .item .text { display: flex; align-items: center; gap: 8px; }
+.project-flint .VPSidebar .group:first-of-type .VPSidebarItem.level-1 > .item .text::before { content: ""; width: 24px; height: 24px; background: var(--project-mark) center / contain no-repeat; }
+.project-flint .vp-doc h1 + p > img { border-radius: 10px; border: 1px solid #334155; }
