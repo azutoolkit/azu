@@ -126,6 +126,18 @@ module ContractDSLSpec
     end
   end
 
+  class AuditedTransferRequest
+    include Azu::Request
+
+    getter amount : Int32 = 0
+
+    validate amount, gt: 0
+  end
+
+  class LargeTransferRequest < AuditedTransferRequest
+    validate amount, gt: 1000
+  end
+
   struct TransferResponse
     include Azu::Response
 
@@ -311,6 +323,8 @@ describe Azu::Contract::Lock do
     entries = Azu::Contract::Lock.entries.to_h { |entry| {entry.symbol, entry} }
 
     entries["ContractDSLSpec::TransferRequest.amount"].text.should eq "{gt: 0}"
+    entries["ContractDSLSpec::AuditedTransferRequest.amount"].text.should eq "{gt: 0}"
+    entries["ContractDSLSpec::LargeTransferRequest.amount"].text.should eq "{gt: 1000}"
     entries["openapi"].kind.should eq "openapi"
     entries["openapi"].text.should_not contain %("info")
   end

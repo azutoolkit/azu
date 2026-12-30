@@ -981,6 +981,45 @@ module NonLiteralSpec
   end
 end
 
+module InheritedRulesSpec
+  class PersonRequest
+    include Azu::Request
+
+    NAMES = 2..50
+
+    getter age : Int32 = 1
+    getter name : String = "Ada"
+
+    validate age, gt: 0
+    validate name, size: NAMES
+  end
+
+  class AdultRequest < PersonRequest
+    validate age, gte: 18
+  end
+
+  class SeniorRequest < PersonRequest
+    validate :age, gte: 65
+  end
+end
+
+private def request_properties(type : T.class) : JSON::Any forall T
+  schema = Azu::OpenAPI::Schema.object(type, Azu::OpenAPI::Components.new)
+  JSON.parse(Azu::OpenAPI.encode(schema))["properties"]
+end
+
+describe "validations of a subclass" do
+  it "describes the parent and each subclass by its own rules" do
+    request_properties(InheritedRulesSpec::PersonRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "exclusiveMinimum": 0}))
+    request_properties(InheritedRulesSpec::AdultRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "minimum": 18}))
+    request_properties(InheritedRulesSpec::SeniorRequest)["age"].should eq JSON.parse(%({"type": "integer", "format": "int32", "minimum": 65}))
+  end
+
+  it "describes a field with the rule the subclass inherits" do
+    request_properties(InheritedRulesSpec::AdultRequest)["name"].should eq JSON.parse(%({"type": "string", "minLength": 2, "maxLength": 50}))
+  end
+end
+
 describe "validations with constants and computed arguments" do
   it "reads constants of the request, and leaves out what it cannot read" do
     operation = NonLiteralSpec::Endpoint.new.openapi_operation.not_nil!

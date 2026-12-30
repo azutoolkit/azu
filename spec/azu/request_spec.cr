@@ -137,6 +137,113 @@ module Azu::RequestValidateSpec
   class AdultRequest < BaseRequest
     validate age, gte: 18
   end
+
+  class SeniorRequest < BaseRequest
+    validate age, gte: 65
+  end
+
+  class UnchangedRequest < BaseRequest
+  end
+
+  # Declares a field, and a rule for it, that the parent does not have.
+  class NamedRequest < BaseRequest
+    getter name : String
+
+    def initialize(@age = 0, @name = "")
+    end
+
+    validate name, presence: true
+  end
+
+  # By symbol, for a rule the parent declared by name; and two levels down.
+  class RetiredRequest < SeniorRequest
+    validate :age, gte: 67
+  end
+
+  class RepeatedIncludeRequest < BaseRequest
+    include Azu::Request
+
+    validate age, gte: 21
+  end
+
+  class Blocked < Schema::Validator
+    def initialize(@record : BaseRequest)
+    end
+
+    def valid? : Array(Schema::Error)
+      [Schema::Error.new(:age, "is blocked")]
+    end
+  end
+
+  class BlockedRequest < BaseRequest
+    use Blocked
+  end
+
+  # Overrides the field of a rule its parent has, not the validator its parent uses.
+  class BlockedAdultRequest < BlockedRequest
+    validate age, gte: 18
+  end
+
+  # Adds an error of its own to those of the rules.
+  class NotedRequest
+    include Azu::Request
+
+    getter age : Int32
+
+    def initialize(@age = 0)
+    end
+
+    validate age, gt: 0
+
+    def errors
+      previous_def + [Schema::Error.new(:base, "noted")]
+    end
+  end
+
+  class NotedAdultRequest < NotedRequest
+    validate age, gte: 18
+  end
+
+  module Limits
+    MAX = 150
+
+    class LimitedRequest
+      include Azu::Request
+
+      getter age : Int32
+      getter name : String
+
+      def initialize(@age = 0, @name = "")
+      end
+
+      validate age, lt: MAX
+      validate name, presence: true
+    end
+  end
+
+  # `MAX` is not visible from here: the inherited rule still means `Limits::MAX`.
+  class OutsideRequest < Limits::LimitedRequest
+    validate name, size: 2..5
+  end
+
+  # Declared after its subclass.
+  class BaseRequest
+    getter? banned : Bool = false
+
+    validate banned?, eq: false
+  end
+
+  abstract struct AbstractRequest
+    include Azu::Request
+
+    getter page : Int32 = 1
+
+    validate page, gte: 1
+  end
+
+  struct ListRequest < AbstractRequest
+    validate page, gte: 1, lte: 100
+  end
 end
 
 describe "Azu::Request validate" do
@@ -152,6 +259,59 @@ describe "Azu::Request validate" do
   it "enforces the rule a subclass declares for a field of its parent" do
     Azu::RequestValidateSpec::AdultRequest.new(17).valid?.should be_false
     Azu::RequestValidateSpec::AdultRequest.new(18).valid?.should be_true
+  end
+
+  it "keeps the rule of the parent when a subclass replaces it" do
+    [0, 1, 17].map { |age| Azu::RequestValidateSpec::BaseRequest.new(age).valid? }.should eq [false, true, true]
+  end
+
+  it "keeps the rules of sibling subclasses apart" do
+    Azu::RequestValidateSpec::AdultRequest.new(18).valid?.should be_true
+    Azu::RequestValidateSpec::SeniorRequest.new(18).valid?.should be_false
+    Azu::RequestValidateSpec::SeniorRequest.new(65).valid?.should be_true
+  end
+
+  it "enforces the rules a subclass inherits" do
+    Azu::RequestValidateSpec::UnchangedRequest.new(0).valid?.should be_false
+    Azu::RequestValidateSpec::UnchangedRequest.new(1).valid?.should be_true
+    Azu::RequestValidateSpec::NamedRequest.new(0, "").errors.map(&.field).should eq [:age, :name]
+  end
+
+  it "replaces a rule with one that a grandchild declares by symbol" do
+    Azu::RequestValidateSpec::RetiredRequest.new(66).errors.map(&.field).should eq [:age]
+    Azu::RequestValidateSpec::RetiredRequest.new(67).valid?.should be_true
+  end
+
+  it "validates a request held as its parent's type by its own rules" do
+    requests = [Azu::RequestValidateSpec::BaseRequest.new(17), Azu::RequestValidateSpec::AdultRequest.new(17)]
+
+    requests.map(&.valid?).should eq [true, false]
+  end
+
+  it "accepts a subclass that includes Azu::Request again" do
+    Azu::RequestValidateSpec::RepeatedIncludeRequest.from_www_form("age=20").valid?.should be_false
+    Azu::RequestValidateSpec::RepeatedIncludeRequest.from_www_form("age=21").valid?.should be_true
+  end
+
+  it "keeps a validator a subclass uses to that subclass, and passes it on" do
+    Azu::RequestValidateSpec::BaseRequest.new(1).valid?.should be_true
+    Azu::RequestValidateSpec::BlockedRequest.new(1).error_messages.should eq ["is blocked"]
+    Azu::RequestValidateSpec::BlockedAdultRequest.new(18).error_messages.should eq ["is blocked"]
+  end
+
+  it "applies the rules of a subclass whose parent defines errors itself" do
+    Azu::RequestValidateSpec::NotedRequest.new(17).errors.map(&.field).should eq [:base]
+    Azu::RequestValidateSpec::NotedAdultRequest.new(17).errors.map(&.field).should eq [:age, :base]
+  end
+
+  it "finds the constants an inherited rule names where the rule was written" do
+    Azu::RequestValidateSpec::OutsideRequest.new(149, "Ada").valid?.should be_true
+    Azu::RequestValidateSpec::OutsideRequest.new(150, "A").errors.map(&.field).should eq [:age, :name]
+  end
+
+  it "enforces the rules of a subclass of an abstract struct" do
+    Azu::RequestValidateSpec::ListRequest.from_www_form("page=100").valid?.should be_true
+    Azu::RequestValidateSpec::ListRequest.from_www_form("page=101").valid?.should be_false
   end
 
   it "rejects a second validate for the same field at compile time" do

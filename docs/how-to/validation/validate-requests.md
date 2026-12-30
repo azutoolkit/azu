@@ -96,8 +96,9 @@ end
 Validate numbers with `gt`, `gte`, `lt`, `lte` and `eq`.
 
 {% hint style="warning" %}
-Put all the rules of one field in one `validate` call: a second `validate` for the same field replaces the first, so
-`validate age, gt: 0` followed by `validate age, lt: 150` checks only `lt: 150`.
+Put all the rules of one field in one `validate` call. A second `validate` for the same field in the same type, such as
+`validate age, gt: 0` followed by `validate age, lt: 150`, stops the build with `age already has validation rules; put them in
+one validate call`.
 {% endhint %}
 
 ```crystal
@@ -173,6 +174,30 @@ struct RegistrationRequest
   validate username, presence: true, size: 3..20
   validate password, presence: true, size: 8..128
   validate email, presence: true, match: /@/
+end
+```
+
+## Share rules with a subclass
+
+A subclass inherits the rules of its parent. A `validate` for a field the parent validates replaces the parent's rules for
+that field in the subclass, and leaves the parent and its other subclasses alone:
+
+```crystal
+class PersonRequest
+  include Azu::Request
+
+  getter age : Int32
+  getter name : String
+
+  def initialize(@age = 0, @name = "")
+  end
+
+  validate age, gt: 0
+  validate name, presence: true
+end
+
+class AdultRequest < PersonRequest
+  validate age, gte: 18 # name is still required
 end
 ```
 

@@ -14,6 +14,14 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**A `validate` in a subclass no longer changes its parent.** The rules of a request contract were kept in one place for a
+class and all its subclasses, so the last `validate` for a field applied to every one of them, and `use` in a subclass
+registered the validator for the parent too. Each type now has its own: a subclass inherits its parent's rules, and its own
+`validate` for a field replaces them for itself only. If a parent or a sibling relied on a rule written in a subclass, write
+the rule there too. A subclass that includes `Azu::Request` once more was checked against its own rules only; it now inherits
+its parent's as well. The OpenAPI document now includes the constraints of a subclass, which it left out, and the contracts
+lockfile has entries for them: write it again after you update. See [Subclasses](api/request.md#subclasses).
+
 **Deleting a kept file needs the table `azu_storage_variant_records`.** `Blob#purge` now deletes the resized copies of an image
 too. The migration in [Storage records](api/storage-records.md) and `azu storage:install` have always created the table; if you
 left it out, add it before you update.

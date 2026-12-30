@@ -112,7 +112,8 @@ end
 
 Validate numbers and times with `gt`, `gte`, `lt`, `lte` and `eq`. The compared value must have the same kind of
 type as the field (an `Int32` field against an integer, a `Float64` field against a float). Put all rules for the
-same field in one `validate` call; a second `validate` call for the same field replaces the first.
+same field in one `validate` call: a second one for that field in the same type does not compile
+([subclasses](#subclasses) may have their own).
 
 ```crystal
 struct AgeRequest
@@ -210,6 +211,38 @@ Raise when the request is invalid.
 ```crystal
 NamedRequest.new(name: "").validate! # raises Schema::Validation::ValidationError
 ```
+
+### Subclasses
+
+A subclass is checked against the rules of its parent as well as its own. A `validate` for a field the parent also
+validates replaces the parent's rules for that field, in the subclass only: the parent and other subclasses keep theirs.
+Repeat the parent's rules you still want.
+
+```crystal
+class PersonRequest
+  include Azu::Request
+
+  getter age : Int32
+  getter name : String
+
+  def initialize(@age = 0, @name = "")
+  end
+
+  validate age, gt: 0, lt: 150
+  validate name, presence: true
+end
+
+class AdultRequest < PersonRequest
+  validate age, gte: 18, lt: 150 # instead of gt: 0, lt: 150
+end
+
+PersonRequest.new(10, "Ada").valid? # => true
+AdultRequest.new(10, "Ada").valid?  # => false
+AdultRequest.new(18, "").valid?     # => false, name is still required
+```
+
+The validators a parent registers with `use` always run for its subclasses too. The OpenAPI document describes each
+type by the rules that apply to it.
 
 ### Custom validators
 

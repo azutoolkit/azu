@@ -113,7 +113,7 @@ A `Response::Error`.
 | `Lock.entries(app = App.default)` | `Array(Entry)` | Every contract, every `validate` rule and the OpenAPI document of `app`, sorted by symbol |
 | `Lock.to_json(app = App.default)` | `String` | `{"v": 1, "entries": [...]}`, one entry per line |
 | `Lock.contracts` | `Array(Entry)` | The contracts only |
-| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request` |
+| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request`. A subclass has entries for the rules it declares itself |
 
 An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 

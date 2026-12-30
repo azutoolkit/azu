@@ -72,13 +72,15 @@ module Azu::OpenAPI
       T.names.map { |name| name.underscore.as(Value) }
     end
 
-    # The object schema of the instance variables of `type`, with the constraints its `validate`
-    # calls record. A variable is required unless its type is nilable or it has a default, or when a
-    # `presence` or `required` validation says it must be there.
+    # The object schema of the instance variables of `type`, with the constraints its `validate` calls record.
+    # A field without a `validate` of its own has the one of the closest parent that validates it. A variable
+    # is required unless its type is nilable or it has a default, or when a `presence` or `required`
+    # validation says it must be there.
     #
-    # A `validate` argument is used only when it is a literal (or a constant of `type` that holds one): numbers,
-    # strings, booleans, symbols and regexes, and ranges and arrays of those. Anything computed cannot be
-    # read at compile time, so its constraint is left out instead of stopping the build.
+    # A `validate` argument is used only when it is a literal, or a constant of the type that
+    # declares the rule and holds one: numbers, strings, booleans, symbols and regexes, and ranges and arrays of those.
+    # Anything computed cannot be read at compile time, so its constraint is left out instead of stopping the
+    # build.
     #
     # `Body` reads the instance variables the way `JSON::Serializable` does, `Form` the way
     # `URI::Params::Serializable` does (the variable name is always the key). A field with a
@@ -94,13 +96,14 @@ module Azu::OpenAPI
           {% opaque = field && (field[:converter] || (!form && field[:root])) %}
           property = {% if opaque %}Map.new{% else %}of({{ ivar.type }}, components){% end %}
           must_exist = {{ !ivar.type.nilable? && !ivar.has_default_value? }}
-          {% if T.type_vars.empty? && T.has_constant?("SCHEMA_VALIDATIONS") %}
-            {% for name, options in T.constant("SCHEMA_VALIDATIONS") %}
-              {% if name.stringify == ivar.name.stringify %}
+          {% rules_from = ([T] + T.ancestors).find { |owner| owner.type_vars.empty? && owner.has_constant?("SCHEMA_VALIDATIONS") && owner.constant("SCHEMA_VALIDATIONS").keys.any? { |name| name.id == ivar.name.id } } %}
+          {% if rules_from %}
+            {% for name, options in rules_from.constant("SCHEMA_VALIDATIONS") %}
+              {% if name.id == ivar.name.id %}
                 {% for predicate, option in options %}
                   {% expected = option %}
-                  {% if option.is_a?(Path) && option.names.size == 1 && T.has_constant?(option.names[0]) %}
-                    {% expected = T.constant(option.names[0]) %}
+                  {% if option.is_a?(Path) && option.names.size == 1 && rules_from.has_constant?(option.names[0]) %}
+                    {% expected = rules_from.constant(option.names[0]) %}
                   {% end %}
                   {% scalar = expected.is_a?(NumberLiteral) || expected.is_a?(StringLiteral) || expected.is_a?(BoolLiteral) || expected.is_a?(SymbolLiteral) || expected.is_a?(RegexLiteral) %}
                   {% range = expected.is_a?(RangeLiteral) && (expected.begin.is_a?(NumberLiteral) || expected.begin.is_a?(NilLiteral) || expected.begin.is_a?(Nop)) && (expected.end.is_a?(NumberLiteral) || expected.end.is_a?(NilLiteral) || expected.end.is_a?(Nop)) %}

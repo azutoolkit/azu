@@ -240,7 +240,7 @@ module Azu
     # nothing beyond a bare `include Azu::Request` (no fields, no rules, no methods of its own) has nothing to
     # check, so only a body that names its format is still read (a malformed one is a 400). Any method of its own
     # may refuse a request (`errors`, a constructor such as `from_www_form` or `initialize`), so it is checked, and
-    # so is a contract that inherits its rules: it defines no constants of its own. Rules add constants, not
+    # so is a contract that inherits from another one, whose rules are its own too. Rules add constants, not
     # methods. Methods are compared as source: the generated ones name no type, so a bare contract matches
     # `BareRequest`, and one that did would only turn the skip off.
     private def check_contract?(request : HTTP::Request) : Bool
@@ -250,6 +250,7 @@ module Azu
         {% if Request.stringify == "Azu::Request" %}
           false
         {% elsif contract.instance_vars.empty? &&
+                   !contract.ancestors.any?(&.has_constant?("SCHEMA_VALIDATIONS")) &&
                    %w[SCHEMA_VALIDATORS SCHEMA_VALIDATIONS].all? { |rules| contract.has_constant?(rules) && contract.constant(rules).empty? } &&
                    contract.methods.map(&.stringify).sort == bare.methods.map(&.stringify).sort &&
                    contract.class.methods.map(&.stringify).sort == bare.class.methods.map(&.stringify).sort %}
