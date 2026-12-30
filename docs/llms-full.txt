@@ -204,7 +204,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
 | Desktop apps | [Build and sign](/azu/how-to/native/build-and-sign) · [Publish updates](/azu/how-to/native/publish-updates) · [Use pages built to files](/azu/how-to/native/use-built-pages) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
-| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) |
+| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
@@ -225,7 +225,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Real-time | [Channel](/azu/reference/api/channel) · [PubSub](/azu/reference/api/pubsub) · [Presence](/azu/reference/api/presence) · [Component](/azu/reference/api/component) · [Spark client and reconnects](/azu/reference/spark-client) · [Spark benchmarks](/azu/reference/spark-benchmarks) |
 | Configuration | [Configuration options](/azu/reference/configuration/options) · [Spark configuration](/azu/reference/configuration/spark) · [Environments](/azu/reference/configuration/environments) · [`Azu::Env`](/azu/reference/configuration/env) |
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
-| Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [AI](/azu/reference/api/ai) · [LLM calls](/azu/reference/api/llm) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Inertia](/azu/reference/api/inertia) · [Native apps](/azu/reference/api/native) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
+| Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [AI](/azu/reference/api/ai) · [LLM calls](/azu/reference/api/llm) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Storage](/azu/reference/api/storage) · [Storage records](/azu/reference/api/storage-records) · [Inertia](/azu/reference/api/inertia) · [Native apps](/azu/reference/api/native) · [Feature flags](/azu/reference/api/features) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
 | Testing | [Testing](/azu/reference/api/testing) · [Simulation](/azu/reference/api/sim) · [Flight Recorder](/azu/reference/api/flight-recorder) |
 | Development | [Dev tools](/azu/reference/dev/azu-dev) (`azu/dev`) · [Database dashboard](/azu/reference/database-dashboard) |
 | Releases | [Breaking changes](/azu/reference/breaking-changes): what changed in each version and how to adapt |
@@ -750,6 +750,10 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Transports.** SMTP with required TLS and verified certificates, the HTTP APIs of Postmark, Resend, SendGrid and Amazon SES, a log transport or `.eml` files for development and an in-memory one for specs (`Azu::Mail.deliveries`, `assert_emails`). A production app without a real transport refuses to boot. [Mail](/azu/reference/api/mail#transports).
 - **Previews.** `Azu::Mail::Preview` classes show each mail with example data in the dev dashboard. [Mail](/azu/reference/api/mail)
 - **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success, or later (`in: 5.minutes`). [Mail](/azu/reference/api/mail#queued-delivery).
+
+## Files
+
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
 
 ## Security
 
@@ -6575,6 +6579,93 @@ path (`upload.temp_path`), so an external virus scanner can read it before you k
 ## See also
 
 - [Handle File Uploads](/azu/how-to/file-handling/handle-file-uploads)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/store-files -->
+# Keep files on disk, S3 or Google Cloud Storage
+
+Write the code once against `Azu::Storage.service` and choose the place with `STORAGE_URL`.
+
+## 1. Load it
+
+Require the providers the app may use:
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage"
+require "azu/storage/s3"
+```
+
+## 2. Keep a file
+
+Keep the key in your own table, with the name and type of the file. Never use the name a visitor gave as the key.
+
+<!-- prelude -->
+```crystal
+def keep(io : IO, content_type : String) : String
+  key = Azu::Storage.generate_key
+  Azu::Storage.service.upload(key, io, content_type: content_type)
+  key
+end
+```
+
+## 3. Give it back
+
+An address of the provider spares your app the transfer. The disk has none, so stream the content there:
+
+```crystal
+def address(key : String, filename : String) : String
+  Azu::Storage.service.url(key, 5.minutes, filename, disposition: "attachment")
+end
+
+def stream(key : String, output : IO) : Nil
+  Azu::Storage.service.download(key) { |chunk| output.write(chunk) }
+end
+```
+
+Serve a visitor's file as an `attachment`. An HTML or SVG file shown `inline` runs its scripts at the address it is served
+from.
+
+## 4. Choose the place
+
+| Where | Variables |
+|---|---|
+| A directory on a volume | `STORAGE_URL=disk:/var/lib/app` |
+| Amazon S3 | `STORAGE_URL=s3://bucket?region=eu-west-1`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
+| Cloudflare R2 | `STORAGE_URL=s3://bucket?region=auto&endpoint=https://account.r2.cloudflarestorage.com` and the same two |
+| Google Cloud Storage | `require "azu/storage/gcs"`, `STORAGE_URL=gcs://bucket`, `GOOGLE_APPLICATION_CREDENTIALS=/run/secrets/key.json` |
+
+Keep the bucket private, and give the key only the right to read, write and delete its objects. Set a lifecycle rule that
+deletes incomplete multipart uploads: a process that is killed cannot take its parts back.
+
+## 5. Move to another place
+
+Mirror to the new service, copy the older files with `sync`, and then make it the only one:
+
+```crystal
+disk = Azu::Storage::Service::Disk.new("/var/lib/app")
+mirror = Azu::Storage::Service::Mirror.new(disk, [Azu::Storage.service])
+
+Azu::CONFIG.storage.service = mirror
+
+%w[key1 key2].each { |key| mirror.sync(key) }
+```
+
+## 6. Test it
+
+In a test process files are kept in memory, so specs need no bucket:
+
+```crystal
+key = keep(IO::Memory.new("hello"), "text/plain")
+String.new(Azu::Storage.service.read(key)) # => "hello"
+```
+
+## See also
+
+- [Storage](/azu/reference/api/storage)
+- [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads)
 
 ---
 
@@ -22279,6 +22370,234 @@ shows how to give them an identity.
 
 * [Simulation](/azu/reference/api/sim)
 * [Deterministic simulation](/azu/explanation/simulation)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/storage -->
+# Storage
+
+`require "azu/storage"` adds one interface over the places files can be kept: a directory, Amazon S3, Cloudflare R2,
+MinIO and Google Cloud Storage. It is opt-in (`require "azu"` alone does not load it) and needs no extra shard. It keeps
+content under a key; names, types and owners are for your own tables, or for [`azu/storage/cql`](/azu/reference/api/storage-records).
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage"
+
+service = Azu::Storage.service
+key = Azu::Storage.generate_key
+
+service.upload(key, IO::Memory.new("hello"), content_type: "text/plain")
+service.download(key) { |chunk| STDOUT.write(chunk) }
+service.delete(key)
+```
+
+Content is read and written in chunks, so the size of a file does not decide how much memory it takes. An upload to S3 or
+Google Cloud Storage holds one part (8 MiB) at a time.
+
+## API
+
+### `Azu::Storage::Service`
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `upload(key, io, checksum = nil, content_type = nil)` | `Nil` | reads `io` to its end and replaces the file; with another `checksum` than the content's it keeps nothing and raises `IntegrityError` |
+| `download(key, range = nil, &)` | `Nil` | yields `Bytes`, each good until the block returns; `range` is `0_i64..99_i64`, both included and within the file |
+| `read(key)` | `Bytes` | the whole content, for a file known to be small |
+| `delete(key)` | `Nil` | a file that is not there is no error |
+| `exist?(key)` | `Bool` | |
+| `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; S3 and Google Cloud Storage only |
+| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; S3 and Google Cloud Storage only |
+| `name` / `name=` | `String` | what `config.storage[name]` finds it by: `disk`, `memory`, `s3`, `gcs`, `mirror` unless you set it |
+
+The block of `download` is captured: leave it by raising, not with `break` or `return`.
+
+### Services
+
+| Service | Keeps files | Chosen by |
+|---|---|---|
+| `Service::Disk` | in a directory, as `ab/12/ab12...`, readable by the owner only | `STORAGE_URL=disk:storage` or `disk:/var/lib/app` |
+| `Service::S3` | in Amazon S3 | `require "azu/storage/s3"` and `STORAGE_URL=s3://bucket?region=eu-west-1`, with `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and, for a temporary key, `AWS_SESSION_TOKEN`; `AWS_REGION` is the default region |
+| `Service::S3` | in Cloudflare R2 or MinIO | the same with `&endpoint=https://account.r2.cloudflarestorage.com` |
+| `Service::GCS` | in Google Cloud Storage | `require "azu/storage/gcs"` and `STORAGE_URL=gcs://bucket`, with a service account's key file in `GOOGLE_APPLICATION_CREDENTIALS` or its JSON in `GOOGLE_CREDENTIALS`; needs OpenSSL 3.0 |
+| `Service::Mirror` | in one service, with copies in others | code only: `Service::Mirror.new(primary, [other])` |
+| `Service::Memory` | in the process | `STORAGE_URL=memory:`, and the default in a test process |
+
+`Service::S3` and `Service::GCS` send a request again, twice at most, when the provider is busy (408, 429, 5xx) or cannot be
+reached. `part_size=` raises the size of a part; a file has at most 10,000 of them. With an S3 key that may not list the
+bucket, `exist?` raises for a file that is not there, because S3 answers 403.
+
+### `Azu::Storage::Service::Mirror`
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Mirror.new(primary, mirrors)` | the service | reads, addresses and direct uploads go to `primary` |
+| `sync(key, content_type = nil)` | `Nil` | makes the mirrors have what the primary has, a copy or no file; can be repeated |
+| `later=` | | a `Proc(String, String?, Nil)` called with the key and type after a change, instead of `sync` right away |
+
+A copy that fails is logged and does not undo the upload.
+
+### `Azu::Storage`
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Azu::Storage.service` | `Service` | the current app's `config.storage.service` |
+| `Azu::Storage.generate_key` | `String` | 28 random lowercase letters and digits |
+| `Azu::Storage.checksum(io_or_content)` | `String` | the MD5 in Base64, the value of a `Content-MD5` header |
+| `Azu::Storage.content_disposition(disposition, filename)` | `String` | a header value for any file name |
+
+## Options
+
+| Option | Type | Default | Environment variable |
+|---|---|---|---|
+| `config.storage.service` | `Storage::Service` | from `STORAGE_URL` | `STORAGE_URL` |
+| `config.storage.add(service)` | `Storage::Service` | | |
+| `config.storage[name]` | `Storage::Service` | | |
+
+Without `STORAGE_URL` files are kept in memory in a test process (`CRYSTAL_ENV=test` or `pipeline`) and in the directory
+`storage` elsewhere. In production and staging the app refuses to boot unless the place was chosen and outlives the
+process.
+
+## Errors
+
+| Error | When |
+|---|---|
+| `Storage::NotFound` | there is no file with this key |
+| `Storage::IntegrityError` | the content does not match the checksum given with it |
+| `Storage::InvalidKey` | a key is at most 200 letters, digits and `._-`, in parts separated by `/`; never `..` |
+| `Storage::ServiceError` | the service refused or could not be reached; `retry?` says whether trying again can help |
+| `Configuration::BootError` | `STORAGE_URL` cannot be used, or uploads would be lost |
+
+All but the last are `Azu::Storage::Error`. A message names the service, the status and the provider's error code, never
+a key, a file name or an address.
+
+## See also
+
+- [Storage records](/azu/reference/api/storage-records): a row for every file
+- [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files)
+- [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/api/storage-records -->
+# Storage records
+
+`require "azu/storage/cql"` keeps a row for every file: its name, type, size and checksum, the service that has it, and the
+records it belongs to. It loads [`azu/storage`](/azu/reference/api/storage) and the [CQL bridge](/azu/reference/api/cql-bridge).
+
+## Tables
+
+Add this migration, `src/db/migrations/20270101000000_create_azu_storage.cr`, and run `azu db:migrate`:
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+
+class CreateAzuStorage < CQL::Migration(20270101000000_i64)
+  def change
+    create_table :azu_storage_blobs do
+      primary :id, Int64, auto_increment: true
+      varchar :key, size: 64
+      varchar :filename, size: 255
+      varchar :content_type, size: 255
+      json :metadata
+      varchar :service_name, size: 64
+      bigint :byte_size
+      varchar :checksum, size: 64
+      timestamp :created_at
+      index :key, unique: true
+    end
+
+    create_table :azu_storage_attachments do
+      primary :id, Int64, auto_increment: true
+      varchar :name, size: 64
+      varchar :record_type, size: 255
+      varchar :record_id, size: 64
+      bigint :blob_id
+      timestamp :created_at
+      foreign_key :blob_id, references: :azu_storage_blobs
+      index [:record_type, :record_id, :name, :blob_id], unique: true, name: "idx_azu_storage_attachments_uniqueness"
+      index :blob_id
+    end
+
+    create_table :azu_storage_variant_records do
+      primary :id, Int64, auto_increment: true
+      bigint :blob_id
+      varchar :variation_digest, size: 64
+      foreign_key :blob_id, references: :azu_storage_blobs
+      index [:blob_id, :variation_digest], unique: true, name: "idx_azu_storage_variant_records_uniqueness"
+    end
+  end
+end
+```
+
+`azu_storage_variant_records` is for resized copies of images; nothing writes to it yet.
+
+Say which schema has the tables, once, where the app is configured and after the schema is loaded:
+
+<!-- prelude -->
+```crystal
+AppDB = Azu::CQL.schema { }
+
+Azu::Storage.bind(AppDB)
+```
+
+Without `bind` the first use raises `CQL::ActiveRecord::SchemaMappingError`.
+
+## Example
+
+```crystal
+def keep(io : IO, filename : String) : Azu::Storage::Blob
+  Azu::Storage::Blob.upload!(io, filename, metadata: JSON.parse(%({"source":"import"})))
+end
+
+def send(id : Int64, output : IO) : Nil
+  Azu::Storage::Blob.find!(id).download { |chunk| output.write(chunk) }
+end
+```
+
+## API
+
+### `Azu::Storage::Blob`
+
+A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `service_name`, `byte_size`, `checksum` and
+`created_at`.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Blob.upload!(io, filename, content_type = nil, metadata = nil, service = Storage.service)` | `Blob` | keeps the content in chunks, measures it on the way, and writes the row |
+| `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
+| `download(range = nil, &)` | `Nil` | as [`Service#download`](/azu/reference/api/storage) |
+| `read` | `Bytes` | the whole content, for a file known to be small |
+| `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address; S3 and Google Cloud Storage only |
+| `service` | `Service` | the service that has the file, by `service_name` |
+
+- `filename` is what the visitor sent without directories and control characters, 255 characters at most. Escape it where you print it.
+- `content_type` is what the visitor said, else what the name says, else `application/octet-stream`. Nobody checked the content.
+- A file is found by the name of its service. When you move to another one, keep the old one with `config.storage.add`.
+
+### `Azu::Storage::Attachment`
+
+Says that a record has a blob under a name: `name`, `record_type`, `record_id` (text, so any key fits) and `blob_id`.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Attachment.of(record_type, record_ids, name = nil)` | `Array(Attachment)` | the files of many records with their blobs, oldest first, in two queries |
+| `blob` | `Blob` | |
+
+## Transactions
+
+- When the transaction around `upload!` rolls back, the file is deleted. When the row cannot be written, too.
+- `purge` deletes the file after the commit. When it rolls back, both the row and the file stay.
+- A process that is killed between the two steps leaves a file without a row. It costs space and nothing else.
+- When the service cannot delete the file, the row is gone and CQL logs the failure.
+
+## See also
+
+- [Storage](/azu/reference/api/storage)
+- [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files)
 
 ---
 
@@ -39584,7 +39903,7 @@ Each tab shows one database's `shard.yml` dependencies, `require` lines, and the
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
   sqlite3:
     github: crystal-lang/crystal-sqlite3
 ```
@@ -39605,7 +39924,7 @@ CQL::Adapter::SQLite # "sqlite3://./db/app.db"
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
   # No driver shard: CQL ships its own PostgreSQL driver
 ```
 
@@ -39636,7 +39955,7 @@ If your app requires the `pg` shard anywhere, that shard serves `postgres://` UR
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
   mysql:
     github: crystal-lang/crystal-mysql
 ```
@@ -39657,7 +39976,7 @@ CQL::Adapter::MySql # "mysql://app:secret@localhost:3306/app"
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
   # No driver shard: CQL's PostgreSQL driver also serves CockroachDB
 ```
 
@@ -39779,7 +40098,7 @@ Add to `shard.yml`:
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
   sqlite3:
     github: crystal-lang/crystal-sqlite3
 ```
@@ -40183,7 +40502,7 @@ Add CQL to `shard.yml` and keep your existing driver; PostgreSQL needs no extra 
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
 ```
 
 ```bash
@@ -40550,7 +40869,7 @@ Add to `shard.yml`:
 dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.3
+    version: ~> 1.4
   sqlite3:
     github: crystal-lang/crystal-sqlite3
 ```
