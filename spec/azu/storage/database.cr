@@ -79,11 +79,11 @@ module StorageDatabase
   end
 
   # The statements the block sends.
-  def self.count(schema : CQL::Schema, &) : Int32
+  def self.count(&) : Int32
     store = Azu::QueryStore.instance
-    before = store.queries(limit: 10_000).size
+    store.clear # it is bounded: once full, its size says nothing
     yield
-    store.queries(limit: 10_000).size - before
+    store.queries(limit: 10_000).size
   end
 
   private def self.drop(schema : CQL::Schema) : Nil

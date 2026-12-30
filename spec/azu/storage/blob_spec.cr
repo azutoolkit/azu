@@ -117,12 +117,12 @@ describe Azu::Storage::Blob do
 end
 
 describe Azu::Storage::Attachment do
-  StorageDatabase.each("finds the files of many records in two queries") do |schema, _|
+  StorageDatabase.each("finds the files of many records in two queries") do |_, _|
     3.times { |index| Attachment.new("documents", "User", (index % 2).to_s, keep(filename: "#{index}.txt").id!).save! }
     Attachment.new("documents", "Post", "0", keep(filename: "post.txt").id!).save!
     Attachment.new("avatar", "User", "0", keep(filename: "avatar.txt").id!).save!
 
-    statements = StorageDatabase.count(schema) do
+    statements = StorageDatabase.count do
       Attachment.of("User", ["0", "1", "9"], "documents").map { |file| {file.record_id, file.blob.filename} }
         .should eq([{"0", "0.txt"}, {"1", "1.txt"}, {"0", "2.txt"}])
     end
