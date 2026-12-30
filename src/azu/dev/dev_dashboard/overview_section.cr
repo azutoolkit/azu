@@ -10,6 +10,7 @@ module Azu
         private abstract def provider : DashboardDataProvider
 
         private def render_overview : Nil
+          render_setup(provider.monitoring) unless provider.monitoring.recording?
           render_attention
           div class: "azd-grid azd-kpis" do
             render_uptime_kpi
@@ -27,15 +28,46 @@ module Azu
           end
         end
 
+        MONITORING_COMMAND = "PERFORMANCE_MONITORING=true crystal run src/server.cr"
+        MOUNT_SNIPPET      = <<-CRYSTAL
+          if monitor = Azu::CONFIG.performance_monitor
+            handlers.unshift monitor
+          end
+          handlers.unshift Azu::Handler::DevDashboard.new
+          CRYSTAL
+        SHARED_SNIPPET = <<-CRYSTAL
+          handlers.unshift monitor # the Azu::Handler::PerformanceMonitor of yours
+          handlers.unshift Azu::Handler::DevDashboard.new(metrics: monitor.metrics)
+          CRYSTAL
+
+        # Why the request panels are empty, and what fills them.
+        private def render_setup(monitoring : Dev::DashboardSnapshot::Monitoring) : Nil
+          card "Requests are not recorded", "alert" do
+            case monitoring
+            when .off?
+              paragraph "Request monitoring is off. Start the app with it on:"
+              code_block MONITORING_COMMAND, "command"
+              paragraph "The monitor must also be in the handler chain, behind the dashboard:"
+              code_block MOUNT_SNIPPET, "handler setup"
+            when .not_mounted?
+              paragraph "Request monitoring is on, but the monitor is not in the handler chain. Put it behind the dashboard:"
+              code_block MOUNT_SNIPPET, "handler setup"
+            else
+              paragraph "The monitor in the handler chain is not the one this dashboard reads. Give the dashboard its metrics:"
+              code_block SHARED_SNIPPET, "handler setup"
+            end
+            paragraph "Errors, queries, routes and configuration are shown either way.", class: "azd-muted"
+          end
+        end
+
         private def render_attention : Nil
-          score = provider.health_score
           insights = provider.insights
           section class: "azd-card azd-attention" do
-            render_health_ring(score, Status.floor(score.to_f, 90.0, 70.0))
+            render_health_ring
             div class: "azd-attention-body" do
-              h3 insights.empty? ? "All systems nominal" : "#{insights.size} #{insights.size == 1 ? "item needs" : "items need"} attention"
+              h3 attention_title(insights.size)
               if insights.empty?
-                paragraph "No errors, slow responses or query problems in the recorded traffic."
+                paragraph provider.measured? ? "No errors, slow responses or query problems in the recorded traffic." : "The score appears with the first recorded request."
               else
                 ul class: "azd-insights" do
                   insights.first(5).each { |insight| render_insight(insight) }
@@ -45,7 +77,20 @@ module Azu
           end
         end
 
-        private def render_health_ring(score : Int32, status : Status) : Nil
+        private def attention_title(count : Int32) : String
+          return "#{count} #{count == 1 ? "item needs" : "items need"} attention" if count > 0
+          provider.measured? ? "All systems nominal" : "Nothing measured yet"
+        end
+
+        private def render_health_ring : Nil
+          unless provider.measured?
+            raw %(<svg class="azd-ring" viewBox="0 0 64 64" role="img" aria-label="Health score not available">) +
+                %(<circle class="azd-ring-track" cx="32" cy="32" r="26"/><text x="32" y="37" text-anchor="middle">n/a</text></svg>)
+            return
+          end
+
+          score = provider.health_score
+          status = Status.floor(score.to_f, 90.0, 70.0)
           circumference = 2 * Math::PI * 26
           raw %(<svg class="azd-ring #{status.css}" viewBox="0 0 64 64" role="img" aria-label="Health score #{score} out of 100">) +
               %(<circle class="azd-ring-track" cx="32" cy="32" r="26"/>) +

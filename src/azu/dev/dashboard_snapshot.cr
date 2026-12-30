@@ -112,6 +112,34 @@ module Azu
         false # analyze_leak raises until the first snapshot exists
       end
 
+      # Whether requests are recorded into the metrics shown here and, if not, why.
+      enum Monitoring
+        Recording
+        # There is no monitor: `PERFORMANCE_MONITORING` is not set.
+        Off
+        # There is one, but it is not in the handler chain.
+        NotMounted
+        # The one in the handler chain records into metrics of its own.
+        OtherMonitor
+      end
+
+      getter monitoring : Monitoring do
+        config = Azu.current_config
+        mounted = config.handlers.select(Handler::PerformanceMonitor)
+        if !requests.empty? || mounted.any?(&.metrics.same?(@metrics))
+          Monitoring::Recording
+        elsif !mounted.empty?
+          Monitoring::OtherMonitor
+        else
+          config.performance_monitor ? Monitoring::NotMounted : Monitoring::Off
+        end
+      end
+
+      # Whether there is a request to judge the app's health by. Without one `health_score` is 100, which says nothing.
+      def measured? : Bool
+        !requests.empty?
+      end
+
       # --- Requests ---------------------------------------------------------
 
       # The retained request window, oldest first.
@@ -318,7 +346,7 @@ module Azu
 
       # Things worth the developer's attention, most severe first.
       def insights : Array(Insight)
-        [error_insight, latency_insight, n_plus_one_insight, cache_insight, slow_query_insight].compact.sort_by!(&.status).reverse!
+        [error_insight, kept_error_insight, latency_insight, n_plus_one_insight, cache_insight, slow_query_insight].compact.sort_by!(&.status).reverse!
       end
 
       private def percentile(sorted : Array(Float64), quantile : Float64) : Float64
@@ -395,6 +423,13 @@ module Azu
         return if rate <= 2
 
         Insight.new(rate > 5 ? Status::Bad : Status::Warn, rate > 5 ? "High error rate detected" : "Elevated error rate", "#{Format.percent(rate)} of requests are failing", "logs")
+      end
+
+      # The errors the Errors tab keeps with or without a monitor; with one, `error_insight` speaks for them.
+      private def kept_error_insight : Insight?
+        return if measured?
+        count = @errors.groups.sum(&.count)
+        Insight.new(Status::Bad, "Server errors since boot", "#{count} recorded, each with its exception page", "errors") if count > 0
       end
 
       private def latency_insight : Insight?

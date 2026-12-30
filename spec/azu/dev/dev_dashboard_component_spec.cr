@@ -9,7 +9,7 @@ private def record_request(metrics, ms : Float64, status : Int32 = 200, endpoint
 end
 
 private def provider_for(metrics : Azu::PerformanceMetrics, start_time : Time = Time.utc)
-  DashboardProvider.new(metrics, start_time, Log.for("spec"))
+  DashboardProvider.new(metrics, start_time, Log.for("spec"), Azu::ErrorStore.new)
 end
 
 private class DashboardSpecHandler
