@@ -30,6 +30,7 @@
 - [Validate file types](https://azutoolkit.org/docs/azu/how-to/file-handling/validate-file-types): Validate uploaded file types for security.
 - [Keep files on disk, S3 or Google Cloud Storage](https://azutoolkit.org/docs/azu/how-to/file-handling/store-files): Keep uploaded files in a directory while you develop and in S3, Cloudflare R2, MinIO or Google Cloud Storage in production, with the same code.
 - [Attach files to records](https://azutoolkit.org/docs/azu/how-to/file-handling/attach-files): Give a CQL model files with has_one_attached and has_many_attached: take an upload, show it, replace it, and list records without a query for each.
+- [Upload straight to the storage service](https://azutoolkit.org/docs/azu/how-to/file-handling/upload-directly): Let the browser send a file straight to S3, Google Cloud Storage or the disk with Azu::Storage.direct_upload!, and attach it to a record by its signed id.
 - [Serve kept files](https://azutoolkit.org/docs/azu/how-to/file-handling/serve-files): Mount Azu::Storage.app, link to kept files with signed addresses, and choose between sending the browser to the bucket and sending the file through the app.
 - [Handle validation errors](https://azutoolkit.org/docs/azu/how-to/validation/handle-validation-errors): Handle and respond to validation errors in your Azu application.
 - [Handle errors gracefully](https://azutoolkit.org/docs/azu/how-to/errors/handle-errors-gracefully): Catch, format, log and report errors in your Azu application.
@@ -479,7 +480,7 @@
 - [Session API](https://azutoolkit.org/docs/session/api/session)
 - [Exceptions](https://azutoolkit.org/docs/session/api/exceptions)
 
-## CLI 0.7.0
+## CLI 0.8.0
 
 - [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Install the Azu CLI binary or build it from source, keep it up to date, and add shell completion.
@@ -536,6 +537,7 @@
 - [Database commands](https://azutoolkit.org/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands.
 - [Background jobs commands](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
 - [azu mail:preview](https://azutoolkit.org/docs/cli/command-reference/azu-mail): List the application's mail previews (azu/mail), or build one in the terminal or to a file.
+- [azu storage:*](https://azutoolkit.org/docs/cli/command-reference/azu-storage): Add uploaded files to an application (azu/storage), see how many it keeps, and delete the ones no record has.
 - [Durable runs commands](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal.
 - [azu native:build](https://azutoolkit.org/docs/cli/command-reference/azu-native-build): Build the installer of a desktop app with azu native:build, sign it, and choose which files it makes.
 - [Session commands](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
@@ -544,6 +546,19 @@
 - [azu update](https://azutoolkit.org/docs/cli/command-reference/azu-update): Update the Azu CLI in place to its latest release, or to a release you name, without cloning or building it yourself.
 - [Scripts and AI agents](https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes.
 - [Production builds](https://azutoolkit.org/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment.
+
+## Flint 0.1.0
+
+- [Flint](https://azutoolkit.org/docs/flint/)
+- [Getting started](https://azutoolkit.org/docs/flint/getting-started)
+- [Deploying an Azu app](https://azutoolkit.org/docs/flint/azu)
+- [Databases and backups](https://azutoolkit.org/docs/flint/accessories)
+- [Previews of pull requests](https://azutoolkit.org/docs/flint/previews)
+- [Monitoring](https://azutoolkit.org/docs/flint/monitoring)
+- [AI agents](https://azutoolkit.org/docs/flint/agents)
+- [deploy.yml](https://azutoolkit.org/docs/flint/deploy-yml)
+- [Commands](https://azutoolkit.org/docs/flint/commands)
+- [How a deploy works](https://azutoolkit.org/docs/flint/how-it-works)
 
 ## Authority 2.0.0
 

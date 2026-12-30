@@ -58,6 +58,7 @@
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.500 21V4M5.500 4.500c3.500-1.800 6 1.800 9.500 0 1.200-.6 2.300-.8 3.500-.5v9c-1.200-.3-2.300-.1-3.500.5-3.500 1.800-6-1.800-9.500 0"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
+    <symbol id="i-deploy" viewBox="0 0 24 24"><rect x="3.500" y="14.500" width="17" height="6" rx="1.500"/><path d="M12 11.500v-8M8.500 7 12 3.500 15.500 7M7 17.500h.01M10.500 17.500h6"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
     <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.800"/><path d="M5 6v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800v-6"/></symbol>
     <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="4" rx="1.500"/><rect x="3.500" y="10.500" width="12" height="4" rx="1.500"/><rect x="3.500" y="16" width="7" height="4" rx="1.500"/></symbol>
@@ -763,8 +764,8 @@ account.withdraw(<span class="tok-n">50</span>)
         </header>
         <ul class="feature-list"><li>
           <h3>Storage services <span class="tag">opt-in: azu/storage</span></h3>
-          <p>One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by <code>STORAGE_URL</code>. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. <code>azu/storage/cql</code> adds a row for every file, in step with the transaction, and <code>has_one_attached</code> and <code>has_many_attached</code> for CQL models. <code>Azu::Storage.app</code> serves the files at signed addresses, with ranges, and <code>azu/storage/joobq</code> deletes and mirrors them in jobs.</p>
-          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/storage">Storage</a> <a href="https://azutoolkit.org/docs/azu/reference/api/storage-records">Storage records</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/attach-files">Attach files to records</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/serve-files">Serve kept files</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/storage-jobs">Delete and copy files in jobs</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/store-files">Keep files on disk, S3 or Google Cloud Storage</a></p>
+          <p>One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by <code>STORAGE_URL</code>. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. <code>azu/storage/cql</code> adds a row for every file, in step with the transaction, and <code>has_one_attached</code> and <code>has_many_attached</code> for CQL models. <code>Azu::Storage.app</code> serves the files at signed addresses, with ranges, <code>direct_upload!</code> lets the browser send a file to the bucket itself, and <code>azu/storage/joobq</code> deletes and mirrors them in jobs.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/storage">Storage</a> <a href="https://azutoolkit.org/docs/azu/reference/api/storage-records">Storage records</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/attach-files">Attach files to records</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/upload-directly">Upload straight to the storage service</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/serve-files">Serve kept files</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/storage-jobs">Delete and copy files in jobs</a> <a href="https://azutoolkit.org/docs/azu/how-to/file-handling/store-files">Keep files on disk, S3 or Google Cloud Storage</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="security">
@@ -999,6 +1000,7 @@ account.withdraw(<span class="tok-n">50</span>)
         <li><a href="../ecosystem/authly/">Authly</a></li>
         <li><a href="../ecosystem/session/">Session</a></li>
         <li><a href="../ecosystem/cli/">Azu CLI</a></li>
+        <li><a href="../ecosystem/flint/">Flint</a></li>
         <li><a href="../ecosystem/developer-dashboard/">Dev dashboard</a></li>
       </ul>
     </nav>

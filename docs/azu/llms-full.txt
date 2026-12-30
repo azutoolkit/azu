@@ -204,7 +204,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
 | Desktop apps | [Build and sign](/azu/how-to/native/build-and-sign) · [Publish updates](/azu/how-to/native/publish-updates) · [Use pages built to files](/azu/how-to/native/use-built-pages) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
-| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
+| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Upload directly](/azu/how-to/file-handling/upload-directly) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Files
 
-- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, `direct_upload!` lets the browser send a file to the bucket itself, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
 
 ## Security
 
@@ -6730,6 +6730,8 @@ def import(user : User, path : String) : Nil
 end
 ```
 
+To have the browser send large files to the bucket itself, see [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly).
+
 A new `avatar` takes the place of the one before, whose file is deleted. A new document is added to the others.
 
 ## 4. Show it
@@ -6763,6 +6765,133 @@ end
 ```
 
 `user.delete!` takes its files along. To have a job delete them, see [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs). `User.delete!(id)` and `delete_all` run no callbacks, so they leave the files.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/upload-directly -->
+# Upload straight to the storage service
+
+A file in a form goes through your app on its way to the bucket. With a direct upload the browser sends it to the bucket itself,
+and the form only carries a signed id. Your app answers a short request before and one after.
+
+1. The browser describes the file to an endpoint of yours: name, type, size and checksum.
+2. The endpoint says where to send it, and the browser sends it there with `PUT`.
+3. The form sends the signed id, and you attach the file.
+
+## 1. Write the endpoint
+
+There is none until you write it: who may upload is for your app to say. Give it the access rules of any other endpoint.
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+
+AppDB = Azu::CQL.schema do
+  table :users do
+    primary :id, Int64
+    text :name
+  end
+end
+Azu::Storage.bind(AppDB)
+
+struct DirectUploadEndpoint
+  include Azu::Endpoint(Azu::Storage::DirectUploadRequest, Azu::Storage::DirectUploadResponse)
+
+  post "/direct_uploads"
+  require_role :member
+
+  def call : Azu::Storage::DirectUploadResponse
+    status 201
+    Azu::Storage.direct_upload!(direct_upload_request, max_size: 20 * 1024 * 1024, content_types: ["image/*", "application/pdf"])
+  end
+end
+```
+
+A file that is too big, or of another type, is a 422. Put a limit on how often one person may ask, with
+[`Azu::Handler::Throttle`](/azu/reference/handlers/built-in#handlerthrottle): each request writes a row.
+
+## 2. Send the file
+
+The browser sends the description as JSON:
+
+```json
+{"filename": "me.png", "content_type": "image/png", "byte_size": 6, "checksum": "05mEggjai4CjBq8P1iuwPw=="}
+```
+
+`checksum` is the MD5 of the content in Base64. Browsers have no MD5 of their own: use a library such as `spark-md5`. The answer:
+
+```json
+{"signed_id": "eyJ...", "url": "https://bucket.s3...", "headers": {"Content-Type": "image/png", "Content-MD5": "05mE..."}}
+```
+
+```javascript
+async function upload(file, checksum, csrf) {
+  const asked = await fetch("/direct_uploads", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf },
+    body: JSON.stringify({ filename: file.name, content_type: file.type, byte_size: file.size, checksum }),
+  });
+  if (!asked.ok) throw new Error(`refused: ${asked.status}`);
+  const { signed_id, url, headers } = await asked.json();
+  const own = url.startsWith("/") ? { "X-CSRF-TOKEN": csrf } : {};
+  const sent = await fetch(url, { method: "PUT", headers: { ...headers, ...own }, body: file });
+  if (!sent.ok) throw new Error(`not stored: ${sent.status}`);
+  return signed_id;
+}
+```
+
+The address is good for five minutes, and for this one file: another size, type or content is refused. Pass `expires_in:` to
+change the time.
+
+## 3. Attach it
+
+```crystal
+class User
+  include CQL::ActiveRecord::Model(Int64)
+  include Azu::Storage::Attachments
+  db_context AppDB, :users
+
+  property name : String
+
+  has_one_attached :avatar
+
+  def initialize(@name : String)
+  end
+end
+
+def change_avatar(user : User, signed_id : String) : Bool
+  user.avatar.attach(signed_id)
+  true
+rescue Azu::Storage::NotFound
+  false
+end
+```
+
+`NotFound` means that the id is wrong or older than a day, or that the file never arrived.
+
+## 4. Let the browser reach the bucket
+
+A bucket refuses a page of another origin until its CORS rules allow it. For S3 and R2:
+
+```json
+[{"AllowedOrigins": ["https://app.example"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["Content-Type", "Content-MD5"], "MaxAgeSeconds": 3600}]
+```
+
+Google Cloud Storage also needs `X-Goog-Content-Length-Range` in `responseHeader`. If your pages have a `Content-Security-Policy`, add the bucket to
+`connect-src`.
+
+With the disk the file goes to your app after all, but not through a form: mount [`Azu::Storage.app`](/azu/how-to/file-handling/serve-files), which takes it at
+a signed path and writes it as it arrives.
+
+## What to know
+
+- The type is what the browser says, and nobody looked inside the file. To check it, read the start of the file before you
+  attach it: see [Validate file types](/azu/how-to/file-handling/validate-file-types).
+- A file whose form is never sent stays, without a record. `Azu::Storage::SweepJob` deletes it after two days: see
+  [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs).
+- Whoever has a signed id can attach the file. Give it to nobody but the person who uploaded it.
+- With a `Service::Mirror` the file goes to the first service. The others get it when it is attached.
 
 ---
 
@@ -22696,7 +22825,7 @@ Google Cloud Storage holds one part (8 MiB) at a time.
 | `delete(key)` | `Nil` | a file that is not there is no error |
 | `exist?(key)` | `Bool` | |
 | `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; for the disk and the memory a path of the app, once `Azu::Storage.app` is mounted |
-| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; S3 and Google Cloud Storage only |
+| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; with the disk and memory a path of [`Azu::Storage.app`](/azu/how-to/file-handling/serve-files) |
 | `name` / `name=` | `String` | what `config.storage[name]` finds it by: `disk`, `memory`, `s3`, `gcs`, `mirror` unless you set it |
 
 The block of `download` is captured: leave it by raising, not with `break` or `return`.
@@ -22868,6 +22997,8 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | Signature | Returns | Notes |
 |---|---|---|
 | `Blob.upload!(io, filename, content_type = nil, metadata = nil, service = Storage.service)` | `Blob` | keeps the content in chunks, measures it on the way, and writes the row |
+| `signed_id(expires_in = 1.day)` | `String` | names the blob in a form, so that nobody can attach one they were not given |
+| `Blob.find_signed?(signed_id)` | `Blob?` | `find_signed!` raises `NotFound` instead |
 | `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
 | `purge_later` | `Bool` | has a job do that, queued with the commit; `false` when it could not be queued. With [`azu/storage/joobq`](/azu/how-to/file-handling/storage-jobs) |
 | `Blob.each_unattached(older_than = 2.days, batch = 100, &)` | `Nil` | the blobs no record has, oldest first |
@@ -22908,6 +23039,7 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 | `attach(io, filename, content_type = nil, metadata = nil)` | `Attachment` | the record must be saved |
 | `attach(upload)` | `Attachment` | a file of a form, `Azu::Params::Multipart::File` |
 | `attach(blob)` | `Attachment` | a blob that is kept already; several records can have it |
+| `attach(signed_id)` | `Attachment` | a file the browser sent to the service itself; `NotFound` for a wrong or old id, and when the file never arrived |
 | `attached?` | `Bool` | |
 | `purge` | `Nil` | detaches, and deletes what no other record has |
 | `purge_later` | `Nil` | detaches, and has a job delete; with `azu/storage/joobq` |
@@ -22919,6 +23051,18 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 `Enumerable(Attachment)` with `size`, `empty?`, `blobs` and `purge(attachment_id)`.
 
 `record_type` is the name of the class. When you rename the class, update the rows.
+
+### Direct uploads
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Azu::Storage.direct_upload!(request, max_size, content_types = nil, metadata = nil, expires_in = 5.minutes)` | `DirectUploadResponse` | writes the row and says where the browser sends the file; a `Response::ValidationError` (422) for a file over `max_size` bytes or of another type. `content_types` takes `image/png` and `image/*` |
+
+- `Azu::Storage::DirectUploadRequest`, the request contract: `filename`, `byte_size`, `checksum` (as `Storage.checksum`) and `content_type`.
+- `Azu::Storage::DirectUploadResponse`, the JSON answer: `signed_id`, and the `url` and `headers` of the `PUT`.
+
+azu has no route for it. You write the endpoint, with its access rules:
+[Upload straight to the storage service](/azu/how-to/file-handling/upload-directly).
 
 ## Transactions
 

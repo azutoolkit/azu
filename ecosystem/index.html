@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Azu ecosystem: ORM, jobs, auth, HTTP/2 and CLI for Crystal</title>
-<meta name="description" content="Eight open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema and Session. Use one shard alone, or all as one platform.">
+<meta name="description" content="Nine open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema, Session and Flint. Use one alone, or all as one platform.">
 
 <link rel="canonical" href="https://azutoolkit.org/ecosystem/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="The Azu ecosystem: ORM, jobs, auth, HTTP/2 and CLI for Crystal">
-<meta property="og:description" content="Eight open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema and Session. Use one shard alone, or all as one platform.">
+<meta property="og:description" content="Nine open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema, Session and Flint. Use one alone, or all as one platform.">
 <meta property="og:url" content="https://azutoolkit.org/ecosystem/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Azu ecosystem: ORM, jobs, auth, HTTP/2 and CLI for Crystal">
-<meta name="twitter:description" content="Eight open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema and Session. Use one shard alone, or all as one platform.">
+<meta name="twitter:description" content="Nine open-source projects for Crystal: Azu, CQL, Azu CLI, Authly, JoobQ, http2, Schema, Session and Flint. Use one alone, or all as one platform.">
 
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,6 +58,7 @@
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.500 21V4M5.500 4.500c3.500-1.800 6 1.800 9.500 0 1.200-.6 2.300-.8 3.500-.5v9c-1.200-.3-2.300-.1-3.500.5-3.500 1.800-6-1.800-9.500 0"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.500 17a8.500 8.500 0 1 1 15 0"/><path d="m12 14 4-5.500"/><circle cx="12" cy="14.500" r="1.300"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v5.800L5.300 18a1.700 1.700 0 0 0 1.500 2.500h10.400a1.700 1.700 0 0 0 1.500-2.500l-5.200-8.700V3.500"/><path d="M8 15h8"/></symbol>
+    <symbol id="i-deploy" viewBox="0 0 24 24"><rect x="3.500" y="14.500" width="17" height="6" rx="1.500"/><path d="M12 11.500v-8M8.500 7 12 3.500 15.500 7M7 17.500h.01M10.500 17.500h6"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500M13 15h3.500"/></symbol>
     <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.800"/><path d="M5 6v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12v6c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800v-6"/></symbol>
     <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="4" rx="1.500"/><rect x="3.500" y="10.500" width="12" height="4" rx="1.500"/><rect x="3.500" y="16" width="7" height="4" rx="1.500"/></symbol>
@@ -256,6 +257,23 @@
         <li><a href="https://azutoolkit.org/docs/session/" aria-label="session: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
       </ul>
     </article>
+    <article class="kit-card accent-violet" id="flint">
+      <header class="kit-card-head">
+        <div class="card-icon accent-violet"><svg class="i" aria-hidden="true"><use href="#i-deploy"/></svg></div>
+        <h2><a href="../ecosystem/flint/">flint</a></h2>
+      </header>
+      <p>Shipping: deploys containers to your own Linux servers over SSH.</p>
+      <ul class="kit-card-facts" aria-label="flint at a glance"><li class="pill">Linux · macOS</li><li class="pill">Installed, not a dependency</li></ul>
+      <ul class="kit-card-does"><li>A new release without downtime, rolled back when it fails</li><li>Databases with daily backups, and pull request previews</li><li>An agent plans a deploy, a person approves it</li></ul>
+      <div class="kit-card-add"><strong>terminal</strong>
+<pre class="code" data-lang="sh" aria-label="Adding flint" tabindex="0"><code><span class="tok-d">flint</span> setup
+<span class="tok-d">flint</span> deploy</code></pre></div>
+      <ul class="kit-card-links">
+        <li><a class="kit-card-more" href="../ecosystem/flint/" aria-label="Explore flint">Explore <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="https://github.com/azutoolkit/flint" aria-label="flint repository on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg> Repository</a></li>
+        <li><a href="https://azutoolkit.org/docs/flint/" aria-label="flint: documentation">Docs <svg class="i i-out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
+    </article>
     </div>
   </div>
 </section>
@@ -435,6 +453,7 @@
         <li><a href="../ecosystem/authly/">Authly</a></li>
         <li><a href="../ecosystem/session/">Session</a></li>
         <li><a href="../ecosystem/cli/">Azu CLI</a></li>
+        <li><a href="../ecosystem/flint/">Flint</a></li>
         <li><a href="../ecosystem/developer-dashboard/">Dev dashboard</a></li>
       </ul>
     </nav>

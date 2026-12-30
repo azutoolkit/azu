@@ -204,7 +204,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
 | Desktop apps | [Build and sign](/azu/how-to/native/build-and-sign) · [Publish updates](/azu/how-to/native/publish-updates) · [Use pages built to files](/azu/how-to/native/use-built-pages) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
-| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
+| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Upload directly](/azu/how-to/file-handling/upload-directly) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Files
 
-- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, `direct_upload!` lets the browser send a file to the bucket itself, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
 
 ## Security
 
@@ -6730,6 +6730,8 @@ def import(user : User, path : String) : Nil
 end
 ```
 
+To have the browser send large files to the bucket itself, see [Upload straight to the storage service](/azu/how-to/file-handling/upload-directly).
+
 A new `avatar` takes the place of the one before, whose file is deleted. A new document is added to the others.
 
 ## 4. Show it
@@ -6763,6 +6765,133 @@ end
 ```
 
 `user.delete!` takes its files along. To have a job delete them, see [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs). `User.delete!(id)` and `delete_all` run no callbacks, so they leave the files.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/upload-directly -->
+# Upload straight to the storage service
+
+A file in a form goes through your app on its way to the bucket. With a direct upload the browser sends it to the bucket itself,
+and the form only carries a signed id. Your app answers a short request before and one after.
+
+1. The browser describes the file to an endpoint of yours: name, type, size and checksum.
+2. The endpoint says where to send it, and the browser sends it there with `PUT`.
+3. The form sends the signed id, and you attach the file.
+
+## 1. Write the endpoint
+
+There is none until you write it: who may upload is for your app to say. Give it the access rules of any other endpoint.
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+
+AppDB = Azu::CQL.schema do
+  table :users do
+    primary :id, Int64
+    text :name
+  end
+end
+Azu::Storage.bind(AppDB)
+
+struct DirectUploadEndpoint
+  include Azu::Endpoint(Azu::Storage::DirectUploadRequest, Azu::Storage::DirectUploadResponse)
+
+  post "/direct_uploads"
+  require_role :member
+
+  def call : Azu::Storage::DirectUploadResponse
+    status 201
+    Azu::Storage.direct_upload!(direct_upload_request, max_size: 20 * 1024 * 1024, content_types: ["image/*", "application/pdf"])
+  end
+end
+```
+
+A file that is too big, or of another type, is a 422. Put a limit on how often one person may ask, with
+[`Azu::Handler::Throttle`](/azu/reference/handlers/built-in#handlerthrottle): each request writes a row.
+
+## 2. Send the file
+
+The browser sends the description as JSON:
+
+```json
+{"filename": "me.png", "content_type": "image/png", "byte_size": 6, "checksum": "05mEggjai4CjBq8P1iuwPw=="}
+```
+
+`checksum` is the MD5 of the content in Base64. Browsers have no MD5 of their own: use a library such as `spark-md5`. The answer:
+
+```json
+{"signed_id": "eyJ...", "url": "https://bucket.s3...", "headers": {"Content-Type": "image/png", "Content-MD5": "05mE..."}}
+```
+
+```javascript
+async function upload(file, checksum, csrf) {
+  const asked = await fetch("/direct_uploads", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf },
+    body: JSON.stringify({ filename: file.name, content_type: file.type, byte_size: file.size, checksum }),
+  });
+  if (!asked.ok) throw new Error(`refused: ${asked.status}`);
+  const { signed_id, url, headers } = await asked.json();
+  const own = url.startsWith("/") ? { "X-CSRF-TOKEN": csrf } : {};
+  const sent = await fetch(url, { method: "PUT", headers: { ...headers, ...own }, body: file });
+  if (!sent.ok) throw new Error(`not stored: ${sent.status}`);
+  return signed_id;
+}
+```
+
+The address is good for five minutes, and for this one file: another size, type or content is refused. Pass `expires_in:` to
+change the time.
+
+## 3. Attach it
+
+```crystal
+class User
+  include CQL::ActiveRecord::Model(Int64)
+  include Azu::Storage::Attachments
+  db_context AppDB, :users
+
+  property name : String
+
+  has_one_attached :avatar
+
+  def initialize(@name : String)
+  end
+end
+
+def change_avatar(user : User, signed_id : String) : Bool
+  user.avatar.attach(signed_id)
+  true
+rescue Azu::Storage::NotFound
+  false
+end
+```
+
+`NotFound` means that the id is wrong or older than a day, or that the file never arrived.
+
+## 4. Let the browser reach the bucket
+
+A bucket refuses a page of another origin until its CORS rules allow it. For S3 and R2:
+
+```json
+[{"AllowedOrigins": ["https://app.example"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["Content-Type", "Content-MD5"], "MaxAgeSeconds": 3600}]
+```
+
+Google Cloud Storage also needs `X-Goog-Content-Length-Range` in `responseHeader`. If your pages have a `Content-Security-Policy`, add the bucket to
+`connect-src`.
+
+With the disk the file goes to your app after all, but not through a form: mount [`Azu::Storage.app`](/azu/how-to/file-handling/serve-files), which takes it at
+a signed path and writes it as it arrives.
+
+## What to know
+
+- The type is what the browser says, and nobody looked inside the file. To check it, read the start of the file before you
+  attach it: see [Validate file types](/azu/how-to/file-handling/validate-file-types).
+- A file whose form is never sent stays, without a record. `Azu::Storage::SweepJob` deletes it after two days: see
+  [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs).
+- Whoever has a signed id can attach the file. Give it to nobody but the person who uploaded it.
+- With a `Service::Mirror` the file goes to the first service. The others get it when it is attached.
 
 ---
 
@@ -22696,7 +22825,7 @@ Google Cloud Storage holds one part (8 MiB) at a time.
 | `delete(key)` | `Nil` | a file that is not there is no error |
 | `exist?(key)` | `Bool` | |
 | `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; for the disk and the memory a path of the app, once `Azu::Storage.app` is mounted |
-| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; S3 and Google Cloud Storage only |
+| `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; with the disk and memory a path of [`Azu::Storage.app`](/azu/how-to/file-handling/serve-files) |
 | `name` / `name=` | `String` | what `config.storage[name]` finds it by: `disk`, `memory`, `s3`, `gcs`, `mirror` unless you set it |
 
 The block of `download` is captured: leave it by raising, not with `break` or `return`.
@@ -22868,6 +22997,8 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | Signature | Returns | Notes |
 |---|---|---|
 | `Blob.upload!(io, filename, content_type = nil, metadata = nil, service = Storage.service)` | `Blob` | keeps the content in chunks, measures it on the way, and writes the row |
+| `signed_id(expires_in = 1.day)` | `String` | names the blob in a form, so that nobody can attach one they were not given |
+| `Blob.find_signed?(signed_id)` | `Blob?` | `find_signed!` raises `NotFound` instead |
 | `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
 | `purge_later` | `Bool` | has a job do that, queued with the commit; `false` when it could not be queued. With [`azu/storage/joobq`](/azu/how-to/file-handling/storage-jobs) |
 | `Blob.each_unattached(older_than = 2.days, batch = 100, &)` | `Nil` | the blobs no record has, oldest first |
@@ -22908,6 +23039,7 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 | `attach(io, filename, content_type = nil, metadata = nil)` | `Attachment` | the record must be saved |
 | `attach(upload)` | `Attachment` | a file of a form, `Azu::Params::Multipart::File` |
 | `attach(blob)` | `Attachment` | a blob that is kept already; several records can have it |
+| `attach(signed_id)` | `Attachment` | a file the browser sent to the service itself; `NotFound` for a wrong or old id, and when the file never arrived |
 | `attached?` | `Bool` | |
 | `purge` | `Nil` | detaches, and deletes what no other record has |
 | `purge_later` | `Nil` | detaches, and has a job delete; with `azu/storage/joobq` |
@@ -22919,6 +23051,18 @@ Include it in a model, after `CQL::ActiveRecord::Model`.
 `Enumerable(Attachment)` with `size`, `empty?`, `blobs` and `purge(attachment_id)`.
 
 `record_type` is the name of the class. When you rename the class, update the rows.
+
+### Direct uploads
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `Azu::Storage.direct_upload!(request, max_size, content_types = nil, metadata = nil, expires_in = 5.minutes)` | `DirectUploadResponse` | writes the row and says where the browser sends the file; a `Response::ValidationError` (422) for a file over `max_size` bytes or of another type. `content_types` takes `image/png` and `image/*` |
+
+- `Azu::Storage::DirectUploadRequest`, the request contract: `filename`, `byte_size`, `checksum` (as `Storage.checksum`) and `content_type`.
+- `Azu::Storage::DirectUploadResponse`, the JSON answer: `signed_id`, and the `url` and `headers` of the `PUT`.
+
+azu has no route for it. You write the endpoint, with its access rules:
+[Upload straight to the storage service](/azu/how-to/file-handling/upload-directly).
 
 ## Transactions
 
@@ -85289,7 +85433,7 @@ blog / Observe / Overview  |  ● running  pid 53628 :4000
 Observe          Overview · Errors · Tracing · Logs · Profiler
 Data & Access    Sessions · Database · Cache
 Jobs             JoobQ · Queues & Activity
-Develop          Components · Mailers
+Develop          Components · Mailers · Storage
 
 Ctrl-P navigate   [ / ] page   Tab focus   Enter inspect   h help
 ```
@@ -86247,6 +86391,7 @@ Direct navigation follows the sidebar and stays stable when features are disable
 | `5` | Profiler | `0` | Queues & Activity |
 | `c` | Components | `m` | Mailers |
 | `F` | Features | `p` | Pipeline |
+| `o` | Storage | | |
 
 Use `[` / `]` for Overview pages, Database subviews, or embedded JoobQ views. Standalone `azu joobq` also retains `1` / `2` / `3` for its own views. The console opens with the backtick key; Build (`d`), Commands (`x`) and Configuration (`v`) also remain in Ctrl-P. `?` opens help rather than Commands. These replace the previous scattered numeric and uppercase shortcuts.
 
@@ -86259,9 +86404,9 @@ Text-entry views keep letters as input. Ctrl-P remains available from the consol
 | Observe | Overview health/cards; Errors and exception details; Tracing: each request and job as a waterfall, distributions, endpoints; highlighted Logs; Profiler spans and GC trend |
 | Data & Access | Sessions lifecycle and backend; Database summary, SQL/pool, schema, migrations; Cache operations |
 | Jobs | JoobQ workers/workflows/DLQ; Queues & Activity counters |
-| Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features |
+| Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features, Storage |
 
-Develop contains the local tools in this order: Commands (`x`), Console (backtick), Build (`d`), Config (`v`), Generators (`g`), Serve (`S`), Routes (`a`), Pipeline (`p`), Doctor (`D`), then Components (`c`), Mailers (`m`) and Features (`F`). Pipeline draws the app's middleware chain as a flowchart, request down and response back up; the arrow keys, PgUp/PgDn and Home/End scroll a long chain, and `M` shows it as Mermaid source to copy. They are also searchable through Ctrl-P. Enter in Generators opens the reviewed command editor. Serve shows and restarts the existing development server; it does not spawn a second server. Enter in Routes or Doctor refreshes their command output through the existing runner. Local execution tools are hidden in production monitoring. SQL is a Database subview; the `s` shortcut opens its inspector.
+Develop contains the local tools in this order: Commands (`x`), Console (backtick), Build (`d`), Config (`v`), Generators (`g`), Serve (`S`), Routes (`a`), Pipeline (`p`), Doctor (`D`), then Components (`c`), Mailers (`m`), Features (`F`) and Storage (`o`). Pipeline draws the app's middleware chain as a flowchart, request down and response back up; the arrow keys, PgUp/PgDn and Home/End scroll a long chain, and `M` shows it as Mermaid source to copy. They are also searchable through Ctrl-P. Enter in Generators opens the reviewed command editor. Serve shows and restarts the existing development server; it does not spawn a second server. Enter in Routes or Doctor refreshes their command output through the existing runner. Local execution tools are hidden in production monitoring. SQL is a Database subview; the `s` shortcut opens its inspector.
 
 ## Realistic output
 
@@ -86587,6 +86732,7 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 | `json` | `JSON::Any` | `column` |
 | `uuid` | `UUID` | `text` column, read with `CQL::UUIDConverter` |
 | `references`, `belongs_to` | `Int64` | foreign key, see below |
+| `attachment`, `attachments` | one file, several files | no column: a file input, kept by azu/storage, see below |
 
 | Modifier | Effect on the column |
 | --- | --- |
@@ -86596,6 +86742,27 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 | `ref:<table>` | Foreign key to `<table>` (`post_id:int64:ref:posts`) |
 
 `user_id:references` and `post_id:belongs_to` derive the table from the name (`users`, `posts`). They add a foreign key and a `belongs_to` on the model.
+
+### Uploaded files
+
+`cover:attachment` is one file and `photos:attachments` several. Run [`azu storage:install`](/cli/command-reference/azu-storage) first.
+
+```bash
+azu storage:install
+azu g scaffold post title:string cover:attachment photos:attachments
+azu db:migrate
+```
+
+- The model gets `has_one_attached :cover` and `has_many_attached :photos`, and the table no column.
+- A web form has a file input for each. A new cover takes the place of the old one; each submit adds one photo. The page lists the files with a link to each.
+- An API takes the files as `multipart/form-data` (`curl -F title=Hi -F cover=@a.png`) and answers `{filename, content_type, byte_size, path}` for each.
+- The record and its files are saved in one transaction, and the files are deleted with the record.
+
+Fields for files are never required, and any type up to azu's upload limit (10 MB) is taken: check the type in the service's `attach` when it matters. They cannot be used with `--spark` or `--inertia`.
+
+::: warning
+Who has a file's address can read it without signing in. Show it only to people who may see the file.
+:::
 
 ## Realistic output
 
@@ -86864,6 +87031,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 | `uuid`               | `UUID`       | `text :name`, read with `CQL::UUIDConverter` |
 | `json`               | `JSON::Any`  | `column :name, JSON::Any`                   |
 | `references`, `belongs_to` | `Int64` | `column :name_id, Int64`, plus a `belongs_to` and a foreign key |
+| `attachment`         | one file     | none: the file belongs to the record through azu/storage, after `azu storage:install` |
+| `attachments`        | several files | none, as above                             |
 
 **Modifiers**
 
@@ -90464,7 +90633,9 @@ run `shards update azu`, then this command.
 
 - An `Int64` above 9007199254740991 loses digits, because a JavaScript number cannot hold it. Send such an id as a string.
 - Times are ISO 8601 strings, not `Date` objects.
-- WebSocket channels, event streams and file uploads are not in the client.
+- WebSocket channels, event streams and file uploads are not in the client. A resource with `attachment` fields still has its
+  methods: they send the other fields, and the answer has the files with their addresses. Send the files with a
+  `multipart/form-data` request of your own.
 
 ## Do's and don'ts
 
@@ -91269,6 +91440,7 @@ azu serve
 | `azu db:*` | Create, migrate, roll back, seed and inspect the database | [database](/cli/command-reference/azu-db) |
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
+| `azu storage:install`, `storage:status`, `storage:purge` | Add uploaded files (azu/storage), count them, delete those no record has | [storage](/cli/command-reference/azu-storage) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
@@ -91976,7 +92148,7 @@ Format: `name[?][:type][:modifier...]`, where `?` after the name or type makes t
 | Part | Accepted |
 | --- | --- |
 | Field names | Lowercase letters, digits and underscores, not starting with a digit. Crystal keywords and model methods are refused. `id`, `created_at` and `updated_at` are provided by the model, so the generator leaves them out with a warning |
-| Types (scaffold checks these) | `string`, `text`, `int32`, `int64`, `float32`, `float64`, `bool`, `time`, `date`, `json`, `uuid`; the aliases `integer`, `float`, `boolean`, `datetime`, `email`, `url`, `references`, `belongs_to` |
+| Types (scaffold checks these) | `string`, `text`, `int32`, `int64`, `float32`, `float64`, `bool`, `time`, `date`, `json`, `uuid`; the aliases `integer`, `float`, `boolean`, `datetime`, `email`, `url`, `references`, `belongs_to`; and `attachment` and `attachments` for uploaded files, after [`azu storage:install`](/cli/command-reference/azu-storage) |
 | Nullable | `age:int32?` |
 | Modifiers | `unique`, `index`, `required`. Columns are NOT NULL unless the type ends in `?`, so `required` is the default |
 | References | `user_id:int64:ref:users` adds a foreign key; `user_id:references` takes the table name from the column (`users`) |
@@ -92039,7 +92211,7 @@ See [Spark generators](/cli/generators/spark) for live components and `scaffold 
 
 The workspace mirrors Azu's browser dashboard with a health banner and paged cards for uptime, memory, latency, routes, traffic, errors, cache, database, components, and runtime. Optional features are hidden when explicitly disabled; missing telemetry remains labeled unavailable.
 
-Use Ctrl-P to navigate the four sidebar groups. Errors lives under **Observe**; **Sessions** replaces Auth; **Database** contains SQL, pool, schema, and migration subviews. **Jobs** holds JoobQ management and Queues & Activity. **Develop** contains Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers and Features. Serve controls the existing development server. Enter in Routes or Doctor refreshes the command output; Enter in Generators opens the reviewed editor. All destinations also remain in the command palette.
+Use Ctrl-P to navigate the four sidebar groups. Errors lives under **Observe**; **Sessions** replaces Auth; **Database** contains SQL, pool, schema, and migration subviews. **Jobs** holds JoobQ management and Queues & Activity. **Develop** contains Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features and Storage. Serve controls the existing development server. Enter in Routes or Doctor refreshes the command output; Enter in Generators opens the reviewed editor. All destinations also remain in the command palette.
 
 Press `[` / `]` to change Overview pages or Database subviews, Tab to move focus, Enter to inspect, and `h` for contextual help. The sidebar collapses below 104 columns. Dense lists and stack traces scroll inside their panes. See [Terminal UI](/cli/getting-started/terminal-ui) for the complete key map.
 
@@ -92173,12 +92345,13 @@ Don't stop `azu dev` with SIGKILL. It cannot stop the app then, and the app keep
 | Requests | Rate, p50 and p95, 4xx and 5xx counts, and the last requests (from the app) |
 | Tracing | The newest requests and jobs. The selected one shows what it did, with a bar where each query, transaction, cache read, mail, model call and outgoing request ran, and `N+1` on a `SELECT` that ran again with other values. Below them the slowest requests and the endpoints. The statements themselves are in the browser's dashboard |
 | SQL | Live statements, duration and origin; pool checkouts, latency histogram and N+1 warnings |
+| Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
 | Errors | Recent exceptions, route, redacted parameters, stack trace and normalized RFC 7807 details |
 | Jobs | Pending, busy and failed jobs per queue in `config/jobs.yml`, read from `REDIS_URL` (default `redis://localhost:6379`) |
 | Log | The app's stdout and stderr |
 | Config | What the app runs with, as `azu config` last read it: server, TLS, templates, database, limits, uploads, WebSocket, i18n, assets; secrets only as set or not set |
 
-Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
+Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `o` Storage, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
 
 SQL and Errors use a master/detail viewport: Tab switches panes, arrows select or scroll, and PgUp/PgDn and Home/End navigate longer content. Block scrollbars mark overflow; selected IDs remain stable across refreshes.
 
@@ -93129,6 +93302,7 @@ The checks, in the order they run:
 | `infrastructure` | Only in a project that declares what it needs with `Azu.infrastructure`: every declared variable is set, and an address is of the declared kind. In production and staging a problem fails, as the app would refuse to start. |
 | `mail`         | Only in a project that loads `azu/mail`: `MAIL_URL` names a transport azu knows and the app requires. In production and staging mail that is only recorded fails. |
 | `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
+| `storage`      | Only in a project that loads `azu/storage`: `STORAGE_URL` names a service azu knows and the app requires, and a directory can be written to. Production and staging need a place that lasts and `STORAGE_SECRET`. A bucket is not tried, and its name is not printed. |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -93954,6 +94128,87 @@ Don't deliver mail or write to the database in a preview: listing it does not ru
 
 - [Mailer generator](/cli/generators/mailer)
 - [azu doctor](/cli/command-reference/azu-doctor), which checks `MAIL_URL` and `PUBLIC_URL`
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-storage -->
+# azu storage:*
+
+## Overview
+
+`azu storage:install` gives a web or api project files that belong to records. `azu storage:status` counts them, and
+`azu storage:purge` deletes the ones no record has. The last two compile and load `src/<project>.cr` (the server is not
+started) and use the database the app uses.
+
+<figure><img src="../assets/terminal-ui/19-dev-commands.png" alt="The Commands panel of azu dev, listing the commands it can run"><figcaption><p>The Commands panel of <code>azu dev</code>, which lists <code>storage:status</code> and <code>storage:purge</code> in an app that loads azu/storage (the screenshot was taken before they were added).</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  Install[azu storage:install] --> Migrate[azu db:migrate]
+  Migrate --> Scaffold["azu g scaffold post cover:attachment"]
+  Scaffold --> Files[Files in storage/, S3 or Google Cloud Storage]
+  Files --> Status[azu storage:status]
+  Status --> Purge[azu storage:purge]
+```
+
+::: info
+`storage:install` needs an azu with `azu/storage/cql`; `storage:status`, `storage:purge` and the Storage view of
+`azu dev` need azu 1.33.0 or later. With an older one the commands say so and end with exit code 1.
+:::
+
+## Quickstart
+
+```sh
+azu storage:install
+azu generate scaffold Post title:string cover:attachment photos:attachments
+azu db:migrate
+azu storage:status
+azu storage:purge --dry-run
+```
+
+`storage:install` writes the migration of the three `azu_storage_*` tables and `src/initializers/storage.cr`, which serves
+the files below `/files`. It adds the settings to `.env.example`, a random `STORAGE_SECRET` to the git-ignored `.env`,
+`storage/` to `.gitignore` and `.dockerignore`, and a volume to the project's `Dockerfile`. `--force` replaces the
+initializer when it exists.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `STORAGE_URL` | `disk:PATH`, `s3://bucket?region=eu-west-1` or `gcs://bucket`; S3 and Google need their `require` in the initializer | the directory `storage/`; production does not boot without it |
+| `STORAGE_SECRET` | Signs the addresses of files | required in production |
+
+| Option of `storage:purge` | Meaning | Default |
+|---|---|---|
+| `--older-than HOURS` | Only files kept longer than this | `48` |
+| `--dry-run` | Count the files, delete nothing | off |
+| `--yes` | Delete without asking; needed without a terminal | off |
+
+`storage:status` and `storage:purge` answer one document with `--json`. `failed` of a purge counts files whose service
+refused to delete them; the command then ends with exit code 1.
+
+## Realistic output
+
+```text
+$ azu storage:status
+disk  Disk  (new files go here)
+5 files, 2.02KiB; 3 not attached to a record
+$ azu storage:purge --dry-run
+Would delete 1 file, 2.0KiB
+```
+
+## Do's and don'ts
+
+::: tip
+Do run `Azu::Storage::SweepJob` on a schedule in an app with jobs. It deletes the same files as `storage:purge`.
+:::
+
+::: danger
+Don't run `storage:purge` in an app that keeps files on purpose without attaching them to a record: it deletes those too.
+:::
+
+## See also
+
+- [Scaffold](/cli/generators/scaffold#uploaded-files), for what the generated form and API do with files
+- [azu doctor](/cli/command-reference/azu-doctor), which checks `STORAGE_URL` and `STORAGE_SECRET`
 
 ---
 
@@ -94881,6 +95136,895 @@ Don't bake `.env*` into an image (`.dockerignore` keeps them out), and don't put
 - `azu doctor` fails weak or placeholder secrets and warns about a `Dockerfile` when Docker isn't installed.
 
 </details>
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/ -->
+# Flint
+
+Flint deploys containers to your own Linux servers over SSH. It is one binary on your machine, and the servers need
+nothing but Docker. Every deploy is a written plan whose steps are recorded one by one, so it can be read beforehand,
+resumed after a crash, and undone when a step fails.
+
+- **No request is dropped by an ordinary deploy.** The new release starts next to the old one, gets traffic only once it
+  is healthy on every host, and the old one finishes its requests. [When a request can be lost](/flint/how-it-works#limits)
+- **A failure undoes itself.** Containers and routes go back, newest step first. A migration stays, unless you ask for
+  [a snapshot](/flint/how-it-works#databases).
+- **It can be resumed from another machine.** A copy of the journal is on your first web host.
+- **Secrets travel over SSH's stdin**, and are in no command line, plan or log of Flint.
+
+## Install
+
+Take the archive for your system from the [releases](https://github.com/azutoolkit/flint/releases/latest): Linux or
+macOS, `x86_64` or `arm64`. On Linux with an Intel or AMD processor:
+
+```bash
+curl -fsSLO https://github.com/azutoolkit/flint/releases/latest/download/flint-linux-x86_64.tar.gz
+tar -xzf flint-linux-x86_64.tar.gz flint
+sudo install flint /usr/local/bin/
+flint version
+```
+
+`SHA256SUMS`, next to the archives, has their checksums.
+
+## Where to go
+
+| You want to | Read |
+| --- | --- |
+| Deploy an app that has a `Dockerfile` | [Getting started](/flint/getting-started) |
+| Deploy an app made with `azu new` | [Deploying an Azu app](/flint/azu) |
+| Run PostgreSQL or Redis on your server, with backups | [Databases and backups](/flint/accessories) |
+| Give each pull request an address and a database | [Previews of pull requests](/flint/previews) |
+| See load, requests and queries of a running app | [Monitoring](/flint/monitoring) |
+| Let an agent propose a deploy that you approve | [AI agents](/flint/agents) |
+| Look up a key or a command | [deploy.yml](/flint/deploy-yml), [Commands](/flint/commands) |
+| Know what each step does, and what is undone | [How a deploy works](/flint/how-it-works) |
+
+## Where it deploys to
+
+Any x86-64 or ARM64 Linux server you can reach with an SSH key: a VPS, a cloud VM, a machine at home. `flint setup`
+installs Docker on Debian, Ubuntu, Fedora and the RHEL family, and uses the Docker it finds elsewhere. Flint does not
+create servers, and does not deploy to Kubernetes or to app platforms.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/getting-started -->
+# Getting started
+
+You need a Linux server that you can log in to with an SSH key, Docker on the machine you deploy from, and an
+app with a `Dockerfile` that answers `200` on a health path. A Docker registry is optional: with
+[`registry: { mode: direct }`](/flint/deploy-yml#registry) the image goes to the server over SSH.
+
+An app made with `azu new` has a shorter way: [Deploying an Azu app](/flint/azu).
+
+## 1. Describe the deploy
+
+`flint init` writes a first `deploy.yml`. With everything in it, it looks like this:
+
+```yaml
+service: shop
+image: ghcr.io/acme/shop
+registry: { server: ghcr.io, username: acme, password: { secret: REGISTRY_TOKEN } }
+ssh: { user: deploy }
+roles:
+  web: { hosts: [203.0.113.10], port: 4000 }
+  worker: { hosts: [203.0.113.10], command: ["./shop", "worker"] }
+proxy: { host: shop.example.com }
+env:
+  clear: { CRYSTAL_ENV: production }
+  secret: [DATABASE_URL, CSRF_SECRET]
+migrate: { command: ["./shop", "db:migrate"] }
+```
+
+`flint config` checks it and shows every default. An unknown key or a wrong value is reported with its line.
+
+For completion in an editor, run `flint config --schema > deploy.schema.json` and put
+`# yaml-language-server: $schema=deploy.schema.json` on the file's first line.
+
+## 2. Give it the secrets
+
+`deploy.yml` holds only the names. The values come from, in this order:
+
+1. the environment of the shell that runs `flint` (the way for CI),
+2. the output of `secrets.command`, for a password manager:
+
+   ```yaml
+   secrets: { command: [op, inject, --in-file, secrets.tpl] }
+   ```
+3. `.flint/secrets.env`, with `NAME=value` lines.
+
+Flint keeps `.flint` out of git by itself. Add a line `.flint` to `.dockerignore`, so that `COPY . .` does not take it
+into the image; `flint deploy` refuses to build without it.
+
+## 3. Prepare the server
+
+Log in once with plain `ssh`, compare the host key's fingerprint and accept it: Flint refuses a host it does not know.
+Then:
+
+```console
+$ flint setup
+203.0.113.10: install Docker (Ubuntu 24.04.5 LTS)
+203.0.113.10: make /var/lib/flint
+203.0.113.10: make the network flint-net
+203.0.113.10: start the proxy caddy:2.11-alpine on ports 80 and 443
+Make these changes? [y/N]:
+```
+
+It checks every host before it changes the first. A user other than root needs `sudo` without a password for this, and
+only for this. Such a user is added to the group `docker`, which amounts to root on that server.
+
+Point the DNS record of `proxy.host` at the server, and let ports 80 and 443 in. Caddy then gets the certificate by
+itself. Docker opens published ports past `ufw`; Flint publishes no other port.
+
+## 4. Deploy
+
+```console
+$ flint deploy --plan    # what would happen; changes nothing
+$ flint deploy
+```
+
+`flint rollback` puts the release before live again.
+
+## From CI
+
+```yaml
+- run: flint deploy
+  env:
+    REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+    DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    CSRF_SECRET: ${{ secrets.CSRF_SECRET }}
+```
+
+The job needs the SSH key in an agent, and the servers' host keys in `~/.ssh/known_hosts`. Write them there from a
+value you stored; an `ssh-keyscan` in the job would trust whoever answers.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/azu -->
+# Deploying an Azu app
+
+For an app made with `azu new`. In its directory:
+
+```console
+$ flint init --azu --server 203.0.113.10 --domain blog.example.com --image ghcr.io/acme/blog
+wrote    deploy.yml
+wrote    Dockerfile
+wrote    src/release_tasks.cr
+wrote    .flint/secrets.env
+changed  src/server.cr
+changed  .dockerignore
+
+Next
+  1. Fill in REGISTRY_TOKEN in .flint/secrets.env
+  2. Commit, then run `flint setup` and `flint deploy`
+```
+
+`--direct` in place of `--image` needs no registry: the image goes to the server over SSH.
+
+It keeps files that exist, so a `Dockerfile` from `azu new --docker` stays as it is, and it stops when there is a
+`deploy.yml`.
+
+## What it sets up
+
+- **Migrations.** `azu db:migrate` needs the compiler, which is not in the image. `src/release_tasks.cr` gives the app's
+  own binary the task: `./blog db:migrate` applies the pending migrations and ends. Every deploy runs it in the new
+  image before that image gets traffic. The old release is still serving then, so write migrations that suit both.
+- **Jobs.** An app with classes in `src/jobs` gets a role `worker` that runs `./blog worker`: JoobQ in a container of its
+  own. It needs `REDIS_URL`.
+- **SQLite.** The database lives in the volume `blog-data`, on one server. Keep `web` on one host.
+- **PostgreSQL or MySQL.** `DATABASE_URL` is a secret that you fill in.
+- **Secrets.** The names come from `Azu::Env.secret` in the code and from `.env.example`. `CSRF_SECRET` and
+  `SESSION_SECRET` get random values in `.flint/secrets.env`. Keep a copy: with another value every session ends.
+- **The visitor's address.** `TRUSTED_PROXIES` makes the app believe Caddy about the address and about `https`.
+- **Time to finish.** `drain_timeout` is 40 seconds, longer than the 30 that Azu gives open requests. Azu closes its
+  WebSockets with a close frame at the start of that time, and clients connect again, to the new release.
+
+## What the app declares
+
+An app can say in its code which databases, Redis servers and secrets it needs:
+
+```crystal
+Azu.infrastructure do
+  database :main, url: "DATABASE_URL", engine: :postgres
+  redis :jobs, url: "REDIS_URL"
+  secret "STRIPE_KEY"
+end
+```
+
+Flint reads that from the files under `src`, without compiling them.
+
+- **`flint init --azu`** writes a PostgreSQL and a Redis [accessory](/flint/accessories) on your server, with a daily backup,
+  and puts their passwords and the finished addresses into `.flint/secrets.env`. A SQLite database becomes a file in the
+  volume. MySQL, a database without `engine:` and other secrets are for you to fill in. Then the order is `flint setup`,
+  `flint accessory boot`, `flint deploy`.
+- **`flint deploy`** stops before it asks a server when a declared variable is neither under `env.clear` nor under
+  `env.secret`, or when the address in it is of another kind, such as `mysql://` for a PostgreSQL database.
+- **`flint dev`** starts what is declared on your own machine, under the variables the app reads, also before there is a
+  `deploy.yml`.
+
+Nothing is created besides containers on servers you have: no cloud database, no bucket, no server. What the declaration
+means to the app itself is in Azu's documentation, *Declared infrastructure*.
+
+## Deployments in the dashboard
+
+`flint/dev` adds a tab **Deployments** to `/dev-dashboard`: the newest deploy with every step on every server, its output,
+and all deploys made from this directory. A deploy that waits at the canary gate has the buttons **Promote** and
+**Abort**, one that stopped has **Go on**, and an older release has **Serve it again**.
+
+```yaml
+# shard.yml
+dependencies:
+  flint:
+    github: azutoolkit/flint
+```
+
+```crystal
+# src/blog.cr, after require "azu/dev"
+require "flint/dev"
+```
+
+- It reads and does everything through the `flint` program, which has to be on the `PATH`, or named by the variable
+  `FLINT`. So a button has the locks and checks of the command line, and the app links nothing more.
+- Only a browser on the same machine can press a button, as with every other action of the dashboard. Nothing of it runs
+  outside development.
+- **Your development settings do not reach a deploy.** The app has loaded `.env`, and flint takes a secret from its
+  environment first. So a button passes on only `PATH`, `HOME`, the SSH agent, Docker's and the proxy's variables. Keep
+  the secrets in `.flint/secrets.env` or behind `secrets.command`; one that is only in your shell is reported as missing.
+- Under `azu dev` the same is in the terminal, in the view **Deployments** (`P`).
+- When `azu dev` builds the app anew it also stops a flint that a button started. That deploy stops between two steps:
+  **Go on** finishes it.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/accessories -->
+# Databases and backups
+
+An *accessory* is a database or a store that the app needs: PostgreSQL, Redis, or a SQLite file. Flint starts it on one
+of your servers, saves it every day, and puts a backup back when you ask. **No deploy touches it**, and neither does a
+rollback.
+
+```yaml
+accessories:
+  db:
+    type: postgres
+    version: "17"
+    host: 10.0.0.1
+    password: { secret: DB_PASSWORD }
+    backup: { at: "03:00", keep: 7 }
+  jobs:
+    type: redis
+    version: "7"
+    host: 10.0.0.1
+    password: { secret: REDIS_PASSWORD }
+```
+
+```bash
+flint setup                 # once per server, also for one that only has a database
+flint accessory boot
+```
+
+`boot` prints how the app connects: `postgres://shop:<DB_PASSWORD>@shop-db:5432/shop`. Put that, with the password, in
+the app's `DATABASE_URL` secret. The name `shop-db` works for every container on the same server, and nothing on the
+internet can connect. An app on *another* server needs `publish: 10.0.0.1:5432` with an address of a private network:
+Docker opens that port past a firewall such as `ufw`, and PostgreSQL's connection is not encrypted.
+
+## Changing one
+
+Change `deploy.yml` and run `flint accessory boot` again. It says what it would do and asks first. Replacing a container
+takes the database away for some seconds; when it does not start with the new settings, the old container comes back. The
+data is in a volume and stays.
+
+| Change | |
+| --- | --- |
+| A new password in the secrets | Redis: `flint accessory boot jobs --force`. PostgreSQL reads the variable only when the volume is empty: change it with `alter role` first |
+| PostgreSQL 17 to 18 | `boot` refuses, since 18 cannot read the data of 17. Add a second accessory with the new version, copy a backup into it, and point the app at it |
+| `flint accessory remove db` | Takes away the container and the timer. The volume and the backups stay |
+
+## Backups
+
+`backup.at` is a time of the day in UTC. The server saves by itself, with a systemd timer; the machine you deploy from
+can be off. `flint accessory backup` does the same now. The last `keep` backups stay on the server, in
+`/var/lib/flint/backups/<service>/<name>`, readable by the SSH user only.
+
+| | What is saved | Meanwhile |
+| --- | --- | --- |
+| `postgres` | `pg_dump`, compressed | Goes on |
+| `redis` | A snapshot (RDB) | Goes on |
+| `sqlite` | `VACUUM INTO`, compressed: one moment of the database, also while the app writes | Goes on |
+
+A server that breaks takes its backups with it, so give them a second place. Any S3 service will do:
+
+```yaml
+    backup:
+      at: "03:00"
+      to: s3://my-bucket/shop
+      endpoint: https://ACCOUNT.r2.cloudflarestorage.com   # leave out for Amazon S3
+      region: auto
+      access_key: { secret: BACKUP_KEY }
+      secret_key: { secret: BACKUP_SECRET }
+```
+
+Flint adds to the bucket and deletes nothing there: `keep` is about the server. Let the bucket expire old files with a
+lifecycle rule. The keys are in the settings of a stopped container (`<service>-<name>-upload`), so whoever may use Docker
+on the server can read them: give them this bucket only.
+
+`flint accessory list` shows when each was saved last, and says so when the last backup failed. Look at it, or let a
+script do so with `--json`: Flint sends no alarms.
+
+`migrate: { snapshot: db }` in `deploy.yml` also saves it before every migration. Those backups have the id of the
+release, and the newest `keep` of them stay besides the daily ones.
+
+## Restoring
+
+```bash
+flint accessory list db              # the backups, on the server and in the bucket
+flint accessory verify db            # restores the latest into something that is thrown away, and says what is in it
+flint accessory restore db latest    # or an id from the list
+```
+
+A restore **saves the data of now first**, and prints that backup's id: restoring the wrong one can be undone. `keep`
+does not remove backups in a restore; the next daily one does. Everything written since the backup was made is not in it.
+
+| | How | For the app |
+| --- | --- | --- |
+| `postgres` | Into a new database, which then takes the old one's name | Its connections are closed; it has to connect again |
+| `redis` | The server restarts with the backup | Away for some seconds, longer with much data |
+| `sqlite` | In one transaction, into the same file | Open connections see the old data as they see any change |
+
+A backup that is damaged is refused, and the data stays as it is.
+
+## SQLite
+
+A SQLite database is a file in a [volume](/flint/deploy-yml#volumes) of the app, so there is nothing to start. The accessory
+is its backups:
+
+```yaml
+volumes: [shop-data:/data]
+accessories:
+  db: { type: sqlite, host: 10.0.0.1, volume: shop-data, file: shop.db, backup: { at: "03:00" } }
+```
+
+## On your own machine
+
+`flint dev` starts the databases of `deploy.yml` here, with the same versions and settings, and prints how the app reaches
+them:
+
+```console
+$ flint dev
+db started
+jobs started
+DATABASE_URL=postgres://shop:development@127.0.0.1:5432/shop
+REDIS_URL=redis://:development@127.0.0.1:6379
+```
+
+What an Azu app [declares](/flint/azu#what-the-app-declares) and `deploy.yml` does not have is started too, under the variable
+the app names. `flint dev -- azu dev` runs a program with that environment. The databases run on until `flint dev --stop`; the data stays
+in volumes such as `shop-dev-db`. Everything is on this machine only: no server is asked, no data of a server is used, and
+the password is not the real one. When a port is taken, the next free one is used and printed. The first PostgreSQL is
+`DATABASE_URL` and the first Redis `REDIS_URL`; a second one called `stats` is `STATS_DATABASE_URL`.
+
+## What it does not do
+
+One server runs one copy: there is no replication and no failover. A backup every day can lose a day. When that is too
+much, use a managed database, and give the app its address; Flint does not need to know about it.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/previews -->
+# Previews of pull requests
+
+`flint preview up 12` puts the current commit at `https://pr-12.preview.example.com`, with a database of its own.
+`flint preview down 12` takes it away, with everything it stored.
+
+```yaml
+preview:
+  host: 10.0.0.9
+  domain: preview.example.com
+  addresses: { DATABASE_URL: db }
+```
+
+1. Point `*.preview.example.com` at the server, and run `flint setup` once: it prepares `preview.host` too.
+2. Put the preview's secrets in `.flint/preview.env`, or name a `command` that prints them. They are test keys, not
+   the app's.
+3. `flint preview up 12 --plan` shows what would happen, `flint preview up 12` does it.
+
+A preview is a service of its own, `shop-pr-12`, made from the same `deploy.yml`: the same image, roles, port and
+migration, all on `preview.host`. It goes up like any deploy, so a second `up` replaces the first without a gap, and a
+broken one is undone. What differs:
+
+| | |
+| --- | --- |
+| Databases | `addresses` says which variable leads to which accessory. Those are started for the preview, empty, with a new password. They stay through every `up` until `down` |
+| Volumes | Its own: `shop-files` becomes `shop-pr-12-files` |
+| `env.clear` | The app's, with `preview.env` over it |
+| `env.secret` | The same names, with values from `preview.secrets`. A value is never taken from `.flint/secrets.env` |
+| Backups, snapshots, the canary gate | None |
+
+An Azu app that [declares its databases](/flint/azu#what-the-app-declares) needs no `addresses`.
+
+`logs`, `exec` and `status` work on a preview with `--preview 12`. `flint preview list` shows which are there.
+
+## It cannot reach the app's data
+
+`up` stops when a value names one of the app's databases, such as `shop-db`, or when `.flint/preview.env` has the same
+database address as `.flint/secrets.env`. It cannot know what else you put in there: a live payment key is one, and it
+works in a preview like anywhere. Set such a name to nothing with `preview.env: { STRIPE_KEY: "" }`.
+
+A preview runs code that nobody has reviewed. Give previews a server of their own, so that a mistake there costs
+nothing: containers on one host share its memory, its disk and Flint's network.
+
+## Forgotten ones
+
+`up` sets the time a preview has left, `ttl`. A timer on the server looks every hour and takes away what is past it,
+with its data. It works without Flint, your laptop or your CI.
+
+## On GitHub
+
+```yaml
+name: Preview
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+concurrency: preview-${{ github.event.number }}
+jobs:
+  preview:
+    # A fork's pull request is a stranger's code, and must not get the key of a server.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Install flint, then put the ssh key and the server's host key in ~/.ssh.
+      - if: github.event.action != 'closed'
+        run: flint preview up ${{ github.event.number }}
+        env:
+          CSRF_SECRET: ${{ secrets.PREVIEW_CSRF_SECRET }}
+      - if: github.event.action == 'closed'
+        run: flint preview down ${{ github.event.number }}
+```
+
+A job that was cancelled leaves a deploy half done: the next `up` undoes it first. `down` is fine when there is nothing.
+
+## Limits
+
+- Let's Encrypt gives 50 certificates a week for a domain and what is under it, and every new preview needs one. With
+  more, set `tls: { mode: off }` and put something that has a certificate for `*.preview.example.com` in front.
+- A new preview, and one that goes, makes the proxy of its server load its configuration again. Under load that can cost
+  a request of whatever else is served there.
+- The database starts empty. Let the app's migration or a seed command fill it: a copy of real data does not belong
+  in a preview.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/monitoring -->
+# Monitoring
+
+`flint monitor` shows how the servers and the app are now, over the SSH login that a deploy uses:
+
+```console
+$ flint monitor
+shop  14:02:11 UTC, over the last minute
+
+203.0.113.10  load 0.42 on 4 CPUs, memory 3.1 GB of 7.8 GB, disk 41% full
+  db      0.6% CPU   212 MB
+  web     261230-120000-k3xq  12.34% CPU  180 MB (heap 48 MB)  42.1/s p50 3.4 ms p95 18 ms req  120.5/s p50 0.6 ms p95 4.1 ms SQL, 3 of 20 connections
+  worker  261230-120000-k3xq  1.1% CPU    96 MB (heap 30 MB)
+
+Slowest routes
+  GET /orders/:id  3.1/s p50 21 ms p95 120 ms
+```
+
+On a terminal it goes on until Ctrl-C; `--once` shows it once, and `--json` answers one document for a script.
+
+## What the app says
+
+Load, memory and disk are there for every app. Requests, queries, jobs and the heap need one line in an Azu app:
+
+```yaml
+# shard.yml
+dependencies:
+  flint:
+    github: azutoolkit/flint
+```
+
+```crystal
+# src/blog.cr, after require "azu"
+require "flint/monitor"
+```
+
+It does nothing outside a container that Flint started. There it counts what Azu reports anyway, and writes the numbers
+every two seconds to a file in the container's memory. It opens no port, and only who can log in to the server can read it.
+
+- **No address, parameter, SQL statement or error message is in it.** A route is shown as it is written in the source
+  (`GET /orders/:id`). To see a slow statement, give
+  the app `AZU_DB_INSTRUMENT: "true"` for a while: Azu then logs each one over `database.slow_query_ms`.
+- Queries need `azu/cql`, and jobs `azu/joobq`. Jobs are counted in the container that runs them.
+- A percentile is up to a fifth too high: the app keeps counts, not every duration.
+- Requests for static files, and those that no route answers, are not in the list of routes.
+
+## What it does not do
+
+It shows now. It keeps nothing, draws no history and sends no alarm: for that, let a monitoring service call your
+`/health` address, and a script look at `flint monitor --json` and `flint accessory list --json`.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/agents -->
+# AI agents
+
+`flint mcp` gives an agent tools to look at your servers and to propose a deploy. It deploys only a plan that you
+approved.
+
+```bash
+claude mcp add flint -- flint mcp
+```
+
+Other clients take the same command: `flint mcp`, started in the directory of `deploy.yml`, or with `--config FILE`.
+
+| Tool | |
+| --- | --- |
+| `status`, `history`, `config`, `accessories`, `previews`, `monitor` | What the commands of these names show |
+| `logs` | The last lines of the containers |
+| `plan` | Plans a deploy of the current commit and keeps the plan. Nothing on a server changes |
+| `deploy` | Deploys a plan by its id, when a person approved it |
+
+There is no tool to promote, abort, roll back, restore a database or run a program in a container.
+
+## Approving
+
+```
+$ flint approve
+deploy shop 261230-101500-k3x9 (commit 4f2a91c), linux/amd64
+Live now: 261229-180210-m2pq
+  1. lock on web1: lock shop, so no other deploy changes it
+  ...
+Let shop 261230-101500-k3x9 be deployed, planned by ada@laptop? [y/N]: y
+Approved. `flint deploy --approved 261230-101500-k3x9` deploys it, once, within an hour
+```
+
+- The approval is for this plan and no other. When the commit, `deploy.yml` or the live release changed since, the
+  deploy refuses and the agent has to propose a new one.
+- It is good for one deploy, within an hour.
+- `flint approve` asks at a terminal, and no option answers for you.
+
+With `deploy.canary_gate` you decide a second time, when the release can be seen: `flint promote`.
+
+The same works between people, or for a script: `flint deploy --propose`, `flint approve`, `flint deploy --approved ID`,
+all in the same directory.
+
+## What it protects from, and what not
+
+The approval holds against an agent that has only these tools. An agent that may also run commands as you can run
+`flint deploy` itself, and can reach your ssh key without Flint: keep `flint` and `ssh` out of what it may run without
+asking.
+
+Values of the secrets in `deploy.yml` are hidden in everything the tools answer. What else the app prints, such as an
+address of a visitor, is in the logs, and the agent's model reads it. Logs are also written by strangers: a request can
+contain text that is meant for an agent. That is why the tools that read cannot change anything.
+
+A deploy that is running when the agent's program ends stops at its next step. `flint status` shows it, and
+`flint deploy --resume ID` or `flint abort ID` ends it.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/deploy-yml -->
+# deploy.yml
+
+An unknown key is an error, so a typo does not go unnoticed. `flint config` shows the file with its defaults filled in.
+
+| Key | Default | |
+| --- | --- | --- |
+| `service` | required | The app's name on the hosts: lower-case letters, digits and dashes |
+| `image` | required | The image's name, without a tag: Flint tags each release with its id |
+
+## `registry`
+
+| Key | Default | |
+| --- | --- | --- |
+| `mode` | `remote` | `remote`: push to a registry and pull on the hosts. `direct`: no registry, the image goes over SSH |
+| `server` | Docker Hub | `ghcr.io`, `registry.example.com:5000`, ... |
+| `username`, `password` | none | The login; `password: { secret: NAME }` names the secret. The hosts log in for the pull only and keep nothing |
+
+`registry: { mode: direct }` sends the whole packed image to every host that does not have it, through the machine that
+runs `flint`. Nothing else is needed for one or two servers and an image of up to a few hundred megabytes. A registry is
+quicker with more: a host pulls only the layers that are new. `image` is any name then, such as `shop`.
+
+## `ssh`
+
+| Key | Default | |
+| --- | --- | --- |
+| `user` | `root` | |
+| `port` | 22 | |
+| `identity` | your agent's keys | A private key file |
+| `config` | `~/.ssh/config` | Another ssh_config file. Jump hosts and names for hosts go there |
+
+## `roles`
+
+Names of your own choice, each a container on each of its hosts, from the same image.
+
+| Key | Default | |
+| --- | --- | --- |
+| `hosts` | required | A list of host names, IPv4 addresses, or names from `~/.ssh/config` |
+| `port` | none | What the app listens on inside the container, also given to it as `PORT`. The proxied role needs one |
+| `command` | the image's own | The program and its arguments, one list item each. No shell is involved |
+
+## `proxy`
+
+Leave it out for an app without a public side.
+
+| Key | Default | |
+| --- | --- | --- |
+| `host` | required | The public host name |
+| `role` | `web` | The role that gets the traffic |
+| `health` | `/health` | A path that answers `200` once the app can take traffic |
+| `canary_host` | `canary.<host>` | Where a release that waits at the gate is reached. It needs a DNS record |
+| `tls` | `{ mode: auto }` | `auto`: a certificate from Let's Encrypt, for one web host. `edge`: for several, [below](#several-web-hosts). `off`: plain HTTP, behind a load balancer that has the certificate |
+
+### Several web hosts
+
+Only one server can answer Let's Encrypt for a name, so one stands in front of the others:
+
+```yaml
+proxy:
+  host: shop.example.com
+  tls: { mode: edge, node: web1, addresses: { web2: 10.0.0.2 } }
+```
+
+`node` is the server that `proxy.host` points to in DNS. It gets the certificate and sends each request to the web host
+with the least to do; one that does not answer is left out for a while. It can be a web host itself or a server
+of its own, which `flint setup` prepares like the others. `addresses` says where the node reaches a web host whose name
+under `roles` it cannot resolve, such as a name from your `~/.ssh/config`. A deploy checks that before it sends anyone.
+
+The way from the node to the web hosts is plain HTTP on port 80, so it belongs in a private network: the app is
+told the visitor's address and HTTPS only when the node comes from a private address, and nobody else should reach port 80 of the
+web hosts. When the node is down, the app is too. `mode: off` behind the load balancer of your cloud does not have that
+weakness.
+
+## `env`
+
+| Key | Default | |
+| --- | --- | --- |
+| `clear` | none | Names and values anyone may read |
+| `secret` | none | A list of names. See [where the values come from](/flint/getting-started#2-give-it-the-secrets) |
+
+Every container also gets `FLINT_RELEASE` (the release's id) and `FLINT_VERSION` (the commit).
+
+## `volumes`
+
+A list of what outlives a release, as `name:/path` for a Docker volume or `/on/the/host:/path` for a directory; `:ro` at
+the end makes it read-only. Every container of the service gets all of them. Each host has its own: a SQLite database
+belongs on one host. During a deploy the old and the new release use a volume at the same time.
+
+`flint deploy` stops after the build when the image declares a `VOLUME` that is not in the list, because each release
+would start with an empty one.
+
+## `secrets`
+
+| Key | Default | |
+| --- | --- | --- |
+| `file` | `.flint/secrets.env` | |
+| `command` | none | A program that prints `NAME=value` lines |
+
+## `migrate`
+
+| Key | Default | |
+| --- | --- | --- |
+| `command` | required | Runs once per deploy, in the new image, before the release gets traffic |
+| `role` | the proxied role | The role whose first host runs it |
+| `snapshot` | none | The accessory to save right before the migration |
+| `on_failure` | `keep` | `restore` puts the snapshot back when the deploy fails. [Read this first](/flint/how-it-works#databases) |
+
+## `deploy`
+
+| Key | Default | |
+| --- | --- | --- |
+| `canary_gate` | `false` | Wait for `flint promote` before the release gets traffic |
+| `health_timeout` | `60s` | How long a release has to become healthy |
+| `settle_time` | `15s` | How long a new worker has to stay up before the old one stops. Make it longer than your worker needs to give up when it cannot reach its queue or database |
+| `drain_timeout` | `30s` | How long the old release has to finish after `SIGTERM` |
+| `retain_releases` | `3` | How many older releases stay on the hosts for `flint rollback` |
+| `parallel` | `10` | How many hosts are worked on at once |
+
+## `builder`
+
+| Key | Default | |
+| --- | --- | --- |
+| `context` | `.` | |
+| `dockerfile` | `Dockerfile` | |
+| `platform` | the hosts' | `linux/amd64` or `linux/arm64` |
+| `host` | this machine | A server that builds, reached over SSH like the others. It can be one of the hosts |
+| `args` | none | Build arguments. They can be read from the image: no secrets |
+
+`builder: { host: 10.0.0.5 }` is for a laptop with another architecture than the servers, or a slow one: compiling for
+x86-64 on an ARM machine is emulated and takes many times as long. This machine then needs the `docker` command but no
+running Docker; the files that `.dockerignore` lets through go to the server, only the changed ones. `flint setup`
+installs Docker there. A build takes processor time and memory from whatever else runs on that server.
+
+## `accessories`
+
+[Databases and backups](/flint/accessories) explains them. Each has a name of lower-case letters and digits; the container is
+`<service>-<name>`.
+
+| Key | Default | |
+| --- | --- | --- |
+| `type` | required | `postgres`, `redis` or `sqlite` |
+| `host` | required | The server it runs on. It need not be a host of a role |
+| `version` | | The version of the official image, such as `"17"` |
+| `image` | | Another image with the same database, in place of `version`: `pgvector/pgvector:pg17` |
+| `volume` | `<service>-<name>` | The Docker volume with the data. For `sqlite` it is required, and one of the app's |
+| `file` | | `sqlite`: the database file inside the volume |
+| `database` | the service's name | `postgres`: the name of the database and of its user |
+| `password` | | `{ secret: NAME }`. Required for `postgres` |
+| `publish` | none | An address of the host to listen on, such as `10.0.0.1:5432`, for containers on other hosts |
+| `args` | none | More arguments for the server: `[-c, shared_buffers=1GB]` |
+| `backup.at` | by hand only | Save every day at this time, in UTC |
+| `backup.keep` | `7` | How many backups stay on the host |
+| `backup.to` | none | A bucket that gets a copy of each: `s3://bucket/path` |
+| `backup.endpoint` | Amazon S3 | The address of another S3 service |
+| `backup.region` | `us-east-1` | |
+| `backup.access_key`, `backup.secret_key` | | `{ secret: NAME }`. Required with `to` |
+
+## `preview`
+
+[Previews](/flint/previews) explains it. Leave it out when you have none.
+
+| Key | Default | |
+| --- | --- | --- |
+| `host` | required | The server the previews run on, best not one that serves the app |
+| `domain` | required | A preview is at `<name>.<domain>`. Point `*.<domain>` at the host |
+| `ttl` | `7d` | How long after its last `up` a preview goes by itself, from `1h` to `90d` |
+| `tls` | `{ mode: auto }` | As under `proxy`, `auto` or `off` |
+| `env` | none | Values that differ from `env`. A name of `env.secret` can be here too |
+| `secrets` | `{ file: .flint/preview.env }` | Where a preview's secrets are read: a `file` or a `command` |
+| `addresses` | none | Which variable gets the address of which accessory: `{ DATABASE_URL: db }` |
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/commands -->
+# Commands
+
+| Command | |
+| --- | --- |
+| `flint init [--azu] [--server HOST] [--domain NAME] [--image NAME\|--direct]` | Write a `deploy.yml`, and with `--azu` [what an Azu app's image needs](/flint/azu) |
+| `flint setup [--yes] [--upgrade-proxy]` | Make the hosts ready |
+| `flint deploy [--plan] [--dirty] [--resume ID]` | Put the current commit live |
+| `flint deploy --propose`, `flint approve [ID]`, `flint deploy --approved ID` | [One plans, a person approves, then exactly that is deployed](/flint/agents) |
+| `flint mcp` | [Flint as tools for an AI agent](/flint/agents) |
+| `flint rollback [RELEASE] [--plan]` | Put an older release live again; the one before when none is named |
+| `flint promote [ID]`, `flint abort [ID]` | Let the release at the canary gate through, or take it away. `abort` also undoes a deploy that was stopped |
+| `flint history [ID] [--limit N]` | The deploys made from this directory, or one with its steps and output. Asks no host |
+| `flint status` | What runs where, who holds the lock, the last deploys |
+| `flint logs [ROLE] [--lines COUNT] [--since WHEN] [--follow]` | What the containers of every host print, in one stream. `--follow` goes on through a deploy |
+| `flint monitor [--once]` | [The servers and the app](/flint/monitoring): load, memory, disk, requests, queries, jobs |
+| `flint exec [--role ROLE] -- PROGRAM ...` | Run a program in a running container; on a terminal it is interactive: `flint exec -- sh` |
+| `flint accessory list\|boot\|backup\|restore\|verify\|remove [NAME] [BACKUP] [--yes] [--force]` | [Databases](/flint/accessories): start them, save them, put a backup back |
+| `flint dev [--stop] [-- PROGRAM ...]` | [The same databases on this machine](/flint/accessories#on-your-own-machine), for development |
+| `flint preview up\|down\|list [NAME] [--plan] [--dirty]` | [A pull request on an address of its own](/flint/previews), with its own database |
+| `flint lock [status\|release] [--yes]` | Show the lock, or remove one that was left behind |
+| `flint config [--schema]` | Check `deploy.yml` and show it with its defaults, or print its JSON Schema |
+| `flint version` | |
+
+`logs` and `exec` are about the release that serves; `--release ID` names another one and `--host HOST` one host.
+`flint logs migrate` shows the last migration. Neither hides secrets that the app itself prints. With `--preview NAME` they, and `status`, are about a preview.
+
+`--config FILE` names another `deploy.yml`, such as one for staging. `--verbose` shows everything the steps print; it
+is also kept in `.flint/state.db`. `flint <command> --help` has the rest.
+
+## For scripts and agents
+
+- `--json` prints exactly one JSON document on stdout. Progress goes to stderr.
+- Exit codes: `0` done, `1` it ran and failed, `2` the call was wrong and nothing changed.
+- A command that asks a question ends with `2` when nobody is at a terminal. `--yes` answers it.
+- `flint commands` describes every command and option as JSON.
+
+`flint deploy --json` answers with `status`:
+
+| `status` | Exit code | |
+| --- | --- | --- |
+| `completed` | 0 | The release is live |
+| `waiting` | 0 | It waits at the canary gate, at `canary_url` |
+| `unfinished` | 0 | It is live, and tidying up is not finished: `--resume` |
+| `interrupted` | 1 | A host could not be reached: `--resume` or `abort` |
+| `undone` | 1 | It failed and was undone; `reason` says why |
+| `undo_incomplete` | 1 | It failed and `problems` says what could not be undone |
+
+A refusal before anything ran has `ok: false` and `error`.
+
+---
+
+<!-- https://azutoolkit.org/docs/flint/how-it-works -->
+# How a deploy works
+
+## The steps
+
+| Step | Where | What | When a later step fails |
+| --- | --- | --- | --- |
+| `lock` | every host | nobody else deploys this service | unlock, last of all |
+| `build`, `push`, `pull` | here, then every host | the image, tagged with the release's id | nothing: the image is removed by the next deploy |
+| `build`, `send` | here, then every host | the same with `registry.mode: direct`: over SSH | |
+| `boot` | web hosts | the new container, without traffic | remove it |
+| `snapshot` | the database's host | only with `migrate.snapshot`: save the database | nothing: the backup stays |
+| `migrate` | one host | your command, in the new image | the database stays as the migration left it, or with `on_failure: restore` the snapshot comes back |
+| `health` | web hosts | wait for a `200`, asked from the proxy's side | nothing to undo |
+| `canary-route`, `canary`, `gate` | web hosts | only with `canary_gate`: serve the release at `canary_host`, and wait for `flint promote` | take it away |
+| `route` | web hosts | tell the proxy about `proxy.host`, when it does not know it | put the old route back |
+| `swap` | web hosts | send everyone to the new release | send everyone back |
+| `edge` | the server in front | only with `tls.mode: edge`: spread the traffic over the web hosts, when it does not yet | put the old route back |
+| `roll-<role>` | that role's hosts | start the new container, see it stay up for `settle_time`, stop the old | start the old again |
+| | | **The release is live. From here on nothing is undone** | |
+| `drain` | every host | stop the old containers, with `drain_timeout` to finish | |
+| `prune` | every host | keep `retain_releases` older releases, remove the rest | |
+| `clean` | here | keep the newest 3 images where they are built | |
+| `unlock` | every host | | |
+
+The old web containers run until everything that can fail is behind, so going back is as quick as going forward.
+
+## Why no request is lost
+
+Caddy looks the address of the app up in a small file for every request. The swap replaces that file with a rename, and
+the next request goes to the new release. Requests and WebSockets that are open stay where they are. A new route,
+of any service on the host, does make Caddy load its configuration again: WebSockets stay open for up to 24 hours after that.
+
+Changing Caddy's configuration would be the usual way, and it reloads the server. Measured under load, 40 such changes
+lost 20 requests, and 43 file swaps lost none. So Flint changes the configuration only when a route itself changes,
+which is on the first deploy of a service, and when `proxy` does.
+
+For the old release to finish its work, the app has to stop accepting, finish and exit on `SIGTERM`, in less than
+`drain_timeout`. Azu does, within its `SHUTDOWN_TIMEOUT` (30 seconds unless set).
+
+## The journal, and resuming
+
+Before a step runs, Flint writes "started" to `.flint/state.db`, and "done" after it. Each entry is copied to the first
+web host as well (`/var/lib/flint/services/<service>/sagas`).
+
+- **Flint is killed, or the laptop goes to sleep.** `flint deploy --resume ID` reads the journal and goes on. A step
+  that was started and has no result is run again; every step can be repeated. A migration goes on by itself on the
+  server, and the resumed deploy waits for the same one.
+  With `registry.mode: direct` and no `builder.host`, only the machine that built the image can go on before it is sent.
+- **A host cannot be reached.** The deploy stops there and can be resumed or aborted. During `swap` and `roll` it is
+  undone at once instead, so the hosts do not serve different releases.
+- **An undo fails.** Flint undoes what it can, keeps the lock, and names the hosts to look at. `--resume` tries the
+  rest again.
+
+Two flints cannot work on one deploy: the one that runs it says so on the server every 10 seconds, and another may take
+over once it was silent for 30.
+
+## Databases
+
+**A failed deploy does not undo a migration.** The old release serves until the swap and keeps writing, so going back
+to a snapshot would lose those writes. Write migrations that both releases can live with: add a column in one deploy,
+stop using the old one in the next, and drop it in a third. `flint rollback` does not touch the database either.
+
+A migration that fails ends the deploy before the new release gets traffic. On PostgreSQL, CQL runs migrations in a
+transaction, so a failed one leaves nothing behind. MySQL cannot do that for `CREATE` and `ALTER`.
+
+`migrate: { snapshot: db }` saves an [accessory](/flint/accessories) right before the migration. The backup has the id of
+the release, so you can decide later: `flint accessory restore db RELEASE`.
+
+`on_failure: restore` does it by itself when a later step fails, and when you `flint abort` a deploy that was
+interrupted. **What the old release wrote since the snapshot is then gone from the database.** It is not lost for good:
+the restore first saves the data as a backup of its own. Use it for an app that can be read-only during a deploy, or
+that has a migration no old release can live with. It is refused together with `canary_gate`, which can wait for hours.
+
+## On the servers
+
+Everything is in `/var/lib/flint`, and every container carries the label `flint.service`. Flint touches nothing else,
+so other containers can live next to it. Several services share the hosts and the proxy; each has its own lock.
+
+The proxy's admin interface has no password, so it is a socket that only the ssh user can open, not a port.
+
+## Limits
+
+- **Certificates are on one server per service**: the web host, or with several the
+  [`edge`](/flint/deploy-yml#several-web-hosts). Two servers that both answer for a name need a load balancer in front that
+  has the certificate, and `tls: { mode: off }`.
+- **A new route can cost a request.** When Caddy reloads it closes a connection whose request it is reading in that
+  instant, without an answer. In a test with 1000 requests a second that was one request in every three reloads. It
+  happens when a service comes to a host, a host name changes, the first canary is shown, and when a
+  [preview](/flint/previews) comes or goes; it concerns every service on that host. An ordinary deploy reloads nothing.
+- **A host that you take out of `deploy.yml` is not cleaned up.** Its containers run on until you stop them:
+  `docker rm -f $(docker ps -aq --filter label=flint.service=shop)` on that host.
+- All hosts of a service have one architecture.
+- An image name that several services share is fine; a service name is not: it is what keeps them apart on a host.
 
 ---
 

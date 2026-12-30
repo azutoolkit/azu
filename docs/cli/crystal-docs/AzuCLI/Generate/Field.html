@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.7.0">
+<meta name="crystal_docs.project_version" content="0.8.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Field - azu_cli 0.7.0</title>
+  <title>AzuCLI::Generate::Field - azu_cli 0.8.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.7.0
+        0.8.0
       </span>
     </div>
   </div>
@@ -559,6 +559,26 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/SqlStatements" data-name="azucli::commands::sqlstatements">
       <a href="../../AzuCLI/Commands/SqlStatements.html">SqlStatements</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/StorageCommand" data-name="azucli::commands::storagecommand">
+      <a href="../../AzuCLI/Commands/StorageCommand.html">StorageCommand</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/StorageInstall" data-name="azucli::commands::storageinstall">
+      <a href="../../AzuCLI/Commands/StorageInstall.html">StorageInstall</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/StoragePurge" data-name="azucli::commands::storagepurge">
+      <a href="../../AzuCLI/Commands/StoragePurge.html">StoragePurge</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/StorageStatus" data-name="azucli::commands::storagestatus">
+      <a href="../../AzuCLI/Commands/StorageStatus.html">StorageStatus</a>
       
     </li>
   
@@ -1142,6 +1162,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/StorageTab" data-name="azucli::devserver::storagetab">
+      <a href="../../AzuCLI/DevServer/StorageTab.html">StorageTab</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/DevServer/TelemetryServer" data-name="azucli::devserver::telemetryserver">
       <a href="../../AzuCLI/DevServer/TelemetryServer.html">TelemetryServer</a>
       
@@ -1464,6 +1489,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Generate/SparkWiring" data-name="azucli::generate::sparkwiring">
       <a href="../../AzuCLI/Generate/SparkWiring.html">SparkWiring</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Storage" data-name="azucli::generate::storage">
+      <a href="../../AzuCLI/Generate/Storage.html">Storage</a>
       
     </li>
   
@@ -2137,6 +2167,26 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Storage" data-name="azucli::storage">
+      <a href="../../AzuCLI/Storage.html">Storage</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Storage/Error" data-name="azucli::storage::error">
+      <a href="../../AzuCLI/Storage/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Storage/Runner" data-name="azucli::storage::runner">
+      <a href="../../AzuCLI/Storage/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/Termination" data-name="azucli::termination">
       <a href="../../AzuCLI/Termination.html">Termination</a>
       
@@ -2781,6 +2831,13 @@ getter would hide.</p>
       </li>
     
       <li class="entry-summary">
+        <a href="#attachment%3F%3ABool-instance-method" class="signature"><strong>#attachment?</strong> : Bool</a>
+        
+          <div class="summary"><p><code>cover:attachment</code> (one file) and <code>photos:attachments</code> (several) are files azu/storage keeps, not columns.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#bool%3F%3ABool-instance-method" class="signature"><strong>#bool?</strong> : Bool</a>
         
       </li>
@@ -2828,6 +2885,11 @@ getter would hide.</p>
     
       <li class="entry-summary">
         <a href="#label%3AString-instance-method" class="signature"><strong>#label</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#many%3F%3ABool-instance-method" class="signature"><strong>#many?</strong> : Bool</a>
         
       </li>
     
@@ -3056,6 +3118,25 @@ getter would hide.</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="attachment?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>attachment?</strong> : Bool
+
+        <a class="method-permalink" href="#attachment%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><code>cover:attachment</code> (one file) and <code>photos:attachments</code> (several) are files azu/storage keeps, not columns.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="bool?:Bool-instance-method">
       <div class="signature">
         
@@ -3189,6 +3270,20 @@ getter would hide.</p>
         def <strong>label</strong> : String
 
         <a class="method-permalink" href="#label%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="many?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>many?</strong> : Bool
+
+        <a class="method-permalink" href="#many%3F%3ABool-instance-method">#</a>
       </div>
       
       <br/>

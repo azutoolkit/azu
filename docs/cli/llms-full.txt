@@ -78,7 +78,7 @@ blog / Observe / Overview  |  ● running  pid 53628 :4000
 Observe          Overview · Errors · Tracing · Logs · Profiler
 Data & Access    Sessions · Database · Cache
 Jobs             JoobQ · Queues & Activity
-Develop          Components · Mailers
+Develop          Components · Mailers · Storage
 
 Ctrl-P navigate   [ / ] page   Tab focus   Enter inspect   h help
 ```
@@ -1036,6 +1036,7 @@ Direct navigation follows the sidebar and stays stable when features are disable
 | `5` | Profiler | `0` | Queues & Activity |
 | `c` | Components | `m` | Mailers |
 | `F` | Features | `p` | Pipeline |
+| `o` | Storage | | |
 
 Use `[` / `]` for Overview pages, Database subviews, or embedded JoobQ views. Standalone `azu joobq` also retains `1` / `2` / `3` for its own views. The console opens with the backtick key; Build (`d`), Commands (`x`) and Configuration (`v`) also remain in Ctrl-P. `?` opens help rather than Commands. These replace the previous scattered numeric and uppercase shortcuts.
 
@@ -1048,9 +1049,9 @@ Text-entry views keep letters as input. Ctrl-P remains available from the consol
 | Observe | Overview health/cards; Errors and exception details; Tracing: each request and job as a waterfall, distributions, endpoints; highlighted Logs; Profiler spans and GC trend |
 | Data & Access | Sessions lifecycle and backend; Database summary, SQL/pool, schema, migrations; Cache operations |
 | Jobs | JoobQ workers/workflows/DLQ; Queues & Activity counters |
-| Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features |
+| Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features, Storage |
 
-Develop contains the local tools in this order: Commands (`x`), Console (backtick), Build (`d`), Config (`v`), Generators (`g`), Serve (`S`), Routes (`a`), Pipeline (`p`), Doctor (`D`), then Components (`c`), Mailers (`m`) and Features (`F`). Pipeline draws the app's middleware chain as a flowchart, request down and response back up; the arrow keys, PgUp/PgDn and Home/End scroll a long chain, and `M` shows it as Mermaid source to copy. They are also searchable through Ctrl-P. Enter in Generators opens the reviewed command editor. Serve shows and restarts the existing development server; it does not spawn a second server. Enter in Routes or Doctor refreshes their command output through the existing runner. Local execution tools are hidden in production monitoring. SQL is a Database subview; the `s` shortcut opens its inspector.
+Develop contains the local tools in this order: Commands (`x`), Console (backtick), Build (`d`), Config (`v`), Generators (`g`), Serve (`S`), Routes (`a`), Pipeline (`p`), Doctor (`D`), then Components (`c`), Mailers (`m`), Features (`F`) and Storage (`o`). Pipeline draws the app's middleware chain as a flowchart, request down and response back up; the arrow keys, PgUp/PgDn and Home/End scroll a long chain, and `M` shows it as Mermaid source to copy. They are also searchable through Ctrl-P. Enter in Generators opens the reviewed command editor. Serve shows and restarts the existing development server; it does not spawn a second server. Enter in Routes or Doctor refreshes their command output through the existing runner. Local execution tools are hidden in production monitoring. SQL is a Database subview; the `s` shortcut opens its inspector.
 
 ## Realistic output
 
@@ -1376,6 +1377,7 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 | `json` | `JSON::Any` | `column` |
 | `uuid` | `UUID` | `text` column, read with `CQL::UUIDConverter` |
 | `references`, `belongs_to` | `Int64` | foreign key, see below |
+| `attachment`, `attachments` | one file, several files | no column: a file input, kept by azu/storage, see below |
 
 | Modifier | Effect on the column |
 | --- | --- |
@@ -1385,6 +1387,27 @@ Attributes are `name:type[:modifier]`. A trailing `?` on the type makes the colu
 | `ref:<table>` | Foreign key to `<table>` (`post_id:int64:ref:posts`) |
 
 `user_id:references` and `post_id:belongs_to` derive the table from the name (`users`, `posts`). They add a foreign key and a `belongs_to` on the model.
+
+### Uploaded files
+
+`cover:attachment` is one file and `photos:attachments` several. Run [`azu storage:install`](/cli/command-reference/azu-storage) first.
+
+```bash
+azu storage:install
+azu g scaffold post title:string cover:attachment photos:attachments
+azu db:migrate
+```
+
+- The model gets `has_one_attached :cover` and `has_many_attached :photos`, and the table no column.
+- A web form has a file input for each. A new cover takes the place of the old one; each submit adds one photo. The page lists the files with a link to each.
+- An API takes the files as `multipart/form-data` (`curl -F title=Hi -F cover=@a.png`) and answers `{filename, content_type, byte_size, path}` for each.
+- The record and its files are saved in one transaction, and the files are deleted with the record.
+
+Fields for files are never required, and any type up to azu's upload limit (10 MB) is taken: check the type in the service's `attach` when it matters. They cannot be used with `--spark` or `--inertia`.
+
+::: warning
+Who has a file's address can read it without signing in. Show it only to people who may see the file.
+:::
 
 ## Realistic output
 
@@ -1653,6 +1676,8 @@ azu g model post title:string --skip-tests          # no migration; you write it
 | `uuid`               | `UUID`       | `text :name`, read with `CQL::UUIDConverter` |
 | `json`               | `JSON::Any`  | `column :name, JSON::Any`                   |
 | `references`, `belongs_to` | `Int64` | `column :name_id, Int64`, plus a `belongs_to` and a foreign key |
+| `attachment`         | one file     | none: the file belongs to the record through azu/storage, after `azu storage:install` |
+| `attachments`        | several files | none, as above                             |
 
 **Modifiers**
 
@@ -5253,7 +5278,9 @@ run `shards update azu`, then this command.
 
 - An `Int64` above 9007199254740991 loses digits, because a JavaScript number cannot hold it. Send such an id as a string.
 - Times are ISO 8601 strings, not `Date` objects.
-- WebSocket channels, event streams and file uploads are not in the client.
+- WebSocket channels, event streams and file uploads are not in the client. A resource with `attachment` fields still has its
+  methods: they send the other fields, and the answer has the files with their addresses. Send the files with a
+  `multipart/form-data` request of your own.
 
 ## Do's and don'ts
 
@@ -6058,6 +6085,7 @@ azu serve
 | `azu db:*` | Create, migrate, roll back, seed and inspect the database | [database](/cli/command-reference/azu-db) |
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
+| `azu storage:install`, `storage:status`, `storage:purge` | Add uploaded files (azu/storage), count them, delete those no record has | [storage](/cli/command-reference/azu-storage) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
@@ -6765,7 +6793,7 @@ Format: `name[?][:type][:modifier...]`, where `?` after the name or type makes t
 | Part | Accepted |
 | --- | --- |
 | Field names | Lowercase letters, digits and underscores, not starting with a digit. Crystal keywords and model methods are refused. `id`, `created_at` and `updated_at` are provided by the model, so the generator leaves them out with a warning |
-| Types (scaffold checks these) | `string`, `text`, `int32`, `int64`, `float32`, `float64`, `bool`, `time`, `date`, `json`, `uuid`; the aliases `integer`, `float`, `boolean`, `datetime`, `email`, `url`, `references`, `belongs_to` |
+| Types (scaffold checks these) | `string`, `text`, `int32`, `int64`, `float32`, `float64`, `bool`, `time`, `date`, `json`, `uuid`; the aliases `integer`, `float`, `boolean`, `datetime`, `email`, `url`, `references`, `belongs_to`; and `attachment` and `attachments` for uploaded files, after [`azu storage:install`](/cli/command-reference/azu-storage) |
 | Nullable | `age:int32?` |
 | Modifiers | `unique`, `index`, `required`. Columns are NOT NULL unless the type ends in `?`, so `required` is the default |
 | References | `user_id:int64:ref:users` adds a foreign key; `user_id:references` takes the table name from the column (`users`) |
@@ -6828,7 +6856,7 @@ See [Spark generators](/cli/generators/spark) for live components and `scaffold 
 
 The workspace mirrors Azu's browser dashboard with a health banner and paged cards for uptime, memory, latency, routes, traffic, errors, cache, database, components, and runtime. Optional features are hidden when explicitly disabled; missing telemetry remains labeled unavailable.
 
-Use Ctrl-P to navigate the four sidebar groups. Errors lives under **Observe**; **Sessions** replaces Auth; **Database** contains SQL, pool, schema, and migration subviews. **Jobs** holds JoobQ management and Queues & Activity. **Develop** contains Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers and Features. Serve controls the existing development server. Enter in Routes or Doctor refreshes the command output; Enter in Generators opens the reviewed editor. All destinations also remain in the command palette.
+Use Ctrl-P to navigate the four sidebar groups. Errors lives under **Observe**; **Sessions** replaces Auth; **Database** contains SQL, pool, schema, and migration subviews. **Jobs** holds JoobQ management and Queues & Activity. **Develop** contains Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features and Storage. Serve controls the existing development server. Enter in Routes or Doctor refreshes the command output; Enter in Generators opens the reviewed editor. All destinations also remain in the command palette.
 
 Press `[` / `]` to change Overview pages or Database subviews, Tab to move focus, Enter to inspect, and `h` for contextual help. The sidebar collapses below 104 columns. Dense lists and stack traces scroll inside their panes. See [Terminal UI](/cli/getting-started/terminal-ui) for the complete key map.
 
@@ -6962,12 +6990,13 @@ Don't stop `azu dev` with SIGKILL. It cannot stop the app then, and the app keep
 | Requests | Rate, p50 and p95, 4xx and 5xx counts, and the last requests (from the app) |
 | Tracing | The newest requests and jobs. The selected one shows what it did, with a bar where each query, transaction, cache read, mail, model call and outgoing request ran, and `N+1` on a `SELECT` that ran again with other values. Below them the slowest requests and the endpoints. The statements themselves are in the browser's dashboard |
 | SQL | Live statements, duration and origin; pool checkouts, latency histogram and N+1 warnings |
+| Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
 | Errors | Recent exceptions, route, redacted parameters, stack trace and normalized RFC 7807 details |
 | Jobs | Pending, busy and failed jobs per queue in `config/jobs.yml`, read from `REDIS_URL` (default `redis://localhost:6379`) |
 | Log | The app's stdout and stderr |
 | Config | What the app runs with, as `azu config` last read it: server, TLS, templates, database, limits, uploads, WebSocket, i18n, assets; secrets only as set or not set |
 
-Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
+Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `o` Storage, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
 
 SQL and Errors use a master/detail viewport: Tab switches panes, arrows select or scroll, and PgUp/PgDn and Home/End navigate longer content. Block scrollbars mark overflow; selected IDs remain stable across refreshes.
 
@@ -7918,6 +7947,7 @@ The checks, in the order they run:
 | `infrastructure` | Only in a project that declares what it needs with `Azu.infrastructure`: every declared variable is set, and an address is of the declared kind. In production and staging a problem fails, as the app would refuse to start. |
 | `mail`         | Only in a project that loads `azu/mail`: `MAIL_URL` names a transport azu knows and the app requires. In production and staging mail that is only recorded fails. |
 | `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
+| `storage`      | Only in a project that loads `azu/storage`: `STORAGE_URL` names a service azu knows and the app requires, and a directory can be written to. Production and staging need a place that lasts and `STORAGE_SECRET`. A bucket is not tried, and its name is not printed. |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -8743,6 +8773,87 @@ Don't deliver mail or write to the database in a preview: listing it does not ru
 
 - [Mailer generator](/cli/generators/mailer)
 - [azu doctor](/cli/command-reference/azu-doctor), which checks `MAIL_URL` and `PUBLIC_URL`
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-storage -->
+# azu storage:*
+
+## Overview
+
+`azu storage:install` gives a web or api project files that belong to records. `azu storage:status` counts them, and
+`azu storage:purge` deletes the ones no record has. The last two compile and load `src/<project>.cr` (the server is not
+started) and use the database the app uses.
+
+<figure><img src="../assets/terminal-ui/19-dev-commands.png" alt="The Commands panel of azu dev, listing the commands it can run"><figcaption><p>The Commands panel of <code>azu dev</code>, which lists <code>storage:status</code> and <code>storage:purge</code> in an app that loads azu/storage (the screenshot was taken before they were added).</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  Install[azu storage:install] --> Migrate[azu db:migrate]
+  Migrate --> Scaffold["azu g scaffold post cover:attachment"]
+  Scaffold --> Files[Files in storage/, S3 or Google Cloud Storage]
+  Files --> Status[azu storage:status]
+  Status --> Purge[azu storage:purge]
+```
+
+::: info
+`storage:install` needs an azu with `azu/storage/cql`; `storage:status`, `storage:purge` and the Storage view of
+`azu dev` need azu 1.33.0 or later. With an older one the commands say so and end with exit code 1.
+:::
+
+## Quickstart
+
+```sh
+azu storage:install
+azu generate scaffold Post title:string cover:attachment photos:attachments
+azu db:migrate
+azu storage:status
+azu storage:purge --dry-run
+```
+
+`storage:install` writes the migration of the three `azu_storage_*` tables and `src/initializers/storage.cr`, which serves
+the files below `/files`. It adds the settings to `.env.example`, a random `STORAGE_SECRET` to the git-ignored `.env`,
+`storage/` to `.gitignore` and `.dockerignore`, and a volume to the project's `Dockerfile`. `--force` replaces the
+initializer when it exists.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `STORAGE_URL` | `disk:PATH`, `s3://bucket?region=eu-west-1` or `gcs://bucket`; S3 and Google need their `require` in the initializer | the directory `storage/`; production does not boot without it |
+| `STORAGE_SECRET` | Signs the addresses of files | required in production |
+
+| Option of `storage:purge` | Meaning | Default |
+|---|---|---|
+| `--older-than HOURS` | Only files kept longer than this | `48` |
+| `--dry-run` | Count the files, delete nothing | off |
+| `--yes` | Delete without asking; needed without a terminal | off |
+
+`storage:status` and `storage:purge` answer one document with `--json`. `failed` of a purge counts files whose service
+refused to delete them; the command then ends with exit code 1.
+
+## Realistic output
+
+```text
+$ azu storage:status
+disk  Disk  (new files go here)
+5 files, 2.02KiB; 3 not attached to a record
+$ azu storage:purge --dry-run
+Would delete 1 file, 2.0KiB
+```
+
+## Do's and don'ts
+
+::: tip
+Do run `Azu::Storage::SweepJob` on a schedule in an app with jobs. It deletes the same files as `storage:purge`.
+:::
+
+::: danger
+Don't run `storage:purge` in an app that keeps files on purpose without attaching them to a record: it deletes those too.
+:::
+
+## See also
+
+- [Scaffold](/cli/generators/scaffold#uploaded-files), for what the generated form and API do with files
+- [azu doctor](/cli/command-reference/azu-doctor), which checks `STORAGE_URL` and `STORAGE_SECRET`
 
 ---
 
