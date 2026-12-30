@@ -120,6 +120,7 @@ docs/how-to/file-handling/attach-files.md
 docs/how-to/file-handling/upload-directly.md
 docs/how-to/file-handling/serve-files.md
 docs/how-to/file-handling/storage-jobs.md
+docs/how-to/file-handling/resize-images.md
 docs/how-to/templates/use-vite.md
 docs/reference/api/inertia.md
 docs/reference/api/native.md

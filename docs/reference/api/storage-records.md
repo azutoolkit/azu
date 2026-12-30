@@ -54,7 +54,7 @@ class CreateAzuStorage < CQL::Migration(20270101000000_i64)
 end
 ```
 
-`azu_storage_variant_records` is for resized copies of images; nothing writes to it yet.
+`azu_storage_variant_records` has the [resized copies of images](../../how-to/file-handling/resize-images.md). Create it also when you make none: `purge` looks there.
 
 Say which schema has the tables, once, where the app is configured and after the schema is loaded:
 
@@ -100,10 +100,22 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 | `proxy_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that gives the file itself; needs the same |
 | `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address of the provider, or for the disk a path of the app |
 | `service` | `Service` | the service that has the file, by `service_name` |
+| `variant(resize_to_limit, resize_to_fill, format, quality)` | `Variant` | an image made from this one; with `azu/storage/variants` |
 
 - `filename` is what the visitor sent without directories and control characters, 255 characters at most. Escape it where you print it.
 - `content_type` is what the visitor said, else what the name says, else `application/octet-stream`. Nobody checked the content.
 - A file is found by the name of its service. When you move to another one, keep the old one with `config.storage.add`.
+
+### `Azu::Storage::Variant`
+
+With `require "azu/storage/variants"`, from `blob.variant(...)` or `record.avatar.variant(...)`: see
+[Resize images](../../how-to/file-handling/resize-images.md).
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `processed` | `Blob` | makes it unless it is there; `Transformer::Unprocessable`, `Command::Busy` or `Command::Missing` when it cannot |
+| `processed?` | `Blob?` | the blob if it was made |
+| `redirect_path`, `proxy_path` | `String` | as those of a blob; the first request makes it |
 
 ### `Azu::Storage::Attachment`
 

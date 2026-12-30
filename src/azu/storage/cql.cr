@@ -3,6 +3,7 @@ require "./storage"
 require "./cql/blob"
 require "./cql/attachment"
 require "./cql/attachments"
+require "./cql/variant_record"
 require "./cql/serving"
 require "./cql/direct_upload"
 
@@ -12,6 +13,7 @@ module Azu
     def self.bind(schema : ::CQL::Schema) : Nil
       Blob.bind(schema)
       Attachment.bind(schema)
+      VariantRecord.bind(schema)
       Instrumentation.storage_kept = -> { Blob.kept }
     end
   end
