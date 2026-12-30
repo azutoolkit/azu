@@ -204,7 +204,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Apps and APIs | [Mount an app under a prefix](/azu/how-to/apps/mount-an-app) · [Run several apps in one process](/azu/how-to/apps/run-several-apps) · [Publish your OpenAPI document](/azu/how-to/api/publish-openapi) · [Work with coding agents](/azu/how-to/ai/work-with-coding-agents) |
 | Desktop apps | [Build and sign](/azu/how-to/native/build-and-sign) · [Publish updates](/azu/how-to/native/publish-updates) · [Use pages built to files](/azu/how-to/native/use-built-pages) |
 | Validation | [Validate requests](/azu/how-to/validation/validate-requests) · [Handle validation errors](/azu/how-to/validation/handle-validation-errors) |
-| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) |
+| Files | [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads) · [Validate file types](/azu/how-to/file-handling/validate-file-types) · [Store files](/azu/how-to/file-handling/store-files) · [Attach files to records](/azu/how-to/file-handling/attach-files) · [Serve kept files](/azu/how-to/file-handling/serve-files) · [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs) |
 | Errors | [Handle errors gracefully](/azu/how-to/errors/handle-errors-gracefully) · [Create custom errors](/azu/how-to/errors/create-custom-errors) · [Debug exceptions](/azu/how-to/errors/debug-exceptions) |
 | Middleware | [Create custom middleware](/azu/how-to/middleware/create-custom-middleware) · [Add logging](/azu/how-to/middleware/add-logging) · [Use sessions](/azu/how-to/middleware/use-sessions) · [Authenticate and authorize requests](/azu/how-to/middleware/authenticate-and-authorize) · [Protect forms and APIs](/azu/how-to/middleware/protect-forms-and-apis) · [Identify AI agents](/azu/how-to/middleware/identify-agents) |
 | Templates | [Render HTML templates](/azu/how-to/templates/render-html-templates) · [Enable hot reload](/azu/how-to/templates/enable-hot-reload) · [Localize your app](/azu/how-to/templates/localize-your-app) · [Use Vite](/azu/how-to/templates/use-vite) |
@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 
 ## Files
 
-- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
+- **Storage services (opt-in: `azu/storage`).** One interface over a directory, Amazon S3, Cloudflare R2, MinIO, Google Cloud Storage and mirrors of them, chosen by `STORAGE_URL`. Files stream in chunks, long ones in parts, and a checksum that does not match keeps nothing. No SDK and no extra shard. `azu/storage/cql` adds a row for every file, in step with the transaction, and `has_one_attached` and `has_many_attached` for CQL models. `Azu::Storage.app` serves the files at signed addresses, with ranges, and `azu/storage/joobq` deletes and mirrors them in jobs. [Storage](/azu/reference/api/storage), [Storage records](/azu/reference/api/storage-records), [Attach files to records](/azu/how-to/file-handling/attach-files), [Serve kept files](/azu/how-to/file-handling/serve-files), [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs), [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files).
 
 ## Security
 
@@ -6613,7 +6613,8 @@ end
 
 ## 3. Give it back
 
-An address of the provider spares your app the transfer. The disk has none, so stream the content there:
+An address of the provider spares your app the transfer. For the disk it is a path of your app, which
+[`Azu::Storage.app`](/azu/how-to/file-handling/serve-files) answers:
 
 ```crystal
 def address(key : String, filename : String) : String
@@ -6666,6 +6667,171 @@ String.new(Azu::Storage.service.read(key)) # => "hello"
 
 - [Storage](/azu/reference/api/storage)
 - [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/attach-files -->
+# Attach files to records
+
+Name the files a model has, and azu keeps, replaces and deletes them together with the record.
+
+## 1. Add the tables
+
+Add the migration of [Storage records](/azu/reference/api/storage-records#tables), run `azu db:migrate`, and bind the schema:
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+
+AppDB = Azu::CQL.schema do
+  table :users do
+    primary :id, Int64
+    text :name
+  end
+end
+
+Azu::Storage.bind(AppDB)
+```
+
+## 2. Name the files
+
+<!-- prelude -->
+```crystal
+class User
+  include CQL::ActiveRecord::Model(Int64)
+  include Azu::Storage::Attachments
+  db_context AppDB, :users
+
+  property name : String
+
+  has_one_attached :avatar
+  has_many_attached :documents
+
+  def initialize(@name : String)
+  end
+end
+```
+
+The `users` table needs no column for them.
+
+## 3. Take an upload
+
+Save the record first. Check the size and type of the file as in [Handle file uploads](/azu/how-to/file-handling/handle-file-uploads).
+
+```crystal
+def change_avatar(user : User, upload : Azu::Params::Multipart::File) : Nil
+  user.avatar.attach(upload)
+end
+
+def import(user : User, path : String) : Nil
+  File.open(path) { |file| user.documents.attach(file, filename: File.basename(path)) }
+end
+```
+
+A new `avatar` takes the place of the one before, whose file is deleted. A new document is added to the others.
+
+## 4. Show it
+
+```crystal
+def avatar_address(user : User) : String?
+  user.avatar.redirect_path if user.avatar.attached?
+end
+```
+
+This needs `Azu::Storage.app` in your routes: see [Serve kept files](/azu/how-to/file-handling/serve-files).
+
+## 5. List many records
+
+Read all their files in two queries, instead of two for each record:
+
+```crystal
+users = User.where { name.like("A%") }.all
+User.preload_attachments(users)
+users.each { |user| puts user.avatar.blob?.try(&.filename) }
+```
+
+## 6. Take files away
+
+```crystal
+def clean(user : User, document_id : Int64) : Nil
+  user.avatar.purge
+  user.documents.purge(document_id)
+  user.delete!
+end
+```
+
+`user.delete!` takes its files along. To have a job delete them, see [Delete and copy files in jobs](/azu/how-to/file-handling/storage-jobs). `User.delete!(id)` and `delete_all` run no callbacks, so they leave the files.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/serve-files -->
+# Serve kept files
+
+`Azu::Storage.app` answers for the files `azu/storage` keeps. Each address is signed, so nobody can guess or change one.
+
+## 1. Mount it
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+
+Azu::App.default.routes { mount Azu::Storage.app, at: "/files" }
+```
+
+Set `STORAGE_SECRET` to a long random value. In production the app does not start without it. A new value makes every address
+invalid.
+
+## 2. Link to a file
+
+```crystal
+def picture(blob : Azu::Storage::Blob) : String
+  %(<img src="#{blob.redirect_path}" alt="">)
+end
+
+def download_link(blob : Azu::Storage::Blob) : String
+  %(<a href="#{blob.redirect_path("attachment")}">Download</a>)
+end
+```
+
+An attached file has the same methods: `user.avatar.redirect_path`.
+
+| Method | What the browser gets | Use it for |
+|---|---|---|
+| `redirect_path` | a redirect to S3 or Google Cloud Storage; with the disk, to the app | most pages |
+| `proxy_path` | the file itself, through the app | a CDN in front of the app, or a bucket browsers cannot reach |
+| `url` | the last address directly, good for five minutes | an answer that is used at once |
+
+The first two stay good until you pass `expires_in: 1.hour`. In a mail, make a whole address of the path with
+`Azu::CONFIG.absolute_url(path)`.
+
+## 3. Decide who may see it
+
+Whoever has an address can read the file, without signing in, until it expires or the file is gone. Check the person where you
+hand out the address, and give a private file a short life:
+
+```crystal
+def contract_path(blob : Azu::Storage::Blob) : String
+  blob.redirect_path("attachment", expires_in: 10.minutes)
+end
+```
+
+## 4. Put a CDN in front
+
+A proxied file may be kept by the browser for an hour, and by no shared cache. When every proxied file is public, say so:
+
+```crystal
+Azu::CONFIG.storage.proxy_cache_control = "public, max-age=31536000, immutable"
+```
+
+## What is sent
+
+- Images, audio, video, PDF and plain text are shown when you ask for `inline`. HTML, SVG and every other type are always
+  downloads: shown, they could run scripts at your app's address.
+- `X-Content-Type-Options: nosniff` is always there.
+- A player can ask for a part of a file (`Range`), and a browser whether its copy is still good (`ETag`, proxied files only).
+- A wrong or expired address is a 404, the same as a file that is gone. A provider that does not answer is a 502.
 
 ---
 
@@ -11375,6 +11541,99 @@ The fake asks for the tool, your real endpoint runs, and `model.requests.last.me
 - [AI: assistants](/azu/reference/api/ai#assistants)
 - [Build an agentic app](/azu/tutorials/build-an-agentic-app), which has such a helper
 - [MCP tools](/azu/reference/api/mcp) and [Agents](/azu/reference/api/agents)
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/how-to/file-handling/storage-jobs -->
+# Delete and copy files in jobs
+
+A provider can be slow, or not answer. `azu/storage/joobq` moves the work on its files out of the request, and tries again
+what failed.
+
+## 1. Add the queues
+
+Require it before the models that use it:
+
+<!-- prelude -->
+```crystal
+require "azu"
+require "azu/storage/cql"
+require "azu/joobq"
+require "azu/storage/joobq"
+
+JoobQ.configure do
+  queue Azu::CONFIG.storage.purge_queue, 2, Azu::Storage::PurgeJob
+  queue Azu::CONFIG.storage.mirror_queue, 2, Azu::Storage::MirrorJob
+  scheduler { every 1.day, Azu::Storage::SweepJob }
+end
+Azu::Jobs.install
+```
+
+The queues are called `storage_purge` and `storage_mirror`. Leave out the second when you have no mirror.
+
+## 2. Delete later
+
+<!-- prelude -->
+```crystal
+AppDB = Azu::CQL.schema do
+  table :users do
+    primary :id, Int64
+    text :name
+  end
+end
+Azu::Storage.bind(AppDB)
+
+class User
+  include CQL::ActiveRecord::Model(Int64)
+  include Azu::Storage::Attachments
+  db_context AppDB, :users
+
+  property name : String
+
+  has_one_attached :avatar, dependent: :purge_later
+
+  def initialize(@name : String)
+  end
+end
+```
+
+A replaced avatar, and the avatar of a deleted user, now go in a job. It is queued when the transaction commits. You can also
+ask for it yourself:
+
+```crystal
+def forget_avatar(user : User) : Nil
+  user.avatar.purge_later
+end
+```
+
+## 3. Sweep up
+
+An upload whose form was never sent leaves a blob nothing is attached to. `SweepJob` deletes those older than two days. To
+wait longer, use `every 1.day, Azu::Storage::SweepJob, older_than_hours: 168`. Without JoobQ, do it from a script:
+
+```crystal
+Azu::Storage::Blob.each_unattached(older_than: 2.days) { |blob| blob.purge }
+```
+
+If you keep blobs on purpose without attaching them, do not schedule the sweep: it would delete them.
+
+## 4. Copy to a mirror later
+
+```crystal
+def mirrored(primary : Azu::Storage::Service, copy : Azu::Storage::Service) : Azu::Storage::Service::Mirror
+  Azu::Storage::Service::Mirror.new(primary, [copy]).sync_later
+end
+
+Azu::CONFIG.storage.service = mirrored(Azu::Storage::Service::Disk.new("storage"), Azu::Storage::Service::Disk.new("copy"))
+```
+
+An upload then waits for the primary only. The worker has to have the same `config.storage`.
+
+## When something fails
+
+- The provider refuses or does not answer: JoobQ tries the job again, also when the row is gone by then.
+- The job cannot be queued, because Redis is down: a blob waits for the next sweep, and a mirror gets its copy right away.
+- A record was given the blob in the meantime: the job leaves it alone.
 
 ---
 
@@ -22428,7 +22687,7 @@ Google Cloud Storage holds one part (8 MiB) at a time.
 | `read(key)` | `Bytes` | the whole content, for a file known to be small |
 | `delete(key)` | `Nil` | a file that is not there is no error |
 | `exist?(key)` | `Bool` | |
-| `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; S3 and Google Cloud Storage only |
+| `url(key, expires_in, filename, disposition = "inline", content_type = nil)` | `String` | a signed address of the provider, valid for up to seven days; for the disk and the memory a path of the app, once `Azu::Storage.app` is mounted |
 | `url_for_direct_upload(key, expires_in, content_type, content_length, checksum)` | `DirectUpload` | the `url` and `headers` of a `PUT` that sends exactly this file; S3 and Google Cloud Storage only |
 | `name` / `name=` | `String` | what `config.storage[name]` finds it by: `disk`, `memory`, `s3`, `gcs`, `mirror` unless you set it |
 
@@ -22455,6 +22714,7 @@ bucket, `exist?` raises for a file that is not there, because S3 answers 403.
 |---|---|---|
 | `Mirror.new(primary, mirrors)` | the service | reads, addresses and direct uploads go to `primary` |
 | `sync(key, content_type = nil)` | `Nil` | makes the mirrors have what the primary has, a copy or no file; can be repeated |
+| `sync_later` | `self` | a job makes the copies from now on; with [`azu/storage/joobq`](/azu/how-to/file-handling/storage-jobs) |
 | `later=` | | a `Proc(String, String?, Nil)` called with the key and type after a change, instead of `sync` right away |
 
 A copy that fails is logged and does not undo the upload.
@@ -22464,6 +22724,8 @@ A copy that fails is logged and does not undo the upload.
 | Signature | Returns | Notes |
 |---|---|---|
 | `Azu::Storage.service` | `Service` | the current app's `config.storage.service` |
+| `Azu::Storage.app` | `App` | serves files at signed addresses: [Serve kept files](/azu/how-to/file-handling/serve-files) |
+| `Azu::Storage.safe_disposition(wanted, content_type)` | `String` | `"attachment"` for a type that could run scripts |
 | `Azu::Storage.generate_key` | `String` | 28 random lowercase letters and digits |
 | `Azu::Storage.checksum(io_or_content)` | `String` | the MD5 in Base64, the value of a `Content-MD5` header |
 | `Azu::Storage.content_disposition(disposition, filename)` | `String` | a header value for any file name |
@@ -22473,6 +22735,8 @@ A copy that fails is logged and does not undo the upload.
 | Option | Type | Default | Environment variable |
 |---|---|---|---|
 | `config.storage.service` | `Storage::Service` | from `STORAGE_URL` | `STORAGE_URL` |
+| `config.storage.secret` | `String` | random outside production and staging, an error there | `STORAGE_SECRET` |
+| `config.storage.proxy_cache_control` | `String` | `private, max-age=3600` | |
 | `config.storage.add(service)` | `Storage::Service` | | |
 | `config.storage[name]` | `Storage::Service` | | |
 
@@ -22590,9 +22854,13 @@ A CQL model with `key`, `filename`, `content_type`, `metadata` (`JSON::Any`), `s
 |---|---|---|
 | `Blob.upload!(io, filename, content_type = nil, metadata = nil, service = Storage.service)` | `Blob` | keeps the content in chunks, measures it on the way, and writes the row |
 | `purge` | `Bool` | deletes the row, and the file once that is committed; `false` while a record has the blob |
+| `purge_later` | `Bool` | has a job do that, queued with the commit; `false` when it could not be queued. With [`azu/storage/joobq`](/azu/how-to/file-handling/storage-jobs) |
+| `Blob.each_unattached(older_than = 2.days, batch = 100, &)` | `Nil` | the blobs no record has, oldest first |
 | `download(range = nil, &)` | `Nil` | as [`Service#download`](/azu/reference/api/storage) |
 | `read` | `Bytes` | the whole content, for a file known to be small |
-| `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address; S3 and Google Cloud Storage only |
+| `redirect_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that goes on to the file; needs [`Azu::Storage.app`](/azu/how-to/file-handling/serve-files) |
+| `proxy_path(disposition = "inline", expires_in = nil)` | `String` | a path of the app that gives the file itself; needs the same |
+| `url(expires_in = 5.minutes, disposition = "attachment")` | `String` | a signed address of the provider, or for the disk a path of the app |
 | `service` | `Service` | the service that has the file, by `service_name` |
 
 - `filename` is what the visitor sent without directories and control characters, 255 characters at most. Escape it where you print it.
@@ -22608,15 +22876,46 @@ Says that a record has a blob under a name: `name`, `record_type`, `record_id` (
 | `Attachment.of(record_type, record_ids, name = nil)` | `Array(Attachment)` | the files of many records with their blobs, oldest first, in two queries |
 | `blob` | `Blob` | |
 
+### `Azu::Storage::Attachments`
+
+Include it in a model, after `CQL::ActiveRecord::Model`.
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `has_one_attached :avatar, dependent: :purge` | | `record.avatar` is a `Storage::One`; what happens to the blob of a replaced file or a deleted record: `:purge`, `:purge_later` (with `azu/storage/joobq`) or `false`, which keeps it |
+| `has_many_attached :documents, dependent: :purge` | | `record.documents` is a `Storage::Many` |
+| `Model.preload_attachments(records)` | `Nil` | reads every file of these records in two queries |
+
+`One` and `Many` have:
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `attach(io, filename, content_type = nil, metadata = nil)` | `Attachment` | the record must be saved |
+| `attach(upload)` | `Attachment` | a file of a form, `Azu::Params::Multipart::File` |
+| `attach(blob)` | `Attachment` | a blob that is kept already; several records can have it |
+| `attached?` | `Bool` | |
+| `purge` | `Nil` | detaches, and deletes what no other record has |
+| `purge_later` | `Nil` | detaches, and has a job delete; with `azu/storage/joobq` |
+| `detach` | `Nil` | detaches and keeps the blobs |
+| `reload` | `self` | asks the database again; a record remembers its files |
+
+`One` also has `blob`, `blob?`, `attachment?`, `filename`, `content_type`, `byte_size`, `metadata`, `url`,
+`redirect_path`, `proxy_path`, `download` and `read`. `blob` and those after `attachment?` raise `Storage::NotFound` when nothing is attached. `Many` is an
+`Enumerable(Attachment)` with `size`, `empty?`, `blobs` and `purge(attachment_id)`.
+
+`record_type` is the name of the class. When you rename the class, update the rows.
+
 ## Transactions
 
+- `attach` locks the record's row while it works, so of two files for one place the later one stays and the other is deleted.
 - When the transaction around `upload!` rolls back, the file is deleted. When the row cannot be written, too.
 - `purge` deletes the file after the commit. When it rolls back, both the row and the file stay.
 - A process that is killed between the two steps leaves a file without a row. It costs space and nothing else.
-- When the service cannot delete the file, the row is gone and CQL logs the failure.
+- When the service cannot delete the file, the row is gone and CQL logs the failure. `purge_later` tries again.
 
 ## See also
 
+- [Attach files to records](/azu/how-to/file-handling/attach-files)
 - [Storage](/azu/reference/api/storage)
 - [Keep files on disk, S3 or Google Cloud Storage](/azu/how-to/file-handling/store-files)
 

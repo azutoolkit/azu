@@ -29,6 +29,8 @@
 - [Handle file uploads](https://azutoolkit.org/docs/azu/how-to/file-handling/handle-file-uploads): Accept and process file uploads in Azu.
 - [Validate file types](https://azutoolkit.org/docs/azu/how-to/file-handling/validate-file-types): Validate uploaded file types for security.
 - [Keep files on disk, S3 or Google Cloud Storage](https://azutoolkit.org/docs/azu/how-to/file-handling/store-files): Keep uploaded files in a directory while you develop and in S3, Cloudflare R2, MinIO or Google Cloud Storage in production, with the same code.
+- [Attach files to records](https://azutoolkit.org/docs/azu/how-to/file-handling/attach-files): Give a CQL model files with has_one_attached and has_many_attached: take an upload, show it, replace it, and list records without a query for each.
+- [Serve kept files](https://azutoolkit.org/docs/azu/how-to/file-handling/serve-files): Mount Azu::Storage.app, link to kept files with signed addresses, and choose between sending the browser to the bucket and sending the file through the app.
 - [Handle validation errors](https://azutoolkit.org/docs/azu/how-to/validation/handle-validation-errors): Handle and respond to validation errors in your Azu application.
 - [Handle errors gracefully](https://azutoolkit.org/docs/azu/how-to/errors/handle-errors-gracefully): Catch, format, log and report errors in your Azu application.
 - [Create custom errors](https://azutoolkit.org/docs/azu/how-to/errors/create-custom-errors): Create custom error types for your Azu application.
@@ -47,6 +49,7 @@
 - [Stream server-sent events](https://azutoolkit.org/docs/azu/how-to/real-time/stream-server-sent-events): Push a live feed from an endpoint to the browser with server-sent events, fed by `Azu::PubSub` and resumed after a reconnect.
 - [Stream a model's answer](https://azutoolkit.org/docs/azu/how-to/real-time/stream-a-model-answer): Show a model's answer while it is written, with server-sent events or in a Spark component, and stop paying for it when the reader leaves.
 - [Let a model use your app](https://azutoolkit.org/docs/azu/how-to/real-time/let-a-model-use-your-app): Let a model use your app's own endpoints for the signed-in person, within limits, and ask the person before a call that cannot be taken back.
+- [Delete and copy files in jobs](https://azutoolkit.org/docs/azu/how-to/file-handling/storage-jobs): Delete and mirror kept files in JoobQ jobs with azu/storage/joobq, and sweep up the uploads nothing was ever attached to.
 - [Create models](https://azutoolkit.org/docs/azu/how-to/database/create-models): Create CQL models that map to your database tables.
 - [Run migrations](https://azutoolkit.org/docs/azu/how-to/database/run-migrations): Change the database with CQL migrations; azu db:migrate regenerates the schema file from it.
 - [Query data](https://azutoolkit.org/docs/azu/how-to/database/query-data): Query data with CQL models.
