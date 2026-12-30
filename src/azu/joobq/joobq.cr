@@ -27,6 +27,7 @@ require "./traced"
 require "./middleware"
 require "./events"
 require "./handler"
+require "./catalog"
 
 {% unless ::JoobQ.has_constant?("Middleware") && ::JoobQ.has_constant?("EventSink") && ::JoobQ.class.has_method?("enqueue") %}
   {% raise "azu/joobq needs JoobQ 0.8 or newer (JoobQ::Middleware, JoobQ::EventSink and JoobQ.enqueue(job)). Update the joobq shard." %}

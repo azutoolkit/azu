@@ -25,7 +25,7 @@ module Azu
               div "Request goes down, response comes back up through the same handlers.", class: "azd-flow-legend"
               # Mermaid draws this source when the script loads; the list below is what shows until then,
               # and what stays without JavaScript.
-              div class: "azd-mermaid", data_mermaid: "#{@path}/mermaid.js", data_steps: steps.size.to_s, hidden: nil do
+              div id: "azd-pipeline-chart", class: "azd-mermaid", data_chart: "pipeline", data_mermaid: "#{@path}/mermaid.js", data_steps: steps.size.to_s, hidden: nil do
                 pre provider.pipeline_mermaid
                 div class: "azd-mermaid-out", role: "img", aria_label: "Flowchart of the middleware pipeline"
               end

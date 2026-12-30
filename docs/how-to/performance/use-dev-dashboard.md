@@ -70,12 +70,33 @@ the trash button to clear the recorded numbers.
 | Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector | The monitor; cache and component events while monitoring is on |
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](../errors/debug-exceptions.md)) | `Rescuer`, in development, with or without the monitor |
 | Routes | The handler pipeline given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list), and every registered route | The app itself |
+| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields and access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
 | Performance Tracing | [Traces](#see-what-a-request-did): what each request and job did, as a waterfall. Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, slow queries, patterns, N+1 analysis, transactions, connection pool, SQL playground | An ORM integration: `require "azu/cql"` ([Database dashboard](../../reference/database-dashboard.md)) |
 | Jobs | The background jobs this process enqueued or ran, newest first: class, queue, state, the request behind each, duration and error | A job integration: `require "azu/joobq"` ([JoobQ bridge](../../reference/api/joobq-bridge.md)), with or without the monitor |
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
 | Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
+
+## See what the app is made of
+
+The Catalog tab starts with a map: a box for each service, table, job, schedule, run and mailer, and for each cache,
+host and model the app was seen using.
+
+- A **solid** line is declared: a foreign key, or the job of a schedule.
+- A **dotted** line is what this process did since it started: a service read a table, enqueued a job, sent a mail or
+  called a host. Call an endpoint and its lines appear at the next refresh. The text above the map says how many
+  endpoints have been called; the others have no dotted line yet, which does not mean that they use nothing.
+
+A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`. Below the map, open an
+endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
+from there. The filter at the top of the page searches all of it.
+
+For a script or an agent, the same is one JSON document, with the full schemas:
+
+```bash
+curl http://localhost:4000/dev-dashboard/catalog.json
+```
 
 ## See what a request did
 

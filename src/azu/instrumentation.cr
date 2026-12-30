@@ -1,3 +1,4 @@
+require "json"
 require "./auth/principal"
 
 module Azu
@@ -153,6 +154,25 @@ module Azu
 
     # Set by `azu/runs`: the newest runs, newest first. Nil while the app does not load it.
     class_property runs : Proc(Array(RunRow))? = nil
+
+    # One thing an optional module or a library adds to the catalog of the development dashboard: a job, a schedule, a
+    # mailer. `facts` is what is worth knowing about it, `links` what it is declared to use, each as the section and the
+    # name of that entry. Names and settings only: the catalog is shown as it is.
+    record CatalogEntry,
+      name : String,
+      facts : Hash(String, String) = {} of String => String,
+      links : Array({String, String}) = [] of {String, String} do
+      include JSON::Serializable
+    end
+
+    # The sections `catalog` added, in the order they were added.
+    class_getter catalog_sections = {} of String => Proc(Configuration, Array(CatalogEntry))
+
+    # Adds the section *name* ("jobs", "mailers") to the catalog. The block is asked each time the catalog is built, with
+    # the configuration of the app it describes; a section of the same name is replaced.
+    def self.catalog(name : String, &block : Configuration -> Array(CatalogEntry)) : Nil
+      @@catalog_sections[name] = block
+    end
 
     alias Hook = Configuration ->
 

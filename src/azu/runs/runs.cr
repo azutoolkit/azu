@@ -234,7 +234,24 @@ module Azu
     rescue IO::Error | ::Redis::Error
       [] of Instrumentation::RunRow
     end
+
+    # The declared runs for the development catalog: their steps, and the runs they start as children.
+    def self.catalog : Array(Instrumentation::CatalogEntry)
+      blueprints.map do |blueprint|
+        definition = blueprint.definition
+        approvals = definition.steps.compact_map { |step| step.id if step.signal == "approval-#{step.id}" }
+        steps = definition.steps.compact_map do |step|
+          next if approvals.any? { |approval| step.id == decision_step(approval) }
+          next "#{step.id} (a person decides)" if approvals.includes?(step.id)
+          step.kind.activity? ? step.id : "#{step.id} (#{step.kind.to_s.underscore.gsub('_', ' ')})"
+        end
+        children = definition.steps.compact_map(&.workflow).uniq!.map { |name| {"runs", name} }
+        Instrumentation::CatalogEntry.new(definition.name, {"version" => definition.version.to_s, "steps" => steps.join(", ")}, children)
+      end
+    end
   end
+
+  Instrumentation.catalog("runs") { Runs.catalog }
 
   Instrumentation.runs = -> { Runs.feed }
 end

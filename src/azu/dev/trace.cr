@@ -1,5 +1,6 @@
 require "json"
 require "../env"
+require "./seen"
 
 module Azu
   module Dev
@@ -116,6 +117,13 @@ module Azu
       @[JSON::Field(ignore: true)]
       getter started : Time::Instant = Time.instant
 
+      # The tables, jobs, mailers, hosts and so on that it used, for the architecture map. Unlike the operations these
+      # are all counted, up to `MAX_TOUCHED`.
+      @[JSON::Field(ignore: true)]
+      getter touched = Set(Seen::Node).new
+
+      MAX_TOUCHED = 100
+
       @spans = [] of Span
 
       def initialize(@id, @kind, @method, @path, @endpoint = nil, @request_id = nil, @job_id = nil, @payload = nil, @at = Time.utc)
@@ -124,6 +132,11 @@ module Azu
       # :nodoc: `TraceStore` holds its lock around this.
       def push(span : Span) : Nil
         @spans.size < MAX_SPANS ? @spans << span : (@dropped += 1)
+      end
+
+      # :nodoc:
+      def touch(node : Seen::Node) : Nil
+        @touched << node if @touched.size < MAX_TOUCHED
       end
 
       # In the order they started, an operation before the ones that ran within it.
@@ -220,6 +233,10 @@ module Azu
 
       def push(trace : Trace, span : Trace::Span) : Nil
         @mutex.synchronize { trace.push(span) }
+      end
+
+      def touch(trace : Trace, node : Seen::Node) : Nil
+        @mutex.synchronize { trace.touch(node) }
       end
 
       # The request with this id, the newest when a client used the id twice.

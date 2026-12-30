@@ -58,10 +58,24 @@ module Azu
       )
     end
 
+    # :nodoc: The application's mailers with the mails each builds, for the development catalog.
+    def self.catalog : Array(Instrumentation::CatalogEntry)
+      {% begin %}
+        [
+          {% for mailer in Mailer.all_subclasses.reject(&.abstract?) %}
+            {% mails = mailer.methods.select { |method| method.visibility == :public && !%w[initialize default_from default_reply_to].includes?(method.name.stringify) } %}
+            Instrumentation::CatalogEntry.new({{ mailer.name.stringify }}, { "mails" => {{ mails.map(&.name.stringify).uniq.join(", ") }} }),
+          {% end %}
+        ] of Instrumentation::CatalogEntry
+      {% end %}
+    end
+
     private def render?(name : String, data) : String?
       Azu.with_config(@config) { @config.templates.render(name, data) }
     rescue Crinja::TemplateNotFoundError
       nil
     end
   end
+
+  Instrumentation.catalog("mailers") { Mailer.catalog }
 end

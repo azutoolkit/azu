@@ -13,6 +13,20 @@ describe Azu::QueryAnalysis do
     Azu::QueryAnalysis.explain_sql("SELECT 1", true, "sqlite").should eq "EXPLAIN QUERY PLAN SELECT 1"
   end
 
+  it "finds every table a statement names" do
+    {
+      "SELECT * FROM posts"                                                             => %w[posts],
+      %(SELECT * FROM "posts" p JOIN `users` u ON u.id = p.user_id LEFT JOIN tags t)    => %w[posts users tags],
+      "INSERT INTO posts (title) SELECT name FROM drafts ON CONFLICT DO UPDATE SET a=1" => %w[posts drafts],
+      "UPDATE public.posts SET title = 'from users'"                                    => %w[posts],
+      "DELETE FROM posts WHERE id IN (SELECT post_id FROM comments)"                    => %w[posts comments],
+      "WITH recent AS (SELECT * FROM posts) SELECT * FROM recent"                       => %w[posts],
+      "SELECT * FROM posts WHERE a IS DISTINCT FROM b FOR UPDATE"                       => %w[posts],
+      "SELECT EXTRACT(YEAR FROM created_at) FROM posts"                                 => %w[posts],
+      "BEGIN"                                                                           => [] of String,
+    }.each { |sql, tables| Azu::QueryAnalysis.tables(sql).should eq tables }
+  end
+
   it "normalizes literals, bindings and IN lists" do
     Azu::QueryAnalysis.normalize("SELECT * FROM posts WHERE user_id = 42 AND title = 'it''s' AND id IN (1, 2, 3)")
       .should eq "SELECT * FROM posts WHERE user_id = ? AND title = ? AND id IN (?)"

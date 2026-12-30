@@ -54,15 +54,17 @@
     if (focus) tab.focus();
     if (hash) { try { history.replaceState(null, '', `#${id}`); } catch { /* sandboxed frame */ } }
     announceFilter();
-    if (id === 'routes') drawPipeline();
+    drawCharts();
   }
 
-  // ---------- middleware flowchart (Mermaid) ----------
-  // The server writes the chart's structure; the colours come from the theme's tokens, resolved here because
-  // Mermaid needs plain colours. Mermaid is fetched from the dashboard's own path the first time Routes opens.
-  // Until it has drawn, and if it cannot, the plain list under it stays.
+  // ---------- charts (Mermaid): the middleware flowchart and the architecture map ----------
+  // The server writes a chart's structure; the colours come from the theme's tokens, resolved here because
+  // Mermaid needs plain colours. Mermaid is fetched from the dashboard's own path the first time a chart is shown.
+  // Until it has drawn, and if it cannot, the plain list under it stays. A drawing is kept, so a refresh that
+  // brings the same chart puts it back at once.
   let mermaidLoad = null;
-  let pipelineTheme = null;
+  const drawings = new Map(); // id of the chart's box -> { source, svg }
+  const listsClosed = new Set(); // boxes whose list was folded once; after that it is the reader's
 
   // A theme token as #rrggbb: painted on a canvas pixel, since a token may be any CSS colour and Mermaid's
   // style lines take neither commas nor functions.
@@ -77,13 +79,12 @@
     return `#${[...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((part) => part.toString(16).padStart(2, '0')).join('')}`;
   }
 
-  function pipelineSource(box) {
+  function pipelineStyle(box) {
     const count = Number(box.dataset.steps) + 2; // edges each way: client, the handlers, router, endpoint
     const down = Array.from({ length: count }, (_, i) => i).join(',');
     const up = Array.from({ length: count }, (_, i) => i + count).join(',');
     const [text, muted, accent, chart, good, strong, panel] = ['--text', '--muted', '--accent', '--chart', '--good', '--border-strong', '--glass-solid'].map(token);
-    return `${$('pre', box).textContent}
-  classDef step fill:${panel},stroke:${strong},color:${text},stroke-width:1px,rx:6,ry:6
+    return `  classDef step fill:${panel},stroke:${strong},color:${text},stroke-width:1px,rx:6,ry:6
   classDef self fill:${panel},stroke:${accent},color:${text},stroke-width:2px,rx:6,ry:6
   classDef edge fill:${panel},stroke:${strong},color:${muted},stroke-dasharray:4 3
   classDef target fill:${panel},stroke:${good},color:${text},stroke-width:2px
@@ -92,33 +93,54 @@
 `;
   }
 
-  function drawPipeline() {
-    const box = $('.azd-mermaid');
-    if (!box || pipelineTheme === root.dataset.theme) return;
-    const theme = pipelineTheme = root.dataset.theme;
-    mermaidLoad ??= new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = box.dataset.mermaid;
-      script.onload = () => resolve(window.mermaid);
-      script.onerror = reject;
-      document.head.append(script);
-    });
-    mermaidLoad.then((mermaid) => {
-      mermaid.initialize({
-        startOnLoad: false, securityLevel: 'strict', theme: 'base',
-        flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 36, rankSpacing: 30, wrappingWidth: 520, padding: 14, useMaxWidth: false },
-        themeVariables: {
-          fontFamily: getComputedStyle($('.azd-mermaid pre')).fontFamily, fontSize: '13px', primaryTextColor: token('--text'),
-          lineColor: token('--chart'), edgeLabelBackground: token('--glass-solid'),
-        },
+  // The kinds of box differ by shape first; the colour of the border only helps.
+  function mapStyle() {
+    const [text, muted, accent, chart, good, warn, strong, panel] = ['--text', '--muted', '--accent', '--chart', '--good', '--warn', '--border-strong', '--glass-solid'].map(token);
+    const kind = (names, stroke, width = 1.5) => names.map((name) => `  classDef ${name} fill:${panel},stroke:${stroke},color:${text},stroke-width:${width}px\n`).join('');
+    return `${kind(['services'], accent, 2)}${kind(['tables'], chart)}${kind(['jobs', 'schedules', 'runs'], good)}${kind(['mailers'], warn)}${kind(['hosts', 'models', 'stores'], strong)}`
+      + `  linkStyle default stroke:${muted},stroke-width:1.5px\n`;
+  }
+
+  const chartSource = (box) => `${$('pre', box).textContent}\n${box.dataset.chart === 'map' ? mapStyle() : pipelineStyle(box)}`;
+
+  function showChart(box, svg) {
+    $('.azd-mermaid-out', box).innerHTML = svg;
+    box.hidden = false;
+    const list = box.nextElementSibling;
+    if (list.tagName !== 'DETAILS') { list.hidden = true; return; }
+    if (!listsClosed.has(box.id)) list.open = false;
+    listsClosed.add(box.id);
+  }
+
+  // Draws the charts of the tab that is open: a hidden one has no size to lay it out by.
+  function drawCharts() {
+    $$('.azd-panel.is-active .azd-mermaid').forEach((box) => {
+      const source = chartSource(box);
+      const drawn = drawings.get(box.id);
+      if (drawn?.source === source) { showChart(box, drawn.svg); return; }
+      mermaidLoad ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = box.dataset.mermaid;
+        script.onload = () => resolve(window.mermaid);
+        script.onerror = reject;
+        document.head.append(script);
       });
-      return mermaid.render(`azd-flow-${theme}`, pipelineSource(box));
-    }).then(({ svg }) => {
-      if (theme !== root.dataset.theme) return;
-      $('.azd-mermaid-out', box).innerHTML = svg;
-      box.hidden = false;
-      box.nextElementSibling.hidden = true;
-    }).catch((error) => { pipelineTheme = null; console.warn('azu dashboard: pipeline flowchart not drawn', error); });
+      mermaidLoad.then((mermaid) => {
+        mermaid.initialize({
+          startOnLoad: false, securityLevel: 'strict', theme: 'base',
+          flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 36, rankSpacing: box.dataset.chart === 'map' ? 60 : 30, wrappingWidth: 520, padding: 14, useMaxWidth: false },
+          themeVariables: {
+            fontFamily: getComputedStyle($('pre', box)).fontFamily, fontSize: '13px', primaryTextColor: token('--text'),
+            lineColor: token('--chart'), edgeLabelBackground: token('--glass-solid'),
+          },
+        });
+        return mermaid.render(`${box.id}-svg`, source);
+      }).then(({ svg }) => {
+        drawings.set(box.id, { source, svg });
+        const now = document.getElementById(box.id); // a refresh may have replaced it meanwhile
+        if (now && chartSource(now) === source) showChart(now, svg);
+      }).catch((error) => { console.warn(`azu dashboard: ${box.dataset.chart} not drawn`, error); });
+    });
   }
 
   // Arrow keys move between tabs (roving tabindex, automatic activation).
@@ -182,7 +204,7 @@
     root.dataset.theme = theme;
     if (remember) store.set('theme', theme);
     $('[data-action="theme"]').setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
-    if (state.tab === 'routes') drawPipeline();
+    drawCharts();
   }
   const toggleTheme = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
 
@@ -371,6 +393,10 @@
         $$('[data-keep]', clone).forEach((node) => {
           const kept = document.getElementById(node.id);
           if (kept) node.replaceWith(kept); // moved, with what was typed and shown in it
+        });
+        $$('[data-fold]', el).forEach((fold) => {
+          const same = $(`[data-fold="${CSS.escape(fold.dataset.fold)}"]`, clone);
+          if (same) same.open = fold.open; // as the reader left it
         });
         el.replaceWith(clone);
       });

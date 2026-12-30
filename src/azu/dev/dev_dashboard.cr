@@ -78,9 +78,10 @@ module Azu
         when "#{@path}/cql"          then run_cql(context)
         when "#{@path}/csrf.json"    then respond_csrf(context)
         when "#{@path}/tasks/run"    then run_task(context)
-        when "#{@path}/errors.json"  then respond_errors(context)
-        when "#{@path}/panels/run"   then run_panel(context)
         when "#{@path}/mail/preview" then render_mail_preview(context)
+        when "#{@path}/panels/run"   then run_panel(context)
+        when "#{@path}/errors.json"  then respond_errors(context)
+        when "#{@path}/catalog.json" then respond_catalog(context)
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
@@ -138,6 +139,7 @@ module Azu
           @jobs.clear
           Dev::MailStore.instance.clear
           Dev::TraceStore.instance.clear
+          Dev::Seen.instance.clear
           @log.info { "Development dashboard metrics cleared" }
           context.response.status_code = 302
           context.response.headers["Location"] = @path
@@ -225,6 +227,12 @@ module Azu
         else
           respond_json(context, 404, {error: "This trace is no longer kept"})
         end
+      end
+
+      # What the app is made of, as `Dev::Catalog` describes it.
+      private def respond_catalog(context : HTTP::Server::Context) : Nil
+        return if page_refused?(context, json: true)
+        respond_json(context, 200, Dev::Catalog.new)
       end
 
       private def respond_errors(context : HTTP::Server::Context) : Nil

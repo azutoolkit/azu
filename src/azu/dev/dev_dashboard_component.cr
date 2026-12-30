@@ -8,6 +8,7 @@ require "./dev_dashboard/data_provider"
 require "../ui/widgets"
 require "./dev_dashboard/overview_section"
 require "./dev_dashboard/routes_section"
+require "./dev_dashboard/catalog_section"
 require "./dev_dashboard/logs_section"
 require "./dev_dashboard/errors_section"
 require "./dev_dashboard/tracing_section"
@@ -39,7 +40,8 @@ module Azu
     # * KPI and metric cards: `Widgets#kpi` and `Widgets#card`; `.azd-kpi`, `.azd-card`, `.azd-spark`
     # * Log viewer and request inspector: `LogsSection`, one `<details>` drawer per entry; level toggles, `.azd-log`
     # * Route tree: `RoutesSection#render_route_tree`; `.azd-tree`, colour-coded `.azd-verb` chips
-    # * Middleware graph: `RoutesSection#render_pipeline`; a Mermaid flowchart (request down, response back up; `drawPipeline` in the script, Mermaid served at `<path>/mermaid.js`) over the `.azd-pipeline` list it replaces
+    # * Middleware graph: `RoutesSection#render_pipeline`; a Mermaid flowchart (request down, response back up; `drawCharts` in the script, Mermaid served at `<path>/mermaid.js`) over the `.azd-pipeline` list it replaces
+    # * Catalog: `CatalogSection`; the architecture map is a Mermaid flowchart as well, with its lines as a list under it
     # * Tracing, Database, Cache, Components, Config: one `*Section` module each
     #
     # Files, all next to this one in `dev_dashboard/`:
@@ -74,6 +76,7 @@ module Azu
       include Dashboard::Widgets
       include Dashboard::OverviewSection
       include Dashboard::RoutesSection
+      include Dashboard::CatalogSection
       include Dashboard::LogsSection
       include Dashboard::ErrorsSection
       include Dashboard::TracingSection
@@ -99,6 +102,7 @@ module Azu
         Tab.new("logs", "Logs", "logs", "Monitor", "Requests, cache operations and component events as they happen"),
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
+        Tab.new("catalog", "Catalog", "components", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("mail", "Mail", "logs", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("features", "Features", "config", "Application", "The feature flags and what decides each one right now"),
@@ -324,6 +328,7 @@ module Azu
         when "logs"       then render_logs
         when "errors"     then render_errors
         when "routes"     then render_routes
+        when "catalog"    then render_catalog
         when "components" then render_components
         when "mail"       then render_mail
         when "features"   then render_features
