@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.31.0">
+<meta name="crystal_docs.project_version" content="1.32.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::DatabaseConfiguration - azu 1.31.0</title>
+  <title>Azu::DatabaseConfiguration - azu 1.32.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.31.0
+        1.32.0
       </span>
     </div>
   </div>
@@ -447,8 +447,33 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/DatabaseAdapter" data-name="azu::databaseadapter">
+  <li class="parent " data-id="azu/Azu/DatabaseAdapter" data-name="azu::databaseadapter">
       <a href="../Azu/DatabaseAdapter.html">DatabaseAdapter</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Column" data-name="azu::databaseadapter::column">
+      <a href="../Azu/DatabaseAdapter/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
+      <a href="../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Table" data-name="azu::databaseadapter::table">
+      <a href="../Azu/DatabaseAdapter/Table.html">Table</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Value" data-name="azu::databaseadapter::value">
+      <a href="../Azu/DatabaseAdapter/Value.html">Value</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -1114,6 +1139,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/CacheOperation" data-name="azu::instrumentation::cacheoperation">
       <a href="../Azu/Instrumentation/CacheOperation.html">CacheOperation</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/CatalogEntry" data-name="azu::instrumentation::catalogentry">
+      <a href="../Azu/Instrumentation/CatalogEntry.html">CatalogEntry</a>
       
     </li>
   
@@ -2222,6 +2252,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu/Azu/SQLCheck" data-name="azu::sqlcheck">
+      <a href="../Azu/SQLCheck.html">SQLCheck</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Kind" data-name="azu::sqlcheck::kind">
+      <a href="../Azu/SQLCheck/Kind.html">Kind</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Problem" data-name="azu::sqlcheck::problem">
+      <a href="../Azu/SQLCheck/Problem.html">Problem</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Token" data-name="azu::sqlcheck::token">
+      <a href="../Azu/SQLCheck/Token.html">Token</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/SqlResult" data-name="azu::sqlresult">
       <a href="../Azu/SqlResult.html">SqlResult</a>
       
@@ -2425,7 +2480,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L626" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L626" target="_blank">
         azu/configuration.cr
       </a>
     
@@ -2512,14 +2567,14 @@
       <li class="entry-summary">
         <a href="#playground%3D%28playground%3ABool%29-instance-method" class="signature"><strong>#playground=</strong>(playground : Bool)</a>
         
-          <div class="summary"><p>Enables the dashboard SQL playground (still limited to Development + loopback clients).</p></div>
+          <div class="summary"><p>Enables the rows and the SQL editor of the dashboard (still limited to Development + loopback clients).</p></div>
         
       </li>
     
       <li class="entry-summary">
         <a href="#playground%3F%3ABool-instance-method" class="signature"><strong>#playground?</strong> : Bool</a>
         
-          <div class="summary"><p>Enables the dashboard SQL playground (still limited to Development + loopback clients).</p></div>
+          <div class="summary"><p>Enables the rows and the SQL editor of the dashboard (still limited to Development + loopback clients).</p></div>
         
       </li>
     
@@ -2634,7 +2689,7 @@ e.g. the <code>pg</code> shard). <code>cockroachdb://</code> URLs use &quot;db&q
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L637" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L637" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2658,7 +2713,7 @@ e.g. the <code>pg</code> shard). <code>cockroachdb://</code> URLs use &quot;db&q
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L637" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L637" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2681,7 +2736,7 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L641" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L641" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2704,7 +2759,7 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L641" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L641" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2726,7 +2781,7 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L632" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L632" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2748,7 +2803,7 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L632" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L632" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2769,7 +2824,7 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L647" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L647" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2790,7 +2845,7 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L647" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L647" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2805,13 +2860,13 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       
         <div class="doc">
           
-          <p>Enables the dashboard SQL playground (still limited to Development + loopback clients).</p>
+          <p>Enables the rows and the SQL editor of the dashboard (still limited to Development + loopback clients).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L651" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L651" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2826,13 +2881,13 @@ the exception page read the store. <code>AZU_DB_INSTRUMENT</code> sets it either
       
         <div class="doc">
           
-          <p>Enables the dashboard SQL playground (still limited to Development + loopback clients).</p>
+          <p>Enables the rows and the SQL editor of the dashboard (still limited to Development + loopback clients).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L651" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L651" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2855,7 +2910,7 @@ also turns on <code>CQL::Telemetry.capture_params</code> (CQL leaves values out 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L645" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L645" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2878,7 +2933,7 @@ also turns on <code>CQL::Telemetry.capture_params</code> (CQL leaves values out 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L645" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L645" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2899,7 +2954,7 @@ also turns on <code>CQL::Telemetry.capture_params</code> (CQL leaves values out 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L649" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L649" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2920,7 +2975,7 @@ also turns on <code>CQL::Telemetry.capture_params</code> (CQL leaves values out 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L649" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L649" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2942,7 +2997,7 @@ also turns on <code>CQL::Telemetry.capture_params</code> (CQL leaves values out 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L629" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L629" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2964,7 +3019,7 @@ also turns on <code>CQL::Telemetry.capture_params</code> (CQL leaves values out 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/configuration.cr#L629" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/configuration.cr#L629" target="_blank">View source</a>]
         
       </div>
     </div>

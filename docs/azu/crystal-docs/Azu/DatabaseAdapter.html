@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.31.0">
+<meta name="crystal_docs.project_version" content="1.32.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::DatabaseAdapter - azu 1.31.0</title>
+  <title>Azu::DatabaseAdapter - azu 1.32.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.31.0
+        1.32.0
       </span>
     </div>
   </div>
@@ -447,8 +447,33 @@
       
     </li>
   
-  <li class=" current" data-id="azu/Azu/DatabaseAdapter" data-name="azu::databaseadapter">
+  <li class="parent open current" data-id="azu/Azu/DatabaseAdapter" data-name="azu::databaseadapter">
       <a href="../Azu/DatabaseAdapter.html">DatabaseAdapter</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Column" data-name="azu::databaseadapter::column">
+      <a href="../Azu/DatabaseAdapter/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
+      <a href="../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Table" data-name="azu::databaseadapter::table">
+      <a href="../Azu/DatabaseAdapter/Table.html">Table</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Value" data-name="azu::databaseadapter::value">
+      <a href="../Azu/DatabaseAdapter/Value.html">Value</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -1114,6 +1139,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/CacheOperation" data-name="azu::instrumentation::cacheoperation">
       <a href="../Azu/Instrumentation/CacheOperation.html">CacheOperation</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/CatalogEntry" data-name="azu::instrumentation::catalogentry">
+      <a href="../Azu/Instrumentation/CatalogEntry.html">CatalogEntry</a>
       
     </li>
   
@@ -2222,6 +2252,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu/Azu/SQLCheck" data-name="azu::sqlcheck">
+      <a href="../Azu/SQLCheck.html">SQLCheck</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Kind" data-name="azu::sqlcheck::kind">
+      <a href="../Azu/SQLCheck/Kind.html">Kind</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Problem" data-name="azu::sqlcheck::problem">
+      <a href="../Azu/SQLCheck/Problem.html">Problem</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Token" data-name="azu::sqlcheck::token">
+      <a href="../Azu/SQLCheck/Token.html">Token</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/SqlResult" data-name="azu::sqlresult">
       <a href="../Azu/SqlResult.html">SqlResult</a>
       
@@ -2424,7 +2479,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L127" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L130" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2479,6 +2534,13 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#read_only%28sql%3AString%2Cparams%3AArray%28Value%29%2Climit%3AInt32%29%3ATuple%28Array%28String%29%2CArray%28Array%28String%7CNil%29%29%29-instance-method" class="signature"><strong>#read_only</strong>(sql : String, params : Array(Value), limit : Int32) : Tuple(Array(String), Array(Array(String | Nil)))</a>
+        
+          <div class="summary"><p>The same with bound values, in the placeholders of the <code><a href="../Azu/DatabaseAdapter.html#dialect%3AString-instance-method">#dialect</a></code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#read_only%28sql%3AString%2Climit%3AInt32%29%3ATuple%28Array%28String%29%2CArray%28Array%28String%7CNil%29%29%29-instance-method" class="signature"><strong>#read_only</strong>(sql : String, limit : Int32) : Tuple(Array(String), Array(Array(String | Nil)))</a>
         
           <div class="summary"><p>Runs read-only SQL (always rolled back) and returns columns and rows.</p></div>
@@ -2489,6 +2551,13 @@
         <a href="#schema_snapshot%3AJSON%3A%3AAny%7CNil-instance-method" class="signature"><strong>#schema_snapshot</strong> : JSON::Any | Nil</a>
         
           <div class="summary"><p>Declared schema metadata; optional and never runs DDL.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#tables%3AArray%28Table%29%7CNil-instance-method" class="signature"><strong>#tables</strong> : Array(Table) | Nil</a>
+        
+          <div class="summary"><p>The declared tables, for the catalog of the development dashboard; no query is run.</p></div>
         
       </li>
     
@@ -2558,7 +2627,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L129" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L132" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2579,7 +2648,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L133" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L136" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2600,7 +2669,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L147" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2616,7 +2685,29 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L144" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L177" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="read_only(sql:String,params:Array(Value),limit:Int32):Tuple(Array(String),Array(Array(String|Nil)))-instance-method">
+      <div class="signature">
+        
+        def <strong>read_only</strong>(sql : String, params : Array(<a href="../Azu/DatabaseAdapter/Value.html">Value</a>), limit : Int32) : Tuple(Array(String), Array(Array(String | Nil)))
+
+        <a class="method-permalink" href="#read_only%28sql%3AString%2Cparams%3AArray%28Value%29%2Climit%3AInt32%29%3ATuple%28Array%28String%29%2CArray%28Array%28String%7CNil%29%29%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The same with bound values, in the placeholders of the <code><a href="../Azu/DatabaseAdapter.html#dialect%3AString-instance-method">#dialect</a></code>. Without it the data browser shows rows and
+cannot filter them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L172" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2637,7 +2728,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L142" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L165" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2658,7 +2749,29 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L137" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L140" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="tables:Array(Table)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>tables</strong> : Array(<a href="../Azu/DatabaseAdapter/Table.html">Table</a>) | Nil
+
+        <a class="method-permalink" href="#tables%3AArray%28Table%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The declared tables, for the catalog of the development dashboard; no query is run. Nil when the integration does
+not say.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L161" target="_blank">View source</a>]
         
       </div>
     </div>

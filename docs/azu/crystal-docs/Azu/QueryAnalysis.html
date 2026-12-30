@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.31.0">
+<meta name="crystal_docs.project_version" content="1.32.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::QueryAnalysis - azu 1.31.0</title>
+  <title>Azu::QueryAnalysis - azu 1.32.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.31.0
+        1.32.0
       </span>
     </div>
   </div>
@@ -447,8 +447,33 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/DatabaseAdapter" data-name="azu::databaseadapter">
+  <li class="parent " data-id="azu/Azu/DatabaseAdapter" data-name="azu::databaseadapter">
       <a href="../Azu/DatabaseAdapter.html">DatabaseAdapter</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Column" data-name="azu::databaseadapter::column">
+      <a href="../Azu/DatabaseAdapter/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
+      <a href="../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Table" data-name="azu::databaseadapter::table">
+      <a href="../Azu/DatabaseAdapter/Table.html">Table</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Value" data-name="azu::databaseadapter::value">
+      <a href="../Azu/DatabaseAdapter/Value.html">Value</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -1114,6 +1139,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/CacheOperation" data-name="azu::instrumentation::cacheoperation">
       <a href="../Azu/Instrumentation/CacheOperation.html">CacheOperation</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/CatalogEntry" data-name="azu::instrumentation::catalogentry">
+      <a href="../Azu/Instrumentation/CatalogEntry.html">CatalogEntry</a>
       
     </li>
   
@@ -2222,6 +2252,31 @@
       
     </li>
   
+  <li class="parent " data-id="azu/Azu/SQLCheck" data-name="azu::sqlcheck">
+      <a href="../Azu/SQLCheck.html">SQLCheck</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Kind" data-name="azu::sqlcheck::kind">
+      <a href="../Azu/SQLCheck/Kind.html">Kind</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Problem" data-name="azu::sqlcheck::problem">
+      <a href="../Azu/SQLCheck/Problem.html">Problem</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/SQLCheck/Token" data-name="azu::sqlcheck::token">
+      <a href="../Azu/SQLCheck/Token.html">Token</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/SqlResult" data-name="azu::sqlresult">
       <a href="../Azu/SqlResult.html">SqlResult</a>
       
@@ -2436,7 +2491,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L151" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L184" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2478,6 +2533,15 @@
       <dd class="entry-const-doc">
         <p>Messages whose whole first line is server wording with no data in it, and the canonical text built from the
 identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). English servers only.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="NOT_TABLES">
+        <strong>NOT_TABLES</strong> = <code>[<span class="s">&quot;select&quot;</span>, <span class="s">&quot;set&quot;</span>, <span class="s">&quot;of&quot;</span>, <span class="s">&quot;nowait&quot;</span>, <span class="s">&quot;skip&quot;</span>, <span class="s">&quot;lateral&quot;</span>, <span class="s">&quot;only&quot;</span>, <span class="s">&quot;unnest&quot;</span>, <span class="s">&quot;values&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Words that follow one of the words <code><a href="../Azu/QueryAnalysis.html#tables%28sql%3AString%29%3AArray%28String%29-instance-method">#tables</a></code> looks for without being a table.</p>
       </dd>
       
     
@@ -2552,14 +2616,14 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <li class="entry-summary">
         <a href="#playground_sql%28sql%3AString%2Cmode%3AString%2Cdialect%3AString%29%3AString%7CNil-instance-method" class="signature"><strong>#playground_sql</strong>(sql : String, mode : String, dialect : String) : String | Nil</a>
         
-          <div class="summary"><p>The statement the dashboard playground executes for <code>mode</code> (&quot;run&quot;, &quot;explain&quot;, &quot;explain_analyze&quot;), or nil when <code>sql</code> is not allowed.</p></div>
+          <div class="summary"><p>The statement the dashboard's SQL editor runs for <code>mode</code> (&quot;run&quot;, &quot;explain&quot;, &quot;explain_analyze&quot;), or nil when <code>sql</code> is not allowed.</p></div>
         
       </li>
     
       <li class="entry-summary">
         <a href="#read_only%3F%28sql%3AString%29%3ABool-instance-method" class="signature"><strong>#read_only?</strong>(sql : String) : Bool</a>
         
-          <div class="summary"><p>Only a single SELECT / WITH / EXPLAIN statement may run in the playground.</p></div>
+          <div class="summary"><p>Whether <code>sql</code> is a single SELECT / WITH / EXPLAIN statement that writes nothing.</p></div>
         
       </li>
     
@@ -2579,6 +2643,13 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
     
       <li class="entry-summary">
         <a href="#table%28sql%3AString%29%3AString%7CNil-instance-method" class="signature"><strong>#table</strong>(sql : String) : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#tables%28sql%3AString%29%3AArray%28String%29-instance-method" class="signature"><strong>#tables</strong>(sql : String) : Array(String)</a>
+        
+          <div class="summary"><p>Every table a statement names, without quotes and schema, in the order they appear.</p></div>
         
       </li>
     
@@ -2622,7 +2693,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L294" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L331" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2643,7 +2714,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L212" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L245" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2665,7 +2736,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L288" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L325" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2686,7 +2757,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L241" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L286" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2702,7 +2773,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L154" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L187" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2718,7 +2789,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L164" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L197" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2733,15 +2804,14 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       
         <div class="doc">
           
-          <p>The statement the dashboard playground executes for <code>mode</code> (&quot;run&quot;, &quot;explain&quot;,
-&quot;explain_analyze&quot;), or nil when <code>sql</code> is not allowed. EXPLAIN only wraps SELECT / WITH
-(EXPLAIN ANALYZE would execute it).</p>
+          <p>The statement the dashboard's SQL editor runs for <code>mode</code> (&quot;run&quot;, &quot;explain&quot;, &quot;explain_analyze&quot;), or nil when <code>sql</code>
+is not allowed. EXPLAIN only wraps SELECT / WITH (EXPLAIN ANALYZE would execute it).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L275" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L314" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2756,15 +2826,14 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       
         <div class="doc">
           
-          <p>Only a single SELECT / WITH / EXPLAIN statement may run in the playground.
-Comments and multiple statements are rejected; keywords inside string
-literals are ignored.</p>
+          <p>Whether <code>sql</code> is a single SELECT / WITH / EXPLAIN statement that writes nothing. One with comments is not: the
+database may read them differently (<code><a href="../Azu/SQLCheck.html#statement%3AString-instance-method">SQLCheck#statement</a></code> is the text without them).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L263" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L307" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2787,7 +2856,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L202" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L235" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2808,7 +2877,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L235" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L280" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2824,7 +2893,29 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.31.0/src/azu/query_store.cr#L230" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L263" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="tables(sql:String):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>tables</strong>(sql : String) : Array(String)
+
+        <a class="method-permalink" href="#tables%28sql%3AString%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Every table a statement names, without quotes and schema, in the order they appear. A name the statement gives a
+subquery (<code>WITH recent AS</code>) is left out. Of a list (<code>FROM a, b</code>) only the first is found.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.32.0/src/azu/query_store.cr#L272" target="_blank">View source</a>]
         
       </div>
     </div>
