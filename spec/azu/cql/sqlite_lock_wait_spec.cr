@@ -2,11 +2,12 @@ require "../../spec_helper"
 require "sqlite3"
 require "../../../src/azu/cql"
 
-private def with_database(timeout : Int32, journal : String = "wal", & : DB::Database ->)
+private def with_database(timeout : Int32, journal : String = "wal", & : DB::Database, String ->)
   file = File.tempname("azu_sqlite_lock", ".db")
-  DB.open("sqlite3://#{file}?busy_timeout=#{timeout}&journal_mode=#{journal}") do |db|
+  uri = "sqlite3://#{file}?busy_timeout=#{timeout}&journal_mode=#{journal}"
+  DB.open(uri) do |db|
     db.exec("CREATE TABLE notes (title TEXT, at TEXT)")
-    yield db
+    yield db, uri
   end
 ensure
   {"", "-wal", "-shm", "-journal"}.each { |suffix| File.delete?("#{file}#{suffix}") }
@@ -25,6 +26,12 @@ private def hold_lock(db : DB::Database, span : Time::Span) : Channel(Nil)
   end
   held.receive
   done
+end
+
+macro finished
+  {% if ::CQL.has_constant?(:SQLiteLockWait) && Azu::CQL.has_constant?(:SQLiteLockWait) %}
+    {% raise "The sqlite3 driver is patched twice: src/azu/cql/sqlite_lock_wait.cr must leave the wait to CQL" %}
+  {% end %}
 end
 
 describe "waiting for SQLite's lock" do
@@ -78,6 +85,79 @@ describe "waiting for SQLite's lock" do
         Time.measure do
           expect_raises(SQLite3::Exception) { tx.connection.exec("INSERT INTO notes (title) VALUES ('stale')") }
         end.should be < 500.milliseconds
+      end
+    end
+  end
+
+  it "has a checkpoint wait for a reader, as it answers without failing" do
+    with_database(100) do |db|
+      db.using_connection do |reader|
+        db.using_connection do |writer|
+          reader.exec("BEGIN")
+          reader.scalar("SELECT COUNT(*) FROM notes")
+          writer.exec("INSERT INTO notes (title) VALUES ('x')")
+          waited = Time.measure { writer.query_one("PRAGMA wal_checkpoint(TRUNCATE)", as: Int32).should eq(1) }
+          waited.should be >= 95.milliseconds
+          Time.measure { writer.exec("/* job */\n-- night\n pragma wal_checkpoint(TRUNCATE)") }.should be >= 95.milliseconds
+          reader.exec("COMMIT")
+          writer.query_one("PRAGMA wal_checkpoint(TRUNCATE)", as: Int32).should eq(0)
+        end
+      end
+    end
+  end
+
+  it "writes outside WAL while readers on other threads overlap" do
+    with_database(3000, "delete") do |db, uri|
+      stop = Atomic(Bool).new(false)
+      connections = Array.new(3) { DB.connect(uri).as(SQLite3::Connection) }
+      readers = connections.map do |connection|
+        Thread.new do
+          until stop.get
+            LibSQLite3.exec(connection, "BEGIN; SELECT COUNT(*) FROM notes", nil, nil, nil)
+            Thread.sleep(40.milliseconds)
+            LibSQLite3.exec(connection, "COMMIT", nil, nil, nil)
+          end
+        end.tap { Thread.sleep(13.milliseconds) }
+      end
+      begin
+        waits = Array.new(5) { Time.measure { db.exec("INSERT INTO notes (title) VALUES ('x')") } }
+        waits.max.should be < 1.second
+      ensure
+        stop.set(true)
+        readers.each(&.join)
+        connections.each(&.close)
+      end
+    end
+  end
+
+  it "lets a reader in another fiber finish outside WAL" do
+    with_database(2000, "delete") do |db|
+      reading = Channel(Nil).new
+      spawn do
+        db.transaction do |transaction|
+          transaction.connection.scalar("SELECT COUNT(*) FROM notes")
+          reading.send(nil)
+          sleep 50.milliseconds
+        end
+      end
+      reading.receive
+      Time.measure { db.exec("INSERT INTO notes (title) VALUES ('x')") }.should be < 1.second
+    end
+  end
+
+  it "keeps SQLite's own wait, and its timeout, for what cannot run again" do
+    with_database(80, "delete") do |db|
+      db.using_connection do |connection|
+        db.using_connection do |other|
+          connection.exec("BEGIN EXCLUSIVE")
+          waited = Time.measure do
+            LibSQLite3.exec(other.as(SQLite3::Connection), "INSERT INTO notes (title) VALUES ('x')", nil, nil, nil)
+              .should eq(LibSQLite3::Code::BUSY.value)
+          end
+          waited.should be >= 75.milliseconds
+          waited.should be < 1.second
+          connection.exec("ROLLBACK")
+        end
       end
     end
   end
