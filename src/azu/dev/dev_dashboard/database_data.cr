@@ -116,6 +116,13 @@ module Azu
         end
 
         # The declared tables; none when the integration does not say, or cannot.
+        def database_models : Array(DatabaseAdapter::Model)
+          QueryStore.instance.adapter.try(&.models) || [] of DatabaseAdapter::Model
+        rescue ex
+          @log.error { "Failed to read the models: #{ex.message}" }
+          [] of DatabaseAdapter::Model
+        end
+
         def database_tables : Array(DatabaseAdapter::Table)
           QueryStore.instance.adapter.try(&.tables) || [] of DatabaseAdapter::Table
         rescue ex

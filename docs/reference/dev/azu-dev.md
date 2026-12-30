@@ -83,6 +83,15 @@ Three tabs act on the running app. What is typed and shown in them survives the 
 `User.where(name: "Ada")`, or several lines, of which the last value is shown. Records, named tuples and hashes show as
 a table of at most 200 rows, anything else as text, followed by what the snippet printed and the SQL it ran.
 
+* The editor colours Crystal and checks the **syntax** while you type, underlined at its place, without compiling.
+* **Check** (Ctrl/Cmd+Shift+Enter) also looks at names and types: it compiles the snippet with the app's models and runs
+  nothing. It takes seconds, as the compile before a run does. An error is underlined, and a name the compiler proposes
+  is a click away.
+* Suggestions come as you type, or with Ctrl+Space: models, query methods and the model's scopes along a chain, columns
+  in `where(` and `order(`, relations in `preload(` and `joins(`. They follow a chain that starts at a model or at a
+  variable assigned from one; a block's argument gets none. They come from the running app, so a new model shows up
+  after a restart, while Check and Run read the files as they are now.
+* Enter keeps the line's indentation. Tab takes a suggestion, and otherwise leaves the editor.
 * **Explain** and **Explain analyze** run the snippet too, and show the database's plan for each `SELECT`, `INSERT`,
   `UPDATE`, `DELETE` and `WITH` it sent, with the values it sent. They never commit, whatever "Commit changes" says.
   Statements with the same SQL show one plan and how often they were sent, and at most 20 plans are shown.
@@ -94,7 +103,7 @@ a table of at most 200 rows, anything else as text, followed by what the snippet
   them, and MySQL commits DDL whatever the transaction does.
 * Crystal has no eval, so every run compiles a small program: tens of seconds the first time, some seconds after that. It
   needs the `crystal` compiler on the app's `PATH` and the source of the app and its shards; the tab says what is
-  missing. Compiling may take 120 seconds and running 30, and one snippet runs at a time.
+  missing. Compiling may take 120 seconds and running 30, and one snippet is checked or run at a time.
 * The program loads the files of `config.cql_runner.requires`, relative to the directory the app runs in. The default is
   the layout `azu new` writes: `src/initializers/cql_config.cr`, `src/db/schema.cr` and `src/models/**`. Never list the
   file that starts the server.

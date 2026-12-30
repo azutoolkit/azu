@@ -81,6 +81,55 @@ describe Azu::Dev::CQLRunner do
     source.should_not contain "none"
   end
 
+  it "checks the syntax without compiling, at its place in the snippet" do
+    config = runner_config
+    # Not formatted, unknown names: still syntax that can be read
+    verdict = Azu::Dev::CQLRunner.syntax("Nope . where( a:1 )", config: config).not_nil!
+    verdict.valid.should be_true
+    verdict.types.should be_false
+
+    problem = Azu::Dev::CQLRunner.syntax(%[x = "é"\ny = )], config: config).not_nil!.problem.not_nil!
+    problem.error.should contain "unexpected token"
+    {problem.line, problem.column, problem.offset, problem.length}.should eq({2, 5, 12, 1})
+
+    # What is missing at the end is about the last letter
+    problem = Azu::Dev::CQLRunner.syntax("Person.where(id: 1\n\n", config: config).not_nil!.problem.not_nil!
+    problem.error.should contain "expecting token ')'"
+    {problem.line, problem.column, problem.offset}.should eq({1, 18, 17})
+
+    # More than a pipe holds, and no answer in time
+    Azu::Dev::CQLRunner.syntax("1 + 1\n" * 40_000, config: config).not_nil!.valid.should be_true
+    Azu::Dev::CQLRunner.syntax("1", config: config, timeout: 1.nanosecond).should be_nil
+    config.cql_runner.enabled = false
+    expect_raises(Azu::Dev::CQLRunner::Unavailable) { Azu::Dev::CQLRunner.syntax("1", config: config) }
+    expect_raises(Azu::Dev::CQLRunner::Unavailable) { Azu::Dev::CQLRunner.check("1", config: config) }
+  end
+
+  it "checks names and types without running, and the syntax during that" do
+    ENV["CQL_RUNNER_DB"] = "sqlite3:///nowhere/at/all.db"
+    config = runner_config
+    marker = File.tempname("azu-cql-check")
+    found = ::Channel(Azu::Dev::CQLRunner::Verdict).new
+    spawn { found.send Azu::Dev::CQLRunner.check(%(File.write(#{marker.inspect}, "ran")\nPerson.wher(name: "Ada")), config: config) }
+    Fiber.yield
+    expect_raises(Azu::Dev::CQLRunner::Busy) { Azu::Dev::CQLRunner.check("1", config: config) }
+    Azu::Dev::CQLRunner.syntax("1", config: config).not_nil!.valid.should be_true
+
+    verdict = found.receive
+    verdict.valid.should be_false
+    problem = verdict.problem.not_nil!
+    problem.error.should contain "undefined method 'wher'"
+    {problem.line, problem.column, problem.length, problem.suggestion}.should eq({2, 8, 4, "where"})
+
+    answer = JSON.parse(run_in_dashboard({code: %(File.write(#{marker.inspect}, "ran")), mode: "check"}.to_json, config))
+    answer["valid"].as_bool.should be_true
+    answer["types"].as_bool.should be_true
+    File.exists?(marker).should be_false
+    JSON.parse(run_in_dashboard(%[{"code":"(","mode":"validate"}], config))["problem"]["line"].as_i.should eq 1
+  ensure
+    ENV.delete("CQL_RUNNER_DB")
+  end
+
   # One example, since every run compiles a program.
   it "runs snippets against the app's models, keeping their changes only on commit" do
     database = File.tempname("azu-cql-runner", ".db")
@@ -143,6 +192,7 @@ describe Azu::Dev::CQLRunner do
     outcome.stage.should eq "compile"
     outcome.line.should eq 2
     outcome.error.to_s.should contain "undefined method 'nope'"
+    outcome.problem.try { |problem| {problem.column, problem.length} }.should eq({8, 4})
 
     outcome = Azu::Dev::CQLRunner.run("Person.count", config: config, compile_timeout: 5.milliseconds)
     outcome.stage.should eq "compile"

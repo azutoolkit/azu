@@ -137,6 +137,7 @@ Set them in your app's `configure` block, or with the environment variable:
 | `Dashboard::DatabaseData` | `src/azu/dev/dev_dashboard/database_data.cr` | The tab's numbers: from `QueryStore` while it is enabled, else from CQL's own monitor |
 | `Dashboard::DatabaseSection` | `src/azu/dev/dev_dashboard/database_section.cr` | The Activity section (queries, transactions, pool) |
 | `Dashboard::BrowseSection` | `src/azu/dev/dev_dashboard/browse_section.cr`, `database.js` | The Browse section: tables, rows, SQL editor |
+| `Dashboard::Editor` | `src/azu/dev/dev_dashboard/editor.cr`, `editor.js` | The code editor the SQL editor and the [CQL Runner](dev/azu-dev.md#tools) share |
 | `Dev::DataBrowser`, `Dev::SQLBox` | `src/azu/dev/data_browser.cr`, `src/azu/dev/sql_box.cr` | One page of a table; the check and the run of a statement |
 | `Azu::SQLCheck` | `src/azu/sql_check.cr` | Reads a statement and refuses one that could write |
 | `Handler::DevDashboard` | `src/azu/dev/dev_dashboard.cr` | Serves the page, `POST {path}/sql` and `POST {path}/data`, in development only |

@@ -161,6 +161,21 @@ module Azu
     def tables : Array(Table)?
     end
 
+    # A relation of a model: how it is called, what kind it is ("has_many", "belongs_to", ...) and the model it leads to,
+    # nil when that can be one of several.
+    record Relation, name : String, kind : String, model : String? do
+      include JSON::Serializable
+    end
+
+    # A model of the application: names only. `columns` is empty for a table the attached schema does not declare.
+    record Model, name : String, table : String, columns : Array(Column), scopes : Array(String), relations : Array(Relation) do
+      include JSON::Serializable
+    end
+
+    # The models, for what the dashboard's CQL Runner suggests; no query is run. Nil when the integration does not say.
+    def models : Array(Model)?
+    end
+
     # Runs read-only SQL (always rolled back) and returns columns and rows.
     abstract def read_only(sql : String, limit : Int32) : {Array(String), Array(Array(String?))}
 

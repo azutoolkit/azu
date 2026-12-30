@@ -42,7 +42,7 @@ PERFORMANCE_MONITORING=true app MONITORED_PLAYGROUND_SERVER_CMD playground/examp
 
 # Every script runs also when one fails, so that one run reports them all.
 failed=0
-for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch storage_upload dev_dashboard sql_editor; do
+for test in security spark_restart spark_reconnect spark_delivery spark_idle spark_compress spark_patch storage_upload dev_dashboard sql_editor cql_editor; do
   echo "== $test"
   node "spec/browser/$test.cjs" || failed=1
 done

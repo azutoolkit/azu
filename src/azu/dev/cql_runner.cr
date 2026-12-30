@@ -2,6 +2,7 @@ require "digest/sha256"
 require "file_utils"
 require "json"
 require "../../azu"
+require "./problem"
 
 module Azu
   module Dev
@@ -13,7 +14,9 @@ module Azu
     module CQLRunner
       COMPILE_TIMEOUT = 120.seconds
       RUN_TIMEOUT     = 30.seconds
-      MAX_OUTPUT      = 1_000_000
+      # Milliseconds as a rule; the first call after a boot reads the compiler from the disk.
+      SYNTAX_TIMEOUT = 10.seconds
+      MAX_OUTPUT     = 1_000_000
 
       # Lines of the snippet are reported under this file name.
       SNIPPET = "cql"
@@ -50,9 +53,14 @@ module Azu
       end
 
       # What a run answers. `stage` is where it stopped: "compile", "run" or "done"; `result` is the child's own
-      # report (`CQLProgram`).
+      # report (`CQLProgram`), `problem` the compiler's error and its place in the snippet.
       record Outcome, stage : String, error : String?, line : Int32?, result : JSON::Any?, output : String,
-        compile_ms : Float64, run_ms : Float64 do
+        compile_ms : Float64, run_ms : Float64, problem : Problem? = nil do
+        include JSON::Serializable
+      end
+
+      # What a check answers: nothing was run. `types` is whether the compiler looked at names and types too.
+      record Verdict, valid : Bool, types : Bool, problem : Problem?, ms : Float64 do
         include JSON::Serializable
       end
 
@@ -76,11 +84,36 @@ module Azu
       # Raises `Unavailable`, or `Busy` while another run is in progress.
       def self.run(code : String, commit : Bool = false, config : Configuration = Azu.current_config,
                    compile_timeout : Time::Span = COMPILE_TIMEOUT, run_timeout : Time::Span = RUN_TIMEOUT, mode : Mode = Mode::Run) : Outcome
+        env = {"AZU_CQL_COMMIT" => (commit && mode.run?).to_s, "AZU_CQL_MODE" => mode.to_s.underscore} of String => String?
+        alone(config) { |directory| execute(directory, code, env, config.cql_runner, compile_timeout, run_timeout) }
+      end
+
+      # Whether the snippet can be read, which the formatter says without compiling: fast enough to ask while it is
+      # written, and also during a run. Nil when there was no answer in time.
+      def self.syntax(code : String, config : Configuration = Azu.current_config, timeout : Time::Span = SYNTAX_TIMEOUT) : Verdict?
+        unavailable(config).try { |reason| raise Unavailable.new(reason) }
+        # It fails for code that is not formatted too, but then without a word on the syntax.
+        read = capture("crystal", ["tool", "format", "--check", "--no-color", "-"], timeout, input: code)
+        return unless read.status
+        found = read.error.match(/syntax error in 'STDIN:(\d+):(\d+)': (.+)/m)
+        problem = Problem.at(found[3].strip, code, found[1].to_i, found[2].to_i) if found
+        Verdict.new(problem.nil?, false, problem, read.ms)
+      end
+
+      # Compiles the program of a run up to its types, and runs nothing. Raises as `run` does.
+      def self.check(code : String, config : Configuration = Azu.current_config, timeout : Time::Span = COMPILE_TIMEOUT) : Verdict
+        alone(config) do |directory|
+          compiled, problem = compile(directory, code, config.cql_runner, ["--no-codegen"], timeout)
+          Verdict.new(problem.nil?, true, problem, compiled.ms)
+        end
+      end
+
+      # One compiler at a time.
+      private def self.alone(config : Configuration, &)
         unavailable(config).try { |reason| raise Unavailable.new(reason) }
         raise Busy.new if @@running.swap(true)
         begin
-          env = {"AZU_CQL_COMMIT" => (commit && mode.run?).to_s, "AZU_CQL_MODE" => mode.to_s.underscore} of String => String?
-          within_workspace { |directory| execute(directory, code, env, config.cql_runner, compile_timeout, run_timeout) }
+          within_workspace { |directory| yield directory }
         ensure
           @@running.set(false)
         end
@@ -98,22 +131,32 @@ module Azu
       end
 
       private def self.execute(directory : String, code : String, env : Hash(String, String?), settings : Settings, compile_timeout : Time::Span, run_timeout : Time::Span) : Outcome
-        source, binary, report = %w[snippet.cr snippet report.json].map { |name| File.join(directory, name) }
-        remove(source, binary, report)
-        File.write(source, program(code, directory, settings.requires), perm: 0o600)
-
-        compiled = capture("crystal", ["build", "--no-debug", "--no-color", "--format", "json", "-o", binary, source], compile_timeout)
-        unless compiled.status.try(&.success?)
-          message, line = compiled.status ? compile_error(compiled.error) : {"Compiling took more than #{compile_timeout.total_seconds.to_i} seconds", nil}
-          return Outcome.new("compile", message, line, nil, "", compiled.ms, 0.0)
-        end
+        binary, report = File.join(directory, "snippet"), File.join(directory, "report.json")
+        remove(binary, report)
+        compiled, problem = compile(directory, code, settings, ["--no-debug", "-o", binary], compile_timeout)
+        return Outcome.new("compile", problem.error, problem.line, nil, "", compiled.ms, 0.0, problem) if problem
 
         ran = capture(binary, [] of String, run_timeout, env.merge({"AZU_CQL_REPORT" => report} of String => String?))
         result = JSON.parse(File.read(report)) if ran.status.try(&.success?) && File.exists?(report)
         return Outcome.new("done", nil, nil, result, ran.output, compiled.ms, ran.ms) if result
         Outcome.new("run", crash(ran, run_timeout), nil, nil, ran.output, compiled.ms, ran.ms)
       ensure
-        remove(source, binary, report) if source && binary && report
+        remove(binary, report) if binary && report
+      end
+
+      private def self.compile(directory : String, code : String, settings : Settings, options : Array(String), timeout : Time::Span) : {Finished, Problem?}
+        source = File.join(directory, "snippet.cr")
+        remove(source)
+        File.write(source, program(code, directory, settings.requires), perm: 0o600)
+        compiled = capture("crystal", ["build", "--no-color", "--format", "json"] + options + [source], timeout)
+        problem = if compiled.status.nil?
+                    Problem.new("Compiling took more than #{timeout.total_seconds.to_i} seconds")
+                  elsif !compiled.status.try(&.success?)
+                    compile_error(compiled.error, code)
+                  end
+        {compiled, problem}
+      ensure
+        remove(source) if source
       end
 
       private def self.crash(ran : Finished, timeout : Time::Span) : String
@@ -125,13 +168,20 @@ module Azu
         files.each { |file| File.delete?(file) }
       end
 
-      # The compiler's own message and the snippet line it is about. Its report lists frames, the innermost last.
-      private def self.compile_error(text : String) : {String, Int32?}
+      # The compiler's own message and its place in the snippet. Its report lists frames, the innermost last: an error
+      # inside a method of a library is about the call in the snippet that led there.
+      private def self.compile_error(text : String, code : String) : Problem
         frames = JSON.parse(text).as_a
-        line = frames.reverse.find { |frame| frame["file"]?.try(&.as_s?) == SNIPPET }.try(&.["line"]?).try(&.as_i?)
-        {frames.last["message"].as_s, line}
+        message = frames.last["message"].as_s
+        frame = frames.reverse.find { |candidate| candidate["file"]?.try(&.as_s?) == SNIPPET }
+        line, column = frame.try(&.["line"]?).try(&.as_i?), frame.try(&.["column"]?).try(&.as_i?)
+        return Problem.new(message) unless line && column && line > 0 && column > 0
+        size = frame.try(&.["size"]?).try(&.as_i?) || 0
+        # What is offered goes in the place of what is underlined, so only for the name the message is about.
+        suggestion = message.match(/Did you mean '([A-Za-z_][\w:]*[?!]?)'/).try(&.[1]) if frame == frames.last && size > 0
+        Problem.at(message, code, line, column, {size, 1}.max, suggestion)
       rescue
-        {text.presence || "The compiler failed without a message", nil}
+        Problem.new(text.presence || "The compiler failed without a message")
       end
 
       # A directory of the user's own, one per app. It stays the same between runs because the compiler caches its
@@ -161,9 +211,10 @@ module Azu
       end
 
       # Runs a command and stops it at the timeout (`status` is nil then).
-      private def self.capture(command : String, arguments : Array(String), timeout : Time::Span, env : Process::Env = {} of String => String?) : Finished
+      private def self.capture(command : String, arguments : Array(String), timeout : Time::Span, env : Process::Env = {} of String => String?, input : String? = nil) : Finished
         started = Time.instant
         process = Process.new(command, arguments, env: DROPPED_ENV.merge(env || {} of String => String?),
+          input: input ? IO::Memory.new(input) : Process::Redirect::Close,
           output: Process::Redirect::Pipe, error: Process::Redirect::Pipe)
         output, error = drain(process.output), drain(process.error)
         ended = ::Channel(Process::Status).new(1)

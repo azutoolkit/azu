@@ -161,6 +161,7 @@ describe "Dev dashboard tools" do
       answer.should contain "explain_analyze"
       send("/dev-dashboard/cql", %({"code":"1","mode":3}))[0].should eq 400
       send("/dev-dashboard/cql", %({"code":"1","mode":"explain_analyze"}))[0].should eq 404 # accepted, but no database
+      %w[validate check].each { |mode| send("/dev-dashboard/cql", %({"code":"1","mode":"#{mode}"}))[0].should eq 404 }
     ensure
       Azu::QueryStore.instance.adapter = adapter
     end
