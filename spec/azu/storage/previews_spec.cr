@@ -35,9 +35,13 @@ end
 private class Recorder < Command
   getter calls = [] of {String, Array(String)}
 
+  def initialize(@error : Command::Failed = Command::Failed.new("nothing here"))
+    super()
+  end
+
   def run(program : String, arguments : Array(String), directory : String, environment : Hash(String, String) = {} of String => String) : String
     calls << {program, arguments}
-    raise Command::Failed.new("nothing here")
+    raise @error
   end
 end
 
@@ -94,6 +98,18 @@ describe "azu/storage/previews" do
     end
   end
 
+  it "takes the first frame when the program has none at one second, but tries no second time after a timeout" do
+    StorageDatabase.open("sqlite") do
+      {Command::Failed => %w[1 0], Command::TimedOut => %w[1]}.each do |error, seconds|
+        recorder = Recorder.new(error.new("nothing here"))
+        with_command(recorder) do
+          expect_raises(Transformer::Unprocessable) { keep("short.webm").variant(format: :png).processed }
+          recorder.calls.map { |_, arguments| arguments[arguments.index!("-ss") + 1] }.should eq(seconds)
+        end
+      end
+    end
+  end
+
   it "refuses a PDF with a password, and files that are broken, too large, or have no picture" do
     need("pdftoppm", "ffmpeg")
     StorageDatabase.open("sqlite") do |_, service|
@@ -130,7 +146,7 @@ describe "azu/storage/previews" do
         video = keep("sideways.mp4")
         expect_raises(Transformer::Unprocessable) { video.variant(format: :png).processed }
         video.analyze
-        recorder.calls.map(&.first).should eq(%w[ffmpeg ffprobe])
+        recorder.calls.map(&.first).should eq(%w[ffmpeg ffmpeg ffprobe])
         recorder.calls.each do |_, arguments|
           arguments.join(' ').should contain("-protocol_whitelist file -format_whitelist mov -f mov -i file:/")
         end

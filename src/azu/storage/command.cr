@@ -26,6 +26,10 @@ module Azu
       class Failed < Error
       end
 
+      # It was killed: it ran longer than `timeout`.
+      class TimedOut < Failed
+      end
+
       # As many programs run as may, and none ended in time.
       class Busy < Error
       end
@@ -79,7 +83,7 @@ module Azu
           # What the program started may still hold the other ends
           process.output.close
           process.error.close
-          raise Failed.new("#{File.basename(program)} took more than #{timeout.total_seconds} seconds")
+          raise TimedOut.new("#{File.basename(program)} took more than #{timeout.total_seconds} seconds")
         end
       end
 
