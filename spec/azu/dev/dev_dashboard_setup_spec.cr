@@ -69,6 +69,7 @@ describe "Setup of the development dashboard" do
     empty.should contain "Health score not available"
     empty.should contain "Nothing measured yet"
     empty.should_not contain "All systems nominal"
+    empty.should_not contain "requests all succeeded"
 
     busy = page(metrics_with([200]))
     busy.should contain "out of 100"

@@ -176,6 +176,8 @@ module Azu
           rate = provider.stats.error_rate
           errors = provider.recent_errors
           card "Errors", "alert" do
+            next empty_state("n/a", "No requests recorded yet.", "alert") unless provider.measured?
+
             facts do
               fact("Error rate") { badge Status.ceiling(rate, 1.0, 5.0), Format.percent(rate) }
               fact "Failed requests", Format.number(provider.stats.error_requests)

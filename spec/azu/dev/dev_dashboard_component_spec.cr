@@ -179,6 +179,14 @@ describe "Headline figures of the Overview" do
     opens.call(troubled, "Failed requests").should eq({"requests", "5xx"})
   end
 
+  it "does not hide the slowest of a few requests behind p95" do
+    metrics = Azu::PerformanceMetrics.new
+    4.times { record_request(metrics, 2.0) }
+    record_request(metrics, 313.0)
+    latency = provider_for(metrics).latency.not_nil!
+    {latency.p50, latency.p95, latency.p99}.should eq({2.0, 313.0, 313.0})
+  end
+
   it "counts what the app failed apart from what it refused" do
     metrics = Azu::PerformanceMetrics.new
     [200, 404, 422, 500].each { |status| record_request(metrics, 5.0, status) }

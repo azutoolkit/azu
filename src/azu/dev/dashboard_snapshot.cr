@@ -370,8 +370,9 @@ module Azu
         [error_insight, kept_error_insight, latency_insight, n_plus_one_insight, cache_insight, slow_query_insight].compact.sort_by!(&.status).reverse!
       end
 
+      # The nearest rank: with few requests a high percentile is the slowest one, not the one before it.
       private def percentile(sorted : Array(Float64), quantile : Float64) : Float64
-        sorted[(quantile * (sorted.size - 1)).to_i]
+        sorted[((quantile * sorted.size).ceil.to_i - 1).clamp(0, sorted.size - 1)]
       end
 
       # Off Linux there is no /proc, so ask `ps` (one short-lived process per render).

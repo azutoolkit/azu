@@ -147,6 +147,12 @@ monitor (when `cql` is required before `azu`), or shows an "n/a" card that says 
 store is enabled, its statements take precedence. While the database is down the tab still renders: the pool card shows
 no open connections and the SQL editor reports the connection error.
 
+### Recent queries
+
+The newest 200 statements, each with the request that ran it; the request links to its [trace](dev/azu-dev.md#traces) while
+that is kept. The buttons above narrow the list to **Slow** (`database.slow_query_ms`), **N+1** (part of an
+[alert](#n1-detection)) or **Failed** statements.
+
 ### What the tab shows of your data
 
 Bound values often hold passwords and personal data, so the tab keeps them out by default. What that does and does not cover:

@@ -280,7 +280,7 @@ The monitor exists only while monitoring is on, so restart with the variable set
 PERFORMANCE_MONITORING=true crystal run src/server.cr
 ```
 
-Open <http://127.0.0.1:4000/hello?name=Ada> a few times, then <http://127.0.0.1:4000/dev-dashboard>. Your requests are under **Logs** and **Performance Tracing**.
+Open <http://127.0.0.1:4000/hello?name=Ada> a few times, then <http://127.0.0.1:4000/dev-dashboard>. Your requests are under **Requests** and **Logs**.
 
 ![The development dashboard overview](../assets/dev-dashboard/overview-light-desktop.png)
 

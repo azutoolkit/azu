@@ -305,6 +305,7 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 | `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?`. A statement also has `statement`, itself without its values, and `caller`, the line that sent it |
 | `payload` | Headers and bodies, only with `traces.payloads` |
 
+- **Where.** The Requests tab lists them. `{path}#requests/<flag>` opens it narrowed to `5xx`, `4xx`, `slow`, `n1` or `job`.
 - **How many.** The newest 200, and apart from them the newest 50 that failed or took 500 ms or more; 500 operations
   each, after which `dropped` counts. They are in memory: a restart loses them.
 - **As JSON.** `{path}/traces.json` is `{"v": 1, "enabled": true, "traces": [...]}`. Each has the fields above but `spans`
@@ -330,13 +331,15 @@ tab shows it, and `{path}/catalog.json` answers it:
 | Field | Value |
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
-| `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`), `response`, `tool`, `request_schema`, `response_schema` |
+| `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
 | `tables` | `name`, `columns`, `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](../api/joobq-bridge.md)), `runs` ([`azu/runs`](../api/runs.md)), `mailers` ([`azu/mail`](../api/mail.md)), `tools` ([`azu/mcp`](../api/mcp.md)), and what a library adds with [`Instrumentation.catalog`](../api/instrumentation.md) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
 - **`access`** is `public`, the endpoint's requirement in words, or `none declared`.
 - **`service`** is the namespace of the handler, without the one the whole application shares.
+- **`rules`** are the `validate` rules of a field as JSON Schema keywords, such as `minLength 2, maxLength 50`, and `null` when
+  there are none. A rule without a JSON Schema form is not listed; an `in:` list shows as the field's type.
 - **`response`** is empty for an answer that is not `JSON::Serializable`: its shape cannot be read from the type.
 - **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
   come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
@@ -359,7 +362,8 @@ tab shows it, and `{path}/catalog.json` answers it:
   [Environments](../configuration/environments.md#what-depends-on-the-environment).
 - **Request data.** The dashboard's request panels read the metrics of `Azu::CONFIG.performance_monitor` (or the
   `metrics:` you pass), which exists only with `PERFORMANCE_MONITORING=true`, and that monitor must be in the handler
-  chain. Without one, building the dashboard in development logs a warning and its request panels stay empty.
+  chain. Without one, building the dashboard in development logs a warning, its request panels stay empty, and Overview says
+  what to add.
 - **Access.** The page has no login of its own. In development Azu binds `127.0.0.1` unless `HOST` or `config.host`
   says otherwise; `start` logs a warning when `CRYSTAL_ENV` is unset and the server listens on another address. Open it
   by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
@@ -390,7 +394,7 @@ tab shows it, and `{path}/catalog.json` answers it:
 
 ## Shared terminal dashboard
 
-`Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights, p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
+`Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights (`health.measured` is false until a request is recorded, and the score then means nothing), p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
 
 `azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata, and the migrations the database has recorded (read again after five seconds), without adding a second CQL subscriber.
 

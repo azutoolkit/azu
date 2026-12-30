@@ -114,6 +114,7 @@
 }
 .azd .azd-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .azd .azd-link { min-height: 24px; padding: 0 4px; border: 0; background: none; color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; }
+.azd td a.azd-link { padding: 0; }
 .azd .azd-link:hover { text-decoration-color: currentColor; }
 
 /* ---------- 3. Shell: sidebar, header, panels ---------- */
@@ -290,7 +291,7 @@
 
 .azd .azd-code { position: relative; }
 .azd .azd-code pre {
-  max-height: 180px; overflow: auto; padding: 10px 40px 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  max-height: 180px; margin: 0; overflow: auto; padding: 10px 40px 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--hover); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .azd .azd-code .azd-icon-btn { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; }
