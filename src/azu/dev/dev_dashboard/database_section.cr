@@ -74,12 +74,7 @@ module Azu
 
         private def render_recent_query(query : QueryMetric, flags : Array(String)) : Nil
           tr data_filter: query.sql, data_flags: flags.join(' ') do
-            td do
-              badge query_status(query.duration_ms), Format.ms(query.duration_ms)
-              badge Status::Bad, "Error" if query.error?
-              badge Status::Warn, "N+1" if flags.includes?("n1")
-              paragraph "waited #{Format.ms(query.pool_wait_ms)} for a connection", class: "azd-muted" if query.pool_wait_ms >= DatabaseData::POOL_WAIT_NOTICE_MS
-            end
+            td { render_query_time(query, flags) }
             td class: "azd-mono azd-wrap" do
               text query.sql
               copy_button "SQL", query.sql
@@ -95,6 +90,13 @@ module Azu
             end
             td query.caller || "-", class: "azd-mono azd-wrap"
           end
+        end
+
+        private def render_query_time(query : QueryMetric, flags : Array(String)) : Nil
+          badge query_status(query.duration_ms), Format.ms(query.duration_ms)
+          badge Status::Bad, "Error" if query.error?
+          badge Status::Warn, "N+1" if flags.includes?("n1")
+          paragraph "waited #{Format.ms(query.pool_wait_ms)} for a connection", class: "azd-muted" if query.pool_wait_ms >= DatabaseData::POOL_WAIT_NOTICE_MS
         end
 
         private def render_database_transactions : Nil
