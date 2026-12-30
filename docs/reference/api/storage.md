@@ -62,6 +62,7 @@ bucket, `exist?` raises for a file that is not there, because S3 answers 403.
 |---|---|---|
 | `Mirror.new(primary, mirrors)` | the service | reads, addresses and direct uploads go to `primary` |
 | `sync(key, content_type = nil)` | `Nil` | makes the mirrors have what the primary has, a copy or no file; can be repeated |
+| `sync_later` | `self` | a job makes the copies from now on; with [`azu/storage/joobq`](../../how-to/file-handling/storage-jobs.md) |
 | `later=` | | a `Proc(String, String?, Nil)` called with the key and type after a change, instead of `sync` right away |
 
 A copy that fails is logged and does not undo the upload.
