@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Inbound mail parser (opt-in: `azu/mailbox`).** `Azu::Mailbox.parse` reads a raw email into addresses, bodies and files, with limits, and names what it could not read instead of raising. [Mailbox](/azu/reference/api/mailbox)
 - **Inbound mail kept once (opt-in: `azu/mailbox/cql`).** `InboundEmail.receive!` keeps each raw mail in the database, or with `azu/mailbox/storage` in the app's storage, and answers the one it has when a provider sends it again. [Mailbox](/azu/reference/api/mailbox#keep-mail)
 - **Inbound mail over HTTP (opt-in: `azu/mailbox/ingress`).** `Azu::Mailbox.app` takes raw mail from a mail server of your own, Postmark, SendGrid, Mailgun and Amazon SES, checks who sends it, and answers only once the mail is kept. [Receive email](/azu/how-to/mail/receive-mail)
-- **Inbound mail routed to your code (`azu/mailbox/cql`, jobs with `azu/mailbox/joobq`).** Routes give each mail to a mailbox class; one worker has it at a time, failures are tried again, bounces never answer a program, and old mail is deleted. The dev dashboard shows how far each mail got. [Mailbox](/azu/reference/api/mailbox#route-mail)
+- **Inbound mail routed to your code (`azu/mailbox/cql`, jobs with `azu/mailbox/joobq`).** Routes give each mail to a mailbox class; one worker has it at a time, failures are tried again, bounces never answer a program, and old mail is deleted. The dev dashboard shows how far each mail got, and processes one you write there. [Mailbox](/azu/reference/api/mailbox#route-mail)
 
 ## Files
 
@@ -23668,6 +23668,7 @@ ticket, in a transaction at the end of `process`.
 | `config.mailbox.keep_for` | 30 days | |
 
 The Mailbox tab of the [development dashboard](/azu/reference/dev/azu-dev) shows the routes, the newest mails and their status.
+There you can also [write a mail, open one and run one again](/azu/reference/dev/azu-dev#inbound-mail-by-hand).
 `Instrumentation.on_inbound_mail` reports each mail that came and how it ended to code of yours.
 
 The log has the id of a mail, its mailbox and the class of an error, never what the error said. JoobQ
@@ -24320,6 +24321,10 @@ it repeats for a field overrides that one rule, for itself only. Check these:
 
 See [Subclasses](/azu/reference/api/request#subclasses).
 
+**With CQL older than 1.4.0, waiting for SQLite's lock stops the whole server again.** `azu/cql` no longer changes the
+`sqlite3` driver itself: CQL does the same since 1.4.0. If your app uses SQLite, update the `cql` shard to 1.4.0 or newer. See
+[CQL bridge](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock).
+
 **Rules for one field in separate `validate` calls all apply.** Before 1.30.3 the last call replaced the others, and since then
 a second call did not compile. Now only a rule the field already has, such as a second `gt:`, does not compile. If you come
 from a version before 1.30.3, rules that were dropped without a word are enforced. See
@@ -24395,7 +24400,7 @@ to reach the database or a validation rule and end in a `500`. Uploaded files ar
 **JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
 saw no values. A route whose hygiene settings list the allowed types still has to list them.
 
-**Waiting for SQLite's lock no longer stops the whole server.** With `require "azu/cql"` only the fiber that waits is
+**Waiting for SQLite's lock no longer stops the whole server.** With CQL 1.4.0 or newer only the fiber that waits is
 stopped; a `PRAGMA`, and a write outside WAL that meets readers, still stop the thread for a while. `PRAGMA busy_timeout`
 reads `0` on these connections; the setting itself works as before. See
 [CQL bridge](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock).
@@ -31845,7 +31850,7 @@ Every `run`, `multi` and `pipelined` is reported to `Azu::Instrumentation.on_red
 
 `require "azu/cql"` (opt-in, see [Database dashboard](/azu/reference/database-dashboard)) also connects Azu's request and
 response contracts to CQL models. It is plain compile-time code: no runtime reflection, no CQL patches beyond one
-method on `CQL::ActiveRecord::Validations`. Development and CI use released CQL 1.x (`~> 1.0`). The bridge mirrors public CQL types for applications that `include Azu`; private ORM helpers are deliberately excluded. The basic bridge still checks for the telemetry hooks introduced in 0.0.541; enabling request-cache diagnostics additionally requires the per-fiber tracker available in CQL 1.x. The dashboard keeps bound values and database error details out of what it shows unless `database.show_params` is on in development; hand-written SQL appears as written. See [what the tab shows of your data](/azu/reference/database-dashboard#what-the-tab-shows-of-your-data).
+method on `CQL::ActiveRecord::Validations`. Development and CI use released CQL 1.x (1.4.1 or newer). The bridge mirrors public CQL types for applications that `include Azu`; private ORM helpers are deliberately excluded. The basic bridge still checks for the telemetry hooks introduced in 0.0.541; enabling request-cache diagnostics additionally requires the per-fiber tracker available in CQL 1.x. The dashboard keeps bound values and database error details out of what it shows unless `database.show_params` is on in development; hand-written SQL appears as written. See [what the tab shows of your data](/azu/reference/database-dashboard#what-the-tab-shows-of-your-data).
 
 ```crystal
 require "sqlite3"
@@ -32035,10 +32040,10 @@ may see the success status and a truncated reply.
 
 SQLite lets one connection write at a time. A statement that finds the database locked is tried again until the
 connection's `busy_timeout` has passed (5 seconds by default, `c.sqlite.busy_timeout`), then raises
-`database is locked`. With `require "azu/cql"` only the fiber that waits is stopped. SQLite's own wait stops the whole
+`database is locked`. With CQL 1.4.0 or newer only the fiber that waits is stopped. SQLite's own wait stops the whole
 program, the fiber that holds the lock included (it is still used while a connection opens and switches the database to WAL).
 
-For that the bridge, or CQL itself in versions that do this, installs a busy handler on every SQLite connection that has a `busy_timeout`, so
+For that CQL installs a busy handler on every SQLite connection that has a `busy_timeout`, so
 `PRAGMA busy_timeout` reads `0`. Do not set the pragma yourself: it puts SQLite's own wait back. A transaction that
 reads first and writes later is still refused at once when another connection has written in between: run it again.
 
@@ -32343,7 +32348,7 @@ CQL (Crystal Query Language) is the ORM used with Azu for database operations. I
 `shard.yml`. Azu core does not depend on it; the optional bridge `require "azu/cql"` connects CQL to the dev dashboard
 (see [Database dashboard](/azu/reference/database-dashboard)).
 
-This page describes the CQL release Azu installs: its `shard.yml` accepts `cql >= 0.0.609`, so `shards install` takes the newest one, and CI compiles the examples below against it. For task-oriented guides see
+This page describes the CQL release Azu installs: its `shard.yml` asks for CQL 1.4.1 or a newer 1.x, so `shards install` takes the newest one, and CI compiles the examples below against it. For task-oriented guides see
 [Create Models](/azu/how-to/database/create-models),
 [Query Data](/azu/how-to/database/query-data), [Handle Transactions](/azu/how-to/database/handle-transactions)
 and [Run Migrations](/azu/how-to/database/run-migrations).
@@ -35573,6 +35578,8 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](/azu/how-to/errors/debug-exceptions#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](/azu/reference/api/mail#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
+| `GET {path}/mailbox/mail?id=<id>` | One [inbound mail](#inbound-mail-by-hand), for a browser on this machine; `part=text` shows its text, `part=body` is its HTML body alone |
+| `POST {path}/mailbox/receive`, `POST {path}/mailbox/again` | Processes a mail written in the Mailbox tab, or a kept one again |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
 | `GET {path}/mermaid.js` | The library that draws the charts, so nothing is loaded from outside the app |
@@ -35591,8 +35598,24 @@ These tabs show the opt-in subsystems when the app loads them:
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](/azu/reference/api/mail), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](/azu/reference/api/mail#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Storage | The services [`azu/storage`](/azu/reference/api/storage) knows, how many files the tables of [`azu/storage/cql`](/azu/reference/api/storage-records) hold, their size, how many are variants and how many are attached to nothing (counted once a minute), the programs that variants, previews and analysis need and whether they are installed, and the last 100 uploads, downloads, deletions, variants, previews and analyses: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
-| Mailbox | The mail others send, kept by [`azu/mailbox/cql`](/azu/reference/api/mailbox#keep-mail): how many mails have each status, the routes in order (what each takes in words, such as "an address", and its mailbox), the 50 newest mails (id, time, provider, status, mailbox, size) and what happened in this process. It says when there is no route, when mails are not queued, and when some wait for too long. Never an address, a subject or the pattern of a route. A worker is another process, so its work shows within a minute. The count next to the tab is the mails that failed here | `Dev::MailboxStore.instance` (200 kept), filled from `Instrumentation.on_inbound_mail` in development, and the database |
+| Mailbox | The mail others send, kept by [`azu/mailbox/cql`](/azu/reference/api/mailbox#keep-mail): how many mails have each status, the routes in order (what each takes in words, such as "an address", and its mailbox), the 50 newest mails (id, time, provider, status, mailbox, size) and what happened in this process. It says when there is no route, when mails are not queued, and when some wait for too long. It [opens, writes and runs](#inbound-mail-by-hand) a mail. The tab itself has never an address, a subject or the pattern of a route. A worker is another process, so its work shows within a minute. The count next to the tab is the mails that failed here | `Dev::MailboxStore.instance` (200 kept), filled from `Instrumentation.on_inbound_mail` in development, and the database |
 | Features | Every flag of [`azu/features`](/azu/reference/api/features): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. It [switches and creates flags](#settings-and-flags) | `Instrumentation.feature_flags`, set by `azu/features` |
+
+### Inbound mail by hand
+
+The Mailbox tab does three things with [inbound mail](/azu/reference/api/mailbox), so you can try a mailbox without a mail provider:
+
+| Action | What happens |
+| --- | --- |
+| **Receive it** | Keeps the mail you wrote (from, to, subject and text, or a whole pasted message of up to 1 MB) with the provider `dashboard`, and has its mailbox process it before the answer comes. No job is queued. The same pasted message a second time is not processed: run the kept one again |
+| **Run again** | Has the mailbox process a kept mail once more, also a delivered or bounced one. A mail that is being processed is left alone |
+| **Open** | Shows the mail on a page of its own: headers, text, the names and sizes of its files, and its HTML in a sandboxed frame that runs no script and loads nothing from elsewhere, so its sender does not learn that you opened it. Pictures inside the message are shown up to 5 MB in all |
+
+This runs your code on the app's database. When `MAIL_URL` really sends, the tab says so and asks first, since an answer of your
+mailbox reaches the sender you wrote. What the mailbox raised is shown to you there; the log has its class only.
+
+Opening a mail needs a browser on the machine that runs the app, at `localhost` or a loopback address; the two actions also need
+the dashboard's own page (see [Access](#behavior)).
 
 ### Tools
 
@@ -35719,7 +35742,7 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
   the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
 
-The runners, the panels' buttons, signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
+The runners, the panels' buttons, [inbound mail by hand](#inbound-mail-by-hand), signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
 address of another machine in `X-Forwarded-For` or `Forwarded`. Everyone else gets `403`. That includes a browser outside
 the container the app runs in.
@@ -36270,7 +36293,7 @@ Outside development the dashboard passes `{path}/sql` and `{path}/data` on like 
   put `?sslmode=require` in the URL yourself.
 * **SQLite defaults.** For a `sqlite3://` URL taken from `CQL.config`, the `c.sqlite` settings (`journal_mode` WAL,
   `foreign_keys` on, `busy_timeout` 5000, `synchronous`, `cache_size`) are appended the same way, so the schema opens
-  connections the way `CQL.build_schema` does. For most statements `busy_timeout` stops only the fiber that waits
+  connections the way `CQL.build_schema` does. For most statements `busy_timeout` stops only the fiber that waits, with CQL 1.4.0 or newer
   ([Waiting for SQLite's lock](/azu/reference/api/cql-bridge#waiting-for-sqlites-lock)). An explicit `uri` argument is used as given.
   Rows or fixtures that violate a foreign key fail with `FOREIGN KEY constraint failed`. Opt out with
   `CQL.configure { |c| c.sqlite.foreign_keys = false }` (or `busy_timeout`, `journal_mode`, ...), or per URL with
@@ -36419,7 +36442,7 @@ end
   open the dashboard at `localhost` or a loopback address only.
 * A table with no primary key has no order of its own unless you sort it, so its pages can repeat a row.
 * On PostgreSQL a dollar-quoted text (`$$...$$`) is refused: write it in single quotes.
-* `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
+* `azu/cql` needs CQL 0.0.609 or newer; Azu's `shard.yml` asks for 1.4.1, which is what CI tests. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:
 
