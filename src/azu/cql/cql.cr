@@ -29,7 +29,6 @@ require "./mapping"
 require "./validation"
 require "./request_cache"
 require "./middleware"
-require "./sqlite_lock_wait"
 
 # The dashboard is fed through CQL's event framework. `Telemetry.subscribe_transactions` and `Schema#pool_stats`
 # first shipped in CQL 0.0.541 (0.0.539 and older lack them), so that is the hard floor; `shard.yml` asks for `~> 1.0`,
