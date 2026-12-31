@@ -82,21 +82,26 @@ module Azu
       end
     end
 
-    @@real_random = 0
-
     # Runs the block with the machine's own randomness instead of the universe's. For work whose amount
     # depends on state kept between universes (opening a pooled connection): drawing from the seeded streams
     # there would make a seed play differently after other universes than on its own.
+    #
+    # Only the calling fiber draws real randomness. The block may wait on the outside world, and what other
+    # fibers draw meanwhile must still come from the seed: how long the wait takes is up to real time.
+    # A fiber spawned inside the block is another fiber too.
     def self.real_random(&)
-      @@real_random += 1
-      yield
-    ensure
-      @@real_random -= 1
+      fiber = Fiber.current
+      fiber.azu_sim_real_random += 1
+      begin
+        yield
+      ensure
+        fiber.azu_sim_real_random -= 1
+      end
     end
 
     # :nodoc:
     def self.real_random? : Bool
-      @@real_random > 0
+      Fiber.current.azu_sim_real_random > 0
     end
 
     # :nodoc:

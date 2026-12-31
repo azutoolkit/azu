@@ -9,6 +9,11 @@
 # moving the Crystal floor.
 
 class Fiber
+  # :nodoc:
+  #
+  # How many `Azu::Sim.real_random` blocks this fiber is inside.
+  property azu_sim_real_random : Int32 = 0
+
   # Counted so the simulator can tell when nothing is left to run (`World#settle`).
   def enqueue : Nil
     Azu::Sim.enqueues &+= 1

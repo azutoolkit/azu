@@ -99,5 +99,63 @@
       outsider.receive
       first.should eq second
     end
+
+    # This probe stands in for the one of `azu/sim/postgres`, which opens its connection inside `real_random` while
+    # the statement it asks about returns.
+    it "draws a task's randomness from the seed while the simulator is inside real_random" do
+      hooks = Azu::Sim.universe_start_hooks.size
+      drawn = [] of String
+      overlapped = 0
+      Azu::Sim.on_universe_start do |world|
+        world.lock_probe = -> do
+          Azu::Sim.real_random do
+            before = drawn.size
+            2_000.times do
+              break if drawn.size > before
+              Azu::Sim.real_sleep(1.millisecond)
+            end
+            overlapped += 1 if drawn.size > before
+          end
+          0
+        end
+      end
+
+      2.times do
+        result = ExternalSpec.run(9_u64) do |_|
+          Process.run("sleep", ["0.2"]) # long enough for the simulator to be in the probe on a busy machine
+          drawn << "#{rand(1_000_000)} #{Random::Secure.hex(8)}"
+        end
+        result.status.should eq "OK"
+      end
+      overlapped.should eq 2
+      drawn.first.should eq drawn.last
+    ensure
+      Azu::Sim.universe_start_hooks.pop if hooks && Azu::Sim.universe_start_hooks.size > hooks
+    end
+
+    it "gives real randomness to the task that asked for it, and to no other" do
+      seeded, real = [] of String, [] of String
+      2.times do
+        result = ExternalSpec.run(9_u64) do |_|
+          drawn, asked = Channel(Nil).new, Channel(Nil).new
+          spawn do
+            Azu::Sim.real_random do
+              asked.send(nil)
+              drawn.receive
+              real << Random::Secure.hex(8)
+            end
+            seeded << Random::Secure.hex(8)
+            asked.send(nil)
+          end
+          asked.receive
+          seeded << "#{rand(1_000_000)} #{Random::Secure.hex(8)}"
+          drawn.send(nil)
+          asked.receive
+        end
+        result.status.should eq "OK"
+      end
+      seeded.first(2).should eq seeded.last(2)
+      real.first.should_not eq real.last
+    end
   end
 {% end %}
