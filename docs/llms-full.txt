@@ -5993,11 +5993,6 @@ end
 
 Validate numbers with `gt`, `gte`, `lt`, `lte` and `eq`.
 
-::: warning
-Put all the rules of one field in one `validate` call: a second `validate` for the same field replaces the first, so
-`validate age, gt: 0` followed by `validate age, lt: 150` checks only `lt: 150`.
-:::
-
 ```crystal
 struct OrderLineRequest
   include Azu::Request
@@ -6071,6 +6066,47 @@ struct RegistrationRequest
   validate username, presence: true, size: 3..20
   validate password, presence: true, size: 8..128
   validate email, presence: true, match: /@/
+end
+```
+
+The rules can also stand in separate calls, which gives each its own message. A field takes each rule once: a second
+`size:` for `password` would stop the build.
+
+```crystal
+struct PasswordRequest
+  include Azu::Request
+
+  getter password : String
+
+  def initialize(@password = "")
+  end
+
+  validate password, size: 8..128, message: "must have 8 to 128 characters"
+  validate password, match: /\d/, message: "must have a digit"
+end
+```
+
+## Share rules with a subclass
+
+A subclass inherits the rules of its parent and can add its own. When it repeats a rule the parent has for a field, its
+version overrides that one rule; the others still run, and the parent does not change:
+
+```crystal
+class PersonRequest
+  include Azu::Request
+
+  getter age : Int32
+  getter name : String
+
+  def initialize(@age = 0, @name = "")
+  end
+
+  validate age, gt: 0, lt: 150
+  validate name, presence: true
+end
+
+class AdultRequest < PersonRequest
+  validate age, gt: 18 # checks gt: 18 and lt: 150, and name is still required
 end
 ```
 
@@ -20410,8 +20446,8 @@ end
 ### Comparisons
 
 Validate numbers and times with `gt`, `gte`, `lt`, `lte` and `eq`. The compared value must have the same kind of
-type as the field (an `Int32` field against an integer, a `Float64` field against a float). Put all rules for the
-same field in one `validate` call; a second `validate` call for the same field replaces the first.
+type as the field (an `Int32` field against an integer, a `Float64` field against a float). See
+[several calls for one field](#several-calls-for-one-field) for rules in separate calls.
 
 ```crystal
 struct AgeRequest
@@ -20509,6 +20545,70 @@ Raise when the request is invalid.
 ```crystal
 NamedRequest.new(name: "").validate! # raises Schema::Validation::ValidationError
 ```
+
+### Several calls for one field
+
+The rules of a field can stand in one `validate` call or in several; all of them are checked. Each call has its own
+`message:`. A module the type includes can add rules too.
+
+```crystal
+module Aged
+  macro included
+    validate age, lt: 150, message: "is too old"
+  end
+end
+
+struct MemberRequest
+  include Azu::Request
+  include Aged
+
+  getter age : Int32
+
+  def initialize(@age = 0)
+  end
+
+  validate age, gt: 0, message: "is too young"
+end
+
+MemberRequest.new(0).error_messages   # => ["is too young"]
+MemberRequest.new(150).error_messages # => ["is too old"]
+```
+
+A field takes each rule once. `validate age, gt: 0` and `validate age, gt: 1` in the same type stop the build, wherever
+the two stand (a [subclass](#subclasses) may override a rule): `age already has the rule gt; a field takes each rule once`.
+
+### Subclasses
+
+A subclass is checked against the rules of its parent as well as its own. A rule the parent already has for the field, such
+as a second `gt:`, overrides that one rule in the subclass: the parent's other rules for the field still run, with their
+messages, and the parent and its other subclasses do not change.
+
+```crystal
+class PersonRequest
+  include Azu::Request
+
+  getter age : Int32
+
+  def initialize(@age = 0)
+  end
+
+  validate age, gt: 0, lt: 150
+end
+
+class AdultRequest < PersonRequest
+  validate age, gt: 18 # checks gt: 18 and lt: 150
+end
+
+PersonRequest.new(10).valid? # => true
+AdultRequest.new(10).valid?  # => false
+AdultRequest.new(150).valid? # => false
+```
+
+The override is silent: nothing warns that the parent has the rule too. `gt:` and `gte:` are different rules, so `gte: 18`
+would run next to the parent's `gt: 0`. A subclass cannot drop a rule; move it from the parent to the subclasses that need it.
+
+The validators a parent registers with `use` always run for its subclasses too. The OpenAPI document describes each
+type by the rules that apply to it.
 
 ### Custom validators
 
@@ -22150,7 +22250,7 @@ A `Response::Error`.
 | `Lock.entries(app = App.default)` | `Array(Entry)` | Every contract, every `validate` rule and the OpenAPI document of `app`, sorted by symbol |
 | `Lock.to_json(app = App.default)` | `String` | `{"v": 1, "entries": [...]}`, one entry per line |
 | `Lock.contracts` | `Array(Entry)` | The contracts only |
-| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request` |
+| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request`. A subclass has entries for the rules it declares itself |
 
 An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 
@@ -22158,7 +22258,7 @@ An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 |---|---|---|
 | `expects`, `ensures` | `Account#withdraw expects[0]`, numbered per method in declaration order | The block, plus ` (old: balance)` for an `ensures` with a snapshot |
 | `invariant` | `Account invariant[0]` | The block, plus ` on deposit, withdraw` when it names methods |
-| `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}` |
+| `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}`. Those of several calls for the field are sorted and joined with `, ` |
 | `openapi` | `openapi` | The [OpenAPI document](/azu/reference/api/openapi) of the app, without `info` |
 
 ### Property cases: `Azu::Contract.properties` and `Azu::Contract.check`
@@ -24075,6 +24175,26 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+**A `validate` in a subclass no longer changes its parent.** The rules of a request contract were kept in one place for a
+class and all its subclasses, so the last `validate` for a field applied to every one of them, and `use` in a subclass
+registered the validator for the parent too. Each type now has its own. A subclass inherits its parent's rules, and a rule
+it repeats for a field overrides that one rule, for itself only. Check these:
+
+- If a parent or a sibling relied on a rule written in a subclass, write the rule there too.
+- A `validate` in a subclass replaced every rule of the parent for that field. The parent's other rules now run as well: with
+  `gt: 0, lt: 150` in the parent and `gt: 18` in the subclass, `lt: 150` applies too. To keep a rule away from a subclass,
+  move it from the parent to the subclasses that need it.
+- A subclass that includes `Azu::Request` once more was checked against its own rules only. It now inherits its parent's.
+- The OpenAPI document now includes the constraints of a subclass, which it left out, and the contracts lockfile has entries
+  for them: write it again after you update.
+
+See [Subclasses](/azu/reference/api/request#subclasses).
+
+**Rules for one field in separate `validate` calls all apply.** Before 1.30.3 the last call replaced the others, and since then
+a second call did not compile. Now only a rule the field already has, such as a second `gt:`, does not compile. If you come
+from a version before 1.30.3, rules that were dropped without a word are enforced. See
+[Several calls for one field](/azu/reference/api/request#several-calls-for-one-field).
 
 **Deleting a kept file needs the table `azu_storage_variant_records`.** `Blob#purge` now deletes the resized copies of an image
 too. The migration in [Storage records](/azu/reference/api/storage-records) and `azu storage:install` have always created the table; if you
@@ -40956,7 +41076,7 @@ description: Validate a request before your endpoint runs.
 ---
 
 {% hint style="warning" %}
-A second `validate` call for the same field replaces the first.
+A field takes each `validate` rule once: a second `size:` for it does not compile.
 {% endhint %}
 
 {% tabs %}
