@@ -394,7 +394,7 @@ module Azu
           "mount_events"      => mount_events.size.to_f,
           "unmount_events"    => unmount_events.size.to_f,
           "refresh_events"    => refresh_events.size.to_f,
-          "avg_component_age" => mount_events.compact_map(&.age_at_event).sum(&.total_seconds) / mount_events.size,
+          "avg_component_age" => mount_events.empty? ? 0.0 : mount_events.compact_map(&.age_at_event).sum(&.total_seconds) / mount_events.size,
         }
       end
     end
