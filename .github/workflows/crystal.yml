@@ -496,6 +496,13 @@ jobs:
         run: |
           tag="v$VERSION"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            # A tag made by hand, while this run was still testing, has the shard.yml of the release before it, and
+            # `shards` then warns that the version does not match the tag. Say so instead of passing.
+            tagged=$(git show "$tag:shard.yml" | sed -n 's/^version: //p')
+            if [ "$tagged" != "$VERSION" ]; then
+              echo "::error::$tag was not made by this job: its shard.yml says $tagged. Leave the tag; the next push that changes code releases a version that matches."
+              exit 1
+            fi
             echo "$tag exists already, nothing to release"
             exit 0
           fi
