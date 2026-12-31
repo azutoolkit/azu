@@ -29,6 +29,10 @@ it repeats for a field overrides that one rule, for itself only. Check these:
 
 See [Subclasses](api/request.md#subclasses).
 
+**With CQL older than 1.4.0, waiting for SQLite's lock stops the whole server again.** `azu/cql` no longer changes the
+`sqlite3` driver itself: CQL does the same since 1.4.0. If your app uses SQLite, update the `cql` shard to 1.4.0 or newer. See
+[CQL bridge](api/cql-bridge.md#waiting-for-sqlites-lock).
+
 **Rules for one field in separate `validate` calls all apply.** Before 1.30.3 the last call replaced the others, and since then
 a second call did not compile. Now only a rule the field already has, such as a second `gt:`, does not compile. If you come
 from a version before 1.30.3, rules that were dropped without a word are enforced. See
@@ -104,7 +108,7 @@ to reach the database or a validation rule and end in a `500`. Uploaded files ar
 **JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
 saw no values. A route whose hygiene settings list the allowed types still has to list them.
 
-**Waiting for SQLite's lock no longer stops the whole server.** With `require "azu/cql"` only the fiber that waits is
+**Waiting for SQLite's lock no longer stops the whole server.** With CQL 1.4.0 or newer only the fiber that waits is
 stopped; a `PRAGMA`, and a write outside WAL that meets readers, still stop the thread for a while. `PRAGMA busy_timeout`
 reads `0` on these connections; the setting itself works as before. See
 [CQL bridge](api/cql-bridge.md#waiting-for-sqlites-lock).

@@ -196,10 +196,10 @@ may see the success status and a truncated reply.
 
 SQLite lets one connection write at a time. A statement that finds the database locked is tried again until the
 connection's `busy_timeout` has passed (5 seconds by default, `c.sqlite.busy_timeout`), then raises
-`database is locked`. With `require "azu/cql"` only the fiber that waits is stopped. SQLite's own wait stops the whole
+`database is locked`. With CQL 1.4.0 or newer only the fiber that waits is stopped. SQLite's own wait stops the whole
 program, the fiber that holds the lock included (it is still used while a connection opens and switches the database to WAL).
 
-For that the bridge, or CQL itself in versions that do this, installs a busy handler on every SQLite connection that has a `busy_timeout`, so
+For that CQL installs a busy handler on every SQLite connection that has a `busy_timeout`, so
 `PRAGMA busy_timeout` reads `0`. Do not set the pragma yourself: it puts SQLite's own wait back. A transaction that
 reads first and writes later is still refused at once when another connection has written in between: run it again.
 
