@@ -18526,8 +18526,9 @@ Before you start: an app with the [CQL bridge](/azu/reference/api/cql-bridge), t
 [Keep mail](/azu/reference/api/mailbox#keep-mail), and an address that the sender of the mail can reach over HTTPS.
 
 ::: info
-So far azu receives mail and keeps it; every mail stays `pending`. Your code reads them from
-`Azu::Mailbox::InboundEmail`.
+With the Azu CLI, `azu mailbox:install` writes the tables, the initializer and the routes file, and
+`azu generate mailbox Support support@example.org` a mailbox with its route. Then go on with
+[your provider](#choose-a-secret).
 :::
 
 <div class="steps">
@@ -18567,6 +18568,7 @@ Each sender has a variable. Without it, its address answers 404.
 | Amazon SES | `/inbound/ses` | `MAILBOX_SES_TOPIC` |
 
 You make up the passwords: `openssl rand -hex 24` writes one. In production one of under 20 characters stops the start.
+Production also needs `MAIL_URL`, as for [sending email](/azu/how-to/mail/send-email): a mailbox may answer a mail.
 
 </div>
 
@@ -18694,7 +18696,10 @@ Postfix has a limit of its own, `message_size_limit`, 10 MB unless you change it
 ## Do something with it
 
 A kept mail is `pending` until a mailbox of yours processes it. [Route mail](/azu/reference/api/mailbox#route-mail) shows
-the class, the routes and the jobs.
+the class, the routes and the jobs. Without routes and jobs every mail stays `pending`.
+
+The CLI shows what became of them: `azu mailbox:list`. `azu mailbox:deliver mail.eml` has your mailbox process a mail from a
+file, without a server or a worker.
 
 ## When a mail does not arrive
 
@@ -23648,6 +23653,8 @@ JoobQ.configure do
   end
 end
 ```
+
+Put the `scheduler` block in the program that runs the worker: JoobQ starts a schedule in every process that loads it.
 
 | Job | Does |
 |---|---|
@@ -98763,7 +98770,7 @@ Git and GitHub and changes four things about review:
 - **A landing queue.** Approved work reaches the default branch as one tested commit per review. The branch never
   moves to a commit that was not tested.
 
-![The review page: intent, claims checked against the diff, what the policy needs, files ordered by risk](./assets/review.webp)
+![The overview of a review: where it stands, its intent, where its claims point, and what the policy needs](./assets/review.webp)
 
 ## How a change moves
 
@@ -99358,31 +99365,32 @@ commit" and leave "Into" empty for the default branch. Then say what the change 
 | Why | `New joiners reported the dead link.` |
 | Claims | `The runbook link points at the page that exists guides/onboarding.md:5` |
 
-Press **Open review**. The page says "Reading v1 from Git" for a moment, then shows the diff.
+Press **Open review**. The page says "Reading v1 from Git" for a moment, then shows the review.
 
 ## 3. Read it
 
-The review page puts things in the order worth reading:
+The line under the title says where the change stands ("Described", "Needs 1 approval") and its button leads to what to
+read first. The **Overview** puts things in the order worth reading:
 
 1. **What changes** and **Why**, as the author wrote them.
-2. **Claims**, grouped by where they point: at lines this revision changes (with a link to the line), outside
-   the diff, or at no line. Vintage checks only where the line is; whether the claim is true is yours to judge.
-3. **What v1 needs before it can land**: one line per requirement of the policy, with the rule that asks for it.
-4. The files, grouped as **Read closely**, **Logic** and **Mechanical**. This change touches only a Markdown
+2. **Claims**, each marked with where it points: **In diff** (with a link to the line), **Outside diff** or
+   **Unanchored**. Vintage checks only where the line is; whether the claim is true is yours to judge.
+3. **What v1 needs**, at the right: one line per requirement of the policy, with the rule that asks for it.
+4. On **Diff**, the files, grouped as **Read closely**, **Logic** and **Mechanical**. This change touches only a Markdown
    file, so it is "Low risk" and tagged "Comments and docs only".
 
-Press `]` to jump to the next hunk that needs a close read, and `J` / `K` to move between files. Click a line
+Press `]` to jump to the next hunk that needs a close read, and `J` / `K` to move between files. `V` marks a file as viewed. Click a line
 number to start a thread on that line.
 
 ## 4. Approve it
 
 The author cannot approve their own review, so sign in as the second member (a private window does). In the
-inbox the review sits under **Mechanical** with "Needs 1 approval".
+inbox the review sits under **Mechanical** with "Needs your approval".
 
-Open it. The **Approval** panel says "Waiting for approval" and, under the button, "Your approval completes it."
+Open it. The card **What v1 needs** says "Waiting for approval" and, under the button, "Your approval completes it."
 Press **Approve v1** (or `A`).
 
-The panel now says "Approved" with your name, and the **Landing** panel offers **Land V-...**.
+The card now says "Approved" with your name, and **Landing**, below it, offers **Land V-...**.
 
 ## 5. Land it
 
@@ -100034,26 +100042,52 @@ The **Inbox** lists the open reviews of the repositories you can read, riskiest 
 | Not read yet | The revision is still being read from Git |
 | Approved | Reviews that have what their policy asks |
 
-Each row says what the review still needs ("Needs @sec-team", "Needs 1 approval"), and "Conflicts with main" when
-it no longer merges. The repository filter
-narrows the list. `J` and `K` move between rows, `Enter` opens one.
+Each row carries one label, the first of these that applies:
+
+| Label | Means |
+| :--- | :--- |
+| Already on main, Did not land, Conflict, Proof failed | Something stopped it. Point at the label for the reason |
+| Landing | It is in line to land, or under test |
+| Agent working, Waiting for agent | Its agent has an instruction it has not answered yet |
+| Needs your approval | You can approve it now |
+| Ready to land, Approved | It has what its policy asks. "Ready to land" where Vintage lands it |
+| Needs @sec-team, Needs 1 approval | It waits for someone else |
+
+The views above the list count and filter by them: **Needs my review**, **Ready to land**, **Agent working**,
+**Blocked**, **Mine** and **All**. The repository filter narrows the list. `J` and `K` move between rows, `Enter` opens one.
+
+## Where the change stands
+
+The line under a review's title says how far the change is: "Described", "Proved" when it declares a
+[proof](/vintage/explanation/proofs), "Needs 2 approvals (@sec-team)", then its landing. Each word links to the place that says more. The button at its
+end is the one thing you can do next, for example **Review 5 risky hunks**.
+
+Below it the review has three parts. An address with `?tab=diff` or `?tab=activity` opens one of them.
+
+| Part | Holds | Keys |
+| :--- | :--- | :--- |
+| Overview | What the change is for, its claims, what it needs, its revisions | `G` `O` |
+| Diff | The changed files | `G` `D` |
+| Activity | Threads and everything that happened, oldest first | `G` `A` |
 
 ## Read in this order
 
-1. **Intent mismatch**, when there is one: a banner at the top says what the revision does beyond what the
-   review says, file by file. On an agent's review its button hands the agent the instruction to fix the
+1. **Intent mismatch**, when there is one: it is first on the overview and says what the revision does beyond what
+   the review says, file by file. On an agent's review its button hands the agent the instruction to fix the
    description or the diff.
 2. **What changes** and **Why**: what the author says the change is for. A review without them says so:
    read the diff with that in mind.
-3. **Claims**, in up to three groups: **At lines this revision changes** (each links to its line),
-   **Outside the diff** (the author points at a line the revision does not change; the link opens those lines,
-   read from Git, under the file) and **Pointing at no line**. Vintage never marks a claim as true.
-4. **What the revision needs before it can land**: one line per requirement, with the rule that asks for it
-   and, for a repository rule, the file it came from.
-5. **Required carefulness**, when there is a mismatch or a claim outside the diff: what to check before
-   approving, each with a link to the place. The ticks are yours, kept in your browser; they are a reading aid.
-6. **The files**, in the left column and in the page, grouped by risk. A file the mismatch is about, or one with
-   lines the author points at outside the diff, says so under its name:
+3. **Claims**, each with where it points: **In diff** (a line this revision changes, linked), **Outside diff** (a
+   line the revision does not change; the link opens those lines, read from Git) or **Unanchored** (no line).
+   Vintage never marks a claim as true.
+4. **What the revision needs**, at the right: one line per requirement, with the rule that asks for it and, for a
+   repository rule, the file it came from. The approval and the landing are on the same card.
+5. **Before you approve**, when there is a mismatch or a claim outside the diff: what to check, each with a link
+   to the place. The ticks are yours, kept in your browser; they are a reading aid.
+6. **What was checked and is fine**, folded to one line ("Matches its description · Proved · Merges cleanly"). It names
+   only checks that ran. A check that found something is not folded.
+7. **The diff**, its files grouped by risk. A file the mismatch is about, or one with lines the author points at
+   outside the diff, says so under its name:
 
 | Group | Risk | Tags |
 | :--- | :--- | :--- |
@@ -100063,7 +100097,7 @@ narrows the list. `J` and `K` move between rows, `Enter` opens one.
 
 Mechanical files are folded. A line above the diff counts the risky hunks ("5 risky hunks to read closely");
 **Go to the first** jumps there, and `]` / `[` step through them. [Risk and tags](/vintage/reference/risk-and-tags)
-says how each tag is decided.
+says how each tag is decided. [Read a diff](/vintage/how-to/review/read-a-diff) covers the rest of the diff.
 
 ## Approve a change that does more than it says
 
@@ -100075,12 +100109,18 @@ banner's: have the description say what the change does, or have the change do o
 
 ## Compare revisions
 
-The tabs at the top right choose what you read: `v1`, `v2`, or `v1 → v2`, which shows only what changed between
+The switch at the top right chooses what you read: `v1`, `v2`, or `v1 → v2`, which shows only what changed between
 two revisions. If the target branch moved in between, the page says that a file may also show changes that came
 from it.
 
 A new revision never replaces the diff you are reading: a notice offers it ("You are reading v1. v2 is the
 latest revision.").
+
+## Come back to a review
+
+When the latest revision is one you have not looked at, the page says so and offers the difference: "refactor-agent answered
+3 instructions in v2", or "This changed after you last reviewed it, at v1". You have looked at a revision once you
+approve it or comment while it is the latest. The offer goes away then.
 
 ## Large changes
 
@@ -100093,11 +100133,17 @@ one at a time with "Show this file".
 A thread is a conversation about one line of the change, or about the change as a whole.
 
 - **Start one on a line:** click its line number in the diff (`C` starts one too). Without JavaScript, use
-  **Start a thread** under the files and give the file and the line.
+  **Start a thread** on Activity and give the file and the line.
 - **About the whole change:** **Start a thread** with "The whole change".
 - **Reply:** anyone who can read the review can comment and reply. Comments are plain text, at most 10,000
-  characters. `Ctrl Enter` sends what you wrote.
+  characters.
+- **Send it now or with others:** **Add to batch** keeps the comment to yourself until you send them all together
+  ([Send several comments together](/vintage/how-to/review/instruct-an-agent#send-several-comments-together)). **Send now**, or **Note for
+  people** on an agent's review, posts it at once. `Ctrl Enter` adds it to the batch.
 - **Resolve or reopen:** whoever started the thread, the review's author and anyone with write access.
+
+A thread is drawn under its line on Diff and in the order of events on Activity, between the revisions, approvals and
+landings. There **Open**, **Instructions** and **Resolved** narrow the list, each with its count.
 
 A new revision moves threads with their lines. Vintage follows each line through the difference between the
 two revisions, renames included. When the line was rewritten or removed, the thread stays on the revision it
@@ -100139,6 +100185,26 @@ of the page you are typing in is left alone until you are done.
 
 A review page draws each changed file as a diff. You choose how it is laid out, and you can ask who last
 changed the lines a file's change touches.
+
+![The diff of a review: files by risk, a thread under its line, and the bar with the reading progress](../../assets/diff.webp)
+
+## Keep track of what you have read
+
+Tick **Viewed** in a file's header, or press `V`: the file folds, the next one opens, and the bar at the bottom counts
+"2 of 5 viewed". The marks are kept in your browser and nobody else sees them. They follow the change, not the
+revision: a file whose change is the same in the next revision stays viewed, and one that changed comes back.
+The marks need JavaScript.
+
+`F` hides the file list to give the code the whole width. On a narrow screen the list starts hidden.
+
+## Claims beside the code
+
+What the author claims about a line stands above that line, marked "Claim". It is there to be checked: Vintage
+only found that the line is in the change.
+
+**Threads and claims** in the bar at the bottom (`D`) lists all of them beside the diff, each linked to its line.
+The bar also steps through the risky hunks, leads to your pending comments and, when you may approve, approves the
+revision.
 
 ## One column or two
 
@@ -100437,10 +100503,10 @@ who can see it has to resolve it.
 
 ## Approve a revision
 
-On the review page, the **Approval** panel shows what the latest revision still needs: one row per requirement
-of the policy ("@sec-team 0 of 1", "Anyone with write access 0 of 1").
+On a review's overview, the card **What v2 needs** has one row per requirement of the policy ("@sec-team 0 of 1",
+"Anyone with write access 0 of 1") with the rule that asks for it.
 
-Press **Approve v2** (or `A`). The note under the button says what your approval does before you give it:
+Press **Approve v2** (or `A`), there or in the bar at the bottom of the diff. The note under the button says what your approval does before you give it:
 
 | Note | Meaning |
 | :--- | :--- |
@@ -100448,6 +100514,9 @@ Press **Approve v2** (or `A`). The note under the button says what your approval
 | "After yours it still needs 1 approval from @sec-team." | Other requirements stay open |
 | "It has what it needs. Yours is optional." | The policy is already satisfied |
 | "You are reading v1. Approval goes to v2, the latest." | Approvals are given to the latest revision |
+
+When the change does more than its review says, the button reads **Approve despite mismatch**. The one in the bar
+then only takes you to the card, where you confirm that you have read what the change does beyond its description.
 
 ## Who can approve
 
@@ -100502,7 +100571,8 @@ answers with a new revision, a reply, or the reason it could not.
 
 1. Start a thread on the line the instruction is about (click its line number), or reply in an existing one.
 2. Write what should change. Say what you want, not how to phrase the answer.
-3. Press **Instruct `<agent>`** instead of **Comment** (`I` opens the form ready to instruct).
+3. Press **Instruct `<agent>`** (`I` opens the form ready to instruct, and `Ctrl Enter` then sends it). **Note for
+   people** posts the comment without asking the agent for anything.
 
 The comment is marked "Instruction to `<agent>`", and the page confirms it: "Sent to `<agent>`." followed by
 where the agent stands. You need write access to the repository, and the review must be open and opened by an
@@ -100513,9 +100583,9 @@ agent. An instruction with the same words as one the agent has not answered yet 
 When you have more than one thing to say, collect the comments and send them in one go. The agent then gets
 them as one piece of work and answers with one revision, not one per comment.
 
-1. Write a comment as usual and press **Add to batch**. It is kept as a pending comment at its line, marked
+1. Write a comment as usual and press **Add to batch** (`Ctrl Enter`). It is kept as a pending comment at its line, marked
    "Pending". Only you see it. **Edit** and **Discard** are on each one.
-2. Open **`N` comments pending** at the top of the review (or scroll to the Threads section).
+2. Press **Send `N` comments** under the title or in the bar at the bottom. It opens them on Activity.
 3. Optionally write a **Summary**: what you think of the change as a whole. It is posted as the first thread.
 4. Press **Send to `<agent>`**, or **Post comments** to post them without instructing anyone. **Discard all**
    throws the pending comments away.
@@ -100527,6 +100597,10 @@ written on an earlier revision is posted on that revision.
 On a person's review there is no agent to send to; **Post comments** works the same.
 
 ## Follow what the agent does
+
+While the agent has something to answer, a line under the title says so on every part of the page: that its
+instructions are waiting, or that it is working, with its own last words. **Take it back** (**Take them back**)
+withdraws every instruction it has not answered yet. It needs write access.
 
 The thread shows where the instruction stands:
 
@@ -100556,7 +100630,7 @@ again. The instruction waits; do not send it a second time.
 
 Every thread folds to one row: where it points, who started it, its first line, the number of replies and how
 it stands. Open threads start open; resolved and outdated ones start folded. **Collapse all** and
-**Expand all** are at the top of the Threads section and in the command palette. A link to a thread opens it.
+**Expand all** are at the top of Activity and in the command palette. A link to a thread opens it.
 What you folded is remembered for the review while the browser tab is open.
 
 ## Delete a comment
@@ -100568,7 +100642,8 @@ one already answered can be deleted, and the revision it produced stays.
 
 ## Read the answer
 
-Choose `v2 → v3` at the top of the page to see only what changed in answer to you. The new revision needs its
+When the agent answered, the review says "`<agent>` answered 3 instructions in v3." and offers what changed since the
+revision you read. You can also choose `v2 → v3` at the top of the page. The new revision needs its
 approvals again.
 
 ## Three attempts per thread
@@ -101337,7 +101412,8 @@ repository cannot land anything.
 # When a landing fails
 
 A review that does not land stays open. Its **Landing** panel says "Did not land" or "Conflict" with the
-reason, and the repository's landing page lists it under **Did not land**. The default branch is never moved
+reason, and the repository's landing page lists it under **Did not land** with the reason, whether an agent was asked to
+repair it, and **Open to retry**. The default branch is never moved
 to a commit that failed.
 
 ## Find out why
@@ -101350,9 +101426,13 @@ to a commit that failed.
 | "The checks on `<commit>` did not finish within 60 minutes." | CI is slow, or a named check never reports |
 | "main could not be moved: the Git host refused the push. ..." | A branch protection rule or ruleset blocks the app |
 | "The Git host refused the commit to test: ..." | GitHub did not take the `vintage/landing/<n>` branch: the app lacks the Workflows permission, or a rule forbids what is in the commit |
-| "Nothing is left to land: main already has this change." | The same change reached the branch another way |
 
 The landing page's **Activity** has every step in order.
+
+## The branch already has the change
+
+"Nothing is left to land: main already has this change." is not a failure: the same change reached the branch another
+way. The landing page lists it apart, under **Already there**, and the inbox says "Already on main". Close the review.
 
 ## A batch of several
 
@@ -103089,7 +103169,7 @@ For someone a file is hidden from:
 - a sentence Vintage wrote that names the file (why an approval is needed, why a landing stopped, a notification)
   says “a hidden file” instead, and the risk's reason is left out;
 - they cannot approve a revision that changes it, alone or in a batch, and the inbox does not list it under
-  **Needs me**. A reviewer agent whose person cannot see every file is not asked, and its approval does not count.
+  **Needs my review**. A reviewer agent whose person cannot see every file is not asked, and its approval does not count.
 
 The Slack channel gets what someone in no team may see.
 
@@ -103527,18 +103607,24 @@ Every page works without them, and without JavaScript.
 | --- | --- |
 | `J`, `K` | Next and previous row |
 | `Enter` | Opens the row |
+| `G` then `R` | The reviews that need yours, in the inbox |
+| `G` then `M` | Your own and your agents' reviews, in the inbox |
 | `N` | New review, from the inbox |
 
 ## Review
 
 | Keys | Does |
 | --- | --- |
+| `G` then `O`, `D` or `A` | Opens the review's overview, diff or activity |
 | `J`, `K` | Next and previous file |
 | `]`, `[` | Next and previous risky hunk |
-| `A` | Approve |
+| `V` | Marks the file viewed, folds it and goes to the next one; again to take the mark back |
+| `F` | Shows or hides the file list |
+| `D` | Opens the threads and claims beside the diff |
+| `A` | Approve. On a change that does more than it says, goes to what you have to confirm first |
 | `C` | Start a thread |
 | `I` | Instruct the agent |
-| `Ctrl Enter` (`⌘ Enter` on a Mac) | Sends what you wrote |
+| `Ctrl Enter` (`⌘ Enter` on a Mac) | Presses the marked button of the form: **Add to batch**, or **Instruct** after `I` |
 
 ## See also
 

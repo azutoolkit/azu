@@ -614,7 +614,7 @@
 - [Trust your network's certificates](https://azutoolkit.org/docs/vintage/how-to/install/trust-network-certificates): Build and run Vintage on a network that re-signs HTTPS with its own certificate authority.
 - [Open a review](https://azutoolkit.org/docs/vintage/how-to/review/open-a-review): Open a review of a pushed branch or commit, state what it does, and add revisions.
 - [Read a review](https://azutoolkit.org/docs/vintage/how-to/review/read-a-review): Read a change in the order Vintage suggests, compare revisions and discuss lines in threads.
-- [Read a diff](https://azutoolkit.org/docs/vintage/how-to/review/read-a-diff): Read a change one column or two, and see who last changed the lines it rewrites.
+- [Read a diff](https://azutoolkit.org/docs/vintage/how-to/review/read-a-diff): Read a change in one column or two, keep track of the files you have read, and see who last changed a line.
 - [Search code](https://azutoolkit.org/docs/vintage/how-to/review/search-code): Find text in the code of every repository you can read, or in a review's code as the change leaves it.
 - [Check changes against your invariants](https://azutoolkit.org/docs/vintage/how-to/review/check-against-invariants): Have a model of your choice read each change against your repository's INVARIANTS.md and point at what may break one.
 - [Resolve conflicts](https://azutoolkit.org/docs/vintage/how-to/review/resolve-conflicts): See both sides of each conflict, who changed the target branch's side and why, and resolve it.
