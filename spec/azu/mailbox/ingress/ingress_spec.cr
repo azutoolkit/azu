@@ -242,9 +242,10 @@ describe "Azu::Mailbox.app" do
 
     it "is shared by processes with Redis" do
       name = Random::Secure.hex(8)
-      one, two = Array.new(2) { Mailbox::Replays::Redis.new(Azu::Redis.acquire) }
+      client = Azu::Redis.acquire(Azu::Redis::Config.new(url: ENV.fetch("AZU_TEST_REDIS_URL", "redis://localhost:6379/0")))
+      one, two = Array.new(2) { Mailbox::Replays::Redis.new(client) }
       {one.fresh?(name, "1"), two.fresh?(name, "1"), two.fresh?(name, "2")}.should eq({true, true, false})
-      Azu::Redis.acquire.run { |redis| redis.ttl(Azu::Redis.acquire.key("azu:mailbox:token:#{name}")) }.should be_close(600, 5)
+      client.run { |redis| redis.ttl(client.key("azu:mailbox:token:#{name}")) }.should be_close(600, 5)
     end
   end
 
