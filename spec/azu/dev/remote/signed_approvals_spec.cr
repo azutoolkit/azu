@@ -1,0 +1,141 @@
+require "../../../spec_helper"
+require "./signing"
+
+private alias Remote = Azu::Dev::Remote
+
+private def approvals(pair : SignedPair, & : Remote::SignedApprovals ->) : Remote::Approvals
+  settings = Remote::Configuration.new(enabled: true)
+  settings.url = SignedPair::TARGET
+  settings.signed do |people|
+    people.asker "ana", pair.ana.line
+    people.approver "sam", pair.sam.line
+    yield people
+  end
+  settings.approvals.not_nil!
+end
+
+private def approvals(pair : SignedPair) : Remote::Approvals
+  approvals(pair) { }
+end
+
+describe Azu::Dev::Remote::SignedApprovals do
+  it "lets the person in whom the approver named, until the time that was signed" do
+    pair = SignedPair.new
+    with_fake_clock do |clock|
+      list = approvals(pair)
+      token = pair.token
+      grant = list.grant(token).should_not be_nil
+      {grant.person, grant.scopes, grant.jkt, grant.ends_at}.should eq({"ana", ["dashboard:observe"], pair.session.jkt, Azu::Clock.now.at_beginning_of_second + 60.minutes})
+      grant.details.values_at("approver", "reason", "ticket", "approver_key", "person_key").should eq({"sam", "Checkout answers 500", "OPS-7", pair.sam.fingerprint, pair.ana.fingerprint})
+      clock.advance(60.minutes)
+      list.grant(token).should be_nil
+    end
+  end
+
+  it "takes a new session key for the same approval, so that a crashed client connects again" do
+    pair = SignedPair.new
+    list = approvals(pair)
+    document = pair.approval
+    other = SigningKey.new
+    list.grant(pair.token(document)).try(&.jkt).should eq pair.session.jkt
+    list.grant(pair.token(document, key: other)).try(&.jkt).should eq other.jkt
+  end
+
+  it "refuses everything else" do
+    pair = SignedPair.new
+    stranger = SigningKey.new
+    ben = SigningKey.new
+    list = approvals(pair) { |people| people.asker "ben", ben.line; people.asker "sam", pair.sam.line }
+    now = Azu::Clock.now
+    changed = pair.token.split('.')
+    changed[0] = Base64.urlsafe_encode(pair.approval(minutes: 120), padding: false)
+    {
+      "an approver who is not listed"     => pair.token(by: stranger),
+      "an asker who approves"             => pair.token(pair.approval(approver: "ben"), by: ben),
+      "the approver under another name"   => pair.token(pair.approval(approver: "ben")),
+      "approving for oneself"             => pair.token(pair.approval(person: "sam", key: pair.sam.fingerprint), connects: pair.sam),
+      "a text that was changed"           => changed.join('.'),
+      "another person's key"              => pair.token(connects: ben),
+      "a key nobody listed"               => pair.token(connects: stranger),
+      "another key of the person"         => pair.token(pair.approval(key: ben.fingerprint)),
+      "another deployment"                => pair.token(pair.approval(url: "https://ledger-staging.example.com")),
+      "a session for another deployment"  => pair.token(url: "https://ledger-staging.example.com"),
+      "a session for another approval"    => pair.token(about: pair.approval(reason: "Something else")),
+      "a signature made for Git"          => pair.token(namespaces: {"git", "azu-dashboard-session"}),
+      "a session signed as an approval"   => pair.token(namespaces: {"azu-dashboard-approval", "azu-dashboard-approval"}),
+      "an approval that is over"          => pair.token(pair.approval(at: now - 61.minutes)),
+      "an approval of tomorrow"           => pair.token(pair.approval(at: now + 1.day)),
+      "one that is longer than allowed"   => pair.token(pair.approval(minutes: 241)),
+      "one that ends later than it says"  => pair.token(pair.approval(ends_at: (now + 3.hours).to_unix)),
+      "one without an end"                => pair.token(pair.approval(ends_at: Int64::MAX)),
+      "an answer to an old question"      => pair.token(pair.approval(asked_at: (now - 5.hours).to_unix)),
+      "an answer before the question"     => pair.token(pair.approval(asked_at: (now + 1.minute).to_unix)),
+      "no reason"                         => pair.token(pair.approval(reason: " ")),
+      "a reason that would draw on a log" => pair.token(pair.approval(reason: "ok\e[2K")),
+      "a version nobody knows"            => pair.token(pair.approval(v: 2)),
+      "a field nobody knows"              => pair.token(pair.approval(instance: "web-1")),
+      "nothing"                           => "",
+      "three parts"                       => pair.token.rpartition('.')[0],
+      "text that is no base64"            => "%.%.%.%",
+    }.each { |what, token| {what, list.grant(token)}.should eq({what, nil}) }
+    list.grant(pair.token).should_not be_nil
+  end
+
+  it "wants a touch when it was told to" do
+    pair = SignedPair.new(hardware: true)
+    list = approvals(pair, &.require_touch=(true))
+    list.problem.should be_nil
+    list.grant(pair.token).should_not be_nil
+    list.grant(pair.token(touched: false)).should be_nil
+    approvals(pair).grant(pair.token(touched: false)).should_not be_nil
+  end
+
+  it "forgets an approval that an approver takes back" do
+    pair = SignedPair.new
+    list = approvals(pair)
+    token, other = pair.token, pair.token(pair.approval(reason: "Another one"))
+    list.revoke(pair.revocation(token, by: pair.ana)).should be_nil
+    list.revoke(pair.revocation(token, url: "https://ledger-staging.example.com")).should be_nil
+    list.revoke("x.y").should be_nil
+    list.grant(token).should_not be_nil
+    list.revoke(pair.revocation(token)).should eq "sam"
+    list.grant(token).should be_nil
+    list.grant(other).should_not be_nil
+  end
+
+  it "asks the app whether an approval was taken back, and shows nothing when it cannot say" do
+    pair = SignedPair.new
+    answers = [false, true]
+    asked = [] of String
+    list = approvals(pair) do |people|
+      people.revoked { |id| asked << id; answers.empty? ? raise("no database") : answers.shift }
+    end
+    with_fake_clock do |clock|
+      token = pair.token
+      3.times { list.grant(token).should_not be_nil }
+      asked.should eq [Digest::SHA256.hexdigest(Base64.decode(token.split('.')[0]))]
+      clock.advance(15.seconds)
+      list.grant(token).should be_nil
+      clock.advance(15.seconds)
+      expect_raises(Remote::Unavailable) { list.grant(token) }
+    end
+  end
+
+  it "says at boot what is wrong with the list" do
+    pair = SignedPair.new
+    settings = Remote::Configuration.new(enabled: true)
+    settings.url = SignedPair::TARGET
+    settings.problem.to_s.should contain "say who may approve"
+    settings.signed { }
+    settings.problem.to_s.should contain "nobody may ask"
+    settings.signed(&.asker("ana", pair.ana.line))
+    settings.problem.to_s.should contain "nobody may approve"
+    settings.signed { |people| people.asker "ana", pair.ana.line; people.approver "sam", pair.ana.line }
+    settings.problem.to_s.should contain "another name"
+    settings.signed { |people| people.asker "ana", pair.ana.line; people.approver "ana", pair.ana.line }
+    settings.problem.to_s.should contain "nobody else can approve what ana asks"
+    settings.signed { |people| people.asker "ana", pair.ana.line; people.approver "sam", pair.sam.line; people.require_touch = true }
+    settings.problem.to_s.should contain "hardware token"
+    expect_raises(ArgumentError, /"sam".*ssh-rsa/) { settings.signed(&.approver("sam", "ssh-rsa AAAA")) }
+  end
+end

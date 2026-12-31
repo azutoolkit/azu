@@ -1,6 +1,7 @@
 require "http/server"
 require "http/server/handlers/compress_handler"
 require "../dashboard_pages"
+require "./dpop_proof"
 require "./sessions"
 
 module Azu
@@ -13,12 +14,15 @@ module Azu
       #     POST   /session                     starts a session
       #     DELETE /session                     ends it
       #     GET    /dev-dashboard...            the dashboard
+      #     POST   /revocations                 takes an approval back; the body is what an approver signed
       class Server
         include HTTP::Handler
         include Handler::DashboardPages
 
         WELL_KNOWN = "/.well-known/azu-dashboard"
-        MAX_TOKEN  = 4096
+        MAX_TOKEN  = 8192
+        # Refused proofs and approvals name this scheme.
+        CHALLENGE = %(DPoP realm="azu-dashboard", error="%s", algs="EdDSA")
 
         getter path : String = Handler::DevDashboard::DEFAULT_PATH
         getter errors : ErrorStore = ErrorStore.instance
@@ -36,8 +40,8 @@ module Azu
           @settings = @config.remote_dashboard
           @instance = "#{System.hostname.gsub(/[^A-Za-z0-9-]/, "-")[0, 40]}-#{Random::Secure.hex(4)}"
           @sessions = Sessions.new(@config)
-          @introspection = Introspection.new(@settings)
-          @verifier = @settings.verifier(@instance)
+          @approvals = @settings.approvals || raise ArgumentError.new("Nobody decides who may look (config.remote_dashboard.signed)")
+          @proofs = Proofs.new("#{@settings.url}/#{@instance}")
         end
 
         def call(context : HTTP::Server::Context) : Nil
@@ -47,6 +51,7 @@ module Azu
           headers["Referrer-Policy"] = "no-referrer"
           return refuse(context, 404, "off", "The remote dashboard is off") if closed? || !@settings.enabled?
           return introduce(context) if context.request.path == WELL_KNOWN && context.request.method == "GET"
+          return take_back(context) if context.request.path == "/revocations" && context.request.method == "POST"
 
           if grant = granted(context)
             Azu.with_scope(@app, @config) { route(context, grant) }
@@ -58,11 +63,29 @@ module Azu
         end
 
         def forget : Nil
-          @introspection.forget
+          @approvals.forget
         end
 
         private def introduce(context : HTTP::Server::Context) : Nil
-          respond_json(context, 200, {v: 1, url: @settings.url, app: @settings.app_name, instance: @instance, path: @path})
+          respond_json(context, 200, {v: 1, url: @settings.url, app: @settings.app_name, instance: @instance, path: @path,
+                                      time: Clock.now.to_unix, approval: @approvals.kind, hints: @approvals.hints})
+        end
+
+        # The signature says who it is from, so no token is needed.
+        private def take_back(context : HTTP::Server::Context) : Nil
+          text = context.request.body.try { |body| IO::Sized.new(body, MAX_TOKEN).gets_to_end } || ""
+          unless who = @approvals.revoke(text)
+            return refuse(context, 403, "not_revoked", "This is not signed by somebody who may approve for #{@settings.url}")
+          end
+          Azu.with_scope(@app, @config) { @sessions.recheck { |grant| still?(grant) } }
+          LOG.warn { "An approval of the remote dashboard was taken back by #{who}" }
+          context.response.status_code = 204
+        end
+
+        private def still?(grant : Grant) : Bool
+          !@approvals.grant(grant.token).nil?
+        rescue Unavailable
+          false
         end
 
         # The approval the request comes with, or nil after it was refused.
@@ -70,29 +93,29 @@ module Azu
           token = context.request.headers["Authorization"]?.try(&.lchop?("DPoP "))
           return unauthorized(context, "invalid_token") unless token && 0 < token.bytesize <= MAX_TOKEN
 
-          grant = Grant.from(token, @introspection.claims(token), @settings.url)
-          unless grant
+          grant = @approvals.grant(token)
+          unless grant && grant.observe?
             @sessions.revoke(token)
             return unauthorized(context, "invalid_token")
           end
           grant if proved?(context, grant)
         rescue ex : Unavailable
           LOG.warn { ex.message }
-          refuse(context, 503, "authority_unavailable", "Authority could not be asked whether this approval still holds")
+          refuse(context, 503, "approval_unavailable", "Whether this approval still stands could not be found out")
         end
 
         private def proved?(context : HTTP::Server::Context, grant : Grant) : Bool
-          Auth::DPoP.offer_nonce(context)
-          @verifier.call(context.request, grant.token, grant.claims)
+          @proofs.check(context.request, grant.token, grant.jkt)
           true
-        rescue ex
-          unauthorized(context, Auth::DPoP.nonce_required?(ex) ? "use_dpop_nonce" : "invalid_dpop_proof")
+        rescue ex : Proofs::Refused
+          LOG.info { "A proof was refused: #{ex.message}" }
+          unauthorized(context, "invalid_dpop_proof")
           false
         end
 
         private def unauthorized(context : HTTP::Server::Context, code : String) : Nil
-          context.response.headers["WWW-Authenticate"] = Auth::DPoP.challenge("azu-dashboard", code)
-          refuse(context, 401, code, "This needs a token that was approved for #{@settings.url}, and a proof for this instance")
+          context.response.headers["WWW-Authenticate"] = CHALLENGE % code
+          refuse(context, 401, code, "This needs an approval for #{@settings.url}, and a proof for this instance")
         end
 
         private def refuse(context : HTTP::Server::Context, status : Int32, code : String, message : String) : Nil

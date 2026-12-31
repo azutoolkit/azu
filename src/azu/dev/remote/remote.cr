@@ -1,7 +1,7 @@
 # The dev dashboard of a deployed app, for a person whom a manager let in for a while. **Read-only.**
 #
-# Opt in with `require "azu/dev/remote"` after `require "azu"` and `require "authly"`, configure who decides
-# (`config.remote_dashboard`), record who looked (`config.on_audit`), and start the process with
+# Opt in with `require "azu/dev/remote"` after `require "azu"`, list who may ask and who may approve
+# (`config.remote_dashboard.signed`), record who looked (`config.on_audit`), and start the process with
 # `REMOTE_DASHBOARD_ENABLED=true`. `App#start` then also listens on a private address (127.0.0.1:7070), on a thread of its
 # own, and `azu connect --dashboard` reaches it over SSH, a VPN or a port-forward.
 #

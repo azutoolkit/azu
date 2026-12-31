@@ -2,7 +2,9 @@ require "openssl"
 require "socket"
 require "uri"
 require "../../../azu"
-require "../../auth/dpop"
+require "./approvals"
+require "./oauth_approvals"
+require "./signed_approvals"
 
 module Azu
   module Dev
@@ -12,11 +14,8 @@ module Azu
       # It is on only when the app requires this file and the process has `REMOTE_DASHBOARD_ENABLED=true`: code alone does
       # not turn it on.
       class Configuration
-        # How long an approval is believed before Authority is asked again.
-        TRUSTED_FOR = 15.seconds
-
-        # The name of this deployment: the `aud` a token must have, and what a proof is signed for. Nothing needs to answer
-        # there. Give production and staging different ones, or a token for one opens the other. `REMOTE_DASHBOARD_URL`.
+        # The name of this deployment: what an approval is for, and what a proof is signed for. Nothing needs to answer
+        # there. Give production and staging different ones, or an approval for one opens the other. `REMOTE_DASHBOARD_URL`.
         property url : String = ENV.fetch("REMOTE_DASHBOARD_URL", "")
 
         # What the page calls the app, the host of `url` when not set.
@@ -30,11 +29,8 @@ module Azu
         property tls_cert : String? = ENV["REMOTE_DASHBOARD_TLS_CERT"]?.presence
         property tls_key : String? = ENV["REMOTE_DASHBOARD_TLS_KEY"]?.presence
 
-        # The Authority that approved the session, and this app's credentials there, with which it asks whether a token
-        # is still good. `REMOTE_DASHBOARD_AUTHORITY`, `REMOTE_DASHBOARD_CLIENT_ID`, `REMOTE_DASHBOARD_CLIENT_SECRET`.
-        property authority : String = ENV.fetch("REMOTE_DASHBOARD_AUTHORITY", "")
-        property client_id : String = ENV.fetch("REMOTE_DASHBOARD_CLIENT_ID", "")
-        setter client_secret : String = ENV.fetch("REMOTE_DASHBOARD_CLIENT_SECRET", "")
+        # Who decides (`signed`, `oauth`, or your own). With `REMOTE_DASHBOARD_ISSUER` in the environment it is that OAuth server.
+        property approvals : Approvals?
 
         # People who may look at one instance at a time.
         property max_sessions : Int32 = 2
@@ -48,12 +44,22 @@ module Azu
         # Also note the line of the app that sent each statement while somebody watches. It walks the stack every time.
         property? call_sites : Bool = false
 
-        # Checks the proof that comes with a token; Authly's when it is loaded.
-        setter verifier : Auth::DPoP::Verifier?
-
         getter? enabled : Bool
 
         def initialize(@enabled : Bool = ENV["REMOTE_DASHBOARD_ENABLED"]? == "true")
+          ENV["REMOTE_DASHBOARD_ISSUER"]?.presence.try { |issuer| oauth(issuer) }
+        end
+
+        # Approvals that a person on your list signs with their SSH key. See `SignedApprovals`.
+        def signed(& : SignedApprovals ->) : Nil
+          approvals = SignedApprovals.new(self)
+          yield approvals
+          @approvals = approvals
+        end
+
+        # Approvals of an OAuth server, such as Authority. See `OAuthApprovals`.
+        def oauth(issuer : String, client_id : String = ENV.fetch("REMOTE_DASHBOARD_CLIENT_ID", ""), client_secret : String = ENV.fetch("REMOTE_DASHBOARD_CLIENT_SECRET", "")) : Nil
+          @approvals = OAuthApprovals.new(self, issuer, client_id, client_secret)
         end
 
         # Ends every session, and lets nobody in until the process starts again.
@@ -65,19 +71,8 @@ module Azu
           @app_name || URI.parse(url).host || url
         end
 
-        # :nodoc:
-        def client_secret : String
-          @client_secret
-        end
-
-        # The secret is not for a log.
         def inspect(io : IO) : Nil
           io << "#<Azu::Dev::Remote::Configuration " << url << " on " << host << ':' << port << '>'
-        end
-
-        # :nodoc:
-        def verifier(instance : String) : Auth::DPoP::Verifier
-          @verifier || Auth::DPoP.authly_verifier("#{url}/#{instance}")
         end
 
         # :nodoc:
@@ -91,12 +86,11 @@ module Azu
 
         # What is wrong with it, as a sentence; nil when the listener may start.
         def problem : String?
-          address_problem || listener_problem || authority_problem || verifier_problem
+          address_problem || listener_problem || approvals_problem
         end
 
         private def address_problem : String?
-          return "REMOTE_DASHBOARD_URL must name this deployment, as https://ledger-production.example.com" unless origin?(url)
-          "REMOTE_DASHBOARD_AUTHORITY must be the https address of your Authority" unless origin?(authority)
+          "REMOTE_DASHBOARD_URL must name this deployment, as https://ledger-production.example.com" unless Configuration.origin?(url)
         end
 
         private def listener_problem : String?
@@ -111,19 +105,15 @@ module Azu
           "REMOTE_DASHBOARD_HOST must be an address of this machine, as 127.0.0.1, not a name: #{host}"
         end
 
-        private def authority_problem : String?
-          "REMOTE_DASHBOARD_CLIENT_ID and REMOTE_DASHBOARD_CLIENT_SECRET are missing: the app asks Authority with them whether an approval still holds" if client_id.empty? || client_secret.empty?
+        private def approvals_problem : String?
+          approvals = @approvals || return "say who may approve: `config.remote_dashboard.signed { |people| ... }`"
+          approvals.problem
         end
 
-        private def verifier_problem : String?
-          verifier("boot")
-          nil
-        rescue ArgumentError
-          "add the authly shard (2.3.0 or later) and `require \"authly\"`: it checks the proof of each request"
-        end
-
+        # :nodoc:
+        #
         # An address without a path. Plain http only for this machine.
-        private def origin?(address : String) : Bool
+        def self.origin?(address : String) : Bool
           uri = URI.parse(address)
           return false unless (host = uri.host.presence) && uri.path.empty? && uri.query.nil? && uri.userinfo.nil? && uri.fragment.nil?
           uri.scheme == "https" || (uri.scheme == "http" && host.in?("localhost", "127.0.0.1", "[::1]"))

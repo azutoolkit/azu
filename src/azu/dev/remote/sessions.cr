@@ -91,6 +91,12 @@ module Azu
           @lock.synchronize { @open.find { |session| session.digest == digest }.try { |session| close(session, "revoked") } }
         end
 
+        # Ends the sessions whose approval no longer stands.
+        def recheck(& : Grant -> Bool) : Nil
+          over = @lock.synchronize { @open.dup }.reject { |session| yield session.grant }
+          over.each { |session| self.end(session, "revoked") }
+        end
+
         def sweep : Nil
           @lock.synchronize do
             @open.dup.each { |session| session.over?(settings.idle).try { |reason| close(session, reason) } }
@@ -113,7 +119,7 @@ module Azu
         private def record(action : String, session : Session, outcome : Instrumentation::AuditOutcome, client : String?, reason : String? = nil) : Nil
           grant = session.grant
           event = Instrumentation::AuditEvent.new(action, reason ? "DELETE" : "POST", nil, "/session", identity(grant), 200, outcome,
-            reason, Clock.instant - session.started, session.id, client)
+            reason, Clock.instant - session.started, session.id, client, grant.details)
           LOG.info &.emit(action, session: session.id, person: grant.subject, scope: grant.scopes.join(' '), ends_at: grant.ends_at.to_rfc3339, reason: reason)
           Remote.on_first_thread { @config.emit_audit!(event) }
         end

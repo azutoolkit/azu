@@ -1,5 +1,6 @@
 require "../../spec_helper"
 require "../../../src/azu/dev/remote/remote"
+require "./remote/signing"
 
 private alias Remote = Azu::Dev::Remote
 
@@ -14,7 +15,7 @@ private class Authority
   getter port : Int32
   @answers = {} of String => String
 
-  def initialize
+  def initialize(@jkt : String)
     @server = HTTP::Server.new do |context|
       @asked += 1
       @credentials << context.request.headers["Authorization"]?
@@ -27,7 +28,7 @@ private class Authority
   end
 
   def approve(token : String, **claims) : Nil
-    given = {active: true, sub: "user-1", username: "Ada", scope: "dashboard:observe", aud: TARGET, exp: 1.hour.from_now.to_unix, cnf: {jkt: "key-1"}}
+    given = {active: true, sub: "user-1", username: "Ada", scope: "dashboard:observe", aud: TARGET, exp: 1.hour.from_now.to_unix, cnf: {jkt: @jkt}}
     @answers[token] = given.merge(claims).to_json
   end
 
@@ -53,13 +54,17 @@ private struct BoomEndpoint
 end
 
 private class Site
-  getter authority = Authority.new
+  getter key : SigningKey
+  getter authority : Authority
   getter events = [] of Azu::Instrumentation::AuditEvent
   property? audit_broken = false
   getter app : Azu::App
   getter config : Azu::Configuration
 
-  def initialize
+  # Asks an OAuth server, or has signed approvals of *pair*.
+  def initialize(pair : SignedPair? = nil)
+    @key = pair.try(&.session) || SigningKey.new
+    @authority = Authority.new(@key.jkt)
     @config = Azu::Configuration.new
     @config.env = Azu::Environment::Production
     @config.host, @config.port = "127.0.0.1", 0
@@ -71,10 +76,10 @@ private class Site
     end
     settings = Remote::Configuration.new(enabled: true)
     settings.url, settings.host, settings.port = TARGET, "127.0.0.1", 0
-    settings.authority, settings.client_id, settings.client_secret = "http://127.0.0.1:#{@authority.port}", "ledger", "app-secret"
-    # what Authly's check does with the key, without the signature
-    settings.verifier = ->(request : HTTP::Request, _token : String, claims : Hash(String, JSON::Any)) do
-      raise "bad proof" unless request.headers["DPoP"]? == Azu::Auth::DPoP.bound_key(claims)
+    if pair
+      settings.signed { |people| people.asker "ana", pair.ana.line; people.approver "sam", pair.sam.line }
+    else
+      settings.oauth("http://127.0.0.1:#{@authority.port}", "ledger", "app-secret")
     end
     @config.remote_dashboard = settings
     @app = Azu::App.new(@config)
@@ -85,11 +90,13 @@ private class Site
     @app.remote_dashboard || raise "no listener"
   end
 
-  def ask(method : String, path : String, token : String? = "good", proof : String? = "key-1") : HTTP::Client::Response
+  def ask(method : String, path : String, token : String? = "good", key : SigningKey? = @key, body : String? = nil) : HTTP::Client::Response
     headers = HTTP::Headers.new
     token.try { |value| headers["Authorization"] = "DPoP #{value}" }
-    proof.try { |value| headers["DPoP"] = value }
-    HTTP::Client.exec(method, "http://#{listener.address}#{path}", headers)
+    if token && key
+      headers["DPoP"] = key.proof(method, "#{TARGET}/#{listener.server.instance}#{path.partition('?')[0]}", token)
+    end
+    HTTP::Client.exec(method, "http://#{listener.address}#{path}", headers, body)
   end
 
   def visit(path : String) : Nil
@@ -102,8 +109,8 @@ private class Site
   end
 end
 
-private def with_site(&)
-  site = Site.new
+private def with_site(pair : SignedPair? = nil, &)
+  site = Site.new(pair)
   ended = Channel(Nil).new(1)
   spawn do
     site.app.start(defaults: true, signals: false, teardown: false)
@@ -145,6 +152,42 @@ describe Azu::Dev::Remote do
     end
   end
 
+  it "lets a person in with an approval that somebody signed, and writes down who and why" do
+    pair = SignedPair.new
+    with_site(pair) do |site|
+      well_known = JSON.parse(site.ask("GET", Remote::Server::WELL_KNOWN, nil).body)
+      well_known["approval"].should eq "signed"
+      well_known["hints"]["max_minutes"].should eq "240"
+      (Time.unix(well_known["time"].as_i64) - Time.utc).abs.should be < 5.seconds
+
+      token = pair.token
+      session = site.ask("POST", "/session", token)
+      {session.status_code, JSON.parse(session.body)["person"].as_s}.should eq({201, "ana"})
+      site.ask("GET", "/dev-dashboard", token).body.should contain "Read-only for ana"
+      details = site.events.first.details
+      {details["approver"], details["reason"], details["ticket"]}.should eq({"sam", "Checkout answers 500", "OPS-7"})
+
+      error_of(site.ask("POST", "/session", pair.token(by: SigningKey.new))).should eq({401, "invalid_token"})
+      error_of(site.ask("POST", "/session", pair.token(pair.approval(scope: "dashboard:data")))).should eq({401, "invalid_token"})
+    end
+  end
+
+  it "ends the session at once when an approver takes the approval back" do
+    pair = SignedPair.new
+    with_site(pair) do |site|
+      token = pair.token
+      site.ask("POST", "/session", token).status_code.should eq 201
+      error_of(site.ask("POST", "/revocations", nil, body: pair.revocation(token, by: pair.ana))).should eq({403, "not_revoked"})
+      error_of(site.ask("POST", "/revocations", nil)).should eq({403, "not_revoked"})
+      site.listener.server.sessions.size.should eq 1
+
+      site.ask("POST", "/revocations", nil, body: pair.revocation(token)).status_code.should eq 204
+      site.listener.server.sessions.size.should eq 0
+      {site.events.last.action, site.events.last.error_code}.should eq({"dashboard.session_end", "revoked"})
+      error_of(site.ask("POST", "/session", token)).should eq({401, "invalid_token"})
+    end
+  end
+
   it "refuses a token that is missing, unknown, another deployment's, an agent's, without the scope or without a key" do
     with_site do |site|
       site.start.status_code.should eq 201
@@ -158,7 +201,7 @@ describe Azu::Dev::Remote do
         {token, error_of(site.ask("POST", "/session", token))}.should eq({token, {401, "invalid_token"}})
         site.ask("GET", "/dev-dashboard", token).status_code.should eq 401
       end
-      {nil, "key-2"}.each { |proof| error_of(site.ask("GET", "/dev-dashboard", "good", proof)).should eq({401, "invalid_dpop_proof"}) }
+      {nil, SigningKey.new}.each { |key| error_of(site.ask("GET", "/dev-dashboard", "good", key)).should eq({401, "invalid_dpop_proof"}) }
       site.listener.server.sessions.size.should eq 1
     end
   end
@@ -200,16 +243,16 @@ describe Azu::Dev::Remote do
     end
   end
 
-  it "shows nothing while Authority does not answer" do
+  it "shows nothing while the OAuth server does not answer" do
     with_site do |site|
       site.start
       site.listener.server.forget
       site.authority.down = true
-      error_of(site.ask("GET", "/dev-dashboard")).should eq({503, "authority_unavailable"})
+      error_of(site.ask("GET", "/dev-dashboard")).should eq({503, "approval_unavailable"})
     end
   end
 
-  it "asks Authority once for the requests of a page" do
+  it "asks the OAuth server once for the requests of a page" do
     with_site do |site|
       site.start
       5.times { site.ask("GET", "/dev-dashboard/errors.json") }
@@ -317,15 +360,15 @@ describe Azu::Dev::Remote do
     end
 
     {
-      "an address anyone can reach"          => {->(s : Remote::Configuration) { s.host = "0.0.0.0" }, /others can reach/},
-      "a public address"                     => {->(s : Remote::Configuration) { s.host = "203.0.113.7" }, /others can reach/},
-      "a private address without TLS"        => {->(s : Remote::Configuration) { s.host = "10.0.0.5" }, /TLS_CERT/},
-      "a name"                               => {->(s : Remote::Configuration) { s.host = "example.com" }, /must be an address/},
-      "no name of its own"                   => {->(s : Remote::Configuration) { s.url = "" }, /REMOTE_DASHBOARD_URL/},
-      "a deployment over plain http"         => {->(s : Remote::Configuration) { s.url = "http://ledger.example.com" }, /REMOTE_DASHBOARD_URL/},
-      "an Authority over plain http"         => {->(s : Remote::Configuration) { s.authority = "http://auth.example.com" }, /REMOTE_DASHBOARD_AUTHORITY/},
-      "no credentials to ask Authority with" => {->(s : Remote::Configuration) { s.client_secret = "" }, /CLIENT_SECRET/},
-      "nobody to check a proof"              => {->(s : Remote::Configuration) { s.verifier = nil }, /authly/},
+      "an address anyone can reach"     => {->(s : Remote::Configuration) { s.host = "0.0.0.0" }, /others can reach/},
+      "a public address"                => {->(s : Remote::Configuration) { s.host = "203.0.113.7" }, /others can reach/},
+      "a private address without TLS"   => {->(s : Remote::Configuration) { s.host = "10.0.0.5" }, /TLS_CERT/},
+      "a name"                          => {->(s : Remote::Configuration) { s.host = "example.com" }, /must be an address/},
+      "no name of its own"              => {->(s : Remote::Configuration) { s.url = "" }, /REMOTE_DASHBOARD_URL/},
+      "a deployment over plain http"    => {->(s : Remote::Configuration) { s.url = "http://ledger.example.com" }, /REMOTE_DASHBOARD_URL/},
+      "an OAuth server over plain http" => {->(s : Remote::Configuration) { s.oauth("http://auth.example.com", "a", "b") }, /REMOTE_DASHBOARD_ISSUER/},
+      "no credentials to ask it with"   => {->(s : Remote::Configuration) { s.oauth("https://auth.example.com", "a", "") }, /CLIENT_SECRET/},
+      "nobody who may approve"          => {->(s : Remote::Configuration) { s.approvals = nil }, /who may approve/},
     }.each do |what, (change, message)|
       it "refuses #{what}" do
         site = Site.new
@@ -350,8 +393,16 @@ describe Azu::Dev::Remote do
 
     it "keeps its secret out of what it prints of itself" do
       settings = Remote::Configuration.new
-      settings.client_secret = MARK
+      settings.oauth("https://auth.example.com", "ledger", MARK)
+      settings.approvals.inspect.should_not contain MARK
       settings.inspect.should_not contain MARK
+    end
+
+    it "asks an OAuth server when the environment names one" do
+      ENV["REMOTE_DASHBOARD_ISSUER"] = "https://auth.example.com"
+      Remote::Configuration.new.approvals.should be_a Remote::OAuthApprovals
+    ensure
+      ENV.delete("REMOTE_DASHBOARD_ISSUER")
     end
   end
 end
