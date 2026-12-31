@@ -17,6 +17,7 @@ require "./dev_dashboard/database_section"
 require "./dev_dashboard/jobs_section"
 require "./dev_dashboard/mail_section"
 require "./dev_dashboard/storage_section"
+require "./dev_dashboard/mailbox_section"
 require "./dev_dashboard/features_section"
 require "./dev_dashboard/cache_section"
 require "./dev_dashboard/components_section"
@@ -89,6 +90,7 @@ module Azu
       include Dashboard::JobsSection
       include Dashboard::MailSection
       include Dashboard::StorageSection
+      include Dashboard::MailboxSection
       include Dashboard::FeaturesSection
       include Dashboard::CacheSection
       include Dashboard::ComponentsSection
@@ -111,6 +113,7 @@ module Azu
         Tab.new("catalog", "Catalog", "map", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("mail", "Mail", "mail", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
+        Tab.new("mailbox", "Mailbox", "inbox", "Application", "The mail others send to the app: how far each one got and which mailbox took it (never an address or a subject)"),
         Tab.new("storage", "Storage", "storage", "Application", "Where azu/storage keeps files, how many there are, and each upload, download and deletion (never a name or an address)"),
         Tab.new("features", "Features", "flag", "Application", "The feature flags and what decides each one right now"),
         Tab.new("tracing", "Tracing", "tracing", "Performance", "Where request time goes: latency, the slowest requests and endpoints, and your own spans"),
@@ -141,6 +144,7 @@ module Azu
       getter jobs : JobStore
       getter mail : Dev::MailStore
       getter storage : Dev::StorageStore
+      getter mailbox : Dev::MailboxStore
 
       private getter provider : DashboardDataProvider
 
@@ -164,7 +168,8 @@ module Azu
       def initialize(metrics : PerformanceMetrics? = nil, @log : ::Log = Azu.current_config.log, @start_time : Time = Time.utc,
                      @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance,
                      @jobs : JobStore = JobStore.instance, @mail : Dev::MailStore = Dev::MailStore.instance,
-                     @storage : Dev::StorageStore = Dev::StorageStore.instance)
+                     @storage : Dev::StorageStore = Dev::StorageStore.instance,
+                     @mailbox : Dev::MailboxStore = Dev::MailboxStore.instance)
         @metrics = metrics || Azu.current_config.performance_monitor.try(&.metrics) || PerformanceMetrics.new
         @provider = DashboardDataProvider.new(@metrics, @start_time, @log, @errors, @path)
       end
@@ -304,6 +309,7 @@ module Azu
                         when "jobs"     then {jobs.jobs.count(&.failed?), Status::Bad}
                         when "mail"     then {mail.failed, Status::Bad}
                         when "storage"  then {storage.failed, Status::Bad}
+                        when "mailbox"  then {mailbox.failed, Status::Bad}
                         else                 {panel_count(tab.id), Status::Idle}
                         end
         span count.zero? ? "" : count.to_s, id: "count-#{tab.id}", class: "azd-count #{status.css}", data_live: nil
@@ -360,6 +366,7 @@ module Azu
         case id
         when "mail"     then render_mail
         when "storage"  then render_storage
+        when "mailbox"  then render_mailbox
         when "features" then render_features
         else                 render_performance_tab(id)
         end

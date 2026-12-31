@@ -78,6 +78,8 @@ module Azu
       end
     end
 
+    self.queued = true
+
     # :nodoc:
     def self.enqueue(job : ::JoobQ::Job) : Bool
       ::JoobQ.enqueue(job)

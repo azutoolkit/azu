@@ -62,6 +62,11 @@ module Azu
     Dev::MailStore.instance.record(event)
   end
 
+  # Inbound mail of `azu/mailbox`, for the Mailbox tab and the telemetry: the provider, the mailbox and the outcome.
+  Instrumentation.on_inbound_mail(-> { Azu.current_config.env.development? }) do |event|
+    Dev::MailboxStore.instance.record(event)
+  end
+
   # File operations of `azu/storage`, for the Storage tab and the telemetry: the service, the bytes and the outcome.
   Instrumentation.on_storage(-> { Azu.current_config.env.development? }) do |event|
     Dev::StorageStore.instance.record(event)

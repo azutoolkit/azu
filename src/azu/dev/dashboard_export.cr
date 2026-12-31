@@ -21,10 +21,12 @@ module Azu::Dev
       runs = Instrumentation.runs.try(&.call)
       llm = LLMStore.instance.calls
       storage = storage_section(config)
+      mailbox = mailbox_section(config)
       {
         sessions: extensions[:sessions],
         mailers:  mail_section(mail, extensions[:mailers], previews),
         storage:  storage,
+        mailbox:  mailbox,
         flags:    flag_section(flags),
         runs:     run_section(runs),
         llm:      llm_section(llm),
@@ -34,6 +36,7 @@ module Azu::Dev
         features: {sessions: extensions[:sessions][:backend] ? "enabled" : "unavailable",
                    mailers: availability(!extensions[:mailers][:registered].empty? || !mail.empty? || !previews.empty?),
                    storage: availability(!storage.nil?),
+                   mailbox: availability(!mailbox.nil?),
                    flags: availability(!flags.nil?),
                    runs: availability(!runs.nil?),
                    llm: availability(!llm.empty?),
@@ -118,6 +121,20 @@ module Azu::Dev
        recent: kept.last(EXPORTED_ROWS).reverse.map do |operation|
          {at: operation.at.to_utc.to_rfc3339, operation: operation.operation, service: operation.service[0, 128], bytes: operation.bytes,
           ms: operation.duration.total_milliseconds.round(2), error: operation.error.try(&.[0, 512])}
+       end}
+    end
+
+    # `azu/mailbox/cql`: the mailboxes, how many mails have each status and what happened in this process (`MailboxStore`),
+    # newest first; nil while the app does not load it. No address, and no pattern of a route, which can be one.
+    private def mailbox_section(config : Configuration)
+      return unless setup = Instrumentation.inbound_mail_setup.try(&.call(config))
+      store = MailboxStore.instance
+      kept, events = store.kept, store.events
+      {routes: setup.routes.size, mailboxes: setup.routes.map(&.mailbox[0, 256]).uniq!.first(EXPORTED_ROWS), queued: setup.queued,
+       counts: kept.try(&.counts), late: kept.try(&.late), events: events.size, failed: events.count(&.failed?),
+       recent: events.last(EXPORTED_ROWS).reverse.map do |event|
+         {at: event.at.to_utc.to_rfc3339, provider: event.provider[0, 128], status: event.status, mailbox: event.mailbox.try(&.[0, 256]),
+          ms: event.duration.total_milliseconds.round(2), error: event.error.try(&.[0, 512])}
        end}
     end
 

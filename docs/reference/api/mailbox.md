@@ -306,6 +306,9 @@ ticket, in a transaction at the end of `process`.
 | `config.mailbox.processing_timeout` | 1 hour | must be longer than your slowest mail takes, or two workers process it |
 | `config.mailbox.keep_for` | 30 days | |
 
+The Mailbox tab of the [development dashboard](../dev/azu-dev.md) shows the routes, the newest mails and their status.
+`Instrumentation.on_inbound_mail` reports each mail that came and how it ended to code of yours.
+
 The log has the id of a mail, its mailbox and the class of an error, never what the error said. JoobQ
 does log the text of an error and keeps it with the job: raise none that quotes the mail.
 
