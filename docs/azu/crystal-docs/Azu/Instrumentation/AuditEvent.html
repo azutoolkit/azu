@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.43.0">
+<meta name="crystal_docs.project_version" content="1.44.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Instrumentation::AuditEvent - azu 1.43.0</title>
+  <title>Azu::Instrumentation::AuditEvent - azu 1.44.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.43.0
+        1.44.0
       </span>
     </div>
   </div>
@@ -2634,7 +2634,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/instrumentation.cr#L65" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/instrumentation.cr#L65" target="_blank">
         azu/instrumentation.cr
       </a>
     
@@ -2657,7 +2657,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28action%3AString%7CNil%2Cmethod%3AString%2Croute_pattern%3AString%7CNil%2Cpath%3AString%2Cprincipal%3AAuth%3A%3APrincipal%7CNil%2Cstatus%3AInt32%2Coutcome%3AAuditOutcome%2Cerror_code%3AString%7CNil%2Cduration%3ATime%3A%3ASpan%2Crequest_id%3AString%7CNil%2Cclient_address%3AString%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(action : String | Nil, method : String, route_pattern : String | Nil, path : String, principal : Auth::Principal | Nil, status : Int32, outcome : AuditOutcome, error_code : String | Nil, duration : Time::Span, request_id : String | Nil, client_address : String | Nil = <span class="n">nil</span>)</a>
+        <a href="#new%28action%3AString%7CNil%2Cmethod%3AString%2Croute_pattern%3AString%7CNil%2Cpath%3AString%2Cprincipal%3AAuth%3A%3APrincipal%7CNil%2Cstatus%3AInt32%2Coutcome%3AAuditOutcome%2Cerror_code%3AString%7CNil%2Cduration%3ATime%3A%3ASpan%2Crequest_id%3AString%7CNil%2Cclient_address%3AString%7CNil%3Dnil%2Cdetails%3AHash%28String%2CString%29%3D%7B%7DofString%3D%3EString%29-class-method" class="signature"><strong>.new</strong>(action : String | Nil, method : String, route_pattern : String | Nil, path : String, principal : Auth::Principal | Nil, status : Int32, outcome : AuditOutcome, error_code : String | Nil, duration : Time::Span, request_id : String | Nil, client_address : String | Nil = <span class="n">nil</span>, details : Hash(String, String) = {} <span class="k">of</span> <span class="t">String</span> <span class="o">=&gt;</span> <span class="t">String</span>)</a>
         
       </li>
     
@@ -2702,7 +2702,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28action_action%3D%40action%2Cmethod_method%3D%40method%2Croute_pattern_route_pattern%3D%40route_pattern%2Cpath_path%3D%40path%2Cprincipal_principal%3D%40principal%2Cstatus_status%3D%40status%2Coutcome_outcome%3D%40outcome%2Cerror_code_error_code%3D%40error_code%2Cduration_duration%3D%40duration%2Crequest_id_request_id%3D%40request_id%2Cclient_address_client_address%3D%40client_address%29-instance-method" class="signature"><strong>#copy_with</strong>(action _action = @action, method _method = @method, route_pattern _route_pattern = @route_pattern, path _path = @path, principal _principal = @principal, status _status = @status, outcome _outcome = @outcome, error_code _error_code = @error_code, duration _duration = @duration, request_id _request_id = @request_id, client_address _client_address = @client_address)</a>
+        <a href="#copy_with%28action_action%3D%40action%2Cmethod_method%3D%40method%2Croute_pattern_route_pattern%3D%40route_pattern%2Cpath_path%3D%40path%2Cprincipal_principal%3D%40principal%2Cstatus_status%3D%40status%2Coutcome_outcome%3D%40outcome%2Cerror_code_error_code%3D%40error_code%2Cduration_duration%3D%40duration%2Crequest_id_request_id%3D%40request_id%2Cclient_address_client_address%3D%40client_address%2Cdetails_details%3D%40details%29-instance-method" class="signature"><strong>#copy_with</strong>(action _action = @action, method _method = @method, route_pattern _route_pattern = @route_pattern, path _path = @path, principal _principal = @principal, status _status = @status, outcome _outcome = @outcome, error_code _error_code = @error_code, duration _duration = @duration, request_id _request_id = @request_id, client_address _client_address = @client_address, details _details = @details)</a>
         
       </li>
     
@@ -2710,6 +2710,13 @@
         <a href="#delegator_id%3AString%7CNil-instance-method" class="signature"><strong>#delegator_id</strong> : String | Nil</a>
         
           <div class="summary"><p>The person the agent acted for, when it acted for one (<code><a href="../../Azu/Auth/Agent.html#delegator%3APrincipal%7CNil-instance-method">Auth::Agent#delegator</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#details%3AHash%28String%2CString%29-instance-method" class="signature"><strong>#details</strong> : Hash(String, String)</a>
+        
+          <div class="summary"><p>What else is known of it: for a session of the remote dashboard, who approved it and why.</p></div>
         
       </li>
     
@@ -2815,18 +2822,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(action:String|Nil,method:String,route_pattern:String|Nil,path:String,principal:Auth::Principal|Nil,status:Int32,outcome:AuditOutcome,error_code:String|Nil,duration:Time::Span,request_id:String|Nil,client_address:String|Nil=nil)-class-method">
+    <div class="entry-detail" id="new(action:String|Nil,method:String,route_pattern:String|Nil,path:String,principal:Auth::Principal|Nil,status:Int32,outcome:AuditOutcome,error_code:String|Nil,duration:Time::Span,request_id:String|Nil,client_address:String|Nil=nil,details:Hash(String,String)={}ofString=&gt;String)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(action : String | Nil, method : String, route_pattern : String | Nil, path : String, principal : <a href="../../Azu/Auth/Principal.html">Auth::Principal</a> | Nil, status : Int32, outcome : <a href="../../Azu/Instrumentation/AuditOutcome.html">AuditOutcome</a>, error_code : String | Nil, duration : Time::Span, request_id : String | Nil, client_address : String | Nil = <span class="n">nil</span>)
+        def self.<strong>new</strong>(action : String | Nil, method : String, route_pattern : String | Nil, path : String, principal : <a href="../../Azu/Auth/Principal.html">Auth::Principal</a> | Nil, status : Int32, outcome : <a href="../../Azu/Instrumentation/AuditOutcome.html">AuditOutcome</a>, error_code : String | Nil, duration : Time::Span, request_id : String | Nil, client_address : String | Nil = <span class="n">nil</span>, details : Hash(String, String) = {} <span class="k">of</span> <span class="t">String</span> <span class="o">=&gt;</span> <span class="t">String</span>)
 
-        <a class="method-permalink" href="#new%28action%3AString%7CNil%2Cmethod%3AString%2Croute_pattern%3AString%7CNil%2Cpath%3AString%2Cprincipal%3AAuth%3A%3APrincipal%7CNil%2Cstatus%3AInt32%2Coutcome%3AAuditOutcome%2Cerror_code%3AString%7CNil%2Cduration%3ATime%3A%3ASpan%2Crequest_id%3AString%7CNil%2Cclient_address%3AString%7CNil%3Dnil%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28action%3AString%7CNil%2Cmethod%3AString%2Croute_pattern%3AString%7CNil%2Cpath%3AString%2Cprincipal%3AAuth%3A%3APrincipal%7CNil%2Cstatus%3AInt32%2Coutcome%3AAuditOutcome%2Cerror_code%3AString%7CNil%2Cduration%3ATime%3A%3ASpan%2Crequest_id%3AString%7CNil%2Cclient_address%3AString%7CNil%3Dnil%2Cdetails%3AHash%28String%2CString%29%3D%7B%7DofString%3D%3EString%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/instrumentation.cr#L65" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/instrumentation.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2877,7 +2884,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/instrumentation.cr#L78" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/instrumentation.cr#L80" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2907,23 +2914,23 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/instrumentation.cr#L65" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/instrumentation.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(action_action=@action,method_method=@method,route_pattern_route_pattern=@route_pattern,path_path=@path,principal_principal=@principal,status_status=@status,outcome_outcome=@outcome,error_code_error_code=@error_code,duration_duration=@duration,request_id_request_id=@request_id,client_address_client_address=@client_address)-instance-method">
+    <div class="entry-detail" id="copy_with(action_action=@action,method_method=@method,route_pattern_route_pattern=@route_pattern,path_path=@path,principal_principal=@principal,status_status=@status,outcome_outcome=@outcome,error_code_error_code=@error_code,duration_duration=@duration,request_id_request_id=@request_id,client_address_client_address=@client_address,details_details=@details)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(action _action = @action, method _method = @method, route_pattern _route_pattern = @route_pattern, path _path = @path, principal _principal = @principal, status _status = @status, outcome _outcome = @outcome, error_code _error_code = @error_code, duration _duration = @duration, request_id _request_id = @request_id, client_address _client_address = @client_address)
+        def <strong>copy_with</strong>(action _action = @action, method _method = @method, route_pattern _route_pattern = @route_pattern, path _path = @path, principal _principal = @principal, status _status = @status, outcome _outcome = @outcome, error_code _error_code = @error_code, duration _duration = @duration, request_id _request_id = @request_id, client_address _client_address = @client_address, details _details = @details)
 
-        <a class="method-permalink" href="#copy_with%28action_action%3D%40action%2Cmethod_method%3D%40method%2Croute_pattern_route_pattern%3D%40route_pattern%2Cpath_path%3D%40path%2Cprincipal_principal%3D%40principal%2Cstatus_status%3D%40status%2Coutcome_outcome%3D%40outcome%2Cerror_code_error_code%3D%40error_code%2Cduration_duration%3D%40duration%2Crequest_id_request_id%3D%40request_id%2Cclient_address_client_address%3D%40client_address%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28action_action%3D%40action%2Cmethod_method%3D%40method%2Croute_pattern_route_pattern%3D%40route_pattern%2Cpath_path%3D%40path%2Cprincipal_principal%3D%40principal%2Cstatus_status%3D%40status%2Coutcome_outcome%3D%40outcome%2Cerror_code_error_code%3D%40error_code%2Cduration_duration%3D%40duration%2Crequest_id_request_id%3D%40request_id%2Cclient_address_client_address%3D%40client_address%2Cdetails_details%3D%40details%29-instance-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/instrumentation.cr#L65" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/instrumentation.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2944,7 +2951,26 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/instrumentation.cr#L83" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/instrumentation.cr#L85" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="details:Hash(String,String)-instance-method">
+      <div class="signature">
+        
+        def <strong>details</strong> : Hash(String, String)
+
+        <a class="method-permalink" href="#details%3AHash%28String%2CString%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What else is known of it: for a session of the remote dashboard, who approved it and why.</p>
+        </div>
+      
+      <br/>
+      <div>
         
       </div>
     </div>

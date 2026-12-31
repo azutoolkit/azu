@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.43.0">
+<meta name="crystal_docs.project_version" content="1.44.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Redaction - azu 1.43.0</title>
+  <title>Azu::Redaction - azu 1.44.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.43.0
+        1.44.0
       </span>
     </div>
   </div>
@@ -2650,7 +2650,7 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/redaction.cr#L10" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/redaction.cr#L10" target="_blank">
         azu/redaction.cr
       </a>
     
@@ -2700,7 +2700,7 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
       
     
       <dt class="entry-const" id="NAMED">
-        <strong>NAMED</strong> = <code><span class="s">/([\w-]+)([&quot;&#39;]?\s*(?:=&gt;|[=:])\s*)(&quot;(?:[^&quot;\\]|\\.)*&quot;|&#39;(?:[^&#39;\\]|\\.)*&#39;|[^\s,;&amp;)}\]]+)/</span></code>
+        <strong>NAMED</strong> = <code><span class="s">/([\w-]+)([&quot;&#39;]?\s*(?:=&gt;|[=:])\s*)(</span><span class="i">#{</span><span class="t">QUOTED</span><span class="i">}</span><span class="s">|[^\s,;&amp;)}\]]+)/</span></code>
       </dt>
       
       <dd class="entry-const-doc">
@@ -2732,8 +2732,12 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
       
     
       <dt class="entry-const" id="QUOTED">
-        <strong>QUOTED</strong> = <code><span class="s">/&quot;(?:[^&quot;\\]|\\.)*&quot;|&#39;(?:[^&#39;\\]|\\.)*&#39;/</span></code>
+        <strong>QUOTED</strong> = <code><span class="s">/&quot;(?:[^&quot;\\]|\\.)*(?:&quot;|\\?\z)|(?&lt;!\w)&#39;(?:[^&#39;\\]|\\.|&#39;(?=\w))*(?:&#39;|\\?\z)/</span></code>
       </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Without a closing quote it goes on to the end: the text may have been cut. An apostrophe within a word is no quote.</p>
+      </dd>
       
     
       <dt class="entry-const" id="TEXT_SIZE">
@@ -2785,6 +2789,13 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
         <a href="#cache_key%28key%3AString%29%3AString-instance-method" class="signature"><strong>#cache_key</strong>(key : String) : String</a>
         
           <div class="summary"><p>The namespace of a cache key (<code>users:42:profile</code> is <code>users:[value]</code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#id%28id%3AString%29%3AString-instance-method" class="signature"><strong>#id</strong>(id : String) : String</a>
+        
+          <div class="summary"><p>A request's id, which a visitor may have made up: only one that has the form of an id.</p></div>
         
       </li>
     
@@ -2847,7 +2858,28 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/redaction.cr#L72" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/redaction.cr#L78" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="id(id:String):String-instance-method">
+      <div class="signature">
+        
+        def <strong>id</strong>(id : String) : String
+
+        <a class="method-permalink" href="#id%28id%3AString%29%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>A request's id, which a visitor may have made up: only one that has the form of an id.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/redaction.cr#L73" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2868,7 +2900,7 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/redaction.cr#L24" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/redaction.cr#L24" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2889,7 +2921,7 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/redaction.cr#L55" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/redaction.cr#L56" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2905,7 +2937,7 @@ text: <code><a href="../Azu/Redaction.html#text%28message%3AString%29%3AString-i
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/redaction.cr#L63" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.44.0/src/azu/redaction.cr#L64" target="_blank">View source</a>]
         
       </div>
     </div>
