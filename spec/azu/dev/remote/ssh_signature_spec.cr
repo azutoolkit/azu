@@ -87,13 +87,15 @@ describe Azu::Dev::Remote::Proofs do
     HTTP::Request.new("GET", "/dev-dashboard?tab=sql", headers)
   end
 
+  check = ->(proofs : Remote::Proofs, proof : String?, key : SigningKey) { proofs.use(proofs.read(request.call(proof), "token"), key.jkt) }
+
   it "takes a proof for this request, once" do
     key = SigningKey.new
     proofs = Remote::Proofs.new(url)
     proof = key.proof("GET", "#{url}/dev-dashboard", "token")
-    proofs.check(request.call(proof), "token", key.jkt)
-    expect_raises(Remote::Proofs::Refused, /used before/) { proofs.check(request.call(proof), "token", key.jkt) }
-    proofs.check(request.call(key.proof("GET", "#{url}/dev-dashboard", "token")), "token", key.jkt)
+    check.call(proofs, proof, key)
+    expect_raises(Remote::Proofs::Refused, /used before/) { check.call(proofs, proof, key) }
+    check.call(proofs, key.proof("GET", "#{url}/dev-dashboard", "token"), key)
   end
 
   it "refuses every other proof" do
@@ -117,8 +119,18 @@ describe Azu::Dev::Remote::Proofs do
       key.proof("GET", here, "token", header: {typ: "dpop+jwt", alg: "none"})     => /not a DPoP proof/,
       "#{head}.#{body}.#{signature}" + "a" * Remote::Proofs::MAX_SIZE             => /one DPoP header/,
     }.each do |proof, message|
-      expect_raises(Remote::Proofs::Refused, message) { Remote::Proofs.new(url).check(request.call(proof), "token", key.jkt) }
+      expect_raises(Remote::Proofs::Refused, message) { check.call(Remote::Proofs.new(url), proof, key) }
     end
+  end
+
+  it "checks the proofs of more keys than it keeps" do
+    keys = Array.new(Remote::Proofs::KEPT_KEYS + 5) { SigningKey.new }
+    proofs = Remote::Proofs.new(url)
+    2.times { keys.each { |key| check.call(proofs, key.proof("GET", "#{url}/dev-dashboard", "token"), key) } }
+    # a key that took another's place answers for itself only
+    wrong = keys.last.proof("GET", "#{url}/dev-dashboard", "token").split('.')
+    wrong[2] = keys.first.proof("GET", "#{url}/dev-dashboard", "token").split('.')[2]
+    expect_raises(Remote::Proofs::Refused, /signature/) { check.call(proofs, wrong.join('.'), keys.last) }
   end
 
   it "refuses a proof again for as long as its time would be good" do
@@ -126,11 +138,11 @@ describe Azu::Dev::Remote::Proofs do
       key = SigningKey.new
       proofs = Remote::Proofs.new(url)
       proof = key.proof("GET", "#{url}/dev-dashboard", "token", at: Azu::Clock.now + 60.seconds)
-      proofs.check(request.call(proof), "token", key.jkt)
+      check.call(proofs, proof, key)
       clock.advance(119.seconds)
-      expect_raises(Remote::Proofs::Refused, /used before/) { proofs.check(request.call(proof), "token", key.jkt) }
+      expect_raises(Remote::Proofs::Refused, /used before/) { check.call(proofs, proof, key) }
       clock.advance(2.seconds)
-      expect_raises(Remote::Proofs::Refused, /too old/) { proofs.check(request.call(proof), "token", key.jkt) }
+      expect_raises(Remote::Proofs::Refused, /too old/) { check.call(proofs, proof, key) }
     end
   end
 end

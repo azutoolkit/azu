@@ -64,17 +64,17 @@ module Azu
 
         private def claims(token : String) : Hash(String, JSON::Any)
           key = Digest::SHA256.hexdigest(token)
+          now = Clock.instant
           @lock.synchronize do
-            now = Clock.instant
             @answers.reject! { |_, answer| now - answer.at >= TRUSTED_FOR }
-            if kept = @answers[key]?
-              return kept.claims
-            end
-            claims = ask(token)
+            @answers[key]?.try { |kept| return kept.claims }
+          end
+          claims = ask(token) # without the lock: whoever has an answer does not wait for somebody else's
+          @lock.synchronize do
             @answers.shift if @answers.size >= KEPT
             @answers[key] = Answer.new(claims, now)
-            claims
-          end
+          end if claims["active"]? == true # a stranger's token takes nobody's place
+          claims
         end
 
         private def ask(token : String) : Hash(String, JSON::Any)

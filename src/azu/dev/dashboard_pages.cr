@@ -31,7 +31,7 @@ module Azu
 
       # One kept error: its exception page (the report as it was recorded), or its report as JSON for `<id>.json` or
       # an `Accept: application/json` client. An id no longer kept answers 404.
-      private def render_error(context : HTTP::Server::Context, id : String) : Nil
+      private def render_error(context : HTTP::Server::Context, id : String, remote : Bool = false) : Nil
         json = id.ends_with?(".json") || context.request.headers["Accept"]?.try(&.includes?("application/json")) || false
         return if page_refused?(context, json)
 
@@ -49,7 +49,7 @@ module Azu
           context.response.print(report.to_json)
         else
           context.response.content_type = "text/html; charset=utf-8"
-          context.response.print(ExceptionPage.new(report, @errors.occurrence(report)).render)
+          context.response.print(ExceptionPage.new(report, @errors.occurrence(report), remote).render)
         end
       end
 

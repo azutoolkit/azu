@@ -25,8 +25,11 @@ module Azu
         @@lock.synchronize { @@thread ||= FiberThread.start("azu-dashboard") }
       end
 
+      # What does not answer in this time is not waited for: nobody could look, or stop looking.
+      AUDIT_TIMEOUT = 5.seconds
+
       # Runs the block where the app's own requests run, and raises what it raises.
-      def self.on_first_thread(&block : ->) : Nil
+      def self.on_first_thread(timeout : Time::Span = AUDIT_TIMEOUT, &block : ->) : Nil
         done = ::Channel(Exception?).new(1)
         FiberThread.default.spawn(name: "azu-dashboard-audit") do
           block.call
@@ -34,7 +37,12 @@ module Azu
         rescue ex
           done.send(ex)
         end
-        done.receive.try { |error| raise error }
+        select
+        when error = done.receive
+          raise error if error
+        when timeout(timeout)
+          raise IO::TimeoutError.new("It took longer than #{timeout}")
+        end
       end
 
       # The listener of one app.
@@ -128,6 +136,8 @@ module Azu
 
     # Requests are only timed by a monitor in the chain. It does nothing until a session starts.
     def chain(handlers : Array(HTTP::Handler) = [] of HTTP::Handler) : Array(HTTP::Handler)
+      # an id that a visitor made up is shown beside the request
+      @config.hygiene.strict_request_id = true if @config.remote_dashboard.enabled?
       return previous_def(handlers) if !@config.remote_dashboard.enabled? || handlers.any?(Handler::PerformanceMonitor)
       monitor = @config.performance_monitor || Handler::PerformanceMonitor.new(log: @config.log)
       @config.performance_monitor = monitor

@@ -138,4 +138,19 @@ describe Azu::Dev::Remote::SignedApprovals do
     settings.problem.to_s.should contain "hardware token"
     expect_raises(ArgumentError, /"sam".*ssh-rsa/) { settings.signed(&.approver("sam", "ssh-rsa AAAA")) }
   end
+
+  it "takes a revocation however many there were" do
+    pair = SignedPair.new
+    list = approvals(pair)
+    others = Array.new(Remote::SignedApprovals::KEPT) { |index| pair.revocation(pair.token(pair.approval(reason: "Number #{index}"))) }
+    others.each { |revocation| list.revoke(revocation).should eq "sam" }
+    token = pair.token
+    list.revoke(pair.revocation(token)).should eq "sam"
+    list.grant(token).should be_nil
+  end
+
+  it "refuses a ticket that would break a line of the log" do
+    pair = SignedPair.new
+    approvals(pair).grant(pair.token(pair.approval(ticket: "OPS-7\nadmin"))).should be_nil
+  end
 end

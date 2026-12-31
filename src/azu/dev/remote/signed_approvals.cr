@@ -97,7 +97,8 @@ module Azu
 
         @askers = [] of Owner
         @approvers = [] of Owner
-        @taken_back = {} of String => Time
+        # By approver, so that one of them (or whoever has their key) cannot use up the room of the others.
+        @taken_back = {} of String => Hash(String, Time)
         @answers = {} of String => {Bool, Time::Instant}
         @lock = Mutex.new
 
@@ -162,9 +163,10 @@ module Azu
           return unless revocation.v == 1 && revocation.url == @settings.url && revocation.approval.matches?(/\A[0-9a-f]{64}\z/)
           @lock.synchronize do
             now = Clock.now
-            @taken_back.reject! { |_, forget_at| forget_at < now }
-            return if @taken_back.size >= KEPT
-            @taken_back[revocation.approval] = now + @max_minutes.minutes + SKEW # it is over by then
+            own = @taken_back[approver.name] ||= {} of String => Time
+            own.reject! { |_, forget_at| forget_at < now }
+            own.shift if own.size >= KEPT
+            own[revocation.approval] = now + @max_minutes.minutes + SKEW # it is over by then
           end
           approver.name
         rescue JSON::ParseException | ArgumentError
@@ -219,11 +221,11 @@ module Azu
           return false unless approved <= now + SKEW && now < ends
           return false unless asked <= approved + SKEW && approved - asked <= ANSWERED_WITHIN
           return false unless 0 < approval.minutes <= @max_minutes && ends - approved <= approval.minutes.minutes
-          !approval.reason.blank? && approval.reason.size <= MAX_REASON && approval.reason.each_char.none?(&.control?)
+          !approval.reason.blank? && {approval.reason, approval.ticket || ""}.all? { |text| text.size <= MAX_REASON && text.each_char.none?(&.control?) }
         end
 
         private def revoked?(id : String) : Bool
-          @lock.synchronize { return true if @taken_back.has_key?(id) }
+          @lock.synchronize { return true if @taken_back.any? { |_, own| own.has_key?(id) } }
           ask = @revoked || return false
           now = Clock.instant
           kept = @lock.synchronize { @answers[id]? }

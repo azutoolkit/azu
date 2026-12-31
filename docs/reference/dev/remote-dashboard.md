@@ -64,7 +64,8 @@ An approval is good on every instance of the deployment, and for a new session a
 ### What it does not do
 
 * The list is code. Whoever can deploy a changed list can let themselves in.
-* Without `require_touch`, a program that can use an approver's `ssh-agent` can approve.
+* Without `require_touch`, a program that can use an approver's `ssh-agent` can approve. With it, the app believes the kind of key
+  the public key says: list the key of an approver only after you have seen it made on the hardware token.
 * `azu approve --revoke` reaches one instance, which forgets it when it restarts. Give `revoked` for more.
 
 ## An OAuth server in place of signatures
@@ -107,7 +108,7 @@ could run in the page, or leave it.
 The bar on top names the environment, the app, the instance, the person and the time left.
 
 * **Left out:** the CQL Runner, the REST client, the SQL editor and the rows of tables, clearing metrics, running tasks, switching flags, showing or
-  saving settings, mail previews and the bodies of mail.
+  saving settings, mail previews and the bodies of mail, and the environment variables, directory and process on an error's page.
 * **Panels of your own:** only the ones declared with `Azu::Dev.panel(..., remote: true)`, and their buttons do nothing.
 * **Collected:** server errors and background jobs as long as the listener runs; requests, traces, statements, cache operations and
   mail outcomes from the start of a session. They are forgotten when the last session ends. The stores are the bounded ones of the
@@ -122,7 +123,8 @@ Values are taken out before anything is stored:
 | The namespace of a cache key | `user:[value]` |
 | An error's class, frames and cleaned message | `token=[value]` |
 
-Headers, cookies, parameters and bodies are never kept.
+Headers, cookies, parameters and bodies are never kept. The one exception is `X-Request-ID`: with the remote dashboard on, the app
+takes a visitor's only when it looks like an id (64 letters, digits, `.`, `_`, `:` or `-`), and makes its own otherwise.
 
 {% hint style="warning" %}
 A message of an exception or a job is free text. Azu takes out what looks like a value (quotes, addresses, tokens, long numbers), but it
@@ -134,7 +136,7 @@ cannot know every secret a program may write into a sentence. Treat the page as 
 `config.on_audit` gets `dashboard.session_start` and `dashboard.session_end`, with the person as principal, the session's id as
 `request_id` and, in `details`, what is known of the approval: `approver`, `reason`, `ticket`, the fingerprints of both keys and the
 `approval`'s id. The end has the reason in `error_code`: `left`, `expired`, `idle`, `revoked`, `replaced`, `disabled` or `stopped`. When the
-callback raises on the start, the session does not start (`503 audit_failed`). The same lines go to the log `azu.dashboard`.
+callback raises on the start, or takes more than 5 seconds, the session does not start (`503 audit_failed`). The same lines go to the log `azu.dashboard`.
 
 ## Cost
 

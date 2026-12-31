@@ -207,16 +207,16 @@ module Azu
 
     def normalize(sql : String) : String
       sql
-        .gsub(/'(?:[^']|'')*'/, "?")
+        .gsub(/'[^']*+(?:''[^']*+)*+'/, "?")
         .gsub(/\$\d+/, "?")
         .gsub(/\b\d+(?:\.\d+)?\b/, "?")
-        .gsub(/\bIN\s*\(\s*\?(?:\s*,\s*\?)*\s*\)/i, "IN (?)")
+        .gsub(/\bIN\s*\(\s*\?(?:\s*+,\s*+\?)*+\s*\)/i, "IN (?)")
         .gsub(/\s+/, " ")
         .strip
     end
 
-    # A comment, or a literal in any of the ways databases write one.
-    LITERALS = /--[^\n]*|\/\*.*?\*\/|\$(\w*)\$.*?\$\1\$|[eE]'(?:[^'\\]|\\.|'')*'|'(?:[^']|'')*'|"(?:[^"]|"")*"|\b0x[0-9a-f]+\b/mi
+    # A comment, or a literal in any of the ways databases write one. Without a step back (`*+`), for a literal may be long.
+    LITERALS = /--[^\n]*|\/\*.*?\*\/|\$(\w*)\$.*?\$\1\$|[eE]'(?:[^'\\]++|\\.|'')*+'|'[^']*+(?:''[^']*+)*+'|"[^"]*+(?:""[^"]*+)*+"|\b0x[0-9a-f]+\b/mi
     # A name in double quotes, as opposed to a text of MySQL.
     QUOTED_NAME = /\A"[\w.$]{1,64}"\z/
 

@@ -118,7 +118,7 @@ module Azu
     def self.redacted(report : ExceptionPage::Report) : ExceptionPage::Report
       request = report.request
       none = [] of {String, String}
-      info = ExceptionPage::RequestInfo.new(request.id, request.method, Redaction.path(request.path), request.route,
+      info = ExceptionPage::RequestInfo.new(request.id.try { |id| Redaction.id(id) }, request.method, Redaction.path(request.path), request.route,
         request.elapsed_ms, nil, nil, nil, none, none, none, none, none)
       causes = report.causes.map { |cause| ExceptionPage::Cause.new(cause.exception_class, Redaction.text(cause.message), cause.location) }
       ExceptionPage::Report.new(report.status, report.exception_class, Redaction.text(report.message), report.frames, causes, info, report.error_id)

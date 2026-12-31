@@ -95,24 +95,21 @@ module Azu
           token = context.request.headers["Authorization"]?.try(&.lchop?("DPoP "))
           return unauthorized(context, "invalid_token") unless token && 0 < token.bytesize <= MAX_TOKEN
 
+          # first what costs nothing: an OAuth server is not asked for whoever can reach this port
+          proof = @proofs.read(context.request, token)
           grant = @approvals.grant(token)
           unless grant && grant.observe?
             @sessions.revoke(token)
             return unauthorized(context, "invalid_token")
           end
-          grant if proved?(context, grant)
-        rescue ex : Unavailable
-          LOG.warn { ex.message }
-          refuse(context, 503, "approval_unavailable", "Whether this approval still stands could not be found out")
-        end
-
-        private def proved?(context : HTTP::Server::Context, grant : Grant) : Bool
-          @proofs.check(context.request, grant.token, grant.jkt)
-          true
+          @proofs.use(proof, grant.jkt)
+          grant
         rescue ex : Proofs::Refused
           LOG.info { "A proof was refused: #{ex.message}" }
           unauthorized(context, "invalid_dpop_proof")
-          false
+        rescue ex : Unavailable
+          LOG.warn { ex.message }
+          refuse(context, 503, "approval_unavailable", "Whether this approval still stands could not be found out")
         end
 
         private def unauthorized(context : HTTP::Server::Context, code : String) : Nil
@@ -137,7 +134,20 @@ module Azu
 
           session.seen = Clock.instant
           # one page at a time, whoever asks
-          @drawing.synchronize { show(context, session) }
+          drawn(context) { @drawing.synchronize { show(context, session) } }
+        end
+
+        # Answers with what the block wrote once it is done, so that nobody waits for how fast this viewer reads.
+        private def drawn(context : HTTP::Server::Context, & : ->) : Nil
+          socket = context.response.output
+          page = IO::Memory.new
+          context.response.output = page
+          begin
+            yield
+          ensure
+            context.response.output = socket
+          end
+          context.response.write(page.to_slice)
         end
 
         private def start(context : HTTP::Server::Context, grant : Grant) : Nil
@@ -173,7 +183,7 @@ module Azu
           when "#{@path}/mermaid.js"       then respond_script(context, MERMAID)
           else
             id = asked.lchop?("#{@path}/errors/")
-            id ? render_error(context, id) : render_trace(context, asked.lchop("#{@path}/traces/"))
+            id ? render_error(context, id, remote: true) : render_trace(context, asked.lchop("#{@path}/traces/"))
           end
         end
 

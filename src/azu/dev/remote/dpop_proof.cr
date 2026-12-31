@@ -15,7 +15,11 @@ module Azu
         MAX_SIZE = 4096
         MAX_JTI  =  128
         # Proofs remembered so that none is used twice; more in one window are refused.
-        KEPT = 20_000
+        KEPT      = 20_000
+        KEPT_KEYS =     32
+
+        # A proof whose signature is good: by the key with the thumbprint *jkt*, for the request it came with.
+        record Proof, jkt : String, jti : String, until_time : Time
 
         class Refused < Exception
         end
@@ -23,7 +27,7 @@ module Azu
         HEADER = "DPoP"
 
         @seen = {} of String => Time
-        # By thumbprint, for as long as the process runs: `Ed25519::PublicKey` cannot be given back, and each was approved.
+        # By the `x` of a JWK. A new one takes the place of the one that came first.
         @keys = {} of String => Ed25519::PublicKey
         @lock = Mutex.new
 
@@ -31,14 +35,29 @@ module Azu
         def initialize(@base_url : String)
         end
 
-        # Raises `Refused` unless the request has one proof for itself and *token*, by the key with the thumbprint *jkt*.
-        def check(request : HTTP::Request, token : String, jkt : String) : Nil
+        # The proof of *request*, which carries *token*. Raises `Refused` unless there is one, for both, by the key it names. Whose
+        # key that is, and whether the proof was used before, `use` asks.
+        def read(request : HTTP::Request, token : String) : Proof
           header, payload, signature, signed = parts(request.headers.get?(HEADER))
-          key = key_of(header, jkt)
-          raise Refused.new("the signature is wrong") unless key.signed?(signed.to_slice, signature)
+          x = key_of(header)
+          raise Refused.new("the signature is wrong") unless signed?(x, signed.to_slice, signature)
           raise Refused.new("it is for another request") unless payload["htm"]? == request.method && payload["htu"]? == "#{@base_url}#{request.path}"
           raise Refused.new("it is for another token") unless payload["ath"]? == encode(Digest::SHA256.digest(token))
-          once(payload)
+          jti = payload["jti"]?.try(&.as_s?).presence
+          raise Refused.new("it has no jti") unless jti && jti.bytesize <= MAX_JTI
+          # it is good until its own window is over, also when it was made in the future
+          Proof.new(self.class.thumbprint(x), jti, made(payload) + WINDOW)
+        end
+
+        # Raises `Refused` unless *proof* is by the key with the thumbprint *jkt*, and is used for the first time.
+        def use(proof : Proof, jkt : String) : Nil
+          raise Refused.new("it is by another key") unless proof.jkt == jkt
+          now = Clock.now
+          @lock.synchronize do
+            @seen.reject! { |_, until_time| until_time < now } if @seen.size >= KEPT
+            raise Refused.new("it was used before") if @seen.has_key?(proof.jti) || @seen.size >= KEPT
+            @seen[proof.jti] = proof.until_time
+          end
         end
 
         # The thumbprint (RFC 7638) of an Ed25519 key with this `x`.
@@ -54,30 +73,34 @@ module Azu
           {object(fields[0]), object(fields[1]), decode(fields[2]), "#{fields[0]}.#{fields[1]}"}
         end
 
-        # Only the key the token belongs to, so that a stranger's never gets as far as OpenSSL.
-        private def key_of(header : JSON::Any, jkt : String) : Ed25519::PublicKey
+        private def key_of(header : JSON::Any) : String
           raise Refused.new("it is not a DPoP proof") unless header["typ"]? == "dpop+jwt" && header["alg"]? == "EdDSA"
           jwk = header["jwk"]?.try(&.as_h?) || raise Refused.new("it has no key")
           x = jwk["x"]?.try(&.as_s?)
-          known = x && jwk["kty"]? == "OKP" && jwk["crv"]? == "Ed25519" && self.class.thumbprint(x) == jkt
-          raise Refused.new("it is by another key") unless x && known
-          @lock.synchronize { @keys[jkt] ||= Ed25519::PublicKey.new(decode(x)) }
+          raise Refused.new("its key is not one") unless x && jwk["kty"]? == "OKP" && jwk["crv"]? == "Ed25519"
+          x
+        end
+
+        private def signed?(x : String, message : Bytes, signature : Bytes) : Bool
+          bytes = decode(x)
+          @lock.synchronize do
+            key = @keys.delete(x)
+            if key.nil? && @keys.size >= KEPT_KEYS
+              key = @keys.shift[1]
+              key.bytes = bytes
+            end
+            key ||= Ed25519::PublicKey.new(bytes)
+            @keys[x] = key # the last one used is the last to go
+            key.signed?(message, signature)
+          end
         rescue ArgumentError
           raise Refused.new("its key is not one")
         end
 
-        private def once(payload : JSON::Any) : Nil
-          now = Clock.now
+        private def made(payload : JSON::Any) : Time
           made = payload["iat"]?.try(&.as_i64?).try { |seconds| Time.unix(seconds) }
-          raise Refused.new("it is too old, or a clock is wrong") unless made && (now - made).abs <= WINDOW
-          jti = payload["jti"]?.try(&.as_s?).presence
-          raise Refused.new("it has no jti") unless jti && jti.bytesize <= MAX_JTI
-          @lock.synchronize do
-            @seen.reject! { |_, until_time| until_time < now } if @seen.size >= KEPT
-            raise Refused.new("it was used before") if @seen.has_key?(jti) || @seen.size >= KEPT
-            # it is good until its own window is over, also when it was made in the future
-            @seen[jti] = made + WINDOW
-          end
+          raise Refused.new("it is too old, or a clock is wrong") unless made && (Clock.now - made).abs <= WINDOW
+          made
         rescue ArgumentError | OverflowError
           raise Refused.new("it has no time")
         end

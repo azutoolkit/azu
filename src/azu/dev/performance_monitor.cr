@@ -22,7 +22,10 @@ module Azu
 
         start_time = Time.instant
         memory_before = PerformanceMetrics.current_memory_usage
-        request_id = context.request.headers["X-Request-ID"]? || generate_request_id
+        request_id = context.request.headers["X-Request-ID"]?
+        # one a visitor made up, in an app without `RequestId`, is not kept
+        request_id = nil if request_id && Dev.redacting? && Redaction.id(request_id) != request_id
+        request_id ||= generate_request_id
 
         # Add request ID to context for logging
         context.request.headers["X-Request-ID"] = request_id

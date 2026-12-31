@@ -88,7 +88,7 @@ module Azu
         # Ends the session of a token that is no longer good.
         def revoke(token : String) : Nil
           digest = Digest::SHA256.hexdigest(token)
-          @lock.synchronize { @open.find { |session| session.digest == digest }.try { |session| close(session, "revoked") } }
+          @lock.synchronize { @open.find { |session| session.digest == digest }.try { |session| close(session, session.over?(settings.idle) || "revoked") } }
         end
 
         # Ends the sessions whose approval no longer stands.

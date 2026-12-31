@@ -100,7 +100,7 @@ private class Site
   end
 
   def visit(path : String) : Nil
-    HTTP::Client.get("http://#{@app.address}#{path}", HTTP::Headers{"Cookie" => "sid=#{MARK}"})
+    HTTP::Client.get("http://#{@app.address}#{path}", HTTP::Headers{"Cookie" => "sid=#{MARK}", "X-Request-ID" => "ada@example.com #{MARK}"})
   end
 
   def start : HTTP::Client::Response
@@ -280,6 +280,40 @@ describe Azu::Dev::Remote do
     end
   end
 
+  it "asks the OAuth server nothing for whoever can reach the port" do
+    with_site do |site|
+      5.times { |index| error_of(site.ask("GET", "/dev-dashboard", "guess-#{index}", nil)).should eq({401, "invalid_dpop_proof"}) }
+      site.authority.asked.should eq 0
+    end
+  end
+
+  it "shows its pages while somebody else does not read theirs" do
+    with_site do |site|
+      site.start
+      site.authority.approve("other", sub: "user-2")
+      site.ask("POST", "/session", "other").status_code.should eq 201
+      slow = TCPSocket.new(site.listener.address.address, site.listener.address.port)
+      6.times do
+        proof = site.key.proof("GET", "#{TARGET}/#{site.listener.server.instance}/dev-dashboard/mermaid.js", "good")
+        slow << "GET /dev-dashboard/mermaid.js HTTP/1.1\r\nHost: x\r\nAuthorization: DPoP good\r\nDPoP: #{proof}\r\n\r\n"
+      end
+      slow.flush
+      sleep 0.5.seconds
+      done = Channel(Int32).new(1)
+      spawn { done.send(site.ask("GET", "/dev-dashboard", "other").status_code) }
+      select
+      when status = done.receive then status.should eq 200
+      when timeout(10.seconds) then fail "it waits for the slow one"
+      end
+    ensure
+      slow.try(&.close)
+    end
+  end
+
+  it "does not wait for an audit callback that never returns" do
+    expect_raises(IO::TimeoutError) { Remote.on_first_thread(50.milliseconds) { sleep 1.second } }
+  end
+
   it "starts no session that is not in the audit log" do
     with_site do |site|
       site.audit_broken = true
@@ -353,6 +387,7 @@ describe Azu::Dev::Remote do
           bodies << response.body
         end
       end
+      bodies.each { |body| {"Environment variables", "ada@example.com", Dir.current}.each { |own| body.should_not contain own } }
       bodies.each { |body| body.scan(/.{0,60}#{MARK}.{0,20}/).map(&.[0]).should be_empty }
       bodies.join.should contain "/boom/[value]"
     end
