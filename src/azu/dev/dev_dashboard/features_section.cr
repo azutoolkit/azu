@@ -6,6 +6,9 @@ module Azu
       # "Features" tab: the feature flags of `azu/features` and what decides each one right now. New ones are written to
       # the app's source (`Dev::Flags`); a switch goes to the store the app uses, as `Azu::Features.enable` does.
       module FeaturesSection
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
+
         # Nil while the app does not load `azu/features`.
         private def feature_flags : Array(Instrumentation::FeatureFlag)?
           Instrumentation.feature_flags.try(&.call)
@@ -13,7 +16,7 @@ module Azu
 
         private def render_features : Nil
           flags = feature_flags
-          card "Feature flags", "flag", flags.try { |list| features_summary(list) unless list.empty? }, -> { render_new_flag } do
+          card "Feature flags", "flag", flags.try { |list| features_summary(list) unless list.empty? }, remote? ? nil : -> { render_new_flag } do
             if flags.nil?
               empty_state "Feature flags are not loaded", "New flag writes src/initializers/features.cr, which loads azu/features.", "config"
             elsif flags.empty?
@@ -40,6 +43,7 @@ module Azu
             badge flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off"
             return
           end
+          return badge(flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off") if remote?
           wanted = flag.active ? "off" : "on"
           button type: "button", class: "azd-switch", data_action: "flag-switch", data_name: flag.name, data_to: wanted, aria_label: "Turn #{flag.name} #{wanted}" do
             text flag.active ? "on" : "off"

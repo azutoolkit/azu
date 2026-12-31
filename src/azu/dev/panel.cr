@@ -79,7 +79,7 @@ module Azu
 
     # The panels added with `Azu::Dev.panel`.
     class Panels
-      record Definition, id : String, label : String, summary : String, icon : String, group : String, block : Proc(Panel) do
+      record Definition, id : String, label : String, summary : String, icon : String, group : String, remote : Bool, block : Proc(Panel) do
         def build : Panel
           panel = block.call
           panel.panel_id = id
@@ -114,13 +114,14 @@ module Azu
     end
 
     # Adds a tab to the dashboard; the block makes its `Panel`, once per page. `group` is the sidebar section it goes
-    # under and `icon` one of `ui/icons.svg`. Raises `ArgumentError` for an id already taken.
-    def self.panel(id : String, label : String, summary : String = "", *, icon : String = "panel", group : String = "Tools",
+    # under and `icon` one of `ui/icons.svg`. With `remote`, the tab is also shown to whoever was let in to a deployment
+    # through `azu/dev/remote`, without its buttons working: say so only when `content` shows no secret and nobody's data. Raises `ArgumentError` for an id already taken.
+    def self.panel(id : String, label : String, summary : String = "", *, icon : String = "panel", group : String = "Tools", remote : Bool = false,
                    &block : -> Panel) : Nil
       if Components::DevDashboardComponent::TABS.any? { |tab| tab.id == id }
         raise ArgumentError.new("The dashboard has a tab #{id.inspect} of its own")
       end
-      Panels.instance.define(Panels::Definition.new(id, label, summary, icon, group, block))
+      Panels.instance.define(Panels::Definition.new(id, label, summary, icon, group, remote, block))
     end
   end
 end

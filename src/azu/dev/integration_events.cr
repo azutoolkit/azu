@@ -1,4 +1,5 @@
 require "json"
+require "./observation"
 
 module Azu::Dev
   # Optional, metadata-only development adapters. No session values, addresses,
@@ -13,7 +14,7 @@ module Azu::Dev
     @@active : Int64? = nil
 
     def self.enabled? : Bool
-      Azu.current_config.env.development?
+      Dev.observing?
     end
 
     def self.sessions(backend : String, active : Int64? = nil) : Nil

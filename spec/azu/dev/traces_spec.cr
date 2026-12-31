@@ -65,6 +65,7 @@ describe Azu::Dev::Traces do
   end
 
   it "keeps what a request did, in order, with what ran within what" do
+    Azu::CQL::Instrumentor.install # another file's specs may have taken it out
     TracesSpecDB.notes.create!
     cache = Azu::Cache::MemoryStore.new
     trace = request("/notes?page=2") do |context|

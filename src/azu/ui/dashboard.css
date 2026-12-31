@@ -216,6 +216,8 @@
   display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius);
   border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad); font-weight: 500;
 }
+.azd .azd-remote { position: sticky; top: 0; z-index: 5; flex-wrap: wrap; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 22%, var(--bg)); color: var(--text); }
+.azd .azd-remote strong { color: var(--bad); letter-spacing: 0.06em; }
 
 /* ---------- 4. Widgets ---------- */
 .azd .azd-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass); }

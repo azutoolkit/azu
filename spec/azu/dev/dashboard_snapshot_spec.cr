@@ -23,6 +23,16 @@ describe Azu::Dev::DashboardSnapshot do
     data["series"].as_h.each_value { |series| series.as_a.size.should be <= 120 }
   end
 
+  it "can be written as JSON when the mounts of the components it knows have been forgotten" do
+    metrics = Azu::PerformanceMetrics.new
+    metrics.record_component("counter-1", "Counter", "refresh", 1.0, 0_i64, 0_i64)
+    config = Azu.current_config
+
+    data = JSON.parse(Azu::Dev::DashboardSnapshot.new(metrics, metrics.start_time, config.log).telemetry(config).to_json)
+
+    data["components"]["avg_age"].as_f.should eq 0.0
+  end
+
   it "exports the handler pipeline in order, with a note for Azu's own handlers" do
     config = Azu::Configuration.new
     config.handlers = [Azu::Handler::RequestId.new, Azu::Handler::Rescuer.new] of HTTP::Handler

@@ -2,6 +2,7 @@ require "http/client"
 require "../../azu"
 require "../flight_recorder/flight_recorder"
 require "./trace"
+require "./observation"
 
 class Fiber
   # :nodoc: The trace of what this fiber serves.
@@ -16,17 +17,17 @@ module Azu
     # `RequestContext.with`; without that its work is in no trace.
     module Traces
       def self.enabled? : Bool
-        config = Azu.current_config
-        config.env.development? && config.traces.enabled?
+        Dev.observing? && Azu.current_config.traces.enabled?
       end
 
       # :nodoc:
       def self.open(context : HTTP::Server::Context) : Trace?
         return unless enabled?
         request = context.request
-        payload = keep_payload(context) if Azu.current_config.traces.payloads?
+        payload = keep_payload(context) if Azu.current_config.traces.payloads? && !Dev.redacting?
+        target = Dev.redacting? ? Redaction.path(request.resource) : Env.redact_url(request.resource)
         trace = TraceStore.instance.open do |id|
-          Trace.new(id, :request, request.method, Env.redact_url(request.resource), request_id: request.headers["X-Request-ID"]?, payload: payload)
+          Trace.new(id, :request, request.method, target, request_id: request.headers["X-Request-ID"]?, payload: payload)
         end
         Fiber.current.azu_trace = trace
       end
@@ -66,10 +67,14 @@ module Azu
           open_job(job, fiber)
         elsif current && current.job_id == job.id && (duration = job.duration_ms)
           fiber.azu_trace = nil
-          current.error = job.error
+          current.error = error_of(job)
           TraceStore.instance.close(current, duration)
           Seen.instance.record(worker(current), current.touched)
         end
+      end
+
+      private def self.error_of(job : JobMetric) : String?
+        Dev.redacting? ? Redaction.text(job.error) : job.error
       end
 
       private def self.open_job(job : JobMetric, fiber : Fiber) : Nil
@@ -116,6 +121,7 @@ module Azu
       def self.add(source : Trace::Source, name : String, duration : Float64, detail : String? = nil, error : String? = nil, pattern : String? = nil,
                    statement : String? = nil, caller : String? = nil) : Nil
         return unless trace = current
+        error = Redaction.text(error) if Dev.redacting?
         start = {(Time.instant - trace.started).total_milliseconds - duration, 0.0}.max
         TraceStore.instance.push(trace, Trace::Span.new(source, name[0, 200], start, duration, detail.try(&.[0, 4000]),
           error.try(&.[0, 500]), pattern, statement.try(&.[0, 4000]), caller))
@@ -148,7 +154,8 @@ module Azu
 
       private def self.sent(request : HTTP::Request, host : String, started : Time::Instant, answer : String? = nil, error : String? = nil) : Nil
         touch({"hosts", host})
-        add :http, "#{request.method} #{host}#{request.path.gsub(KEY, "[key]")}", (Time.instant - started).total_milliseconds, answer, error
+        path = Dev.redacting? ? Redaction.path(request.path) : request.path.gsub(KEY, "[key]")
+        add :http, "#{request.method} #{host}#{path}", (Time.instant - started).total_milliseconds, answer, error
       end
 
       private def self.keep_payload(context : HTTP::Server::Context) : Trace::Payload
@@ -224,7 +231,7 @@ module Azu
       Instrumentation.on_cache(ENABLED) do |op|
         found = op.hit.nil? ? op.store : "#{op.store}, #{op.hit ? "hit" : "miss"}"
         Traces.touch({"stores", "#{op.store} cache"})
-        Traces.add :cache, "#{op.operation} #{op.key}", op.duration_ms, found, op.error
+        Traces.add :cache, "#{op.operation} #{Dev.redacting? ? Redaction.cache_key(op.key) : op.key}", op.duration_ms, found, op.error
       end
 
       Instrumentation.on_redis(ENABLED) do |command|

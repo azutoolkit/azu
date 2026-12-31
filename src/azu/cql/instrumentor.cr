@@ -74,20 +74,29 @@ module Azu
         ::CQL::Telemetry.capture_params = true
       end
 
+      private def self.recording?(store : QueryStore) : Bool
+        Azu::CONFIG.database.instrument? || store.collecting?
+      end
+
+      # Walking the stack is the dear part of recording a statement.
+      private def self.locating?(store : QueryStore) : Bool
+        Azu::CONFIG.database.instrument? || store.call_sites?
+      end
+
       private def self.record_query(store : QueryStore, event : ::CQL::Telemetry::QueryEvent) : Nil
-        return unless Azu::CONFIG.database.instrument?
+        return unless recording?(store)
         return if event.operation == :explain # plans are diagnostics, not application queries
         context = RequestContext.current?
         store.record_query(
           event.sql, params(event), event.duration.total_milliseconds, event.rows_affected,
-          event.error.try { |error| error_text(error) }, call_site, current_transaction,
+          event.error.try { |error| error_text(error) }, (call_site if locating?(store)), current_transaction,
           context.try(&.request_id), context.try(&.endpoint), context.try(&.method), context.try(&.path),
           Fiber.current.object_id, operation(event), pool_wait_ms(event), event.context, event.adapter.to_s, shown?(event)
         )
       end
 
       private def self.record_transaction(store : QueryStore, event : ::CQL::Telemetry::TransactionEvent) : Nil
-        return unless Azu::CONFIG.database.instrument?
+        return unless recording?(store)
         fiber = Fiber.current
         case event.state
         when .begin?

@@ -1,6 +1,7 @@
 require "http/server/handler"
 require "./performance_metrics"
 require "./traces"
+require "./observation"
 
 module Azu
   module Handler
@@ -43,7 +44,7 @@ module Azu
           @metrics.record_request(
             endpoint: endpoint_name,
             method: context.request.method,
-            path: context.request.resource,
+            path: Dev.redacting? ? Redaction.path(context.request.resource) : context.request.resource,
             processing_time: processing_time,
             memory_before: memory_before,
             memory_after: memory_after,

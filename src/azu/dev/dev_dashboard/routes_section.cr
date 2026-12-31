@@ -7,6 +7,9 @@ module Azu
       # by first path segment. Rows carry `data-filter`/`data-method` so the quick
       # filter, the verb toggles and the command palette can all find them.
       module RoutesSection
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
+
         private abstract def provider : DashboardDataProvider
 
         private def render_routes : Nil
@@ -106,7 +109,7 @@ module Azu
             end
             span route["handler"], class: "azd-handler"
             div class: "azd-route-actions" do
-              if Widgets::VERBS.includes?(verb)
+              if !remote? && Widgets::VERBS.includes?(verb)
                 icon_button "Try #{verb} #{path} in the REST client", "send", "rest-try", data_verb: verb, data_path: path
               end
               copy_button "endpoint #{verb} #{path}", "#{verb} #{path}"

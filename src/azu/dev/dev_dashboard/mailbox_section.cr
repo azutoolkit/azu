@@ -9,6 +9,9 @@ module Azu
       # of its own (`Dev::InboundMailPage`). `dashboard.js` sends a mail written here to `<dashboard>/mailbox/receive`, and asks
       # `<dashboard>/mailbox/again` to process a kept one once more.
       module MailboxSection
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
+
         MAILBOX_ROWS = 100
 
         abstract def mailbox : Dev::MailboxStore
@@ -25,7 +28,7 @@ module Azu
           kept = mailbox.kept
           render_mailbox_state(setup, kept)
           render_mailbox_routes(setup.routes)
-          if tools = Instrumentation.inbound_mail_tools
+          if !remote? && (tools = Instrumentation.inbound_mail_tools)
             sends = mailbox_sends?(tools)
             render_mailbox_form(sends)
           end
