@@ -1,4 +1,4 @@
-# CLI 0.9.0
+# CLI 0.10.0
 
 ## CLI
 
@@ -36,7 +36,7 @@
 - [API resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes.
 - [TypeScript client](https://azutoolkit.org/docs/cli/generators/client): Generate a TypeScript client of your app, with a typed method per endpoint, from the endpoints it declares.
 - [Configuration](https://azutoolkit.org/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads.
-- [Custom tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks.
+- [Custom tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Define tasks in src/tasks and run them from the terminal, the dashboard or a server.
 - [Dashboard architecture](https://azutoolkit.org/docs/cli/architecture/mission-control): How Azu's browser dashboard and terminal workspace share telemetry without sharing a process.
 - [Troubleshooting](https://azutoolkit.org/docs/cli/troubleshooting/): The errors azu prints most often, grouped by symptom, with the cause and the fix for each.
 - [Command Reference](https://azutoolkit.org/docs/cli/command-reference/): Index of every Azu CLI command with a link to its page, the global options, environment variables and exit codes.
@@ -59,6 +59,7 @@
 - [azu mail:preview](https://azutoolkit.org/docs/cli/command-reference/azu-mail): List the application's mail previews (azu/mail), or build one in the terminal or to a file.
 - [azu storage:*](https://azutoolkit.org/docs/cli/command-reference/azu-storage): Add uploaded files to an application (azu/storage), see how many it keeps, and delete the ones no record has.
 - [Durable runs commands](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal.
+- [azu task](https://azutoolkit.org/docs/cli/command-reference/azu-task): List the tasks of your app and run one from the terminal.
 - [azu native:build](https://azutoolkit.org/docs/cli/command-reference/azu-native-build): Build the installer of a desktop app with azu native:build, sign it, and choose which files it makes.
 - [Session commands](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear.
 - [OpenAPI commands](https://azutoolkit.org/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export.

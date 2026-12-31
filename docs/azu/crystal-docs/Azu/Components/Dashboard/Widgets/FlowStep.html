@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.38.0">
+<meta name="crystal_docs.project_version" content="1.39.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Components::Dashboard::Widgets::FlowStep - azu 1.38.0</title>
+  <title>Azu::Components::Dashboard::Widgets::FlowStep - azu 1.39.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.38.0
+        1.39.0
       </span>
     </div>
   </div>
@@ -2557,8 +2557,8 @@
     Overview
   </h2>
 
-  <p>One step of a <code>workflow</code>. <code><a href="../../../../Azu/Components/Dashboard/Widgets/FlowStep.html#notes%3AArray%28Tuple%28Status%2CString%29%29-instance-method">#notes</a></code> are the lines under its name, each with the state it is in. <code><a href="../../../../Azu/Components/Dashboard/Widgets/FlowStep.html#needs%3AArray%28String%29%7CNil-instance-method">#needs</a></code> are the names of the
-steps it waits for; without them it follows the step before it.</p>
+  <p>One step of a <code>workflow</code>. <code><a href="../../../../Azu/Components/Dashboard/Widgets/FlowStep.html#state%3AString-instance-method">#state</a></code> is the word on its badge, <code><a href="../../../../Azu/Components/Dashboard/Widgets/FlowStep.html#notes%3AArray%28Tuple%28Status%2CString%29%29-instance-method">#notes</a></code> are the lines under its name, each with the state
+it is in. <em>running</em> is for the step that is being done now.</p>
 
 
 
@@ -2585,7 +2585,7 @@ steps it waits for; without them it follows the step before it.</p>
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/ui/widgets.cr#L188" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/ui/widgets.cr#L188" target="_blank">
         azu/ui/widgets.cr
       </a>
     
@@ -2608,7 +2608,7 @@ steps it waits for; without them it follows the step before it.</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28name%3AString%2Cabout%3AString%2Cstatus%3AStatus%2Cstate%3AString%2Cnotes%3AArray%28Tuple%28Status%2CString%29%29%3D%5B%5Dof%3A%3ATuple%28Status%2CString%29%2Cneeds%3AArray%28String%29%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(name : String, about : String, status : Status, state : String, notes : Array(Tuple(Status, String)) = <span class="o">[]</span> <span class="k">of</span> <span class="t">::</span><span class="t">Tuple</span>(<span class="t">Status</span>, <span class="t">String</span>), needs : Array(String) | Nil = <span class="n">nil</span>)</a>
+        <a href="#new%28name%3AString%2Cabout%3AString%2Cstatus%3AStatus%2Cstate%3AString%2Cnotes%3AArray%28Tuple%28Status%2CString%29%29%3D%5B%5Dof%3A%3ATuple%28Status%2CString%29%2Crunning%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(name : String, about : String, status : Status, state : String, notes : Array(Tuple(Status, String)) = <span class="o">[]</span> <span class="k">of</span> <span class="t">::</span><span class="t">Tuple</span>(<span class="t">Status</span>, <span class="t">String</span>), running : Bool = <span class="n">false</span>)</a>
         
       </li>
     
@@ -2641,7 +2641,7 @@ steps it waits for; without them it follows the step before it.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28name_name%3D%40name%2Cabout_about%3D%40about%2Cstatus_status%3D%40status%2Cstate_state%3D%40state%2Cnotes_notes%3D%40notes%2Cneeds_needs%3D%40needs%29-instance-method" class="signature"><strong>#copy_with</strong>(name _name = @name, about _about = @about, status _status = @status, state _state = @state, notes _notes = @notes, needs _needs = @needs)</a>
+        <a href="#copy_with%28name_name%3D%40name%2Cabout_about%3D%40about%2Cstatus_status%3D%40status%2Cstate_state%3D%40state%2Cnotes_notes%3D%40notes%2Crunning_running%3D%40running%29-instance-method" class="signature"><strong>#copy_with</strong>(name _name = @name, about _about = @about, status _status = @status, state _state = @state, notes _notes = @notes, running _running = @running)</a>
         
       </li>
     
@@ -2651,12 +2651,17 @@ steps it waits for; without them it follows the step before it.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#needs%3AArray%28String%29%7CNil-instance-method" class="signature"><strong>#needs</strong> : Array(String) | Nil</a>
+        <a href="#notes%3AArray%28Tuple%28Status%2CString%29%29-instance-method" class="signature"><strong>#notes</strong> : Array(Tuple(Status, String))</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#notes%3AArray%28Tuple%28Status%2CString%29%29-instance-method" class="signature"><strong>#notes</strong> : Array(Tuple(Status, String))</a>
+        <a href="#phase%3AString-instance-method" class="signature"><strong>#phase</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#running%3ABool-instance-method" class="signature"><strong>#running</strong> : Bool</a>
         
       </li>
     
@@ -2727,18 +2732,18 @@ steps it waits for; without them it follows the step before it.</p>
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(name:String,about:String,status:Status,state:String,notes:Array(Tuple(Status,String))=[]of::Tuple(Status,String),needs:Array(String)|Nil=nil)-class-method">
+    <div class="entry-detail" id="new(name:String,about:String,status:Status,state:String,notes:Array(Tuple(Status,String))=[]of::Tuple(Status,String),running:Bool=false)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(name : String, about : String, status : <a href="../../../../Azu/Components/Dashboard/Status.html">Status</a>, state : String, notes : Array(Tuple(<a href="../../../../Azu/Components/Dashboard/Status.html">Status</a>, String)) = <span class="o">[]</span> <span class="k">of</span> <span class="t">::</span><span class="t">Tuple</span>(<span class="t">Status</span>, <span class="t">String</span>), needs : Array(String) | Nil = <span class="n">nil</span>)
+        def self.<strong>new</strong>(name : String, about : String, status : <a href="../../../../Azu/Components/Dashboard/Status.html">Status</a>, state : String, notes : Array(Tuple(<a href="../../../../Azu/Components/Dashboard/Status.html">Status</a>, String)) = <span class="o">[]</span> <span class="k">of</span> <span class="t">::</span><span class="t">Tuple</span>(<span class="t">Status</span>, <span class="t">String</span>), running : Bool = <span class="n">false</span>)
 
-        <a class="method-permalink" href="#new%28name%3AString%2Cabout%3AString%2Cstatus%3AStatus%2Cstate%3AString%2Cnotes%3AArray%28Tuple%28Status%2CString%29%29%3D%5B%5Dof%3A%3ATuple%28Status%2CString%29%2Cneeds%3AArray%28String%29%7CNil%3Dnil%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28name%3AString%2Cabout%3AString%2Cstatus%3AStatus%2Cstate%3AString%2Cnotes%3AArray%28Tuple%28Status%2CString%29%29%3D%5B%5Dof%3A%3ATuple%28Status%2CString%29%2Crunning%3ABool%3Dfalse%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/ui/widgets.cr#L188" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/ui/widgets.cr#L188" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2784,23 +2789,23 @@ steps it waits for; without them it follows the step before it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/ui/widgets.cr#L188" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/ui/widgets.cr#L188" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(name_name=@name,about_about=@about,status_status=@status,state_state=@state,notes_notes=@notes,needs_needs=@needs)-instance-method">
+    <div class="entry-detail" id="copy_with(name_name=@name,about_about=@about,status_status=@status,state_state=@state,notes_notes=@notes,running_running=@running)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(name _name = @name, about _about = @about, status _status = @status, state _state = @state, notes _notes = @notes, needs _needs = @needs)
+        def <strong>copy_with</strong>(name _name = @name, about _about = @about, status _status = @status, state _state = @state, notes _notes = @notes, running _running = @running)
 
-        <a class="method-permalink" href="#copy_with%28name_name%3D%40name%2Cabout_about%3D%40about%2Cstatus_status%3D%40status%2Cstate_state%3D%40state%2Cnotes_notes%3D%40notes%2Cneeds_needs%3D%40needs%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28name_name%3D%40name%2Cabout_about%3D%40about%2Cstatus_status%3D%40status%2Cstate_state%3D%40state%2Cnotes_notes%3D%40notes%2Crunning_running%3D%40running%29-instance-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/ui/widgets.cr#L188" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/ui/widgets.cr#L188" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2819,12 +2824,12 @@ steps it waits for; without them it follows the step before it.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="needs:Array(String)|Nil-instance-method">
+    <div class="entry-detail" id="notes:Array(Tuple(Status,String))-instance-method">
       <div class="signature">
         
-        def <strong>needs</strong> : Array(String) | Nil
+        def <strong>notes</strong> : Array(Tuple(<a href="../../../../Azu/Components/Dashboard/Status.html">Status</a>, String))
 
-        <a class="method-permalink" href="#needs%3AArray%28String%29%7CNil-instance-method">#</a>
+        <a class="method-permalink" href="#notes%3AArray%28Tuple%28Status%2CString%29%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -2833,12 +2838,28 @@ steps it waits for; without them it follows the step before it.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="notes:Array(Tuple(Status,String))-instance-method">
+    <div class="entry-detail" id="phase:String-instance-method">
       <div class="signature">
         
-        def <strong>notes</strong> : Array(Tuple(<a href="../../../../Azu/Components/Dashboard/Status.html">Status</a>, String))
+        def <strong>phase</strong> : String
 
-        <a class="method-permalink" href="#notes%3AArray%28Tuple%28Status%2CString%29%29-instance-method">#</a>
+        <a class="method-permalink" href="#phase%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/ui/widgets.cr#L190" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="running:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>running</strong> : Bool
+
+        <a class="method-permalink" href="#running%3ABool-instance-method">#</a>
       </div>
       
       <br/>

@@ -753,6 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Inbound mail parser (opt-in: `azu/mailbox`).** `Azu::Mailbox.parse` reads a raw email into addresses, bodies and files, with limits, and names what it could not read instead of raising. [Mailbox](/azu/reference/api/mailbox)
 - **Inbound mail kept once (opt-in: `azu/mailbox/cql`).** `InboundEmail.receive!` keeps each raw mail in the database, or with `azu/mailbox/storage` in the app's storage, and answers the one it has when a provider sends it again. [Mailbox](/azu/reference/api/mailbox#keep-mail)
 - **Inbound mail over HTTP (opt-in: `azu/mailbox/ingress`).** `Azu::Mailbox.app` takes raw mail from a mail server of your own, Postmark, SendGrid, Mailgun and Amazon SES, checks who sends it, and answers only once the mail is kept. [Receive email](/azu/how-to/mail/receive-mail)
+- **Inbound mail routed to your code (`azu/mailbox/cql`, jobs with `azu/mailbox/joobq`).** Routes give each mail to a mailbox class; one worker has it at a time, failures are tried again, bounces never answer a program, and old mail is deleted. [Mailbox](/azu/reference/api/mailbox#route-mail)
 
 ## Files
 
@@ -18659,6 +18660,11 @@ azu_destination_recipient_limit = 1
 
 Postfix has a limit of its own, `message_size_limit`, 10 MB unless you change it.
 
+## Do something with it
+
+A kept mail is `pending` until a mailbox of yours processes it. [Route mail](/azu/reference/api/mailbox#route-mail) shows
+the class, the routes and the jobs.
+
 ## When a mail does not arrive
 
 | Answer | What it means | What the sender does |
@@ -23342,7 +23348,7 @@ shows how to give them an identity.
 
 `require "azu/mailbox"` reads email that others send. It is opt-in (`require "azu"` alone does not load it), loads
 [`azu/mail`](/azu/reference/api/mail) and needs no extra shard. It reads mail, [keeps it](#keep-mail) and
-[receives it](#receive-mail) from a mail server or a provider. Routing it to your code is not there yet.
+[receives it](#receive-mail) from a mail server or a provider, and [gives it to your code](#route-mail).
 
 <!-- prelude -->
 ```crystal
@@ -23487,7 +23493,7 @@ A CQL model with `checksum`, `status`, `provider`, `recipient`, `mailbox`, `byte
 |---|---|---|
 | `InboundEmail.receive!(raw, provider, recipient = nil)` | `InboundEmail` | keeps the mail, or answers the one that is there. `recipient` is the address the provider delivered to. Raises `TooLarge` before anything is written |
 | `duplicate?` | `Bool` | `receive!` found it: the provider sent it again |
-| `status` | `Mailbox::Status` | `Pending`, `Processing`, `Delivered`, `Failed` or `Bounced`; nothing changes it yet |
+| `status` | `Mailbox::Status` | `Pending`, `Processing`, `Delivered`, `Failed` or `Bounced`: see [Route mail](#route-mail) |
 | `raw` | `Bytes` | as it came; raises `Mailbox::NotFound` when it is gone |
 | `mail` | `Mailbox::Mail` | parsed when first asked for |
 | `purge` | `Nil` | deletes the row and the raw message; the same mail can then come again |
@@ -23543,6 +23549,107 @@ Azu::App.default.routes { mount Azu::Mailbox.app, at: "/inbound" }
 
 In a strict environment the app does not start when `Mailbox.app` is used and no variable is set, or a password has fewer than
 20 characters.
+
+## Route mail
+
+`azu/mailbox/cql` has this too. A mailbox is a class of yours that processes one mail; routes say which mail goes where.
+
+<!-- prelude -->
+```crystal
+class SupportMailbox < Azu::Mailbox::Base
+  before_processing :known_sender
+
+  def process : Nil
+    puts mail.subject # save a ticket here
+  end
+
+  private def known_sender
+    bounced! unless mail.from.try(&.email.ends_with?("@example.com"))
+  end
+end
+
+class CatchAllMailbox < Azu::Mailbox::Base
+  def process : Nil
+    puts "Nobody took mail #{inbound_email.id}"
+  end
+end
+
+Azu::Mailbox.routing do
+  route "support@example.org", to: SupportMailbox
+  route /^support\+\w+@/, to: SupportMailbox
+  route ->(email : Azu::Mailbox::InboundEmail) { email.mail.attachments.any? }, to: SupportMailbox
+  route :all, to: CatchAllMailbox
+end
+```
+
+The first route that fits wins. A `String` is a whole address; a `Regex` sees the address in lower case. Both look at
+`recipient`, the address the provider delivered to. Only without one do they look at `To`, `Cc` and `Bcc`, which the sender
+writes.
+
+### `Azu::Mailbox::Base`
+
+| Member | Notes |
+|---|---|
+| `process` | yours to write |
+| `mail`, `inbound_email` | what the message says, and its row |
+| `before_processing :a, :b` | methods to call first, in order; those of the parent class come before them |
+| `bounced!` | turns the mail down without an answer. The other steps and `process` are not called |
+| `bounce_with(message)` | turns it down and sends a [`Mail::Message`](/azu/reference/api/mail) as the answer, in the same thread |
+
+`bounce_with` answers no `automatic?` mail, and marks its answer as automatic, so that two programs do not write to each
+other for ever. Remember that anyone can write any sender: the answer may reach someone who sent nothing.
+
+### Process mail in jobs
+
+`require "azu/mailbox/joobq"`, after `azu/mailbox/cql` and [`azu/joobq`](/azu/reference/api/joobq-bridge), queues each mail once it is
+committed. Without routes nothing is queued.
+
+```crystal
+require "azu/joobq"
+require "azu/mailbox/joobq"
+
+JoobQ.configure do
+  queue Azu::CONFIG.mailbox.queue, 2, Azu::Mailbox::RoutingJob
+
+  scheduler do
+    every 5.minutes, Azu::Mailbox::SweepJob
+    every 1.day, Azu::Mailbox::IncinerationJob
+  end
+end
+```
+
+| Job | Does |
+|---|---|
+| `RoutingJob` | `InboundEmail#route` |
+| `SweepJob` | queues mails again that wait for more than 5 minutes, or that a worker died with. Without it a mail that came while Redis was down stays pending |
+| `IncinerationJob` | deletes delivered, bounced and failed mails `config.mailbox.keep_for` after they came |
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `email.route` | `Bool` | processes the mail now. False when it is finished or another process has it. Raises what the mailbox raised |
+| `email.route_later` | `Bool` | queues it. False when Redis is down; always true inside a transaction |
+| `InboundEmail.incinerate(older_than = config.mailbox.keep_for)` | `Int32` | how many were deleted |
+| `InboundEmail.each_waiting(older_than = 5.minutes) { }` | `Nil` | what `SweepJob` queues |
+
+| Status | Means | Afterwards |
+|---|---|---|
+| `Pending` | nobody has started | |
+| `Processing` | a worker has it | after `processing_timeout` another one may take it |
+| `Delivered` | `process` returned | final |
+| `Bounced` | your mailbox turned it down | final |
+| `Failed` | your code raised, or no route fits | `route` tries again. JoobQ does so by itself when your code raised |
+
+**A mail can be processed again** after an error, or when a worker died. Put what may happen once, such as creating a
+ticket, in a transaction at the end of `process`.
+
+| Setting | Default | Notes |
+|---|---|---|
+| `config.mailbox.queue` | `"mailbox"` | |
+| `config.mailbox.processing_timeout` | 1 hour | must be longer than your slowest mail takes, or two workers process it |
+| `config.mailbox.keep_for` | 30 days | |
+
+The log has the id of a mail, its mailbox and the class of an error, never what the error said. JoobQ
+does log the text of an error and keeps it with the job: raise none that quotes the mail.
 
 ## Limits
 
@@ -35445,7 +35552,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](/azu/reference/api/mail#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
-| `GET {path}/mermaid.js`, `GET {path}/flow.js` | The libraries that draw charts and workflows, so nothing is loaded from outside the app |
+| `GET {path}/mermaid.js` | The library that draws the charts, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
 | `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
@@ -35582,8 +35689,10 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
 * `action_button(label, action, value, confirm:)` calls `perform` and shows the sentence it returns; raise
   `Azu::Dev::Panel::Refused` to say why not. Start long work in a fiber or a process and return: the request waits.
 * `action_field(name, label, action)` is a text field with a button: `perform` gets what was typed. Check it there too.
-* `workflow(id, description, steps)` draws `FlowStep`s, and what each waits for, on a canvas to pan and zoom (Vue Flow). On a
-  narrow page they are a list.
+* `workflow(id, description, steps, moving:)` draws `FlowStep`s from top to bottom, with a rocket at the current one. Give
+  the step that is being done `running: true`: while there is one the page asks for news every other second, for as long as
+  something changes at least every two minutes. Pass `moving:` when work goes on between two steps too. *Replay* plays
+  the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
 
 The runners, the panels' buttons, signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the

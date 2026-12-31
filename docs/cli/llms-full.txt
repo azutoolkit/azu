@@ -1166,6 +1166,7 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `agents`     | A page where a signed-in person creates and revokes their AI agents     | [agents](/cli/generators/agents)                  |
 | `native`     | A desktop window for macOS and Linux                                    | [A desktop app](/cli/getting-started/desktop-app) |
 | `ai`         | A question to a language model, with a checked answer                   | [model question](/cli/generators/ai)              |
+| `task`       | Work a person starts by name, like a rake task                          | [custom tasks](/cli/advanced/custom-tasks) |
 | `run`        | Steps that survive a restart and can wait for a person                  | [durable run](/cli/generators/run)                |
 | `client`     | A TypeScript client of the app's endpoints, in one file                 | [TypeScript client](/cli/generators/client)       |
 | `component`, `validator`, `channel`, `mailer`, `feature`, `joobq`, `auth`, `api_resource`, `data:migration` | See each page | [component](/cli/generators/component), [custom validator](/cli/generators/custom-validator), [channel](/cli/generators/channel), [mailer](/cli/generators/mailer), [feature flag](/cli/generators/feature), [JoobQ](/cli/generators/joobq), [auth](/cli/generators/auth), [API resource](/cli/generators/api-resource), [data migration](/cli/generators/data-migration) |
@@ -3787,7 +3788,7 @@ flowchart LR
 ::: warning
 The mailer needs an azu release that has `azu/mail` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -3898,7 +3899,7 @@ flowchart LR
 ::: warning
 The flag needs an azu release that has `azu/features` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4224,7 +4225,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4358,7 +4359,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4640,7 +4641,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4774,7 +4775,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.25.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
+nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
 Redis; without JoobQ the command names `azu generate joobq` and writes nothing.
 :::
 
@@ -5441,81 +5442,80 @@ The CLI loads the `.env*` files of whatever project it runs in, for every comman
 <!-- https://azutoolkit.org/docs/cli/advanced/custom-tasks -->
 # Custom tasks
 
-Projects made with `azu new` (example code on, the default) include a small task runner built on [Topia](https://github.com/azutoolkit/topia). Use it for the scripts your project needs: cleaning, seeding, exporting, anything you'd otherwise keep in a shell file.
+## Overview
 
-## Overview & visual demo
+A task is work a person starts by name, like a rake task in Ruby. It is compiled with your app, so it can use every model,
+service and mailer, and a typo is a compile error.
 
-Keep repeatable project work in named tasks. Use the supported task interface for scripts your team runs often, and inspect the command before executing it in a trusted checkout.
-
-<figure><img src="../assets/terminal-ui/04-new-progress.png" alt="azu new writing a project, with the tasks target included"><figcaption><p>Part of what <code>azu new</code> writes: <code>src/tasks.cr</code> and a <code>tasks</code> target in <code>shard.yml</code>.</p></figcaption></figure>
+<figure><img src="../assets/dev-dashboard/task-runner.png" alt="The Task Runner of the dev dashboard, with the tasks of an app and the output of one"><figcaption><p>The tasks of an app in the Task Runner of <code>/dev-dashboard</code>.</p></figcaption></figure>
 
 ```mermaid
 flowchart LR
-  A["src/tasks/*.cr"] --> B["src/tasks.cr"]
-  B --> C["shards build tasks"]
-  C --> D["bin/tasks name"]
+  Task[src/tasks/users/seed.cr] --> App[The app]
+  App --> Terminal["azu task users:seed"]
+  App --> Dashboard[Task Runner, in development]
+  App --> Server["bin/tasks users:seed, on a server"]
 ```
 
-## Quickstart & command syntax
-
-```crystal [src/tasks.cr]
-require "topia"
-require "./blog"
-require "./tasks/**"
-
-Topia.task("hello")
-  .command("echo 'Hello from Topia!'")
-
-Topia.cli(ARGV)
-```
-
-Add your own in `src/tasks/`; every file there is loaded.
-
-```crystal [src/tasks/cleanup.cr]
-Topia.task("cleanup")
-  .command("rm -rf tmp/*")
-```
+## Quickstart
 
 ```bash
-shards build tasks
-bin/tasks --list
-bin/tasks hello
-bin/tasks cleanup
+azu generate task users:seed count
 ```
 
-| Command                | What it does                      |
-| ---------------------- | --------------------------------- |
-| `bin/tasks --list`     | List the tasks                    |
-| `bin/tasks <name>`     | Run one task                      |
-| `bin/tasks --help`     | The runner's own options          |
+This writes `src/tasks/users/seed.cr`, a spec for it, and once `src/tasks.cr`. Fill the block in:
+
+```crystal [src/tasks/users/seed.cr]
+module Blog
+  task "users:seed", "Create demo users", args: ["count"], needs: ["db:check"] do |task|
+    count = task["count"]?.try(&.to_i) || 10
+    count.times { |number| task.puts "created user #{number}" }
+  end
+end
+```
+
+- `args` names the arguments, in order. `task["count"]?` is nil when it was not given; `task["count"]` refuses to go on without it.
+- `needs` names the tasks that run first, each once.
+- `task.puts` prints where the task runs. `task.invoke "other:task"` runs another one.
+- An exception ends the task with exit code 1.
+
+## Run it
+
+| Where | How |
+| --- | --- |
+| Terminal | `azu task users:seed 10` ([azu task](/cli/command-reference/azu-task)) |
+| Dashboard | The Task Runner at `/dev-dashboard`, in development |
+| A server without a compiler | Build `crystal build --release src/tasks.cr -o bin/tasks`, then `bin/tasks users:seed 10` |
 
 ## Realistic output
 
-```text [terminal]
-$ bin/tasks --list
-hello
-cleanup
+```text
+$ azu task
+db:check            Fail when the database is away
+users:seed [count]  Create demo users
+$ azu task users:seed 2
+database ok
+created user 0
+created user 1
+$ azu task users:sed
+No task is named "users:sed", did you mean users:seed?
 ```
-
-*Illustrative: the exact listing format comes from Topia and may include dependencies and descriptions.*
 
 ## Do's and don'ts
 
-::: info
-**Pro tip:** a task can depend on others and chain several commands. See the [Topia README](https://github.com/azutoolkit/topia) for `depends_on`, `src`, `watch` and parallel runs.
-:::
-
 ::: tip
-Rebuild after you edit a task: `shards build tasks`. The runner is a compiled binary.
-:::
-
-::: warning
-The `tasks` target exists only when the project was created with the example code. With `--no-example` add it to `shard.yml` yourself.
+Do make a task safe to run twice: a person can start it again after it failed half way.
 :::
 
 ::: danger
-Don't put secrets in a task's command line. Read them from the environment, which `.env` files fill in for the app.
+Do not put secrets in a task's arguments: other programs on the machine can read them. Read them from the environment.
 :::
+
+## Coming from Topia
+
+Projects made with earlier versions of the CLI had a `src/tasks.cr` built on [Topia](https://github.com/azutoolkit/topia). It
+keeps working. The app itself must not load Topia tasks, so when `src/tasks` holds some, `azu generate task` leaves the app
+file alone and says what to do: move them out, then add `require "./tasks/**"` at the end of `src/<project>.cr`.
 
 ---
 
@@ -6097,6 +6097,7 @@ azu serve
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
 | `azu storage:install`, `storage:status`, `storage:purge` | Add uploaded files (azu/storage), count them, delete those no record has | [storage](/cli/command-reference/azu-storage) |
+| `azu task` | List the app's tasks, or run one | [task](/cli/command-reference/azu-task) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
 | `azu session:setup`, `azu session:clear` | Configure sessions and clear them | [session](/cli/command-reference/azu-session) |
@@ -6317,7 +6318,7 @@ azu new shop --db mysql --yes
 | `--docker`, `--no-docker` | `Dockerfile` and `.dockerignore` (web and api only) | off |
 | `--ci CI`, `--no-ci` | `"GitHub Actions"` or `"None"` | `GitHub Actions` |
 | `--git`, `--no-git` | `git init` and a first commit | on |
-| `--example`, `--no-example` | Example code (for web and api it only changes the `tasks` target in `shard.yml`; for agentic, the refunds) | on |
+| `--example`, `--no-example` | Example code (for a cli project a `--hello` option, for agentic the refunds; web and api have none) | on |
 | `--joobq`, `--no-joobq` | JoobQ background jobs (web and api; agentic always has them) | on |
 | `--name NAME` | Project name; the positional argument works too | none |
 | `--module MODULE` | Module name | from the name: `my_app` becomes `MyApp` |
@@ -6380,7 +6381,7 @@ A Vite project needs Node.js 22 or newer: run `npm install`, then `azu dev`, whi
 generated `Dockerfile` and CI workflow run it. Scaffold and authentication pages stay server-rendered Jinja
 pages and share the style sheet.
 
-Every new project requires azu `>= 1.25.0, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
+Every new project requires azu `>= 1.38.0, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
 `azu/mail` and `azu/features`, which the mailer and feature generators build on).
 
 ## Do's and don'ts
@@ -6432,7 +6433,6 @@ blog/
     ├── initializers/ cql_config.cr, logger.cr, joobq.cr (JoobQ)
     ├── endpoints/ pages/ requests/ responses/   the welcome and health examples
     ├── models/ services/ validators/ components/ middleware/ channels/ jobs/ tasks/
-    ├── tasks.cr      the tasks target (with --example)
     └── worker.cr     the JoobQ worker (with JoobQ)
 ```
 
@@ -6450,7 +6450,7 @@ targets:
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.25.0, < 2.0"
+    version: ">= 1.38.0, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.8, < 2.0"
@@ -6458,8 +6458,6 @@ dependencies:
     github: azutoolkit/session
     version: ~> 1.1
   # with JoobQ: joobq ~> 0.9 and redis
-  topia:
-    github: azutoolkit/topia
   sqlite3:                    # pg ~> 0.31.0 or mysql ~> 0.18.0 for the other databases
     github: crystal-lang/crystal-sqlite3
     version: ~> 0.24.0
@@ -6543,7 +6541,7 @@ Then add the dependencies the generated code uses. `azu init` does not do this f
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.25.0, < 2.0"
+    version: ">= 1.38.0, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.8, < 2.0"
@@ -6734,6 +6732,7 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `agents` | none | a page where a signed-in person creates and revokes their AI agents (web projects with `auth`). See [Agents](/cli/generators/agents) |
 | `native` | none | a desktop window for macOS and Linux (web projects). See [A desktop app](/cli/getting-started/desktop-app) |
 | `ai` | `<name> [field:type]` | `src/ai/<name>.cr`: a question to a model. See [Model question](/cli/generators/ai) |
+| `task` | `<name> [argument]` | `src/tasks/<name>.cr`: work started by name, with `azu task` or from the dashboard. See [Custom tasks](/cli/advanced/custom-tasks) |
 | `run` | `<name> [step] [step:approval]` | `src/runs/<name>_run.cr`: a durable run. See [Durable run](/cli/generators/run) |
 | `auth` | none | sign up, sign in, sign out and a protected page (web, session cookie) |
 | `api_resource` | `<name> [attr:type]` | a REST resource for an API project |
@@ -8553,7 +8552,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `>= 1.25.0, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.38.0, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.
@@ -8959,6 +8958,81 @@ could not be loaded; `2` invalid usage, no terminal for `runs:approve`, or no `-
 The commands load the application's own code and use its Redis: run them in a checkout you trust, against the
 environment you mean (`CRYSTAL_ENV`, `REDIS_URL`).
 :::
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-task -->
+# azu task
+
+## Overview
+
+Lists the tasks of your app, or runs one. A task is work you start by name: seeding, cleaning up, sending a report.
+Tasks live in `src/tasks`, and `azu generate task` writes them. The command compiles and loads `src/<project>.cr`; the
+server is not started.
+
+<figure><img src="../assets/dev-dashboard/task-runner.png" alt="The Task Runner of the dev dashboard, with the tasks of an app and the output of one"><figcaption><p>The same tasks in the Task Runner of <code>/dev-dashboard</code>.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  Generate["azu generate task users:seed count"] --> File[src/tasks/users/seed.cr]
+  File --> List[azu task]
+  File --> Run["azu task users:seed 10"]
+  Run --> Needs[The tasks it needs, once each]
+  Needs --> Task[The task]
+```
+
+::: info
+Tasks need azu 1.38.0 or later: `shards update azu`.
+:::
+
+## Quickstart
+
+```bash
+azu generate task users:seed count
+azu task                       # list them
+azu task users:seed 10         # run one
+azu task users:seed count=10   # the same, naming the argument
+azu task --json                # the list, for a script
+```
+
+Write `--` before an argument that starts with a dash: `azu task accounts:adjust -- -5`.
+
+## Realistic output
+
+```text
+$ azu task
+db:check            Fail when the database is away
+users:seed [count]  Create demo users
+$ azu task users:seed 2
+database ok
+created user 0
+created user 1
+$ azu task users:sed
+No task is named "users:sed", did you mean users:seed?
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Done |
+| 1 | The task failed, or the app does not compile |
+| 2 | There is no such task, or its arguments are wrong |
+
+`azu task --json` prints `{"v": 1, "tasks": [{"name", "description", "arguments", "needs"}]}`. With a task's name, `--json`
+prints the usual envelope, with what the task printed in `output`.
+
+## Do's and don'ts
+
+::: tip
+Do build `src/tasks.cr` for a server without a compiler: `crystal build --release src/tasks.cr -o bin/tasks`.
+:::
+
+::: danger
+Don't put secrets in a task's arguments: other programs on the machine can read them.
+:::
+
+## See also
+
+- [Custom tasks](/cli/advanced/custom-tasks), for how to write one
 
 ---
 

@@ -102,7 +102,7 @@
   <div class="wrap">
     <p class="eyebrow">Features</p>
     <h1 class="reveal">Follow the work, from first route to <span class="stroke">production<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
-    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 79 features follows.</p>
+    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 80 features follows.</p>
     <nav class="bench-chips mt-m" aria-label="On this page">
       <a class="chip" href="#build-apis">APIs and routing</a>
       <a class="chip" href="#build-reactive-ui">Reactive UI</a>
@@ -733,7 +733,7 @@ account.withdraw(<span class="tok-n">50</span>)
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
           <h2>Mail</h2>
-          <p>7 features</p>
+          <p>8 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Mailers <span class="tag">opt-in: azu/mail</span></h3>
@@ -769,6 +769,11 @@ account.withdraw(<span class="tok-n">50</span>)
           <h3>Inbound mail over HTTP <span class="tag">opt-in: azu/mailbox/ingress</span></h3>
           <p><code>Azu::Mailbox.app</code> takes raw mail from a mail server of your own, Postmark, SendGrid, Mailgun and Amazon SES, checks who sends it, and answers only once the mail is kept.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/how-to/mail/receive-mail">Receive email</a></p>
+        </li>
+<li>
+          <h3>Inbound mail routed to your code (<code>azu/mailbox/cql</code>, jobs with <code>azu/mailbox/joobq</code>)</h3>
+          <p>Routes give each mail to a mailbox class; one worker has it at a time, failures are tried again, bounces never answer a program, and old mail is deleted.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/mailbox#route-mail">Mailbox</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="files">
@@ -1046,7 +1051,7 @@ account.withdraw(<span class="tok-n">50</span>)
     </nav>
   </div>
   <div class="wrap footer-base">
-    <p>Azu 1.38.0 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
+    <p>Azu 1.39.0 · © 2026 the Azu contributors · <a href="https://github.com/azutoolkit/azu/blob/master/LICENSE">MIT License</a></p>
   </div>
 </footer>
 <script src="../assets/js/site.js" defer onerror="document.documentElement.className = 'no-js'"></script>
