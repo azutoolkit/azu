@@ -378,7 +378,7 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
 | `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
-| `tables` | `name`, `columns`, `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](../api/joobq-bridge.md)), `runs` ([`azu/runs`](../api/runs.md)), `mailers` ([`azu/mail`](../api/mail.md)), `tools` ([`azu/mcp`](../api/mcp.md)), and what a library adds with [`Instrumentation.catalog`](../api/instrumentation.md) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
@@ -390,6 +390,9 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 - **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
   come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
   leaves the solid lines only. A table that was used but is in no schema shows as "not declared".
+- **The data part** draws the tables as an entity-relationship diagram, at most 150 of them, the best connected first; the
+  list under it has them all. A relation is a foreign key of the schema: a model's `belongs_to` without one draws no line. It
+  is one to one when a column of the key is `unique`, or the key is the table's whole primary key, and many to one otherwise.
 
 ## Behavior
 

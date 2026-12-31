@@ -13,6 +13,56 @@ Process.run("git", ["init", "-q"])
 Azu::Env.load_all
 require "../../src/azu/dev"
 require "../../src/azu/features"
+require "sqlite3"
+require "../../src/azu/cql"
+
+# The tables of the catalog's diagram: a group, one that refers to itself, a tall one and one on its own.
+ToolsDB = Azu::CQL.schema(:tools_db, "sqlite3://#{File.join(PROJECT, "tools.db")}") do
+  table :customers do
+    primary :id, Int64
+    column :email, String, unique: true
+    column :name, String
+  end
+  table :addresses do
+    primary :id, Int64
+    column :customer_id, Int64, unique: true
+    column :street, String
+    foreign_key :customer_id, references: :customers
+  end
+  table :sales do
+    primary :id, Int64
+    column :customer_id, Int64
+    column :note, String, null: true
+    foreign_key :customer_id, references: :customers
+  end
+  table :categories do
+    primary :id, Int64
+    column :parent_id, Int64, null: true
+    column :title, String
+    foreign_key :parent_id, references: :categories
+  end
+  table :articles do
+    primary :id, Int64
+    column :category_id, Int64, null: true
+    {% for i in 1..16 %}
+      column :detail_{{ i }}, String
+    {% end %}
+    foreign_key :category_id, references: :categories
+  end
+  table :sale_lines do
+    primary :id, Int64
+    column :sale_id, Int64
+    column :article_id, Int64
+    column :quantity, Int32
+    foreign_key :sale_id, references: :sales
+    foreign_key :article_id, references: :articles
+  end
+  table :settings do
+    primary :id, Int64
+    column :value, String
+  end
+end
+ToolsDB.tables.each_value(&.create!)
 
 module ToolsApp
   include Azu

@@ -106,7 +106,7 @@ The abstract class an integration subclasses for the pool card and the Browse se
 | `read_only(sql : String, params : Array(DatabaseAdapter::Value), limit : Int32)` | the same | Optional; the same with bound values (`String \| Int64 \| Float64 \| Bool`), which filtering the rows of a table needs. The default hands a statement without values to the method above and raises `NotImplementedError` for one with values |
 | `pool` | `PoolSnapshot?` | `PoolSnapshot.new(open, idle, in_flight, max)` |
 | `dialect` | `String` | Picks the EXPLAIN syntax: `"sqlite"`, `"postgres"`, anything else gets plain `EXPLAIN` |
-| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references)`. `nil`, the default, means that the adapter cannot say |
+| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references)`, with `Column.new(name, type, null, primary, unique)`; `unique` is `false` when left out. `nil`, the default, means that the adapter cannot say |
 | `adapter_name`, `connection_source` | `String?` | Optional; shown on the pool card |
 
 ## Options

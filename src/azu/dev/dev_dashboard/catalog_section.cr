@@ -1,4 +1,5 @@
 require "../catalog_map"
+require "../erd"
 
 module Azu
   module Components
@@ -26,7 +27,7 @@ module Azu
             case part
             when "map"      then render_map(catalog, Dev::CatalogMap.new(catalog))
             when "services" then render_services(catalog, seen)
-            when "data"     then catalog.tables.try { |tables| render_tables(tables) }
+            when "data"     then catalog.tables.try { |tables| render_data(tables) }
             else                 sections[part].each { |name, entries| render_catalog_section(name, entries) }
             end
           end
@@ -166,8 +167,87 @@ module Azu
           end
         end
 
-        private def render_tables(tables : Array(DatabaseAdapter::Table)) : Nil
+        # The diagram, which `dev_dashboard/erd.js` draws, and under it each table with its columns. Without the script the
+        # list is all there is, so it is written open.
+        private def render_data(tables : Array(DatabaseAdapter::Table)) : Nil
           return empty_state("No tables declared", "Tables of the CQL schema given to Azu::CQL.attach appear here.", "database") if tables.empty?
+          erd = Dev::ERD.new(tables)
+          card "Entity-relationship diagram", "database", meta: "#{counted(tables.size, "table")}, #{counted(erd.lines.size, "relation")}" do
+            render_erd(erd)
+            details class: "azd-map-list", id: "azd-erd-list", open: nil, data_fold: "erd" do
+              summary "The tables as a list"
+              render_tables(tables)
+            end
+          end
+        end
+
+        private def render_erd(erd : Dev::ERD) : Nil
+          div id: "azd-erd", class: "azd-erd", hidden: nil, data_erd: erd_lines(erd) do
+            erd_tools
+            div class: "azd-erd-view", role: "group", tabindex: "0", aria_label: "Diagram of the tables. Arrow keys move the view, plus and minus zoom; Tab goes to the tables" do
+              div class: "azd-erd-canvas" do
+                erd.boxes.each { |box| erd_table(box, erd.neighbours(box.name)) }
+              end
+            end
+            paragraph class: "azd-erd-legend" do
+              text "The forked end of a line is many rows, a bar is one, a circle means there may be none. PK primary key, FK foreign key, UQ unique, ? may be null. " \
+                   "Drag a table to move it, drag the background to pan, and hold Ctrl or Cmd while scrolling to zoom."
+              text " Too many to draw: #{counted(erd.omitted, "more table")} only in the list." if erd.omitted > 0
+            end
+          end
+        end
+
+        private def erd_lines(erd : Dev::ERD) : String
+          erd.lines.map do |line|
+            {from: line.from, to: line.to, columns: line.columns, references: line.references, many: line.many, optional: line.optional, says: line.to_s}
+          end.to_json
+        end
+
+        private def erd_tools : Nil
+          div class: "azd-erd-tools" do
+            icon_button "Zoom out", "minus", "erd-zoom", data_by: "0.8"
+            output "100%", class: "azd-erd-scale", aria_label: "Zoom"
+            icon_button "Zoom in", "plus", "erd-zoom", data_by: "1.25"
+            button "Fit", type: "button", class: "azd-btn", data_action: "erd-fit"
+            button "Reset layout", type: "button", class: "azd-btn", data_action: "erd-reset"
+          end
+        end
+
+        private def erd_table(box : Dev::ERD::Box, neighbours : Array(String)) : Nil
+          about = neighbours.empty? ? "no relations" : "related to #{neighbours.join(", ")}"
+          div class: box.declared ? "azd-erd-table" : "azd-erd-table is-missing", role: "group", tabindex: "0", data_table: box.name,
+            aria_label: "#{box.name}: #{box.declared ? counted(box.columns.size, "column") : "not declared"}, #{about}" do
+            div class: "azd-erd-name" do
+              strong box.name
+              icon_button "Browse the rows of #{box.name}", "search", "browse-table", data_table: box.name if box.declared && provider.sql_playground?
+            end
+            box.declared ? erd_columns(box) : paragraph("not declared", class: "azd-erd-none")
+          end
+        end
+
+        private def erd_columns(box : Dev::ERD::Box) : Nil
+          ul do
+            box.columns.each do |column|
+              li class: box.folded.includes?(column.name) ? "is-folded" : nil, data_column: column.name do
+                span erd_marks(box.table, column), class: "azd-erd-mark"
+                span column.name, class: "azd-erd-column"
+                span column.null ? "#{column.type}?" : column.type, class: "azd-erd-type"
+              end
+            end
+          end
+          return if box.folded.empty?
+          button "#{box.folded.size} more columns", type: "button", class: "azd-erd-more", data_action: "erd-more", aria_expanded: "false"
+        end
+
+        private def erd_marks(table : DatabaseAdapter::Table, column : DatabaseAdapter::Column) : String
+          marks = [] of String
+          marks << "PK" if column.primary
+          marks << "FK" if Dev::ERD.foreign?(table, column.name)
+          marks << "UQ" if column.unique && !column.primary
+          marks.join(' ')
+        end
+
+        private def render_tables(tables : Array(DatabaseAdapter::Table)) : Nil
           div class: "azd-tiles" do
             tables.each do |table|
               tile table.name, counted(table.columns.size, "column"), code: true do

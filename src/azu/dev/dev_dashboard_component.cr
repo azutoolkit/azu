@@ -52,7 +52,7 @@ module Azu
     # * `data_provider.cr` (`DashboardDataProvider`): every number shown, memoized per render
     # * `*_section.cr`: one mixin per tab, rendering through the Markup DSL
     # * `widgets.cr`, `status.cr`, `format.cr`: shared building blocks and vocabulary
-    # * `dashboard.css`, `dashboard.js`, `database.js`, `cql.js`, `rest.js`, `workflow.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
+    # * `dashboard.css`, `dashboard.js`, `database.js`, `cql.js`, `rest.js`, `workflow.js`, `erd.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
     #
     # ## State handling
     #
@@ -130,6 +130,7 @@ module Azu
       RUNNER     = {{ read_file("#{__DIR__}/dev_dashboard/cql.js") }}
       REST       = {{ read_file("#{__DIR__}/dev_dashboard/rest.js") }}
       WORKFLOW   = {{ read_file("#{__DIR__}/dev_dashboard/workflow.js") }}
+      ERD        = {{ read_file("#{__DIR__}/dev_dashboard/erd.js") }}
       THEME_BOOT = {{ read_file("#{__DIR__}/../ui/theme_boot.js") }}
       ICONS      = {{ read_file("#{__DIR__}/../ui/icons.svg") }}
 
@@ -214,6 +215,7 @@ module Azu
             script { raw RUNNER }
             script { raw REST }
             script { raw WORKFLOW }
+            script { raw ERD }
             script { raw SCRIPT }
           end
         end

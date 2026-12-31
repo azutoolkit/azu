@@ -395,6 +395,47 @@
 .azd .azd-map-note { color: var(--muted); margin-bottom: 12px; }
 .azd .azd-map-list { margin-top: 12px; }
 .azd .azd-map-list > summary { cursor: pointer; color: var(--muted); }
+.azd .azd-map-list > .azd-tiles { margin-top: 12px; }
+/* The entity-relationship diagram (dev_dashboard/erd.js). The canvas is moved and scaled as a whole. */
+.azd .azd-erd-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.azd .azd-erd-tools .azd-btn { height: 32px; }
+.azd .azd-erd-scale { min-width: 44px; color: var(--muted); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.azd .azd-erd-view {
+  position: relative; height: 420px; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+  cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+}
+.azd .azd-erd-view.is-moved { touch-action: none; }
+.azd .azd-erd-view.is-dragging, .azd .azd-erd-view.is-dragging .azd-erd-table { cursor: grabbing; }
+.azd .azd-erd-canvas { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.azd .azd-erd-table {
+  position: absolute; top: 0; left: 0; width: max-content; min-width: 170px; max-width: 340px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius); background: var(--glass-solid); font-family: var(--font-mono); font-size: 12px; cursor: move;
+}
+.azd .azd-erd-table.is-missing { border-style: dashed; }
+.azd .azd-erd-name {
+  display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 4px 3px 12px; border-bottom: 1px solid var(--border-strong);
+  border-radius: var(--radius) var(--radius) 0 0; background: var(--active); font-size: 13px;
+}
+.azd .azd-erd-name strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.azd .azd-erd-name .azd-icon-btn { flex: none; width: 26px; height: 26px; }
+.azd .azd-erd-table ul { padding: 4px 0; }
+.azd .azd-erd-table li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 24px; padding: 0 12px 0 8px; white-space: nowrap; }
+.azd .azd-erd-table:not(.is-open) .is-folded { display: none; }
+.azd .azd-erd-table li.is-end { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.azd .azd-erd-mark { color: var(--accent); font: 600 10px var(--font-sans); }
+.azd .azd-erd-column { overflow: hidden; text-overflow: ellipsis; }
+.azd .azd-erd-type, .azd .azd-erd-none { color: var(--muted); font-size: 11px; }
+.azd .azd-erd-none { padding: 8px 12px; }
+.azd .azd-erd-more { width: 100%; height: 28px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--muted); font: 12px var(--font-sans); cursor: pointer; }
+.azd .azd-erd-more:hover { color: var(--text); }
+.azd .azd-erd-lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; }
+.azd .azd-erd-lines path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.azd .azd-erd-lines .azd-erd-ends { fill: var(--bg); }
+.azd .azd-erd-lines .azd-erd-hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.azd .azd-erd-lines .is-near path:not(.azd-erd-hit) { stroke: var(--accent); stroke-width: 2; }
+.azd .azd-erd.is-lit .azd-erd-table:not(.is-near), .azd .azd-erd.is-lit .azd-erd-lines g:not(.is-near), .azd .azd-erd-table.is-out { opacity: 0.3; }
+.azd .azd-erd.is-lit .azd-erd-table.is-near { border-color: var(--accent); }
+.azd .azd-erd-legend { margin-top: 10px; color: var(--muted); font-size: 12px; }
 .azd .azd-route:hover { background: var(--hover); }
 .azd .azd-path { overflow-wrap: anywhere; font-size: 13px; }
 .azd .azd-param { color: var(--v-patch); font-weight: 600; }
@@ -838,6 +879,7 @@
 
 /* ---------- 8. Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .azd .azd-erd-table, .azd .azd-erd-lines g { transition: opacity 0.15s; }
   .azd .azd-btn, .azd .azd-icon-btn, .azd .azd-tab, .azd .azd-route, .azd .azd-meter-fill, .azd .azd-bar-fill { transition: background-color 0.15s, color 0.15s, width 0.4s ease; }
   .azd .azd-panel.is-entering { animation: azd-fade 0.18s ease-out; }
   .azd .azd-toast:not(:empty) { animation: azd-appear 0.15s ease-out; }

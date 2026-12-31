@@ -10,6 +10,7 @@
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
  *   database the Database tab's sections, rows and SQL editor live in `database.js`, the CQL Runner in `cql.js`; their
  *            editor is `editor.js`
+ *   diagram  the Catalog's tables and their relations are drawn by `erd.js`
  *   tools    the REST client and task runner; their forms are `[data-keep]`, so a refresh leaves them alone
  *   wiring   one delegated click handler (data-action), one keydown and one input handler
  *
@@ -81,6 +82,7 @@
     if (hash) { try { history.replaceState(null, '', `#${id}${addressOf(id)}`); } catch { /* sandboxed frame */ } }
     announceFilter();
     drawCharts();
+    erd.start();
   }
 
   // ---------- charts (Mermaid): the middleware flowchart and the architecture map ----------
@@ -224,6 +226,7 @@
     $$('[data-flag-list]').forEach((list) => {
       $('.azd-flag-none', list).hidden = !!$('[data-flags]:not([hidden])', list);
     });
+    erd.filter(query);
     $$('[data-group]').forEach((group) => { group.hidden = !$('[data-filter]:not([hidden])', group); });
     announceFilter();
   }
@@ -520,6 +523,7 @@
           const same = $(`[data-fold="${CSS.escape(fold.dataset.fold)}"]`, clone);
           if (same) same.open = fold.open; // as the reader left it
         });
+        erd.keep(clone);
         const follow = workflows.keep(clone);
         el.replaceWith(clone);
         follow();
@@ -751,6 +755,8 @@
 
   const workflows = window.azdWorkflow({ $, $$ });
 
+  const erd = window.azdERD({ $, $$, store });
+
   // ---------- wiring ----------
   const actions = {
     tab: (el) => selectTab(el.dataset.tab, { focus: el.matches('[role="tab"]') }),
@@ -764,6 +770,7 @@
     ...cql.actions,
     ...rest.actions,
     ...workflows.actions,
+    ...erd.actions,
     'task-run': (el) => runTask(el),
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
