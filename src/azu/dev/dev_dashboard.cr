@@ -84,7 +84,6 @@ module Azu
         when "#{@path}/sql"          then run_playground(context)
         when "#{@path}/data"         then browse_data(context)
         when "#{@path}/mermaid.js"   then respond_script(context, MERMAID)
-        when "#{@path}/flow.js"      then respond_script(context, FLOW)
         when "#{@path}/cql"          then run_cql(context)
         when "#{@path}/csrf.json"    then respond_csrf(context)
         when "#{@path}/tasks/run"    then run_task(context)
@@ -118,9 +117,6 @@ module Azu
       # Mermaid (MIT, `dev_dashboard/vendor/`), which draws the Routes tab's pipeline flowchart. Served from here
       # so the dashboard still makes no request outside the app; the browser keeps it for a day.
       MERMAID = {{ read_file("#{__DIR__}/dev_dashboard/vendor/mermaid.min.js") }}
-
-      # Vue Flow with dagre, for a panel's `workflow` (js/azu-flow.js, built; the licences are in `vendor/FLOW_LICENSES`).
-      FLOW = {{ read_file("#{__DIR__}/dev_dashboard/vendor/azu_flow.js") }}
 
       private def respond_script(context : HTTP::Server::Context, script : String) : Nil
         context.response.content_type = "text/javascript; charset=utf-8"

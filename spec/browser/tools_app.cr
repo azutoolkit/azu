@@ -86,21 +86,24 @@ end
 
 Azu::Features.define :new_checkout, description: "The checkout in one page"
 
-# A workflow whose first step its button finishes.
+# A workflow that its button takes on, a step at a time.
 class DeployPanel < Azu::Dev::Panel
-  class_property? done = false
+  class_property at = 0
 
   def content : Nil
-    done = self.class.done?
     action_button "Go on", "go"
-    workflow "deploy", "A deploy", [
-      FlowStep.new("pull", "get the image", done ? Status::Good : Status::Idle, done ? "done" : "running", [{Status::Good, "web1: <b>ok</b>"}]),
-      FlowStep.new("start", "start it", Status::Idle, done ? "running" : "pending"),
-    ]
+    steps = %w[pull start].map_with_index do |name, index|
+      case index <=> self.class.at
+      when .negative? then FlowStep.new(name, "", Status::Good, "done", [{Status::Good, "web1: <b>ok</b>"}])
+      when .zero?     then FlowStep.new(name, "", Status::Idle, "started", running: true)
+      else                 FlowStep.new(name, "", Status::Idle, "pending")
+      end
+    end
+    workflow "deploy", "A deploy", steps
   end
 
   def perform(action : String, value : String) : String
-    self.class.done = true
+    self.class.at += 1
     "Went on"
   end
 end

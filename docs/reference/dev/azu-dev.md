@@ -59,7 +59,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
-| `GET {path}/mermaid.js`, `GET {path}/flow.js` | The libraries that draw charts and workflows, so nothing is loaded from outside the app |
+| `GET {path}/mermaid.js` | The library that draws the charts, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
 | `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
@@ -196,8 +196,10 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
 * `action_button(label, action, value, confirm:)` calls `perform` and shows the sentence it returns; raise
   `Azu::Dev::Panel::Refused` to say why not. Start long work in a fiber or a process and return: the request waits.
 * `action_field(name, label, action)` is a text field with a button: `perform` gets what was typed. Check it there too.
-* `workflow(id, description, steps)` draws `FlowStep`s, and what each waits for, on a canvas to pan and zoom (Vue Flow). On a
-  narrow page they are a list.
+* `workflow(id, description, steps, moving:)` draws `FlowStep`s from top to bottom, with a rocket at the current one. Give
+  the step that is being done `running: true`: while there is one the page asks for news every other second, for as long as
+  something changes at least every two minutes. Pass `moving:` when work goes on between two steps too. *Replay* plays
+  the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
 
 The runners, the panels' buttons, signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
