@@ -19,8 +19,9 @@ module Azu
           "#{dashboard}/catalog/box?#{URI::Params.encode({name: box})}"
         end
 
-        # *name* is what was asked for, *report* nil when there is no such box.
-        def initialize(@report : Dev::BoxReport?, @name : String, @path : String)
+        # *name* is what was asked for, *report* nil when there is no such box. A page for somebody on another machine
+        # (*remote*) has no tool.
+        def initialize(@report : Dev::BoxReport?, @name : String, @path : String, @remote : Bool = false)
         end
 
         def render : String
@@ -44,12 +45,12 @@ module Azu
           report.table.try { |table| render_table(table, report) }
           render_models(report) unless report.models.empty?
           render_facts(report) unless report.facts.empty?
-          render_previews(report) unless report.previews.empty?
+          render_previews(report) unless report.previews.empty? || @remote
           render_operations(report) unless report.operations.empty?
           render_failures(report) unless report.failures.empty?
           render_traces(report)
           paragraph "Numbers are of this process since it started, or since the metrics were cleared, and of what the dashboard still keeps. " \
-                    "They say how the app does here, not in production.", class: "azd-canvas-legend"
+                    "They say how the app does #{@remote ? "in this one instance" : "here, not in production"}.", class: "azd-canvas-legend"
         end
 
         private def part(title : String, meta : String? = nil, &block : ->) : Nil
@@ -73,7 +74,7 @@ module Azu
           div class: "azd-map-buttons" do
             if report.table
               button "Show in the diagram", type: "button", class: "azd-btn", data_action: "catalog-table", data_table: report.name
-              button "Browse the rows", type: "button", class: "azd-btn", data_action: "browse-table", data_table: report.name if QueryStore.instance.playground_available?
+              button "Browse the rows", type: "button", class: "azd-btn", data_action: "browse-table", data_table: report.name if !@remote && QueryStore.instance.playground_available?
             end
             button "Copy as Markdown", type: "button", class: "azd-btn", data_action: "copy", data_copy: report.to_markdown, aria_label: "Copy the report as Markdown"
           end
@@ -210,7 +211,7 @@ module Azu
               endpoint.summary.try { |summary| paragraph summary }
               facts { route_facts(route) }
               render_fields(endpoint) unless endpoint.fields.empty?
-              if Widgets::VERBS.includes?(endpoint.method)
+              if !@remote && Widgets::VERBS.includes?(endpoint.method)
                 button "Try it in the REST client", type: "button", class: "azd-btn", data_action: "rest-try", data_verb: endpoint.method, data_path: endpoint.path
               end
             end

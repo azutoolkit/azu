@@ -1,5 +1,6 @@
 require "json"
 require "./sql_check"
+require "./redaction"
 
 module Azu
   # Database observability data model used by the dev dashboard. It is
@@ -214,6 +215,26 @@ module Azu
         .strip
     end
 
+    # A comment, or a literal in any of the ways databases write one.
+    LITERALS = /--[^\n]*|\/\*.*?\*\/|\$(\w*)\$.*?\$\1\$|[eE]'(?:[^'\\]|\\.|'')*'|'(?:[^']|'')*'|"(?:[^"]|"")*"|\b0x[0-9a-f]+\b/mi
+    # A name in double quotes, as opposed to a text of MySQL.
+    QUOTED_NAME = /\A"[\w.$]{1,64}"\z/
+
+    # The shape of a statement with no comment and no literal in it. Where a quote or a backslash is left over, what is a
+    # literal depends on the server's settings, and only the operation is told.
+    def shape(sql : String, adapter : String? = nil) : String
+      names = !adapter.try(&.matches?(/mysql|maria/i))
+      bare = sql.scrub.gsub(LITERALS) do |found|
+        case found
+        when .starts_with?("--"), .starts_with?("/*") then " "
+        when .starts_with?('"')                       then names && found.matches?(QUOTED_NAME) ? found : "?"
+        else                                               "?"
+        end
+      end
+      return "#{operation(sql)[0, 20]} [statement withheld]" if bare.matches?(/['\\]/)
+      normalize(bare)
+    end
+
     def operation(sql : String) : String
       sql.lstrip.split(/\s+/, 2).first?.try(&.upcase) || ""
     end
@@ -372,6 +393,11 @@ module Azu
     @pool_provider : Proc(PoolSnapshot?)? = nil
     property adapter : DatabaseAdapter? = nil
     property? enabled : Bool = false
+    # Set by `Dev::Observation`, for an app that is watched outside development: record although `database.instrument` is
+    # off, find the line that sent a statement, and keep only a statement's shape and no value.
+    property? collecting : Bool = false
+    property? call_sites : Bool = false
+    property? redact : Bool = false
 
     # The Browse section needs a database, the development environment and the config switch, judged by the
     # configuration of the app serving the request (the handler additionally requires a loopback client).
@@ -388,6 +414,11 @@ module Azu
                      request_id : String?, endpoint : String?, method : String?, path : String?,
                      fiber_id : UInt64, operation : String? = nil, pool_wait_ms : Float64 = 0.0,
                      context : String? = nil, adapter : String? = nil, params_shown : Bool = false) : QueryMetric
+      if redact?
+        sql, params, params_shown, context = QueryAnalysis.shape(sql, adapter), params.map { "?" }, false, nil
+        path = path.try { |target| Redaction.path(target) }
+        error = error.try { |message| Redaction.text(message) }
+      end
       normalized = QueryAnalysis.normalize(sql)
       metric = @@mutex.synchronize do
         @next_id += 1
@@ -431,7 +462,7 @@ module Azu
         @open_transactions.delete(id).try do |tx|
           tx.state = committed ? "committed" : "rolled_back"
           tx.duration_ms = duration_ms
-          tx.error = error
+          tx.error = redact? ? error.try { |message| Redaction.text(message) } : error
           tx
         end
       end

@@ -1,5 +1,6 @@
 require "json"
 require "./clock"
+require "./redaction"
 
 module Azu
   # One background job as the process saw it: where it was enqueued, by which request, and how it ended.
@@ -36,6 +37,8 @@ module Azu
     class_getter instance : JobStore = JobStore.new
 
     getter capacity : Int32
+    # Set by `Dev::Observation` outside development: an error is kept without the values in it.
+    property? redact : Bool = false
 
     def initialize(@capacity : Int32 = MAX_JOBS)
       raise ArgumentError.new("capacity must be positive, got #{@capacity}") unless @capacity > 0
@@ -47,6 +50,7 @@ module Azu
     # kept. The error and the duration belong to one attempt: `running` forgets both, `completed` forgets the error.
     def record(id : String, queue : String, state : String, job_class : String? = nil, request_id : String? = nil,
                duration_ms : Float64? = nil, error : String? = nil) : Nil
+      error = error.try { |message| Redaction.text(message) } if redact?
       job = @mutex.synchronize do
         known = @jobs.delete(id) # re-inserted below, so the job updated longest ago is the one evicted
         unless state == "running"

@@ -9,6 +9,9 @@ module Azu
       # strings, no filesystem paths. The variables of the app are listed by name and origin (`Dev::Settings`); a value is
       # never in the page: `dashboard.js` asks for one at `<dashboard>/settings`, which answers this machine only.
       module ConfigSection
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
+
         private def render_config : Nil
           config = Azu.current_config
           render_settings
@@ -24,7 +27,7 @@ module Azu
         private def render_settings : Nil
           reader = Dev::Settings.new
           settings = reader.all
-          card "Secrets and settings", "lock", "saved in the git-ignored .env files", -> { render_add_setting } do
+          card "Secrets and settings", "lock", "saved in the git-ignored .env files", remote? ? nil : -> { render_add_setting } do
             reader.problems.each { |problem| paragraph "Not read: #{problem}", class: "azd-sql-error" }
             if settings.empty?
               empty_state "Nothing is configured by variables", "What the .env files, .env.example, Azu.infrastructure and Azu::Env.require_at_boot name is listed here.", "config"
@@ -53,6 +56,7 @@ module Azu
             td setting.origin || ""
             td { render_setting_state(setting) }
             td class: "azd-row-tools" do
+              next if remote?
               button "Show", type: "button", class: "azd-btn", data_action: "setting-show", data_name: setting.name, aria_label: "Show #{setting.name}" if setting.set
               button setting.set ? "Change" : "Set", type: "button", class: "azd-btn", data_action: "setting-edit", data_name: setting.name, aria_label: "#{setting.set ? "Change" : "Set"} #{setting.name}"
             end

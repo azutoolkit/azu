@@ -6,6 +6,9 @@ module Azu
       # "Task Runner" tab: the app's tasks (`Azu::AppTasks`) and their latest runs. `dashboard.js` starts one at
       # `<dashboard>/tasks/run` and follows its output at `<dashboard>/tasks/runs/<id>`.
       module TasksSection
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
+
         private def render_tasks : Nil
           tasks = Dev::Tasks.instance.definitions
           runs = Dev::Tasks.instance.runs
@@ -18,7 +21,8 @@ module Azu
               end
             end
           end
-          return if tasks.empty?
+          return render_task_runs(runs) if remote? && !runs.empty?
+          return if tasks.empty? || remote?
           card "Output", "terminal" do
             div id: "azd-task-result", class: "azd-sql-result", data_keep: nil, aria_live: "polite" do
               paragraph "Run a task to see its output here.", class: "azd-muted"
@@ -36,6 +40,7 @@ module Azu
             end
             td { last ? render_run_state(last) : text("never") }
             td id: "azd-task-#{task.name}", class: "azd-task-run", data_keep: nil do
+              next if remote?
               task.arguments.each do |argument|
                 input type: "text", class: "azd-search azd-input", placeholder: argument, data_argument: argument, aria_label: "#{argument} for #{task.name}"
               end
@@ -54,7 +59,7 @@ module Azu
                   td { render_run_state(run) }
                   td Format.ms(run.duration.total_milliseconds), class: "azd-num"
                   td do
-                    button "Show output", type: "button", class: "azd-btn", data_action: "task-show", data_run: run.id
+                    button "Show output", type: "button", class: "azd-btn", data_action: "task-show", data_run: run.id unless remote?
                   end
                 end
               end

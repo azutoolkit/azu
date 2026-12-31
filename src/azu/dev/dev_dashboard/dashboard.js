@@ -832,9 +832,11 @@
   const showTab = (id) => selectTab(id);
   const database = window.azdDatabase({ $, $$, callTool, node: sqlNode, remember, readHistory, renderHistory, showTab });
 
-  const cql = window.azdCQL({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, renderHistory });
+  // A page for another machine comes without these.
+  const absent = { actions: {}, start() {}, run() {}, open() {} };
+  const cql = !window.azdCQL ? absent : window.azdCQL({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, renderHistory });
 
-  const rest = window.azdRest({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, toast, copyText, showTab });
+  const rest = !window.azdRest ? absent : window.azdRest({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, toast, copyText, showTab });
 
   const workflows = window.azdWorkflow({ $, $$ });
 
@@ -911,7 +913,7 @@
   });
 
   // A value that was shown or typed does not stay behind a closed dialog.
-  $('#azd-setting').addEventListener('close', ({ target }) => $('form', target).reset());
+  $('#azd-setting')?.addEventListener('close', ({ target }) => $('form', target).reset());
 
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented) return; // an editor's

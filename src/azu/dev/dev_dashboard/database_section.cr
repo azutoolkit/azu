@@ -12,9 +12,12 @@ module Azu
         VIEWS = {"activity" => "Activity", "browse" => "Browse"}
 
         private abstract def provider : DashboardDataProvider
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
 
         # `database.js` shows one section at a time; without it both are there.
         private def render_database : Nil
+          return render_database_activity if remote?
           div class: "azd-seg", role: "group", aria_label: "Sections of the Database tab" do
             VIEWS.each do |view, name|
               button name, type: "button", class: "azd-seg-btn", data_action: "database-view", data_view: view, aria_pressed: (view == "activity").to_s

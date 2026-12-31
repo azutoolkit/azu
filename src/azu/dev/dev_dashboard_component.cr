@@ -27,6 +27,7 @@ require "./dev_dashboard/cql_section"
 require "./dev_dashboard/rest_section"
 require "./dev_dashboard/tasks_section"
 require "./panel"
+require "./remote_view"
 
 module Azu
   module Components
@@ -150,12 +151,19 @@ module Azu
       getter mail : Dev::MailStore
       getter storage : Dev::StorageStore
       getter mailbox : Dev::MailboxStore
+      # Set when the page is for somebody on another machine (`azu/dev/remote`).
+      getter remote : Dev::RemoteView?
+
+      private def remote? : Bool
+        !@remote.nil?
+      end
 
       private getter provider : DashboardDataProvider
 
       # The tabs of `TABS` and of `Azu::Dev.panel`, each of those after the last one of its group.
       private getter tabs : Array(Tab) do
-        Dev::Panels.instance.definitions.each_with_object(TABS.dup) do |panel, all|
+        own = (view = @remote) ? TABS.select { |tab| view.shows?(tab.id) } : TABS.dup
+        panels.each_with_object(own) do |panel, all|
           tab = Tab.new(panel.id, panel.label, panel.icon, panel.group, panel.summary)
           all.insert((all.rindex { |other| other.group == tab.group } || all.size - 1) + 1, tab)
         end
@@ -163,9 +171,15 @@ module Azu
 
       @panels = {} of String => Dev::Panel
 
+      # What an added panel shows is unknown here, so another machine sees the ones that were declared for it.
+      private def panels : Array(Dev::Panels::Definition)
+        all = Dev::Panels.instance.definitions
+        remote? ? all.select(&.remote) : all
+      end
+
       # The added panel by its tab id, built once per page.
       private def added_panel(id : String) : Dev::Panel?
-        @panels[id]? || Dev::Panels.instance.definitions.find { |panel| panel.id == id }.try { |panel| @panels[id] = panel.build }
+        @panels[id]? || panels.find { |panel| panel.id == id }.try { |panel| @panels[id] = panel.build }
       end
 
       # `start_time` should be when the app booted (the handler passes its own), so
@@ -174,7 +188,7 @@ module Azu
                      @path : String = Handler::DevDashboard::DEFAULT_PATH, @errors : ErrorStore = ErrorStore.instance,
                      @jobs : JobStore = JobStore.instance, @mail : Dev::MailStore = Dev::MailStore.instance,
                      @storage : Dev::StorageStore = Dev::StorageStore.instance,
-                     @mailbox : Dev::MailboxStore = Dev::MailboxStore.instance)
+                     @mailbox : Dev::MailboxStore = Dev::MailboxStore.instance, @remote : Dev::RemoteView? = nil)
         @metrics = metrics || Azu.current_config.performance_monitor.try(&.metrics) || PerformanceMetrics.new
         @provider = DashboardDataProvider.new(@metrics, @start_time, @log, @errors, @path)
       end
@@ -215,14 +229,18 @@ module Azu
             render_palette
             render_drawer
             render_box_drawer
-            render_setting_dialog
-            render_flag_dialog
+            unless remote?
+              render_setting_dialog
+              render_flag_dialog
+            end
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
             script { raw EDITOR }
             script { raw DATABASE }
-            script { raw RUNNER }
-            script { raw REST }
+            unless remote?
+              script { raw RUNNER }
+              script { raw REST }
+            end
             script { raw WORKFLOW }
             script { raw CANVAS }
             script { raw ERD }
@@ -267,7 +285,7 @@ module Azu
             span class: "azd-btn-label", id: "azd-age"
           end
           icon_button "Refresh now", "refresh", "refresh"
-          icon_button "Clear recorded metrics", "trash", "clear"
+          icon_button "Clear recorded metrics", "trash", "clear" unless remote?
           button type: "button", class: "azd-icon-btn", data_action: "theme", aria_label: "Switch theme" do
             icon "sun", "azd-sun"
             icon "moon", "azd-moon"
@@ -336,12 +354,23 @@ module Azu
 
       # The handler is not gated by environment, so outside development say so loudly.
       private def render_exposure_banner : Nil
+        @remote.try { |view| return render_remote_banner(view) }
         env = Azu.current_config.env
         return unless env.production? || env.staging?
 
         div class: "azd-banner", role: "alert" do
           icon "alert"
           text "This dashboard is exposed in #{env.to_s.downcase}. It reveals process internals: remove Azu::Handler::DevDashboard from the handler list or restrict access to it."
+        end
+      end
+
+      private def render_remote_banner(view : Dev::RemoteView) : Nil
+        div id: "azd-remote", class: "azd-banner azd-remote", data_live: nil do
+          icon "alert"
+          strong view.environment.upcase
+          span "#{view.app}, instance #{view.instance}"
+          span "Read-only for #{view.person}"
+          span "Ends in #{view.minutes_left} min, at #{view.ends_at.to_utc.to_s("%H:%M")} UTC"
         end
       end
 

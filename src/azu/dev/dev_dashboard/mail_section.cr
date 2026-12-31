@@ -8,6 +8,9 @@ module Azu
       # Metadata only: a message's addresses, subject and body never reach the dashboard. The previews below them
       # (`Mail::Preview`) are built from the app's example data, each on a page of its own (`Dev::MailPreviewPage`).
       module MailSection
+        # Whether the page is for somebody on another machine, who gets no tool.
+        private abstract def remote? : Bool
+
         MAIL_ROWS = 100
 
         abstract def mail : Dev::MailStore
@@ -25,6 +28,7 @@ module Azu
               end
             end
           end
+          return if remote?
           Instrumentation.mail_previews.try { |previews| render_mail_previews(previews.call) }
         end
 
