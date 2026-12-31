@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.42.0">
+<meta name="crystal_docs.project_version" content="1.43.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::QueryStore - azu 1.42.0</title>
+  <title>Azu::QueryStore - azu 1.43.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.42.0
+        1.43.0
       </span>
     </div>
   </div>
@@ -1722,6 +1722,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Redaction" data-name="azu::redaction">
+      <a href="../Azu/Redaction.html">Redaction</a>
+      
+    </li>
+  
   <li class="parent " data-id="azu/Azu/Redis" data-name="azu::redis">
       <a href="../Azu/Redis.html">Redis</a>
       
@@ -2629,7 +2634,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L357" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L378" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2709,7 +2714,31 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#call_sites%3D%28call_sites%3ABool%29-instance-method" class="signature"><strong>#call_sites=</strong>(call_sites : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#call_sites%3F%3ABool-instance-method" class="signature"><strong>#call_sites?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#clear%3ANil-instance-method" class="signature"><strong>#clear</strong> : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#collecting%3D%28collecting%3ABool%29-instance-method" class="signature"><strong>#collecting=</strong>(collecting : Bool)</a>
+        
+          <div class="summary"><p>Set by <code>Dev::Observation</code>, for an app that is watched outside development: record although <code>database.instrument</code> is off, find the line that sent a statement, and keep only a statement's shape and no value.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#collecting%3F%3ABool-instance-method" class="signature"><strong>#collecting?</strong> : Bool</a>
+        
+          <div class="summary"><p>Set by <code>Dev::Observation</code>, for an app that is watched outside development: record although <code>database.instrument</code> is off, find the line that sent a statement, and keep only a statement's shape and no value.</p></div>
         
       </li>
     
@@ -2773,6 +2802,16 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#redact%3D%28redact%3ABool%29-instance-method" class="signature"><strong>#redact=</strong>(redact : Bool)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#redact%3F%3ABool-instance-method" class="signature"><strong>#redact?</strong> : Bool</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#transactions%28limit%3AInt32%3D50%29%3AArray%28TransactionMetric%29-instance-method" class="signature"><strong>#transactions</strong>(limit : Int32 = <span class="n">50</span>) : Array(TransactionMetric)</a>
         
       </li>
@@ -2832,7 +2871,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L364" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L385" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2864,7 +2903,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L373" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L394" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2880,7 +2919,39 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L373" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L394" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="call_sites=(call_sites:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>call_sites=</strong>(call_sites : Bool)
+
+        <a class="method-permalink" href="#call_sites%3D%28call_sites%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L399" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="call_sites?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>call_sites?</strong> : Bool
+
+        <a class="method-permalink" href="#call_sites%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L399" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2896,7 +2967,51 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L465" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L496" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="collecting=(collecting:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>collecting=</strong>(collecting : Bool)
+
+        <a class="method-permalink" href="#collecting%3D%28collecting%3ABool%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Set by <code>Dev::Observation</code>, for an app that is watched outside development: record although <code>database.instrument</code> is
+off, find the line that sent a statement, and keep only a statement's shape and no value.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L398" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="collecting?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>collecting?</strong> : Bool
+
+        <a class="method-permalink" href="#collecting%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Set by <code>Dev::Observation</code>, for an app that is watched outside development: record although <code>database.instrument</code> is
+off, find the line that sent a statement, and keep only a statement's shape and no value.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L398" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2912,7 +3027,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L374" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L395" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2928,7 +3043,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L374" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L395" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2944,7 +3059,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L453" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L484" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2960,7 +3075,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L461" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L492" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2982,7 +3097,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L378" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L404" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2998,7 +3113,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L457" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L488" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3014,7 +3129,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L382" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L408" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3035,7 +3150,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L442" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L473" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3051,7 +3166,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L386" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L412" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3067,7 +3182,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L420" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L451" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3083,7 +3198,39 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L429" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L460" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redact=(redact:Bool)-instance-method">
+      <div class="signature">
+        
+        def <strong>redact=</strong>(redact : Bool)
+
+        <a class="method-permalink" href="#redact%3D%28redact%3ABool%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L400" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="redact?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>redact?</strong> : Bool
+
+        <a class="method-permalink" href="#redact%3F%3ABool-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L400" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3099,7 +3246,7 @@ configuration of the app serving the request (the handler additionally requires 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L449" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L480" target="_blank">View source</a>]
         
       </div>
     </div>

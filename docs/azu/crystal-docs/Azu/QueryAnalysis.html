@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.42.0">
+<meta name="crystal_docs.project_version" content="1.43.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::QueryAnalysis - azu 1.42.0</title>
+  <title>Azu::QueryAnalysis - azu 1.43.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.42.0
+        1.43.0
       </span>
     </div>
   </div>
@@ -1722,6 +1722,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Redaction" data-name="azu::redaction">
+      <a href="../Azu/Redaction.html">Redaction</a>
+      
+    </li>
+  
   <li class="parent " data-id="azu/Azu/Redis" data-name="azu::redis">
       <a href="../Azu/Redis.html">Redis</a>
       
@@ -2641,7 +2646,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L204" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L205" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2661,6 +2666,15 @@
     </h2>
   
   <dl>
+    
+      <dt class="entry-const" id="LITERALS">
+        <strong>LITERALS</strong> = <code><span class="s">/--[^\n]*|\/\*.*?\*\/|\$(\w*)\$.*?\$\1\$|[eE]&#39;(?:[^&#39;\\]|\\.|&#39;&#39;)*&#39;|&#39;(?:[^&#39;]|&#39;&#39;)*&#39;|&quot;(?:[^&quot;]|&quot;&quot;)*&quot;|\b0x[0-9a-f]+\b/</span>im</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>A comment, or a literal in any of the ways databases write one.</p>
+      </dd>
+      
     
       <dt class="entry-const" id="MYSQL_DUPLICATE">
         <strong>MYSQL_DUPLICATE</strong> = <code><span class="s">/\ADuplicate entry .* for key &#39;(</span><span class="i">#{</span><span class="t">NAME</span><span class="i">}</span><span class="s">)&#39;\z/</span></code>
@@ -2701,6 +2715,15 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       
       <dd class="entry-const-doc">
         <p>Value-free messages that are shown as they are.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="QUOTED_NAME">
+        <strong>QUOTED_NAME</strong> = <code><span class="s">/\A&quot;[\w.$]{1,64}&quot;\z/</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>A name in double quotes, as opposed to a text of MySQL.</p>
       </dd>
       
     
@@ -2785,6 +2808,13 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       </li>
     
       <li class="entry-summary">
+        <a href="#shape%28sql%3AString%2Cadapter%3AString%7CNil%3Dnil%29%3AString-instance-method" class="signature"><strong>#shape</strong>(sql : String, adapter : String | Nil = <span class="n">nil</span>) : String</a>
+        
+          <div class="summary"><p>The shape of a statement with no comment and no literal in it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#suggestion%28normalized%3AString%2Ctable%3AString%7CNil%29%3AString%7CNil-instance-method" class="signature"><strong>#suggestion</strong>(normalized : String, table : String | Nil) : String | Nil</a>
         
           <div class="summary"><p>Suggests an eager-load for `SELECT ...</p></div>
@@ -2843,7 +2873,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L351" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L372" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2864,7 +2894,7 @@ identifiers they name (only <code>[\w.$]{1,128}</code> is accepted as one). Engl
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L265" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L286" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2886,7 +2916,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L345" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L366" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2907,7 +2937,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L306" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L327" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2923,7 +2953,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L207" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L208" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2939,7 +2969,7 @@ elsewhere it is the plan alone (<code><a href="../Azu/QueryAnalysis.html#analyze
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L217" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L238" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2961,7 +2991,7 @@ is not allowed. EXPLAIN only wraps SELECT / WITH (EXPLAIN ANALYZE would execute 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L334" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L355" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2983,7 +3013,7 @@ database may read them differently (<code><a href="../Azu/SQLCheck.html#statemen
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L327" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L348" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3006,7 +3036,29 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L255" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L276" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="shape(sql:String,adapter:String|Nil=nil):String-instance-method">
+      <div class="signature">
+        
+        def <strong>shape</strong>(sql : String, adapter : String | Nil = <span class="n">nil</span>) : String
+
+        <a class="method-permalink" href="#shape%28sql%3AString%2Cadapter%3AString%7CNil%3Dnil%29%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The shape of a statement with no comment and no literal in it. Where a quote or a backslash is left over, what is a
+literal depends on the server's settings, and only the operation is told.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L225" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3027,7 +3079,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L300" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L321" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3043,7 +3095,7 @@ shows the class (and code) alone. Never raises.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L283" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L304" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3065,7 +3117,7 @@ subquery (<code>WITH recent AS</code>) is left out. Of a list (<code>FROM a, b</
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L292" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.43.0/src/azu/query_store.cr#L313" target="_blank">View source</a>]
         
       </div>
     </div>

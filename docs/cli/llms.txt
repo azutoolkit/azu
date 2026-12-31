@@ -1,4 +1,4 @@
-# CLI 0.11.0
+# CLI 0.12.0
 
 ## CLI
 
@@ -59,7 +59,7 @@
 - [Background jobs commands](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs.
 - [azu mail:preview](https://azutoolkit.org/docs/cli/command-reference/azu-mail): List the application's mail previews (azu/mail), or build one in the terminal or to a file.
 - [azu storage:*](https://azutoolkit.org/docs/cli/command-reference/azu-storage): Add uploaded files to an application (azu/storage), see how many it keeps, and delete the ones no record has.
-- [azu mailbox:install](https://azutoolkit.org/docs/cli/command-reference/azu-mailbox): Take mail in an application (azu/mailbox), with its tables, the addresses mail providers send to, and the routes to your mailboxes.
+- [azu mailbox:*](https://azutoolkit.org/docs/cli/command-reference/azu-mailbox): Take mail in an application (azu/mailbox), see what came and which mailbox took it, try a mail from a file, and delete old ones.
 - [Durable runs commands](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal.
 - [azu task](https://azutoolkit.org/docs/cli/command-reference/azu-task): List the tasks of your app and run one from the terminal.
 - [azu native:build](https://azutoolkit.org/docs/cli/command-reference/azu-native-build): Build the installer of a desktop app with azu native:build, sign it, and choose which files it makes.

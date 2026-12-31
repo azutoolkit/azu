@@ -1036,7 +1036,7 @@ Direct navigation follows the sidebar and stays stable when features are disable
 | `5` | Profiler | `0` | Queues & Activity |
 | `c` | Components | `m` | Mailers |
 | `F` | Features | `p` | Pipeline |
-| `o` | Storage | | |
+| `o` | Storage | `I` | Mailbox |
 
 Use `[` / `]` for Overview pages, Database subviews, or embedded JoobQ views. Standalone `azu joobq` also retains `1` / `2` / `3` for its own views. The console opens with the backtick key; Build (`d`), Commands (`x`) and Configuration (`v`) also remain in Ctrl-P. `?` opens help rather than Commands. These replace the previous scattered numeric and uppercase shortcuts.
 
@@ -1049,9 +1049,9 @@ Text-entry views keep letters as input. Ctrl-P remains available from the consol
 | Observe | Overview health/cards; Errors and exception details; Tracing: each request and job as a waterfall, distributions, endpoints; highlighted Logs; Profiler spans and GC trend |
 | Data & Access | Sessions lifecycle and backend; Database summary, SQL/pool, schema, migrations; Cache operations |
 | Jobs | JoobQ workers/workflows/DLQ; Queues & Activity counters |
-| Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features, Storage |
+| Develop | Commands, Console, Build, Config, Generators, Serve, Routes, Pipeline, Doctor, Components, Mailers, Features, Storage, Mailbox |
 
-Develop contains the local tools in this order: Commands (`x`), Console (backtick), Build (`d`), Config (`v`), Generators (`g`), Serve (`S`), Routes (`a`), Pipeline (`p`), Doctor (`D`), then Components (`c`), Mailers (`m`), Features (`F`) and Storage (`o`). Pipeline draws the app's middleware chain as a flowchart, request down and response back up; the arrow keys, PgUp/PgDn and Home/End scroll a long chain, and `M` shows it as Mermaid source to copy. They are also searchable through Ctrl-P. Enter in Generators opens the reviewed command editor. Serve shows and restarts the existing development server; it does not spawn a second server. Enter in Routes or Doctor refreshes their command output through the existing runner. Local execution tools are hidden in production monitoring. SQL is a Database subview; the `s` shortcut opens its inspector.
+Develop contains the local tools in this order: Commands (`x`), Console (backtick), Build (`d`), Config (`v`), Generators (`g`), Serve (`S`), Routes (`a`), Pipeline (`p`), Doctor (`D`), then Components (`c`), Mailers (`m`), Features (`F`), Storage (`o`) and Mailbox (`I`). Pipeline draws the app's middleware chain as a flowchart, request down and response back up; the arrow keys, PgUp/PgDn and Home/End scroll a long chain, and `M` shows it as Mermaid source to copy. They are also searchable through Ctrl-P. Enter in Generators opens the reviewed command editor. Serve shows and restarts the existing development server; it does not spawn a second server. Enter in Routes or Doctor refreshes their command output through the existing runner. Local execution tools are hidden in production monitoring. SQL is a Database subview; the `s` shortcut opens its inspector.
 
 ## Realistic output
 
@@ -3966,6 +3966,8 @@ describe Blog::SupportMailbox do
 end
 ```
 
+To try it with a mail of your own: `azu mailbox:deliver mail.eml --to support@example.com`.
+
 The spec needs neither a database nor a worker: `inbound_mail` makes a mail, `mailbox_for` says where the routes send it.
 
 ## Do's and don'ts
@@ -3981,7 +3983,7 @@ Don't take `mail.from` as proof of who wrote: anyone can write any sender.
 
 ## See also
 
-- [azu mailbox:install](/cli/command-reference/azu-mailbox)
+- [azu mailbox:*](/cli/command-reference/azu-mailbox)
 - [Mailer](/cli/generators/mailer), for mail the app sends
 
 ---
@@ -6205,7 +6207,7 @@ azu serve
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
 | `azu storage:install`, `storage:status`, `storage:purge` | Add uploaded files (azu/storage), count them, delete those no record has | [storage](/cli/command-reference/azu-storage) |
-| `azu mailbox:install` | Take mail in the app (azu/mailbox): tables, addresses for mail providers, routes | [mailbox](/cli/command-reference/azu-mailbox) |
+| `azu mailbox:install`, `mailbox:routes`, `mailbox:list`, `mailbox:deliver`, `mailbox:incinerate` | Take mail in the app (azu/mailbox), see what came, try a mail from a file, delete old ones | [mailbox](/cli/command-reference/azu-mailbox) |
 | `azu task` | List the app's tasks, or run one | [task](/cli/command-reference/azu-task) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
@@ -7111,12 +7113,13 @@ Don't stop `azu dev` with SIGKILL. It cannot stop the app then, and the app keep
 | Tracing | The newest requests and jobs. The selected one shows what it did, with a bar where each query, transaction, cache read, mail, model call and outgoing request ran, and `N+1` on a `SELECT` that ran again with other values. Below them the slowest requests and the endpoints. The statements themselves are in the browser's dashboard |
 | SQL | Live statements, duration and origin; pool checkouts, latency histogram and N+1 warnings |
 | Storage | Where uploaded files are kept, the newest uploads, downloads and deletions with their size and time, and what failed. With a newer azu also variants, previews and analyses, and the programs they need. No name, key or address of a file. Needs azu 1.33.0 or later and `azu storage:install` |
+| Mailbox | The mail others send to the app: how many have each status, the newest events with their mailbox and time, and the mailboxes the routes name. It says so when there are no routes, or when mails wait and no job processes them. Needs azu 1.39.1 |
 | Errors | Recent exceptions, route, redacted parameters, stack trace and normalized RFC 7807 details |
 | Jobs | Pending, busy and failed jobs per queue in `config/jobs.yml`, read from `REDIS_URL` (default `redis://localhost:6379`) |
 | Log | The app's stdout and stderr |
 | Config | What the app runs with, as `azu config` last read it: server, TLS, templates, database, limits, uploads, WebSocket, i18n, assets; secrets only as set or not set |
 
-Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `o` Storage, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
+Keys follow the sidebar: `1` Overview, `2` Errors, `3` Tracing, `4` Logs, `5` Profiler, `6` Sessions, `7` Database, `8` Cache, `9` JoobQ, `0` Queues, `c` Components, `m` Mailers, `F` Features, `o` Storage, `I` Mailbox, `p` Pipeline and `P` Deployments. Alt-Left/Right moves between sections. Ctrl-P searches all views and tools; `?` opens help; `q` or Ctrl-C quits. The backtick key opens Console. In JoobQ, `r` requests a confirmed DLQ replay; elsewhere it rebuilds the application.
 
 SQL and Errors use a master/detail viewport: Tab switches panes, arrows select or scroll, and PgUp/PgDn and Home/End navigate longer content. Block scrollbars mark overflow; selected IDs remain stable across refreshes.
 
@@ -8069,6 +8072,7 @@ The checks, in the order they run:
 | `public_url`   | Only when the app builds links with `absolute_url`: `PUBLIC_URL` must be set in production and staging. |
 | `storage`      | Only in a project that loads `azu/storage`: `STORAGE_URL` names a service azu knows and the app requires, and a directory can be written to. Production and staging need a place that lasts and `STORAGE_SECRET`. A bucket is not tried, and its name is not printed. |
 | `storage programs` | Only in a project that loads `azu/storage/variants`, `previews` or `analysis`: the programs they run (vips or ImageMagick, `pdftoppm`, `pdfinfo`, `ffmpeg`, `ffprobe`) are installed. Warns with the packages to install. |
+| `mailbox`      | Only in a project that loads `azu/mailbox`: somebody may send the app mail (`MAILBOX_*`), the passwords have 20 characters or more in production and staging, there are routes, and jobs process the mails. No value is printed |
 
 With `CRYSTAL_ENV=production`, the `env` and `secrets` problems become failures instead of warnings.
 
@@ -8989,12 +8993,21 @@ Don't run `storage:purge` in an app that keeps files on purpose without attachin
 ---
 
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-mailbox -->
-# azu mailbox:install
+# azu mailbox:*
 
 ## Overview
 
 `azu mailbox:install` lets a web or api project receive mail. Each mail is kept in the database once, then goes to the
-mailbox its address names: a class of yours, which [`azu generate mailbox`](/cli/generators/mailbox) writes.
+mailbox its address names: a class of yours, which [`azu generate mailbox`](/cli/generators/mailbox) writes. The other commands compile and load `src/<project>.cr` (the server is not started) and use the database the app
+uses. None of them prints an address or what a mail says.
+
+| Command | Does |
+|---|---|
+| `azu mailbox:install` | Adds the tables, the initializer, the routes file and the settings |
+| `azu mailbox:routes` | Lists which mailbox takes which mail, in order |
+| `azu mailbox:list` | Counts the mails by status and lists the 50 newest |
+| `azu mailbox:deliver FILE.eml` | Gives the app a mail from a file and has its mailbox process it now |
+| `azu mailbox:incinerate` | Deletes finished mails that are old |
 
 ```mermaid
 flowchart LR
@@ -9008,7 +9021,7 @@ flowchart LR
 <figure><img src="../assets/dev-dashboard/mailbox.png" alt="The Mailbox tab of the dev dashboard, with the kept mails by status, the routes and the newest mails"><figcaption><p>The Mailbox tab of <code>/dev-dashboard</code>, after a few mails came.</p></figcaption></figure>
 
 ::: info
-It needs azu 1.39.0 or later. With an older one the command says so and ends with exit code 1.
+They need azu 1.39.1 or later. With an older one they say so and end with exit code 1.
 :::
 
 ## Quickstart
@@ -9048,7 +9061,20 @@ Production does not boot without one of them, or with a password under 20 charac
 
 ### Try it
 
-With the server and `azu jobs:worker` running:
+A file is enough, without a server or a worker:
+
+```sh
+printf 'From: ada@example.org\r\nTo: support@example.com\r\nSubject: Hello\r\n\r\nHi\r\n' > mail.eml
+azu mailbox:deliver mail.eml
+```
+
+`--to ADDRESS` names the address it was sent to; without it the headers of the mail count. The same mail is processed once:
+change the file to try another. A mail that failed is tried again.
+
+This runs the code of your mailbox on the app's database, and a mailbox may answer the mail. When `MAIL_URL` really sends,
+or in production, the command asks first; without a terminal it needs `--yes`.
+
+To try the whole way, with the server and `azu jobs:worker` running:
 
 ```sh
 printf 'From: ada@example.org\r\nSubject: Hello\r\n\r\nHi\r\n' |
@@ -9072,6 +9098,29 @@ wrote  src/worker.cr
 to do  In production set MAIL_URL too (smtp://user:password@host:587): the app does not start without, since a mailbox may answer a mail
 Next: azu db:migrate, then azu generate mailbox Support support@example.com
 ```
+
+```text
+$ azu mailbox:deliver mail.eml
+Mail 2: delivered, by Blog::SupportMailbox
+
+$ azu mailbox:routes
+1  an address  Blog::SupportMailbox
+2  every mail  Blog::OtherMailbox
+
+$ azu mailbox:list
+2 delivered, 1 failed
+3  2026-12-31 16:48:23  file      failed     68B       -
+2  2026-12-31 16:45:48  file      delivered  66B       Blog::SupportMailbox
+1  2026-12-31 15:31:54  relay     delivered  70B       Blog::SupportMailbox
+
+$ azu mailbox:incinerate --dry-run
+Would delete 0 mails
+```
+
+`azu mailbox:incinerate` deletes mails that are delivered, bounced or failed and older than `config.mailbox.keep_for`, 30
+days unless the app changes it. `--older-than DAYS` takes another age. It asks first, or needs `--yes`.
+
+Every command but `install` answers one JSON document with `--json`.
 
 ## Do's and don'ts
 

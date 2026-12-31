@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.11.0">
+<meta name="crystal_docs.project_version" content="0.12.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Mailbox - azu_cli 0.11.0</title>
+  <title>AzuCLI::Mailbox - azu_cli 0.12.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.11.0
+        0.12.0
       </span>
     </div>
   </div>
@@ -422,8 +422,33 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxCommand" data-name="azucli::commands::mailboxcommand">
+      <a href="../AzuCLI/Commands/MailboxCommand.html">MailboxCommand</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxDeliver" data-name="azucli::commands::mailboxdeliver">
+      <a href="../AzuCLI/Commands/MailboxDeliver.html">MailboxDeliver</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxIncinerate" data-name="azucli::commands::mailboxincinerate">
+      <a href="../AzuCLI/Commands/MailboxIncinerate.html">MailboxIncinerate</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxInstall" data-name="azucli::commands::mailboxinstall">
       <a href="../AzuCLI/Commands/MailboxInstall.html">MailboxInstall</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxList" data-name="azucli::commands::mailboxlist">
+      <a href="../AzuCLI/Commands/MailboxList.html">MailboxList</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxRoutes" data-name="azucli::commands::mailboxroutes">
+      <a href="../AzuCLI/Commands/MailboxRoutes.html">MailboxRoutes</a>
       
     </li>
   
@@ -1102,6 +1127,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailboxTab" data-name="azucli::devserver::mailboxtab">
+      <a href="../AzuCLI/DevServer/MailboxTab.html">MailboxTab</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailersTab" data-name="azucli::devserver::mailerstab">
       <a href="../AzuCLI/DevServer/MailersTab.html">MailersTab</a>
       
@@ -1692,8 +1722,23 @@
       
     </li>
   
-  <li class=" current" data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
+  <li class="parent open current" data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
       <a href="../AzuCLI/Mailbox.html">Mailbox</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox/Error" data-name="azucli::mailbox::error">
+      <a href="../AzuCLI/Mailbox/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox/Runner" data-name="azucli::mailbox::runner">
+      <a href="../AzuCLI/Mailbox/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2720,7 +2765,9 @@
     Overview
   </h2>
 
-  <p>Mail the app receives (azu/mailbox): what <code>azu mailbox:install</code> and <code>azu generate mailbox</code> look at in the project.</p>
+  <p>Mail the app receives (azu/mailbox): what <code>azu mailbox:install</code> and <code>azu generate mailbox</code> look at in the project, and
+the script <code>mailbox:routes</code>, <code>list</code>, <code>deliver</code> and <code>incinerate</code> ask the app with. It compiles and loads the application
+(its server is not started) and writes one JSON document. No address, subject or text of a mail is in it.</p>
 
 
 
@@ -2780,6 +2827,29 @@
       </dd>
       
     
+      <dt class="entry-const" id="OUTPUT">
+        <strong>OUTPUT</strong> = <code><span class="s">&quot;AZU_MAILBOX_OUTPUT&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="REPORTS">
+        <strong>REPORTS</strong> = <code><span class="s">&quot;lib/azu/src/azu/instrumentation.cr&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Where azu says what its tables hold (azu 1.39.1).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="REQUEST">
+        <strong>REQUEST</strong> = <code><span class="s">&quot;AZU_MAILBOX_REQUEST&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The variable with the request, and the one naming the file the script writes its answer to.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="ROUTES">
         <strong>ROUTES</strong> = <code><span class="s">&quot;src/mailboxes/routes.cr&quot;</span></code>
       </dt>
@@ -2803,6 +2873,11 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#answer%28content%3AString%29%3AJSON%3A%3AAny-class-method" class="signature"><strong>.answer</strong>(content : String) : JSON::Any</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#available%3F%28dir%3AString%3D%22.%22%29%3ABool-class-method" class="signature"><strong>.available?</strong>(dir : String = <span class="s">&quot;.&quot;</span>) : Bool</a>
         
           <div class="summary"><p>Whether the installed azu has it.</p></div>
@@ -2810,9 +2885,40 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#call%28app_file%3AString%2Crequest%2Crunner%3ARunner%2Cdir%3AString%3DDir.current%29%3AJSON%3A%3AAny-class-method" class="signature"><strong>.call</strong>(app_file : String, request, runner : Runner, dir : String = <span class="t">Dir</span>.current) : JSON::Any</a>
+        
+          <div class="summary"><p>Runs the script from the project directory with <em>request</em> and gives its answer.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#count%28mails%3AInt64%29%3AString-class-method" class="signature"><strong>.count</strong>(mails : Int64) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#installed%3F%28dir%3AString%3D%22.%22%29%3ABool-class-method" class="signature"><strong>.installed?</strong>(dir : String = <span class="s">&quot;.&quot;</span>) : Bool</a>
         
           <div class="summary"><p>Whether the app loads it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#lines%28mails%3AJSON%3A%3AAny%29%3AArray%28String%29-class-method" class="signature"><strong>.lines</strong>(mails : JSON::Any) : Array(String)</a>
+        
+          <div class="summary"><p>What <code>mailbox:list</code> prints.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#reports%3F%28dir%3AString%3D%22.%22%29%3ABool-class-method" class="signature"><strong>.reports?</strong>(dir : String = <span class="s">&quot;.&quot;</span>) : Bool</a>
+        
+          <div class="summary"><p>Whether it can say which mails there are.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#script%28app_file%3AString%29%3AString-class-method" class="signature"><strong>.script</strong>(app_file : String) : String</a>
         
       </li>
     
@@ -2840,6 +2946,20 @@
     Class Method Detail
   </h2>
   
+    <div class="entry-detail" id="answer(content:String):JSON::Any-class-method">
+      <div class="signature">
+        
+        def self.<strong>answer</strong>(content : String) : JSON::Any
+
+        <a class="method-permalink" href="#answer%28content%3AString%29%3AJSON%3A%3AAny-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="available?(dir:String=&quot;.&quot;):Bool-class-method">
       <div class="signature">
         
@@ -2859,6 +2979,39 @@
       </div>
     </div>
   
+    <div class="entry-detail" id="call(app_file:String,request,runner:Runner,dir:String=Dir.current):JSON::Any-class-method">
+      <div class="signature">
+        
+        def self.<strong>call</strong>(app_file : String, request, runner : <a href="../AzuCLI/Mailbox/Runner.html">Runner</a>, dir : String = <span class="t">Dir</span>.current) : JSON::Any
+
+        <a class="method-permalink" href="#call%28app_file%3AString%2Crequest%2Crunner%3ARunner%2Cdir%3AString%3DDir.current%29%3AJSON%3A%3AAny-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Runs the script from the project directory with <em>request</em> and gives its answer.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="count(mails:Int64):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>count</strong>(mails : Int64) : String
+
+        <a class="method-permalink" href="#count%28mails%3AInt64%29%3AString-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="installed?(dir:String=&quot;.&quot;):Bool-class-method">
       <div class="signature">
         
@@ -2871,6 +3024,58 @@
           
           <p>Whether the app loads it.</p>
         </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="lines(mails:JSON::Any):Array(String)-class-method">
+      <div class="signature">
+        
+        def self.<strong>lines</strong>(mails : JSON::Any) : Array(String)
+
+        <a class="method-permalink" href="#lines%28mails%3AJSON%3A%3AAny%29%3AArray%28String%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What <code>mailbox:list</code> prints.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="reports?(dir:String=&quot;.&quot;):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>reports?</strong>(dir : String = <span class="s">&quot;.&quot;</span>) : Bool
+
+        <a class="method-permalink" href="#reports%3F%28dir%3AString%3D%22.%22%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether it can say which mails there are.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="script(app_file:String):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>script</strong>(app_file : String) : String
+
+        <a class="method-permalink" href="#script%28app_file%3AString%29%3AString-class-method">#</a>
+      </div>
       
       <br/>
       <div>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.11.0">
+<meta name="crystal_docs.project_version" content="0.12.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Diagnostics::Checks - azu_cli 0.11.0</title>
+  <title>AzuCLI::Diagnostics::Checks - azu_cli 0.12.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.11.0
+        0.12.0
       </span>
     </div>
   </div>
@@ -422,8 +422,33 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxCommand" data-name="azucli::commands::mailboxcommand">
+      <a href="../../AzuCLI/Commands/MailboxCommand.html">MailboxCommand</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxDeliver" data-name="azucli::commands::mailboxdeliver">
+      <a href="../../AzuCLI/Commands/MailboxDeliver.html">MailboxDeliver</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxIncinerate" data-name="azucli::commands::mailboxincinerate">
+      <a href="../../AzuCLI/Commands/MailboxIncinerate.html">MailboxIncinerate</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxInstall" data-name="azucli::commands::mailboxinstall">
       <a href="../../AzuCLI/Commands/MailboxInstall.html">MailboxInstall</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxList" data-name="azucli::commands::mailboxlist">
+      <a href="../../AzuCLI/Commands/MailboxList.html">MailboxList</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxRoutes" data-name="azucli::commands::mailboxroutes">
+      <a href="../../AzuCLI/Commands/MailboxRoutes.html">MailboxRoutes</a>
       
     </li>
   
@@ -1102,6 +1127,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailboxTab" data-name="azucli::devserver::mailboxtab">
+      <a href="../../AzuCLI/DevServer/MailboxTab.html">MailboxTab</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailersTab" data-name="azucli::devserver::mailerstab">
       <a href="../../AzuCLI/DevServer/MailersTab.html">MailersTab</a>
       
@@ -1692,8 +1722,23 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
+  <li class="parent " data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
       <a href="../../AzuCLI/Mailbox.html">Mailbox</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox/Error" data-name="azucli::mailbox::error">
+      <a href="../../AzuCLI/Mailbox/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox/Runner" data-name="azucli::mailbox::runner">
+      <a href="../../AzuCLI/Mailbox/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2784,6 +2829,25 @@ changes anything, and none prints the value of a variable or the password of a U
       </dt>
       
     
+      <dt class="entry-const" id="MAILBOX_MIN_SIZE">
+        <strong>MAILBOX_MIN_SIZE</strong> = <code><span class="n">20</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="MAILBOX_PASSWORDS">
+        <strong>MAILBOX_PASSWORDS</strong> = <code>[<span class="s">&quot;MAILBOX_RELAY_PASSWORD&quot;</span>, <span class="s">&quot;MAILBOX_POSTMARK_PASSWORD&quot;</span>, <span class="s">&quot;MAILBOX_SENDGRID_PASSWORD&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>As azu's boot check: a sender for the addresses below <code>Azu::Mailbox.app</code>, whose passwords are not short.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="MAILBOX_SENDERS">
+        <strong>MAILBOX_SENDERS</strong> = <code><span class="t">MAILBOX_PASSWORDS</span> <span class="o">+</span> ([<span class="s">&quot;MAILBOX_MAILGUN_SIGNING_KEY&quot;</span>, <span class="s">&quot;MAILBOX_SES_TOPIC&quot;</span>] <span class="k">of</span> <span class="t">::</span><span class="t">String</span>)</code>
+      </dt>
+      
+    
       <dt class="entry-const" id="MIN_SECRET_SIZE">
         <strong>MIN_SECRET_SIZE</strong> = <code><span class="n">32</span></code>
       </dt>
@@ -2910,6 +2974,13 @@ changes anything, and none prints the value of a variable or the password of a U
         <a href="#mail%3ACheck%7CNil-instance-method" class="signature"><strong>#mail</strong> : Check | Nil</a>
         
           <div class="summary"><p>Where mail goes, for a project that loads azu/mail.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#mailbox%3ACheck%7CNil-instance-method" class="signature"><strong>#mailbox</strong> : Check | Nil</a>
+        
+          <div class="summary"><p>Whether the mail others send to the app gets in and is processed, for a project that loads azu/mailbox.</p></div>
         
       </li>
     
@@ -3239,6 +3310,25 @@ missing or holds an address of another kind, and warns elsewhere.</p>
           
           <p>Where mail goes, for a project that loads azu/mail. <code>MAIL_URL</code> holds a password or a key: only the name of a
 transport azu knows is ever printed.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="mailbox:Check|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>mailbox</strong> : <a href="../../AzuCLI/Diagnostics/Check.html">Check</a> | Nil
+
+        <a class="method-permalink" href="#mailbox%3ACheck%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Whether the mail others send to the app gets in and is processed, for a project that loads azu/mailbox.</p>
         </div>
       
       <br/>

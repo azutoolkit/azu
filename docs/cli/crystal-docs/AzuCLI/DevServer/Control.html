@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.11.0">
+<meta name="crystal_docs.project_version" content="0.12.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::DevServer::Control - azu_cli 0.11.0</title>
+  <title>AzuCLI::DevServer::Control - azu_cli 0.12.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.11.0
+        0.12.0
       </span>
     </div>
   </div>
@@ -422,8 +422,33 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxCommand" data-name="azucli::commands::mailboxcommand">
+      <a href="../../AzuCLI/Commands/MailboxCommand.html">MailboxCommand</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxDeliver" data-name="azucli::commands::mailboxdeliver">
+      <a href="../../AzuCLI/Commands/MailboxDeliver.html">MailboxDeliver</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxIncinerate" data-name="azucli::commands::mailboxincinerate">
+      <a href="../../AzuCLI/Commands/MailboxIncinerate.html">MailboxIncinerate</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxInstall" data-name="azucli::commands::mailboxinstall">
       <a href="../../AzuCLI/Commands/MailboxInstall.html">MailboxInstall</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxList" data-name="azucli::commands::mailboxlist">
+      <a href="../../AzuCLI/Commands/MailboxList.html">MailboxList</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxRoutes" data-name="azucli::commands::mailboxroutes">
+      <a href="../../AzuCLI/Commands/MailboxRoutes.html">MailboxRoutes</a>
       
     </li>
   
@@ -1102,6 +1127,11 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailboxTab" data-name="azucli::devserver::mailboxtab">
+      <a href="../../AzuCLI/DevServer/MailboxTab.html">MailboxTab</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/DevServer/MailersTab" data-name="azucli::devserver::mailerstab">
       <a href="../../AzuCLI/DevServer/MailersTab.html">MailersTab</a>
       
@@ -1692,8 +1722,23 @@
       
     </li>
   
-  <li class=" " data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
+  <li class="parent " data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
       <a href="../../AzuCLI/Mailbox.html">Mailbox</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox/Error" data-name="azucli::mailbox::error">
+      <a href="../../AzuCLI/Mailbox/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox/Runner" data-name="azucli::mailbox::runner">
+      <a href="../../AzuCLI/Mailbox/Runner.html">Runner</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -2773,7 +2818,7 @@ plain output, when what they look at changes (a build, a migration, the configur
       
     
       <dt class="entry-const" id="LEFT_OUT">
-        <strong>LEFT_OUT</strong> = <code>{<span class="s">&quot;new&quot;</span>, <span class="s">&quot;init&quot;</span>, <span class="s">&quot;help&quot;</span>, <span class="s">&quot;update&quot;</span>, <span class="s">&quot;mcp&quot;</span>, <span class="s">&quot;generate&quot;</span>, <span class="s">&quot;undo&quot;</span>, <span class="s">&quot;contracts:accept&quot;</span>, <span class="s">&quot;session:setup&quot;</span>, <span class="s">&quot;openapi:generate&quot;</span>, <span class="s">&quot;serve&quot;</span>, <span class="s">&quot;dev&quot;</span>, <span class="s">&quot;connect&quot;</span>, <span class="s">&quot;console&quot;</span>, <span class="s">&quot;joobq&quot;</span>, <span class="s">&quot;jobs:worker&quot;</span>, <span class="s">&quot;jobs:ui&quot;</span>, <span class="s">&quot;commands&quot;</span>, <span class="s">&quot;context&quot;</span>, <span class="s">&quot;agents:init&quot;</span>, <span class="s">&quot;runs:show&quot;</span>, <span class="s">&quot;runs:cancel&quot;</span>, <span class="s">&quot;runs:approve&quot;</span>, <span class="s">&quot;native:build&quot;</span>, <span class="s">&quot;storage:install&quot;</span>, <span class="s">&quot;mailbox:install&quot;</span>, <span class="s">&quot;task&quot;</span>}</code>
+        <strong>LEFT_OUT</strong> = <code>{<span class="s">&quot;new&quot;</span>, <span class="s">&quot;init&quot;</span>, <span class="s">&quot;help&quot;</span>, <span class="s">&quot;update&quot;</span>, <span class="s">&quot;mcp&quot;</span>, <span class="s">&quot;generate&quot;</span>, <span class="s">&quot;undo&quot;</span>, <span class="s">&quot;contracts:accept&quot;</span>, <span class="s">&quot;session:setup&quot;</span>, <span class="s">&quot;openapi:generate&quot;</span>, <span class="s">&quot;serve&quot;</span>, <span class="s">&quot;dev&quot;</span>, <span class="s">&quot;connect&quot;</span>, <span class="s">&quot;console&quot;</span>, <span class="s">&quot;joobq&quot;</span>, <span class="s">&quot;jobs:worker&quot;</span>, <span class="s">&quot;jobs:ui&quot;</span>, <span class="s">&quot;commands&quot;</span>, <span class="s">&quot;context&quot;</span>, <span class="s">&quot;agents:init&quot;</span>, <span class="s">&quot;runs:show&quot;</span>, <span class="s">&quot;runs:cancel&quot;</span>, <span class="s">&quot;runs:approve&quot;</span>, <span class="s">&quot;native:build&quot;</span>, <span class="s">&quot;storage:install&quot;</span>, <span class="s">&quot;mailbox:install&quot;</span>, <span class="s">&quot;mailbox:deliver&quot;</span>, <span class="s">&quot;task&quot;</span>}</code>
       </dt>
       
       <dd class="entry-const-doc">
@@ -2809,7 +2854,7 @@ them, or they keep running or own the terminal.</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%2Cmail%3ABool%3DMail.available%3F%2Cstorage%3ABool%3DStorage.reports%3F%26%26Storage.installed%3F%29%3AArray%28Command%29-class-method" class="signature"><strong>.catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?, mail : Bool = <span class="t">Mail</span>.available?, storage : Bool = <span class="t">Storage</span>.reports? <span class="o">&amp;&amp;</span> <span class="t">Storage</span>.installed?) : Array(Command)</a>
+        <a href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%2Cmail%3ABool%3DMail.available%3F%2Cstorage%3ABool%3DStorage.reports%3F%26%26Storage.installed%3F%2Cmailbox%3ABool%3DMailbox.reports%3F%26%26Mailbox.installed%3F%29%3AArray%28Command%29-class-method" class="signature"><strong>.catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?, mail : Bool = <span class="t">Mail</span>.available?, storage : Bool = <span class="t">Storage</span>.reports? <span class="o">&amp;&amp;</span> <span class="t">Storage</span>.installed?, mailbox : Bool = <span class="t">Mailbox</span>.reports? <span class="o">&amp;&amp;</span> <span class="t">Mailbox</span>.installed?) : Array(Command)</a>
         
           <div class="summary"><p>Every other command: they run to an end without a terminal.</p></div>
         
@@ -2865,20 +2910,20 @@ them, or they keep running or own the terminal.</p>
     Class Method Detail
   </h2>
   
-    <div class="entry-detail" id="catalog(shell:String=Control.shell,jobs:Bool=File.exists?(&quot;config/jobs.yml&quot;),runs:Bool=Runs.available?,mail:Bool=Mail.available?,storage:Bool=Storage.reports?&amp;&amp;Storage.installed?):Array(Command)-class-method">
+    <div class="entry-detail" id="catalog(shell:String=Control.shell,jobs:Bool=File.exists?(&quot;config/jobs.yml&quot;),runs:Bool=Runs.available?,mail:Bool=Mail.available?,storage:Bool=Storage.reports?&amp;&amp;Storage.installed?,mailbox:Bool=Mailbox.reports?&amp;&amp;Mailbox.installed?):Array(Command)-class-method">
       <div class="signature">
         
-        def self.<strong>catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?, mail : Bool = <span class="t">Mail</span>.available?, storage : Bool = <span class="t">Storage</span>.reports? <span class="o">&amp;&amp;</span> <span class="t">Storage</span>.installed?) : Array(<a href="../../AzuCLI/DevServer/Control/Command.html">Command</a>)
+        def self.<strong>catalog</strong>(shell : String = <span class="t">Control</span>.shell, jobs : Bool = <span class="t">File</span>.exists?(<span class="s">&quot;config/jobs.yml&quot;</span>), runs : Bool = <span class="t">Runs</span>.available?, mail : Bool = <span class="t">Mail</span>.available?, storage : Bool = <span class="t">Storage</span>.reports? <span class="o">&amp;&amp;</span> <span class="t">Storage</span>.installed?, mailbox : Bool = <span class="t">Mailbox</span>.reports? <span class="o">&amp;&amp;</span> <span class="t">Mailbox</span>.installed?) : Array(<a href="../../AzuCLI/DevServer/Control/Command.html">Command</a>)
 
-        <a class="method-permalink" href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%2Cmail%3ABool%3DMail.available%3F%2Cstorage%3ABool%3DStorage.reports%3F%26%26Storage.installed%3F%29%3AArray%28Command%29-class-method">#</a>
+        <a class="method-permalink" href="#catalog%28shell%3AString%3DControl.shell%2Cjobs%3ABool%3DFile.exists%3F%28%22config/jobs.yml%22%29%2Cruns%3ABool%3DRuns.available%3F%2Cmail%3ABool%3DMail.available%3F%2Cstorage%3ABool%3DStorage.reports%3F%26%26Storage.installed%3F%2Cmailbox%3ABool%3DMailbox.reports%3F%26%26Mailbox.installed%3F%29%3AArray%28Command%29-class-method">#</a>
       </div>
       
         <div class="doc">
           
           <p>Every other command: they run to an end without a terminal. Commands that would ask &quot;are you sure?&quot; get
 --force: <code>y</code> here is that answer. The jobs commands are listed in JoobQ projects (config/jobs.yml), runs:list
-and mail:preview when the project's azu has durable runs and mail previews, the storage commands when the app
-loads azu/storage.</p>
+and mail:preview when the project's azu has durable runs and mail previews, the storage and mailbox
+commands when the app loads azu/storage and azu/mailbox.</p>
         </div>
       
       <br/>
