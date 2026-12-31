@@ -114,18 +114,6 @@ module Azu
           end
         end
 
-        # Path segments as text, with `:param` and `*glob` segments highlighted.
-        private def render_path(path : String) : Nil
-          path.split('/').each_with_index do |segment, i|
-            text "/" if i > 0
-            if segment.starts_with?(':') || segment.starts_with?('*')
-              span segment, class: "azd-param"
-            else
-              text segment
-            end
-          end
-        end
-
         private def route_group(path : String) : String
           segment = path.split('/')[1]?
           segment.nil? || segment.empty? ? "/" : "/#{segment}"

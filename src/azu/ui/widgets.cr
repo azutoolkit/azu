@@ -102,6 +102,18 @@ module Azu
           span tag, class: "azd-verb v-#{VERBS.includes?(tag) ? tag.downcase : "other"}"
         end
 
+        # Path segments as text, with `:param` and `*glob` segments highlighted.
+        private def render_path(path : String) : Nil
+          path.split('/').each_with_index do |segment, i|
+            text "/" if i > 0
+            if segment.starts_with?(':') || segment.starts_with?('*')
+              span segment, class: "azd-param"
+            else
+              text segment
+            end
+          end
+        end
+
         # Icon-only button wired to a `data-action`; the label is its accessible name.
         private def icon_button(label : String, icon_name : String, action : String, **attrs) : Nil
           button(**{type: "button", class: "azd-icon-btn", data_action: action, aria_label: label, title: label}.merge(attrs)) do

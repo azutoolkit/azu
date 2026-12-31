@@ -151,8 +151,13 @@ module Azu
       include JSON::Serializable
     end
 
+    # An index the application declares, with its columns in order. One over some rows only is left out.
+    record Index, columns : Array(String), unique : Bool = false do
+      include JSON::Serializable
+    end
+
     # A table as the application declares it.
-    record Table, name : String, columns : Array(Column), references : Array(Reference) do
+    record Table, name : String, columns : Array(Column), references : Array(Reference), indexes : Array(Index) = [] of Index do
       include JSON::Serializable
     end
 

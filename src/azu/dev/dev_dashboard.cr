@@ -16,6 +16,7 @@ require "./mail_preview_page"
 require "./panel"
 require "./cql_runner"
 require "./sql_box"
+require "./box_report"
 
 module Azu
   module Handler
@@ -82,24 +83,26 @@ module Azu
 
         path = context.request.path
         case path
-        when @path                      then render_dashboard(context)
-        when "#{@path}/sql"             then run_playground(context)
-        when "#{@path}/data"            then browse_data(context)
-        when "#{@path}/mermaid.js"      then respond_script(context, MERMAID)
-        when "#{@path}/cql"             then run_cql(context)
-        when "#{@path}/csrf.json"       then respond_csrf(context)
-        when "#{@path}/tasks/run"       then run_task(context)
-        when "#{@path}/mail/preview"    then render_mail_preview(context)
-        when "#{@path}/mailbox/mail"    then render_inbound_mail(context)
-        when "#{@path}/mailbox/receive" then receive_mail(context)
-        when "#{@path}/mailbox/again"   then run_mail_again(context)
-        when "#{@path}/panels/run"      then run_panel(context)
-        when "#{@path}/settings"        then change_setting(context)
-        when "#{@path}/features"        then change_feature(context)
-        when "#{@path}/errors.json"     then respond_errors(context)
-        when "#{@path}/catalog.json"    then respond_catalog(context)
-        when "#{@path}/example.json"    then respond_example(context)
-        when "#{@path}/traces.json"     then respond_traces(context)
+        when @path                       then render_dashboard(context)
+        when "#{@path}/sql"              then run_playground(context)
+        when "#{@path}/data"             then browse_data(context)
+        when "#{@path}/mermaid.js"       then respond_script(context, MERMAID)
+        when "#{@path}/cql"              then run_cql(context)
+        when "#{@path}/csrf.json"        then respond_csrf(context)
+        when "#{@path}/tasks/run"        then run_task(context)
+        when "#{@path}/mail/preview"     then render_mail_preview(context)
+        when "#{@path}/mailbox/mail"     then render_inbound_mail(context)
+        when "#{@path}/mailbox/receive"  then receive_mail(context)
+        when "#{@path}/mailbox/again"    then run_mail_again(context)
+        when "#{@path}/panels/run"       then run_panel(context)
+        when "#{@path}/settings"         then change_setting(context)
+        when "#{@path}/features"         then change_feature(context)
+        when "#{@path}/errors.json"      then respond_errors(context)
+        when "#{@path}/catalog.json"     then respond_catalog(context)
+        when "#{@path}/catalog/box"      then respond_box(context, json: false)
+        when "#{@path}/catalog/box.json" then respond_box(context, json: true)
+        when "#{@path}/example.json"     then respond_example(context)
+        when "#{@path}/traces.json"      then respond_traces(context)
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
@@ -300,6 +303,21 @@ module Azu
       private def respond_traces(context : HTTP::Server::Context) : Nil
         return if page_refused?(context, json: true)
         respond_json(context, 200, {v: 1, enabled: Dev::Traces.enabled?, traces: Dev::TraceStore.instance.traces.map(&.summary)})
+      end
+
+      # Everything known about one box of the architecture map, `?name=services/Orders`.
+      private def respond_box(context : HTTP::Server::Context, json : Bool) : Nil
+        return if page_refused?(context, json)
+        name = context.request.query_params["name"]? || ""
+        report = Dev::BoxReport.find(name, Dev::BoxReport::Stores.new(@metrics, queries: @queries, errors: @errors, jobs: @jobs))
+        context.response.status_code = 404 unless report
+        if !json
+          respond_html(context, Components::BoxPage.new(report, name, @path).render)
+        elsif report
+          respond_json(context, 200, report)
+        else
+          respond_json(context, 404, {error: "The architecture map has no box of this name"})
+        end
       end
 
       # What the app is made of, as `Dev::Catalog` describes it.

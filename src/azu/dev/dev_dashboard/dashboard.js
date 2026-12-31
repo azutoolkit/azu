@@ -5,7 +5,7 @@
  *   state    one object holding everything the UI can change
  *   helpers  DOM shortcuts and guarded localStorage
  *   views    small functions that apply `state` to the DOM (tabs, filters, theme, ...)
- *   drawer   one trace beside the list, taken from the trace's own page
+ *   drawers  one trace over the list, and one box of the architecture map beside it, each taken from a page of its own
  *   palette  the Ctrl/Cmd+K command palette (a native modal <dialog>, so focus is trapped)
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
  *   database the Database tab's sections, rows and SQL editor live in `database.js`, the CQL Runner in `cql.js`; their
@@ -67,6 +67,7 @@
     if (!tab) return;
     const entering = state.tab !== id;
     state.tab = id;
+    if (id !== 'catalog') showBox(null);
     tabs().forEach((t) => {
       t.setAttribute('aria-selected', String(t === tab));
       t.tabIndex = t === tab ? 0 : -1;
@@ -169,19 +170,13 @@
     });
   }
 
-  // Opens the part of the catalog that shows an entry, and goes to it: a table of the diagram, an endpoint or a card.
-  function findInCatalog({ dataset: { place, entry } }) {
+  // Goes to a table of the Catalog's diagram.
+  function findTable({ dataset: { table } }) {
+    showBox(null);
     clearFilters();
-    showPart('catalog', place);
+    showPart('catalog', 'data');
     selectTab('catalog');
-    if (place === 'data') { erd.find(entry); return; }
-    const found = $(`#azd-catalog-${CSS.escape(place)} [data-fold="${CSS.escape(entry)}"], #azd-catalog-${CSS.escape(place)} [data-card="${CSS.escape(entry)}"]`);
-    if (!found) return;
-    if (found.tagName === 'DETAILS') found.open = true;
-    const target = found.querySelector('summary') || found;
-    if (target === found) found.tabIndex = -1;
-    target.focus({ preventScroll: true });
-    found.scrollIntoView({ block: 'center' });
+    erd.find(table);
   }
 
   const showParts = () => new Set($$('[data-action="part"]').map((el) => el.dataset.tab)).forEach((tab) => showPart(tab, state.parts[tab]));
@@ -339,10 +334,23 @@
     toast((await copyText(text)) ? `Copied ${what}` : 'Copy failed: select the text manually');
   }
 
-  // ---------- trace drawer ----------
+  // ---------- drawers ----------
+  // What the page at *url* has in its `main`, or why it could not be read. The server escaped it.
+  async function readPage(url, selector) {
+    try {
+      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+      const main = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(selector);
+      if (!main) throw new Error(`The page could not be read: HTTP ${response.status}`); // one of what is no longer kept says so itself
+      $('.azd-page-back', main)?.remove();
+      return [...document.importNode(main, true).childNodes];
+    } catch (error) {
+      return [sqlNode('p', error.message, 'azd-sql-error')];
+    }
+  }
+
   const drawer = { dialog: $('#azd-drawer'), body: $('#azd-drawer-body'), page: $('#azd-drawer-page'), from: null, wanted: '' };
 
-  // Shows the trace a link leads to: the content of its page, which the server escaped.
+  // Shows the trace a link leads to.
   async function openTrace(link) {
     const url = link.href;
     drawer.wanted = url;
@@ -353,16 +361,7 @@
     }
     drawer.body.replaceChildren(sqlNode('p', 'Loading', 'azd-muted'));
     drawer.body.focus();
-    let content;
-    try {
-      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
-      const main = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('.azd-trace-page');
-      if (!main) throw new Error(`The trace could not be read: HTTP ${response.status}`); // one no longer kept has a page that says so
-      $('.azd-trace-back', main)?.remove();
-      content = [...document.importNode(main, true).childNodes];
-    } catch (error) {
-      content = [sqlNode('p', error.message, 'azd-sql-error')];
-    }
+    const content = await readPage(url, '.azd-trace-page');
     if (drawer.wanted !== url || !drawer.dialog.open) return; // another one was asked for, or it was closed
     drawer.body.replaceChildren(...content);
     drawer.body.scrollTop = 0;
@@ -373,6 +372,63 @@
     drawer.body.replaceChildren();
     if (drawer.from?.isConnected) drawer.from.focus();
   });
+
+  // The box of the map that is shown, beside it. `steps` are the boxes that were looked at, `at` is this one's place there.
+  const box = { drawer: $('#azd-box'), body: $('#azd-box-body'), page: $('#azd-box-page'), name: null, steps: [], at: -1, from: null };
+  const covers = matchMedia('(max-width: 860px)'); // the drawer is over the map then
+
+  // Opens the drawer for the box *name* (`services/Orders`), or closes it without one. *focus* goes into the drawer, and
+  // back to *from*, or to the box on the map, when it closes.
+  function showBox(name, { focus = false, from = null, step = false } = {}) {
+    if (name === box.name) { if (name && focus) box.body.focus(); return; }
+    const inside = box.drawer.contains(document.activeElement);
+    const last = box.name;
+    box.name = name;
+    map.mark(name);
+    root.classList.toggle('has-box', !!name);
+    box.drawer.hidden = !name;
+    if (!name) {
+      box.body.replaceChildren();
+      box.steps = [];
+      box.at = -1;
+      if (inside) (box.from?.isConnected ? box.from : map.element(last))?.focus({ preventScroll: true });
+      box.from = null;
+      return;
+    }
+    if (!last) box.from = from;
+    if (!step) {
+      box.steps = [...box.steps.slice(0, box.at + 1), name];
+      box.at = box.steps.length - 1;
+    }
+    $('[data-action="box-back"]').disabled = box.at === 0;
+    $('[data-action="box-forward"]').disabled = box.at === box.steps.length - 1;
+    box.drawer.setAttribute('aria-label', `${name.slice(name.indexOf('/') + 1)}: details`);
+    box.body.replaceChildren(sqlNode('p', 'Loading', 'azd-muted'));
+    if (focus || inside || covers.matches) box.body.focus();
+    readBox();
+  }
+
+  function stepBox(by) {
+    box.at += by;
+    showBox(box.steps[box.at], { step: true });
+  }
+
+  // Reads the open box's page. *again* is for a refresh: what the reader opened and where they are stays.
+  async function readBox(again = false) {
+    const { name } = box;
+    box.page.href = `${location.pathname}/catalog/box?name=${encodeURIComponent(name)}`;
+    const content = await readPage(box.page.href, '.azd-box-page');
+    if (box.name !== name || (again && readingBox())) return;
+    const open = again ? new Set($$('[data-fold][open]', box.body).map((el) => el.dataset.fold)) : new Set();
+    const at = again ? box.body.scrollTop : 0;
+    box.body.replaceChildren(...content);
+    $$('[data-filter]', box.body).forEach((el) => el.removeAttribute('data-filter')); // the page's filter is not for these
+    $$('[data-fold]', box.body).forEach((el) => { el.open ||= open.has(el.dataset.fold); });
+    box.body.scrollTop = at;
+  }
+
+  // Whether new content would take the focus or the selected text away.
+  const readingBox = () => (box.body !== document.activeElement && box.body.contains(document.activeElement)) || String(getSelection()).length > 0;
 
   // ---------- command palette ----------
   const palette = { dialog: $('#azd-palette'), input: $('#azd-palette-input'), list: $('#azd-palette-list'), sources: [], items: [], active: 0 };
@@ -540,6 +596,7 @@
       syncToggles();
       applyFilters();
       workflows.start();
+      if (box.name && !readingBox()) readBox(true);
       state.updatedAt = Date.now();
     } catch {
       $('#azd-updated').textContent = 'Offline';
@@ -782,7 +839,7 @@
   const workflows = window.azdWorkflow({ $, $$ });
 
   const erd = window.azdERD({ $, $$, store });
-  const map = window.azdMap({ $, $$, store });
+  const map = window.azdMap({ $, $$, store, showBox });
   const diagrams = [erd, map];
 
   // ---------- wiring ----------
@@ -821,7 +878,11 @@
     'flag-new': () => openDialog('#azd-flag'),
     'flag-switch': (el) => switchFlag(el.dataset),
     part: ({ dataset }) => { showPart(dataset.tab, dataset.part); selectTab(state.tab); },
-    'catalog-find': findInCatalog,
+    'catalog-table': findTable,
+    'box-open': (el) => showBox(el.dataset.box, { focus: true, from: el }),
+    'box-back': () => stepBox(-1),
+    'box-forward': () => stepBox(1),
+    'box-close': () => showBox(null),
     flag: (el) => {
       setFlag(el.closest('[data-flag-list]').dataset.flagList, el.dataset.flag);
       selectTab(state.tab); // the address says which
@@ -854,6 +915,7 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented) return; // an editor's
+    if (event.key === 'Escape' && box.name && !$('dialog[open]') && !isTyping(event.target)) { showBox(null); return; }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette.dialog.open ? palette.dialog.close() : openPalette();

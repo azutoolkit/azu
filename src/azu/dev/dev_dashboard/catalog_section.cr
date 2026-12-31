@@ -4,9 +4,11 @@ require "../erd"
 module Azu
   module Components
     module Dashboard
-      # "Catalog" tab: what `Dev::Catalog` found, in parts: the architecture map, a card for each service with its
-      # endpoints, contracts and access rules, one for each table, and one for each entry an optional module adds.
+      # "Catalog" tab: what `Dev::Catalog` found, in parts: the architecture map, whose boxes open a
+      # drawer (`BoxPage`), the tables, and a card for each entry an optional module adds.
       module CatalogSection
+        abstract def path : String
+
         # Titles of the sections Azu's modules add; another one is titled by its name.
         SECTION_TITLES = {
           "jobs" => "Jobs", "schedules" => "Schedules", "runs" => "Durable runs", "mailers" => "Mailers", "tools" => "Tools for agents (MCP)",
@@ -25,14 +27,12 @@ module Azu
 
         private def render_catalog : Nil
           catalog = Dev::Catalog.new
-          seen = Dev::Seen.instance.lines
           sections = catalog.sections.reject { |_, entries| entries.empty? }.group_by { |name, _| SECTION_PARTS[name]? || "more" }
           part_tabs "catalog", catalog_parts(catalog, sections) do |part|
             case part
-            when "map"      then render_map(catalog, Dev::CatalogMap.new(catalog))
-            when "services" then render_services(catalog, seen)
-            when "data"     then catalog.tables.try { |tables| render_data(tables) }
-            else                 sections[part].each { |name, entries| render_catalog_section(name, entries) }
+            when "map"  then render_map(catalog, Dev::CatalogMap.new(catalog))
+            when "data" then catalog.tables.try { |tables| render_data(tables) }
+            else             sections[part].each { |name, entries| render_catalog_section(name, entries) }
             end
           end
         end
@@ -41,7 +41,6 @@ module Azu
         private def catalog_parts(catalog : Dev::Catalog, sections) : Hash(String, {String, Int32?})
           parts = {} of String => {String, Int32?}
           parts["map"] = {"Map", nil}
-          parts["services"] = {"Services", catalog.endpoints.size + catalog.channels.size}
           catalog.tables.try { |tables| parts["data"] = {"Data", tables.size} }
           PART_NAMES.each { |part, name| sections[part]?.try { |found| parts[part] = {name, found.sum(&.[1].size)} } }
           parts
@@ -62,37 +61,25 @@ module Azu
         private def render_map_canvas(catalog : Dev::Catalog, map : Dev::CatalogMap) : Nil
           div id: "azd-map", class: "azd-map", hidden: nil, data_map: map_lines(map) do
             canvas_tools "map"
-            div class: "azd-map-body" do
-              div class: "azd-canvas-view", role: "group", tabindex: "0", aria_label: "Architecture map. Arrow keys move the view, plus and minus zoom; Tab goes to the boxes" do
-                div class: "azd-canvas" do
-                  map.boxes.each { |box| map_box(box, map.degree(box), catalog) }
-                end
-              end
-              aside id: "azd-map-panel", class: "azd-map-panel", aria_label: "The selected box", hidden: nil do
-                icon_button "Close", "close", "map-close", class: "azd-icon-btn azd-map-close"
-                div class: "azd-map-panel-body"
+            div class: "azd-canvas-view", role: "group", tabindex: "0", aria_label: "Architecture map. Arrow keys move the view, plus and minus zoom; Tab goes to the boxes" do
+              div class: "azd-canvas" do
+                map.boxes.each { |box| map_box(box, map.degree(box), catalog) }
               end
             end
-            paragraph "Click a box to see what it uses and what uses it. Drag it to move it, drag the background to pan, and hold Ctrl or Cmd while " \
+            paragraph "Click a box for everything about it: its health, what a change reaches, and its code. Drag it to move it, drag the background to pan, and hold Ctrl or Cmd while " \
                       "scrolling to zoom.", class: "azd-canvas-legend"
           end
         end
 
-        # Whether an endpoint was called is only known with the traces.
         private def map_lines(map : Dev::CatalogMap) : String
-          known = Dev::Traces.enabled?
           name = ->(node : Dev::Seen::Node) { "#{node[0]}/#{node[1]}" }
-          {
-            lines:    map.lines.map { |line| {from: name.call(line.from), to: name.call(line.to), note: line.note, seen: line.seen} },
-            services: map.routes.transform_values(&.map { |(id, called)| {id: id, called: known ? called : nil} }),
-          }.to_json
+          map.lines.map { |line| {from: name.call(line.from), to: name.call(line.to), note: line.note, seen: line.seen} }.to_json
         end
 
         private def map_box(box : Dev::CatalogMap::Box, degree : {Int32, Int32}, catalog : Dev::Catalog) : Nil
           kind = box.section.rchop('s')
-          part = map_part(box, catalog)
-          div class: "azd-map-box", role: "button", tabindex: "0", data_box: "#{box.section}/#{box.name}", data_kind: box.section, data_place: part,
-            data_rows: part == "data" && provider.sql_playground? ? "true" : nil, title: box.name, aria_expanded: "false", aria_controls: "azd-map-panel",
+          div class: "azd-map-box", role: "button", tabindex: "0", data_box: "#{box.section}/#{box.name}", data_kind: box.section, data_words: box_words(box, catalog),
+            title: box.name, aria_expanded: "false", aria_controls: "azd-box",
             aria_label: "#{box.name}, #{kind}#{box.note.try { |note| ", #{note}" }}: uses #{degree[0]}, used by #{degree[1]}" do
             span(class: "azd-map-icon") { icon MAP_ICONS[box.section] }
             span class: "azd-map-text" do
@@ -103,13 +90,10 @@ module Azu
           end
         end
 
-        # The part of the tab that has more about a box; nil for what the app was only seen using.
-        private def map_part(box : Dev::CatalogMap::Box, catalog : Dev::Catalog) : String?
-          case box.section
-          when "services" then "services"
-          when "tables"   then "data" if catalog.tables.try(&.any?(&.name.==(box.name)))
-          else                 (SECTION_PARTS[box.section]? || "more") if catalog.sections[box.section]?.try(&.any?(&.name.==(box.name)))
-          end
+        # What the quick filter finds a service by, beside its name.
+        private def box_words(box : Dev::CatalogMap::Box, catalog : Dev::Catalog) : String?
+          return unless box.section == "services"
+          (catalog.endpoints + catalog.channels).select(&.service.==(box.name)).flat_map { |route| [route.id, route.handler, route.summary, route.tool] }.compact.join(' ')
         end
 
         private def map_note(catalog : Dev::Catalog, map : Dev::CatalogMap) : String
@@ -129,7 +113,10 @@ module Azu
 
         private def render_map_list(map : Dev::CatalogMap) : Nil
           details class: "azd-map-list", id: "azd-map-list", open: nil, data_fold: "map" do
-            summary "The lines as a list"
+            summary "The map as a list"
+            ul class: "azd-box-list" do
+              map.boxes.each { |box| li(data_filter: "#{box.name} #{box.section}") { catalog_name(box.node) } }
+            end
             if map.lines.empty?
               paragraph "No lines yet: declare a foreign key, or call an endpoint that uses a table."
             else
@@ -150,24 +137,15 @@ module Azu
         private def catalog_name(node : Dev::Seen::Node) : Nil
           span node[0].rchop('s'), class: "azd-lane-kind"
           text " "
-          code node[1]
-        end
-
-        private def render_services(catalog : Dev::Catalog, seen : Hash(Dev::Seen::Node, Array(Dev::Seen::Node))) : Nil
-          routes = catalog.endpoints + catalog.channels
-          return empty_state("No routes registered", "Routes declared with get/post/... appear here.", "routes") if routes.empty?
-          div class: "azd-tiles" do
-            routes.group_by(&.service).to_a.sort_by!(&.first).each do |service, members|
-              tile service, counted(members.size, "route"), entry: "services/#{service}" do
-                members.each { |endpoint| render_catalog_endpoint(endpoint, seen[{"endpoints", endpoint.handler}]?) }
-              end
-            end
+          name = "#{node[0]}/#{node[1]}"
+          a href: BoxPage.path(path, name), class: "azd-link", data_action: "box-open", data_box: name do
+            code node[1]
           end
         end
 
         # A card that goes away with the quick filter when nothing in it matches.
-        private def tile(name : String, about : String, code : Bool = false, entry : String? = nil, &block : ->) : Nil
-          tag "section", class: "azd-card azd-tile", data_group: nil, data_card: entry do
+        private def tile(name : String, about : String, code : Bool = false, &block : ->) : Nil
+          tag "section", class: "azd-card azd-tile", data_group: nil do
             div class: "azd-card-head" do
               h3 name, class: code ? "azd-mono" : nil
               span about, class: "azd-card-meta"
@@ -178,48 +156,6 @@ module Azu
 
         private def counted(size : Int32, word : String) : String
           "#{size} #{word}#{'s' if size != 1}"
-        end
-
-        private def render_catalog_endpoint(endpoint : Dev::Catalog::Endpoint, used : Array(Dev::Seen::Node)?) : Nil
-          details class: "azd-entry", data_fold: endpoint.id, data_filter: "#{endpoint.id} #{endpoint.handler} #{endpoint.summary} #{endpoint.tool} #{endpoint.access}" do
-            summary do
-              verb_chip endpoint.method
-              code class: "azd-path" { render_path(endpoint.path) }
-              span endpoint.access, class: "azd-handler"
-            end
-            div class: "azd-entry-body" do
-              endpoint.summary.try { |summary| paragraph summary }
-              facts do
-                fact "Handler", endpoint.handler
-                fact "Who may call it", endpoint.access
-                fact "Answers", endpoint.response || "not described: its response is not JSON::Serializable" unless endpoint.method == "WS"
-                endpoint.tool.try { |tool| fact "Tool for agents", tool }
-                fact "Seen using", used_names(used)
-              end
-              render_fields(endpoint) unless endpoint.fields.empty?
-              if Widgets::VERBS.includes?(endpoint.method)
-                button "Try it in the REST client", type: "button", class: "azd-btn", data_action: "rest-try", data_verb: endpoint.method, data_path: endpoint.path
-              end
-            end
-          end
-        end
-
-        private def used_names(used : Array(Dev::Seen::Node)?) : String
-          return "not called yet" unless used
-          used.empty? ? "nothing" : used.map { |node| "#{node[0].rchop('s')} #{node[1]}" }.sort!.join(", ")
-        end
-
-        private def render_fields(endpoint : Dev::Catalog::Endpoint) : Nil
-          data_table "Fields of #{endpoint.id}", ["Field", "Type", "Required", "Rules"] do
-            endpoint.fields.each do |field|
-              tr do
-                td field.name, class: "azd-mono"
-                td field.type, class: "azd-mono"
-                td field.required ? "yes" : ""
-                td field.rules || "", class: "azd-mono azd-wrap"
-              end
-            end
-          end
         end
 
         # The diagram, which `dev_dashboard/erd.js` draws, and under it each table with its columns. Without the script the
@@ -346,7 +282,7 @@ module Azu
         private def render_catalog_entry(section : String, entry : Instrumentation::CatalogEntry) : Nil
           known = entry.facts.reject { |_, value| value.empty? }
           uses = entry.links.map(&.[1]).join(", ")
-          tag "article", class: "azd-card azd-tile", data_card: "#{section}/#{entry.name}", data_filter: "#{entry.name} #{known.map { |fact, value| "#{fact}: #{value}" }.join(' ')} #{uses}" do
+          tag "article", class: "azd-card azd-tile", data_filter: "#{entry.name} #{known.map { |fact, value| "#{fact}: #{value}" }.join(' ')} #{uses}" do
             div class: "azd-card-body" do
               h4 entry.name, class: "azd-mono"
               facts do

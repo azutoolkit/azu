@@ -60,6 +60,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/mailbox/mail?id=<id>` | One [inbound mail](#inbound-mail-by-hand), for a browser on this machine; `part=text` shows its text, `part=body` is its HTML body alone |
 | `POST {path}/mailbox/receive`, `POST {path}/mailbox/again` | Processes a mail written in the Mailbox tab, or a kept one again |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
+| `GET {path}/catalog/box?name=tables/orders` | [One box of the architecture map](#one-box-of-the-map) as a page; `box.json` as JSON |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
 | `GET {path}/mermaid.js` | The library that draws the middleware chart, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
@@ -391,13 +392,13 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 ## Catalog
 
 `Azu::Dev::Catalog.new` reads what the application declares. It runs none of its code and asks no database. The Catalog
-tab shows it in parts (the map, services, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
+tab shows it in parts (the map, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
 
 | Field | Value |
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
 | `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
-| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), `indexes` (`columns`, `unique`; one over some rows only is left out), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](../api/joobq-bridge.md)), `runs` ([`azu/runs`](../api/runs.md)), `mailers` ([`azu/mail`](../api/mail.md)), `tools` ([`azu/mcp`](../api/mcp.md)), and what a library adds with [`Instrumentation.catalog`](../api/instrumentation.md) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
@@ -412,6 +413,29 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 - **The data part** draws the tables as an entity-relationship diagram, at most 150 of them, the best connected first; the
   list under it has them all. A relation is a foreign key of the schema: a model's `belongs_to` without one draws no line. It
   is one to one when a column of the key is `unique`, or the key is the table's whole primary key, and many to one otherwise.
+
+### One box of the map
+
+`Azu::Dev::BoxReport` gathers what this process knows of one box, `section/name` as in `services/Orders` or `tables/orders`. It
+records nothing and asks no database: it reads the catalog, the traces and what the other tabs keep. `{path}/catalog/box?name=`
+is the page the map's drawer shows, and `{path}/catalog/box.json?name=` the same as JSON (`v` is `1`; a field that is absent is
+not known). A box the map does not have is a 404.
+
+| Field | Value |
+| --- | --- |
+| `findings` | `level` (`bad`, `warn`, `info`), `text`, and `link` to the evidence, from the dashboard's path |
+| `counted`, `numbers` | What is counted, and `calls`, `failed`, `refused` (answers from 400 to 499), `slowest`; `p50`, `p95` and `p99` in milliseconds from 20 calls on. A request failed when it was answered with a 5xx |
+| `used_by`, `reaches`, `uses` | `name` of the other box, `seen` (or declared), `note`; `reaches` are those that use it through another box, named in `through` |
+| `routes` | Of a service: `endpoint` as in the catalog, `source` (the file and line of its handler), `numbers`, `uses` |
+| `table`, `referrers`, `models` | Of a table: its columns, keys and indexes, the foreign keys that refer to it, and the models on it |
+| `operations` | The 12 costliest statements, without their values, or the requests to a host: `count`, `total`, `slowest`, `failed`, `callers` |
+| `facts`, `previews`, `failures`, `traces` | What its catalog entry says and what was counted besides, a mailer's previews, its errors, its newest and slowest traces |
+
+- **Slow** is a p95 of 500 ms or more; for a statement, `database.slow_query_ms`.
+- **"Declares no access rule"** is reported only where `config.auth.enabled` is true.
+- **"No declared index"** reads the schema, not the database: an index made by hand is not known. Not on MySQL, which makes one
+  for each foreign key.
+- **The line of a handler** is read while the app compiles, by `azu/dev` only: a program built without it holds no path.
 
 ## Behavior
 
