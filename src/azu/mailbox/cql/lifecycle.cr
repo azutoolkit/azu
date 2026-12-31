@@ -6,7 +6,17 @@ module Azu
       #
       # Raises what the mailbox raised. A mail no route takes has failed, and is only logged.
       def route : Bool
-        return false unless claim
+        process_from(Status::Pending, Status::Failed)
+      end
+
+      # :nodoc:
+      # `route`, also for a mail a mailbox was done with: the dashboard's "Run again".
+      def route_again : Bool
+        process_from(Status::Pending, Status::Failed, Status::Delivered, Status::Bounced)
+      end
+
+      private def process_from(*free : Status) : Bool
+        return false unless claim(free.to_a)
         place, started = nil, Time.instant
         begin
           if place = Mailbox.config.router.find?(self)
@@ -73,16 +83,16 @@ module Azu
         end
       end
 
-      private def claim : Bool
+      private def claim(free : Array(Status)) : Bool
         now = Clock.now
-        won = self.class.claim?(id!, now)
+        won = self.class.claim?(id!, now, free)
         note(Status::Processing, nil, now) if won
         won
       end
 
       # One statement: of two that ask at the same moment the second changes no row.
-      protected def self.claim?(key : Int64, now : Time) : Bool
-        free = [Status::Pending, Status::Failed].map { |status| column(status) }
+      protected def self.claim?(key : Int64, now : Time, from : Array(Status)) : Bool
+        free = from.map { |status| column(status) }
         stuck = now - Mailbox.config.processing_timeout
         change(Status::Processing, nil, now).where do
           (azu_inbound_emails.id == key) & (azu_inbound_emails.status.in(free) | ((azu_inbound_emails.status == column(Status::Processing)) & (azu_inbound_emails.updated_at < stuck)))

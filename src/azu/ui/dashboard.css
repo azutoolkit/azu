@@ -796,6 +796,10 @@
 }
 .azd .azd-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .azd .azd-dialog h2 { margin: 0; font-size: 18px; }
+.azd .azd-mail-raw { margin: 16px 0; }
+.azd .azd-form textarea.azd-input { height: auto; min-height: 90px; padding-block: 8px; resize: vertical; }
+.azd .azd-mail-raw > summary { cursor: pointer; color: var(--muted); }
+.azd .azd-mail-raw[open] > summary { margin-bottom: 12px; }
 .azd .azd-form { display: flex; flex-direction: column; gap: 16px; }
 .azd .azd-field { display: flex; flex-direction: column; gap: 4px; }
 .azd .azd-field-name { font-size: 13px; font-weight: 600; }
@@ -817,6 +821,7 @@
 .azd .azd-switch:hover .azd-switch-track { border-color: var(--text); }
 .azd .azd-row-tools .azd-btn, .azd .azd-task-run .azd-btn { height: 30px; }
 .azd .azd-row-tools .azd-btn + .azd-btn { margin-left: 6px; }
+.azd .azd-row-tools .azd-link + .azd-btn { margin-left: 12px; }
 .azd td.azd-task-run { white-space: nowrap; text-align: right; }
 .azd .azd-task-run .azd-search { width: 130px; height: 30px; margin-right: 6px; padding: 0 8px; }
 .azd .azd-task-needs { display: block; }

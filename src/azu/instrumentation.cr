@@ -210,6 +210,23 @@ module Azu
     # Set by `azu/mail`; nil while the app does not load it.
     class_property mail_previews : Proc(Array(MailPreview))? = nil
 
+    # A mail written in the dashboard's Mailbox tab: its parts, or the whole message in `raw`, whose recipient is `to` then.
+    record InboundMailDraft, from : String, to : String, subject : String, text : String, raw : String
+
+    # What came of processing one there: a sentence, and what the mailbox raised. For the person who asked, not for a log.
+    record InboundMailRun, id : Int64, message : String, error : String? = nil
+
+    # What that tab can do with inbound mail. `sends` says whether an answer would really be sent; `open` and `again` answer
+    # nil for a mail that is not there, and `receive` raises `ArgumentError` for one that cannot be.
+    record InboundMailTools,
+      sends : Proc(Bool),
+      open : Proc(Int64, MailPreviewContent?),
+      receive : Proc(InboundMailDraft, InboundMailRun),
+      again : Proc(Int64, InboundMailRun?)
+
+    # Set by `Azu::Mailbox.bind`.
+    class_property inbound_mail_tools : InboundMailTools? = nil
+
     # One durable run as a development tool shows it (`azu/runs`): its definition, its state, who started it and the
     # approval step it waits on. Names, states and errors only: never a run's input or output.
     record RunRow,

@@ -1,8 +1,10 @@
 // Browser test of the dashboard's tools on spec/browser/tools_app.cr: the REST client, settings, flags, the catalog's parts
-// and the task runner.
+// the task runner and the mail written by hand.
 //
 //   spec/browser/run.sh          # see there for the requirements
 const assert = require("assert");
+const http = require("http");
+const { once } = require("events");
 const { App, freePort, launchChromium } = require("./support.cjs");
 
 const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_app.cr";
@@ -241,6 +243,44 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await page.locator("#azd-task-result .azd-output", { hasText: "3 open" }).waitFor();
     console.log("ok   a task takes its argument");
 
+    // A mail written in the Mailbox tab is processed, opened and run again; what a stranger wrote does nothing
+    await page.goto(`${board}#mailbox`);
+    const mailbox = page.locator("#panel-mailbox");
+    const result = mailbox.locator("#azd-mailbox-result");
+    const write = mailbox.locator('form[data-form="mailbox"]').first();
+    await write.getByLabel("From").fill("Ada <ada@example.com>");
+    await write.getByLabel("To").fill("help@example.com");
+    await write.getByLabel("Subject").fill("Fail");
+    await write.getByLabel("Text").fill("Hello");
+    await refresh();
+    assert.equal(await write.getByLabel("Subject").inputValue(), "Fail", "a refresh emptied the mail");
+    await write.getByRole("button", { name: "Receive it" }).click();
+    await result.getByText("Exception: <b>no</b> ticket").waitFor();
+    await write.getByLabel("Subject").fill("Hello");
+    await write.getByRole("button", { name: "Receive it" }).click();
+    await result.getByText("delivered by ToolsApp::SupportMailbox").waitFor();
+    await mailbox.getByRole("button", { name: "Run mail 1" }).click();
+    await result.getByText("Mail 1 failed in ToolsApp::SupportMailbox").waitFor();
+    await mailbox.getByText("Or paste a whole message").click();
+    const paste = mailbox.locator('form[data-form="mailbox"]').last();
+    // A server of the sender's: the browser announces what the policy stops too, so what arrives is what counts
+    const outside = [];
+    const sender = http.createServer((request, response) => { outside.push(request.url); response.end(); }).listen(0, "127.0.0.1");
+    await once(sender, "listening");
+    const theirs = `http://127.0.0.1:${sender.address().port}`;
+    await paste.getByLabel("Message").fill("To: help@example.com\nSubject: <img src=x onerror=\"document.title='owned'\">\nMIME-Version: 1.0\nContent-Type: text/html\n\n"
+      + `<h1>Dear you</h1><script>top.document.title="owned"</script><img src="${theirs}/seen.gif"><meta http-equiv="refresh" content="0;url=${theirs}/gone">`);
+    await paste.getByRole("button", { name: "Receive it" }).click();
+    await result.getByText("Mail 3: delivered").waitFor();
+    await result.getByRole("link", { name: "Open it" }).click();
+    await page.frameLocator("iframe").getByRole("heading", { name: "Dear you" }).waitFor();
+    await page.waitForTimeout(500);
+    assert.equal(await page.title(), "Inbound mail 3 · Azu");
+    assert.deepEqual(outside, [], "the mail told its sender");
+    sender.close();
+    assert.equal(await page.getByRole("link", { name: "Azu" }).getAttribute("href"), "/dev-dashboard#mailbox");
+    console.log("ok   a mail is written, processed, run again and opened, and nothing in it runs or loads");
+
     // A panel's workflow follows its steps in place, also while the button that moves it has the focus
     await page.goto(`${board}#ship`);
     const flow = page.locator("#azd-flow-deploy");
@@ -281,7 +321,7 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
 
     // Everything fits a phone
     await page.setViewportSize({ width: 390, height: 800 });
-    for (const tab of ["rest", "config", "features", "catalog/services", "catalog/data", "tasks", "ship"]) {
+    for (const tab of ["rest", "config", "features", "catalog/services", "catalog/data", "tasks", "mailbox", "ship"]) {
       await page.goto(`${board}#${tab}`);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(over <= 0, `#${tab} is ${over}px too wide`);

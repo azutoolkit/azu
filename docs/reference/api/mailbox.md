@@ -307,6 +307,7 @@ ticket, in a transaction at the end of `process`.
 | `config.mailbox.keep_for` | 30 days | |
 
 The Mailbox tab of the [development dashboard](../dev/azu-dev.md) shows the routes, the newest mails and their status.
+There you can also [write a mail, open one and run one again](../dev/azu-dev.md#inbound-mail-by-hand).
 `Instrumentation.on_inbound_mail` reports each mail that came and how it ended to code of yours.
 
 The log has the id of a mail, its mailbox and the class of an error, never what the error said. JoobQ

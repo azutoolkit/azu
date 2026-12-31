@@ -661,6 +661,28 @@
     refresh(true);
   }
 
+  // ---------- inbound mail ----------
+  // Has the app's mailbox process a mail: one written here, or a kept one again.
+  async function runMail(path, body, { dataset }, buttons) {
+    if (dataset.confirm && !confirm(dataset.confirm)) return;
+    const out = $('#azd-mailbox-result');
+    buttons.forEach((el) => { el.disabled = true; });
+    out.replaceChildren(sqlNode('p', 'Your mailbox is at it…', 'azd-muted'));
+    try {
+      const { message, error, page } = await callTool(path, body);
+      const link = Object.assign(sqlNode('a', 'Open it', 'azd-link'), { href: page });
+      const line = sqlNode('p', `${message}. `);
+      line.append(link);
+      out.replaceChildren(line);
+      if (error) out.append(sqlNode('p', error, 'azd-sql-error'));
+    } catch (error) {
+      out.replaceChildren(sqlNode('p', error.message, 'azd-sql-error'));
+    }
+    buttons.forEach((el) => { el.disabled = false; });
+    out.scrollIntoView({ block: 'nearest' });
+    refresh(true);
+  }
+
   // ---------- settings and flags ----------
   // Both are native modal dialogs with a form, outside what a refresh draws anew.
   function openDialog(id, values = {}) {
@@ -721,6 +743,7 @@
   }
 
   const forms = {
+    mailbox: (form) => runMail('mailbox/receive', Object.fromEntries(new FormData(form)), form, $$('button', form)),
     panel: ({ dataset, elements }) => runPanel({ dataset: { ...dataset, value: elements.value.value.trim() } }),
     setting: (form) => submitDialog(form, 'settings', { action: 'save', name: form.elements.name.value, secret: form.elements.secret.value }),
     flag: ({ elements, elements: { name, description, percentage } }) => submitDialog(name.form, 'features', {
@@ -774,6 +797,7 @@
     'task-run': (el) => runTask(el),
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
+    'mailbox-run': (el) => runMail('mailbox/again', { id: el.dataset.id }, el, [el]),
     copy: copyFrom,
     trace: openTrace,
     // A card that opens a tab, with its list narrowed to what the card counts.

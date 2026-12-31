@@ -8,6 +8,7 @@ require "./cql/inbound_email"
 require "./cql/base"
 require "./cql/router"
 require "./cql/lifecycle"
+require "./cql/conductor"
 
 module Azu
   module Mailbox
@@ -20,6 +21,7 @@ module Azu
       InboundEmail.bind(schema)
       InboundEmailSource.bind(schema)
       Instrumentation.inbound_mail_kept = -> { InboundEmail.kept }
+      Instrumentation.inbound_mail_tools = Conductor::TOOLS
     end
 
     # :nodoc:

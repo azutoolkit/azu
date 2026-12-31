@@ -68,6 +68,8 @@ module Azu
         CSRF.exempt("#{@path}/panels/run")
         CSRF.exempt("#{@path}/settings")
         CSRF.exempt("#{@path}/features")
+        CSRF.exempt("#{@path}/mailbox/receive")
+        CSRF.exempt("#{@path}/mailbox/again")
         if !serving?
           @log.warn { "Handler::DevDashboard was built in the #{Azu.current_config.env.to_s.downcase} environment: it only serves in development and passes every request on" }
         elsif monitored.nil?
@@ -80,21 +82,24 @@ module Azu
 
         path = context.request.path
         case path
-        when @path                   then render_dashboard(context)
-        when "#{@path}/sql"          then run_playground(context)
-        when "#{@path}/data"         then browse_data(context)
-        when "#{@path}/mermaid.js"   then respond_script(context, MERMAID)
-        when "#{@path}/cql"          then run_cql(context)
-        when "#{@path}/csrf.json"    then respond_csrf(context)
-        when "#{@path}/tasks/run"    then run_task(context)
-        when "#{@path}/mail/preview" then render_mail_preview(context)
-        when "#{@path}/panels/run"   then run_panel(context)
-        when "#{@path}/settings"     then change_setting(context)
-        when "#{@path}/features"     then change_feature(context)
-        when "#{@path}/errors.json"  then respond_errors(context)
-        when "#{@path}/catalog.json" then respond_catalog(context)
-        when "#{@path}/example.json" then respond_example(context)
-        when "#{@path}/traces.json"  then respond_traces(context)
+        when @path                      then render_dashboard(context)
+        when "#{@path}/sql"             then run_playground(context)
+        when "#{@path}/data"            then browse_data(context)
+        when "#{@path}/mermaid.js"      then respond_script(context, MERMAID)
+        when "#{@path}/cql"             then run_cql(context)
+        when "#{@path}/csrf.json"       then respond_csrf(context)
+        when "#{@path}/tasks/run"       then run_task(context)
+        when "#{@path}/mail/preview"    then render_mail_preview(context)
+        when "#{@path}/mailbox/mail"    then render_inbound_mail(context)
+        when "#{@path}/mailbox/receive" then receive_mail(context)
+        when "#{@path}/mailbox/again"   then run_mail_again(context)
+        when "#{@path}/panels/run"      then run_panel(context)
+        when "#{@path}/settings"        then change_setting(context)
+        when "#{@path}/features"        then change_feature(context)
+        when "#{@path}/errors.json"     then respond_errors(context)
+        when "#{@path}/catalog.json"    then respond_catalog(context)
+        when "#{@path}/example.json"    then respond_example(context)
+        when "#{@path}/traces.json"     then respond_traces(context)
         else
           if id = path.lchop?("#{@path}/errors/")
             render_error(context, id)
@@ -215,6 +220,52 @@ module Azu
           return respond_html(context, content.html.to_s)
         end
         respond_html(context, Dev::MailPreviewPage.new(@path, name, content, content.html.nil? || part == "text").render)
+      end
+
+      # A mail others sent, for a browser on this machine only; `part=body` is its HTML alone, which the page frames.
+      private def render_inbound_mail(context : HTTP::Server::Context) : Nil
+        if refusal = Dev::LocalRequest.reader_refusal(context.request)
+          return respond_text(context, 403, refusal)
+        end
+        params = context.request.query_params
+        id, part = params["id"]?.try(&.to_i64?), params["part"]?
+        content = id.try { |key| Instrumentation.inbound_mail_tools.try(&.open.call(key)) }
+        return respond_text(context, 404, "No inbound mail has this id") unless id && content
+
+        context.response.headers["Cache-Control"] = "no-store"
+        context.response.headers["Referrer-Policy"] = "no-referrer"
+        if part == "body"
+          context.response.headers["Content-Security-Policy"] = Dev::InboundMailPage::BODY_POLICY
+          return respond_html(context, content.html.to_s)
+        end
+        respond_html(context, Dev::InboundMailPage.new(@path, id, content, content.html.nil? || part == "text").render)
+      end
+
+      MAIL_MAX_BODY = 1_000_000
+
+      # Keeps a mail written in the Mailbox tab, and has its mailbox process it.
+      private def receive_mail(context : HTTP::Server::Context) : Nil
+        return unless input = local_input(context, MAIL_MAX_BODY)
+        from, to, subject, text, raw = {"from", "to", "subject", "text", "raw"}.map { |name| input[name]?.try(&.as_s?) || "" }
+        draft = Instrumentation::InboundMailDraft.new(from, to, subject, text, raw)
+        conduct(context, &.receive.call(draft))
+      end
+
+      private def run_mail_again(context : HTTP::Server::Context) : Nil
+        return unless input = local_input(context)
+        id = input["id"]?.try { |value| value.as_i64? || value.as_s?.try(&.to_i64?) }
+        conduct(context) { |tools| id.try { |key| tools.again.call(key) } }
+      end
+
+      # Answers with what came of it. What went wrong is for the person who asked: it can be the mail's, and is not logged.
+      private def conduct(context : HTTP::Server::Context, & : Instrumentation::InboundMailTools -> Instrumentation::InboundMailRun?) : Nil
+        return respond_json(context, 404, {error: "Inbound mail is not loaded: call Azu::Mailbox.bind with your schema"}) unless tools = Instrumentation.inbound_mail_tools
+        return respond_json(context, 404, {error: "No inbound mail has this id"}) unless run = yield tools
+        respond_json(context, 200, {id: run.id, message: run.message, error: run.error, page: Dev::InboundMailPage.path(@path, run.id)})
+      rescue ex : ArgumentError
+        respond_json(context, 422, {error: ex.message})
+      rescue ex
+        respond_json(context, 500, {error: "#{ex.class.name}: #{ex.message}"})
       end
 
       private def respond_html(context : HTTP::Server::Context, html : String) : Nil
@@ -445,15 +496,15 @@ module Azu
       TOOL_MAX_BODY = 100_000
 
       # The JSON object a tool posted, or nil after the request was answered with why not.
-      private def local_input(context : HTTP::Server::Context) : JSON::Any?
+      private def local_input(context : HTTP::Server::Context, max : Int32 = TOOL_MAX_BODY) : JSON::Any?
         return if refused?(context)
         unless context.request.method == "POST"
           respond_json(context, 405, {error: "POST required"})
           return
         end
-        body = context.request.body.try { |io| IO::Sized.new(io, TOOL_MAX_BODY.to_i64 + 1).gets_to_end } || ""
-        if body.bytesize > TOOL_MAX_BODY
-          respond_json(context, 413, {error: "At most #{TOOL_MAX_BODY} bytes"})
+        body = context.request.body.try { |io| IO::Sized.new(io, max.to_i64 + 1).gets_to_end } || ""
+        if body.bytesize > max
+          respond_json(context, 413, {error: "At most #{max} bytes"})
           return
         end
         input = JSON.parse(body)
