@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.37.0">
+<meta name="crystal_docs.project_version" content="1.38.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::App - azu 1.37.0</title>
+  <title>Azu::App - azu 1.38.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.37.0
+        1.38.0
       </span>
     </div>
   </div>
@@ -94,6 +94,41 @@
   
   <li class=" " data-id="azu/Azu/App/Scope" data-name="azu::app::scope">
       <a href="../Azu/App/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTask" data-name="azu::apptask">
+      <a href="../Azu/AppTask.html">AppTask</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTask/Run" data-name="azu::apptask::run">
+      <a href="../Azu/AppTask/Run.html">Run</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTasks" data-name="azu::apptasks">
+      <a href="../Azu/AppTasks.html">AppTasks</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Misused" data-name="azu::apptasks::misused">
+      <a href="../Azu/AppTasks/Misused.html">Misused</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Unknown" data-name="azu::apptasks::unknown">
+      <a href="../Azu/AppTasks/Unknown.html">Unknown</a>
       
     </li>
   
@@ -407,8 +442,18 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
+  <li class="parent " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
       <a href="../Azu/Components/Dashboard/Widgets.html">Widgets</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets/FlowStep" data-name="azu::components::dashboard::widgets::flowstep">
+      <a href="../Azu/Components/Dashboard/Widgets/FlowStep.html">FlowStep</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -457,8 +502,18 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Model" data-name="azu::databaseadapter::model">
+      <a href="../Azu/DatabaseAdapter/Model.html">Model</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
       <a href="../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Relation" data-name="azu::databaseadapter::relation">
+      <a href="../Azu/DatabaseAdapter/Relation.html">Relation</a>
       
     </li>
   
@@ -1177,6 +1232,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Instrumentation/FeatureControl" data-name="azu::instrumentation::featurecontrol">
+      <a href="../Azu/Instrumentation/FeatureControl.html">FeatureControl</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Instrumentation/FeatureFlag" data-name="azu::instrumentation::featureflag">
       <a href="../Azu/Instrumentation/FeatureFlag.html">FeatureFlag</a>
       
@@ -1234,6 +1294,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/StorageService" data-name="azu::instrumentation::storageservice">
       <a href="../Azu/Instrumentation/StorageService.html">StorageService</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/StorageTool" data-name="azu::instrumentation::storagetool">
+      <a href="../Azu/Instrumentation/StorageTool.html">StorageTool</a>
       
     </li>
   
@@ -2540,7 +2605,7 @@ app.start <span class="c"># binds, serves until SIGINT/SIGTERM or `app.stop`, th
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L35" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L35" target="_blank">
         azu/app.cr
       </a>
     
@@ -2732,6 +2797,13 @@ app.start <span class="c"># binds, serves until SIGINT/SIGTERM or `app.stop`, th
       </li>
     
       <li class="entry-summary">
+        <a href="#tasks%3AAzu%3A%3AAppTasks-instance-method" class="signature"><strong>#tasks</strong> : Azu::AppTasks</a>
+        
+          <div class="summary"><p>The app's tasks: <code>app.tasks.define</code>, or <code>task</code> in a module that includes <code><a href="../Azu.html">Azu</a></code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#track%28%26%29%3ABool-instance-method" class="signature"><strong>#track</strong>(&) : Bool</a>
         
           <div class="summary"><p>Counts a request as in flight while the block runs, so <code><a href="../Azu/App.html#stop%28timeout%3ATime%3A%3ASpan%3D%40config.shutdown_timeout%29%3ABool-instance-method">#stop</a></code> can wait for it.</p></div>
@@ -2813,7 +2885,7 @@ fibers on several threads ask for it at the same time.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L57" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L59" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2834,7 +2906,7 @@ fibers on several threads ask for it at the same time.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L62" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L64" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2850,7 +2922,7 @@ fibers on several threads ask for it at the same time.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L83" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L85" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2884,7 +2956,7 @@ signal has fired (the default handler is back), so an app started while another 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L318" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L320" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2920,7 +2992,7 @@ signal has fired (the default handler is back), so an app started while another 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L218" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L220" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2945,7 +3017,7 @@ within the same <code>shutdown_timeout</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L161" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L163" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2968,7 +3040,7 @@ only: reusing one for a second app would point the first app at the second one's
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L418" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L420" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2984,7 +3056,7 @@ only: reusing one for a second app would point the first app at the second one's
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L50" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L50" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3007,7 +3079,7 @@ so a static file is still served only to a request they let through. What <code>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L445" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L447" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3031,7 +3103,7 @@ handler can be in one chain only.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L429" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L431" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3053,7 +3125,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L469" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L471" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3074,7 +3146,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L172" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L174" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3090,7 +3162,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L135" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L137" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3112,7 +3184,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L204" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L206" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3128,7 +3200,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L86" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L88" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3149,7 +3221,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L91" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L93" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3170,7 +3242,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L212" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L214" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3192,7 +3264,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L461" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L463" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3213,7 +3285,7 @@ handles a request without a socket (this is what <code>Azu::Testing::Client</cod
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L140" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L142" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3255,7 +3327,7 @@ does not count: it can be called again.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L246" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L248" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3278,7 +3350,28 @@ most recently built by <code><a href="../Azu/App.html#server%28handlers%3AArray%
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L196" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L198" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="tasks:Azu::AppTasks-instance-method">
+      <div class="signature">
+        
+        def <strong>tasks</strong> : <a href="../Azu/AppTasks.html">Azu::AppTasks</a>
+
+        <a class="method-permalink" href="#tasks%3AAzu%3A%3AAppTasks-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The app's tasks: <code>app.tasks.define</code>, or <code>task</code> in a module that includes <code><a href="../Azu.html">Azu</a></code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L52" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3300,7 +3393,7 @@ running the block, once the app is shutting down.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L124" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L126" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3322,7 +3415,7 @@ away) when shutdown begins. False, without running the block, once the app is sh
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L144" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L146" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3343,7 +3436,7 @@ away) when shutdown begins. False, without running the block, once the app is sh
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/app.cr#L455" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/app.cr#L457" target="_blank">View source</a>]
         
       </div>
     </div>

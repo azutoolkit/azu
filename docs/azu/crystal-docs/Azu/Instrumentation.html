@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.37.0">
+<meta name="crystal_docs.project_version" content="1.38.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Instrumentation - azu 1.37.0</title>
+  <title>Azu::Instrumentation - azu 1.38.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.37.0
+        1.38.0
       </span>
     </div>
   </div>
@@ -94,6 +94,41 @@
   
   <li class=" " data-id="azu/Azu/App/Scope" data-name="azu::app::scope">
       <a href="../Azu/App/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTask" data-name="azu::apptask">
+      <a href="../Azu/AppTask.html">AppTask</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTask/Run" data-name="azu::apptask::run">
+      <a href="../Azu/AppTask/Run.html">Run</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTasks" data-name="azu::apptasks">
+      <a href="../Azu/AppTasks.html">AppTasks</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Misused" data-name="azu::apptasks::misused">
+      <a href="../Azu/AppTasks/Misused.html">Misused</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Unknown" data-name="azu::apptasks::unknown">
+      <a href="../Azu/AppTasks/Unknown.html">Unknown</a>
       
     </li>
   
@@ -407,8 +442,18 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
+  <li class="parent " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
       <a href="../Azu/Components/Dashboard/Widgets.html">Widgets</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets/FlowStep" data-name="azu::components::dashboard::widgets::flowstep">
+      <a href="../Azu/Components/Dashboard/Widgets/FlowStep.html">FlowStep</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -457,8 +502,18 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Model" data-name="azu::databaseadapter::model">
+      <a href="../Azu/DatabaseAdapter/Model.html">Model</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
       <a href="../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Relation" data-name="azu::databaseadapter::relation">
+      <a href="../Azu/DatabaseAdapter/Relation.html">Relation</a>
       
     </li>
   
@@ -1177,6 +1232,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Instrumentation/FeatureControl" data-name="azu::instrumentation::featurecontrol">
+      <a href="../Azu/Instrumentation/FeatureControl.html">FeatureControl</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Instrumentation/FeatureFlag" data-name="azu::instrumentation::featureflag">
       <a href="../Azu/Instrumentation/FeatureFlag.html">FeatureFlag</a>
       
@@ -1234,6 +1294,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/StorageService" data-name="azu::instrumentation::storageservice">
       <a href="../Azu/Instrumentation/StorageService.html">StorageService</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/StorageTool" data-name="azu::instrumentation::storagetool">
+      <a href="../Azu/Instrumentation/StorageTool.html">StorageTool</a>
       
     </li>
   
@@ -2523,7 +2588,7 @@ operation it observes.</p>
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L13" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L13" target="_blank">
         azu/instrumentation.cr
       </a>
     
@@ -2593,6 +2658,16 @@ operation it observes.</p>
         <a href="#exception%3F%3ABool-class-method" class="signature"><strong>.exception?</strong> : Bool</a>
         
           <div class="summary"><p>Whether an enabled subscriber listens to exceptions, so the report is worth building.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#feature_control%3AFeatureControl%7CNil-class-method" class="signature"><strong>.feature_control</strong> : FeatureControl | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#feature_control%3D%28feature_control%3AFeatureControl%7CNil%29-class-method" class="signature"><strong>.feature_control=</strong>(feature_control : FeatureControl | Nil)</a>
         
       </li>
     
@@ -2903,6 +2978,20 @@ operation it observes.</p>
         
       </li>
     
+      <li class="entry-summary">
+        <a href="#storage_tools%3AProc%28Array%28StorageTool%29%29%7CNil-class-method" class="signature"><strong>.storage_tools</strong> : Proc(Array(StorageTool)) | Nil</a>
+        
+          <div class="summary"><p>Set with those modules; nil while the app loads none of them.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#storage_tools%3D%28storage_tools%3AProc%28Array%28StorageTool%29%29%7CNil%29-class-method" class="signature"><strong>.storage_tools=</strong>(storage_tools : Proc(Array(StorageTool)) | Nil)</a>
+        
+          <div class="summary"><p>Set with those modules; nil while the app loads none of them.</p></div>
+        
+      </li>
+    
   </ul>
 
 
@@ -2943,7 +3032,7 @@ operation it observes.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L273" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L291" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2964,7 +3053,7 @@ operation it observes.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L424" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L442" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2986,7 +3075,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L196" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L214" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3007,7 +3096,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L192" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L210" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3028,7 +3117,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L463" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L481" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3049,7 +3138,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L248" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L266" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3070,7 +3159,39 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L243" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L261" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="feature_control:FeatureControl|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>feature_control</strong> : <a href="../Azu/Instrumentation/FeatureControl.html">FeatureControl</a> | Nil
+
+        <a class="method-permalink" href="#feature_control%3AFeatureControl%7CNil-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L167" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="feature_control=(feature_control:FeatureControl|Nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>feature_control=</strong>(feature_control : <a href="../Azu/Instrumentation/FeatureControl.html">FeatureControl</a> | Nil)
+
+        <a class="method-permalink" href="#feature_control%3D%28feature_control%3AFeatureControl%7CNil%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L167" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3091,7 +3212,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L149" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L158" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3112,7 +3233,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L149" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L158" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3128,7 +3249,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L380" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L398" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3149,7 +3270,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L385" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L403" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3170,7 +3291,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L325" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L343" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3191,7 +3312,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L295" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L313" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3212,7 +3333,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L164" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L182" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3233,7 +3354,7 @@ the configuration of the app it describes; a section of the same name is replace
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L164" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L182" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3258,7 +3379,7 @@ end,&amp;block:AuditEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L268" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L286" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3284,7 +3405,7 @@ answers false the operation is not reported to it (and not timed when no subscri
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L221" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L239" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3309,7 +3430,7 @@ end,&amp;block:ComponentEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L226" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L244" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3336,7 +3457,7 @@ can forward them. See <code><a href="../Azu/Instrumentation.html#on_cache%28enab
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L238" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L256" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3357,7 +3478,7 @@ can forward them. See <code><a href="../Azu/Instrumentation.html#on_cache%28enab
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L372" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L390" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3383,7 +3504,7 @@ end,&amp;block:JobMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L357" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L375" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3408,7 +3529,7 @@ end,&amp;block:LLMEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L320" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L338" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3433,7 +3554,7 @@ end,&amp;block:MailEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L290" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L308" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3454,7 +3575,7 @@ end,&amp;block:MailEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L367" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L385" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3480,7 +3601,7 @@ The block runs in the fiber that ran the statement, right after it; see <code><a
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L336" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L354" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3505,7 +3626,7 @@ end,&amp;block:RedisCommand-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L231" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L249" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3530,7 +3651,7 @@ end,&amp;block:RequestEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L253" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L271" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3555,7 +3676,7 @@ end,&amp;block:StorageEvent-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L305" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L323" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3580,7 +3701,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L346" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L364" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3596,7 +3717,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L376" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L394" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3617,7 +3738,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L446" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L464" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3638,7 +3759,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L278" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L296" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3659,7 +3780,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L283" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L301" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3680,7 +3801,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L362" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L380" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3701,7 +3822,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L330" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L348" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3722,7 +3843,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L300" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L318" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3743,7 +3864,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L341" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L359" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3764,7 +3885,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L263" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L281" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3785,7 +3906,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L315" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L333" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3806,7 +3927,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L351" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L369" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3827,7 +3948,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L258" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L276" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3848,7 +3969,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L179" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L197" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3869,7 +3990,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L179" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L197" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3890,7 +4011,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L310" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L328" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3911,7 +4032,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L118" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L127" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3932,7 +4053,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L118" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L127" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3953,7 +4074,7 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L115" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L124" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3974,7 +4095,49 @@ end,&amp;block:TransactionMetric-&gt;):Nil-class-method">
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L115" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L124" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="storage_tools:Proc(Array(StorageTool))|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>storage_tools</strong> : Proc(Array(<a href="../Azu/Instrumentation/StorageTool.html">StorageTool</a>)) | Nil
+
+        <a class="method-permalink" href="#storage_tools%3AProc%28Array%28StorageTool%29%29%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Set with those modules; nil while the app loads none of them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L121" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="storage_tools=(storage_tools:Proc(Array(StorageTool))|Nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>storage_tools=</strong>(storage_tools : Proc(Array(<a href="../Azu/Instrumentation/StorageTool.html">StorageTool</a>)) | Nil)
+
+        <a class="method-permalink" href="#storage_tools%3D%28storage_tools%3AProc%28Array%28StorageTool%29%29%7CNil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Set with those modules; nil while the app loads none of them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L121" target="_blank">View source</a>]
         
       </div>
     </div>

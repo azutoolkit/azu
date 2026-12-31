@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.37.0">
+<meta name="crystal_docs.project_version" content="1.38.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Instrumentation::StorageKept - azu 1.37.0</title>
+  <title>Azu::Instrumentation::StorageKept - azu 1.38.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.37.0
+        1.38.0
       </span>
     </div>
   </div>
@@ -94,6 +94,41 @@
   
   <li class=" " data-id="azu/Azu/App/Scope" data-name="azu::app::scope">
       <a href="../../Azu/App/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTask" data-name="azu::apptask">
+      <a href="../../Azu/AppTask.html">AppTask</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTask/Run" data-name="azu::apptask::run">
+      <a href="../../Azu/AppTask/Run.html">Run</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTasks" data-name="azu::apptasks">
+      <a href="../../Azu/AppTasks.html">AppTasks</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Misused" data-name="azu::apptasks::misused">
+      <a href="../../Azu/AppTasks/Misused.html">Misused</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Unknown" data-name="azu::apptasks::unknown">
+      <a href="../../Azu/AppTasks/Unknown.html">Unknown</a>
       
     </li>
   
@@ -407,8 +442,18 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
+  <li class="parent " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
       <a href="../../Azu/Components/Dashboard/Widgets.html">Widgets</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets/FlowStep" data-name="azu::components::dashboard::widgets::flowstep">
+      <a href="../../Azu/Components/Dashboard/Widgets/FlowStep.html">FlowStep</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -457,8 +502,18 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Model" data-name="azu::databaseadapter::model">
+      <a href="../../Azu/DatabaseAdapter/Model.html">Model</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
       <a href="../../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Relation" data-name="azu::databaseadapter::relation">
+      <a href="../../Azu/DatabaseAdapter/Relation.html">Relation</a>
       
     </li>
   
@@ -1177,6 +1232,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Instrumentation/FeatureControl" data-name="azu::instrumentation::featurecontrol">
+      <a href="../../Azu/Instrumentation/FeatureControl.html">FeatureControl</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Instrumentation/FeatureFlag" data-name="azu::instrumentation::featureflag">
       <a href="../../Azu/Instrumentation/FeatureFlag.html">FeatureFlag</a>
       
@@ -1234,6 +1294,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/StorageService" data-name="azu::instrumentation::storageservice">
       <a href="../../Azu/Instrumentation/StorageService.html">StorageService</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/StorageTool" data-name="azu::instrumentation::storagetool">
+      <a href="../../Azu/Instrumentation/StorageTool.html">StorageTool</a>
       
     </li>
   
@@ -2492,7 +2557,8 @@
     Overview
   </h2>
 
-  <p>What the tables of <code>azu/storage/cql</code> hold: files, their bytes, and those nothing is attached to.</p>
+  <p>What the tables of <code>azu/storage/cql</code> hold: files, their bytes, those nothing is attached to, and how many of the files
+are variants.</p>
 
 
 
@@ -2519,7 +2585,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L112" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L114" target="_blank">
         azu/instrumentation.cr
       </a>
     
@@ -2542,7 +2608,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28files%3AInt64%2Cbytes%3AInt64%2Cunattached%3AInt64%29-class-method" class="signature"><strong>.new</strong>(files : Int64, bytes : Int64, unattached : Int64)</a>
+        <a href="#new%28files%3AInt64%2Cbytes%3AInt64%2Cunattached%3AInt64%2Cvariants%3AInt64%3D0_i64%29-class-method" class="signature"><strong>.new</strong>(files : Int64, bytes : Int64, unattached : Int64, variants : Int64 = <span class="n">0_i64</span>)</a>
         
       </li>
     
@@ -2575,7 +2641,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28files_files%3D%40files%2Cbytes_bytes%3D%40bytes%2Cunattached_unattached%3D%40unattached%29-instance-method" class="signature"><strong>#copy_with</strong>(files _files = @files, bytes _bytes = @bytes, unattached _unattached = @unattached)</a>
+        <a href="#copy_with%28files_files%3D%40files%2Cbytes_bytes%3D%40bytes%2Cunattached_unattached%3D%40unattached%2Cvariants_variants%3D%40variants%29-instance-method" class="signature"><strong>#copy_with</strong>(files _files = @files, bytes _bytes = @bytes, unattached _unattached = @unattached, variants _variants = @variants)</a>
         
       </li>
     
@@ -2586,6 +2652,11 @@
     
       <li class="entry-summary">
         <a href="#unattached%3AInt64-instance-method" class="signature"><strong>#unattached</strong> : Int64</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#variants%3AInt64-instance-method" class="signature"><strong>#variants</strong> : Int64</a>
         
       </li>
     
@@ -2646,18 +2717,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(files:Int64,bytes:Int64,unattached:Int64)-class-method">
+    <div class="entry-detail" id="new(files:Int64,bytes:Int64,unattached:Int64,variants:Int64=0_i64)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(files : Int64, bytes : Int64, unattached : Int64)
+        def self.<strong>new</strong>(files : Int64, bytes : Int64, unattached : Int64, variants : Int64 = <span class="n">0_i64</span>)
 
-        <a class="method-permalink" href="#new%28files%3AInt64%2Cbytes%3AInt64%2Cunattached%3AInt64%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28files%3AInt64%2Cbytes%3AInt64%2Cunattached%3AInt64%2Cvariants%3AInt64%3D0_i64%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L112" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L114" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2703,23 +2774,23 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L112" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L114" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(files_files=@files,bytes_bytes=@bytes,unattached_unattached=@unattached)-instance-method">
+    <div class="entry-detail" id="copy_with(files_files=@files,bytes_bytes=@bytes,unattached_unattached=@unattached,variants_variants=@variants)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(files _files = @files, bytes _bytes = @bytes, unattached _unattached = @unattached)
+        def <strong>copy_with</strong>(files _files = @files, bytes _bytes = @bytes, unattached _unattached = @unattached, variants _variants = @variants)
 
-        <a class="method-permalink" href="#copy_with%28files_files%3D%40files%2Cbytes_bytes%3D%40bytes%2Cunattached_unattached%3D%40unattached%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28files_files%3D%40files%2Cbytes_bytes%3D%40bytes%2Cunattached_unattached%3D%40unattached%2Cvariants_variants%3D%40variants%29-instance-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/instrumentation.cr#L112" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/instrumentation.cr#L114" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2744,6 +2815,20 @@
         def <strong>unattached</strong> : Int64
 
         <a class="method-permalink" href="#unattached%3AInt64-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="variants:Int64-instance-method">
+      <div class="signature">
+        
+        def <strong>variants</strong> : Int64
+
+        <a class="method-permalink" href="#variants%3AInt64-instance-method">#</a>
       </div>
       
       <br/>

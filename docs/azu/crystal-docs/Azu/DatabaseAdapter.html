@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.37.0">
+<meta name="crystal_docs.project_version" content="1.38.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::DatabaseAdapter - azu 1.37.0</title>
+  <title>Azu::DatabaseAdapter - azu 1.38.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.37.0
+        1.38.0
       </span>
     </div>
   </div>
@@ -94,6 +94,41 @@
   
   <li class=" " data-id="azu/Azu/App/Scope" data-name="azu::app::scope">
       <a href="../Azu/App/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTask" data-name="azu::apptask">
+      <a href="../Azu/AppTask.html">AppTask</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTask/Run" data-name="azu::apptask::run">
+      <a href="../Azu/AppTask/Run.html">Run</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTasks" data-name="azu::apptasks">
+      <a href="../Azu/AppTasks.html">AppTasks</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Misused" data-name="azu::apptasks::misused">
+      <a href="../Azu/AppTasks/Misused.html">Misused</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Unknown" data-name="azu::apptasks::unknown">
+      <a href="../Azu/AppTasks/Unknown.html">Unknown</a>
       
     </li>
   
@@ -407,8 +442,18 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
+  <li class="parent " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
       <a href="../Azu/Components/Dashboard/Widgets.html">Widgets</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets/FlowStep" data-name="azu::components::dashboard::widgets::flowstep">
+      <a href="../Azu/Components/Dashboard/Widgets/FlowStep.html">FlowStep</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -457,8 +502,18 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Model" data-name="azu::databaseadapter::model">
+      <a href="../Azu/DatabaseAdapter/Model.html">Model</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
       <a href="../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Relation" data-name="azu::databaseadapter::relation">
+      <a href="../Azu/DatabaseAdapter/Relation.html">Relation</a>
       
     </li>
   
@@ -1177,6 +1232,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Instrumentation/FeatureControl" data-name="azu::instrumentation::featurecontrol">
+      <a href="../Azu/Instrumentation/FeatureControl.html">FeatureControl</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Instrumentation/FeatureFlag" data-name="azu::instrumentation::featureflag">
       <a href="../Azu/Instrumentation/FeatureFlag.html">FeatureFlag</a>
       
@@ -1234,6 +1294,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/StorageService" data-name="azu::instrumentation::storageservice">
       <a href="../Azu/Instrumentation/StorageService.html">StorageService</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/StorageTool" data-name="azu::instrumentation::storagetool">
+      <a href="../Azu/Instrumentation/StorageTool.html">StorageTool</a>
       
     </li>
   
@@ -2519,7 +2584,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L130" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L130" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2565,6 +2630,13 @@
         <a href="#dialect%3AString-instance-method" class="signature"><strong>#dialect</strong> : String</a>
         
           <div class="summary"><p>Adapter name used to pick the EXPLAIN dialect: &quot;sqlite&quot;, &quot;postgres&quot;, ...</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#models%3AArray%28Model%29%7CNil-instance-method" class="signature"><strong>#models</strong> : Array(Model) | Nil</a>
+        
+          <div class="summary"><p>The models, for what the dashboard's CQL Runner suggests; no query is run.</p></div>
         
       </li>
     
@@ -2667,7 +2739,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L132" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L132" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2688,7 +2760,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L136" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L136" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2709,7 +2781,28 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L195" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="models:Array(Model)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>models</strong> : Array(<a href="../Azu/DatabaseAdapter/Model.html">Model</a>) | Nil
+
+        <a class="method-permalink" href="#models%3AArray%28Model%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The models, for what the dashboard's CQL Runner suggests; no query is run. Nil when the integration does not say.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L176" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2725,7 +2818,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L177" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L192" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2747,7 +2840,7 @@ cannot filter them.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L172" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L187" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2768,7 +2861,7 @@ cannot filter them.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L165" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2789,7 +2882,7 @@ cannot filter them.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L140" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L140" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2811,7 +2904,7 @@ not say.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/query_store.cr#L161" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/query_store.cr#L161" target="_blank">View source</a>]
         
       </div>
     </div>

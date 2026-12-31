@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.37.0">
+<meta name="crystal_docs.project_version" content="1.38.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Handler::CSRF - azu 1.37.0</title>
+  <title>Azu::Handler::CSRF - azu 1.38.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.37.0
+        1.38.0
       </span>
     </div>
   </div>
@@ -94,6 +94,41 @@
   
   <li class=" " data-id="azu/Azu/App/Scope" data-name="azu::app::scope">
       <a href="../../Azu/App/Scope.html">Scope</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTask" data-name="azu::apptask">
+      <a href="../../Azu/AppTask.html">AppTask</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTask/Run" data-name="azu::apptask::run">
+      <a href="../../Azu/AppTask/Run.html">Run</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu/Azu/AppTasks" data-name="azu::apptasks">
+      <a href="../../Azu/AppTasks.html">AppTasks</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Misused" data-name="azu::apptasks::misused">
+      <a href="../../Azu/AppTasks/Misused.html">Misused</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/AppTasks/Unknown" data-name="azu::apptasks::unknown">
+      <a href="../../Azu/AppTasks/Unknown.html">Unknown</a>
       
     </li>
   
@@ -407,8 +442,18 @@
       
     </li>
   
-  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
+  <li class="parent " data-id="azu/Azu/Components/Dashboard/Widgets" data-name="azu::components::dashboard::widgets">
       <a href="../../Azu/Components/Dashboard/Widgets.html">Widgets</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu/Azu/Components/Dashboard/Widgets/FlowStep" data-name="azu::components::dashboard::widgets::flowstep">
+      <a href="../../Azu/Components/Dashboard/Widgets/FlowStep.html">FlowStep</a>
+      
+    </li>
+  
+</ul>
+
       
     </li>
   
@@ -457,8 +502,18 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Model" data-name="azu::databaseadapter::model">
+      <a href="../../Azu/DatabaseAdapter/Model.html">Model</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/DatabaseAdapter/Reference" data-name="azu::databaseadapter::reference">
       <a href="../../Azu/DatabaseAdapter/Reference.html">Reference</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Relation" data-name="azu::databaseadapter::relation">
+      <a href="../../Azu/DatabaseAdapter/Relation.html">Relation</a>
       
     </li>
   
@@ -1177,6 +1232,11 @@
       
     </li>
   
+  <li class=" " data-id="azu/Azu/Instrumentation/FeatureControl" data-name="azu::instrumentation::featurecontrol">
+      <a href="../../Azu/Instrumentation/FeatureControl.html">FeatureControl</a>
+      
+    </li>
+  
   <li class=" " data-id="azu/Azu/Instrumentation/FeatureFlag" data-name="azu::instrumentation::featureflag">
       <a href="../../Azu/Instrumentation/FeatureFlag.html">FeatureFlag</a>
       
@@ -1234,6 +1294,11 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/StorageService" data-name="azu::instrumentation::storageservice">
       <a href="../../Azu/Instrumentation/StorageService.html">StorageService</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/StorageTool" data-name="azu::instrumentation::storagetool">
+      <a href="../../Azu/Instrumentation/StorageTool.html">StorageTool</a>
       
     </li>
   
@@ -2537,7 +2602,7 @@ Can be used either in the HTTP::Handler pipeline or as a post-routing <code><a h
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L37" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L37" target="_blank">
         azu/handler/csrf.cr
       </a>
     
@@ -2753,6 +2818,13 @@ the first file part and ends within these bytes. The rest of the body is not rea
         <a href="#exempt%28path%3AString%29%3ANil-class-method" class="signature"><strong>.exempt</strong>(path : String) : Nil</a>
         
           <div class="summary"><p>Exempts one exact path from the check, for an endpoint that protects itself another way (the dev dashboard's SQL editor does: development only, loopback clients only, same origin and a custom header).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#exempt%28%26rule%3AString-%3EBool%29%3ANil-class-method" class="signature"><strong>.exempt</strong>(&rule : String -> Bool) : Nil</a>
+        
+          <div class="summary"><p>The same for paths that are not known yet, those of an app before it is mounted: <em>rule</em> is asked with the path of each request that changes something.</p></div>
         
       </li>
     
@@ -3278,7 +3350,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L307" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L315" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3299,7 +3371,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L253" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L261" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3315,7 +3387,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L221" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L229" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3348,7 +3420,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L357" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L365" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3364,7 +3436,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L406" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L414" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3380,7 +3452,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L410" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L418" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3396,7 +3468,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L382" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L390" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3412,7 +3484,7 @@ Uses double-checked locking to avoid mutex contention</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L386" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L394" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3436,7 +3508,29 @@ it sits in the pipeline relative to the registering handler.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L206" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L207" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="exempt(&amp;rule:String-&gt;Bool):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>exempt</strong>(&rule : String -> Bool) : Nil
+
+        <a class="method-permalink" href="#exempt%28%26rule%3AString-%3EBool%29%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The same for paths that are not known yet, those of an app before it is mounted: <em>rule</em> is asked with the path of
+each request that changes something. It must name exact paths too.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L213" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3452,7 +3546,7 @@ it sits in the pipeline relative to the registering handler.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L210" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L217" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3468,7 +3562,7 @@ it sits in the pipeline relative to the registering handler.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L390" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L398" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3484,7 +3578,7 @@ it sits in the pipeline relative to the registering handler.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L394" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L402" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3507,7 +3601,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L279" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L287" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3523,7 +3617,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L335" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L343" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3544,7 +3638,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L767" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L775" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3560,7 +3654,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L398" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L406" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3576,7 +3670,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L402" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L410" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3597,7 +3691,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L317" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L325" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3619,7 +3713,7 @@ no token cookie and need no <code>CSRF_SECRET</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L966" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L974" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3645,7 +3739,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L777" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L785" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3661,7 +3755,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L373" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L381" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3677,7 +3771,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L377" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L385" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3693,7 +3787,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L414" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L422" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3709,7 +3803,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L418" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L426" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3730,7 +3824,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L365" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L373" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3746,7 +3840,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L369" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L377" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3762,7 +3856,7 @@ to come before the files in the form, and a <code>_csrf</code> placed after an u
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L331" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L339" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3784,7 +3878,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L327" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L335" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3800,7 +3894,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L352" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L360" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3821,7 +3915,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L344" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L352" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3837,7 +3931,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L348" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L356" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3853,7 +3947,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L339" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L347" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3888,7 +3982,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L454" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L462" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3904,7 +3998,7 @@ These delegate to the default instance</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L422" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L430" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3930,7 +4024,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L272" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L280" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3956,7 +4050,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L272" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L280" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3972,7 +4066,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L181" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L181" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3988,7 +4082,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L181" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L181" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4004,7 +4098,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L178" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L178" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4020,7 +4114,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L178" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L178" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4036,7 +4130,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L182" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L182" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4052,7 +4146,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L182" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L182" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4068,7 +4162,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L187" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L187" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4084,7 +4178,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L187" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L187" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4100,7 +4194,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L188" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L188" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4116,7 +4210,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L188" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L188" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4132,7 +4226,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L185" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L185" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4148,7 +4242,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L185" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L185" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4164,7 +4258,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L184" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4180,7 +4274,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L184" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4196,7 +4290,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L179" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L179" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4212,7 +4306,7 @@ earlier in the chain (<code><a href="../../HTTP/Request.html#cors_allowed%3F%3AB
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L179" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L179" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4236,7 +4330,7 @@ own limit (<code>upload.max_file_size</code>) still applies when it is smaller.<
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L173" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L173" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4260,7 +4354,7 @@ own limit (<code>upload.max_file_size</code>) still applies when it is smaller.<
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L173" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L173" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4281,7 +4375,7 @@ own limit (<code>upload.max_file_size</code>) still applies when it is smaller.<
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L572" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L580" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4302,7 +4396,7 @@ own limit (<code>upload.max_file_size</code>) still applies when it is smaller.<
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L577" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L585" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4318,7 +4412,7 @@ own limit (<code>upload.max_file_size</code>) still applies when it is smaller.<
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4334,7 +4428,7 @@ own limit (<code>upload.max_file_size</code>) still applies when it is smaller.<
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4358,7 +4452,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L290" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L298" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4374,7 +4468,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L294" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L302" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4390,7 +4484,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L183" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L183" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4406,7 +4500,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L183" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L183" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4427,7 +4521,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L176" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L176" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4448,7 +4542,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L176" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L176" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4469,7 +4563,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L562" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L570" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4490,7 +4584,7 @@ see <code><a href="../../Azu/Env.html#secret%28name%3AString%2Cproduction%3ABool
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L567" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L575" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4513,7 +4607,7 @@ carries it gets that token again: another would replace the cookie and leave the
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L544" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L552" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4529,7 +4623,7 @@ carries it gets that token again: another would replace the cookie and leave the
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L192" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L192" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4550,7 +4644,7 @@ carries it gets that token again: another would replace the cookie and leave the
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L190" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L190" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4571,7 +4665,7 @@ carries it gets that token again: another would replace the cookie and leave the
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L510" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L518" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4598,7 +4692,7 @@ page sent with <code>Referrer-<a href="../../Azu/Policy.html">Policy</a>: no-ref
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L958" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L966" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4614,7 +4708,7 @@ page sent with <code>Referrer-<a href="../../Azu/Policy.html">Policy</a>: no-ref
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L186" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L186" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -4630,7 +4724,7 @@ page sent with <code>Referrer-<a href="../../Azu/Policy.html">Policy</a>: no-ref
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.37.0/src/azu/handler/csrf.cr#L186" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.38.0/src/azu/handler/csrf.cr#L186" target="_blank">View source</a>]
         
       </div>
     </div>
