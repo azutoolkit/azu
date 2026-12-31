@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.39.0">
+<meta name="crystal_docs.project_version" content="1.39.1">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::DatabaseAdapter::Column - azu 1.39.0</title>
+  <title>Azu::DatabaseAdapter::Column - azu 1.39.1</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.39.0
+        1.39.1
       </span>
     </div>
   </div>
@@ -1244,6 +1244,31 @@
   
   <li class=" " data-id="azu/Azu/Instrumentation/Hook" data-name="azu::instrumentation::hook">
       <a href="../../Azu/Instrumentation/Hook.html">Hook</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/InboundMailEvent" data-name="azu::instrumentation::inboundmailevent">
+      <a href="../../Azu/Instrumentation/InboundMailEvent.html">InboundMailEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/InboundMailKept" data-name="azu::instrumentation::inboundmailkept">
+      <a href="../../Azu/Instrumentation/InboundMailKept.html">InboundMailKept</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/InboundMailRoute" data-name="azu::instrumentation::inboundmailroute">
+      <a href="../../Azu/Instrumentation/InboundMailRoute.html">InboundMailRoute</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/InboundMailRow" data-name="azu::instrumentation::inboundmailrow">
+      <a href="../../Azu/Instrumentation/InboundMailRow.html">InboundMailRow</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/Instrumentation/InboundMailSetup" data-name="azu::instrumentation::inboundmailsetup">
+      <a href="../../Azu/Instrumentation/InboundMailSetup.html">InboundMailSetup</a>
       
     </li>
   
@@ -2557,7 +2582,7 @@
     Overview
   </h2>
 
-  <p>A column as the application declares it.</p>
+  <p>A column as the application declares it. <em>unique</em> when no two rows may have the same value in it.</p>
 
 
 
@@ -2598,7 +2623,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/query_store.cr#L145" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.39.1/src/azu/query_store.cr#L145" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2621,7 +2646,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28name%3AString%2Ctype%3AString%2Cnull%3ABool%2Cprimary%3ABool%29-class-method" class="signature"><strong>.new</strong>(name : String, type : String, null : Bool, primary : Bool)</a>
+        <a href="#new%28name%3AString%2Ctype%3AString%2Cnull%3ABool%2Cprimary%3ABool%2Cunique%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(name : String, type : String, null : Bool, primary : Bool, unique : Bool = <span class="n">false</span>)</a>
         
       </li>
     
@@ -2659,7 +2684,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28name_name%3D%40name%2Ctype_type%3D%40type%2Cnull_null%3D%40null%2Cprimary_primary%3D%40primary%29-instance-method" class="signature"><strong>#copy_with</strong>(name _name = @name, type _type = @type, null _null = @null, primary _primary = @primary)</a>
+        <a href="#copy_with%28name_name%3D%40name%2Ctype_type%3D%40type%2Cnull_null%3D%40null%2Cprimary_primary%3D%40primary%2Cunique_unique%3D%40unique%29-instance-method" class="signature"><strong>#copy_with</strong>(name _name = @name, type _type = @type, null _null = @null, primary _primary = @primary, unique _unique = @unique)</a>
         
       </li>
     
@@ -2680,6 +2705,11 @@
     
       <li class="entry-summary">
         <a href="#type%3AString-instance-method" class="signature"><strong>#type</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#unique%3ABool-instance-method" class="signature"><strong>#unique</strong> : Bool</a>
         
       </li>
     
@@ -2753,18 +2783,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(name:String,type:String,null:Bool,primary:Bool)-class-method">
+    <div class="entry-detail" id="new(name:String,type:String,null:Bool,primary:Bool,unique:Bool=false)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(name : String, type : String, null : Bool, primary : Bool)
+        def self.<strong>new</strong>(name : String, type : String, null : Bool, primary : Bool, unique : Bool = <span class="n">false</span>)
 
-        <a class="method-permalink" href="#new%28name%3AString%2Ctype%3AString%2Cnull%3ABool%2Cprimary%3ABool%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28name%3AString%2Ctype%3AString%2Cnull%3ABool%2Cprimary%3ABool%2Cunique%3ABool%3Dfalse%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/query_store.cr#L145" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.1/src/azu/query_store.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2780,7 +2810,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/query_store.cr#L146" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.1/src/azu/query_store.cr#L146" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2796,7 +2826,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/query_store.cr#L146" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.1/src/azu/query_store.cr#L146" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2828,23 +2858,23 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/query_store.cr#L145" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.1/src/azu/query_store.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(name_name=@name,type_type=@type,null_null=@null,primary_primary=@primary)-instance-method">
+    <div class="entry-detail" id="copy_with(name_name=@name,type_type=@type,null_null=@null,primary_primary=@primary,unique_unique=@unique)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(name _name = @name, type _type = @type, null _null = @null, primary _primary = @primary)
+        def <strong>copy_with</strong>(name _name = @name, type _type = @type, null _null = @null, primary _primary = @primary, unique _unique = @unique)
 
-        <a class="method-permalink" href="#copy_with%28name_name%3D%40name%2Ctype_type%3D%40type%2Cnull_null%3D%40null%2Cprimary_primary%3D%40primary%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28name_name%3D%40name%2Ctype_type%3D%40type%2Cnull_null%3D%40null%2Cprimary_primary%3D%40primary%2Cunique_unique%3D%40unique%29-instance-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.0/src/azu/query_store.cr#L145" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.39.1/src/azu/query_store.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2897,6 +2927,20 @@
         def <strong>type</strong> : String
 
         <a class="method-permalink" href="#type%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="unique:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>unique</strong> : Bool
+
+        <a class="method-permalink" href="#unique%3ABool-instance-method">#</a>
       </div>
       
       <br/>

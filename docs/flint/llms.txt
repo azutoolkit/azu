@@ -1,4 +1,4 @@
-# Flint 0.1.1
+# Flint 0.1.2
 
 ## Flint
 

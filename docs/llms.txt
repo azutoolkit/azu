@@ -160,7 +160,7 @@
 - [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which block to use for what.
 - [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): What is implemented and what is pending in Azu and the rest of the toolkit, and where contributions help most.
 
-## CQL 1.4.0
+## CQL 1.4.1
 
 - [CQL (Crystal Query Language)](https://azutoolkit.org/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
 - [Installation](https://azutoolkit.org/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
@@ -553,7 +553,7 @@
 - [Scripts and AI agents](https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes.
 - [Production builds](https://azutoolkit.org/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment.
 
-## Flint 0.1.1
+## Flint 0.1.2
 
 - [Flint](https://azutoolkit.org/docs/flint/)
 - [Getting started](https://azutoolkit.org/docs/flint/getting-started)

@@ -753,7 +753,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Inbound mail parser (opt-in: `azu/mailbox`).** `Azu::Mailbox.parse` reads a raw email into addresses, bodies and files, with limits, and names what it could not read instead of raising. [Mailbox](/azu/reference/api/mailbox)
 - **Inbound mail kept once (opt-in: `azu/mailbox/cql`).** `InboundEmail.receive!` keeps each raw mail in the database, or with `azu/mailbox/storage` in the app's storage, and answers the one it has when a provider sends it again. [Mailbox](/azu/reference/api/mailbox#keep-mail)
 - **Inbound mail over HTTP (opt-in: `azu/mailbox/ingress`).** `Azu::Mailbox.app` takes raw mail from a mail server of your own, Postmark, SendGrid, Mailgun and Amazon SES, checks who sends it, and answers only once the mail is kept. [Receive email](/azu/how-to/mail/receive-mail)
-- **Inbound mail routed to your code (`azu/mailbox/cql`, jobs with `azu/mailbox/joobq`).** Routes give each mail to a mailbox class; one worker has it at a time, failures are tried again, bounces never answer a program, and old mail is deleted. [Mailbox](/azu/reference/api/mailbox#route-mail)
+- **Inbound mail routed to your code (`azu/mailbox/cql`, jobs with `azu/mailbox/joobq`).** Routes give each mail to a mailbox class; one worker has it at a time, failures are tried again, bounces never answer a program, and old mail is deleted. The dev dashboard shows how far each mail got. [Mailbox](/azu/reference/api/mailbox#route-mail)
 
 ## Files
 
@@ -15660,6 +15660,25 @@ A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belong
 endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
 from there. The filter at the top of the page searches all of it.
 
+### See how the tables are related
+
+The Data part draws the declared tables as an entity-relationship diagram. A line goes from a foreign key to the column it
+refers to: the forked end is many rows, a bar is one, and a circle means there may be none.
+
+| To | Do |
+| --- | --- |
+| See what a table is joined to | Point at it, or go to it with `Tab` |
+| Move a table | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
+| Move around | Drag the background |
+| Zoom | The buttons, `+` and `-`, or scroll with `Ctrl` or `Cmd` held. **Fit** shows everything again |
+| Find a table or a column | Type in the filter at the top of the page: the other tables fade |
+| See its rows | The magnifying glass in its corner opens it in the Database tab |
+
+On a touch screen, zoom in first; then a finger moves the diagram instead of the page. **The tables as a list**, below the
+diagram, has every column in plain tables.
+
+### Read it from a script
+
 For a script or an agent, the same is one JSON document, with the full schemas:
 
 ```bash
@@ -23647,6 +23666,9 @@ ticket, in a transaction at the end of `process`.
 | `config.mailbox.queue` | `"mailbox"` | |
 | `config.mailbox.processing_timeout` | 1 hour | must be longer than your slowest mail takes, or two workers process it |
 | `config.mailbox.keep_for` | 30 days | |
+
+The Mailbox tab of the [development dashboard](/azu/reference/dev/azu-dev) shows the routes, the newest mails and their status.
+`Instrumentation.on_inbound_mail` reports each mail that came and how it ended to code of yours.
 
 The log has the id of a mail, its mailbox and the class of an error, never what the error said. JoobQ
 does log the text of an error and keeps it with the job: raise none that quotes the mail.
@@ -34931,6 +34953,7 @@ end
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
 | `on_storage(enabled : Proc(Bool) = -> { true }, &block : StorageEvent ->)` | Called after each upload, download and deletion of [`azu/storage`](/azu/reference/api/storage), and after a program made a variant (`transform`) or a `preview`, or read a file (`analyze`): the operation, the service, the bytes, the duration and the error's class, never a key or a file name |
+| `on_inbound_mail(enabled : Proc(Bool) = -> { true }, &block : InboundMailEvent ->)` | Called after [`azu/mailbox/cql`](/azu/reference/api/mailbox) kept a mail (`pending`), and after a mailbox was done with it (`delivered`, `bounced`, `failed`): the provider, the class of the mailbox, the duration and the error's class, never an address or a subject |
 | `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](/azu/reference/api/llm), with the prompt's digest and never its text |
 | `on_query(enabled : Proc(Bool) = -> { true }, &block : QueryMetric ->)` | Called after each SQL statement that `azu/cql` records, in the fiber that ran it |
 | `on_transaction(enabled : Proc(Bool) = -> { true }, &block : TransactionMetric ->)` | Called after each commit or rollback, with its state and duration |
@@ -35562,12 +35585,13 @@ These pages need a `Host` that is an IP address, `localhost` or a name under `.l
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
 
-Two tabs show the opt-in subsystems when the app loads them:
+These tabs show the opt-in subsystems when the app loads them:
 
 | Tab | Shows | Source |
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](/azu/reference/api/mail), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](/azu/reference/api/mail#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Storage | The services [`azu/storage`](/azu/reference/api/storage) knows, how many files the tables of [`azu/storage/cql`](/azu/reference/api/storage-records) hold, their size, how many are variants and how many are attached to nothing (counted once a minute), the programs that variants, previews and analysis need and whether they are installed, and the last 100 uploads, downloads, deletions, variants, previews and analyses: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
+| Mailbox | The mail others send, kept by [`azu/mailbox/cql`](/azu/reference/api/mailbox#keep-mail): how many mails have each status, the routes in order (what each takes in words, such as "an address", and its mailbox), the 50 newest mails (id, time, provider, status, mailbox, size) and what happened in this process. It says when there is no route, when mails are not queued, and when some wait for too long. Never an address, a subject or the pattern of a route. A worker is another process, so its work shows within a minute. The count next to the tab is the mails that failed here | `Dev::MailboxStore.instance` (200 kept), filled from `Instrumentation.on_inbound_mail` in development, and the database |
 | Features | Every flag of [`azu/features`](/azu/reference/api/features): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. It [switches and creates flags](#settings-and-flags) | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools
@@ -35871,7 +35895,7 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
 | `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
-| `tables` | `name`, `columns`, `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](/azu/reference/api/joobq-bridge)), `runs` ([`azu/runs`](/azu/reference/api/runs)), `mailers` ([`azu/mail`](/azu/reference/api/mail)), `tools` ([`azu/mcp`](/azu/reference/api/mcp)), and what a library adds with [`Instrumentation.catalog`](/azu/reference/api/instrumentation) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
@@ -35883,6 +35907,9 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 - **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
   come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
   leaves the solid lines only. A table that was used but is in no schema shows as "not declared".
+- **The data part** draws the tables as an entity-relationship diagram, at most 150 of them, the best connected first; the
+  list under it has them all. A relation is a foreign key of the schema: a model's `belongs_to` without one draws no line. It
+  is one to one when a column of the key is `unique`, or the key is the table's whole primary key, and many to one otherwise.
 
 ## Behavior
 
@@ -36062,7 +36089,7 @@ The abstract class an integration subclasses for the pool card and the Browse se
 | `read_only(sql : String, params : Array(DatabaseAdapter::Value), limit : Int32)` | the same | Optional; the same with bound values (`String \| Int64 \| Float64 \| Bool`), which filtering the rows of a table needs. The default hands a statement without values to the method above and raises `NotImplementedError` for one with values |
 | `pool` | `PoolSnapshot?` | `PoolSnapshot.new(open, idle, in_flight, max)` |
 | `dialect` | `String` | Picks the EXPLAIN syntax: `"sqlite"`, `"postgres"`, anything else gets plain `EXPLAIN` |
-| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](/azu/reference/dev/azu-dev#catalog): `Table.new(name, columns, references)`. `nil`, the default, means that the adapter cannot say |
+| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](/azu/reference/dev/azu-dev#catalog): `Table.new(name, columns, references)`, with `Column.new(name, type, null, primary, unique)`; `unique` is `false` when left out. `nil`, the default, means that the adapter cannot say |
 | `adapter_name`, `connection_source` | `String?` | Optional; shown on the pool card |
 
 ## Options
@@ -96532,7 +96559,8 @@ require "flint/dev"
 
 - It reads and does everything through the `flint` program, which has to be on the `PATH`, or named by the variable
   `FLINT`. So a button has the locks and checks of the command line, and the app links nothing more.
-- **Now** draws the newest deploy as a workflow on a canvas to pan and zoom, with each step on every server. **Deploys** is the history.
+- **Now** draws the newest deploy step by step from top to bottom, with each step on every server. While it goes on the page
+  follows it, and *Replay* plays a finished one again. **Deploys** is the history.
 - **Previews** deploys the current commit as a [preview](/flint/previews). Give it the number of a pull request and press *Show the
   plan*; *Deploy the preview* appears under a plan that worked, and does just that. The previews on the server are listed when you
   ask, since that takes a connection to it. *Take it away* removes one with its data.
