@@ -1,5 +1,5 @@
 ---
-description: Take mail from your own mail server, Postmark, SendGrid or Mailgun, and keep each one in the database.
+description: Take mail from your own mail server, Postmark, SendGrid, Mailgun or Amazon SES, and keep each one in the database.
 ---
 
 # Receive email
@@ -41,6 +41,7 @@ Each sender has a variable. Without it, its address answers 404.
 | Postmark | `/inbound/postmark` | `MAILBOX_POSTMARK_PASSWORD` |
 | SendGrid | `/inbound/sendgrid` | `MAILBOX_SENDGRID_PASSWORD` |
 | Mailgun | `/inbound/mailgun/mime` | `MAILBOX_MAILGUN_SIGNING_KEY` |
+| Amazon SES | `/inbound/ses` | `MAILBOX_SES_TOPIC` |
 
 You make up the passwords: `openssl rand -hex 24` writes one. In production one of under 20 characters stops the start.
 {% endstep %}
@@ -92,6 +93,30 @@ Azu::CONFIG.mailbox.replays = Azu::Mailbox::Replays::Redis.new(Azu::Redis.acquir
 Mailgun signs a time and a token, not the mail. So a token is good for one mail and for five minutes; the server's clock
 must be right.
 
+## Amazon SES
+
+SES hands each mail to an SNS topic, and SNS sends it to the app.
+
+1. Create a topic of the type Standard and set `MAILBOX_SES_TOPIC` to its ARN. Start the app with it.
+2. Add an HTTPS subscription to `https://example.com/inbound/ses`. Leave **raw message delivery** off: it drops the
+   signature. The app confirms the subscription itself; the log says so.
+3. In SES, add a receipt rule with one of these actions:
+
+| Action | For |
+|---|---|
+| Deliver to an S3 bucket, with the topic as its SNS topic | any mail |
+| Publish to an SNS topic, with the encoding Base64 | small mail only: SES bounces one over 150 KB |
+
+For the bucket, name it and give the app a key that may read it (`s3:GetObject`):
+
+```bash
+MAILBOX_SES_BUCKET="my-mails"                       # s3://my-mails?region=us-east-1 when not in the topic's region
+AWS_ACCESS_KEY_ID="..."
+AWS_SECRET_ACCESS_KEY="..."
+```
+
+azu deletes nothing there. Give the bucket a lifecycle rule that does, after some days.
+
 ## Postfix
 
 `/etc/azu-inbound.conf`, readable by the script's user only:
@@ -140,7 +165,7 @@ Postfix has a limit of its own, `message_size_limit`, 10 MB unless you change it
 | 401 | wrong password or signature, or a clock that is off | tries again for some hours |
 | 404 | the variable is not set | tries again |
 | 415, 422 | no raw mail in the request; the log names the setting | tries again |
-| 503 | the database or the storage is down | tries again |
+| 503 | the database or the storage is down, or SES names a bucket the app cannot read; the log says which | tries again |
 | 403 (Postmark), 406 (Mailgun), 413 | over `config.mailbox.limits` | Postmark, Mailgun and the Postfix script give up; SendGrid tries again |
 
 {% hint style="warning" %}

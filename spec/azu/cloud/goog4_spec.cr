@@ -11,6 +11,31 @@ private def key : String
   openssl(%w[genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048])
 end
 
+describe Azu::Cloud::RSA::Certificate do
+  it "accepts what openssl signs with its key, and nothing else" do
+    path = File.tempname("key", ".pem")
+    pem = openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=spec", "-keyout", path])
+    certificate = Azu::Cloud::RSA::Certificate.new(pem)
+    {"SHA1" => "-sha1", "SHA256" => "-sha256"}.each do |digest, option|
+      signature = openssl(["dgst", option, "-sign", path], "text").to_slice
+      certificate.signed?("text", signature, digest).should be_true
+      certificate.signed?("texts", signature, digest).should be_false
+      certificate.signed?("text", signature, digest == "SHA1" ? "SHA256" : "SHA1").should be_false
+      {Bytes.empty, signature[1..], signature + Bytes[0], Bytes.new(256)}.each { |other| certificate.signed?("text", other, digest).should be_false }
+    end
+    certificate.signed?("text", Bytes.new(256), "NONE").should be_false
+    LibCrypto.err_get_error.should eq(0) # nothing left for the next connection to trip over
+  ensure
+    path.try { |file| File.delete?(file) }
+  end
+
+  it "refuses what is not a certificate" do
+    ["", "<html>", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----", "-----BEGIN CERTIFICATE-----\nA\n-----END CERTIFICATE-----"].each do |text|
+      expect_raises(ArgumentError, "not a PEM certificate") { Azu::Cloud::RSA::Certificate.new(text) }
+    end
+  end
+end
+
 describe Azu::Cloud::RSA::PrivateKey do
   it "signs what openssl verifies, with a key in either PEM form" do
     pem = key
