@@ -17,7 +17,7 @@ dependencies:
 development_dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.0
+    version: ~> 1.4, >= 1.4.1
   joobq:
     github: azutoolkit/joobq
     version: ~> 0.9

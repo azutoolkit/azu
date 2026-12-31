@@ -436,7 +436,7 @@ end
   open the dashboard at `localhost` or a loopback address only.
 * A table with no primary key has no order of its own unless you sort it, so its pages can repeat a row.
 * On PostgreSQL a dollar-quoted text (`$$...$$`) is refused: write it in single quotes.
-* `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
+* `azu/cql` needs CQL 0.0.609 or newer; Azu's `shard.yml` asks for 1.4.1, which is what CI tests. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:
 
