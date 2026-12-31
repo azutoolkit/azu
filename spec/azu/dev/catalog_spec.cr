@@ -196,14 +196,16 @@ describe Catalog do
 end
 
 describe CatalogMap do
-  it "draws what is declared solid, and only what ran dotted" do
+  it "draws what is declared solid, and only what ran as seen" do
     map.lines.should eq [Line.new({"tables", "posts"}, {"tables", "authors"}, "author_id", false)]
-    map.called.should eq 0
+    map.routes["Posts"].should eq [{"GET /posts", false}, {"POST /posts", false}]
 
     seen = Azu::Dev::Seen.new
     seen.record({"endpoints", "CatalogSpecShop::Users::IndexEndpoint"}, [{"tables", "authors"}, {"hosts", "api.example.com"}])
     drawn = map(seen)
-    drawn.called.should eq 1
+    drawn.routes["Users"].should eq [{"GET /users", true}]
+    drawn.degree(drawn.boxes.find!(&.name.==("Users"))).should eq({2, 0})
+    drawn.degree(drawn.boxes.find!(&.name.==("authors"))).should eq({0, 2})
     drawn.lines.select(&.seen).should eq [
       Line.new({"services", "Users"}, {"tables", "authors"}, nil, true), Line.new({"services", "Users"}, {"hosts", "api.example.com"}, nil, true),
     ]
@@ -217,15 +219,6 @@ describe CatalogMap do
     drawn = map(seen)
     drawn.boxes.find!(&.name.==("legacy")).note.should eq "not declared"
     drawn.lines.count(&.seen).should eq 1
-  end
-
-  it "keeps names from breaking out of the chart" do
-    seen = Azu::Dev::Seen.new
-    seen.record({"endpoints", "CatalogSpecShop::Users::IndexEndpoint"}, [{"hosts", %(a"]; click b0 "x<img>)}])
-    source = map(seen).mermaid
-    source.should contain %(a#quot;]; click b0 #quot;x#lt;img#gt;)
-    source.should_not contain "<img>"
-    source.lines.each { |line| line.count('"').should eq(line.includes?('"') ? 2 : 0) }
   end
 
   it "says how much it leaves out of a large application" do
@@ -274,6 +267,20 @@ describe Azu::Dev::Seen do
 end
 
 describe Azu::Handler::DevDashboard do
+  it "keeps hostile names of the map inside their attributes" do
+    Azu::Dev::Seen.instance.clear
+    Azu::Dev::Seen.instance.record({"endpoints", "CatalogSpecShop::Users::IndexEndpoint"}, [{"hosts", %(x' onclick='alert(1)"><img src=x>)}])
+    Azu.with_config(config) do
+      html = Azu::Components::DevDashboardComponent.new(metrics: Azu::PerformanceMetrics.new).render
+      html.should_not contain "<img src=x>"
+      html.should_not contain "x' onclick='"
+      lines = HTML.unescape(html[/data-map='([^']*)'/, 1])
+      JSON.parse(lines)["lines"].as_a.map(&.["to"].as_s).should contain %(hosts/x' onclick='alert(1)"><img src=x>)
+    end
+  ensure
+    Azu::Dev::Seen.instance.clear
+  end
+
   it "serves the catalog as a tab and as JSON, to this machine only" do
     get = ->(path : String, host : String) do
       context, io = create_context("GET", "/dev-dashboard#{path}", HTTP::Headers{"Host" => host})
@@ -289,7 +296,10 @@ describe Azu::Handler::DevDashboard do
 
       status, page = get.call("", "localhost:4000")
       status.should eq 200
-      page.should contain "id='azd-map'"
+      page.should match(/<div id='azd-map' class='azd-map' hidden/)
+      page.should match(/<details class='azd-map-list' id='azd-map-list' open/)
+      page.should contain "data-box='services/Posts' data-kind='services' data-place='services'"
+      page.should contain "aria-label='Posts, service, 2 endpoints: uses 0, used by 0'"
       page.should contain "CatalogSpecShop::Posts::CreateEndpoint"
       page.should contain "minLength 2, maxLength 50"
 

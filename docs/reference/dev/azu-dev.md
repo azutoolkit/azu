@@ -59,7 +59,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
-| `GET {path}/mermaid.js` | The library that draws the charts, so nothing is loaded from outside the app |
+| `GET {path}/mermaid.js` | The library that draws the middleware chart, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
 | `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
@@ -388,7 +388,7 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 - **`rules`** are the `validate` rules of a field as JSON Schema keywords, such as `minLength 2, maxLength 50`, and `null` when
   there are none. A rule without a JSON Schema form is not listed; an `in:` list shows as the field's type.
 - **`response`** is empty for an answer that is not `JSON::Serializable`: its shape cannot be read from the type.
-- **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dotted lines
+- **The map** draws services, not single endpoints, and at most 150 boxes; it says how many it leaves out. Dashed lines
   come from the [traces](#traces) of this process, so they need the monitor and have the same gaps. `traces.enabled = false`
   leaves the solid lines only. A table that was used but is in no schema shows as "not declared".
 - **The data part** draws the tables as an entity-relationship diagram, at most 150 of them, the best connected first; the

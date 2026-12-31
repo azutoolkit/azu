@@ -120,6 +120,10 @@ module ToolsApp
     get "/orders", public: true
 
     def call : OrderList
+      if params["busy"]? # a table and a host, for the catalog's map
+        ToolsDB.query.from(:sales).count.first!(as: Int64)
+        HTTP::Client.get("http://127.0.0.1:#{Azu::CONFIG.port}/orders")
+      end
       content_type params["html"]? ? "text/html" : "application/json"
       return OrderList.new("<h1>Orders</h1>") if params["html"]?
       OrderList.new(%({"page":#{list_orders.page},"orders":[{"id":9007199254740993,"tags":[]},{"id":2,"tags":["<b>new</b>"]}]}))
@@ -161,5 +165,5 @@ end
 Azu::Dev.panel("ship", "Ship") { DeployPanel.new }
 
 ToolsApp.start [
-  Azu::Handler::DevDashboard.new, Azu::Handler::Rescuer.new, Azu::Handler::Authentication.new(Azu::CONFIG),
+  Azu::Handler::DevDashboard.new, Azu::CONFIG.performance_monitor || raise("no monitor"), Azu::Handler::Rescuer.new, Azu::Handler::Authentication.new(Azu::CONFIG),
 ] of HTTP::Handler
