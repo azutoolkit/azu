@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.3.8">
+<meta name="crystal_docs.project_version" content="2.3.9">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::InMemoryPARStore - authly 2.3.8</title>
+  <title>Authly::InMemoryPARStore - authly 2.3.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.3.8
+        2.3.9
       </span>
     </div>
   </div>
@@ -775,6 +775,39 @@
 
 
 
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="MAX_ENTRIES">
+        <strong>MAX_ENTRIES</strong> = <code><span class="n">50000</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Requests kept at most; past it the oldest are dropped, so a flood cannot grow the store without bound.</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="SWEEP_THRESHOLD">
+        <strong>SWEEP_THRESHOLD</strong> = <code><span class="n">256</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Expired requests are removed when the store has grown to this many, and then each time it has doubled what was
+left: at most half of what is kept has expired, and a write costs the same whatever the size.</p>
+      </dd>
+      
+    
+  </dl>
+
 
 
   
@@ -827,6 +860,11 @@
     
       <li class="entry-summary">
         <a href="#fetch%28request_uri%3AString%29%3APARData%7CNil-instance-method" class="signature"><strong>#fetch</strong>(request_uri : String) : PARData | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#size%3AInt32-instance-method" class="signature"><strong>#size</strong> : Int32</a>
         
       </li>
     
@@ -1002,6 +1040,20 @@ a <code><a href="../Authly/InMemoryPARStore.html#fetch%28request_uri%3AString%29
         def <strong>fetch</strong>(request_uri : String) : <a href="../Authly/PARData.html">PARData</a> | Nil
 
         <a class="method-permalink" href="#fetch%28request_uri%3AString%29%3APARData%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="size:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>size</strong> : Int32
+
+        <a class="method-permalink" href="#size%3AInt32-instance-method">#</a>
       </div>
       
       <br/>

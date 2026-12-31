@@ -73,6 +73,7 @@
 - [Shut down gracefully](https://azutoolkit.org/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate.
 - [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port.
 - [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental.
+- [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production)
 - [Test endpoints](https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
 - [Test WebSockets](https://azutoolkit.org/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
 - [Simulate your app](https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app): Find a race condition with Azu Sim: write a scenario and an invariant, run seeds, replay the failing one, fix, and prove the fix.
@@ -137,6 +138,7 @@
 - [Clock](https://azutoolkit.org/docs/azu/reference/api/clock): The time source behind every TTL, window and token lifetime in Azu, and the fake clock that lets a spec move time instead of sleeping.
 - [Testing](https://azutoolkit.org/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket.
 - [Dev tools](https://azutoolkit.org/docs/azu/reference/dev/azu-dev): What `require \"azu/dev\"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers.
+- [Remote dashboard](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard)
 - [Database dashboard](https://azutoolkit.org/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it.
 - [Mail](https://azutoolkit.org/docs/azu/reference/api/mail): Azu::Mailer, Azu::Mail::Message and the SMTP, provider API, log and memory transports: what they accept, what they refuse and how delivery is configured.
 - [Vite](https://azutoolkit.org/docs/azu/reference/templates/vite): The vite_tags template function and config.vite: tags from the Vite dev server in development and from the build manifest elsewhere.

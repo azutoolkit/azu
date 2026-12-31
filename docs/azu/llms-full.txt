@@ -213,7 +213,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Caching and jobs | [Set up a memory cache](/azu/how-to/caching/setup-memory-cache) · [Set up a Redis cache](/azu/how-to/caching/setup-redis-cache) · [Run background jobs](/azu/how-to/jobs/background-jobs) · [Run agent work durably](/azu/how-to/jobs/run-agent-work-durably) · [Send email](/azu/how-to/mail/send-email) · [Receive email](/azu/how-to/mail/receive-mail) |
 | Testing | [Test endpoints](/azu/how-to/testing/test-endpoints) · [Test WebSockets](/azu/how-to/testing/test-websockets) · [Simulate your app](/azu/how-to/testing/simulate-your-app) · [Guard behavior with contracts](/azu/how-to/testing/guard-behavior-with-contracts) |
 | Performance | [Optimize endpoints](/azu/how-to/performance/optimize-endpoints) · [Optimize database queries](/azu/how-to/performance/optimize-database-queries) · [Monitor performance in development](/azu/how-to/performance/monitor-performance) · [Use the dev dashboard](/azu/how-to/performance/use-dev-dashboard) |
-| Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Enable HTTP/2](/azu/how-to/deployment/enable-http2) · [Enable HTTP/3](/azu/how-to/deployment/enable-http3) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
+| Deployment | [Configure production](/azu/how-to/deployment/configure-production) · [Deploy with Docker](/azu/how-to/deployment/deploy-with-docker) · [Scale horizontally](/azu/how-to/deployment/scale-horizontally) · [Shut down gracefully](/azu/how-to/deployment/graceful-shutdown) · [Enable HTTP/2](/azu/how-to/deployment/enable-http2) · [Enable HTTP/3](/azu/how-to/deployment/enable-http3) · [Inspect production](/azu/how-to/deployment/inspect-production) · [Use feature flags](/azu/how-to/deployment/use-feature-flags) |
 | Upgrading | [Migrate to 1.0](/azu/how-to/migrate-to-1.0): from 0.9 to the current release; [Migrate to 0.6](/azu/how-to/migrate-to-0.6): from the global `configure` style to `Azu::App` |
 
 ## Reference
@@ -227,7 +227,7 @@ Also: [Examples](/azu/examples) (runnable apps in `playground/`) · [Everything 
 | Templates | [Templates and Renderable](/azu/reference/templates/renderable) · [Template engine](/azu/reference/templates/engine) · [Template helpers](/azu/reference/templates/helpers) · [Vite](/azu/reference/templates/vite) |
 | Data and caching | [Cache](/azu/reference/api/cache) · [Redis](/azu/reference/api/redis) · [Instrumentation](/azu/reference/api/instrumentation) · [AI](/azu/reference/api/ai) · [LLM calls](/azu/reference/api/llm) · [Clock](/azu/reference/api/clock) · [CQL bridge](/azu/reference/api/cql-bridge) · [JoobQ bridge](/azu/reference/api/joobq-bridge) · [Mail](/azu/reference/api/mail) · [Mailbox](/azu/reference/api/mailbox) · [Storage](/azu/reference/api/storage) · [Storage records](/azu/reference/api/storage-records) · [Inertia](/azu/reference/api/inertia) · [Native apps](/azu/reference/api/native) · [Feature flags](/azu/reference/api/features) · [Tasks](/azu/reference/api/tasks) · [Database dashboard](/azu/reference/database-dashboard) · [CQL API](/azu/reference/database/cql-api) · [Query methods](/azu/reference/database/query-methods) · [Validations](/azu/reference/database/validations) |
 | Testing | [Testing](/azu/reference/api/testing) · [Simulation](/azu/reference/api/sim) · [Flight Recorder](/azu/reference/api/flight-recorder) |
-| Development | [Dev tools](/azu/reference/dev/azu-dev) (`azu/dev`) · [Database dashboard](/azu/reference/database-dashboard) |
+| Development | [Dev tools](/azu/reference/dev/azu-dev) (`azu/dev`) · [Remote dashboard](/azu/reference/dev/remote-dashboard) (`azu/dev/remote`) · [Database dashboard](/azu/reference/database-dashboard) |
 | Releases | [Breaking changes](/azu/reference/breaking-changes): what changed in each version and how to adapt |
 
 ## Concepts
@@ -16857,6 +16857,98 @@ served, and the connections are closed, as described in [Shut down gracefully](/
 
 ---
 
+<!-- https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production -->
+# Inspect production from your machine
+
+See the dev dashboard of a deployed app in your own browser, after somebody else approved it. The dashboard is read-only and comes
+through a private listener. [Remote dashboard](/azu/reference/dev/remote-dashboard) has every setting and rule.
+
+You need:
+
+* an Ed25519 SSH key for each person who asks and each who approves (`ssh-keygen -t ed25519`), best on a hardware key for approvers
+  (`ssh-keygen -t ed25519-sk`);
+* a way to reach the machine that is not public: SSH, a VPN, or `kubectl port-forward`;
+* the [Azu CLI](https://azutoolkit.org/docs/cli/) with `azu connect --dashboard` and `azu approve`.
+
+No other server takes part. To approve on a web page, with mail and two-factor authentication, use an
+[OAuth server](/azu/reference/dev/remote-dashboard#an-oauth-server-in-place-of-signatures) such as Authority.
+
+## 1. List the people, and record who looks
+
+Paste the lines of their `.pub` files. The app refuses to start without an audit callback; when the callback raises, nobody is let in.
+
+```crystal
+require "azu"
+require "azu/dev/remote"
+
+module MyApp
+  include Azu
+
+  configure do |config|
+    config.remote_dashboard.signed do |people|
+      people.asker "ana", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIlizSIN3DQV78VPNjVvvwjgf+P5HqbPYCYu3BOMdjAE ana@laptop"
+      people.approver "sam", "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIJsaDYXQYruc6bilCYDIK4YSOeG+zmrRO2M9t03//7LHAAAABHNzaDo= sam"
+      people.require_touch = true # approvers use hardware keys
+    end
+
+    config.on_audit do |event|
+      # write it where your other audit records go
+      Log.for("audit").info &.emit(event.action || "request", person: event.principal.try(&.id), details: event.details.to_s)
+    end
+  end
+end
+```
+
+::: danger
+Whoever can change this list and deploy it can let themselves in. Keep it in a file of its own and make a review of that file a rule
+(`CODEOWNERS`, or a policy of your review tool).
+:::
+
+## 2. Give the process its settings
+
+```bash
+REMOTE_DASHBOARD_ENABLED=true
+REMOTE_DASHBOARD_URL=https://ledger-production.example.com
+```
+
+Use another `REMOTE_DASHBOARD_URL` in staging: an approval for staging must not open production.
+
+## 3. Leave the port closed to others
+
+The listener is on `127.0.0.1:7070`. Do not publish it in the container, and do not route it through a load balancer or a proxy.
+With `kubectl port-forward pod/ledger-7d9 7070` or an SSH tunnel it stays on loopback. On a private address
+(`REMOTE_DASHBOARD_HOST=10.0.0.5`) it needs a certificate; a public address is refused at boot.
+
+## 4. Check that it is there
+
+On the machine itself:
+
+```bash
+curl http://127.0.0.1:7070/.well-known/azu-dashboard
+```
+
+It names the deployment and the instance. Anything else answers `401` without an approval.
+
+## 5. Ask, approve, look
+
+Whoever wants to look runs this and sends the printed request to an approver, for example in chat:
+
+```bash
+azu connect --dashboard --ssh azu-production --reason "Checkout answers 500" --minutes 60
+```
+
+The approver runs `azu approve`, pastes the request, reads who wants to see what and for how long, signs, and sends the answer back.
+Pasted into the waiting command, it opens the dashboard. Neither text is a secret: without the asker's SSH key the approval opens
+nothing.
+
+## End it early
+
+* `azu approve --revoke` takes an approval back on the instance it is sent to.
+* `config.remote_dashboard.disable` in the running process, or a start without `REMOTE_DASHBOARD_ENABLED`, closes the door for everyone.
+* A person who leaves the list is out with the next deploy.
+
+---
+
 <!-- https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints -->
 # Test endpoints
 
@@ -25210,6 +25302,8 @@ when nothing; building one outside development logs one `WARN`. The SQL playgrou
 environment (it only matters while the dashboard serves). There is no `allow_in_production` option. `Handler::PerformanceMonitor` has no
 HTTP endpoint and is unchanged. Migration: an app that relied on the dashboard in `staging` or `test` runs it in
 development (`CRYSTAL_ENV=development`); specs that call the handler set the environment (`with_azu_env(Azu::Environment::Development)`).
+To look at a deployed app, use the [remote dashboard](/azu/reference/dev/remote-dashboard): another listener, on a private address, that shows
+a read-only page to a person whose access was approved. It does not change this rule.
 
 **The default bind host is `127.0.0.1` in development.** `Azu::Configuration#host` used to default to `0.0.0.0` in every
 environment, and an unset `CRYSTAL_ENV` means development, so a forgotten variable exposed the development pages on every
@@ -34405,7 +34499,7 @@ These exist only after `require "azu/dev"`:
 | `audit.enabled?` | `Bool` | `false` | Enable `Auth::AuditHook` (automatically enabled when `on_audit` or `auth.enabled` is used) |
 | `audit.anonymous_rate_limit` | `Int32?` | `nil` | Optional cap on anonymous audit events per client IP per `anonymous_rate_window` |
 | `on_response(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::RequestEvent` (`method`, `route_pattern`, `path`, `status`, `duration`, `request_id`) after each response |
-| `on_audit(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::AuditEvent` (`action`, `method`, `route_pattern`, `path`, `principal`, `status`, `outcome`, `error_code`, `duration`, `request_id`, `client_address`) |
+| `on_audit(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::AuditEvent` (`action`, `method`, `route_pattern`, `path`, `principal`, `status`, `outcome`, `error_code`, `duration`, `request_id`, `client_address`, `details`) |
 
 ### Introspection
 
@@ -35775,6 +35869,8 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
   something changes at least every two minutes. Pass `moving:` when work goes on between two steps too. *Replay* plays
   the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
+* `remote: true` also shows the panel on the [remote dashboard](/azu/reference/dev/remote-dashboard) of a deployed app, where its buttons do
+  nothing. Say it only when `content` shows no secret and nobody's data: Azu cannot clean what your code draws.
 
 The runners, the panels' buttons, [inbound mail by hand](#inbound-mail-by-hand), signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
@@ -36061,6 +36157,160 @@ These APIs do nothing outside development. Record outcomes only after they are k
 Deliveries made through [`azu/mail`](/azu/reference/api/mail) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/storage`](/azu/reference/api/storage) loaded, the snapshot has the services and the newest file operations: the service, the bytes, the outcome, the duration and the error class, never a key or a file name. With [`azu/features`](/azu/reference/api/features) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
 
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.
+
+---
+
+<!-- https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard -->
+# Remote dashboard
+
+`require "azu/dev/remote"` lets a person look at the [dev dashboard](/azu/reference/dev/azu-dev) of a **deployed** app, for a while, after somebody
+else approved it. The app draws the page itself and serves it on a private listener, never on its public port. It is read-only.
+
+To set it up, see [Inspect production from your machine](/azu/how-to/deployment/inspect-production).
+
+## Configuration
+
+`config.remote_dashboard` (`Azu::Dev::Remote::Configuration`). The listener runs only when the app requires the module **and** the
+process has `REMOTE_DASHBOARD_ENABLED=true`.
+
+| Property | Variable | Default | What it is |
+| --- | --- | --- | --- |
+| `enabled?` | `REMOTE_DASHBOARD_ENABLED` | `false` | The switch. `disable` turns it off in a running process |
+| `url` | `REMOTE_DASHBOARD_URL` | | The name of this deployment, an `https` address without a path. An approval names it; nothing has to answer there. Give staging and production different ones |
+| `app_name` | `REMOTE_DASHBOARD_APP` | host of `url` | What the page calls the app |
+| `host`, `port` | `REMOTE_DASHBOARD_HOST`, `REMOTE_DASHBOARD_PORT` | `127.0.0.1`, `7070` | An address of the machine, not a name |
+| `tls_cert`, `tls_key` | `REMOTE_DASHBOARD_TLS_CERT`, `REMOTE_DASHBOARD_TLS_KEY` | | PEM files; needed on any address but loopback |
+| `approvals` | `REMOTE_DASHBOARD_ISSUER` | | Who decides: `signed { }`, `oauth(...)`, or your own. With the variable it is that OAuth server |
+| `max_sessions` | | `2` | People who may look at one instance at a time |
+| `idle` | | 2 minutes | A session nobody uses for this long ends |
+| `page_ttl` | | 10 seconds | How long a drawn page is given again |
+| `call_sites?` | | `false` | Note the line of the app behind each statement. It walks the stack on every query |
+
+`App#start` raises `Configuration::BootError`, with nothing bound, when:
+
+* the listener's address is public, or `0.0.0.0`;
+* it is not loopback and there is no certificate;
+* the deployment has no `url`;
+* nobody is set to decide, or the list of people has a gap: nobody who asks or approves, a person nobody else can approve, one key under
+  two names, or `require_touch` with an approver whose key is not a hardware key;
+* an OAuth server is set without its address or credentials;
+* no `config.on_audit` callback is registered;
+* the app runs in development, where `Handler::DevDashboard` is the way.
+
+## Signed approvals
+
+`config.remote_dashboard.signed { |people| ... }` (`SignedApprovals`) lists people by the lines of their `.pub` files. The app checks
+every signature itself: it asks no server and runs no program.
+
+| Call | What it does |
+| --- | --- |
+| `asker(name, key)` | This person may ask. Call it again for a second key |
+| `approver(name, key)` | This person may approve what **others** ask |
+| `require_touch = true` | An approver's key must be on a hardware token and be touched for each approval. Off by default |
+| `max_minutes = 240` | The longest an approval may be |
+| `revoked { \|id\| ... }` | Whether an approval was taken back, for an app that keeps that where every instance sees it. Its answer is believed for 15 seconds; when it raises, nobody is let in |
+
+Keys are `ssh-ed25519` or `sk-ssh-ed25519@openssh.com`. RSA and ECDSA keys and SSH certificates are refused.
+
+An approval counts when all of this is true:
+
+* it is signed by a listed approver, for the name and the key of a listed asker, and they are two people;
+* it names this `url`, and is signed as a dashboard approval (each document has an SSH namespace of its own, so a signature made for Git is
+  worthless);
+* it was given within 4 hours of the question, is not dated ahead (30 seconds are allowed for the clocks), lasts no longer than
+  `max_minutes` and is not over;
+* the asker signed the key of the session with the key the approval names;
+* it was not taken back.
+
+An approval is good on every instance of the deployment, and for a new session after the client crashed, until its time ends.
+
+### What it does not do
+
+* The list is code. Whoever can deploy a changed list can let themselves in.
+* Without `require_touch`, a program that can use an approver's `ssh-agent` can approve. With it, the app believes the kind of key
+  the public key says: list the key of an approver only after you have seen it made on the hardware token.
+* `azu approve --revoke` reaches one instance, which forgets it when it restarts. Give `revoked` for more.
+
+## An OAuth server in place of signatures
+
+`config.remote_dashboard.oauth(issuer, client_id, client_secret)`, or `REMOTE_DASHBOARD_ISSUER`, `REMOTE_DASHBOARD_CLIENT_ID` and
+`REMOTE_DASHBOARD_CLIENT_SECRET`, lets an OAuth server decide, such as [Authority](https://azutoolkit.org/docs/authority/). It must have
+an approval step, bind its tokens to a key (DPoP) and answer `/oauth/introspect`. The token must be active, name `url` in its
+audience, have the scope `dashboard:observe` and belong to a person: one an agent uses is refused.
+
+| | Signed | OAuth server |
+| --- | --- | --- |
+| Needs | SSH keys | A server, and this app's credentials there |
+| Asking | A text you send yourself | A page and mail |
+| Second factor | A hardware key (`require_touch`) | The server's |
+| Changing people | A deploy | At once |
+| Taking back | Per instance, at once | Everywhere, within 15 seconds |
+| When the server is down | | Nobody is let in (`503`) |
+
+For another system, inherit from `Azu::Dev::Remote::Approvals` (`kind`, `grant(token)`) and set `config.remote_dashboard.approvals`.
+
+## Requests
+
+| Request | Answer |
+| --- | --- |
+| `GET /.well-known/azu-dashboard` | `{v, url, app, instance, path, time, approval, hints}`, for everyone who reaches the listener |
+| `POST /session` | Starts a session: `201` with `person`, `scopes`, `ends_at`, `instance`, `environment`; `409 busy` |
+| `DELETE /session` | Ends it: `204` |
+| `POST /revocations` | Takes an approval back and ends its session: `204`. The body is what an approver signed; `403` otherwise |
+| `GET /dev-dashboard`, `/errors.json`, `/errors/<id>[.json]`, `/traces.json`, `/traces/<id>[.json]`, `/catalog.json`, `/catalog/box[.json]?name=<box>`, `/mermaid.js` | The page and what belongs to it; `409 no_session` without a session |
+
+Everything else is `404`. All but the first and the revocation need `Authorization: DPoP <token>` and a `DPoP` proof (RFC 9449) by the
+session's Ed25519 key, whose `htu` is `<url>/<instance><path>`: a proof works on one instance, for one request, within a minute. A
+refusal is `401`.
+
+Every answer has a content security policy that names the dashboard's own scripts by their hashes: nothing that a visitor of the app sent
+could run in the page, or leave it.
+
+## What is shown
+
+The bar on top names the environment, the app, the instance, the person and the time left.
+
+* **Left out:** the CQL Runner, the REST client, the SQL editor and the rows of tables, clearing metrics, running tasks, switching flags, showing or
+  saving settings, mail previews and the bodies of mail, and the environment variables, directory and process on an error's page.
+* **Panels of your own:** only the ones declared with `Azu::Dev.panel(..., remote: true)`, and their buttons do nothing.
+* **Collected:** server errors and background jobs as long as the listener runs; requests, traces, statements, cache operations and
+  mail outcomes from the start of a session. They are forgotten when the last session ends. The stores are the bounded ones of the
+  dashboard.
+
+Values are taken out before anything is stored:
+
+| Kept | Example |
+| --- | --- |
+| A path without its query; parts that are not words or ids are replaced | `/users/[value]` |
+| A statement without literals, comments and parameters | `SELECT * FROM users WHERE name = ?` |
+| The namespace of a cache key | `user:[value]` |
+| An error's class, frames and cleaned message | `token=[value]` |
+
+Headers, cookies, parameters and bodies are never kept. The one exception is `X-Request-ID`: with the remote dashboard on, the app
+takes a visitor's only when it looks like an id (64 letters, digits, `.`, `_`, `:` or `-`), and makes its own otherwise.
+
+::: warning
+A message of an exception or a job is free text. Azu takes out what looks like a value (quotes, addresses, tokens, long numbers), but it
+cannot know every secret a program may write into a sentence. Treat the page as internal.
+:::
+
+## Audit
+
+`config.on_audit` gets `dashboard.session_start` and `dashboard.session_end`, with the person as principal, the session's id as
+`request_id` and, in `details`, what is known of the approval: `approver`, `reason`, `ticket`, the fingerprints of both keys and the
+`approval`'s id. The end has the reason in `error_code`: `left`, `expired`, `idle`, `revoked`, `replaced`, `disabled` or `stopped`. When the
+callback raises on the start, or takes more than 5 seconds, the session does not start (`503 audit_failed`). The same lines go to the log `azu.dashboard`.
+
+## Cost
+
+With the variable unset: none. With it set and nobody looking: the monitor is a comparison per request, and an error or a job is
+cleaned and stored. During a session each request is timed and traced. Pages are drawn on a thread of their own, one at a time, so
+the requests of the app do not wait for them.
+
+## Limits
+
+* A session shows one instance. Behind a load balancer, connect to an instance, not to the balancer.
+* Nothing from before the session but errors and jobs, and those only since the process started.
 
 ---
 

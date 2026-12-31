@@ -73,6 +73,7 @@
 - [Shut down gracefully](https://azutoolkit.org/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate.
 - [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port.
 - [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental.
+- [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production)
 - [Test endpoints](https://azutoolkit.org/docs/azu/how-to/testing/test-endpoints): Write specs for Azu endpoints with `Azu::Testing::Client`: requests, contracts, authentication, CSRF, redirects and time.
 - [Test WebSockets](https://azutoolkit.org/docs/azu/how-to/testing/test-websockets): Test `Azu::Channel`s and Spark live components with `Azu::Testing`: messages, broadcasts, refusals and the Spark wire protocol.
 - [Simulate your app](https://azutoolkit.org/docs/azu/how-to/testing/simulate-your-app): Find a race condition with Azu Sim: write a scenario and an invariant, run seeds, replay the failing one, fix, and prove the fix.
@@ -137,6 +138,7 @@
 - [Clock](https://azutoolkit.org/docs/azu/reference/api/clock): The time source behind every TTL, window and token lifetime in Azu, and the fake clock that lets a spec move time instead of sleeping.
 - [Testing](https://azutoolkit.org/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket.
 - [Dev tools](https://azutoolkit.org/docs/azu/reference/dev/azu-dev): What `require \"azu/dev\"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers.
+- [Remote dashboard](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard)
 - [Database dashboard](https://azutoolkit.org/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it.
 - [Mail](https://azutoolkit.org/docs/azu/reference/api/mail): Azu::Mailer, Azu::Mail::Message and the SMTP, provider API, log and memory transports: what they accept, what they refuse and how delivery is configured.
 - [Vite](https://azutoolkit.org/docs/azu/reference/templates/vite): The vite_tags template function and config.vite: tags from the Vite dev server in development and from the build manifest elsewhere.
@@ -160,7 +162,7 @@
 - [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which block to use for what.
 - [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): What is implemented and what is pending in Azu and the rest of the toolkit, and where contributions help most.
 
-## CQL 1.4.1
+## CQL 1.4.2
 
 - [CQL (Crystal Query Language)](https://azutoolkit.org/docs/cql/): A type-safe query builder and Active Record ORM for Crystal on SQLite, PostgreSQL, MySQL and CockroachDB.
 - [Installation](https://azutoolkit.org/docs/cql/installation): Add CQL and your database's driver to a Crystal project, then check that it connects.
@@ -426,7 +428,7 @@
 - [Publishing the SDKs to package registries](https://azutoolkit.org/docs/joobqui/maintainers/sdk-publishing): >-
 - [Runbook: pre-cutover recovery drill](https://azutoolkit.org/docs/joobqui/runbooks/recovery-drill)
 
-## Authly 2.3.8
+## Authly 2.3.9
 
 - [Welcome to Authly](https://azutoolkit.org/docs/authly/): Production-ready OAuth 2.0, OpenID Connect, and FAPI authentication library for Crystal.
 - [Tutorials](https://azutoolkit.org/docs/authly/tutorials/): Hands-on lessons to get you productive with Authly from scratch.
@@ -451,7 +453,7 @@
 - [Token Strategies & Refresh Token Lifecycle](https://azutoolkit.org/docs/authly/explanation/token-strategies-and-lifecycle): Trade-offs between JWT and Opaque tokens, token-type isolation, and refresh token rotation with family replay detection.
 - [Security Model & Multi-Node Deployment](https://azutoolkit.org/docs/authly/explanation/security-model): How Authly prevents TOCTOU replay attacks, timing side-channels, algorithm confusion, and resource exhaustion.
 
-## Session 1.1.4
+## Session 1.1.5
 
 - [Session](https://azutoolkit.org/docs/session/)
 - [Installation](https://azutoolkit.org/docs/session/getting-started/installation)
@@ -485,7 +487,7 @@
 - [Session API](https://azutoolkit.org/docs/session/api/session)
 - [Exceptions](https://azutoolkit.org/docs/session/api/exceptions)
 
-## CLI 0.12.0
+## CLI 0.12.1
 
 - [Azu CLI](https://azutoolkit.org/docs/cli/): Build, inspect, and improve Azu applications from one terminal workspace.
 - [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Install the Azu CLI binary or build it from source, keep it up to date, and add shell completion.
@@ -530,7 +532,8 @@
 - [azu init](https://azutoolkit.org/docs/cli/command-reference/azu-init): Prepare an existing Crystal project for the Azu CLI by creating the directories the generators write to.
 - [azu generate](https://azutoolkit.org/docs/cli/command-reference/azu-generate): Generate models, endpoints, requests, pages, services, migrations and whole CRUD scaffolds, previewed on a terminal and undoable with azu undo.
 - [azu dev](https://azutoolkit.org/docs/cli/command-reference/azu-dev): Run your app in development, rebuilding and restarting it on every source change, with a dashboard for builds, the CLI's commands, a console, requests, SQL, jobs and logs.
-- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Monitor production from a local read-only HUD using verified SSH and sanitized metric snapshots.
+- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Look at production from your machine, read-only - the dev dashboard after an approval, or a HUD of metric snapshots.
+- [azu approve](https://azutoolkit.org/docs/cli/command-reference/azu-approve): Approve, with your SSH key, that somebody looks at the dev dashboard of a production app.
 - [azu mcp](https://azutoolkit.org/docs/cli/command-reference/azu-mcp): Connect coding assistants to the native Crystal Azu Toolkit MCP server with explicit workspace trust and reviewed changes.
 - [azu joobq](https://azutoolkit.org/docs/cli/command-reference/azu-joobq): Inspect JoobQ queues, workflow steps, retries and dead letters from a bounded terminal dashboard.
 - [azu serve](https://azutoolkit.org/docs/cli/command-reference/azu-serve): Compile and run the app with azu serve, restarting it when source or template files change. It is the older command beside azu dev.

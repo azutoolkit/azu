@@ -11309,6 +11309,8 @@ puts CQL.config.full_db_url
 
 `size`, `initial_size`, `max_idle_size` and `max_retry_attempts` must be positive, or `CQL.configure` raises `ArgumentError` (for example `initial_pool_size must be positive`). Setting `pool_size` lowers `initial_size` and `max_idle_size` to fit it. `query_timeout` (unset by default) bounds every statement on PostgreSQL and CockroachDB (see [the native driver's pool options](/cql/how-to/postgres-native/async-engine#pool-options)) and raises `ArgumentError` for another adapter. Only CQL's native driver reads it: with the `pg` shard linked, a schema opened through crystal-db ignores it (an `EngineSource` still reads it), and `CQL.configure` logs a warning, as does opening such a schema with `query_timeout` in its URL. It bounds migrations too, and a cancelled `CREATE INDEX CONCURRENTLY` leaves an `INVALID` index, so migrate through a schema whose URL leaves it out. The retry settings (`max_retry_attempts`, `retry_delay`) do not affect CQL's queries; see the [configuration reference](/cql/reference/configuration#pool).
 
+A connection closes its oldest prepared statements above 256 each time it is taken from the pool. The limit is fixed. CQL's own PostgreSQL driver has a cache of its own, whose size you can set (`statement_cache_size`).
+
 `postgres://` schemas use crystal-db's pool even with CQL's native driver. `CQL::Postgres::AsyncEngine` has its own pool with other URL options: see [Pool Options](/cql/how-to/postgres-native/async-engine#pool-options).
 
 ## Set the pool in a `Schema.define` URI

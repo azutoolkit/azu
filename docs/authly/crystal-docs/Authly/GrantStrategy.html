@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.3.8">
+<meta name="crystal_docs.project_version" content="2.3.9">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::GrantStrategy - authly 2.3.8</title>
+  <title>Authly::GrantStrategy - authly 2.3.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.3.8
+        2.3.9
       </span>
     </div>
   </div>
@@ -836,6 +836,13 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#issuance_options%28options%3AIssuanceOptions%7CNil%29%3AIssuanceOptions%7CNil-instance-method" class="signature"><strong>#issuance_options</strong>(options : IssuanceOptions | Nil) : IssuanceOptions | Nil</a>
+        
+          <div class="summary"><p>The issuance options for the token, from the ones the configuration gave (the device code grant: an approval with an end sets them).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#issued_token_type%3AString%7CNil-instance-method" class="signature"><strong>#issued_token_type</strong> : String | Nil</a>
         
           <div class="summary"><p>The <code><a href="../Authly/GrantStrategy.html#issued_token_type%3AString%7CNil-instance-method">#issued_token_type</a></code> of the answer (RFC 8693), nil for grants that do not exchange tokens.</p></div>
@@ -1033,6 +1040,26 @@ does not know it and <code><a href="../Authly/Grant.html">Grant</a></code> reads
           
           <p>The name the owner store knows the subject by, when it is not the subject itself (the device code grant:
 the owner who approved the device). <code><a href="../Authly/Grant.html">Grant</a></code> asks the owner store for the ID token claims with it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="issuance_options(options:IssuanceOptions|Nil):IssuanceOptions|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>issuance_options</strong>(options : <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a> | Nil) : <a href="../Authly/IssuanceOptions.html">IssuanceOptions</a> | Nil
+
+        <a class="method-permalink" href="#issuance_options%28options%3AIssuanceOptions%7CNil%29%3AIssuanceOptions%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The issuance options for the token, from the ones the configuration gave (the device code grant: an approval
+with an end sets them).</p>
         </div>
       
       <br/>

@@ -477,6 +477,7 @@ docker compose -f deploy/compose.yml logs -f web worker
 | Compose stops with "Set APP_URL in deploy/.env" (or another name) | The variable is missing from `deploy/.env`. `deploy/init-env.sh` writes all of the required ones |
 | `web` exits at once in production | A required secret is unset. [Configuration](/vintage/reference/configuration) lists the ones production refuses to start without |
 | Signing in returns you to the sign-in page | Sessions use `Secure` cookies: the address must be https, except `http://localhost`, where Chrome, Edge and Firefox accept them and Safari does not |
+| The container is killed for memory (`oomKilled` on Render) every ten minutes or so, with nothing in the log before it | In images before 2027, a fetch could start Git's own repack of a large mirror, which takes more than 512 MB. Upgrade: the worker now repacks within a bound |
 | Pages load but never update by themselves | The proxy in front of Vintage buffers responses. It must pass `GET` requests that stay open (server-sent events) without buffering |
 
 ## Setup and sign-in
@@ -985,7 +986,8 @@ takes about ten minutes. CI has already built and tested an image of the same co
 - **Upgrades.** A push to the Blueprint's branch builds and deploys once its checks passed
   (`autoDeployTrigger: checksPass`); the migrations run at start.
 - **The mirrors** need no backup: a lost one is fetched again from GitHub. Raise the disk's size on the
-  service's Disks page when the repositories outgrow it (a disk cannot shrink).
+  service's Disks page when the repositories outgrow it (a disk cannot shrink). Repacking a mirror writes the new pack
+  before it removes the old ones, so keep as much free as the largest repository takes.
 - **Plans** are named in `render.yaml` (`plan:`). The smallest paid ones are there; change them in the file.
 
 ## See also
@@ -3429,7 +3431,7 @@ Code is read from Git mirrors under `VINTAGE_MIRRORS` (`/data/mirrors` in the im
 every worker must see the same directory**: one volume when they run in different containers on one machine, a
 shared filesystem when they run on different machines. Put `/data` on it.
 
-A fetch into a mirror runs one at a time across processes on the volume.
+A fetch into a mirror runs one at a time across processes on the volume, and so does the repacking of one.
 
 ## Give every process the same settings
 
@@ -4716,6 +4718,7 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | The diff as Git gives it | 24 MB |
 | Lines drawn on one page | About 4,000; the files after that open one at a time |
 | Hunks searched for moved blocks | 400 |
+| Repacking a mirror | Past 20 packs or 5,000 loose objects, looked at once an hour; 30 minutes for one mirror. What no branch and no revision reaches is kept two weeks |
 | Code search | A query of 2 to 200 characters; 20 repositories a search; 200 matching lines a repository and 50 a file; a line is cut at 400 characters; 5 seconds and 1 MB a repository; 30 searches a minute for one person or agent (`SEARCH_RATE_LIMIT`) |
 | Model check | `INVARIANTS.md` up to 64 KB and a diff up to 400 KB, else nothing is sent; at most 20 findings a revision; a summary of 1,500 characters and a finding of 500; one check a revision; a busy provider is asked 3 times; an answer is waited for 5 minutes |
 | Model suggestion for conflicts | 200,000 characters of conflicts, else nothing is sent; 50,000 characters of lines a conflict; asked once for the same two commits |
@@ -5560,6 +5563,9 @@ fetches the repository into the mirror, finds where the branch left its target, 
 - Every revision is pinned under `refs/vintage/`, so its commits stay readable after the branch is deleted on
   GitHub.
 - Git runs with a clean environment, a timeout and a cap on its output, and reads no personal configuration.
+- Git's use of memory is bounded, whatever the size of the repository, and it never repacks a mirror by itself. The
+  worker does: once an hour it looks at every mirror and repacks, one at a time, those that have collected more
+  than 20 packs or 5,000 loose objects. Reviews are read and fetched meanwhile.
 
 **The web process and the worker must see the same mirror directory**: one volume when they run in different
 containers, a shared filesystem on different machines. A lost mirror is fetched again; only a revision whose
@@ -5658,7 +5664,7 @@ flowchart TD
 | Process | Does | Keeps state |
 | --- | --- | --- |
 | `vintage-server web` | Pages, the MCP server and the JSON API for agents, the webhook address | No |
-| `vintage-server worker` | Every Git and GitHub operation: syncing, reading revisions, the landing queues, mirroring pull requests, polling; posting to Slack and removing old notifications | No |
+| `vintage-server worker` | Every Git and GitHub operation: syncing, reading revisions, the landing queues, mirroring pull requests, polling, repacking the mirrors; posting to Slack and removing old notifications | No |
 | `vintage-server migrate` | Applies pending database migrations and exits | No |
 
 Neither long-lived process keeps state of its own, so any number of each may run.

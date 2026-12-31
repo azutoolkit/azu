@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.3.8">
+<meta name="crystal_docs.project_version" content="2.3.9">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::DeviceCodeData - authly 2.3.8</title>
+  <title>Authly::DeviceCodeData - authly 2.3.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.3.8
+        2.3.9
       </span>
     </div>
   </div>
@@ -778,7 +778,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28device_code%3AString%2Cuser_code%3AString%2Cclient_id%3AString%2Cscope%3AString%2Cexpires_at%3ATime%2Cinterval%3AInt32%3D5%2Cverified%3ABool%3Dfalse%2Cuser_id%3ANil%7CString%3Dnil%2Clast_polled_at%3ATime%7CNil%3Dnil%2Cdenied%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(device_code : String, user_code : String, client_id : String, scope : String, expires_at : Time, interval : Int32 = <span class="n">5</span>, verified : Bool = <span class="n">false</span>, user_id : Nil | String = <span class="n">nil</span>, last_polled_at : Time | Nil = <span class="n">nil</span>, denied : Bool = <span class="n">false</span>)</a>
+        <a href="#new%28device_code%3AString%2Cuser_code%3AString%2Cclient_id%3AString%2Cscope%3AString%2Cexpires_at%3ATime%2Cinterval%3AInt32%3D5%2Cverified%3ABool%3Dfalse%2Cuser_id%3ANil%7CString%3Dnil%2Clast_polled_at%3ATime%7CNil%3Dnil%2Cdenied%3ABool%3Dfalse%2Cresources%3ANil%7CArray%28String%29%3Dnil%2Ctoken_expires_at%3ATime%7CNil%3Dnil%2Cdpop_jkt%3ANil%7CString%3Dnil%29-class-method" class="signature"><strong>.new</strong>(device_code : String, user_code : String, client_id : String, scope : String, expires_at : Time, interval : Int32 = <span class="n">5</span>, verified : Bool = <span class="n">false</span>, user_id : Nil | String = <span class="n">nil</span>, last_polled_at : Time | Nil = <span class="n">nil</span>, denied : Bool = <span class="n">false</span>, resources : Nil | Array(String) = <span class="n">nil</span>, token_expires_at : Time | Nil = <span class="n">nil</span>, dpop_jkt : Nil | String = <span class="n">nil</span>)</a>
         
       </li>
     
@@ -845,6 +845,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#dpop_jkt%3AString%7CNil-instance-method" class="signature"><strong>#dpop_jkt</strong> : String | Nil</a>
+        
+          <div class="summary"><p>The thumbprint of the key the device proved to hold when it asked (RFC 9449): only a proof by it redeems the code.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#dpop_jkt%3D%28dpop_jkt%3AString%7CNil%29-instance-method" class="signature"><strong>#dpop_jkt=</strong>(dpop_jkt : String | Nil)</a>
+        
+          <div class="summary"><p>The thumbprint of the key the device proved to hold when it asked (RFC 9449): only a proof by it redeems the code.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#expired%3F%3ABool-instance-method" class="signature"><strong>#expired?</strong> : Bool</a>
         
       </li>
@@ -884,12 +898,40 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#resources%3AArray%28String%29%7CNil-instance-method" class="signature"><strong>#resources</strong> : Array(String) | Nil</a>
+        
+          <div class="summary"><p>What the token is for (RFC 8707): the resources the device asked for, or the ones whoever approved it settled on.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#resources%3D%28resources%3AArray%28String%29%7CNil%29-instance-method" class="signature"><strong>#resources=</strong>(resources : Array(String) | Nil)</a>
+        
+          <div class="summary"><p>What the token is for (RFC 8707): the resources the device asked for, or the ones whoever approved it settled on.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#scope%3AString-instance-method" class="signature"><strong>#scope</strong> : String</a>
         
       </li>
     
       <li class="entry-summary">
         <a href="#scope%3D%28scope%3AString%29-instance-method" class="signature"><strong>#scope=</strong>(scope : String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#token_expires_at%3ATime%7CNil-instance-method" class="signature"><strong>#token_expires_at</strong> : Time | Nil</a>
+        
+          <div class="summary"><p>When the token must end, set with the approval.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#token_expires_at%3D%28token_expires_at%3ATime%7CNil%29-instance-method" class="signature"><strong>#token_expires_at=</strong>(token_expires_at : Time | Nil)</a>
+        
+          <div class="summary"><p>When the token must end, set with the approval.</p></div>
         
       </li>
     
@@ -993,12 +1035,12 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(device_code:String,user_code:String,client_id:String,scope:String,expires_at:Time,interval:Int32=5,verified:Bool=false,user_id:Nil|String=nil,last_polled_at:Time|Nil=nil,denied:Bool=false)-class-method">
+    <div class="entry-detail" id="new(device_code:String,user_code:String,client_id:String,scope:String,expires_at:Time,interval:Int32=5,verified:Bool=false,user_id:Nil|String=nil,last_polled_at:Time|Nil=nil,denied:Bool=false,resources:Nil|Array(String)=nil,token_expires_at:Time|Nil=nil,dpop_jkt:Nil|String=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(device_code : String, user_code : String, client_id : String, scope : String, expires_at : Time, interval : Int32 = <span class="n">5</span>, verified : Bool = <span class="n">false</span>, user_id : Nil | String = <span class="n">nil</span>, last_polled_at : Time | Nil = <span class="n">nil</span>, denied : Bool = <span class="n">false</span>)
+        def self.<strong>new</strong>(device_code : String, user_code : String, client_id : String, scope : String, expires_at : Time, interval : Int32 = <span class="n">5</span>, verified : Bool = <span class="n">false</span>, user_id : Nil | String = <span class="n">nil</span>, last_polled_at : Time | Nil = <span class="n">nil</span>, denied : Bool = <span class="n">false</span>, resources : Nil | Array(String) = <span class="n">nil</span>, token_expires_at : Time | Nil = <span class="n">nil</span>, dpop_jkt : Nil | String = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28device_code%3AString%2Cuser_code%3AString%2Cclient_id%3AString%2Cscope%3AString%2Cexpires_at%3ATime%2Cinterval%3AInt32%3D5%2Cverified%3ABool%3Dfalse%2Cuser_id%3ANil%7CString%3Dnil%2Clast_polled_at%3ATime%7CNil%3Dnil%2Cdenied%3ABool%3Dfalse%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28device_code%3AString%2Cuser_code%3AString%2Cclient_id%3AString%2Cscope%3AString%2Cexpires_at%3ATime%2Cinterval%3AInt32%3D5%2Cverified%3ABool%3Dfalse%2Cuser_id%3ANil%7CString%3Dnil%2Clast_polled_at%3ATime%7CNil%3Dnil%2Cdenied%3ABool%3Dfalse%2Cresources%3ANil%7CArray%28String%29%3Dnil%2Ctoken_expires_at%3ATime%7CNil%3Dnil%2Cdpop_jkt%3ANil%7CString%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
@@ -1145,6 +1187,44 @@
       </div>
     </div>
   
+    <div class="entry-detail" id="dpop_jkt:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>dpop_jkt</strong> : String | Nil
+
+        <a class="method-permalink" href="#dpop_jkt%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The thumbprint of the key the device proved to hold when it asked (RFC 9449): only a proof by it redeems the code.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="dpop_jkt=(dpop_jkt:String|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>dpop_jkt=</strong>(dpop_jkt : String | Nil)
+
+        <a class="method-permalink" href="#dpop_jkt%3D%28dpop_jkt%3AString%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The thumbprint of the key the device proved to hold when it asked (RFC 9449): only a proof by it redeems the code.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="expired?:Bool-instance-method">
       <div class="signature">
         
@@ -1253,6 +1333,46 @@
       </div>
     </div>
   
+    <div class="entry-detail" id="resources:Array(String)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>resources</strong> : Array(String) | Nil
+
+        <a class="method-permalink" href="#resources%3AArray%28String%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What the token is for (RFC 8707): the resources the device asked for, or the ones whoever approved it settled on.
+The device may narrow them when it redeems the code, never widen them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="resources=(resources:Array(String)|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>resources=</strong>(resources : Array(String) | Nil)
+
+        <a class="method-permalink" href="#resources%3D%28resources%3AArray%28String%29%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What the token is for (RFC 8707): the resources the device asked for, or the ones whoever approved it settled on.
+The device may narrow them when it redeems the code, never widen them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="scope:String-instance-method">
       <div class="signature">
         
@@ -1274,6 +1394,46 @@
 
         <a class="method-permalink" href="#scope%3D%28scope%3AString%29-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="token_expires_at:Time|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>token_expires_at</strong> : Time | Nil
+
+        <a class="method-permalink" href="#token_expires_at%3ATime%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>When the token must end, set with the approval. The token then lives until this time, whatever <code>access_ttl</code> says,
+and comes without a refresh token: nothing outlives the approval. Nil: an ordinary token.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="token_expires_at=(token_expires_at:Time|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>token_expires_at=</strong>(token_expires_at : Time | Nil)
+
+        <a class="method-permalink" href="#token_expires_at%3D%28token_expires_at%3ATime%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>When the token must end, set with the approval. The token then lives until this time, whatever <code>access_ttl</code> says,
+and comes without a refresh token: nothing outlives the approval. Nil: an ordinary token.</p>
+        </div>
       
       <br/>
       <div>

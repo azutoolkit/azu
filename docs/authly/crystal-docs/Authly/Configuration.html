@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.3.8">
+<meta name="crystal_docs.project_version" content="2.3.9">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::Configuration - authly 2.3.8</title>
+  <title>Authly::Configuration - authly 2.3.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.3.8
+        2.3.9
       </span>
     </div>
   </div>
@@ -1090,6 +1090,20 @@
     
       <li class="entry-summary">
         <a href="#grant_types%3D%28grant_types%3AArray%28String%29%29-instance-method" class="signature"><strong>#grant_types=</strong>(grant_types : Array(String))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#introspection_username%3AProc%28String%2CString%7CNil%29%7CNil-instance-method" class="signature"><strong>#introspection_username</strong> : Proc(String, String | Nil) | Nil</a>
+        
+          <div class="summary"><p>What introspection calls the person behind a token (<code>username</code>, RFC 7662), by the token's <code>sub</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#introspection_username%3D%28introspection_username%3AProc%28String%2CString%7CNil%29%7CNil%29-instance-method" class="signature"><strong>#introspection_username=</strong>(introspection_username : Proc(String, String | Nil) | Nil)</a>
+        
+          <div class="summary"><p>What introspection calls the person behind a token (<code>username</code>, RFC 7662), by the token's <code>sub</code>.</p></div>
         
       </li>
     
@@ -2604,6 +2618,46 @@ counted (share it between nodes).</p>
 
         <a class="method-permalink" href="#grant_types%3D%28grant_types%3AArray%28String%29%29-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="introspection_username:Proc(String,String|Nil)|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>introspection_username</strong> : Proc(String, String | Nil) | Nil
+
+        <a class="method-permalink" href="#introspection_username%3AProc%28String%2CString%7CNil%29%7CNil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What introspection calls the person behind a token (<code>username</code>, RFC 7662), by the token's <code>sub</code>. Unset, or for
+nil, the answer has no name.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="introspection_username=(introspection_username:Proc(String,String|Nil)|Nil)-instance-method">
+      <div class="signature">
+        
+        def <strong>introspection_username=</strong>(introspection_username : Proc(String, String | Nil) | Nil)
+
+        <a class="method-permalink" href="#introspection_username%3D%28introspection_username%3AProc%28String%2CString%7CNil%29%7CNil%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What introspection calls the person behind a token (<code>username</code>, RFC 7662), by the token's <code>sub</code>. Unset, or for
+nil, the answer has no name.</p>
+        </div>
       
       <br/>
       <div>

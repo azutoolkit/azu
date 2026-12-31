@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.3.8">
+<meta name="crystal_docs.project_version" content="2.3.9">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::InMemoryStore - authly 2.3.8</title>
+  <title>Authly::InMemoryStore - authly 2.3.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.3.8
+        2.3.9
       </span>
     </div>
   </div>
@@ -718,6 +718,18 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Keeps tokens and revocations in this process, each for as long as it can matter: a token until its <code>exp</code>, a
+revocation given a TTL until that is over. A revocation without one, and a token without <code>exp</code>, are kept for good.</p>
+
 
 
 
@@ -766,6 +778,30 @@
 
 
 
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="SWEEP_THRESHOLD">
+        <strong>SWEEP_THRESHOLD</strong> = <code><span class="n">256</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>What is over is removed when the store has grown to this many records, and then each time it has doubled what
+was left: at most half of what is kept is over, and a write costs the same whatever the size.</p>
+      </dd>
+      
+    
+  </dl>
+
 
 
   
@@ -781,8 +817,6 @@
     
       <li class="entry-summary">
         <a href="#new-class-method" class="signature"><strong>.new</strong></a>
-        
-          <div class="summary"><p>Use a set to track revoked tokens by their jti</p></div>
         
       </li>
     
@@ -805,6 +839,13 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method" class="signature"><strong>#consume</strong>(token_id : String, ttl : Time::Span) : Bool</a>
+        
+          <div class="summary"><p><code><a href="../Authly/InMemoryStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> for a credential that only lives <code>ttl</code>: the record can be forgotten afterwards.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#consume%28token_id%3AString%29%3ABool-instance-method" class="signature"><strong>#consume</strong>(token_id : String) : Bool</a>
         
           <div class="summary"><p>Revoke <code>token_id</code> and report whether this call was the one that revoked it, so a one-time credential can be redeemed by exactly one of several concurrent requests.</p></div>
@@ -824,9 +865,16 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#revoke%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#revoke</strong>(token_id : String, ttl : Time::Span)</a>
+        
+          <div class="summary"><p>Revoke <code>token_id</code> for <code>ttl</code> only: the revocation can be forgotten afterwards, because everything it covers has expired by then (the family of a refresh token is revoked for <code>refresh_ttl</code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#revoke%28token_id%3AString%29-instance-method" class="signature"><strong>#revoke</strong>(token_id : String)</a>
         
-          <div class="summary"><p>Method to revoke a token by its jti</p></div>
+          <div class="summary"><p>Method to revoke a token by its jti.</p></div>
         
       </li>
     
@@ -834,6 +882,13 @@
         <a href="#revoked%3F%28token_id%3AString%29%3ABool-instance-method" class="signature"><strong>#revoked?</strong>(token_id : String) : Bool</a>
         
           <div class="summary"><p>Method to check if a token's jti has been revoked</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#size%3AInt32-instance-method" class="signature"><strong>#size</strong> : Int32</a>
+        
+          <div class="summary"><p>How many tokens and revocations are kept.</p></div>
         
       </li>
     
@@ -910,6 +965,25 @@
 
       
 
+  <h3>Class methods inherited from module <code><a href="../Authly/TokenStore.html">Authly::TokenStore</a></code></h3>
+  
+  
+    <a href="../Authly/TokenStore.html#consume%28store%3ATokenStore%2Ctoken_id%3AString%2Cexp%3AJSON%3A%3AAny%7CNil%29%3ABool-class-method" class="tooltip">
+      <span>consume(store : TokenStore, token_id : String, exp : JSON::Any | Nil) : Bool</span>
+    consume</a>, 
+    
+  
+    <a href="../Authly/TokenStore.html#revoke%28store%3ATokenStore%2Ctoken_id%3AString%2Cexp%3AJSON%3A%3AAny%7CNil%29-class-method" class="tooltip">
+      <span>revoke(store : TokenStore, token_id : String, exp : JSON::Any | Nil)</span>
+    revoke</a>, 
+    
+  
+    <a href="../Authly/TokenStore.html#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method" class="tooltip">
+      <span>ttl(exp : JSON::Any | Nil) : Time::Span | Nil</span>
+    ttl</a>
+    
+  
+
 
       
 
@@ -961,11 +1035,6 @@
         <a class="method-permalink" href="#new-class-method">#</a>
       </div>
       
-        <div class="doc">
-          
-          <p>Use a set to track revoked tokens by their jti</p>
-        </div>
-      
       <br/>
       <div>
         
@@ -987,6 +1056,30 @@
 </a>
     Instance Method Detail
   </h2>
+  
+    <div class="entry-detail" id="consume(token_id:String,ttl:Time::Span):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>consume</strong>(token_id : String, ttl : Time::Span) : Bool
+
+        <a class="method-permalink" href="#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Authly/TokenStore.html">Authly::TokenStore</a>
+            </div>
+          
+          <p><code><a href="../Authly/InMemoryStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> for a credential that only lives <code>ttl</code>: the record can be forgotten afterwards. The default ignores
+the TTL; a store that expires keys (Redis <code>SET key 1 NX EX ttl</code>) should override it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
   
     <div class="entry-detail" id="consume(token_id:String):Bool-instance-method">
       <div class="signature">
@@ -1047,6 +1140,32 @@ operation (for Redis, <code>SET NX</code>).</p>
       </div>
     </div>
   
+    <div class="entry-detail" id="revoke(token_id:String,ttl:Time::Span)-instance-method">
+      <div class="signature">
+        
+        def <strong>revoke</strong>(token_id : String, ttl : Time::Span)
+
+        <a class="method-permalink" href="#revoke%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../Authly/TokenStore.html">Authly::TokenStore</a>
+            </div>
+          
+          <p>Revoke <code>token_id</code> for <code>ttl</code> only: the revocation can be forgotten afterwards, because everything it covers has
+expired by then (the family of a refresh token is revoked for <code>refresh_ttl</code>). A store that can expire keys
+(Redis <code>SET key 1 EX ttl</code>) should override this so the revocation set does not grow forever; the default
+keeps the revocation until the store drops it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="revoke(token_id:String)-instance-method">
       <div class="signature">
         
@@ -1057,7 +1176,7 @@ operation (for Redis, <code>SET NX</code>).</p>
       
         <div class="doc">
           
-          <p>Method to revoke a token by its jti</p>
+          <p>Method to revoke a token by its jti. The revocation of a token kept here is not needed once that has expired.</p>
         </div>
       
       <br/>
@@ -1077,6 +1196,25 @@ operation (for Redis, <code>SET NX</code>).</p>
         <div class="doc">
           
           <p>Method to check if a token's jti has been revoked</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="size:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>size</strong> : Int32
+
+        <a class="method-permalink" href="#size%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>How many tokens and revocations are kept.</p>
         </div>
       
       <br/>

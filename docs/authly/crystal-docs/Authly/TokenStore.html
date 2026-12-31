@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="2.3.8">
+<meta name="crystal_docs.project_version" content="2.3.9">
 <meta name="crystal_docs.project_name" content="authly">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="authly">
-  <title>Authly::TokenStore - authly 2.3.8</title>
+  <title>Authly::TokenStore - authly 2.3.9</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        2.3.8
+        2.3.9
       </span>
     </div>
   </div>
@@ -776,11 +776,67 @@ an unknown token does not let clients make the server answer 503.</p>
 
 
 
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="KEPT_AFTER">
+        <strong>KEPT_AFTER</strong> = <code><span class="n">1</span>.minute</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>A record about a token is kept this much longer than the token, for clocks that differ.</p>
+      </dd>
+      
+    
+  </dl>
+
 
 
   
 
   
+  <h2>
+    <a id="class-method-summary" class="anchor" href="#class-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#consume%28store%3ATokenStore%2Ctoken_id%3AString%2Cexp%3AJSON%3A%3AAny%7CNil%29%3ABool-class-method" class="signature"><strong>.consume</strong>(store : TokenStore, token_id : String, exp : JSON::Any | Nil) : Bool</a>
+        
+          <div class="summary"><p><code><a href="../Authly/TokenStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> in <code><a href="../Authly/TokenStore.html#store%28token_id%3AString%2Cpayload%29-instance-method">#store</a></code>, likewise.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#revoke%28store%3ATokenStore%2Ctoken_id%3AString%2Cexp%3AJSON%3A%3AAny%7CNil%29-class-method" class="signature"><strong>.revoke</strong>(store : TokenStore, token_id : String, exp : JSON::Any | Nil)</a>
+        
+          <div class="summary"><p>Revokes the token <code>token_id</code> in <code><a href="../Authly/TokenStore.html#store%28token_id%3AString%2Cpayload%29-instance-method">#store</a></code>, for as long as a token that expires at <code>exp</code> can still be presented.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method" class="signature"><strong>.ttl</strong>(exp : JSON::Any | Nil) : Time::Span | Nil</a>
+        
+          <div class="summary"><p>How long a record about a token that expires at <code>exp</code> has to be kept; nil when it does not say.</p></div>
+        
+      </li>
+    
+  </ul>
+
 
   
 
@@ -798,7 +854,7 @@ an unknown token does not let clients make the server answer 503.</p>
       <li class="entry-summary">
         <a href="#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method" class="signature"><strong>#consume</strong>(token_id : String, ttl : Time::Span) : Bool</a>
         
-          <div class="summary"><p><code><a href="../Authly/TokenStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> for a credential that only lives <code>ttl</code>: the record can be forgotten afterwards.</p></div>
+          <div class="summary"><p><code><a href="../Authly/TokenStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> for a credential that only lives <code><a href="../Authly/TokenStore.html#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method">.ttl</a></code>: the record can be forgotten afterwards.</p></div>
         
       </li>
     
@@ -817,7 +873,7 @@ an unknown token does not let clients make the server answer 503.</p>
       <li class="entry-summary">
         <a href="#revoke%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29-instance-method" class="signature"><strong>#revoke</strong>(token_id : String, ttl : Time::Span)</a>
         
-          <div class="summary"><p>Revoke <code>token_id</code> for <code>ttl</code> only: the revocation can be forgotten afterwards, because everything it covers has expired by then (the family of a refresh token is revoked for <code>refresh_ttl</code>).</p></div>
+          <div class="summary"><p>Revoke <code>token_id</code> for <code><a href="../Authly/TokenStore.html#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method">.ttl</a></code> only: the revocation can be forgotten afterwards, because everything it covers has expired by then (the family of a refresh token is revoked for <code>refresh_ttl</code>).</p></div>
         
       </li>
     
@@ -852,6 +908,73 @@ an unknown token does not let clients make the server answer 503.</p>
   
 
   
+  <h2>
+    <a id="class-method-detail" class="anchor" href="#class-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Class Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="consume(store:TokenStore,token_id:String,exp:JSON::Any|Nil):Bool-class-method">
+      <div class="signature">
+        
+        def self.<strong>consume</strong>(store : <a href="../Authly/TokenStore.html">TokenStore</a>, token_id : String, exp : JSON::Any | Nil) : Bool
+
+        <a class="method-permalink" href="#consume%28store%3ATokenStore%2Ctoken_id%3AString%2Cexp%3AJSON%3A%3AAny%7CNil%29%3ABool-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><code><a href="../Authly/TokenStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> in <code><a href="../Authly/TokenStore.html#store%28token_id%3AString%2Cpayload%29-instance-method">#store</a></code>, likewise.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="revoke(store:TokenStore,token_id:String,exp:JSON::Any|Nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>revoke</strong>(store : <a href="../Authly/TokenStore.html">TokenStore</a>, token_id : String, exp : JSON::Any | Nil)
+
+        <a class="method-permalink" href="#revoke%28store%3ATokenStore%2Ctoken_id%3AString%2Cexp%3AJSON%3A%3AAny%7CNil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Revokes the token <code>token_id</code> in <code><a href="../Authly/TokenStore.html#store%28token_id%3AString%2Cpayload%29-instance-method">#store</a></code>, for as long as a token that expires at <code>exp</code> can still be presented.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="ttl(exp:JSON::Any|Nil):Time::Span|Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>ttl</strong>(exp : JSON::Any | Nil) : Time::Span | Nil
+
+        <a class="method-permalink" href="#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>How long a record about a token that expires at <code>exp</code> has to be kept; nil when it does not say.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
 
   
 
@@ -875,7 +998,7 @@ an unknown token does not let clients make the server answer 503.</p>
       
         <div class="doc">
           
-          <p><code><a href="../Authly/TokenStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> for a credential that only lives <code>ttl</code>: the record can be forgotten afterwards. The default ignores
+          <p><code><a href="../Authly/TokenStore.html#consume%28token_id%3AString%2Cttl%3ATime%3A%3ASpan%29%3ABool-instance-method">#consume</a></code> for a credential that only lives <code><a href="../Authly/TokenStore.html#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method">.ttl</a></code>: the record can be forgotten afterwards. The default ignores
 the TTL; a store that expires keys (Redis <code>SET key 1 NX EX ttl</code>) should override it.</p>
         </div>
       
@@ -931,7 +1054,7 @@ operation (for Redis, <code>SET NX</code>).</p>
       
         <div class="doc">
           
-          <p>Revoke <code>token_id</code> for <code>ttl</code> only: the revocation can be forgotten afterwards, because everything it covers has
+          <p>Revoke <code>token_id</code> for <code><a href="../Authly/TokenStore.html#ttl%28exp%3AJSON%3A%3AAny%7CNil%29%3ATime%3A%3ASpan%7CNil-class-method">.ttl</a></code> only: the revocation can be forgotten afterwards, because everything it covers has
 expired by then (the family of a refresh token is revoked for <code>refresh_ttl</code>). A store that can expire keys
 (Redis <code>SET key 1 EX ttl</code>) should override this so the revocation set does not grow forever; the default
 keeps the revocation until the store drops it.</p>

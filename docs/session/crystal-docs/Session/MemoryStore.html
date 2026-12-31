@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.1.4">
+<meta name="crystal_docs.project_version" content="1.1.5">
 <meta name="crystal_docs.project_name" content="session">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="session">
-  <title>Session::MemoryStore(T) - session 1.1.4</title>
+  <title>Session::MemoryStore(T) - session 1.1.5</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.1.4
+        1.1.5
       </span>
     </div>
   </div>
@@ -441,6 +441,31 @@
 
 
 
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="SWEEP_THRESHOLD">
+        <strong>SWEEP_THRESHOLD</strong> = <code><span class="n">256</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>Expired sessions are removed when the store has grown to this many, and then each time it has doubled what was
+left. A visitor who never comes back is never looked up again, so nothing else would remove their session.
+At most half of what is kept has expired, and storing a session costs the same whatever the size.</p>
+      </dd>
+      
+    
+  </dl>
+
 
 
   
@@ -511,7 +536,7 @@
       <li class="entry-summary">
         <a href="#cleanup_expired-instance-method" class="signature"><strong>#cleanup_expired</strong></a>
         
-          <div class="summary"><p>Clean up expired sessions</p></div>
+          <div class="summary"><p>Clean up expired sessions (done by itself as the store grows)</p></div>
         
       </li>
     
@@ -955,7 +980,7 @@
       
         <div class="doc">
           
-          <p>Clean up expired sessions</p>
+          <p>Clean up expired sessions (done by itself as the store grows)</p>
         </div>
       
       <br/>
