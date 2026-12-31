@@ -134,6 +134,7 @@ module Azu
       with_monitor = handlers.dup
       # after the request id, which the traces are found by
       with_monitor.insert((handlers.index(Handler::RequestId) || -1) + 1, monitor)
+      @config.handlers = with_monitor if @config.handlers == handlers # the dashboard says from them whether requests are recorded
       previous_def(with_monitor)
     end
 
@@ -149,6 +150,7 @@ module Azu
       previous_def(http, handlers)
     rescue ex
       close_remote_dashboard("stopped")
+      @config.performance_monitor.try(&.next=(nil)) # so that `start` can be called again
       raise ex
     end
 

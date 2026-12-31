@@ -163,7 +163,9 @@ describe Azu::Dev::Remote do
       token = pair.token
       session = site.ask("POST", "/session", token)
       {session.status_code, JSON.parse(session.body)["person"].as_s}.should eq({201, "ana"})
-      site.ask("GET", "/dev-dashboard", token).body.should contain "Read-only for ana"
+      page = site.ask("GET", "/dev-dashboard", token).body
+      page.should contain "Read-only for ana"
+      page.should_not contain "Requests are not recorded"
       details = site.events.first.details
       {details["approver"], details["reason"], details["ticket"]}.should eq({"sam", "Checkout answers 500", "OPS-7"})
 
