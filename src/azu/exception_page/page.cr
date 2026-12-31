@@ -30,7 +30,8 @@ module Azu
     getter report : Report
     getter occurrence : Occurrence?
 
-    def initialize(@report : Report, @occurrence : Occurrence? = nil)
+    # *remote* leaves out what belongs to the machine: its environment variables, directory and process. For a reader elsewhere.
+    def initialize(@report : Report, @occurrence : Occurrence? = nil, @remote : Bool = false)
     end
 
     # The page for `exception` while serving `context`. Query parameters, headers and cookies are redacted with
@@ -443,21 +444,27 @@ module Azu
             fact "Azu", Azu::VERSION
             fact "Crystal", Crystal::VERSION
             fact "Environment", config.env.to_s
-            fact "Process", Process.pid.to_s
-            fact "Working directory", Dir.current
+            unless @remote
+              fact "Process", Process.pid.to_s
+              fact "Working directory", Dir.current
+            end
             fact "Fingerprint", report.fingerprint
             fact "Recorded at", report.timestamp.to_rfc3339
           end
         end
-        card "Environment variables", "config", meta: "redacted" do
-          details class: "azx-env" do
-            summary "Show #{CachedEnvironment.get.size} variables"
-            data_table "Environment variables", ["Name", "Value"] do
-              CachedEnvironment.get.to_a.sort_by!(&.[0]).each do |name, value|
-                tr do
-                  td name, class: "azd-mono"
-                  td value, class: "azd-mono azd-wrap"
-                end
+        render_variables unless @remote
+      end
+    end
+
+    private def render_variables : Nil
+      card "Environment variables", "config", meta: "redacted" do
+        details class: "azx-env" do
+          summary "Show #{CachedEnvironment.get.size} variables"
+          data_table "Environment variables", ["Name", "Value"] do
+            CachedEnvironment.get.to_a.sort_by!(&.[0]).each do |name, value|
+              tr do
+                td name, class: "azd-mono"
+                td value, class: "azd-mono azd-wrap"
               end
             end
           end

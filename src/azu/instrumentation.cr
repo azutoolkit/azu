@@ -73,7 +73,9 @@ module Azu
       error_code : String?,
       duration : Time::Span,
       request_id : String?,
-      client_address : String? = nil do
+      client_address : String? = nil,
+      # What else is known of it: for a session of the remote dashboard, who approved it and why.
+      details : Hash(String, String) = {} of String => String do
       # The agent that made the request, when an agent made it (`Auth::Principal#agent?`).
       def agent_id : String?
         principal.as?(Auth::Agent).try(&.agent_id)

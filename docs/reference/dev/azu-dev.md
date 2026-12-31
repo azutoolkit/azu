@@ -221,6 +221,8 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
   something changes at least every two minutes. Pass `moving:` when work goes on between two steps too. *Replay* plays
   the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
+* `remote: true` also shows the panel on the [remote dashboard](remote-dashboard.md) of a deployed app, where its buttons do
+  nothing. Say it only when `content` shows no secret and nobody's data: Azu cannot clean what your code draws.
 
 The runners, the panels' buttons, [inbound mail by hand](#inbound-mail-by-hand), signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no

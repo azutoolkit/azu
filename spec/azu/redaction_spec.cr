@@ -34,6 +34,8 @@ describe Azu::Redaction do
       "sent Bearer abc.def.ghi"                                        => "sent Bearer [FILTERED]",
       "Key (email)=(ada@example.com) already exists"                   => "Key (email)=([value]) already exists",
       "Invalid name 'Ada'"                                             => "Invalid name [value]",
+      "User O'Brien has no plan 'gold for Ada'"                        => "User O'Brien has no plan [value]",
+      "password='it' was cut: 'Ada Lovelace"                           => "password=[FILTERED] was cut: [value]",
       "card 4111 1111 1111 1111 declined"                              => "card [number] declined",
       "https://ada:hunter2@db.example.com/app"                         => "https://ada:[address]",
       "refused eyJhbGciOiJIUzI1NiJ9abcdef"                             => "refused [key]",
@@ -46,10 +48,19 @@ describe Azu::Redaction do
       end
     end
 
+    it "leaves nothing of a quoted value that is longer than what is read" do
+      Azu::Redaction.text("Invalid payload: \"Ada Lovelace #{"z " * 1000}\"").should eq "Invalid payload: [value]"
+    end
+
     it "is bounded, and takes a message that is not UTF-8" do
       Azu::Redaction.text("a " * 2000).size.should be <= 500
       Azu::Redaction.text(String.new(Bytes[0x61, 0xff, 0x62])).should_not be_empty
     end
+  end
+
+  it "keeps an id of a request that looks like one" do
+    Azu::Redaction.id("5f0c-ab_1.2:3").should eq "5f0c-ab_1.2:3"
+    {"ada@example.com", "a b", "a\n", "", "x" * 65}.each { |id| Azu::Redaction.id(id).should eq "[value]" }
   end
 
   it "keeps the namespace of a cache key only" do
@@ -76,6 +87,16 @@ describe Azu::QueryAnalysis do
       it "is #{shape.inspect}" do
         Azu::QueryAnalysis.shape(sql).should eq shape
       end
+    end
+
+    it "reads statements of any length" do
+      long = "ada ''lives'' " * 40_000
+      {"'#{long}'", "E'#{long}'", "$$#{long}$$", "/*#{long}*/ 1", "(#{"1, " * 200_000}1)"}.each do |literal|
+        shape = Azu::QueryAnalysis.shape("SELECT * FROM t WHERE a IN (1) AND b = #{literal}")
+        shape.should start_with "SELECT * FROM t WHERE a IN (?) AND b ="
+        shape.should_not contain "ada"
+      end
+      Azu::QueryAnalysis.normalize("SELECT 1 WHERE a IN (#{"1, " * 200_000}1)").should eq "SELECT ? WHERE a IN (?)"
     end
 
     it "takes double quotes for a text on MySQL" do

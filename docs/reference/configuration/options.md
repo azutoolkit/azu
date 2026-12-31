@@ -445,7 +445,7 @@ These exist only after `require "azu/dev"`:
 | `audit.enabled?` | `Bool` | `false` | Enable `Auth::AuditHook` (automatically enabled when `on_audit` or `auth.enabled` is used) |
 | `audit.anonymous_rate_limit` | `Int32?` | `nil` | Optional cap on anonymous audit events per client IP per `anonymous_rate_window` |
 | `on_response(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::RequestEvent` (`method`, `route_pattern`, `path`, `status`, `duration`, `request_id`) after each response |
-| `on_audit(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::AuditEvent` (`action`, `method`, `route_pattern`, `path`, `principal`, `status`, `outcome`, `error_code`, `duration`, `request_id`, `client_address`) |
+| `on_audit(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::AuditEvent` (`action`, `method`, `route_pattern`, `path`, `principal`, `status`, `outcome`, `error_code`, `duration`, `request_id`, `client_address`, `details`) |
 
 ### Introspection
 

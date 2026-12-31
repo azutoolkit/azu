@@ -41,9 +41,10 @@ module Azu
     EMAIL  = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+/
     # `Key (email)=(ada@example.com) already exists`, of PostgreSQL.
     TUPLE = /=\s*\([^)]*\)/
+    # Without a closing quote it goes on to the end: the text may have been cut. An apostrophe within a word is no quote.
+    QUOTED = /"(?:[^"\\]|\\.)*(?:"|\\?\z)|(?<!\w)'(?:[^'\\]|\\.|'(?=\w))*(?:'|\\?\z)/
     # `password: "hunter2"`, `token=abc`, `"api_key" => "x"`.
-    NAMED  = /([\w-]+)(["']?\s*(?:=>|[=:])\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^\s,;&)}\]]+)/
-    QUOTED = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/
+    NAMED  = /([\w-]+)(["']?\s*(?:=>|[=:])\s*)(#{QUOTED}|[^\s,;&)}\]]+)/
     TOKEN  = /(?=[\w.+\/=-]*\d)(?=[\w.+\/=-]*[a-z])[\w.+\/=-]{20,}/i
     NUMBER = /\d(?:[ -]?\d){9,}/
     # The quoted name of a class says what failed; a quoted word may be anybody's.
@@ -66,6 +67,11 @@ module Azu
     # A file of the source, which is as long as a key and has digits when it names a line or a version.
     private def located?(token : String) : Bool
       token.includes?(".cr")
+    end
+
+    # A request's id, which a visitor may have made up: only one that has the form of an id.
+    def id(id : String) : String
+      id.size <= 64 && id.matches?(/\A[\w.:-]+\z/) ? id : VALUE
     end
 
     # The namespace of a cache key (`users:42:profile` is `users:[value]`).

@@ -16,7 +16,7 @@ require "./mail_preview_page"
 require "./panel"
 require "./cql_runner"
 require "./sql_box"
-require "./box_report"
+require "./dashboard_pages"
 
 module Azu
   module Handler
@@ -38,6 +38,7 @@ module Azu
     # ```
     class DevDashboard
       include HTTP::Handler
+      include DashboardPages
 
       DEFAULT_PATH = "/dev-dashboard"
 
@@ -99,8 +100,8 @@ module Azu
         when "#{@path}/features"         then change_feature(context)
         when "#{@path}/errors.json"      then respond_errors(context)
         when "#{@path}/catalog.json"     then respond_catalog(context)
-        when "#{@path}/catalog/box"      then respond_box(context, json: false)
-        when "#{@path}/catalog/box.json" then respond_box(context, json: true)
+        when "#{@path}/catalog/box"      then respond_box(context, box_stores, json: false)
+        when "#{@path}/catalog/box.json" then respond_box(context, box_stores, json: true)
         when "#{@path}/example.json"     then respond_example(context)
         when "#{@path}/traces.json"      then respond_traces(context)
         else
@@ -120,16 +121,6 @@ module Azu
         context.response.status_code = 500
         context.response.content_type = "text/plain"
         context.response.print("Dashboard Error: #{ex.message}")
-      end
-
-      # Mermaid (MIT, `dev_dashboard/vendor/`), which draws the Routes tab's pipeline flowchart. Served from here
-      # so the dashboard still makes no request outside the app; the browser keeps it for a day.
-      MERMAID = {{ read_file("#{__DIR__}/dev_dashboard/vendor/mermaid.min.js") }}
-
-      private def respond_script(context : HTTP::Server::Context, script : String) : Nil
-        context.response.content_type = "text/javascript; charset=utf-8"
-        context.response.headers["Cache-Control"] = "private, max-age=86400"
-        context.response.print(script)
       end
 
       # The dashboard shows request data, SQL and configuration: development only, whatever the handler list says.
@@ -176,30 +167,6 @@ module Azu
 
         context.response.content_type = "text/html; charset=utf-8"
         context.response.print(html_content)
-      end
-
-      # One kept error: its exception page (the report as it was recorded), or its report as JSON for `<id>.json` or
-      # an `Accept: application/json` client. An id no longer kept answers 404.
-      private def render_error(context : HTTP::Server::Context, id : String) : Nil
-        json = id.ends_with?(".json") || context.request.headers["Accept"]?.try(&.includes?("application/json")) || false
-        return if page_refused?(context, json)
-
-        report = @errors.report(id.rchop(".json"))
-        unless report
-          return respond_json(context, 404, {error: "This error is no longer kept: the dashboard keeps the latest #{ErrorStore::MAX_REPORTS}"}) if json
-          context.response.status_code = 404
-          context.response.content_type = "text/html; charset=utf-8"
-          context.response.print(ExceptionPage::Missing.new(@path, ErrorStore::MAX_REPORTS).render)
-          return
-        end
-
-        if json
-          context.response.content_type = "application/json"
-          context.response.print(report.to_json)
-        else
-          context.response.content_type = "text/html; charset=utf-8"
-          context.response.print(ExceptionPage.new(report, @errors.occurrence(report)).render)
-        end
       end
 
       # A preview of `azu/mail`, built anew; `part=body` is its HTML body alone, which the page frames. A preview that
@@ -271,73 +238,8 @@ module Azu
         respond_json(context, 500, {error: "#{ex.class.name}: #{ex.message}"})
       end
 
-      private def respond_html(context : HTTP::Server::Context, html : String) : Nil
-        context.response.content_type = "text/html; charset=utf-8"
-        context.response.print(html)
-      end
-
-      private def respond_text(context : HTTP::Server::Context, status : Int32, message : String) : Nil
-        context.response.status_code = status
-        context.response.content_type = "text/plain; charset=utf-8"
-        context.response.print(message)
-      end
-
-      # A trace's own page, or the same as JSON (`<id>.json`).
-      private def render_trace(context : HTTP::Server::Context, id : String) : Nil
-        json = id.ends_with?(".json")
-        return if page_refused?(context, json)
-
-        trace = Dev::TraceStore.instance.find(id.rchop(".json"))
-        context.response.status_code = 404 unless trace
-        if !json
-          context.response.content_type = "text/html; charset=utf-8"
-          context.response.print(Components::TracePage.new(trace, @path).render)
-        elsif trace
-          respond_json(context, 200, trace)
-        else
-          respond_json(context, 404, {error: "This trace is no longer kept"})
-        end
-      end
-
-      # The kept traces, newest first, without their operations.
-      private def respond_traces(context : HTTP::Server::Context) : Nil
-        return if page_refused?(context, json: true)
-        respond_json(context, 200, {v: 1, enabled: Dev::Traces.enabled?, traces: Dev::TraceStore.instance.traces.map(&.summary)})
-      end
-
-      # Everything known about one box of the architecture map, `?name=services/Orders`.
-      private def respond_box(context : HTTP::Server::Context, json : Bool) : Nil
-        return if page_refused?(context, json)
-        name = context.request.query_params["name"]? || ""
-        report = Dev::BoxReport.find(name, Dev::BoxReport::Stores.new(@metrics, queries: @queries, errors: @errors, jobs: @jobs))
-        context.response.status_code = 404 unless report
-        if !json
-          respond_html(context, Components::BoxPage.new(report, name, @path).render)
-        elsif report
-          respond_json(context, 200, report)
-        else
-          respond_json(context, 404, {error: "The architecture map has no box of this name"})
-        end
-      end
-
-      # What the app is made of, as `Dev::Catalog` describes it.
-      private def respond_catalog(context : HTTP::Server::Context) : Nil
-        return if page_refused?(context, json: true)
-        respond_json(context, 200, Dev::Catalog.new)
-      end
-
-      private def respond_errors(context : HTTP::Server::Context) : Nil
-        return if page_refused?(context, json: true)
-        respond_json(context, 200, @errors.groups.map { |group| group_json(group) })
-      end
-
-      private def group_json(group : ErrorStore::Group)
-        {
-          fingerprint: group.fingerprint, class: group.exception_class, message: group.message, location: group.location,
-          route: group.route, request: group.request_line, status: group.status, count: group.count,
-          first_seen: group.first_seen.to_rfc3339, last_seen: group.last_seen.to_rfc3339, latest_id: group.latest_id,
-          url: group.latest_id.try { |id| "#{@path}/errors/#{id}" },
-        }
+      private def box_stores : Dev::BoxReport::Stores
+        Dev::BoxReport::Stores.new(@metrics, queries: @queries, errors: @errors, jobs: @jobs)
       end
 
       PLAYGROUND_ROW_LIMIT = Dev::SQLBox::ROW_LIMIT
@@ -544,12 +446,6 @@ module Azu
         return false unless Azu.current_config.database.playground? && serving?
         address = context.request.remote_address
         address.is_a?(Socket::IPAddress) && address.loopback?
-      end
-
-      private def respond_json(context : HTTP::Server::Context, status : Int32, payload) : Nil
-        context.response.status_code = status
-        context.response.content_type = "application/json"
-        context.response.print(payload.to_json)
       end
     end
   end
