@@ -1,5 +1,5 @@
 name: azu
-version: 1.39.0
+version: 1.40.0
 authors:
   - Elias J. Perez <eliasjpr@gmail.com>
 crystal: '>= 1.22.1'
@@ -17,7 +17,7 @@ dependencies:
 development_dependencies:
   cql:
     github: azutoolkit/cql
-    version: ~> 1.0
+    version: ~> 1.4, >= 1.4.1
   joobq:
     github: azutoolkit/joobq
     version: ~> 0.9

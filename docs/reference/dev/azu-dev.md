@@ -57,6 +57,8 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
+| `GET {path}/mailbox/mail?id=<id>` | One [inbound mail](#inbound-mail-by-hand), for a browser on this machine; `part=text` shows its text, `part=body` is its HTML body alone |
+| `POST {path}/mailbox/receive`, `POST {path}/mailbox/again` | Processes a mail written in the Mailbox tab, or a kept one again |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
 | `GET {path}/mermaid.js` | The library that draws the middleware chart, so nothing is loaded from outside the app |
@@ -75,8 +77,24 @@ These tabs show the opt-in subsystems when the app loads them:
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](../api/mail.md#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Storage | The services [`azu/storage`](../api/storage.md) knows, how many files the tables of [`azu/storage/cql`](../api/storage-records.md) hold, their size, how many are variants and how many are attached to nothing (counted once a minute), the programs that variants, previews and analysis need and whether they are installed, and the last 100 uploads, downloads, deletions, variants, previews and analyses: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
-| Mailbox | The mail others send, kept by [`azu/mailbox/cql`](../api/mailbox.md#keep-mail): how many mails have each status, the routes in order (what each takes in words, such as "an address", and its mailbox), the 50 newest mails (id, time, provider, status, mailbox, size) and what happened in this process. It says when there is no route, when mails are not queued, and when some wait for too long. Never an address, a subject or the pattern of a route. A worker is another process, so its work shows within a minute. The count next to the tab is the mails that failed here | `Dev::MailboxStore.instance` (200 kept), filled from `Instrumentation.on_inbound_mail` in development, and the database |
+| Mailbox | The mail others send, kept by [`azu/mailbox/cql`](../api/mailbox.md#keep-mail): how many mails have each status, the routes in order (what each takes in words, such as "an address", and its mailbox), the 50 newest mails (id, time, provider, status, mailbox, size) and what happened in this process. It says when there is no route, when mails are not queued, and when some wait for too long. It [opens, writes and runs](#inbound-mail-by-hand) a mail. The tab itself has never an address, a subject or the pattern of a route. A worker is another process, so its work shows within a minute. The count next to the tab is the mails that failed here | `Dev::MailboxStore.instance` (200 kept), filled from `Instrumentation.on_inbound_mail` in development, and the database |
 | Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. It [switches and creates flags](#settings-and-flags) | `Instrumentation.feature_flags`, set by `azu/features` |
+
+### Inbound mail by hand
+
+The Mailbox tab does three things with [inbound mail](../api/mailbox.md), so you can try a mailbox without a mail provider:
+
+| Action | What happens |
+| --- | --- |
+| **Receive it** | Keeps the mail you wrote (from, to, subject and text, or a whole pasted message of up to 1 MB) with the provider `dashboard`, and has its mailbox process it before the answer comes. No job is queued. The same pasted message a second time is not processed: run the kept one again |
+| **Run again** | Has the mailbox process a kept mail once more, also a delivered or bounced one. A mail that is being processed is left alone |
+| **Open** | Shows the mail on a page of its own: headers, text, the names and sizes of its files, and its HTML in a sandboxed frame that runs no script and loads nothing from elsewhere, so its sender does not learn that you opened it. Pictures inside the message are shown up to 5 MB in all |
+
+This runs your code on the app's database. When `MAIL_URL` really sends, the tab says so and asks first, since an answer of your
+mailbox reaches the sender you wrote. What the mailbox raised is shown to you there; the log has its class only.
+
+Opening a mail needs a browser on the machine that runs the app, at `localhost` or a loopback address; the two actions also need
+the dashboard's own page (see [Access](#behavior)).
 
 ### Tools
 
@@ -203,7 +221,7 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
   the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
 
-The runners, the panels' buttons, signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
+The runners, the panels' buttons, [inbound mail by hand](#inbound-mail-by-hand), signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
 address of another machine in `X-Forwarded-For` or `Forwarded`. Everyone else gets `403`. That includes a browser outside
 the container the app runs in.

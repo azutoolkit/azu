@@ -6,7 +6,7 @@ description: "Build CQL models from request contracts, responses from models, an
 
 `require "azu/cql"` (opt-in, see [Database dashboard](../database-dashboard.md)) also connects Azu's request and
 response contracts to CQL models. It is plain compile-time code: no runtime reflection, no CQL patches beyond one
-method on `CQL::ActiveRecord::Validations`. Development and CI use released CQL 1.x (`~> 1.0`). The bridge mirrors public CQL types for applications that `include Azu`; private ORM helpers are deliberately excluded. The basic bridge still checks for the telemetry hooks introduced in 0.0.541; enabling request-cache diagnostics additionally requires the per-fiber tracker available in CQL 1.x. The dashboard keeps bound values and database error details out of what it shows unless `database.show_params` is on in development; hand-written SQL appears as written. See [what the tab shows of your data](../database-dashboard.md#what-the-tab-shows-of-your-data).
+method on `CQL::ActiveRecord::Validations`. Development and CI use released CQL 1.x (1.4.1 or newer). The bridge mirrors public CQL types for applications that `include Azu`; private ORM helpers are deliberately excluded. The basic bridge still checks for the telemetry hooks introduced in 0.0.541; enabling request-cache diagnostics additionally requires the per-fiber tracker available in CQL 1.x. The dashboard keeps bound values and database error details out of what it shows unless `database.show_params` is on in development; hand-written SQL appears as written. See [what the tab shows of your data](../database-dashboard.md#what-the-tab-shows-of-your-data).
 
 ```crystal
 require "sqlite3"
@@ -196,10 +196,10 @@ may see the success status and a truncated reply.
 
 SQLite lets one connection write at a time. A statement that finds the database locked is tried again until the
 connection's `busy_timeout` has passed (5 seconds by default, `c.sqlite.busy_timeout`), then raises
-`database is locked`. With `require "azu/cql"` only the fiber that waits is stopped. SQLite's own wait stops the whole
+`database is locked`. With CQL 1.4.0 or newer only the fiber that waits is stopped. SQLite's own wait stops the whole
 program, the fiber that holds the lock included (it is still used while a connection opens and switches the database to WAL).
 
-For that the bridge, or CQL itself in versions that do this, installs a busy handler on every SQLite connection that has a `busy_timeout`, so
+For that CQL installs a busy handler on every SQLite connection that has a `busy_timeout`, so
 `PRAGMA busy_timeout` reads `0`. Do not set the pragma yourself: it puts SQLite's own wait back. A transaction that
 reads first and writes later is still refused at once when another connection has written in between: run it again.
 

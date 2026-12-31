@@ -287,7 +287,7 @@ Outside development the dashboard passes `{path}/sql` and `{path}/data` on like 
   put `?sslmode=require` in the URL yourself.
 * **SQLite defaults.** For a `sqlite3://` URL taken from `CQL.config`, the `c.sqlite` settings (`journal_mode` WAL,
   `foreign_keys` on, `busy_timeout` 5000, `synchronous`, `cache_size`) are appended the same way, so the schema opens
-  connections the way `CQL.build_schema` does. For most statements `busy_timeout` stops only the fiber that waits
+  connections the way `CQL.build_schema` does. For most statements `busy_timeout` stops only the fiber that waits, with CQL 1.4.0 or newer
   ([Waiting for SQLite's lock](api/cql-bridge.md#waiting-for-sqlites-lock)). An explicit `uri` argument is used as given.
   Rows or fixtures that violate a foreign key fail with `FOREIGN KEY constraint failed`. Opt out with
   `CQL.configure { |c| c.sqlite.foreign_keys = false }` (or `busy_timeout`, `journal_mode`, ...), or per URL with
@@ -436,7 +436,7 @@ end
   open the dashboard at `localhost` or a loopback address only.
 * A table with no primary key has no order of its own unless you sort it, so its pages can repeat a row.
 * On PostgreSQL a dollar-quoted text (`$$...$$`) is refused: write it in single quotes.
-* `azu/cql` needs CQL 0.0.609 or newer, the version Azu's `shard.yml` asks for. The compile-time check is looser: it needs
+* `azu/cql` needs CQL 0.0.609 or newer; Azu's `shard.yml` asks for 1.4.1, which is what CI tests. The compile-time check is looser: it needs
   `CQL::Telemetry.subscribe_transactions` and `CQL::Schema#pool_stats`, which first shipped in 0.0.541, and an older
   release fails to compile with a message saying so. Some of the tab needs a newer CQL:
 
