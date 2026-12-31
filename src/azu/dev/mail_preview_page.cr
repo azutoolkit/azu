@@ -18,6 +18,7 @@ module Azu
 
       STYLES = <<-CSS
         .azx .azx-main { display: flex; }
+        .azx .azx-main > .azd-card { width: 100%; }
         .azd .azd-btn[aria-current] { border-color: currentColor; font-weight: 600; }
         .azd-mail-body { display: block; width: 100%; height: 70vh; margin-top: 12px; border: 0; background: #fff; }
         CSS
@@ -40,7 +41,7 @@ module Azu
             meta charset: "utf-8"
             meta name: "viewport", content: "width=device-width, initial-scale=1"
             meta name: "color-scheme", content: "dark light"
-            title "#{@name} preview"
+            title "#{@name} · Azu"
             link rel: "icon", href: "data:,"
             style { raw ExceptionPage::STYLES; raw ExceptionPage::PAGE_STYLES; raw STYLES }
           end
@@ -60,7 +61,7 @@ module Azu
 
       private def render_top : Nil
         header class: "azd-top" do
-          a href: "#{@dashboard}#mail", class: "azd-brand" do
+          a href: "#{@dashboard}##{tab}", class: "azd-brand" do
             icon "gem"
             text "Azu"
             span "Dev", class: "azd-brand-tag"
@@ -70,7 +71,7 @@ module Azu
 
       private def render_headers : Nil
         card "Message", "mail" do
-          @content.problem.try { |problem| paragraph { badge Status::Bad, "cannot be sent"; text " #{problem}" } }
+          @content.problem.try { |problem| render_problem(problem) }
           data_table "Headers", ["Header", "Value"] do
             @content.headers.each do |name, value|
               tr do
@@ -97,14 +98,26 @@ module Azu
           if @text
             div(class: "azd-code") { pre @content.text.to_s }
           else
-            iframe src: MailPreviewPage.path(@dashboard, @name, "body"), title: "HTML body of #{@name}", sandbox: "", class: "azd-mail-body"
+            iframe src: address("body"), title: "HTML body of #{@name}", sandbox: "", class: "azd-mail-body"
           end
         end
       end
 
       private def render_format(label : String, part : String, current : Bool) : Nil
-        address = MailPreviewPage.path(@dashboard, @name, part)
-        current ? a(label, href: address, class: "azd-btn", aria_current: "page") : a(label, href: address, class: "azd-btn")
+        current ? a(label, href: address(part), class: "azd-btn", aria_current: "page") : a(label, href: address(part), class: "azd-btn")
+      end
+
+      # The dashboard's tab this page belongs to.
+      private def tab : String
+        "mail"
+      end
+
+      private def address(part : String) : String
+        MailPreviewPage.path(@dashboard, @name, part)
+      end
+
+      private def render_problem(problem : String) : Nil
+        paragraph { badge Status::Bad, "cannot be sent"; text " #{problem}" }
       end
     end
   end

@@ -162,7 +162,7 @@ describe "Dev dashboard Mailbox tab" do
     Azu::Mailbox::InboundEmail.receive!(MAIL, "relay", "support@example.org").route
     html = panel
     html.should contain("MailboxTabSpec::Support")
-    html.should_not match(/example\.(org|com)|secretpattern|Topsecret/)
+    html.should_not match(/ada@example|support@example|b@example|secretpattern|Topsecret/)
     data = telemetry["mailbox"].to_json
     data.should contain("MailboxTabSpec::Support")
     data.should_not match(/example\.(org|com)|secretpattern|Topsecret/)

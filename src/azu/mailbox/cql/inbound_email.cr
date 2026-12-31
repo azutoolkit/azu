@@ -61,6 +61,14 @@ module Azu
       # The message is not parsed here, so nothing in it can keep it from being kept. Its `Message-ID` does not count: the
       # sender chooses it.
       def self.receive!(raw : Bytes | String, provider : String, recipient : String? = nil) : InboundEmail
+        email = keep(raw, provider, recipient)
+        email.arrived unless email.duplicate?
+        email
+      end
+
+      # :nodoc:
+      # `receive!` without a job for it.
+      def self.keep(raw : Bytes | String, provider : String, recipient : String? = nil) : InboundEmail
         bytes = raw.to_slice
         Mailbox.check_size!(bytes, Mailbox.config.limits)
         recipient = recipient.try { |address| Content.line(address.scrub).downcase.presence }
@@ -70,7 +78,6 @@ module Azu
           email = new(checksum, provider, recipient.try(&.[0, MAX_RECIPIENT]), bytes.size.to_i64)
           Mailbox.config.sources.keep(email, bytes)
           email.report(started)
-          email.arrived
           email
         end
       rescue ex : ::CQL::RecordNotUnique

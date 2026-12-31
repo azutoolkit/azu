@@ -1,14 +1,18 @@
 require "../mailbox_store"
+require "../inbound_mail_page"
 
 module Azu
   module Components
     module Dashboard
       # "Mailbox" tab: how far the mails `azu/mailbox/cql` keeps got, where the routes send them, and what happened in this
-      # process, from `Dev::MailboxStore`. No address, subject or pattern of a route reaches it.
+      # process, from `Dev::MailboxStore`. No address, subject or pattern of a route reaches it: what a mail says is on a page
+      # of its own (`Dev::InboundMailPage`). `dashboard.js` sends a mail written here to `<dashboard>/mailbox/receive`, and asks
+      # `<dashboard>/mailbox/again` to process a kept one once more.
       module MailboxSection
         MAILBOX_ROWS = 100
 
         abstract def mailbox : Dev::MailboxStore
+        abstract def path : String
 
         private def render_mailbox : Nil
           setup = Instrumentation.inbound_mail_setup.try(&.call(Azu.current_config))
@@ -21,7 +25,11 @@ module Azu
           kept = mailbox.kept
           render_mailbox_state(setup, kept)
           render_mailbox_routes(setup.routes)
-          kept.try { |found| render_mailbox_mails(found.recent) }
+          if tools = Instrumentation.inbound_mail_tools
+            sends = mailbox_sends?(tools)
+            render_mailbox_form(sends)
+          end
+          kept.try { |found| render_mailbox_mails(found.recent, sends) }
           render_mailbox_events
         end
 
@@ -62,19 +70,57 @@ module Azu
           end
         end
 
-        private def render_mailbox_mails(rows : Array(Instrumentation::InboundMailRow)) : Nil
+        # A setting that cannot be read counts as one that sends.
+        private def mailbox_sends?(tools : Instrumentation::InboundMailTools) : Bool
+          tools.sends.call
+        rescue
+          true
+        end
+
+        private def render_mailbox_form(sends : Bool) : Nil
+          card "Try a mail", "send" do
+            paragraph class: "azd-muted" do
+              text "This keeps the mail and runs your mailbox now, with the app's real database. "
+              text sends ? "MAIL_URL sends for real: an answer of your mailbox reaches the sender you write here." : "MAIL_URL only records, so no answer leaves this machine."
+            end
+            div id: "azd-mailbox-try", data_keep: nil do
+              tag "form", class: "azd-form", data_form: "mailbox", data_confirm: mailbox_question(sends) do
+                form_field("From", "Who it comes from") { input name: "from", class: "azd-input", required: "", placeholder: "Ada <you@example.com>", autocomplete: "off" }
+                form_field("To", "The address your routes look at") { input name: "to", class: "azd-input", required: "", placeholder: "help@example.com", autocomplete: "off" }
+                form_field("Subject", "") { input name: "subject", class: "azd-input", autocomplete: "off" }
+                form_field("Text", "") { textarea name: "text", class: "azd-input", rows: "4" { } }
+                div { button "Receive it", type: "submit", class: "azd-btn azd-btn-primary" }
+              end
+              details class: "azd-mail-raw" do
+                summary "Or paste a whole message"
+                tag "form", class: "azd-form", data_form: "mailbox", data_confirm: mailbox_question(sends) do
+                  form_field("Message", "Headers, an empty line and the body, as in an .eml file; 1 MB at most") { textarea name: "raw", class: "azd-input azd-mono", rows: "8", required: "", spellcheck: "false" { } }
+                  form_field("Delivered to", "When it is not in the headers, such as a Bcc") { input name: "to", class: "azd-input", autocomplete: "off" }
+                  div { button "Receive it", type: "submit", class: "azd-btn azd-btn-primary" }
+                end
+              end
+              div id: "azd-mailbox-result", class: "azd-sql-result", aria_live: "polite"
+            end
+          end
+        end
+
+        private def mailbox_question(sends : Bool?) : String?
+          "Your mailbox may send a real answer. Go on?" if sends
+        end
+
+        private def render_mailbox_mails(rows : Array(Instrumentation::InboundMailRow), sends : Bool?) : Nil
           card "Newest mails", "inbox", meta: rows.empty? ? nil : "the last #{rows.size}" do
             if rows.empty?
               empty_state "No mail was received", "Mails appear here once Azu::Mailbox.app or InboundEmail.receive! keeps them.", "inbox"
             else
-              data_table "Newest mails", ["Id", "Received", "Provider", "Status", "Mailbox", "Size"], numbers: ["Id", "Size"] do
-                rows.each { |row| render_mailbox_mail(row) }
+              data_table "Newest mails", ["Id", "Received", "Provider", "Status", "Mailbox", "Size", ""], numbers: ["Id", "Size"] do
+                rows.each { |row| render_mailbox_mail(row, sends) }
               end
             end
           end
         end
 
-        private def render_mailbox_mail(row : Instrumentation::InboundMailRow) : Nil
+        private def render_mailbox_mail(row : Instrumentation::InboundMailRow, sends : Bool?) : Nil
           tr data_filter: "#{row.id} #{row.provider} #{row.status} #{row.mailbox}" do
             td row.id.to_s, class: "azd-num"
             td row.created_at.to_s("%b %d %H:%M:%S"), class: "azd-mono", title: row.created_at.to_rfc3339
@@ -82,6 +128,12 @@ module Azu
             td { mailbox_badge(row.status) }
             td row.mailbox || "", class: "azd-mono azd-wrap"
             td row.byte_size.humanize_bytes, class: "azd-num"
+            td class: "azd-row-tools" do
+              next if sends.nil?
+              a "Open", href: Dev::InboundMailPage.path(path, row.id), class: "azd-link", aria_label: "Open mail #{row.id}"
+              next if row.status == "processing"
+              button row.status == "pending" ? "Run" : "Run again", type: "button", class: "azd-btn", data_action: "mailbox-run", data_id: row.id.to_s, data_confirm: mailbox_question(sends), aria_label: "Run mail #{row.id}"
+            end
           end
         end
 

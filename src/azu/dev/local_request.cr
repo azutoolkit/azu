@@ -8,11 +8,12 @@ module Azu
     # Which requests may reach the dashboard. It answers in development only, and has no login.
     #
     # A page whose DNS name is re-pointed at 127.0.0.1 (DNS rebinding) is same-origin with this app, so the `Host` decides
-    # in both rules:
+    # in every rule:
     #
     # - `host_refusal`, for the pages that show data: an IP address or a localhost name. The browser may be on another
     #   machine, as it is when the app runs in a container.
-    # - `refusal`, for the endpoints that run code (the SQL editor, the rows of a table, the CQL and task runners): the dashboard's own
+    # - `reader_refusal`, for the pages with the mail other people sent: a browser on this machine at a loopback name.
+    # - `refusal`, for the endpoints that run code (the SQL editor, the rows of a table, the CQL and task runners, inbound mail): the dashboard's own
     #   page, opened by a browser on this machine at a loopback name. A request a tunnel or proxy forwards for a client
     #   elsewhere is refused too.
     module LocalRequest
@@ -23,9 +24,14 @@ module Azu
 
       # Why the request may not run code, or nil when it may go on.
       def self.refusal(request : HTTP::Request) : String?
+        reader_refusal(request) || ("Cross-origin request refused" unless same_origin?(request))
+      end
+
+      # Why the request may not open a page with what other people wrote, or nil when it may: `refusal` for a link, which
+      # sends no header of the script's.
+      def self.reader_refusal(request : HTTP::Request) : String?
         return "Only a browser on the machine that runs the app can use this" unless loopback_client?(request)
-        return "Open the dashboard at localhost or 127.0.0.1 to use this" unless loopback_host?(request)
-        "Cross-origin request refused" unless same_origin?(request)
+        "Open the dashboard at localhost or 127.0.0.1 to use this" unless loopback_host?(request)
       end
 
       # Sent by the dashboard's script: the custom header, and no `Origin` but the page's own.
