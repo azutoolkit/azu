@@ -69,12 +69,13 @@ These pages need a `Host` that is an IP address, `localhost` or a name under `.l
 
 An exception while rendering is logged and answered with `500`, `text/plain`, `Dashboard Error: <message>`.
 
-Two tabs show the opt-in subsystems when the app loads them:
+These tabs show the opt-in subsystems when the app loads them:
 
 | Tab | Shows | Source |
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](../api/mail.md#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Storage | The services [`azu/storage`](../api/storage.md) knows, how many files the tables of [`azu/storage/cql`](../api/storage-records.md) hold, their size, how many are variants and how many are attached to nothing (counted once a minute), the programs that variants, previews and analysis need and whether they are installed, and the last 100 uploads, downloads, deletions, variants, previews and analyses: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
+| Mailbox | The mail others send, kept by [`azu/mailbox/cql`](../api/mailbox.md#keep-mail): how many mails have each status, the routes in order (what each takes in words, such as "an address", and its mailbox), the 50 newest mails (id, time, provider, status, mailbox, size) and what happened in this process. It says when there is no route, when mails are not queued, and when some wait for too long. Never an address, a subject or the pattern of a route. A worker is another process, so its work shows within a minute. The count next to the tab is the mails that failed here | `Dev::MailboxStore.instance` (200 kept), filled from `Instrumentation.on_inbound_mail` in development, and the database |
 | Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. It [switches and creates flags](#settings-and-flags) | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools

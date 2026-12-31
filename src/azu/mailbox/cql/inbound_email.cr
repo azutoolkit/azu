@@ -64,10 +64,12 @@ module Azu
         bytes = raw.to_slice
         Mailbox.check_size!(bytes, Mailbox.config.limits)
         recipient = recipient.try { |address| Content.line(address.scrub).downcase.presence }
+        started = Time.instant
         checksum = digest(bytes, recipient)
         kept?(checksum) || begin
           email = new(checksum, provider, recipient.try(&.[0, MAX_RECIPIENT]), bytes.size.to_i64)
           Mailbox.config.sources.keep(email, bytes)
+          email.report(started)
           email.arrived
           email
         end

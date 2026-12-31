@@ -19,6 +19,16 @@ module Azu
     def self.bind(schema : ::CQL::Schema) : Nil
       InboundEmail.bind(schema)
       InboundEmailSource.bind(schema)
+      Instrumentation.inbound_mail_kept = -> { InboundEmail.kept }
+    end
+
+    # :nodoc:
+    # Whether new mails are given to a job: `azu/mailbox/joobq` says so.
+    class_property? queued = false
+
+    Instrumentation.inbound_mail_setup = ->(config : ::Azu::Configuration) do
+      routes = config.mailbox.router.routes.map { |route| Instrumentation::InboundMailRoute.new(route.takes, route.name) }
+      Instrumentation::InboundMailSetup.new(routes, queued?)
     end
 
     class Configuration

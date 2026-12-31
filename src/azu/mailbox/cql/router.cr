@@ -6,7 +6,17 @@ module Azu
       alias Pattern = String | Regex | Symbol | Proc(InboundEmail, Bool)
 
       # :nodoc:
-      record Route, pattern : Pattern, name : String, build : Proc(InboundEmail, Base)
+      record Route, pattern : Pattern, name : String, build : Proc(InboundEmail, Base) do
+        # What it takes, without the address
+        def takes : String
+          case pattern
+          in String then "an address"
+          in Regex  then "a pattern"
+          in Proc   then "a block"
+          in Symbol then "every mail"
+          end
+        end
+      end
 
       # :nodoc:
       getter routes = [] of Route

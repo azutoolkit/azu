@@ -126,6 +126,35 @@ module Azu
     # Set by `azu/storage/cql`: asks the database. Nil while the app does not load it.
     class_property storage_kept : Proc(StorageKept)? = nil
 
+    # A mail `azu/mailbox/cql` kept ("pending"), or that a mailbox was done with ("delivered", "bounced", "failed"): the
+    # provider, the class of the mailbox (nil when no route took it) and the class of the error. No address, no subject.
+    record InboundMailEvent,
+      provider : String,
+      mailbox : String?,
+      status : String,
+      error : String?,
+      duration : Time::Span
+
+    # What a route takes, in words ("an address", "a pattern", "a block", "every mail": the address itself is not here), and
+    # the class of its mailbox.
+    record InboundMailRoute, takes : String, mailbox : String
+
+    # The routes in order, and whether new mails are queued (`azu/mailbox/joobq`).
+    record InboundMailSetup, routes : Array(InboundMailRoute), queued : Bool
+
+    # A kept mail, without what it says and for whom it is.
+    record InboundMailRow, id : Int64, provider : String, mailbox : String?, status : String, byte_size : Int64, created_at : Time
+
+    # What the tables hold: how many mails have each status, how many of them should have been processed by now, and the
+    # newest ones.
+    record InboundMailKept, counts : Hash(String, Int64), late : Int64, recent : Array(InboundMailRow)
+
+    # Set by `azu/mailbox/cql`; nil while the app does not load it.
+    class_property inbound_mail_setup : Proc(Configuration, InboundMailSetup)? = nil
+
+    # Set by `Azu::Mailbox.bind`: asks the database.
+    class_property inbound_mail_kept : Proc(InboundMailKept)? = nil
+
     # One model call made through `Azu::LLM.call`: the model, the SHA-256 of the prompt (never its text), the tokens
     # in and out when the call reported them, how long it took and how it ended (`outcome`: "ok", "error",
     # "replayed" when a retried run step got the answer it recorded the first time, or "stopped" when the caller ended it
@@ -227,6 +256,7 @@ module Azu
     @@audit_subscriptions = [] of Subscription(AuditEvent)
     @@mail_subscriptions = [] of Subscription(MailEvent)
     @@storage_subscriptions = [] of Subscription(StorageEvent)
+    @@inbound_mail_subscriptions = [] of Subscription(InboundMailEvent)
     @@llm_subscriptions = [] of Subscription(LLMEvent)
     @@query_subscriptions = [] of Subscription(QueryMetric)
     @@transaction_subscriptions = [] of Subscription(TransactionMetric)
@@ -334,6 +364,16 @@ module Azu
       notify(@@storage_subscriptions, event)
     end
 
+    # Listens to inbound mail (`InboundMailEvent`, reported by `azu/mailbox/cql`); see `on_cache` for `enabled`.
+    def self.on_inbound_mail(enabled : Proc(Bool) = -> { true }, &block : InboundMailEvent ->) : Nil
+      @@inbound_mail_subscriptions << Subscription(InboundMailEvent).new(enabled, ->(event : InboundMailEvent) { block.call(event); nil })
+    end
+
+    # Reports an inbound mail to the enabled subscribers.
+    def self.report_inbound_mail(event : InboundMailEvent) : Nil
+      notify(@@inbound_mail_subscriptions, event)
+    end
+
     # Listens to model calls (`LLMEvent`, reported by `Azu::LLM.call`); see `on_cache` for `enabled`.
     def self.on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->) : Nil
       @@llm_subscriptions << Subscription(LLMEvent).new(enabled, ->(event : LLMEvent) { block.call(event); nil })
@@ -412,6 +452,7 @@ module Azu
         @@finalize_hooks,
         @@mail_subscriptions,
         @@storage_subscriptions,
+        @@inbound_mail_subscriptions,
         @@llm_subscriptions,
         @@query_subscriptions,
         @@transaction_subscriptions,
@@ -425,6 +466,7 @@ module Azu
       @@audit_subscriptions = [] of Subscription(AuditEvent)
       @@mail_subscriptions = [] of Subscription(MailEvent)
       @@storage_subscriptions = [] of Subscription(StorageEvent)
+      @@inbound_mail_subscriptions = [] of Subscription(InboundMailEvent)
       @@llm_subscriptions = [] of Subscription(LLMEvent)
       @@query_subscriptions = [] of Subscription(QueryMetric)
       @@transaction_subscriptions = [] of Subscription(TransactionMetric)
@@ -434,7 +476,7 @@ module Azu
       begin
         yield
       ensure
-        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@storage_subscriptions, @@llm_subscriptions, @@query_subscriptions, @@transaction_subscriptions, @@job_subscriptions = saved
+        @@cache_subscriptions, @@component_subscriptions, @@redis_subscriptions, @@exception_subscriptions, @@response_subscriptions, @@audit_subscriptions, @@prepare_hooks, @@finalize_hooks, @@mail_subscriptions, @@storage_subscriptions, @@inbound_mail_subscriptions, @@llm_subscriptions, @@query_subscriptions, @@transaction_subscriptions, @@job_subscriptions = saved
       end
     end
 

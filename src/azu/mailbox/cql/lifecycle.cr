@@ -7,7 +7,7 @@ module Azu
       # Raises what the mailbox raised. A mail no route takes has failed, and is only logged.
       def route : Bool
         return false unless claim
-        place = nil
+        place, started = nil, Time.instant
         begin
           if place = Mailbox.config.router.find?(self)
             finish(place.build.call(self).handle, place.name)
@@ -19,18 +19,37 @@ module Azu
           # The class only: what an exception says may be the mail's
           Mailbox::Log.error { "Inbound mail #{id} failed in #{place.try(&.name) || "the routes"}: #{ex.class.name}" }
           finish(Status::Failed, place.try(&.name))
+          report(started, ex)
           raise ex
         end
+        report(started)
         true
+      end
+
+      # :nodoc:
+      def report(started : Time::Instant, error : Exception? = nil) : Nil
+        Instrumentation.report_inbound_mail(Instrumentation::InboundMailEvent.new(provider, mailbox, status.to_s.downcase, error.try(&.class.name), Time.instant - started))
+      end
+
+      # :nodoc:
+      # What the development dashboard shows.
+      def self.kept(rows : Int32 = 50) : Instrumentation::InboundMailKept
+        counts = Status.values.to_h { |value| {value.to_s.downcase, where(status: value).count.to_i64} }
+        recent = order_by(id: :desc).limit(rows).all.map do |email|
+          Instrumentation::InboundMailRow.new(email.id!, email.provider, email.mailbox, email.status.to_s.downcase, email.byte_size, email.created_at)
+        end
+        Instrumentation::InboundMailKept.new(counts, waiting(5.minutes).count.to_i64, recent)
       end
 
       # Mails nobody has started within *older_than*, and those a worker died with.
       def self.each_waiting(older_than : Time::Span = 5.minutes, & : InboundEmail ->) : Nil
+        in_batches(-> { waiting(older_than) }) { |email| yield email }
+      end
+
+      private def self.waiting(older_than : Time::Span)
         now = Clock.now
         pending, stuck = now - older_than, now - Mailbox.config.processing_timeout
-        in_batches(-> {
-          where { ((status == Status::Pending) & (created_at < pending)) | ((status == Status::Processing) & (updated_at < stuck)) }
-        }) { |email| yield email }
+        where { ((status == Status::Pending) & (created_at < pending)) | ((status == Status::Processing) & (updated_at < stuck)) }
       end
 
       # Purges finished mails that came more than *older_than* ago, and says how many.
