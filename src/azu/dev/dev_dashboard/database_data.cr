@@ -25,7 +25,10 @@ module Azu
         record SlowQuery, sql : String, ms : Float64, rows : Int64, at : Time,
           request : String? = nil, caller : String? = nil, pool_wait_ms : Float64 = 0.0, error : String? = nil, request_id : String? = nil
         record QueryPattern, sql : String, executions : Int32, avg_ms : Float64, score : Float64
-        record NPlusOneIssue, severity : String, message : String
+        # `message` is the whole finding as text. `sql` and what follows are known when `Azu::QueryStore` found it: the statement,
+        # how often one request ran it, in how many requests, where, and what to do about it.
+        record NPlusOneIssue, severity : String, message : String, sql : String? = nil, count : Int32 = 0, requests : Int32 = 0,
+          place : String = "", hint : String? = nil
 
         INACTIVE = DatabaseStats.new(false, 0_i64, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0)
 
@@ -160,7 +163,7 @@ module Azu
         private def store_database_stats : DatabaseStats
           settings = Azu.current_config.database
           queries = store_queries
-          alerts = QueryAnalysis.n_plus_one(queries, settings.n_plus_one_threshold)
+          repeats = store_n_plus_one(queries).map(&.max_of(&.count))
           durations = queries.map(&.duration_ms)
           DatabaseStats.new(
             active: true,
@@ -171,9 +174,9 @@ module Azu
             max_ms: durations.max? || 0.0,
             slow: queries.count { |query| query.duration_ms >= settings.slow_query_ms },
             very_slow: queries.count { |query| query.duration_ms > 500 },
-            n_plus_one: alerts.size,
-            critical: alerts.count { |alert| alert.count >= store_critical_threshold },
-            high: alerts.count { |alert| alert.count < store_critical_threshold },
+            n_plus_one: repeats.size,
+            critical: repeats.count(&.>=(store_critical_threshold)),
+            high: repeats.count(&.<(store_critical_threshold)),
             errors: queries.count(&.error?),
             pool_waits: queries.count { |query| query.pool_wait_ms >= POOL_WAIT_NOTICE_MS },
             max_pool_wait_ms: queries.max_of?(&.pool_wait_ms) || 0.0)
@@ -199,12 +202,20 @@ module Azu
         end
 
         private def store_n_plus_one_issues : Array(NPlusOneIssue)
-          QueryAnalysis.n_plus_one(store_queries, Azu.current_config.database.n_plus_one_threshold).map do |alert|
-            where = [alert.endpoint || alert.path, alert.caller].compact.join(" at ")
-            hint = alert.suggestion.try { |text| ". #{text}" } || ""
-            severity = alert.count >= store_critical_threshold ? "critical" : "high"
-            NPlusOneIssue.new(severity, "#{alert.count}x #{alert.normalized_sql} (#{alert.total_ms.round(1)} ms) in #{where}#{hint}")
+          store_n_plus_one(store_queries).map do |alerts|
+            worst = alerts.max_by(&.count)
+            place = [worst.endpoint || worst.path, worst.caller].compact.join(" at ")
+            hint = worst.suggestion.try { |text| ". #{text}" } || ""
+            severity = worst.count >= store_critical_threshold ? "critical" : "high"
+            NPlusOneIssue.new(severity, "#{worst.count}x #{worst.normalized_sql} (#{worst.total_ms.round(1)} ms) in #{place}#{hint}",
+              worst.normalized_sql, worst.count, alerts.size, place, worst.suggestion)
           end
+        end
+
+        # The alerts of each pattern: one statement repeated from one place, however many requests did it. The most repeated first.
+        private def store_n_plus_one(queries : Array(QueryMetric)) : Array(Array(NPlusOneAlert))
+          QueryAnalysis.n_plus_one(queries, Azu.current_config.database.n_plus_one_threshold)
+            .group_by { |alert| {alert.normalized_sql, alert.endpoint || alert.path, alert.caller} }.values
         end
 
         private def load_database_stats : DatabaseStats

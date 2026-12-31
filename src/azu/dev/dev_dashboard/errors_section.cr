@@ -20,7 +20,7 @@ module Azu
               empty_state "No server errors since boot",
                 "Unhandled exceptions and 5xx responses appear here, each with its exception page.", "check"
             else
-              data_table "Server errors, newest first", ["Exception", "Where", "Request", "Last hour", "Seen", "Last seen", ""] do
+              data_table "Server errors, newest first", ["Exception", "Where", "Request", "Last hour", "Seen", "Last seen", ""], numbers: ["Seen"] do
                 groups.each { |group| render_error_row(group) }
               end
             end
@@ -30,9 +30,11 @@ module Azu
         private def render_error_row(group : ErrorStore::Group) : Nil
           url = group.latest_id.try { |id| "#{path}/errors/#{id}" }
           tr data_filter: "#{group.exception_class} #{group.message} #{group.location} #{group.request_line} #{group.route}" do
-            td class: "azd-err" do
-              span group.exception_class, class: "azd-err-class"
-              span group.message, class: "azd-err-msg", title: group.message
+            td do
+              div class: "azd-err" do
+                span group.exception_class, class: "azd-err-class"
+                span group.message, class: "azd-err-msg", title: group.message
+              end
             end
             td group.location || "n/a", class: "azd-mono azd-wrap"
             td do

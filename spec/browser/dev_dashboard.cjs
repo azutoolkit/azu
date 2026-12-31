@@ -40,6 +40,7 @@ const ROW = "#panel-requests .azd-trace-row:visible";
     await page.locator('[data-action="refresh"]').first().click();
     await page.waitForFunction(([row, n]) => [...document.querySelectorAll(row)].filter((r) => !r.hidden).length > n, ["#panel-requests .azd-trace-row", failed]);
     assert.equal(await pressed(), "4xx");
+    assert.equal(await page.locator(".azd-panel.is-entering").count(), 0, "a refresh faded the page in again");
     assert((await page.locator(ROW).evaluateAll((rows) => rows.every((row) => row.dataset.flags.split(" ").includes("4xx")))));
 
     // The address alone brings the same list back
@@ -62,6 +63,14 @@ const ROW = "#panel-requests .azd-trace-row:visible";
       await drawer.waitFor({ state: "hidden" });
       assert(await link.evaluate((el) => el === document.activeElement), `focus is lost after closing with ${name}`);
     }
+
+    // So do the links of Tracing
+    await page.evaluate(() => { location.hash = "#tracing"; });
+    await page.locator("#panel-tracing a[data-action='trace']").first().click();
+    await drawer.locator("h1, h2").first().waitFor();
+    assert.equal(new URL(page.url()).pathname, "/dev-dashboard", "Tracing was left");
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => { location.hash = "#requests/4xx"; });
 
     // A modified click is the browser's: the trace's page in a tab of its own, with a way back to the list
     const [tab] = await Promise.all([page.context().waitForEvent("page"), link.click({ modifiers: ["ControlOrMeta"] })]);

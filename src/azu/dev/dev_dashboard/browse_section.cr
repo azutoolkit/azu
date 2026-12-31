@@ -4,7 +4,8 @@ require "./editor"
 module Azu
   module Components
     module Dashboard
-      # The Browse section of the "Database" tab: the SQL editor, the declared tables and the rows of one. `database.js`
+      # The Browse section of the "Database" tab: the declared tables beside the SQL editor and one table of results,
+      # which holds the rows of a table or the answer of a statement, whichever was asked for last. `database.js`
       # fills it: rows come from `<dashboard>/data` (`Dev::DataBrowser`), statements go to `<dashboard>/sql`
       # (`Dev::SQLBox`). The list of tables is drawn anew by a refresh; the rest is `data-keep`.
       module BrowseSection
@@ -21,11 +22,11 @@ module Azu
           end
 
           tables = provider.database_tables
-          div(id: "azd-sql-box", class: "azd-sql-box", data_keep: nil) { render_sql_editor }
           div class: "azd-browse" do
             render_table_list(tables)
             div id: "azd-browse-main", class: "azd-browse-main", data_keep: nil do
-              render_rows_card unless tables.empty?
+              div(id: "azd-sql-box") { render_sql_editor }
+              render_results_card
             end
           end
         end
@@ -61,10 +62,10 @@ module Azu
           end
         end
 
-        private def render_rows_card : Nil
-          card "Rows", "list", meta: "read-only" do
-            div id: "azd-rows", class: "azd-rows" do
-              empty_state "Choose a table", "Its rows appear here, a page at a time, to sort, filter and follow along foreign keys.", "database"
+        private def render_results_card : Nil
+          card "Results", "list", meta: "read-only" do
+            div id: "azd-rows", class: "azd-rows", aria_live: "polite" do
+              empty_state "Nothing asked yet", "Choose a table to read its rows, or run a statement: the answer appears here.", "database"
             end
           end
         end
@@ -82,7 +83,6 @@ module Azu
                 button "Explain analyze", type: "button", class: "azd-btn", data_action: "sql-run", data_mode: "explain_analyze"
                 render_history "azd-sql-history", "Recent statements"
               end
-              div id: "azd-sql-result", class: "azd-sql-result", aria_live: "polite"
             end
           end
         end

@@ -3,6 +3,7 @@
  * Vanilla JS, no dependencies; `dashboard.js` calls it with its own helpers and passes events on.
  *
  *   sections  Activity | Browse; `#database/browse/<table>` is a link to one
+ *   results   one table for both: the rows of a table, or the answer of a statement, whichever was asked for last
  *   rows      one page of a table from `<dashboard>/data`: sort, filter, follow foreign keys, show a hidden column
  *   editor    the SQL editor: `editor.js` with SQL's colours, the server's word on the statement, and keywords, tables
  *             and columns of the declared schema to suggest
@@ -39,7 +40,7 @@ window.azdDatabase = (helpers) => {
   }
 
   // What follows `#database`: the section and the table that are open.
-  const route = () => (view === 'browse' ? `/browse${rows.query ? `/${encodeURIComponent(rows.query.table)}` : ''}` : '');
+  const route = () => (view === 'browse' ? `/browse${rows.query && !answer ? `/${encodeURIComponent(rows.query.table)}` : ''}` : '');
 
   function follow(path) {
     const [section, table] = path.split('/');
@@ -47,10 +48,11 @@ window.azdDatabase = (helpers) => {
     if (section !== 'browse' || !table) return;
     let name = table;
     try { name = decodeURIComponent(table); } catch { /* not ours */ }
-    if (rows.query?.table !== name && tableNamed(name)) browse({ table: name });
+    if ((answer || rows.query?.table !== name) && tableNamed(name)) browse({ table: name });
   }
 
   // ---------- rows ----------
+  let answer = null; // of the last statement, while the results show it: { sql, busy, result, error, sort, desc }
   const rows = { query: null, page: null, error: null, busy: false, trail: [], asked: 0 };
 
   async function browse(change, { back = false } = {}) {
@@ -60,6 +62,7 @@ window.azdDatabase = (helpers) => {
     if (!back && before && (change.table || change.filters)) rows.trail = [...rows.trail, before].slice(-20);
     rows.query = query;
     rows.busy = true;
+    answer = null;
     const asked = ++rows.asked;
     if (!same || back) rows.page = null;
     showTab('database');
@@ -69,6 +72,7 @@ window.azdDatabase = (helpers) => {
       const page = await callTool('data', query);
       if (asked !== rows.asked) return; // another table was asked for meanwhile
       Object.assign(rows, { page, error: null, busy: false });
+      if (!answer) follows(page.sql);
     } catch (error) {
       if (asked !== rows.asked) return;
       Object.assign(rows, { page: null, error: error.message, busy: false });
@@ -76,17 +80,27 @@ window.azdDatabase = (helpers) => {
     renderRows();
   }
 
-  // The rows stand below the editor and its result: a table that was just chosen is brought into view.
+  // The editor shows the statement behind the rows, until someone writes one of their own.
+  let shown = null;
+  function follows(sql) {
+    const text = editor.text();
+    if (text === undefined || (text.trim() && text !== shown && text !== 'SELECT 1')) return;
+    shown = sql;
+    editor.fill(sql);
+  }
+
+  // The results stand below the editor: what was just asked for is brought into view.
   function reveal() {
-    const card = $('#azd-browse-main');
+    const card = $('#azd-rows').closest('.azd-card');
     const { top } = card.getBoundingClientRect();
-    if (top < 0 || top > window.innerHeight * 0.6) card.scrollIntoView({ block: 'start' });
+    if (top < 0 || top > window.innerHeight * 0.75) card.scrollIntoView({ block: 'nearest' });
   }
 
   function renderRows() {
     const box = $('#azd-rows');
     markTable();
-    if (!box || !rows.query) return;
+    if (!box || !(answer || rows.query)) return;
+    if (answer) { renderAnswer(box); return; }
     const focused = box.contains(document.activeElement) ? document.activeElement.dataset.key : null;
     const { query, page, error } = rows;
     const table = tableNamed(query.table) || { name: query.table, columns: [], references: [] };
@@ -101,7 +115,7 @@ window.azdDatabase = (helpers) => {
 
   function markTable() {
     $$('[data-action="browse-table"]', $('#azd-tables') || undefined).forEach((el) => {
-      if (el.dataset.table === rows.query?.table) el.setAttribute('aria-current', 'true');
+      if (!answer && el.dataset.table === rows.query?.table) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     });
   }
@@ -115,7 +129,7 @@ window.azdDatabase = (helpers) => {
     const tools = node('div', '', 'azd-rows-tools');
     if (rows.trail.length) tools.append(button('Back', 'rows-back', { key: 'back' }));
     tools.append(button('Reload', 'rows-reload', { key: 'reload' }));
-    if (rows.page) tools.append(button('Open as SQL', 'sql-open', { key: 'sql', sql: rows.page.sql }));
+    if (rows.page && editor.text() !== rows.page.sql) tools.append(button('Open as SQL', 'sql-open', { key: 'sql', sql: rows.page.sql }));
     head.append(tools);
     return head;
   }
@@ -200,10 +214,14 @@ window.azdDatabase = (helpers) => {
       row.forEach((value, index) => tr.append(rowCell(table, page.columns[index], value, page.hidden)));
       if (from.length) tr.append(referrerCell(from, row));
     });
+    return scrolling(grid, `Rows of ${table.name}`);
+  }
+
+  function scrolling(grid, label) {
     const scroll = node('div', '', 'azd-scroll azd-rows-grid');
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'group');
-    scroll.setAttribute('aria-label', `Rows of ${table.name}`);
+    scroll.setAttribute('aria-label', label);
     scroll.append(grid);
     return scroll;
   }
@@ -299,7 +317,6 @@ window.azdDatabase = (helpers) => {
   function openStatement(sql) {
     showView('browse');
     showTab('database');
-    $('#azd-sql-result').replaceChildren();
     editor.open(sql);
   }
 
@@ -309,51 +326,101 @@ window.azdDatabase = (helpers) => {
   async function run(mode = 'run') {
     const text = editor.text();
     if (text === undefined || running) return;
-    const out = $('#azd-sql-result');
     running = true;
     $$('[data-action="sql-run"]').forEach((el) => { el.disabled = true; });
-    out.replaceChildren(node('p', 'Running', 'azd-muted'));
+    const mine = { sql: text, busy: true, sort: null, desc: false };
+    answer = mine;
+    renderRows();
     editor.closeSuggestions();
     if (text.trim()) remember('sql', text);
     history();
     try {
-      const response = await callTool('sql', { sql: text, mode });
-      showResult(out, response);
+      mine.result = await callTool('sql', { sql: text, mode });
     } catch (error) {
-      out.replaceChildren(node('p', error.message, 'azd-sql-error'));
+      mine.error = error.message;
       if (error.answer?.error) editor.fail(text, error.answer);
+    }
+    mine.busy = false;
+    if (answer === mine) { // no table was opened meanwhile
+      renderRows();
+      reveal();
+      if (!$('#panel-database').hidden) showTab('database'); // the address no longer names a table
     }
     running = false;
     $$('[data-action="sql-run"]').forEach((el) => { el.disabled = false; });
   }
 
-  function showResult(out, result) {
-    const count = `${result.rows.length}${result.truncated ? ' rows shown, there are more' : result.rows.length === 1 ? ' row' : ' rows'}`;
+  // The answer of a statement in the place of a table's rows. All of it is here, so sorting asks nobody.
+  function renderAnswer(box) {
+    const { busy, error, result } = answer;
+    const focused = box.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    const head = node('div', '', 'azd-rows-head');
+    const name = node('h4', 'SQL result', '');
+    name.id = 'azd-rows-name';
+    head.append(name);
+    if (result) head.append(node('span', `${result.duration_ms.toFixed(2)} ms`, 'azd-muted'));
+    if (rows.query) {
+      const tools = node('div', '', 'azd-rows-tools');
+      tools.append(button(`Back to ${rows.query.table}`, 'rows-return', { key: 'return' }));
+      head.append(tools);
+    }
+    box.setAttribute('aria-busy', String(busy));
+    box.replaceChildren(head);
+    if (busy) box.append(node('p', 'Running', 'azd-muted'));
+    if (error) box.append(node('p', error, 'azd-sql-error'));
+    if (result) {
+      if (result.columns.length) box.append(answerGrid(result));
+      const words = `${result.rows.length}${result.truncated ? ' rows shown, there are more' : result.rows.length === 1 ? ' row' : ' rows'}`;
+      const bar = node('div', '', 'azd-rows-pager');
+      bar.append(node('span', words, 'azd-muted'));
+      box.append(bar);
+    }
+    if (focused) $(`[data-key="${CSS.escape(focused)}"]`, box)?.focus();
+  }
+
+  const byValue = new Intl.Collator('en', { numeric: true });
+  // NULL last, whichever way it is sorted; numbers by their size.
+  function compare(a, b) {
+    if (a === null || b === null) return (a === null) - (b === null);
+    const [x, y] = [Number(a), Number(b)];
+    const order = a.trim() && b.trim() && !Number.isNaN(x) && !Number.isNaN(y) ? x - y : byValue.compare(a, b);
+    return answer.desc ? -order : order;
+  }
+
+  function answerGrid(result) {
     const grid = node('table', '', 'azd-table');
+    grid.setAttribute('aria-labelledby', 'azd-rows-name');
     const head = grid.createTHead().insertRow();
-    result.columns.forEach((column) => { const th = node('th', column); th.scope = 'col'; head.append(th); });
-    const body = grid.createTBody();
-    result.rows.forEach((row) => {
-      const tr = body.insertRow();
-      row.forEach((value, index) => {
-        const td = node('td', '', 'azd-mono');
-        if (value === null) td.append(nullCell());
-        else if (result.secrets.includes(result.columns[index])) {
-          const show = button('Hidden', 'sql-reveal', {}, 'azd-link');
-          show.setAttribute('aria-label', `Hidden: show this ${result.columns[index]}`);
-          secret.set(show, value);
-          td.append(show);
-        } else td.append(node('div', value, 'azd-cell'));
-        tr.append(td);
-      });
+    result.columns.forEach((column, index) => { // by its place: two columns can have one name
+      const th = node('th', '');
+      th.scope = 'col';
+      const sort = button(column, 'sql-sort', { index, key: `sort-${index}` }, 'azd-sort');
+      if (answer.sort === index) {
+        th.setAttribute('aria-sort', answer.desc ? 'descending' : 'ascending');
+        sort.append(node('span', answer.desc ? ' ↓' : ' ↑', ''));
+      }
+      th.append(sort);
+      head.append(th);
     });
-    const scroll = node('div', '', 'azd-scroll azd-rows-grid');
-    scroll.tabIndex = 0;
-    scroll.setAttribute('role', 'group');
-    scroll.setAttribute('aria-label', 'Result');
-    scroll.append(grid);
-    out.replaceChildren(node('p', `${count}, ${result.duration_ms.toFixed(2)} ms`, 'azd-muted'));
-    if (result.columns.length) out.append(scroll);
+    const body = grid.createTBody();
+    const sorted = answer.sort === null ? result.rows : [...result.rows].sort((a, b) => compare(a[answer.sort], b[answer.sort]));
+    sorted.forEach((row) => {
+      const tr = body.insertRow();
+      row.forEach((value, index) => tr.append(answerCell(value, result.columns[index], result.secrets)));
+    });
+    return scrolling(grid, 'Rows of the SQL result');
+  }
+
+  function answerCell(value, column, secrets) {
+    const td = node('td', '', 'azd-mono');
+    if (value === null) td.append(nullCell());
+    else if (secrets.includes(column)) {
+      const show = button('Hidden', 'sql-reveal', {}, 'azd-link');
+      show.setAttribute('aria-label', `Hidden: show this ${column}`);
+      secret.set(show, value);
+      td.append(show);
+    } else td.append(node('div', value, 'azd-cell'));
+    return td;
   }
 
   const secret = new WeakMap(); // the button -> the value behind it
@@ -405,7 +472,13 @@ window.azdDatabase = (helpers) => {
     'rows-unfilter': ({ dataset }) => browse({ filters: rows.query.filters.filter((_, index) => index !== Number(dataset.index)), page: 1 }),
     'rows-reveal': ({ dataset }) => browse({ reveal: [...rows.query.reveal, dataset.column] }),
     'rows-follow': ({ dataset }) => browse({ table: dataset.table, sort: null, desc: false, page: 1, reveal: [], filters: [{ column: dataset.column, op: '=', value: dataset.value }] }),
+    'rows-return': () => browse({}),
     'sql-run': (el) => run(el.dataset.mode),
+    'sql-sort': ({ dataset }) => {
+      const index = Number(dataset.index);
+      Object.assign(answer, { sort: index, desc: answer.sort === index && !answer.desc });
+      renderRows();
+    },
     'sql-open': (el) => openStatement(el.dataset.sql),
     'sql-reveal': (el) => el.replaceWith(node('div', secret.get(el), 'azd-cell')),
   };

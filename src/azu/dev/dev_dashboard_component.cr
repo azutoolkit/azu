@@ -52,7 +52,7 @@ module Azu
     # * `data_provider.cr` (`DashboardDataProvider`): every number shown, memoized per render
     # * `*_section.cr`: one mixin per tab, rendering through the Markup DSL
     # * `widgets.cr`, `status.cr`, `format.cr`: shared building blocks and vocabulary
-    # * `dashboard.css`, `dashboard.js`, `database.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
+    # * `dashboard.css`, `dashboard.js`, `database.js`, `cql.js`, `rest.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
     #
     # ## State handling
     #
@@ -107,20 +107,20 @@ module Azu
         Tab.new("requests", "Requests", "logs", "Monitor", "What each request and job did: open one for its queries, cache reads, mail and calls over time"),
         Tab.new("logs", "Logs", "list", "Monitor", "Requests, cache operations and component events as they happen"),
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
-        Tab.new("routes", "Routes", "routes", "Application", "The middleware pipeline and every registered endpoint"),
+        Tab.new("routes", "Routes", "routes", "Application", "Every registered endpoint, and the middleware a request goes through"),
         Tab.new("catalog", "Catalog", "map", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("mail", "Mail", "mail", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("storage", "Storage", "storage", "Application", "Where azu/storage keeps files, how many there are, and each upload, download and deletion (never a name or an address)"),
         Tab.new("features", "Features", "flag", "Application", "The feature flags and what decides each one right now"),
-        Tab.new("tracing", "Performance Tracing", "tracing", "Performance", "Where request time goes: latency, the slowest requests and endpoints, and your own spans"),
+        Tab.new("tracing", "Tracing", "tracing", "Performance", "Where request time goes: latency, the slowest requests and endpoints, and your own spans"),
         Tab.new("database", "Database", "database", "Performance", "Query statistics, slow statements and N+1 patterns; the rows of each table and an SQL editor"),
         Tab.new("jobs", "Jobs", "clock", "Performance", "The background jobs this process enqueued or ran, and the request behind each"),
         Tab.new("cache", "Cache", "cache", "Performance", "Hit rate, operation mix and recent operations"),
-        Tab.new("cql", "CQL Runner", "terminal", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
+        Tab.new("cql", "CQL Runner", "code", "Tools", "Run CQL against the development database; changes are rolled back unless you commit them"),
         Tab.new("rest", "REST Client", "send", "Tools", "Call this app's routes through its real handler chain"),
-        Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks the app defines with Azu::Dev.task"),
-        Tab.new("config", "Config", "config", "System", "Operational switches of the running app"),
+        Tab.new("tasks", "Task Runner", "play", "Tools", "The tasks of the app, from src/tasks"),
+        Tab.new("config", "Config", "config", "System", "The secrets and settings of the app, and what it runs with"),
       ]
 
       STYLES     = {{ read_file("#{__DIR__}/../ui/dashboard.css") }}
@@ -128,6 +128,7 @@ module Azu
       EDITOR     = {{ read_file("#{__DIR__}/dev_dashboard/editor.js") }}
       DATABASE   = {{ read_file("#{__DIR__}/dev_dashboard/database.js") }}
       RUNNER     = {{ read_file("#{__DIR__}/dev_dashboard/cql.js") }}
+      REST       = {{ read_file("#{__DIR__}/dev_dashboard/rest.js") }}
       THEME_BOOT = {{ read_file("#{__DIR__}/../ui/theme_boot.js") }}
       ICONS      = {{ read_file("#{__DIR__}/../ui/icons.svg") }}
 
@@ -203,11 +204,14 @@ module Azu
             end
             render_palette
             render_drawer
+            render_setting_dialog
+            render_flag_dialog
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
             script { raw EDITOR }
             script { raw DATABASE }
             script { raw RUNNER }
+            script { raw REST }
             script { raw SCRIPT }
           end
         end
@@ -230,7 +234,7 @@ module Azu
         div class: "azd-filter" do
           icon "search"
           label "Filter this view", for: "azd-filter", class: "azd-sr"
-          input id: "azd-filter", type: "search", placeholder: "Filter routes, logs, tables", autocomplete: "off", spellcheck: "false"
+          input id: "azd-filter", type: "search", placeholder: "Filter this page", autocomplete: "off", spellcheck: "false"
           kbd "/"
         end
       end

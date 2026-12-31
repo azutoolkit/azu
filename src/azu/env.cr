@@ -171,6 +171,22 @@ module Azu
       Parser.new(source, origin).parse
     end
 
+    # The text of a `.env` file with *name* set to *value*: its last assignment is replaced where it stands, or a line
+    # added at the end. The rest of the file, comments included, stays as it is. Raises `ParseError` for a malformed one.
+    def self.assign(source : String, name : String, value : String, origin : String = "(string)") : String
+      raise ArgumentError.new("#{name.inspect} is not a variable name") unless name.matches?(/\A[A-Za-z_][A-Za-z0-9_]*\z/)
+      raise ArgumentError.new("a value cannot contain a NUL byte") if value.includes?('\0')
+      parser = Parser.new(source, origin)
+      parser.parse
+      parser.replace(name, literal(value))
+    end
+
+    # Bare when nothing in it means anything to the parser, in double quotes otherwise.
+    private def self.literal(value : String) : String
+      return value if value.matches?(/\A[A-Za-z0-9_.:\/@%+,=?&~-]+\z/)
+      %("#{value.gsub({'\\' => "\\\\", '"' => "\\\"", '\n' => "\\n", '\r' => "\\r", '\t' => "\\t"})}")
+    end
+
     # Reads one `.env` file into the process environment and returns the names it set. A missing file is not an
     # error. Variables the process already has (even empty ones) are kept unless `override` is true.
     def self.load(path : String = ".env", override : Bool = false, unsafe : Bool = false) : Array(String)
@@ -249,6 +265,11 @@ module Azu
       end
     end
 
+    # The names of the secrets that run on a random fallback: `secret` was asked for them and they are not set.
+    def self.generated_secrets : Array(String)
+      @@generated_secrets_lock.synchronize { @@generated_secrets.keys }
+    end
+
     private def self.generate_secret(name : String) : String
       Log.for("azu.env").warn { "#{name} is not set: using a random value for this process only (set it in the environment or .env)" }
       Random::Secure.hex(32)
@@ -300,7 +321,15 @@ module Azu
         ENV[name] = value
         applied << name
       end
+      @@from_files.concat(applied)
       applied
+    end
+
+    @@from_files = Set(String).new
+
+    # Whether *name* got its value from a `.env` file, and not from what started the process.
+    def self.from_file?(name : String) : Bool
+      @@from_files.includes?(name)
     end
 
     # A denied name is skipped. It warns (logger `azu.env`, level warn, so it is invisible until logging is configured)
@@ -336,9 +365,14 @@ module Azu
 
     # Scans a `.env` text. One pass over the characters, so multi-line quoted values cost nothing extra.
     private class Parser
+      # Where the last value of each name stands, in characters.
+      @places = {} of String => Range(Int32, Int32)
+
       def initialize(source : String, @origin : String)
+        @returns = source.includes?("\r\n")
         @chars = source.lchop('﻿').gsub("\r\n", "\n").chars
         @pos = 0
+        @ended = 0
         @line = 1
       end
 
@@ -359,8 +393,20 @@ module Azu
         else
           name = read_name
           expect_equals
+          start = @pos
           vars[name] = read_value
+          @places[name] = start...@ended
         end
+      end
+
+      # The text with the value of *name* replaced by *literal*, or `name=literal` at its end.
+      def replace(name : String, literal : String) : String
+        text = if place = @places[name]?
+                 "#{@chars[0...place.begin].join}#{literal}#{@chars[place.end..].join}"
+               else
+                 "#{@chars.join}#{'\n' unless @chars.empty? || @chars.last == '\n'}#{name}=#{literal}\n"
+               end
+        @returns ? text.gsub('\n', "\r\n") : text
       end
 
       private def read_name : String
@@ -395,6 +441,7 @@ module Azu
                 when '\'' then read_single_quoted
                 else           return read_bare
                 end
+        @ended = @pos
         finish_line
         value
       end
@@ -408,6 +455,7 @@ module Azu
           advance
         end
         text = @chars[start...@pos].join.rstrip
+        @ended = start + text.size
         skip_comment if peek == '#'
         reject_nul(text)
       end

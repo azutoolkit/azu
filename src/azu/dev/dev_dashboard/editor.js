@@ -81,10 +81,15 @@ window.azdEditor = (helpers, id, language) => {
     checkSoon();
   }
 
-  // Another text, as from the history.
-  function open(text) {
+  // Another text, with the caret left where it is on the page.
+  function fill(text) {
     area().value = text;
     edited();
+  }
+
+  // Another text to go on with, as from the history.
+  function open(text) {
+    fill(text);
     box().scrollIntoView({ block: 'center' });
     area().focus({ preventScroll: true });
   }
@@ -272,7 +277,7 @@ window.azdEditor = (helpers, id, language) => {
     return true;
   }
 
-  return { start, paint, open, judge, say, fail, closeSuggestions, text: () => area()?.value };
+  return { start, paint, open, fill, judge, say, fail, closeSuggestions, text: () => area()?.value };
 };
 
 // The items that begin with the word, then those that hold it (`within`); none once the word is complete.

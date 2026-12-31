@@ -3,11 +3,12 @@ require "./data_provider"
 module Azu
   module Components
     module Dashboard
-      # "Overview" tab: health strip, the four headline KPIs and one summary card
-      # per subsystem. Every figure comes from DashboardDataProvider; whatever
+      # "Overview" tab: health strip, the four headline KPIs and the latest
+      # failures and slowest endpoints beside the runtime. Every figure comes from DashboardDataProvider; whatever
       # cannot be measured renders the explicit "n/a" state instead of a guess.
       module OverviewSection
         private abstract def provider : DashboardDataProvider
+        private abstract def bar(percent : Float64, status : Status) : Nil
 
         private def render_overview : Nil
           render_setup(provider.monitoring) unless provider.monitoring.recording?
@@ -18,12 +19,16 @@ module Azu
             render_failures_kpi
             render_queries_kpi
           end
-          div class: "azd-grid azd-cards" do
-            render_errors_card
-            render_cache_summary
-            render_database_summary
-            render_components_summary
-            render_runtime_card
+          div class: "azd-overview" do
+            div do
+              render_failures_card
+              render_slowest_endpoints
+            end
+            div do
+              render_runtime_card
+              render_cache_summary
+              render_components_summary
+            end
           end
         end
 
@@ -146,8 +151,8 @@ module Azu
           kpi "Failed requests", "alert", provider.measured? ? status : nil, status.pick("Clear", "Refused", "Failing"), opens: opens do
             if provider.measured?
               div class: "azd-kpi-pair" do
-                kpi_value Format.number(failed[:server]), caption: "5xx, the app failed"
-                kpi_value Format.number(failed[:client]), caption: "4xx, it refused"
+                kpi_value Format.number(failed[:server]), caption: "5xx, failed"
+                kpi_value Format.number(failed[:client]), caption: "4xx, refused"
               end
             else
               kpi_value nil, caption: "No requests recorded yet"
@@ -172,32 +177,52 @@ module Azu
           end
         end
 
-        private def render_errors_card : Nil
-          rate = provider.stats.error_rate
+        private def render_failures_card : Nil
           errors = provider.recent_errors
-          card "Errors", "alert" do
-            next empty_state("n/a", "No requests recorded yet.", "alert") unless provider.measured?
-
-            facts do
-              fact("Error rate") { badge Status.ceiling(rate, 1.0, 5.0), Format.percent(rate) }
-              fact "Failed requests", Format.number(provider.stats.error_requests)
-            end
-            if errors.empty?
+          open_logs = -> { button "Open logs", type: "button", class: "azd-link", data_action: "tab", data_tab: "logs"; nil }
+          card "Latest failures", "alert", provider.measured? ? "#{Format.percent(provider.stats.error_rate)} of all requests" : nil, open_logs do
+            if !provider.measured?
+              empty_state "n/a", "No requests recorded yet.", "alert"
+            elsif errors.empty?
               empty_state "No recent errors", "The newest #{DashboardDataProvider::ERROR_WINDOW} requests all succeeded."
             else
-              ul class: "azd-mini-list" do
-                errors.first(4).each { |error| render_error_row(error) }
+              data_table "Latest failed requests", ["Request", "Result", "Duration", "At"], numbers: ["Duration"] do
+                errors.first(6).each { |error| render_error_row(error) }
               end
-              button "Open logs", type: "button", class: "azd-link", data_action: "tab", data_tab: "logs"
             end
           end
         end
 
         private def render_error_row(error : PerformanceMetrics::RequestMetric) : Nil
-          li do
-            badge Status.http(error.status_code), error.status_code.to_s
-            verb_chip error.method
-            span error.path, class: "azd-trunc"
+          tr do
+            td do
+              div class: "azd-trace-label" do
+                verb_chip error.method
+                span(class: "azd-mono azd-trunc") { trace_link provider.trace_url(error.request_id), error.path }
+              end
+            end
+            td { badge Status.http(error.status_code), error.status_code.to_s }
+            td Format.ms(error.processing_time), class: "azd-num"
+            td error.timestamp.to_local.to_s("%H:%M:%S"), class: "azd-mono azd-muted"
+          end
+        end
+
+        private def render_slowest_endpoints : Nil
+          endpoints = provider.endpoint_stats(6)
+          return if endpoints.empty?
+          slowest = {endpoints.max_of(&.avg), 0.001}.max
+          card "Slowest endpoints", "routes", meta: "average time" do
+            ul class: "azd-bars azd-trace" do
+              endpoints.each do |endpoint|
+                li do
+                  span class: "azd-bar-label" do
+                    span endpoint.name, class: "azd-trunc", title: endpoint.name
+                  end
+                  bar endpoint.avg * 100.0 / slowest, Status.latency(endpoint.avg)
+                  span Format.ms(endpoint.avg), class: "azd-bar-value"
+                end
+              end
+            end
           end
         end
 
@@ -218,24 +243,9 @@ module Azu
           end
         end
 
-        private def render_database_summary : Nil
-          db = provider.database_stats
-          card "Database", "database" do
-            if db.active
-              facts do
-                fact "Queries", Format.number(db.queries)
-                fact("Slow queries") { badge zero_is_good(db.slow, Status::Warn), db.slow.to_s }
-                fact("N+1 patterns") { badge zero_is_good(db.n_plus_one, Status::Bad), db.n_plus_one.to_s }
-                fact "Average time", Format.ms(db.avg_ms)
-              end
-            else
-              empty_state "n/a", "CQL performance monitoring is not active.", "database"
-            end
-          end
-        end
-
         private def render_components_summary : Nil
           components = provider.component_stats
+          return if components.mounts.zero?
           card "Components", "components" do
             facts do
               fact "Active", components.active.to_s

@@ -112,14 +112,11 @@ A flag is decided by the first of these that says something:
   quietly off.
 - **Apps.** Definitions and the store belong to the configuration (`config.features`), so two `Azu::App`s in
   one process have separate flags.
-- **Dev dashboard.** With `azu/dev` the dashboard's Features tab lists the flags, whether each is on and what
-  decides it. It reads `config.features.flags` (`Array(Instrumentation::FeatureFlag)`) and switches nothing.
-
-## Limits
-
+- **Dev dashboard.** With `azu/dev` the dashboard's Features tab lists the flags, whether each is on and what decides it. It also
+  switches a flag for everyone, and creates one: in the running app and in `src/initializers/features.cr`.
 - Switches for single scopes are kept in the flag's own record: use them for hundreds of scopes, not for
   millions. Use a percentage for that.
-- No scheduling, no audit trail and no interface: switch flags from a console, a task or an endpoint of
+- No scheduling, no audit trail and, outside development, no interface: switch flags from a console, a task or an endpoint of
   your own.
 
 ## See also

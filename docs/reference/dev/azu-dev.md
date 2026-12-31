@@ -58,6 +58,8 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
+| `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
+| `GET {path}/mermaid.js`, `GET {path}/flow.js` | The libraries that draw charts and workflows, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
 | `GET {path}/traces/<id>`, `GET {path}/traces/<id>.json` | One [trace](#traces); `404` when it is no longer kept |
 | Any other path | Passed to the next handler |
@@ -73,11 +75,11 @@ Two tabs show the opt-in subsystems when the app loads them:
 | --- | --- | --- |
 | Mail | The last 100 deliveries of [`azu/mail`](../api/mail.md), newest first: time, mailer, transport, number of recipients, outcome, duration and the error's class. Never an address, a subject or a body. The count next to the tab is the failed deliveries. Below them, the app's [previews](../api/mail.md#azumailpreview), each on a page of its own | `Dev::MailStore.instance` (200 kept), filled from `Instrumentation.on_mail` in development |
 | Storage | The services [`azu/storage`](../api/storage.md) knows, how many files the tables of [`azu/storage/cql`](../api/storage-records.md) hold, their size, how many are variants and how many are attached to nothing (counted once a minute), the programs that variants, previews and analysis need and whether they are installed, and the last 100 uploads, downloads, deletions, variants, previews and analyses: time, service, size, outcome, duration and the error's class. Never a key, a file name or an address. The count next to the tab is the failed operations | `Dev::StorageStore.instance` (200 kept), filled from `Instrumentation.on_storage` in development |
-| Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. Read-only | `Instrumentation.feature_flags`, set by `azu/features` |
+| Features | Every flag of [`azu/features`](../api/features.md): on or off for a request without a scope, what decides it (`environment`, `switch`, `rollout` or `default`), the rollout percentage, the default and how many scopes have a switch of their own. It [switches and creates flags](#settings-and-flags) | `Instrumentation.feature_flags`, set by `azu/features` |
 
 ### Tools
 
-Three tabs act on the running app. What is typed and shown in them survives the live refresh.
+These tabs act on the running app. What is typed and shown in them survives the live refresh.
 
 **CQL Runner** runs Crystal CQL against the attached database (`Azu::CQL.attach`): an expression such as
 `User.where(name: "Ada")`, or several lines, of which the last value is shown. Records, named tuples and hashes show as
@@ -112,27 +114,57 @@ a table of at most 200 rows, anything else as text, followed by what the snippet
   the run.
 
 **REST Client** sends a request from the browser to this app, through its real handler chain, so it also shows up in the
-Logs tab. Pick a route (or press the arrow next to one on the Routes tab), fill in its parameters, query, headers and
-body, and read the status, headers and body. A browser does not let a page set `Cookie`, `Host` or `Origin`: use "Copy as
-curl" for those. Recent requests are kept in the browser with their path, query and body, never their headers.
+Requests tab. Choose a route from the list beside it, or press the arrow next to one on the Routes tab:
 
-**Task Runner** runs the tasks the app defines:
+* Its path, query and body are **filled in from the request contract**: names, types and `validate` rules decide the values, and a
+  `GET` takes its fields in the query. The list next to the address has more examples: every field, only the required ones, or
+  without the required ones, which should be refused.
+* **Params** and **Headers** are rows; untick one to leave it out. **Body** is an editor with colours that underlines a mistake
+  in the JSON and suggests the fields of the contract. "Format" indents it.
+* **Sign in** sends the request as a person with a name, roles and scopes, filled in from the endpoint's `requires:`. azu's own
+  access rules see that person as the request's principal.
+* The **response** shows as it arrives. JSON gets colours, line numbers and parts to fold, and its numbers stay as they were sent. An
+  HTML page has a preview, in which no script runs.
+* The last requests are listed above the routes. The browser keeps their path, query and body, never their headers or who signed in.
+* `Ctrl`/`Cmd` + `Enter` sends. A browser does not let a page set `Cookie`, `Host` or `Origin`: use "Copy as curl" for those.
 
+An app that keeps people in a session of its own says how to sign one in. The block gets the request and the name:
+
+<!-- skip -->
 ```crystal
 require "azu"
 require "azu/dev"
 
-Azu::Dev.task "users:seed", "Create ten demo users" do |task|
-  10.times { |i| task.puts "created user #{i}" }
+Azu::Dev.sign_in do |context, name|
+  Session.session.current_session.user_id = User.find_by!(email: name).id
 end
 ```
 
-* The block runs in a fiber of the app, under the configuration of the app being served, one run of a task at a time. Its
+Signing in works in development, for the dashboard's own page on the same machine, and nowhere else. Put
+`Handler::DevDashboard` before `Handler::Authentication`, and after the handler that opens the session if the block uses it.
+
+**Task Runner** lists and runs [the app's tasks](../api/tasks.md), with a field for each argument.
+
+* A task runs in a fiber of the app, under the configuration of the app being served, one run of a task at a time. Its
   SQL is tagged with the task in the Database tab.
-* `task` is an `IO`: what is written to it shows as it comes, up to 256 KB. A plain `puts` goes to the terminal. An
-  exception marks the run failed. The last 20 runs are kept.
+* What it prints shows as it comes, up to 256 KB. A plain `puts` goes to the terminal. An exception marks the run failed.
+  The last 20 runs are kept.
 * A run cannot be stopped, and one that computes without waiting for IO holds up the app's requests.
-* A task is offered in development only. A name can be defined once; a second definition raises `ArgumentError`.
+* `Azu::Dev.task` is an older name for defining a task of the app. It still works.
+
+### Settings and flags
+
+**Config** lists the app's settings: what `.env.example`, the `.env` files and the app's code name, with where each value comes
+from. A value that looks like a secret is hidden until you press "Show", one at a time.
+
+* **Change** writes the value to `.env.local`, or `.env`. Both are written only when git ignores them, with access for you
+  alone, and other lines stay as they are. A file that git tracks is refused.
+* **Generate** makes a random value for a secret.
+* The running app read its settings when it started, so a change counts from its next start. `azu dev` restarts by itself.
+* A variable that the shell set wins over the files. Names that change how programs run, such as `PATH`, are refused.
+
+**Features** lists the flags of [`azu/features`](../api/features.md) and switches them for everyone. **New flag** defines one in the running app and
+adds its line to `src/initializers/features.cr`, so it is there after a restart: commit that file.
 
 **A tab of your own**, or of a library, is a class and one call:
 
@@ -158,14 +190,17 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
 ```
 
 * `content` has the Markup DSL, which escapes every value, and the dashboard's widgets: `card`, `data_table`, `badge`,
-  `facts`, `kpi`, `code_block`, `empty_state`. A new panel is made for each page and each live refresh, so read the data
+  `facts`, `kpi`, `code_block`, `empty_state`, and `part_tabs`, which gives the panel parts of its own. A new panel is made for each page and each live refresh, so read the data
   in there. A panel that raises shows the error in its own tab.
 * `count` is the small number next to the tab's label.
 * `action_button(label, action, value, confirm:)` calls `perform` and shows the sentence it returns; raise
   `Azu::Dev::Panel::Refused` to say why not. Start long work in a fiber or a process and return: the request waits.
+* `action_field(name, label, action)` is a text field with a button: `perform` gets what was typed. Check it there too.
+* `workflow(id, description, steps)` draws `FlowStep`s, and what each waits for, on a canvas to pan and zoom (Vue Flow). On a
+  narrow page they are a list.
 * An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
 
-The runners and the panels' buttons execute code, so they answer only the dashboard's own page in a browser on the machine that runs the
+The runners, the panels' buttons, signing in, and what changes a setting or a flag answer only the dashboard's own page in a browser on the machine that runs the
 app: a loopback client, a loopback `Host` (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), the same origin and no
 address of another machine in `X-Forwarded-For` or `Forwarded`. Everyone else gets `403`. That includes a browser outside
 the container the app runs in.
@@ -253,7 +288,7 @@ The hourly and daily reports cover the last hour and the last day. A JSON report
 | `report` | `String` | Starts with `=== Profiler Report ===` |
 | `clear` | `Nil` | |
 
-The dashboard's Performance Tracing tab lists the ten names with the most total time.
+The dashboard's Tracing tab lists the ten names with the most total time.
 
 **`MemoryLeakDetector`**:
 
@@ -335,7 +370,7 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 ## Catalog
 
 `Azu::Dev::Catalog.new` reads what the application declares. It runs none of its code and asks no database. The Catalog
-tab shows it, and `{path}/catalog.json` answers it:
+tab shows it in parts (the map, services, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
 
 | Field | Value |
 | --- | --- |

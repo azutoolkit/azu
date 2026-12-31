@@ -157,6 +157,15 @@ module Azu
     # Set by `azu/features`; nil while the app does not load it.
     class_property feature_flags : Proc(Array(FeatureFlag))? = nil
 
+    # How a development tool changes the flags; set by `azu/features`.
+    abstract class FeatureControl
+      abstract def define(name : String, default : Bool, percentage : Int32?, description : String?) : Nil
+      # On or off for everyone; nil forgets what was switched.
+      abstract def switch(name : String, enabled : Bool?) : Nil
+    end
+
+    class_property feature_control : FeatureControl? = nil
+
     # What a mail preview shows (`azu/mail`'s `Mail::Preview`): the message a mailer built from example data. `problem`
     # is why it could not be sent as it is.
     record MailPreviewContent,

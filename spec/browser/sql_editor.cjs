@@ -77,16 +77,64 @@ const COMMAND = process.env.CQL_SERVER_CMD || "crystal run spec/browser/cql_app.
     // Run by the keyboard and by the button; the statement is in the history, and what was typed survives a refresh
     await area.fill("SELECT name FROM people");
     await area.press("ControlOrMeta+Enter");
-    await page.locator("#azd-sql-result").getByText("Ada").waitFor();
+    await page.locator("#azd-rows").getByText("Ada").waitFor();
     await area.fill("SELECT nickname FROM pets");
     await page.locator('[data-action="sql-run"][data-mode="run"]').click();
-    await page.locator("#azd-sql-result").getByText("Rex").waitFor();
+    await page.locator("#azd-rows").getByText("Rex").waitFor();
     const age = await page.locator("#azd-tables").elementHandle();
     await page.locator('[data-action="refresh"]').first().click();
     await page.waitForFunction((el) => !el.isConnected, age);
     assert.equal(await area.inputValue(), "SELECT nickname FROM pets");
     await page.locator("#azd-sql-history").selectOption({ label: "SELECT name FROM people" });
     assert.equal(await area.inputValue(), "SELECT name FROM people");
+
+    // One table of results: the rows of a table take the place of a statement's answer, and the other way round
+    const results = page.locator("#azd-rows");
+    const cells = (index) => results.locator(`tbody tr td:nth-child(${index})`).allTextContents();
+    await area.fill("SELECT 2 AS n, 'b' AS t UNION ALL SELECT 10, NULL UNION ALL SELECT 1, 'a'");
+    await area.press("ControlOrMeta+Enter");
+    await results.getByText("3 rows").waitFor();
+    assert.equal(await page.locator("#panel-database [data-database='browse'] table").count(), 1);
+    await results.getByRole("button", { name: "n", exact: true }).click();
+    assert.deepEqual(await cells(1), ["1", "2", "10"]);
+    await results.getByRole("button", { name: /^n/ }).click();
+    assert.deepEqual(await cells(1), ["10", "2", "1"]);
+    await results.getByRole("button", { name: "t", exact: true }).click();
+    assert.deepEqual(await cells(2), ["a", "b", "NULL"]);
+
+    await page.locator('#azd-tables [data-table="pets"]').click();
+    await results.getByText("Rex").waitFor();
+    assert.equal(await page.locator("#panel-database [data-database='browse'] table").count(), 1);
+    assert.equal(new URL(page.url()).hash, "#database/browse/pets");
+    assert.match(await area.inputValue(), /UNION ALL/, "a statement someone wrote is not replaced");
+    await results.getByRole("button", { name: "Open as SQL" }).click();
+    assert.match(await area.inputValue(), /pets/);
+
+    // While nothing of one's own is in it, the editor follows the tables
+    await area.fill("");
+    await page.locator('#azd-tables [data-table="people"]').click();
+    await results.getByText("Ada").waitFor();
+    assert.match(await area.inputValue(), /people/);
+    await page.locator('#azd-tables [data-table="pets"]').click();
+    await results.getByText("Rex").waitFor();
+    assert.match(await area.inputValue(), /pets/);
+
+    // A statement that fails says so there too, with the way back to the table
+    await area.fill("SELECT * FROM nowhere");
+    await area.press("ControlOrMeta+Enter");
+    await results.getByText(/no such table/).waitFor();
+    assert.equal(new URL(page.url()).hash, "#database/browse");
+    assert.equal(await page.locator('#azd-tables [aria-current]').count(), 0);
+    await results.getByRole("button", { name: "Back to pets" }).click();
+    await results.getByText("Rex").waitFor();
+
+    // The tables stand left of the editor and the results on a wide screen, above them on a phone
+    const place = async (selector) => page.locator(selector).boundingBox();
+    const [tables, editor, table] = [await place("#azd-tables"), await place("#azd-sql-box"), await place("#azd-rows")];
+    assert(tables.x + tables.width < editor.x && Math.abs(editor.x - table.x) < 40 && editor.y < table.y);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert((await place("#azd-tables")).y < (await place("#azd-sql-box")).y);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
     assert.deepEqual(problems, []);
     console.log("PASS sql_editor");
   } finally {

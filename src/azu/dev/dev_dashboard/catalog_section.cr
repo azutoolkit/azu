@@ -3,8 +3,8 @@ require "../catalog_map"
 module Azu
   module Components
     module Dashboard
-      # "Catalog" tab: the architecture map, then everything `Dev::Catalog` found: endpoints by service with their
-      # contract and access rule, tables, and a card for each section an optional module adds.
+      # "Catalog" tab: what `Dev::Catalog` found, in parts: the architecture map, a card for each service with its
+      # endpoints, contracts and access rules, one for each table, and one for each entry an optional module adds.
       module CatalogSection
         # Titles of the sections Azu's modules add; another one is titled by its name.
         SECTION_TITLES = {
@@ -12,13 +12,34 @@ module Azu
           "infrastructure" => "Infrastructure",
         }
 
+        # The parts of the tab a section belongs to; one that is not named here is in "More".
+        SECTION_PARTS = {
+          "jobs" => "work", "schedules" => "work", "runs" => "work", "mailers" => "work", "tools" => "agents", "infrastructure" => "infrastructure",
+        }
+        PART_NAMES = {"work" => "Background work", "agents" => "Agents", "infrastructure" => "Infrastructure", "more" => "More"}
+
         private def render_catalog : Nil
           catalog = Dev::Catalog.new
           seen = Dev::Seen.instance.lines
-          render_map(catalog, Dev::CatalogMap.new(catalog))
-          render_services(catalog, seen)
-          catalog.tables.try { |tables| render_tables(tables) }
-          catalog.sections.each { |name, entries| render_catalog_section(name, entries) unless entries.empty? }
+          sections = catalog.sections.reject { |_, entries| entries.empty? }.group_by { |name, _| SECTION_PARTS[name]? || "more" }
+          part_tabs "catalog", catalog_parts(catalog, sections) do |part|
+            case part
+            when "map"      then render_map(catalog, Dev::CatalogMap.new(catalog))
+            when "services" then render_services(catalog, seen)
+            when "data"     then catalog.tables.try { |tables| render_tables(tables) }
+            else                 sections[part].each { |name, entries| render_catalog_section(name, entries) }
+            end
+          end
+        end
+
+        # What the app has none of has no tab.
+        private def catalog_parts(catalog : Dev::Catalog, sections) : Hash(String, {String, Int32?})
+          parts = {} of String => {String, Int32?}
+          parts["map"] = {"Map", nil}
+          parts["services"] = {"Services", catalog.endpoints.size + catalog.channels.size}
+          catalog.tables.try { |tables| parts["data"] = {"Data", tables.size} }
+          PART_NAMES.each { |part, name| sections[part]?.try { |found| parts[part] = {name, found.sum(&.[1].size)} } }
+          parts
         end
 
         private def render_map(catalog : Dev::Catalog, map : Dev::CatalogMap) : Nil
@@ -78,21 +99,29 @@ module Azu
 
         private def render_services(catalog : Dev::Catalog, seen : Hash(Dev::Seen::Node, Array(Dev::Seen::Node))) : Nil
           routes = catalog.endpoints + catalog.channels
-          card "Endpoints and channels", "routes", meta: "#{routes.size} in #{routes.map(&.service).uniq!.size} services" do
-            next empty_state("No routes registered", "Routes declared with get/post/... appear here.", "routes") if routes.empty?
-            div class: "azd-tree" do
-              routes.group_by(&.service).to_a.sort_by!(&.first).each do |service, members|
-                details class: "azd-group", open: nil, data_group: nil, data_fold: "service #{service}" do
-                  summary do
-                    icon "chevron"
-                    span service, class: "azd-group-name"
-                    span members.size.to_s, class: "azd-count"
-                  end
-                  members.each { |endpoint| render_catalog_endpoint(endpoint, seen[{"endpoints", endpoint.handler}]?) }
-                end
+          return empty_state("No routes registered", "Routes declared with get/post/... appear here.", "routes") if routes.empty?
+          div class: "azd-tiles" do
+            routes.group_by(&.service).to_a.sort_by!(&.first).each do |service, members|
+              tile service, counted(members.size, "route") do
+                members.each { |endpoint| render_catalog_endpoint(endpoint, seen[{"endpoints", endpoint.handler}]?) }
               end
             end
           end
+        end
+
+        # A card that goes away with the quick filter when nothing in it matches.
+        private def tile(name : String, about : String, code : Bool = false, &block : ->) : Nil
+          tag "section", class: "azd-card azd-tile", data_group: nil do
+            div class: "azd-card-head" do
+              h3 name, class: code ? "azd-mono" : nil
+              span about, class: "azd-card-meta"
+            end
+            div(class: "azd-card-body") { block.call }
+          end
+        end
+
+        private def counted(size : Int32, word : String) : String
+          "#{size} #{word}#{'s' if size != 1}"
         end
 
         private def render_catalog_endpoint(endpoint : Dev::Catalog::Endpoint, used : Array(Dev::Seen::Node)?) : Nil
@@ -138,20 +167,14 @@ module Azu
         end
 
         private def render_tables(tables : Array(DatabaseAdapter::Table)) : Nil
-          card "Tables", "database", meta: "#{tables.size} declared" do
-            next empty_state("No tables declared", "Tables of the CQL schema given to Azu::CQL.attach appear here.", "database") if tables.empty?
-            div class: "azd-tree" do
-              tables.each do |table|
-                details class: "azd-entry", data_fold: "table #{table.name}", data_filter: "#{table.name} #{table.columns.map(&.name).join(' ')}" do
-                  summary do
-                    code table.name, class: "azd-path"
-                    span "#{table.columns.size} columns", class: "azd-handler"
-                  end
-                  div class: "azd-entry-body" do
-                    render_columns(table)
-                    button "Browse the rows", type: "button", class: "azd-btn", data_action: "browse-table", data_table: table.name if provider.sql_playground?
-                  end
+          return empty_state("No tables declared", "Tables of the CQL schema given to Azu::CQL.attach appear here.", "database") if tables.empty?
+          div class: "azd-tiles" do
+            tables.each do |table|
+              tile table.name, counted(table.columns.size, "column"), code: true do
+                div data_filter: "#{table.name} #{table.columns.map(&.name).join(' ')}" do
+                  render_columns(table)
                 end
+                button "Browse the rows", type: "button", class: "azd-btn", data_action: "browse-table", data_table: table.name if provider.sql_playground?
               end
             end
           end
@@ -172,16 +195,27 @@ module Azu
         end
 
         private def render_catalog_section(name : String, entries : Array(Instrumentation::CatalogEntry)) : Nil
-          card SECTION_TITLES[name]? || name.capitalize, "components", meta: entries.size.to_s do
-            data_table SECTION_TITLES[name]? || name, ["Name", "About", "Uses"] do
-              entries.each do |entry|
-                about = entry.facts.compact_map { |fact, value| "#{fact}: #{value}" unless value.empty? }.join(" · ")
-                uses = entry.links.map(&.[1]).join(", ")
-                tr data_filter: "#{entry.name} #{about} #{uses}" do
-                  td entry.name, class: "azd-mono"
-                  td about, class: "azd-wrap"
-                  td uses, class: "azd-mono"
-                end
+          title = SECTION_TITLES[name]? || name.capitalize
+          tag "section", class: "azd-catalog-section", data_group: nil do
+            h3 do
+              text title
+              span entries.size.to_s, class: "azd-count"
+            end
+            div class: "azd-tiles" do
+              entries.each { |entry| render_catalog_entry(entry) }
+            end
+          end
+        end
+
+        private def render_catalog_entry(entry : Instrumentation::CatalogEntry) : Nil
+          known = entry.facts.reject { |_, value| value.empty? }
+          uses = entry.links.map(&.[1]).join(", ")
+          tag "article", class: "azd-card azd-tile", data_filter: "#{entry.name} #{known.map { |fact, value| "#{fact}: #{value}" }.join(' ')} #{uses}" do
+            div class: "azd-card-body" do
+              h4 entry.name, class: "azd-mono"
+              facts do
+                known.each { |name, value| fact name.capitalize, value }
+                fact "Uses", uses unless uses.empty?
               end
             end
           end

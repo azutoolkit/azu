@@ -129,7 +129,7 @@ module PostgresDemo
 end
 
 # Offered on the dashboard's Task Runner tab.
-Azu::Dev.task "users:create", "Create five users" do |task|
+PostgresDemo.task "users:create", "Create five users" do |task|
   5.times do |i|
     user = PostgresDemo.create_user("Task user #{i + 1}", "task#{Random.rand(1_000_000)}@example.com")
     task.puts "created #{user.name}"

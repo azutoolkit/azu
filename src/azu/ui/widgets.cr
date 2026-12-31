@@ -29,13 +29,16 @@ module Azu
           raw %(<svg class="azd-icon #{::HTML.escape(classes)}" aria-hidden="true" focusable="false"><use href="#i-#{::HTML.escape(name)}"/></svg>)
         end
 
-        # Card with a titled header; `meta` is a muted note on its right.
-        private def card(title : String, icon_name : String, meta : String? = nil, &block : ->) : Nil
+        # Card with a titled header; `meta` is a muted note on its right, and `tools` draws the buttons after it.
+        private def card(title : String, icon_name : String, meta : String? = nil, tools : Proc(Nil)? = nil, &block : ->) : Nil
           section class: "azd-card" do
             header class: "azd-card-head" do
               icon icon_name
               h3 title
               span meta, class: "azd-card-meta" if meta
+              if tools
+                div(class: "azd-card-tools") { tools.call.as(Nil) }
+              end
             end
             div class: "azd-card-body" do
               block.call
@@ -164,6 +167,71 @@ module Azu
           end
         end
 
+        # The parts of a tab, one shown at a time: a row of buttons, then `part` for each. *tab* is the tab's id; the open
+        # part is in the address (`#catalog/data`) and stays open through a refresh.
+        private def part_tabs(tab : String, parts : Hash(String, {String, Int32?}), &block : String ->) : Nil
+          div class: "azd-seg azd-parts", role: "group", aria_label: "Parts of this page" do
+            parts.each_with_index do |(part, (name, count)), index|
+              button type: "button", class: "azd-seg-btn", data_action: "part", data_tab: tab, data_part: part, aria_pressed: index == 0 ? "true" : "false" do
+                text name
+                span count.to_s, class: "azd-count" if count
+              end
+            end
+          end
+          parts.each_key do |part|
+            div(id: "azd-#{tab}-#{part}", class: "azd-view", data_part_of: "#{tab}/#{part}") { block.call(part) }
+          end
+        end
+
+        # One step of a `workflow`. `notes` are the lines under its name, each with the state it is in. `needs` are the names of the
+        # steps it waits for; without them it follows the step before it.
+        record FlowStep, name : String, about : String, status : Status, state : String, notes : Array({Status, String}) = [] of {Status, String},
+          needs : Array(String)? = nil
+
+        # Steps and what each waits for, on a canvas to pan and zoom (Vue Flow, `js/azu-flow.js`). *id* names the canvas, which
+        # stays while its steps change. On a narrow page, and without the script, they are the list of boxes this writes.
+        private def workflow(id : String, description : String, steps : Array(FlowStep)) : Nil
+          div id: "azd-flow-#{id}", class: "azd-flow-canvas", role: "group", aria_label: description, data_keep: nil, hidden: nil
+          ol class: "azd-flow", aria_label: description, data_flow: flow_json(steps) do
+            steps.each do |step|
+              li class: "azd-flow-step", data_status: step.status.to_s.downcase do
+                div class: "azd-flow-head" do
+                  strong step.name, class: "azd-mono"
+                  badge step.status, step.state
+                end
+                paragraph step.about unless step.about.empty?
+                step.notes.each { |status, note| span note, class: "azd-flow-note", data_status: status.to_s.downcase }
+              end
+            end
+          end
+        end
+
+        private def flow_json(steps : Array(FlowStep)) : String
+          steps.map_with_index do |step, index|
+            before = index > 0 ? [steps[index - 1].name] : [] of String
+            {id: step.name, name: step.name, about: step.about, status: step.status.to_s.downcase, state: step.state,
+             notes: step.notes.map { |status, note| {status.to_s.downcase, note} }, needs: step.needs || before}
+          end.to_json
+        end
+
+        # A labelled field of a dialog's form, with a hint under its name.
+        private def form_field(name : String, hint : String, &block : ->) : Nil
+          label class: "azd-field" do
+            span name, class: "azd-field-name"
+            small hint, class: "azd-muted"
+            block.call
+          end
+        end
+
+        # What a dialog's form ends with: why it was refused, Cancel, and the button that sends it.
+        private def render_dialog_actions(submit : String) : Nil
+          paragraph "", class: "azd-sql-error", data_problem: nil, role: "alert", hidden: nil
+          div class: "azd-dialog-actions" do
+            button "Cancel", type: "button", class: "azd-btn", data_action: "dialog-close"
+            button submit, type: "submit", class: "azd-btn azd-btn-primary"
+          end
+        end
+
         private def empty_state(title : String, hint : String, icon_name : String = "check") : Nil
           div class: "azd-empty" do
             icon icon_name
@@ -192,13 +260,14 @@ module Azu
           fact(label) { text value }
         end
 
-        # Table inside a keyboard-scrollable region, so wide tables work on narrow screens.
-        private def data_table(description : String, columns : Array(String), &block : ->) : Nil
+        # Table inside a keyboard-scrollable region, so wide tables work on narrow screens. The columns named in `numbers`
+        # are aligned right, as their cells are with the class `azd-num`.
+        private def data_table(description : String, columns : Array(String), numbers : Array(String) = [] of String, &block : ->) : Nil
           div class: "azd-scroll", role: "group", aria_label: description, tabindex: "0" do
             table class: "azd-table" do
               caption description, class: "azd-sr"
               thead do
-                tr { columns.each { |column| th column, scope: "col" } }
+                tr { columns.each { |column| th column, scope: "col", class: numbers.includes?(column) ? "azd-num" : nil } }
               end
               tbody do
                 block.call

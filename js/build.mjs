@@ -1,5 +1,5 @@
-// Builds the shipped browser scripts from the readable sources: the Spark client, the direct uploads of azu/storage, and the page script of the
-// desktop shell (native/shell).
+// Builds the shipped browser scripts from the readable sources: the Spark client, the direct uploads of azu/storage, the page script of the
+// desktop shell (native/shell) and the dev dashboard's workflow canvas (with Vue Flow, Vue and dagre in it; their licences are beside it).
 //
 //   node build.mjs           write every artifact of SCRIPTS
 //   node build.mjs --check   build in memory and fail when a checked-in script differs
@@ -19,6 +19,7 @@ const SCRIPTS = {
   "azu-spark": "src/azu/spark/client/azu_spark.js",
   "azu-storage": "src/azu/storage/client/azu_storage.js",
   "azu-native": "native/shell/page/azu_native.js",
+  "azu-flow": "src/azu/dev/dev_dashboard/vendor/azu_flow.js",
 };
 
 export async function render(name = "azu-spark") {
@@ -31,6 +32,8 @@ export async function render(name = "azu-spark") {
     format: "iife",
     target: "es2022",
     legalComments: "none",
+    loader: { ".css": "text" },
+    define: { "process.env.NODE_ENV": '"production"', __VUE_OPTIONS_API__: "false", __VUE_PROD_DEVTOOLS__: "false", __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false" },
     write: false,
     outfile: `${name}.js`,
   });

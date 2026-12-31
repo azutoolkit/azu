@@ -4,7 +4,7 @@ require "../ui/widgets"
 module Azu
   module Dev
     # A dashboard tab of a library or the app. `content` writes it with the Markup DSL and the dashboard's widgets
-    # (`card`, `data_table`, `badge`, `facts`, `empty_state`, ...), so every value is escaped and it looks like the
+    # (`card`, `data_table`, `badge`, `facts`, `workflow`, `part_tabs(panel_id, ...)`, `empty_state`, ...), so every value is escaped and it looks like the
     # built-in tabs. It is rendered again on every live refresh, by a new object, so it reads its data in `content`.
     #
     # ```
@@ -54,12 +54,25 @@ module Azu
       property panel_id : String = ""
 
       # A button that calls `perform` with `action` and `value`, after the person confirmed `confirm`.
-      private def action_button(label : String, action : String, value : String = "", confirm : String? = nil) : Nil
-        attributes = {type: "button", class: "azd-btn", data_action: "panel-run", data_panel: panel_id, data_run: action, data_value: value}
+      # `primary` is for the one that is most likely wanted.
+      private def action_button(label : String, action : String, value : String = "", confirm : String? = nil, primary : Bool = false) : Nil
+        attributes = {type: "button", class: primary ? "azd-btn azd-btn-primary" : "azd-btn", data_action: "panel-run", data_panel: panel_id, data_run: action, data_value: value}
         if confirm
           button label, **attributes, data_confirm: confirm
         else
           button label, **attributes
+        end
+      end
+
+      # A text field with a button: `perform` gets `action` and what was typed. It keeps what is in it through a refresh.
+      # `pattern` is what the browser takes; check it in `perform` too.
+      private def action_field(name : String, label : String, action : String, placeholder : String = "", pattern : String = ".+") : Nil
+        tag "form", id: "azd-field-#{panel_id}-#{action}", class: "azd-action-field", data_form: "panel", data_panel: panel_id, data_run: action, data_keep: nil do
+          label class: "azd-field" do
+            span name, class: "azd-field-name"
+            input name: "value", class: "azd-input azd-mono", required: "", pattern: pattern, placeholder: placeholder, autocomplete: "off", spellcheck: "false"
+          end
+          button label, type: "submit", class: "azd-btn azd-btn-primary"
         end
       end
     end
@@ -102,7 +115,7 @@ module Azu
 
     # Adds a tab to the dashboard; the block makes its `Panel`, once per page. `group` is the sidebar section it goes
     # under and `icon` one of `ui/icons.svg`. Raises `ArgumentError` for an id already taken.
-    def self.panel(id : String, label : String, summary : String = "", *, icon : String = "components", group : String = "Tools",
+    def self.panel(id : String, label : String, summary : String = "", *, icon : String = "panel", group : String = "Tools",
                    &block : -> Panel) : Nil
       if Components::DevDashboardComponent::TABS.any? { |tab| tab.id == id }
         raise ArgumentError.new("The dashboard has a tab #{id.inspect} of its own")
