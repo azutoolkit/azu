@@ -28,6 +28,7 @@
   };
 
   const REFRESH_MS = 15000;
+  const FOLLOW_MS = 1500; // while a workflow is going on
   const state = {
     tab: 'overview',
     query: '',
@@ -143,7 +144,6 @@
 
   // Draws the charts of the tab that is open: a hidden one has no size to lay it out by.
   function drawCharts() {
-    drawFlows();
     $$('.azd-panel.is-active .azd-mermaid').forEach((box) => {
       const source = chartSource(box);
       const drawn = drawings.get(box.id);
@@ -166,34 +166,6 @@
       }).catch((error) => { console.warn(`azu dashboard: ${box.dataset.chart} not drawn`, error); });
     });
   }
-
-  // ---------- workflows (Vue Flow) ----------
-  // The server writes a list of steps with their data; on a page wide enough the canvas before it draws them instead. The
-  // canvas is `[data-keep]`: a refresh leaves it, and brings a new list to draw.
-  let flowLoad = null;
-  const wide = window.matchMedia('(min-width: 721px)');
-
-  function drawFlows() {
-    $$('.azd-panel.is-active [data-flow]').forEach((list) => {
-      const box = list.previousElementSibling;
-      if (!wide.matches) { box.hidden = true; list.hidden = false; return; }
-      if (list.closest('[hidden]:not([data-flow])')) return; // in a part that is not open
-      flowLoad ??= loadScript(`${location.pathname}/flow.js`);
-      flowLoad.then(() => {
-        if (!list.isConnected || list.closest('[hidden]:not([data-flow])')) return;
-        box.hidden = false;
-        list.hidden = true;
-        const sameBefore = box.dataset.drawn === list.dataset.flow;
-        box.dataset.drawn = list.dataset.flow;
-        if (!sameBefore) window.AzuFlow.draw(box, JSON.parse(list.dataset.flow));
-      }).catch((error) => {
-        box.hidden = true;
-        list.hidden = false;
-        console.warn('azu dashboard: workflow not drawn', error);
-      });
-    });
-  }
-  wide.addEventListener('change', drawFlows);
 
   function showPart(tab, part) {
     const buttons = $$(`[data-action="part"][data-tab="${CSS.escape(tab)}"]`);
@@ -520,16 +492,20 @@
 
   // Automatic refreshes wait while the user is mid-task: palette open, an inspector drawer open,
   // focus inside the panels (it would be lost on swap) or text selected for copying.
-  const userBusy = () => document.hidden || palette.dialog.open || drawer.dialog.open || $('.azd-log[open]')
+  const userBusy = () => palette.dialog.open || drawer.dialog.open || $('.azd-log[open]')
     || $('#azd-panels').contains(document.activeElement) || String(getSelection()).length > 0;
 
-  // Re-fetch the page and swap only the [data-live] regions, so the open tab, filters and toggles survive.
+  // Re-fetch the page and swap only the [data-live] regions, so the open tab, filters and toggles survive. A workflow that
+  // is going on is followed also while the user is busy: it changes in its place.
+  let refreshing = false;
   async function refresh(force = false) {
-    if (!force && userBusy()) return;
+    if (!force && (refreshing || document.hidden || (userBusy() && !workflows.moving()))) return;
+    refreshing = true;
     try {
       const response = await fetch(location.pathname + location.search, { cache: 'no-store', credentials: 'same-origin' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (!force && userBusy()) { workflows.news(next); return; }
       $$('[data-live]').forEach((el) => {
         const fresh = next.getElementById(el.id);
         if (!fresh) return;
@@ -544,7 +520,9 @@
           const same = $(`[data-fold="${CSS.escape(fold.dataset.fold)}"]`, clone);
           if (same) same.open = fold.open; // as the reader left it
         });
+        const follow = workflows.keep(clone);
         el.replaceWith(clone);
+        follow();
         scrolled.forEach(([node, left, top]) => { node.scrollLeft = left; node.scrollTop = top; }); // lost on the way
       });
       database.refreshed();
@@ -554,10 +532,13 @@
       selectTab(state.tab, { hash: false });
       syncToggles();
       applyFilters();
+      workflows.start();
       state.updatedAt = Date.now();
     } catch {
       $('#azd-updated').textContent = 'Offline';
       $('#azd-age').textContent = '';
+    } finally {
+      refreshing = false;
     }
   }
 
@@ -768,6 +749,8 @@
 
   const rest = window.azdRest({ $, $$, callTool, node: sqlNode, output, resultTable, remember, readHistory, toast, copyText, showTab });
 
+  const workflows = window.azdWorkflow({ $, $$ });
+
   // ---------- wiring ----------
   const actions = {
     tab: (el) => selectTab(el.dataset.tab, { focus: el.matches('[role="tab"]') }),
@@ -780,6 +763,7 @@
     ...database.actions,
     ...cql.actions,
     ...rest.actions,
+    ...workflows.actions,
     'task-run': (el) => runTask(el),
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
@@ -903,7 +887,9 @@
   rest.start();
   database.refreshed();
   openHash('overview');
+  workflows.start();
   renderStatus();
   setInterval(renderStatus, 1000);
   setInterval(() => { if (state.auto) refresh(); }, REFRESH_MS);
+  setInterval(() => { if (state.auto && workflows.moving()) refresh(); }, FOLLOW_MS);
 })();

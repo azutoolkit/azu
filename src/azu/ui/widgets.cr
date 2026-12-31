@@ -183,35 +183,77 @@ module Azu
           end
         end
 
-        # One step of a `workflow`. `notes` are the lines under its name, each with the state it is in. `needs` are the names of the
-        # steps it waits for; without them it follows the step before it.
+        # One step of a `workflow`. `state` is the word on its badge, `notes` are the lines under its name, each with the state
+        # it is in. *running* is for the step that is being done now.
         record FlowStep, name : String, about : String, status : Status, state : String, notes : Array({Status, String}) = [] of {Status, String},
-          needs : Array(String)? = nil
+          running : Bool = false do
+          def phase : String
+            return "failed" if status.bad?
+            return "running" if running
+            status.good? ? "done" : status.warn? ? "warn" : "pending"
+          end
+        end
 
-        # Steps and what each waits for, on a canvas to pan and zoom (Vue Flow, `js/azu-flow.js`). *id* names the canvas, which
-        # stays while its steps change. On a narrow page, and without the script, they are the list of boxes this writes.
-        private def workflow(id : String, description : String, steps : Array(FlowStep)) : Nil
-          div id: "azd-flow-#{id}", class: "azd-flow-canvas", role: "group", aria_label: description, data_keep: nil, hidden: nil
-          ol class: "azd-flow", aria_label: description, data_flow: flow_json(steps) do
-            steps.each do |step|
-              li class: "azd-flow-step", data_status: step.status.to_s.downcase do
-                div class: "azd-flow-head" do
-                  strong step.name, class: "azd-mono"
-                  badge step.status, step.state
-                end
-                paragraph step.about unless step.about.empty?
-                step.notes.each { |status, note| span note, class: "azd-flow-note", data_status: status.to_s.downcase }
+        # Steps one after another, from the first down to the finish. A rocket is at the step that failed, runs or comes next
+        # (`dev_dashboard/workflow.js`). *description* says which workflow it is: with the same one a refresh animates what
+        # changed. While it is *moving* the page asks for news every other second.
+        private def workflow(id : String, description : String, steps : Array(FlowStep), moving : Bool = steps.any?(&.running)) : Nil
+          current = %w[failed running warn pending].compact_map { |phase| steps.index(&.phase.==(phase)) }.first?
+          div id: "azd-flow-#{id}", class: "azd-flow", role: "group", aria_label: description, data_flow: nil, data_moving: moving.to_s do
+            flow_head(steps, current)
+            div class: "azd-flow-track" do
+              ol class: "azd-flow-steps" do
+                steps.each_with_index { |step, index| flow_step_row(step, index, current == index) }
               end
+              flow_end(steps, current)
+              div(class: "azd-flow-rocket", aria_hidden: "true") { icon "rocket" }
             end
           end
         end
 
-        private def flow_json(steps : Array(FlowStep)) : String
-          steps.map_with_index do |step, index|
-            before = index > 0 ? [steps[index - 1].name] : [] of String
-            {id: step.name, name: step.name, about: step.about, status: step.status.to_s.downcase, state: step.state,
-             notes: step.notes.map { |status, note| {status.to_s.downcase, note} }, needs: step.needs || before}
-          end.to_json
+        private def flow_head(steps : Array(FlowStep), current : Int32?) : Nil
+          done = steps.count(&.phase.==("done"))
+          div class: "azd-flow-head" do
+            strong(current ? "#{steps[current].name}: #{steps[current].state}" : "Every step is done", class: "azd-flow-now", role: "status")
+            span "#{done} of #{steps.size}", class: "azd-flow-count"
+            button "Replay", type: "button", class: "azd-btn azd-flow-replay", data_action: "flow-replay"
+          end
+          div class: "azd-flow-meter", aria_hidden: "true" do
+            steps.each { |step| tag("i", data_state: step.phase) { } }
+          end
+        end
+
+        private def flow_step_row(step : FlowStep, index : Int32, current : Bool) : Nil
+          li class: "azd-flow-step", data_state: step.phase, data_current: current.to_s, style: "--i: #{index}" do
+            span class: "azd-flow-rail", aria_hidden: "true" do
+              3.times { tag("i") { } }
+            end
+            span class: "azd-flow-mark", aria_hidden: "true" do
+              span (index + 1).to_s
+              icon "check", "is-done"
+              icon "close", "is-failed"
+              icon "alert", "is-warn"
+            end
+            div class: "azd-flow-body" do
+              strong step.name, class: "azd-mono"
+              badge step.status, step.state
+              paragraph step.about unless step.about.empty?
+              flow_notes(step.notes) unless step.notes.empty?
+            end
+          end
+        end
+
+        private def flow_notes(notes : Array({Status, String})) : Nil
+          div class: "azd-flow-notes" do
+            notes.each { |status, note| span note, class: "azd-flow-note", data_status: status.to_s.downcase }
+          end
+        end
+
+        private def flow_end(steps : Array(FlowStep), current : Int32?) : Nil
+          div class: "azd-flow-end", data_state: current ? "pending" : "done", data_current: current.nil?.to_s, style: "--i: #{steps.size}" do
+            span(class: "azd-flow-mark", aria_hidden: "true") { icon "flag" }
+            div(class: "azd-flow-body") { strong(current ? "Finish" : "Finished") }
+          end
         end
 
         # A labelled field of a dialog's form, with a hint under its name.

@@ -165,24 +165,43 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await page.locator("#azd-task-result .azd-output", { hasText: "3 open" }).waitFor();
     console.log("ok   a task takes its argument");
 
-    // A panel's workflow is a canvas that stays while its steps change; on a phone it is a list
+    // A panel's workflow follows its steps in place, also while the button that moves it has the focus
     await page.goto(`${board}#ship`);
-    const canvas = page.locator("#azd-flow-ship, #azd-flow-deploy");
-    await canvas.locator('[data-running]', { hasText: "pull" }).waitFor();
-    assert.equal(await canvas.getByText("web1: <b>ok</b>").count(), 1);
-    assert.equal(await canvas.locator(".vue-flow__edge").count(), 1);
-    await canvas.getByRole("button", { name: "Zoom in" }).click();
-    await page.waitForTimeout(400);
-    const view = () => canvas.locator(".vue-flow__transformationpane").getAttribute("style");
-    const zoomed = await view();
-    await page.getByRole("button", { name: "Go on" }).click();
-    await canvas.locator('[data-running]', { hasText: "start" }).waitFor();
-    assert.equal(await view(), zoomed, "a new state moved the canvas");
-    assert(!(await page.locator("#panel-ship ol[data-flow]").isVisible()));
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.locator("#panel-ship ol[data-flow]").waitFor();
-    assert(!(await canvas.isVisible()));
-    console.log("ok   a workflow is drawn on a canvas, follows its steps, and is a list on a phone");
+    const flow = page.locator("#azd-flow-deploy");
+    const step = (name, state) => flow.locator(`.azd-flow-step[data-state="${state}"]`).filter({ has: page.locator("strong", { hasText: new RegExp(`^${name}$`) }) });
+    const advance = () => page.evaluate((path) => fetch(`${path}/panels/run`, {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "azu-dashboard" }, body: JSON.stringify({ panel: "ship", action: "go", value: "" }),
+    }).then((response) => response.status), new URL(board).pathname);
+    await step("pull", "running").waitFor();
+    const rocket = () => flow.locator(".azd-flow-rocket").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+    assert.equal(await rocket(), 0);
+    await flow.evaluate((el) => { el.dataset.mine = "kept"; });
+    await page.getByRole("button", { name: "Go on" }).focus();
+    assert.equal(await advance(), 200);
+    await step("start", "running").waitFor({ timeout: 6000 });
+    assert.equal(await step("pull", "done").getByText("web1: <b>ok</b>").count(), 1);
+    assert.equal(await flow.getAttribute("data-mine"), "kept", "the workflow was replaced, so nothing can move");
+    assert(await page.getByRole("button", { name: "Go on" }).evaluate((el) => el === document.activeElement), "the focus was lost");
+    await page.waitForTimeout(900);
+    assert(await rocket() > 30, "the rocket did not follow");
+    await advance();
+    const finish = flow.locator('.azd-flow-end[data-state="done"]');
+    await finish.waitFor({ timeout: 6000 });
+    assert(await flow.locator(".azd-flow-spark").count() > 20, "no confetti");
+    await page.waitForFunction(() => !document.querySelector(".azd-flow-spark"));
+    await flow.getByRole("button", { name: "Replay" }).click();
+    await step("start", "pending").waitFor();
+    await finish.waitFor();
+    assert.equal(await flow.locator(".azd-flow-now").textContent(), "Every step is done");
+    console.log("ok   a workflow follows its steps, celebrates the last one, and can be played again");
+
+    // Somebody who asked for less motion gets the states and no confetti
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await flow.getByRole("button", { name: "Replay" }).click();
+    await step("pull", "pending").waitFor();
+    await finish.waitFor();
+    assert.equal(await flow.locator(".azd-flow-spark").count(), 0);
+    await page.emulateMedia({ reducedMotion: null });
 
     // Everything fits a phone
     await page.setViewportSize({ width: 390, height: 800 });
