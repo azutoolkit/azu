@@ -86,13 +86,21 @@ module Azu
         schema.tables.values.map do |table|
           columns = table.columns.map do |name, column|
             null = column.responds_to?(:null?) && column.null?
-            DatabaseAdapter::Column.new(name.to_s, column.type.to_s, null, primary?(table, name))
+            DatabaseAdapter::Column.new(name.to_s, column.type.to_s, null, primary?(table, name), unique?(table, name))
           end
           references = table.foreign_keys.map do |key|
             DatabaseAdapter::Reference.new(key.columns.map(&.to_s), key.references_table.to_s, key.references_columns.map(&.to_s))
           end
           DatabaseAdapter::Table.new(table.table_name.to_s, columns, references)
         end
+      end
+
+      # By itself: a part of a unique pair is not, and neither is a column that is unique among some rows only.
+      private def unique?(table : ::CQL::Table, column : Symbol) : Bool
+        definition = table.columns[column]
+        return true if definition.responds_to?(:unique?) && definition.unique?
+        table.unique_constraints.any? { |constraint| constraint.columns.map(&.to_s) == [column.to_s] } ||
+          table.indexes.any? { |index| index.unique? && index.where.nil? && index.keys.map(&.to_s) == [column.to_s] }
       end
 
       private def primary?(table : ::CQL::Table, column : Symbol) : Bool

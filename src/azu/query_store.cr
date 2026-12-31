@@ -141,8 +141,8 @@ module Azu
       nil
     end
 
-    # A column as the application declares it.
-    record Column, name : String, type : String, null : Bool, primary : Bool do
+    # A column as the application declares it. *unique* when no two rows may have the same value in it.
+    record Column, name : String, type : String, null : Bool, primary : Bool, unique : Bool = false do
       include JSON::Serializable
     end
 
