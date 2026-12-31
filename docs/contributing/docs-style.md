@@ -115,7 +115,7 @@ description: Validate a request before your endpoint runs.
 ---
 
 {% hint style="warning" %}
-A second `validate` call for the same field replaces the first.
+A field takes each `validate` rule once: a second `size:` for it does not compile.
 {% endhint %}
 
 {% tabs %}

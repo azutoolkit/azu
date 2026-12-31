@@ -65,8 +65,27 @@ module Azu
     macro included
       include JSON::Serializable
       include URI::Params::Serializable
-      include Schema::Validation
-      include ::Azu::RequestValidation
+
+      # A subclass that includes `Azu::Request` once more has all of this from its parent.
+      {% unless @type.has_constant?("SCHEMA_VALIDATIONS") %}
+        include Schema::Validation
+        include ::Azu::RequestValidation
+
+        # Goes through a method that every subclass has its own version of, so an `errors` that a contract writes
+        # itself (with `previous_def` or `super`) still sees the rules of its subclasses.
+        def errors
+          __azu_rule_errors
+        end
+
+        # :nodoc:
+        def __azu_rule_errors(replaced = Tuple.new) : Array(Schema::Error)
+          Validator.validate(self, replaced)
+        end
+
+        macro inherited
+          inherit_validation
+        end
+      {% end %}
 
       def error_messages
         errors.map(&.message)
@@ -81,18 +100,70 @@ module Azu
 
   # :nodoc:
   #
-  # Refuses a second `validate` for a field in the same type. A subclass resolves `SCHEMA_VALIDATIONS` to its
-  # parent's, so the fields are recorded per declaring type: a subclass may still replace a rule of its parent.
+  # The rules of a contract. `Schema::Validation` gives only the type that includes it the constants that hold them,
+  # and a subclass would write its own into its parent's. Here every subclass has constants of its own: it is checked
+  # against the rules of its parent, except those it has itself for the same field (the `gt` of `age`), and then
+  # against its own.
   module RequestValidation
-    DECLARED = {} of Nil => Nil
-
+    # Adds rules for a field to those the type already has. `SCHEMA_VALIDATIONS` holds the options of every call, by
+    # the name of the field: a call has a message of its own. Refuses a rule the field already has.
     macro validate(attribute, **options)
-      {% declared = ::Azu::RequestValidation::DECLARED[@type] || [] of Nil %}
-      {% if declared.includes?(attribute.id.stringify) %}
-        {% raise "#{attribute.id} already has validation rules; put them in one validate call" %}
+      {% calls = SCHEMA_VALIDATIONS[attribute.id] || [] of Nil %}
+      {% for rule in options.keys.map(&.stringify).reject(&.==("message")) %}
+        {% if calls.any?(&.keys.map(&.stringify).includes?(rule)) %}
+          {% raise "#{attribute.id} already has the rule #{rule.id}; a field takes each rule once" %}
+        {% end %}
       {% end %}
-      {% ::Azu::RequestValidation::DECLARED[@type] = declared + [attribute.id.stringify] %}
-      {% SCHEMA_VALIDATIONS[attribute] = options %}
+      {% SCHEMA_VALIDATIONS[attribute.id] = calls + [options] %}
+    end
+
+    macro inherit_validation
+      SCHEMA_VALIDATORS  = [] of Nil
+      SCHEMA_VALIDATIONS = {} of Nil => Nil
+
+      macro finished
+        create_validator({{ @type }})
+
+        \{% own = [] of Nil %}
+        \{% for name, calls in SCHEMA_VALIDATIONS %}
+          \{% for options in calls %}
+            \{% for rule in options.keys.map(&.stringify).reject(&.==("message")) %}
+              \{% own << {name.symbolize, rule.id.symbolize} %}
+            \{% end %}
+          \{% end %}
+        \{% end %}
+        # :nodoc:
+        def __azu_rule_errors(replaced = Tuple.new) : Array(Schema::Error)
+          super(\{% if own.empty? %}replaced\{% else %}replaced + { \{{ own.splat }} }\{% end %}) + Validator.validate(self, replaced)
+        end
+      end
+    end
+
+    # The validator of the rules one type declares, written out in that type so that a rule finds the constants it
+    # names. `replaced` holds the rules a subclass has its own version of, as `{:age, :gt}`.
+    macro create_validator(type_validator)
+      class Validator
+        def self.validate(instance, replaced = Tuple.new) : Array(::Schema::Error)
+          rules = Array(::Schema::Constraint | ::Schema::Validator).new
+          {% for validator in SCHEMA_VALIDATORS %}
+            rules << {{ validator }}.new(instance)
+          {% end %}
+          rules << ::Schema::Constraint.new do |rule, errors|
+            {% for name, calls in SCHEMA_VALIDATIONS %}
+              {% for options in calls %}
+                {% for predicate, expected in options %}
+                  {% unless predicate.stringify == "message" %}
+                    unless replaced.includes?({ {{ name.symbolize }}, {{ predicate.id.symbolize }} }) || rule.{{ predicate.id }}?(instance.{{ name }}, {{ expected }})
+                      errors << ::Schema::Error.new({{ name.symbolize }}, {{ options["message"] || "Invalid field: " + name.stringify }})
+                    end
+                  {% end %}
+                {% end %}
+              {% end %}
+            {% end %}
+          end
+          rules.flat_map(&.valid?)
+        end
+      end
     end
   end
 

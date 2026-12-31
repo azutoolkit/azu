@@ -46,13 +46,21 @@ module Azu
         entries
       end
 
-      # The `validate` rules of every `Azu::Request`, one entry per field.
+      # The `validate` rules of every `Azu::Request`, one entry per field. A subclass has entries for the rules it
+      # declares itself; the ones it inherits stand under its parent. The text of a field with several `validate`
+      # calls has them sorted, so it does not depend on the order in which files are required.
       def self.validations : Array(Entry)
         entries = [] of Entry
-        {% for type in Azu::Request.includers %}
-          {% unless type.name == "Azu::BareRequest" || type.type_vars.size > 0 %}
-            {% for name, options in type.constant(:SCHEMA_VALIDATIONS) %}
-              entries << Entry.of({{ "#{type.name}.#{name.id}" }}, "validate", {{ options.stringify.gsub(/\s+/, " ") }})
+        {% begin %}
+          {% types = Azu::Request.includers %}
+          {% for type in Azu::Request.includers %}
+            {% types = types + type.all_subclasses %}
+          {% end %}
+          {% for type in types.uniq %}
+            {% unless type.name == "Azu::BareRequest" || type.type_vars.size > 0 %}
+              {% for name, calls in type.constant(:SCHEMA_VALIDATIONS) %}
+                entries << Entry.of({{ "#{type.name}.#{name}" }}, "validate", {{ calls.map(&.stringify.gsub(/\s+/, " ")).sort.join(", ") }})
+              {% end %}
             {% end %}
           {% end %}
         {% end %}

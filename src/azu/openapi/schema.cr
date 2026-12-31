@@ -72,13 +72,14 @@ module Azu::OpenAPI
       T.names.map { |name| name.underscore.as(Value) }
     end
 
-    # The object schema of the instance variables of `type`, with the constraints its `validate`
-    # calls record. A variable is required unless its type is nilable or it has a default, or when a
-    # `presence` or `required` validation says it must be there.
+    # The object schema of the instance variables of `type`, with the constraints its `validate` calls record.
+    # Those of its parents count too, except for a rule the type (or a closer parent) has for the same field.
+    # A variable is required unless its type is nilable or it has a default, or when a `presence` or `required`
+    # validation says it must be there.
     #
-    # A `validate` argument is used only when it is a literal (or a constant of `type` that holds one): numbers,
-    # strings, booleans, symbols and regexes, and ranges and arrays of those. Anything computed cannot be
-    # read at compile time, so its constraint is left out instead of stopping the build.
+    # A `validate` argument is used only when it is a literal, or a constant of the type that declares the rule
+    # and holds one: numbers, strings, booleans, symbols and regexes, and ranges and arrays of those. Anything
+    # computed cannot be read at compile time, so its constraint is left out instead of stopping the build.
     #
     # `Body` reads the instance variables the way `JSON::Serializable` does, `Form` the way
     # `URI::Params::Serializable` does (the variable name is always the key). A field with a
@@ -94,30 +95,34 @@ module Azu::OpenAPI
           {% opaque = field && (field[:converter] || (!form && field[:root])) %}
           property = {% if opaque %}Map.new{% else %}of({{ ivar.type }}, components){% end %}
           must_exist = {{ !ivar.type.nilable? && !ivar.has_default_value? }}
-          {% if T.type_vars.empty? && T.has_constant?("SCHEMA_VALIDATIONS") %}
-            {% for name, options in T.constant("SCHEMA_VALIDATIONS") %}
-              {% if name.stringify == ivar.name.stringify %}
+          {% rules = [] of Nil %}
+          {% for owner in [T] + T.ancestors %}
+            {% if owner.type_vars.empty? && owner.has_constant?("SCHEMA_VALIDATIONS") %}
+              {% for options in owner.constant("SCHEMA_VALIDATIONS")[ivar.name.id] || [] of Nil %}
                 {% for predicate, option in options %}
-                  {% expected = option %}
-                  {% if option.is_a?(Path) && option.names.size == 1 && T.has_constant?(option.names[0]) %}
-                    {% expected = T.constant(option.names[0]) %}
-                  {% end %}
-                  {% scalar = expected.is_a?(NumberLiteral) || expected.is_a?(StringLiteral) || expected.is_a?(BoolLiteral) || expected.is_a?(SymbolLiteral) || expected.is_a?(RegexLiteral) %}
-                  {% range = expected.is_a?(RangeLiteral) && (expected.begin.is_a?(NumberLiteral) || expected.begin.is_a?(NilLiteral) || expected.begin.is_a?(Nop)) && (expected.end.is_a?(NumberLiteral) || expected.end.is_a?(NilLiteral) || expected.end.is_a?(Nop)) %}
-                  {% list = expected.is_a?(ArrayLiteral) && expected.all? { |element| element.is_a?(NumberLiteral) || element.is_a?(StringLiteral) || element.is_a?(SymbolLiteral) || element.is_a?(BoolLiteral) } %}
-                  {% plain = scalar || range || list %}
-                  {% if predicate.stringify == "presence" %}
-                    Constraints.presence(property)
-                    must_exist = true
-                  {% elsif predicate.stringify == "required" %}
-                    must_exist = true
-                  {% elsif !plain %}
-                  {% elsif predicate.stringify == "in" %}
-                    Constraints.inclusion(property, {{ expected }})
-                  {% elsif predicate.stringify == "exclude" %}
-                    Constraints.exclusion(property, {{ expected }})
-                  {% elsif %w[size eq gt gte lt lte match].includes?(predicate.stringify) %}
-                    Constraints.{{ predicate.id }}(property, {{ expected }})
+                  {% unless rules.includes?(predicate.stringify) %}
+                    {% rules << predicate.stringify %}
+                    {% expected = option %}
+                    {% if option.is_a?(Path) && option.names.size == 1 && owner.has_constant?(option.names[0]) %}
+                      {% expected = owner.constant(option.names[0]) %}
+                    {% end %}
+                    {% scalar = expected.is_a?(NumberLiteral) || expected.is_a?(StringLiteral) || expected.is_a?(BoolLiteral) || expected.is_a?(SymbolLiteral) || expected.is_a?(RegexLiteral) %}
+                    {% range = expected.is_a?(RangeLiteral) && (expected.begin.is_a?(NumberLiteral) || expected.begin.is_a?(NilLiteral) || expected.begin.is_a?(Nop)) && (expected.end.is_a?(NumberLiteral) || expected.end.is_a?(NilLiteral) || expected.end.is_a?(Nop)) %}
+                    {% list = expected.is_a?(ArrayLiteral) && expected.all? { |element| element.is_a?(NumberLiteral) || element.is_a?(StringLiteral) || element.is_a?(SymbolLiteral) || element.is_a?(BoolLiteral) } %}
+                    {% plain = scalar || range || list %}
+                    {% if predicate.stringify == "presence" %}
+                      Constraints.presence(property)
+                      must_exist = true
+                    {% elsif predicate.stringify == "required" %}
+                      must_exist = true
+                    {% elsif !plain %}
+                    {% elsif predicate.stringify == "in" %}
+                      Constraints.inclusion(property, {{ expected }})
+                    {% elsif predicate.stringify == "exclude" %}
+                      Constraints.exclusion(property, {{ expected }})
+                    {% elsif %w[size eq gt gte lt lte match].includes?(predicate.stringify) %}
+                      Constraints.{{ predicate.id }}(property, {{ expected }})
+                    {% end %}
                   {% end %}
                 {% end %}
               {% end %}

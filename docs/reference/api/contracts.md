@@ -113,7 +113,7 @@ A `Response::Error`.
 | `Lock.entries(app = App.default)` | `Array(Entry)` | Every contract, every `validate` rule and the OpenAPI document of `app`, sorted by symbol |
 | `Lock.to_json(app = App.default)` | `String` | `{"v": 1, "entries": [...]}`, one entry per line |
 | `Lock.contracts` | `Array(Entry)` | The contracts only |
-| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request` |
+| `Lock.validations` | `Array(Entry)` | The `validate` rules only, one entry per field of every `Azu::Request`. A subclass has entries for the rules it declares itself |
 
 An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 
@@ -121,7 +121,7 @@ An `Entry` has `symbol`, `kind`, `text` and `sha256`:
 |---|---|---|
 | `expects`, `ensures` | `Account#withdraw expects[0]`, numbered per method in declaration order | The block, plus ` (old: balance)` for an `ensures` with a snapshot |
 | `invariant` | `Account invariant[0]` | The block, plus ` on deposit, withdraw` when it names methods |
-| `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}` |
+| `validate` | `CreatePostRequest.title` | The options: `{presence: true, size: 3..80}`. Those of several calls for the field are sorted and joined with `, ` |
 | `openapi` | `openapi` | The [OpenAPI document](openapi.md) of the app, without `info` |
 
 ### Property cases: `Azu::Contract.properties` and `Azu::Contract.check`
