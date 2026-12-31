@@ -91,8 +91,13 @@ module Azu
           references = table.foreign_keys.map do |key|
             DatabaseAdapter::Reference.new(key.columns.map(&.to_s), key.references_table.to_s, key.references_columns.map(&.to_s))
           end
-          DatabaseAdapter::Table.new(table.table_name.to_s, columns, references)
+          DatabaseAdapter::Table.new(table.table_name.to_s, columns, references, indexes(table))
         end
+      end
+
+      private def indexes(table : ::CQL::Table) : Array(DatabaseAdapter::Index)
+        found = table.indexes.compact_map { |index| DatabaseAdapter::Index.new(index.keys.map(&.to_s), index.unique?) unless index.where }
+        found + table.unique_constraints.map { |constraint| DatabaseAdapter::Index.new(constraint.columns.map(&.to_s), true) }
       end
 
       # By itself: a part of a unique pair is not, and neither is a column that is unique among some rows only.

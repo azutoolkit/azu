@@ -367,11 +367,6 @@ window.azdCanvas = (helpers, kind) => {
     });
     view.addEventListener('focusout', () => setTimeout(() => relight(board, null)));
     view.addEventListener('keydown', (event) => key(board, event));
-    el.addEventListener('keydown', (event) => { // beside the view, in the panel of what is selected
-      if (event.key !== 'Escape' || !board.selected || view.contains(event.target)) return;
-      event.preventDefault();
-      kind.pick(board, null);
-    });
     view.addEventListener('wheel', (event) => {
       if (!event.ctrlKey && !event.metaKey) return; // the page scrolls
       event.preventDefault();

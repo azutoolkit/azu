@@ -9,6 +9,7 @@ require "../ui/widgets"
 require "./dev_dashboard/overview_section"
 require "./dev_dashboard/routes_section"
 require "./dev_dashboard/catalog_section"
+require "./dev_dashboard/box_page"
 require "./dev_dashboard/logs_section"
 require "./dev_dashboard/errors_section"
 require "./dev_dashboard/tracing_section"
@@ -110,7 +111,7 @@ module Azu
         Tab.new("logs", "Logs", "list", "Monitor", "Requests, cache operations and component events as they happen"),
         Tab.new("errors", "Errors", "alert", "Monitor", "Every server error since boot, grouped by where it was raised; open one for its exception page"),
         Tab.new("routes", "Routes", "routes", "Application", "Every registered endpoint, and the middleware a request goes through"),
-        Tab.new("catalog", "Catalog", "map", "Application", "What the app is made of: a map, and every endpoint, table, job and mailer with its contract"),
+        Tab.new("catalog", "Catalog", "map", "Application", "What the app is made of: a map whose boxes open, and its tables, jobs and mailers"),
         Tab.new("components", "Components", "components", "Application", "Live component lifecycle"),
         Tab.new("mail", "Mail", "mail", "Application", "The deliveries azu/mail attempted (mailer, transport and outcome, never the message) and the previews of the app's mailers"),
         Tab.new("mailbox", "Mailbox", "inbox", "Application", "The mail others send to the app: how far each one got and which mailbox took it (never an address or a subject)"),
@@ -213,6 +214,7 @@ module Azu
             end
             render_palette
             render_drawer
+            render_box_drawer
             render_setting_dialog
             render_flag_dialog
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
@@ -425,6 +427,21 @@ module Azu
             icon_button "Close", "close", "drawer-close"
           end
           div id: "azd-drawer-body", class: "azd-drawer-body azd-trace-page", tabindex: "-1"
+        end
+      end
+
+      # Everything about one box of the architecture map (`BoxPage`), beside the map, which stays in use: not a modal.
+      private def render_box_drawer : Nil
+        aside id: "azd-box", class: "azd-box", aria_label: "The selected box", hidden: nil do
+          header class: "azd-drawer-head" do
+            div class: "azd-box-steps" do
+              icon_button "Previous box", "chevron", "box-back", disabled: true
+              icon_button "Next box", "chevron", "box-forward", disabled: true
+            end
+            a "Open as a page", href: "#catalog", id: "azd-box-page", class: "azd-link"
+            icon_button "Close", "close", "box-close"
+          end
+          div id: "azd-box-body", class: "azd-drawer-body azd-box-page", tabindex: "-1"
         end
       end
 

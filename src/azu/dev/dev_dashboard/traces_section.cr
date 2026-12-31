@@ -1,4 +1,5 @@
 require "../trace"
+require "./document"
 
 module Azu
   module Components
@@ -97,6 +98,7 @@ module Azu
         include Markup
         include Widgets
         include TracesSection
+        include Document
 
         getter path : String
 
@@ -104,36 +106,10 @@ module Azu
         end
 
         def render : String
-          @view = IO::Memory.new
           trace = @trace
-          raw "<!DOCTYPE html>"
-          html lang: "en" do
-            head do
-              meta charset: "utf-8"
-              meta name: "viewport", content: "width=device-width, initial-scale=1"
-              meta name: "color-scheme", content: "dark light"
-              title trace.try(&.name) || "Trace not kept"
-              link rel: "icon", href: "data:,"
-              style { raw DevDashboardComponent::STYLES }
-            end
-            body class: "azd" do
-              script { raw DevDashboardComponent::THEME_BOOT }
-              raw DevDashboardComponent::ICONS
-              header class: "azd-top" do
-                a href: "#{@path}#requests", class: "azd-brand" do
-                  icon "gem"
-                  text "Azu"
-                  span "Dev", class: "azd-brand-tag"
-                end
-              end
-              # The dashboard's drawer shows what is in here, without the link back.
-              main class: "azd-main azd-trace-page" do
-                a "Back to the requests", href: "#{@path}#requests", class: "azd-link azd-trace-back"
-                trace ? render_page(trace) : render_missing
-              end
-            end
+          document(trace.try(&.name) || "Trace not kept", "azd-trace-page", {"requests", "Back to the requests"}) do
+            trace ? render_page(trace) : render_missing
           end
-          @view.to_s
         end
 
         private def render_missing : Nil

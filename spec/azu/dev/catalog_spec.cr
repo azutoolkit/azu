@@ -275,7 +275,7 @@ describe Azu::Handler::DevDashboard do
       html.should_not contain "<img src=x>"
       html.should_not contain "x' onclick='"
       lines = HTML.unescape(html[/data-map='([^']*)'/, 1])
-      JSON.parse(lines)["lines"].as_a.map(&.["to"].as_s).should contain %(hosts/x' onclick='alert(1)"><img src=x>)
+      JSON.parse(lines).as_a.map(&.["to"].as_s).should contain %(hosts/x' onclick='alert(1)"><img src=x>)
     end
   ensure
     Azu::Dev::Seen.instance.clear
@@ -298,8 +298,12 @@ describe Azu::Handler::DevDashboard do
       status.should eq 200
       page.should match(/<div id='azd-map' class='azd-map' hidden/)
       page.should match(/<details class='azd-map-list' id='azd-map-list' open/)
-      page.should contain "data-box='services/Posts' data-kind='services' data-place='services'"
+      page.should contain "data-box='services/Posts' data-kind='services' data-words='GET /posts CatalogSpecShop::Posts::IndexEndpoint"
       page.should contain "aria-label='Posts, service, 2 endpoints: uses 0, used by 0'"
+      page.should_not contain "data-part='services'"
+
+      status, page = get.call("/catalog/box?name=services/Posts", "localhost:4000")
+      status.should eq 200
       page.should contain "CatalogSpecShop::Posts::CreateEndpoint"
       page.should contain "minLength 2, maxLength 50"
 

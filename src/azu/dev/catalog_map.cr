@@ -29,7 +29,7 @@ module Azu
       # The routes of each service, `GET /users`, and whether one served a request; nil for a channel, which is not recorded.
       getter routes : Hash(String, Array({String, Bool?}))
 
-      def initialize(catalog : Catalog, seen : Seen = Seen.instance)
+      def initialize(catalog : Catalog, seen : Seen = Seen.instance, max : Int32 = MAX_BOXES)
         used = seen.lines
         endpoints = catalog.endpoints + catalog.channels
         services = endpoints.to_h { |endpoint| {endpoint.handler, endpoint.service} }
@@ -49,7 +49,7 @@ module Azu
         all = boxes_of(catalog)
         lines.each { |line| all[line.to] ||= Box.new(*line.to, note: note_of(line.to, catalog)); all[line.from] ||= Box.new(*line.from) }
         sorted = all.values.select { |box| SECTIONS.includes?(box.section) }.sort_by! { |box| {SECTIONS.index!(box.section), box.name} }
-        @boxes = sorted.first(MAX_BOXES)
+        @boxes = sorted.first(max)
         @omitted = sorted.size - @boxes.size
         drawn = @boxes.map(&.node).to_set
         @lines = lines.select { |line| drawn.includes?(line.from) && drawn.includes?(line.to) }.uniq!

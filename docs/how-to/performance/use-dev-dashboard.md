@@ -71,7 +71,7 @@ the trash button to clear the recorded numbers.
 | Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector, with a link to its trace | The monitor; cache and component events while monitoring is on |
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](../errors/debug-exceptions.md)) | `Rescuer`, in development, with or without the monitor |
 | Routes | Endpoints: every registered route. Middleware: the handlers given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list) | The app itself |
-| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields, their `validate` rules and its access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
+| Catalog | A [map of the app](#see-what-the-app-is-made-of) whose boxes open with [everything known about them](#look-into-one-box), then the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
 | Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, recent queries (narrow them to slow, N+1 or failed), slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](../../reference/database-dashboard.md)) |
@@ -94,20 +94,34 @@ host and model the app was seen using.
   else stays where it is. The text above the map says how many
   endpoints have been called; the others have no dashed line yet, which does not mean that they use nothing.
 
-Click a box, or press `Enter` on it, and a panel beside the map lists what it uses and what uses it. Click one of those to
-go on to it. For a service the panel also lists the endpoints and whether each was called, and for a table it opens the
-columns or the rows. `Esc`, or a click on the background, closes it.
-
 | To | Do |
 | --- | --- |
 | Move a box | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
 | Move around | Drag the background, or click in the small map, which is there while a part is out of view |
 | Zoom | The buttons, `+` and `-`, scroll with `Ctrl` or `Cmd` held, or two fingers. **Fit** shows everything again |
-| Find a box | Type in the filter at the top of the page: the others fade |
+| Find a box | Type in the filter at the top of the page: the others fade. A service is found by the path or the handler of its endpoints too |
 
-A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`. Below the map, open an
-endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
-from there. The filter at the top of the page searches all of it.
+A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`.
+
+### Look into one box
+
+Click a box, or press `Enter` on it, and a drawer opens beside the map, which stays in use: click another box and the drawer
+changes to it. It has, from the top:
+
+| Part | Answers |
+| --- | --- |
+| Needs attention | What is wrong, worst first: failed and slow requests, N+1, slow statements, an endpoint without an access rule, a foreign key without an index. **Look** opens the evidence |
+| Numbers | How often it ran, how often it failed, and p50, p95 and p99. With fewer than 20 calls only the slowest is shown |
+| What a change reaches | What uses it, directly and through others: a service that enqueues the job that writes this table |
+| What it uses | The same the other way. Each is a link to that box; the arrows at the top go back and forward |
+| Its own details | For a service each endpoint with its numbers, access rule, fields, what it was seen using, **the file and line of its handler**, and a button for the REST client. For a table its columns, keys, models, and its statements with the lines that send them. For a job its queue, states and failures; for a mailer its previews; for a model its tokens; for a cache its hit rate |
+| Recent requests and jobs | The newest, and then the slowest. Each opens its trace |
+
+Set `AZU_EDITOR` (as for the [exception page](../errors/debug-exceptions.md)) and the lines of code open in your editor. **Copy as
+Markdown** takes the report to a design document or an AI agent. `Esc`, or a click on the background, closes the drawer.
+
+The numbers are of this process since it started, not of production, and of what the dashboard still keeps. A job that another
+process runs is not counted.
 
 ### See how the tables are related
 
