@@ -276,6 +276,8 @@ JoobQ.configure do
 end
 ```
 
+Put the `scheduler` block in the program that runs the worker: JoobQ starts a schedule in every process that loads it.
+
 | Job | Does |
 |---|---|
 | `RoutingJob` | `InboundEmail#route` |

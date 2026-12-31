@@ -8,8 +8,9 @@ Before you start: an app with the [CQL bridge](../../reference/api/cql-bridge.md
 [Keep mail](../../reference/api/mailbox.md#keep-mail), and an address that the sender of the mail can reach over HTTPS.
 
 {% hint style="info" %}
-So far azu receives mail and keeps it; every mail stays `pending`. Your code reads them from
-`Azu::Mailbox::InboundEmail`.
+With the Azu CLI, `azu mailbox:install` writes the tables, the initializer and the routes file, and
+`azu generate mailbox Support support@example.org` a mailbox with its route. Then go on with
+[your provider](#choose-a-secret).
 {% endhint %}
 
 {% stepper %}
@@ -44,6 +45,7 @@ Each sender has a variable. Without it, its address answers 404.
 | Amazon SES | `/inbound/ses` | `MAILBOX_SES_TOPIC` |
 
 You make up the passwords: `openssl rand -hex 24` writes one. In production one of under 20 characters stops the start.
+Production also needs `MAIL_URL`, as for [sending email](send-email.md): a mailbox may answer a mail.
 {% endstep %}
 
 {% step %}
@@ -161,7 +163,10 @@ Postfix has a limit of its own, `message_size_limit`, 10 MB unless you change it
 ## Do something with it
 
 A kept mail is `pending` until a mailbox of yours processes it. [Route mail](../../reference/api/mailbox.md#route-mail) shows
-the class, the routes and the jobs.
+the class, the routes and the jobs. Without routes and jobs every mail stays `pending`.
+
+The CLI shows what became of them: `azu mailbox:list`. `azu mailbox:deliver mail.eml` has your mailbox process a mail from a
+file, without a server or a worker.
 
 ## When a mail does not arrive
 
