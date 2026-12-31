@@ -15634,7 +15634,7 @@ the trash button to clear the recorded numbers.
 | Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector, with a link to its trace | The monitor; cache and component events while monitoring is on |
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](/azu/how-to/errors/debug-exceptions)) | `Rescuer`, in development, with or without the monitor |
 | Routes | Endpoints: every registered route. Middleware: the handlers given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list) | The app itself |
-| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields, their `validate` rules and its access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
+| Catalog | A [map of the app](#see-what-the-app-is-made-of) whose boxes open with [everything known about them](#look-into-one-box), then the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
 | Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, recent queries (narrow them to slow, N+1 or failed), slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](/azu/reference/database-dashboard)) |
@@ -15657,20 +15657,34 @@ host and model the app was seen using.
   else stays where it is. The text above the map says how many
   endpoints have been called; the others have no dashed line yet, which does not mean that they use nothing.
 
-Click a box, or press `Enter` on it, and a panel beside the map lists what it uses and what uses it. Click one of those to
-go on to it. For a service the panel also lists the endpoints and whether each was called, and for a table it opens the
-columns or the rows. `Esc`, or a click on the background, closes it.
-
 | To | Do |
 | --- | --- |
 | Move a box | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
 | Move around | Drag the background, or click in the small map, which is there while a part is out of view |
 | Zoom | The buttons, `+` and `-`, scroll with `Ctrl` or `Cmd` held, or two fingers. **Fit** shows everything again |
-| Find a box | Type in the filter at the top of the page: the others fade |
+| Find a box | Type in the filter at the top of the page: the others fade. A service is found by the path or the handler of its endpoints too |
 
-A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`. Below the map, open an
-endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
-from there. The filter at the top of the page searches all of it.
+A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`.
+
+### Look into one box
+
+Click a box, or press `Enter` on it, and a drawer opens beside the map, which stays in use: click another box and the drawer
+changes to it. It has, from the top:
+
+| Part | Answers |
+| --- | --- |
+| Needs attention | What is wrong, worst first: failed and slow requests, N+1, slow statements, an endpoint without an access rule, a foreign key without an index. **Look** opens the evidence |
+| Numbers | How often it ran, how often it failed, and p50, p95 and p99. With fewer than 20 calls only the slowest is shown |
+| What a change reaches | What uses it, directly and through others: a service that enqueues the job that writes this table |
+| What it uses | The same the other way. Each is a link to that box; the arrows at the top go back and forward |
+| Its own details | For a service each endpoint with its numbers, access rule, fields, what it was seen using, **the file and line of its handler**, and a button for the REST client. For a table its columns, keys, models, and its statements with the lines that send them. For a job its queue, states and failures; for a mailer its previews; for a model its tokens; for a cache its hit rate |
+| Recent requests and jobs | The newest, and then the slowest. Each opens its trace |
+
+Set `AZU_EDITOR` (as for the [exception page](/azu/how-to/errors/debug-exceptions)) and the lines of code open in your editor. **Copy as
+Markdown** takes the report to a design document or an AI agent. `Esc`, or a click on the background, closes the drawer.
+
+The numbers are of this process since it started, not of production, and of what the dashboard still keeps. A job that another
+process runs is not counted.
 
 ### See how the tables are related
 
@@ -35600,6 +35614,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/mailbox/mail?id=<id>` | One [inbound mail](#inbound-mail-by-hand), for a browser on this machine; `part=text` shows its text, `part=body` is its HTML body alone |
 | `POST {path}/mailbox/receive`, `POST {path}/mailbox/again` | Processes a mail written in the Mailbox tab, or a kept one again |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
+| `GET {path}/catalog/box?name=tables/orders` | [One box of the architecture map](#one-box-of-the-map) as a page; `box.json` as JSON |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
 | `GET {path}/mermaid.js` | The library that draws the middleware chart, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
@@ -35931,13 +35946,13 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 ## Catalog
 
 `Azu::Dev::Catalog.new` reads what the application declares. It runs none of its code and asks no database. The Catalog
-tab shows it in parts (the map, services, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
+tab shows it in parts (the map, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
 
 | Field | Value |
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
 | `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
-| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), `indexes` (`columns`, `unique`; one over some rows only is left out), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](/azu/reference/api/joobq-bridge)), `runs` ([`azu/runs`](/azu/reference/api/runs)), `mailers` ([`azu/mail`](/azu/reference/api/mail)), `tools` ([`azu/mcp`](/azu/reference/api/mcp)), and what a library adds with [`Instrumentation.catalog`](/azu/reference/api/instrumentation) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
@@ -35952,6 +35967,29 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 - **The data part** draws the tables as an entity-relationship diagram, at most 150 of them, the best connected first; the
   list under it has them all. A relation is a foreign key of the schema: a model's `belongs_to` without one draws no line. It
   is one to one when a column of the key is `unique`, or the key is the table's whole primary key, and many to one otherwise.
+
+### One box of the map
+
+`Azu::Dev::BoxReport` gathers what this process knows of one box, `section/name` as in `services/Orders` or `tables/orders`. It
+records nothing and asks no database: it reads the catalog, the traces and what the other tabs keep. `{path}/catalog/box?name=`
+is the page the map's drawer shows, and `{path}/catalog/box.json?name=` the same as JSON (`v` is `1`; a field that is absent is
+not known). A box the map does not have is a 404.
+
+| Field | Value |
+| --- | --- |
+| `findings` | `level` (`bad`, `warn`, `info`), `text`, and `link` to the evidence, from the dashboard's path |
+| `counted`, `numbers` | What is counted, and `calls`, `failed`, `refused` (answers from 400 to 499), `slowest`; `p50`, `p95` and `p99` in milliseconds from 20 calls on. A request failed when it was answered with a 5xx |
+| `used_by`, `reaches`, `uses` | `name` of the other box, `seen` (or declared), `note`; `reaches` are those that use it through another box, named in `through` |
+| `routes` | Of a service: `endpoint` as in the catalog, `source` (the file and line of its handler), `numbers`, `uses` |
+| `table`, `referrers`, `models` | Of a table: its columns, keys and indexes, the foreign keys that refer to it, and the models on it |
+| `operations` | The 12 costliest statements, without their values, or the requests to a host: `count`, `total`, `slowest`, `failed`, `callers` |
+| `facts`, `previews`, `failures`, `traces` | What its catalog entry says and what was counted besides, a mailer's previews, its errors, its newest and slowest traces |
+
+- **Slow** is a p95 of 500 ms or more; for a statement, `database.slow_query_ms`.
+- **"Declares no access rule"** is reported only where `config.auth.enabled` is true.
+- **"No declared index"** reads the schema, not the database: an index made by hand is not known. Not on MySQL, which makes one
+  for each foreign key.
+- **The line of a handler** is read while the app compiles, by `azu/dev` only: a program built without it holds no path.
 
 ## Behavior
 

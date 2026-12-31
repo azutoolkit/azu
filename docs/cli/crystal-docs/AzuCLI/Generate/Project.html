@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.10.0">
+<meta name="crystal_docs.project_version" content="0.11.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Generate::Project - azu_cli 0.10.0</title>
+  <title>AzuCLI::Generate::Project - azu_cli 0.11.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.10.0
+        0.11.0
       </span>
     </div>
   </div>
@@ -419,6 +419,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/JoobQ" data-name="azucli::commands::joobq">
       <a href="../../AzuCLI/Commands/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxInstall" data-name="azucli::commands::mailboxinstall">
+      <a href="../../AzuCLI/Commands/MailboxInstall.html">MailboxInstall</a>
       
     </li>
   
@@ -1382,6 +1387,16 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Mailbox" data-name="azucli::generate::mailbox">
+      <a href="../../AzuCLI/Generate/Mailbox.html">Mailbox</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/MailboxInstall" data-name="azucli::generate::mailboxinstall">
+      <a href="../../AzuCLI/Generate/MailboxInstall.html">MailboxInstall</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Mailer" data-name="azucli::generate::mailer">
       <a href="../../AzuCLI/Generate/Mailer.html">Mailer</a>
       
@@ -1674,6 +1689,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
+      <a href="../../AzuCLI/Mailbox.html">Mailbox</a>
       
     </li>
   
@@ -2749,7 +2769,7 @@
   <dl>
     
       <dt class="entry-const" id="AZU_VERSION">
-        <strong>AZU_VERSION</strong> = <code><span class="s">&quot;&gt;= 1.38.0, &lt; 2.0&quot;</span></code>
+        <strong>AZU_VERSION</strong> = <code><span class="s">&quot;&gt;= 1.39.1, &lt; 2.0&quot;</span></code>
       </dt>
       
       <dd class="entry-const-doc">
@@ -2759,7 +2779,8 @@
 that equal the old ones by key (CQL 1.2's record equality): the Spark scaffold's reloaded list relies on it.
 1.25.0 is the first with everything <code>generate policy</code>, <code>ai</code>, <code>run</code> and <code>mcp_tool</code> build on, and it enforces
 access rules on mounted routes and in worker processes. 1.38.0 is the first with app tasks
-(<code>azu/app_tasks</code>), which every project's <code>src/tasks</code> and <code>generate task</code> use.</p>
+(<code>azu/app_tasks</code>), which every project's <code>src/tasks</code> and <code>generate task</code> use. 1.39.1 is the first that
+reports inbound mail to <code>azu dev</code>; it is routed since 1.39.0, which <code>mailbox:install</code> and <code>generate mailbox</code> need.</p>
       </dd>
       
     
@@ -2871,12 +2892,17 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr0%28____io%29-instance-method" class="signature"><strong>#__ecr0</strong>(____io)</a>
+        <a href="#__ecr1%28____io%29-instance-method" class="signature"><strong>#__ecr1</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr13%28____io%29-instance-method" class="signature"><strong>#__ecr13</strong>(____io)</a>
+        <a href="#__ecr11%28____io%29-instance-method" class="signature"><strong>#__ecr11</strong>(____io)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#__ecr15%28____io%29-instance-method" class="signature"><strong>#__ecr15</strong>(____io)</a>
         
       </li>
     
@@ -2886,22 +2912,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr19%28____io%29-instance-method" class="signature"><strong>#__ecr19</strong>(____io)</a>
+        <a href="#__ecr23%28____io%29-instance-method" class="signature"><strong>#__ecr23</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr2%28____io%29-instance-method" class="signature"><strong>#__ecr2</strong>(____io)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#__ecr22%28____io%29-instance-method" class="signature"><strong>#__ecr22</strong>(____io)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#__ecr24%28____io%29-instance-method" class="signature"><strong>#__ecr24</strong>(____io)</a>
+        <a href="#__ecr26%28____io%29-instance-method" class="signature"><strong>#__ecr26</strong>(____io)</a>
         
       </li>
     
@@ -2911,32 +2927,42 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
+        <a href="#__ecr3%28____io%29-instance-method" class="signature"><strong>#__ecr3</strong>(____io)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#__ecr30%28____io%29-instance-method" class="signature"><strong>#__ecr30</strong>(____io)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#__ecr32%28____io%29-instance-method" class="signature"><strong>#__ecr32</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr34%28____io%29-instance-method" class="signature"><strong>#__ecr34</strong>(____io)</a>
+        <a href="#__ecr35%28____io%29-instance-method" class="signature"><strong>#__ecr35</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr38%28____io%29-instance-method" class="signature"><strong>#__ecr38</strong>(____io)</a>
+        <a href="#__ecr37%28____io%29-instance-method" class="signature"><strong>#__ecr37</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr40%28____io%29-instance-method" class="signature"><strong>#__ecr40</strong>(____io)</a>
+        <a href="#__ecr39%28____io%29-instance-method" class="signature"><strong>#__ecr39</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr42%28____io%29-instance-method" class="signature"><strong>#__ecr42</strong>(____io)</a>
+        <a href="#__ecr41%28____io%29-instance-method" class="signature"><strong>#__ecr41</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr45%28____io%29-instance-method" class="signature"><strong>#__ecr45</strong>(____io)</a>
+        <a href="#__ecr43%28____io%29-instance-method" class="signature"><strong>#__ecr43</strong>(____io)</a>
         
       </li>
     
@@ -2961,17 +2987,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr53%28____io%29-instance-method" class="signature"><strong>#__ecr53</strong>(____io)</a>
+        <a href="#__ecr56%28____io%29-instance-method" class="signature"><strong>#__ecr56</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr55%28____io%29-instance-method" class="signature"><strong>#__ecr55</strong>(____io)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#__ecr57%28____io%29-instance-method" class="signature"><strong>#__ecr57</strong>(____io)</a>
+        <a href="#__ecr58%28____io%29-instance-method" class="signature"><strong>#__ecr58</strong>(____io)</a>
         
       </li>
     
@@ -2986,7 +3007,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr66%28____io%29-instance-method" class="signature"><strong>#__ecr66</strong>(____io)</a>
+        <a href="#__ecr7%28____io%29-instance-method" class="signature"><strong>#__ecr7</strong>(____io)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#__ecr70%28____io%29-instance-method" class="signature"><strong>#__ecr70</strong>(____io)</a>
         
       </li>
     
@@ -2996,17 +3022,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr8%28____io%29-instance-method" class="signature"><strong>#__ecr8</strong>(____io)</a>
+        <a href="#__ecr78%28____io%29-instance-method" class="signature"><strong>#__ecr78</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr80%28____io%29-instance-method" class="signature"><strong>#__ecr80</strong>(____io)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#__ecr82%28____io%29-instance-method" class="signature"><strong>#__ecr82</strong>(____io)</a>
+        <a href="#__ecr81%28____io%29-instance-method" class="signature"><strong>#__ecr81</strong>(____io)</a>
         
       </li>
     
@@ -3026,12 +3047,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr90%28____io%29-instance-method" class="signature"><strong>#__ecr90</strong>(____io)</a>
+        <a href="#__ecr9%28____io%29-instance-method" class="signature"><strong>#__ecr9</strong>(____io)</a>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#__ecr92%28____io%29-instance-method" class="signature"><strong>#__ecr92</strong>(____io)</a>
+        <a href="#__ecr93%28____io%29-instance-method" class="signature"><strong>#__ecr93</strong>(____io)</a>
         
       </li>
     
@@ -3507,12 +3528,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr0(____io)-instance-method">
+    <div class="entry-detail" id="__ecr1(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr0</strong>(____io)
+        def <strong>__ecr1</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr0%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr1%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3521,12 +3542,26 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr13(____io)-instance-method">
+    <div class="entry-detail" id="__ecr11(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr13</strong>(____io)
+        def <strong>__ecr11</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr13%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr11%28____io%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="__ecr15(____io)-instance-method">
+      <div class="signature">
+        
+        def <strong>__ecr15</strong>(____io)
+
+        <a class="method-permalink" href="#__ecr15%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3549,12 +3584,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr19(____io)-instance-method">
+    <div class="entry-detail" id="__ecr23(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr19</strong>(____io)
+        def <strong>__ecr23</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr19%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr23%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3563,40 +3598,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr2(____io)-instance-method">
+    <div class="entry-detail" id="__ecr26(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr2</strong>(____io)
+        def <strong>__ecr26</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr2%28____io%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="__ecr22(____io)-instance-method">
-      <div class="signature">
-        
-        def <strong>__ecr22</strong>(____io)
-
-        <a class="method-permalink" href="#__ecr22%28____io%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="__ecr24(____io)-instance-method">
-      <div class="signature">
-        
-        def <strong>__ecr24</strong>(____io)
-
-        <a class="method-permalink" href="#__ecr24%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr26%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3619,6 +3626,34 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
+    <div class="entry-detail" id="__ecr3(____io)-instance-method">
+      <div class="signature">
+        
+        def <strong>__ecr3</strong>(____io)
+
+        <a class="method-permalink" href="#__ecr3%28____io%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="__ecr30(____io)-instance-method">
+      <div class="signature">
+        
+        def <strong>__ecr30</strong>(____io)
+
+        <a class="method-permalink" href="#__ecr30%28____io%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="__ecr32(____io)-instance-method">
       <div class="signature">
         
@@ -3633,12 +3668,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr34(____io)-instance-method">
+    <div class="entry-detail" id="__ecr35(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr34</strong>(____io)
+        def <strong>__ecr35</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr34%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr35%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3647,12 +3682,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr38(____io)-instance-method">
+    <div class="entry-detail" id="__ecr37(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr38</strong>(____io)
+        def <strong>__ecr37</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr38%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr37%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3661,12 +3696,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr40(____io)-instance-method">
+    <div class="entry-detail" id="__ecr39(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr40</strong>(____io)
+        def <strong>__ecr39</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr40%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr39%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3675,12 +3710,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr42(____io)-instance-method">
+    <div class="entry-detail" id="__ecr41(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr42</strong>(____io)
+        def <strong>__ecr41</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr42%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr41%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3689,12 +3724,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr45(____io)-instance-method">
+    <div class="entry-detail" id="__ecr43(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr45</strong>(____io)
+        def <strong>__ecr43</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr45%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr43%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3759,12 +3794,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr53(____io)-instance-method">
+    <div class="entry-detail" id="__ecr56(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr53</strong>(____io)
+        def <strong>__ecr56</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr53%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr56%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3773,26 +3808,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr55(____io)-instance-method">
+    <div class="entry-detail" id="__ecr58(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr55</strong>(____io)
+        def <strong>__ecr58</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr55%28____io%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="__ecr57(____io)-instance-method">
-      <div class="signature">
-        
-        def <strong>__ecr57</strong>(____io)
-
-        <a class="method-permalink" href="#__ecr57%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr58%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3829,12 +3850,26 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr66(____io)-instance-method">
+    <div class="entry-detail" id="__ecr7(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr66</strong>(____io)
+        def <strong>__ecr7</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr66%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr7%28____io%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="__ecr70(____io)-instance-method">
+      <div class="signature">
+        
+        def <strong>__ecr70</strong>(____io)
+
+        <a class="method-permalink" href="#__ecr70%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3857,12 +3892,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr8(____io)-instance-method">
+    <div class="entry-detail" id="__ecr78(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr8</strong>(____io)
+        def <strong>__ecr78</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr8%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr78%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3871,26 +3906,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr80(____io)-instance-method">
+    <div class="entry-detail" id="__ecr81(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr80</strong>(____io)
+        def <strong>__ecr81</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr80%28____io%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="__ecr82(____io)-instance-method">
-      <div class="signature">
-        
-        def <strong>__ecr82</strong>(____io)
-
-        <a class="method-permalink" href="#__ecr82%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr81%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3941,12 +3962,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr90(____io)-instance-method">
+    <div class="entry-detail" id="__ecr9(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr90</strong>(____io)
+        def <strong>__ecr9</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr90%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr9%28____io%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -3955,12 +3976,12 @@ with -rdynamic): past 32767 of them the version index overflows and the binary d
       </div>
     </div>
   
-    <div class="entry-detail" id="__ecr92(____io)-instance-method">
+    <div class="entry-detail" id="__ecr93(____io)-instance-method">
       <div class="signature">
         
-        def <strong>__ecr92</strong>(____io)
+        def <strong>__ecr93</strong>(____io)
 
-        <a class="method-permalink" href="#__ecr92%28____io%29-instance-method">#</a>
+        <a class="method-permalink" href="#__ecr93%28____io%29-instance-method">#</a>
       </div>
       
       <br/>

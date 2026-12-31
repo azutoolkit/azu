@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.41.0">
+<meta name="crystal_docs.project_version" content="1.42.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::DatabaseAdapter::Table - azu 1.41.0</title>
+  <title>Azu::DatabaseAdapter::Table - azu 1.42.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.41.0
+        1.42.0
       </span>
     </div>
   </div>
@@ -499,6 +499,11 @@
   
   <li class=" " data-id="azu/Azu/DatabaseAdapter/Column" data-name="azu::databaseadapter::column">
       <a href="../../Azu/DatabaseAdapter/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu/Azu/DatabaseAdapter/Index" data-name="azu::databaseadapter::index">
+      <a href="../../Azu/DatabaseAdapter/Index.html">Index</a>
       
     </li>
   
@@ -2638,7 +2643,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.41.0/src/azu/query_store.cr#L155" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L160" target="_blank">
         azu/query_store.cr
       </a>
     
@@ -2661,7 +2666,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28name%3AString%2Ccolumns%3AArray%28Column%29%2Creferences%3AArray%28Reference%29%29-class-method" class="signature"><strong>.new</strong>(name : String, columns : Array(Column), references : Array(Reference))</a>
+        <a href="#new%28name%3AString%2Ccolumns%3AArray%28Column%29%2Creferences%3AArray%28Reference%29%2Cindexes%3AArray%28Index%29%3D%5B%5DofIndex%29-class-method" class="signature"><strong>.new</strong>(name : String, columns : Array(Column), references : Array(Reference), indexes : Array(Index) = <span class="o">[]</span> <span class="k">of</span> <span class="t">Index</span>)</a>
         
       </li>
     
@@ -2704,7 +2709,12 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#copy_with%28name_name%3D%40name%2Ccolumns_columns%3D%40columns%2Creferences_references%3D%40references%29-instance-method" class="signature"><strong>#copy_with</strong>(name _name = @name, columns _columns = @columns, references _references = @references)</a>
+        <a href="#copy_with%28name_name%3D%40name%2Ccolumns_columns%3D%40columns%2Creferences_references%3D%40references%2Cindexes_indexes%3D%40indexes%29-instance-method" class="signature"><strong>#copy_with</strong>(name _name = @name, columns _columns = @columns, references _references = @references, indexes _indexes = @indexes)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#indexes%3AArray%28Index%29-instance-method" class="signature"><strong>#indexes</strong> : Array(Index)</a>
         
       </li>
     
@@ -2788,18 +2798,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(name:String,columns:Array(Column),references:Array(Reference))-class-method">
+    <div class="entry-detail" id="new(name:String,columns:Array(Column),references:Array(Reference),indexes:Array(Index)=[]ofIndex)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(name : String, columns : Array(<a href="../../Azu/DatabaseAdapter/Column.html">Column</a>), references : Array(<a href="../../Azu/DatabaseAdapter/Reference.html">Reference</a>))
+        def self.<strong>new</strong>(name : String, columns : Array(<a href="../../Azu/DatabaseAdapter/Column.html">Column</a>), references : Array(<a href="../../Azu/DatabaseAdapter/Reference.html">Reference</a>), indexes : Array(<a href="../../Azu/DatabaseAdapter/Index.html">Index</a>) = <span class="o">[]</span> <span class="k">of</span> <span class="t">Index</span>)
 
-        <a class="method-permalink" href="#new%28name%3AString%2Ccolumns%3AArray%28Column%29%2Creferences%3AArray%28Reference%29%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28name%3AString%2Ccolumns%3AArray%28Column%29%2Creferences%3AArray%28Reference%29%2Cindexes%3AArray%28Index%29%3D%5B%5DofIndex%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.41.0/src/azu/query_store.cr#L155" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L160" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2815,7 +2825,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.41.0/src/azu/query_store.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L161" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2831,7 +2841,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.41.0/src/azu/query_store.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L161" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2863,7 +2873,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.41.0/src/azu/query_store.cr#L155" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L160" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2882,18 +2892,32 @@
       </div>
     </div>
   
-    <div class="entry-detail" id="copy_with(name_name=@name,columns_columns=@columns,references_references=@references)-instance-method">
+    <div class="entry-detail" id="copy_with(name_name=@name,columns_columns=@columns,references_references=@references,indexes_indexes=@indexes)-instance-method">
       <div class="signature">
         
-        def <strong>copy_with</strong>(name _name = @name, columns _columns = @columns, references _references = @references)
+        def <strong>copy_with</strong>(name _name = @name, columns _columns = @columns, references _references = @references, indexes _indexes = @indexes)
 
-        <a class="method-permalink" href="#copy_with%28name_name%3D%40name%2Ccolumns_columns%3D%40columns%2Creferences_references%3D%40references%29-instance-method">#</a>
+        <a class="method-permalink" href="#copy_with%28name_name%3D%40name%2Ccolumns_columns%3D%40columns%2Creferences_references%3D%40references%2Cindexes_indexes%3D%40indexes%29-instance-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.41.0/src/azu/query_store.cr#L155" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.42.0/src/azu/query_store.cr#L160" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="indexes:Array(Index)-instance-method">
+      <div class="signature">
+        
+        def <strong>indexes</strong> : Array(<a href="../../Azu/DatabaseAdapter/Index.html">Index</a>)
+
+        <a class="method-permalink" href="#indexes%3AArray%28Index%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
         
       </div>
     </div>

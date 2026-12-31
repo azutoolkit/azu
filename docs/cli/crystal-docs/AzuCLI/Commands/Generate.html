@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.10.0">
+<meta name="crystal_docs.project_version" content="0.11.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Generate - azu_cli 0.10.0</title>
+  <title>AzuCLI::Commands::Generate - azu_cli 0.11.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.10.0
+        0.11.0
       </span>
     </div>
   </div>
@@ -419,6 +419,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/JoobQ" data-name="azucli::commands::joobq">
       <a href="../../AzuCLI/Commands/JoobQ.html">JoobQ</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/MailboxInstall" data-name="azucli::commands::mailboxinstall">
+      <a href="../../AzuCLI/Commands/MailboxInstall.html">MailboxInstall</a>
       
     </li>
   
@@ -1382,6 +1387,16 @@
       
     </li>
   
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/Mailbox" data-name="azucli::generate::mailbox">
+      <a href="../../AzuCLI/Generate/Mailbox.html">Mailbox</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Generate/MailboxInstall" data-name="azucli::generate::mailboxinstall">
+      <a href="../../AzuCLI/Generate/MailboxInstall.html">MailboxInstall</a>
+      
+    </li>
+  
   <li class=" " data-id="azu_cli/AzuCLI/Generate/Mailer" data-name="azucli::generate::mailer">
       <a href="../../AzuCLI/Generate/Mailer.html">Mailer</a>
       
@@ -1674,6 +1689,11 @@
   
 </ul>
 
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Mailbox" data-name="azucli::mailbox">
+      <a href="../../AzuCLI/Mailbox.html">Mailbox</a>
       
     </li>
   
@@ -2745,6 +2765,11 @@ shown (a menu and a file browser on a terminal, a list with --dry-run) before th
     <br/>
   
     
+      azu_cli/commands/generate/mailbox.cr
+    
+    <br/>
+  
+    
       azu_cli/commands/generate/native.cr
     
     <br/>
@@ -2824,7 +2849,7 @@ generator runs: the resource generators have their own rules, these are the othe
       
     
       <dt class="entry-const" id="MENU">
-        <strong>MENU</strong> = <code>[{<span class="s">&quot;scaffold&quot;</span>, <span class="s">&quot;model, endpoints, requests, pages&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;model&quot;</span>, <span class="s">&quot;CQL model + its migration&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;endpoint&quot;</span>, <span class="s">&quot;Endpoint(Request, Response)&quot;</span>, <span class="s">&quot;posts index show&quot;</span>}, {<span class="s">&quot;service&quot;</span>, <span class="s">&quot;business logic&quot;</span>, <span class="s">&quot;post_publisher publish:Bool&quot;</span>}, {<span class="s">&quot;page&quot;</span>, <span class="s">&quot;page response + template&quot;</span>, <span class="s">&quot;post_card title:string&quot;</span>}, {<span class="s">&quot;request&quot;</span>, <span class="s">&quot;request contract&quot;</span>, <span class="s">&quot;post_search query:string&quot;</span>}, {<span class="s">&quot;component&quot;</span>, <span class="s">&quot;Static HTML component&quot;</span>, <span class="s">&quot;user_card name:string&quot;</span>}, {<span class="s">&quot;spark&quot;</span>, <span class="s">&quot;Spark live component&quot;</span>, <span class="s">&quot;counter count:int32 --page&quot;</span>}, {<span class="s">&quot;spark:scaffold&quot;</span>, <span class="s">&quot;Live database CRUD&quot;</span>, <span class="s">&quot;product name:string price_cents:int32&quot;</span>}, {<span class="s">&quot;channel&quot;</span>, <span class="s">&quot;WebSocket channel&quot;</span>, <span class="s">&quot;chat&quot;</span>}, {<span class="s">&quot;policy&quot;</span>, <span class="s">&quot;who may do what with a record&quot;</span>, <span class="s">&quot;post update destroy --owner user_id&quot;</span>}, {<span class="s">&quot;mcp_tool&quot;</span>, <span class="s">&quot;endpoint AI agents call&quot;</span>, <span class="s">&quot;search_posts query:string --read-only&quot;</span>}, {<span class="s">&quot;agents&quot;</span>, <span class="s">&quot;a person&#39;s own AI agents&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;ai&quot;</span>, <span class="s">&quot;question to a model&quot;</span>, <span class="s">&quot;ticket_triage summary:string&quot;</span>}, {<span class="s">&quot;run&quot;</span>, <span class="s">&quot;durable run of steps&quot;</span>, <span class="s">&quot;refund prepare confirm:approval issue&quot;</span>}, {<span class="s">&quot;job&quot;</span>, <span class="s">&quot;JoobQ job&quot;</span>, <span class="s">&quot;publish_post post_id:int64&quot;</span>}, {<span class="s">&quot;migration&quot;</span>, <span class="s">&quot;schema change&quot;</span>, <span class="s">&quot;add_slug_to_posts slug:string&quot;</span>}, {<span class="s">&quot;mailer&quot;</span>, <span class="s">&quot;Azu::Mailer + templates&quot;</span>, <span class="s">&quot;user welcome&quot;</span>}, {<span class="s">&quot;feature&quot;</span>, <span class="s">&quot;feature flag&quot;</span>, <span class="s">&quot;new_checkout&quot;</span>}, {<span class="s">&quot;middleware&quot;</span>, <span class="s">&quot;HTTP handler&quot;</span>, <span class="s">&quot;request_timer&quot;</span>}, {<span class="s">&quot;auth&quot;</span>, <span class="s">&quot;session authentication&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;client&quot;</span>, <span class="s">&quot;TypeScript client of the endpoints&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;joobq&quot;</span>, <span class="s">&quot;JoobQ setup&quot;</span>, <span class="s">&quot;&quot;</span>}]</code>
+        <strong>MENU</strong> = <code>[{<span class="s">&quot;scaffold&quot;</span>, <span class="s">&quot;model, endpoints, requests, pages&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;model&quot;</span>, <span class="s">&quot;CQL model + its migration&quot;</span>, <span class="s">&quot;post title:string body:text&quot;</span>}, {<span class="s">&quot;endpoint&quot;</span>, <span class="s">&quot;Endpoint(Request, Response)&quot;</span>, <span class="s">&quot;posts index show&quot;</span>}, {<span class="s">&quot;service&quot;</span>, <span class="s">&quot;business logic&quot;</span>, <span class="s">&quot;post_publisher publish:Bool&quot;</span>}, {<span class="s">&quot;page&quot;</span>, <span class="s">&quot;page response + template&quot;</span>, <span class="s">&quot;post_card title:string&quot;</span>}, {<span class="s">&quot;request&quot;</span>, <span class="s">&quot;request contract&quot;</span>, <span class="s">&quot;post_search query:string&quot;</span>}, {<span class="s">&quot;component&quot;</span>, <span class="s">&quot;Static HTML component&quot;</span>, <span class="s">&quot;user_card name:string&quot;</span>}, {<span class="s">&quot;spark&quot;</span>, <span class="s">&quot;Spark live component&quot;</span>, <span class="s">&quot;counter count:int32 --page&quot;</span>}, {<span class="s">&quot;spark:scaffold&quot;</span>, <span class="s">&quot;Live database CRUD&quot;</span>, <span class="s">&quot;product name:string price_cents:int32&quot;</span>}, {<span class="s">&quot;channel&quot;</span>, <span class="s">&quot;WebSocket channel&quot;</span>, <span class="s">&quot;chat&quot;</span>}, {<span class="s">&quot;policy&quot;</span>, <span class="s">&quot;who may do what with a record&quot;</span>, <span class="s">&quot;post update destroy --owner user_id&quot;</span>}, {<span class="s">&quot;mcp_tool&quot;</span>, <span class="s">&quot;endpoint AI agents call&quot;</span>, <span class="s">&quot;search_posts query:string --read-only&quot;</span>}, {<span class="s">&quot;agents&quot;</span>, <span class="s">&quot;a person&#39;s own AI agents&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;ai&quot;</span>, <span class="s">&quot;question to a model&quot;</span>, <span class="s">&quot;ticket_triage summary:string&quot;</span>}, {<span class="s">&quot;run&quot;</span>, <span class="s">&quot;durable run of steps&quot;</span>, <span class="s">&quot;refund prepare confirm:approval issue&quot;</span>}, {<span class="s">&quot;job&quot;</span>, <span class="s">&quot;JoobQ job&quot;</span>, <span class="s">&quot;publish_post post_id:int64&quot;</span>}, {<span class="s">&quot;migration&quot;</span>, <span class="s">&quot;schema change&quot;</span>, <span class="s">&quot;add_slug_to_posts slug:string&quot;</span>}, {<span class="s">&quot;mailer&quot;</span>, <span class="s">&quot;Azu::Mailer + templates&quot;</span>, <span class="s">&quot;user welcome&quot;</span>}, {<span class="s">&quot;mailbox&quot;</span>, <span class="s">&quot;what to do with inbound mail&quot;</span>, <span class="s">&quot;support support@example.com&quot;</span>}, {<span class="s">&quot;feature&quot;</span>, <span class="s">&quot;feature flag&quot;</span>, <span class="s">&quot;new_checkout&quot;</span>}, {<span class="s">&quot;middleware&quot;</span>, <span class="s">&quot;HTTP handler&quot;</span>, <span class="s">&quot;request_timer&quot;</span>}, {<span class="s">&quot;auth&quot;</span>, <span class="s">&quot;session authentication&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;client&quot;</span>, <span class="s">&quot;TypeScript client of the endpoints&quot;</span>, <span class="s">&quot;&quot;</span>}, {<span class="s">&quot;joobq&quot;</span>, <span class="s">&quot;JoobQ setup&quot;</span>, <span class="s">&quot;&quot;</span>}]</code>
       </dt>
       
       <dd class="entry-const-doc">

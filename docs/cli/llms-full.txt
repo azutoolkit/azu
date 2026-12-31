@@ -1161,6 +1161,7 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `middleware` | An `HTTP::Handler` skeleton                                             | [middleware](/cli/generators/middleware)          |
 | `scaffold`   | All of the above for one resource                                       | [scaffold](/cli/generators/scaffold)              |
 | `migration`  | A migration for a schema change                                         | [migration](/cli/generators/migration)            |
+| `mailbox`    | What the app does with the mail to an address, and its route            | [mailbox](/cli/generators/mailbox)                |
 | `policy`     | Who may do what with one record                                         | [policy](/cli/generators/policy)                  |
 | `mcp_tool`   | An endpoint AI agents call as a tool, behind a token                    | [MCP tool](/cli/generators/mcp-tool)              |
 | `agents`     | A page where a signed-in person creates and revokes their AI agents     | [agents](/cli/generators/agents)                  |
@@ -3788,7 +3789,7 @@ flowchart LR
 ::: warning
 The mailer needs an azu release that has `azu/mail` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -3878,6 +3879,113 @@ Don't put SMTP credentials in a file you commit. `MAIL_URL` belongs in the envir
 
 ---
 
+<!-- https://azutoolkit.org/docs/cli/generators/mailbox -->
+# Mailbox
+
+`azu generate mailbox` writes what the app does with the mail to one or more addresses, and the route that brings it there.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts"><figcaption><p>After Enter, <code>azu g</code> lists the files it wrote and their line counts.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu g mailbox Support support@example.com"] --> B["src/mailboxes/support_mailbox.cr"]
+  A --> C["a line in src/mailboxes/routes.cr"]
+  A --> D["spec/mailboxes/support_mailbox_spec.cr"]
+```
+
+::: warning
+Run [`azu mailbox:install`](/cli/command-reference/azu-mailbox) first. Without it the command stops, says so and writes
+nothing.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g mailbox Support support@example.com help@example.com
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `name` | `Support` or `SupportMailbox` | required |
+| `addresses` | The addresses whose mail it takes | one made of the name, such as `support@example.com`, to replace |
+| `--force` | Replace a mailbox that exists | off |
+
+The first route that fits wins. A new route goes above `route :all`, and an address that another mailbox takes already is
+refused. For patterns write the route yourself:
+
+```crystal
+Azu::Mailbox.routing do
+  route /^reply\+\w+@/, to: Blog::ReplyMailbox
+  route :all, to: Blog::OtherMailbox
+end
+```
+
+## Realistic output
+
+```text
+src/mailboxes/support_mailbox.cr
+spec/mailboxes/support_mailbox_spec.cr
+src/mailboxes/routes.cr          one line per address
+spec/support/inbound_mail.cr     once
+```
+
+```crystal [src/mailboxes/support_mailbox.cr]
+module Blog
+  # What the app does with mail to support@example.com, help@example.com (src/mailboxes/routes.cr).
+  class SupportMailbox < Azu::Mailbox::Base
+    # Methods to call first. `bounced!` in one turns the mail down, `bounce_with(message)` also answers it.
+    # before_processing :known_sender
+
+    # `mail` has `from`, `subject`, `text`, `html` and `attachments`. Anyone can write any sender: do not take `from` as
+    # proof of who wrote. When this raises, the mail is processed again, so put what may happen once in a transaction
+    # at the end.
+    def process : Nil
+      Log.info { "Support mail #{inbound_email.id} came: say what to do with it in src/mailboxes/support_mailbox.cr" }
+    end
+  end
+end
+```
+
+```crystal [spec/mailboxes/support_mailbox_spec.cr]
+require "../spec_helper"
+require "../support/inbound_mail"
+
+describe Blog::SupportMailbox do
+  it "takes the mail to support@example.com" do
+    mailbox_for(inbound_mail(to: "support@example.com")).should eq "Blog::SupportMailbox"
+  end
+
+  it "processes a mail" do
+    mailbox = Blog::SupportMailbox.new(inbound_mail(to: "support@example.com", subject: "Hello", text: "Hi"))
+    mailbox.process
+    mailbox.mail.subject.should eq "Hello"
+    mailbox.bounced?.should be_false
+  end
+end
+```
+
+The spec needs neither a database nor a worker: `inbound_mail` makes a mail, `mailbox_for` says where the routes send it.
+
+## Do's and don'ts
+
+::: tip
+Do put what may happen once, such as creating a ticket, in a transaction at the end of `process`. When it raises, the mail
+is processed again.
+:::
+
+::: danger
+Don't take `mail.from` as proof of who wrote: anyone can write any sender.
+:::
+
+## See also
+
+- [azu mailbox:install](/cli/command-reference/azu-mailbox)
+- [Mailer](/cli/generators/mailer), for mail the app sends
+
+---
+
 <!-- https://azutoolkit.org/docs/cli/generators/feature -->
 # Feature flag
 
@@ -3899,7 +4007,7 @@ flowchart LR
 ::: warning
 The flag needs an azu release that has `azu/features` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4225,7 +4333,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4359,7 +4467,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4641,7 +4749,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -4775,7 +4883,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
 Redis; without JoobQ the command names `azu generate joobq` and writes nothing.
 :::
 
@@ -6097,6 +6205,7 @@ azu serve
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
 | `azu storage:install`, `storage:status`, `storage:purge` | Add uploaded files (azu/storage), count them, delete those no record has | [storage](/cli/command-reference/azu-storage) |
+| `azu mailbox:install` | Take mail in the app (azu/mailbox): tables, addresses for mail providers, routes | [mailbox](/cli/command-reference/azu-mailbox) |
 | `azu task` | List the app's tasks, or run one | [task](/cli/command-reference/azu-task) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
@@ -6381,7 +6490,7 @@ A Vite project needs Node.js 22 or newer: run `npm install`, then `azu dev`, whi
 generated `Dockerfile` and CI workflow run it. Scaffold and authentication pages stay server-rendered Jinja
 pages and share the style sheet.
 
-Every new project requires azu `>= 1.38.0, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
+Every new project requires azu `>= 1.39.1, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
 `azu/mail` and `azu/features`, which the mailer and feature generators build on).
 
 ## Do's and don'ts
@@ -6450,7 +6559,7 @@ targets:
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.38.0, < 2.0"
+    version: ">= 1.39.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.8, < 2.0"
@@ -6541,7 +6650,7 @@ Then add the dependencies the generated code uses. `azu init` does not do this f
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.38.0, < 2.0"
+    version: ">= 1.39.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.8, < 2.0"
@@ -6727,6 +6836,7 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `job` | `<name> [param:type]` | `src/jobs/` |
 | `channel` | `<name>` | `src/channels/<name>_channel.cr`, a WebSocket served at `/<name>` |
 | `mailer` | `<name> [methods]` | a mailer class |
+| `mailbox` | `<name> [addresses]` | `src/mailboxes/<name>_mailbox.cr`, its spec and its routes, after [`azu mailbox:install`](/cli/command-reference/azu-mailbox). See [Mailbox](/cli/generators/mailbox) |
 | `policy` | `<name> [questions] [--owner COLUMN]` | `src/policies/<name>_policy.cr`: who may do what with one record. See [Policy](/cli/generators/policy) |
 | `mcp_tool` | `<name> [arg:type] [--read-only]` | an endpoint AI agents call as a tool. See [MCP tool](/cli/generators/mcp-tool) |
 | `agents` | none | a page where a signed-in person creates and revokes their AI agents (web projects with `auth`). See [Agents](/cli/generators/agents) |
@@ -8552,7 +8662,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `>= 1.38.0, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.39.1, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.
@@ -8875,6 +8985,115 @@ Don't run `storage:purge` in an app that keeps files on purpose without attachin
 
 - [Scaffold](/cli/generators/scaffold#uploaded-files), for what the generated form and API do with files
 - [azu doctor](/cli/command-reference/azu-doctor), which checks `STORAGE_URL` and `STORAGE_SECRET`
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-mailbox -->
+# azu mailbox:install
+
+## Overview
+
+`azu mailbox:install` lets a web or api project receive mail. Each mail is kept in the database once, then goes to the
+mailbox its address names: a class of yours, which [`azu generate mailbox`](/cli/generators/mailbox) writes.
+
+```mermaid
+flowchart LR
+  Provider[Postmark, SendGrid, Mailgun, SES or your mail server] --> Inbound["/inbound/..."]
+  Inbound --> Tables[azu_inbound_emails]
+  Tables --> Worker[azu jobs:worker]
+  Worker --> Routes[src/mailboxes/routes.cr]
+  Routes --> Mailbox[SupportMailbox]
+```
+
+<figure><img src="../assets/dev-dashboard/mailbox.png" alt="The Mailbox tab of the dev dashboard, with the kept mails by status, the routes and the newest mails"><figcaption><p>The Mailbox tab of <code>/dev-dashboard</code>, after a few mails came.</p></figcaption></figure>
+
+::: info
+It needs azu 1.39.0 or later. With an older one the command says so and ends with exit code 1.
+:::
+
+## Quickstart
+
+```sh
+azu mailbox:install
+azu generate mailbox Support support@example.com
+azu db:migrate
+```
+
+The command writes the migration of the two `azu_inbound_*` tables and these files:
+
+| File | Holds |
+|---|---|
+| `src/initializers/mailbox.cr` | The schema with the tables, the addresses below `/inbound`, and the queue in a project with JoobQ |
+| `src/mailboxes/routes.cr` | Which mailbox takes which mail. `--force` does not replace it |
+| `src/worker.cr` | With JoobQ: looks for lost mails every 5 minutes, deletes finished ones 30 days after they came |
+
+An address below `/inbound` answers 404 until its setting is there. They are in `.env.example`; the command puts a random
+`MAILBOX_RELAY_PASSWORD` into the git-ignored `.env` and does not print it.
+
+| Setting | Turns on |
+|---|---|
+| `MAILBOX_RELAY_PASSWORD` | `/inbound/relay`, for a mail server of your own |
+| `MAILBOX_POSTMARK_PASSWORD` | `/inbound/postmark` |
+| `MAILBOX_SENDGRID_PASSWORD` | `/inbound/sendgrid` |
+| `MAILBOX_MAILGUN_SIGNING_KEY` | `/inbound/mailgun/mime` |
+| `MAILBOX_SES_TOPIC`, `MAILBOX_SES_BUCKET` | `/inbound/ses` |
+
+Production does not boot without one of them, or with a password under 20 characters. It also needs `MAIL_URL`, such as
+`smtp://user:password@host:587`, because a mailbox may answer a mail. What to set up at each provider is in
+`lib/azu/docs/how-to/mail/receive-mail.md`.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--force` | Replace the initializer when it exists | off |
+
+### Try it
+
+With the server and `azu jobs:worker` running:
+
+```sh
+printf 'From: ada@example.org\r\nSubject: Hello\r\n\r\nHi\r\n' |
+  curl -i -u "azu:$MAILBOX_RELAY_PASSWORD" -H 'Content-Type: message/rfc822' \
+    -H 'X-Original-To: support@example.com' --data-binary @- http://localhost:4000/inbound/relay
+```
+
+It answers 204. The Mailbox tab of `/dev-dashboard` shows the mail and the mailbox that took it.
+
+## Realistic output
+
+```text
+$ azu mailbox:install
+wrote  src/initializers/mailbox.cr
+wrote  src/db/migrations/20261231150355_create_azu_mailbox.cr
+wrote  src/mailboxes/routes.cr
+wrote  src/blog.cr
+wrote  .env.example
+wrote  .env
+wrote  src/worker.cr
+to do  In production set MAIL_URL too (smtp://user:password@host:587): the app does not start without, since a mailbox may answer a mail
+Next: azu db:migrate, then azu generate mailbox Support support@example.com
+```
+
+## Do's and don'ts
+
+::: tip
+Do run a worker. Without [JoobQ](/cli/generators/joobq) mails are kept but nothing processes them. After you add it, run
+`azu mailbox:install --force`.
+:::
+
+::: danger
+Don't move the schedule from `src/worker.cr` to an initializer: JoobQ starts it in every process that loads it, the web
+server and `azu db:migrate` included.
+:::
+
+::: warning
+MySQL cuts a raw message at 64 KB. Run [`azu storage:install`](/cli/command-reference/azu-storage) and uncomment
+`require "azu/mailbox/storage"` in the initializer. MySQL is not tested.
+:::
+
+## See also
+
+- [Mailbox](/cli/generators/mailbox), the class that processes the mail
+- [azu jobs:*](/cli/command-reference/azu-jobs), for the worker
 
 ---
 

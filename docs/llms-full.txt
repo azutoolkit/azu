@@ -15634,7 +15634,7 @@ the trash button to clear the recorded numbers.
 | Logs | Requests, cache operations and component events, newest first; each opens into a request and response inspector, with a link to its trace | The monitor; cache and component events while monitoring is on |
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](/azu/how-to/errors/debug-exceptions)) | `Rescuer`, in development, with or without the monitor |
 | Routes | Endpoints: every registered route. Middleware: the handlers given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list) | The app itself |
-| Catalog | A [map of the app](#see-what-the-app-is-made-of), then every endpoint with its fields, their `validate` rules and its access rule, and the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
+| Catalog | A [map of the app](#see-what-the-app-is-made-of) whose boxes open with [everything known about them](#look-into-one-box), then the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
 | Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
 | Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, recent queries (narrow them to slow, N+1 or failed), slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](/azu/reference/database-dashboard)) |
@@ -15657,20 +15657,34 @@ host and model the app was seen using.
   else stays where it is. The text above the map says how many
   endpoints have been called; the others have no dashed line yet, which does not mean that they use nothing.
 
-Click a box, or press `Enter` on it, and a panel beside the map lists what it uses and what uses it. Click one of those to
-go on to it. For a service the panel also lists the endpoints and whether each was called, and for a table it opens the
-columns or the rows. `Esc`, or a click on the background, closes it.
-
 | To | Do |
 | --- | --- |
 | Move a box | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
 | Move around | Drag the background, or click in the small map, which is there while a part is out of view |
 | Zoom | The buttons, `+` and `-`, scroll with `Ctrl` or `Cmd` held, or two fingers. **Fit** shows everything again |
-| Find a box | Type in the filter at the top of the page: the others fade |
+| Find a box | Type in the filter at the top of the page: the others fade. A service is found by the path or the handler of its endpoints too |
 
-A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`. Below the map, open an
-endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
-from there. The filter at the top of the page searches all of it.
+A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`.
+
+### Look into one box
+
+Click a box, or press `Enter` on it, and a drawer opens beside the map, which stays in use: click another box and the drawer
+changes to it. It has, from the top:
+
+| Part | Answers |
+| --- | --- |
+| Needs attention | What is wrong, worst first: failed and slow requests, N+1, slow statements, an endpoint without an access rule, a foreign key without an index. **Look** opens the evidence |
+| Numbers | How often it ran, how often it failed, and p50, p95 and p99. With fewer than 20 calls only the slowest is shown |
+| What a change reaches | What uses it, directly and through others: a service that enqueues the job that writes this table |
+| What it uses | The same the other way. Each is a link to that box; the arrows at the top go back and forward |
+| Its own details | For a service each endpoint with its numbers, access rule, fields, what it was seen using, **the file and line of its handler**, and a button for the REST client. For a table its columns, keys, models, and its statements with the lines that send them. For a job its queue, states and failures; for a mailer its previews; for a model its tokens; for a cache its hit rate |
+| Recent requests and jobs | The newest, and then the slowest. Each opens its trace |
+
+Set `AZU_EDITOR` (as for the [exception page](/azu/how-to/errors/debug-exceptions)) and the lines of code open in your editor. **Copy as
+Markdown** takes the report to a design document or an AI agent. `Esc`, or a click on the background, closes the drawer.
+
+The numbers are of this process since it started, not of production, and of what the dashboard still keeps. A job that another
+process runs is not counted.
 
 ### See how the tables are related
 
@@ -35600,6 +35614,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | `GET {path}/mailbox/mail?id=<id>` | One [inbound mail](#inbound-mail-by-hand), for a browser on this machine; `part=text` shows its text, `part=body` is its HTML body alone |
 | `POST {path}/mailbox/receive`, `POST {path}/mailbox/again` | Processes a mail written in the Mailbox tab, or a kept one again |
 | `GET {path}/catalog.json` | The [catalog](#catalog) |
+| `GET {path}/catalog/box?name=tables/orders` | [One box of the architecture map](#one-box-of-the-map) as a page; `box.json` as JSON |
 | `GET {path}/example.json?method=&path=` | What the REST client fills in for a route |
 | `GET {path}/mermaid.js` | The library that draws the middleware chart, so nothing is loaded from outside the app |
 | `GET {path}/traces.json` | The kept [traces](#traces), newest first, without their operations |
@@ -35931,13 +35946,13 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 ## Catalog
 
 `Azu::Dev::Catalog.new` reads what the application declares. It runs none of its code and asks no database. The Catalog
-tab shows it in parts (the map, services, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
+tab shows it in parts (the map, data, background work, agents, infrastructure), and `{path}/catalog.json` answers it:
 
 | Field | Value |
 | --- | --- |
 | `v` | `1`. Fields are added, not renamed |
 | `endpoints`, `channels` | One entry per route: `service`, `method`, `path`, `handler`, `summary`, `access`, `fields` (`name`, `type`, `required`, `rules`), `response`, `tool`, `request_schema`, `response_schema` |
-| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), from `DatabaseAdapter#tables`; absent when no database integration declares any |
+| `tables` | `name`, `columns` (`name`, `type`, `null`, `primary`, `unique`), `references` (the foreign keys), `indexes` (`columns`, `unique`; one over some rows only is left out), from `DatabaseAdapter#tables`; absent when no database integration declares any |
 | `sections` | By name: `jobs` and `schedules` ([`azu/joobq`](/azu/reference/api/joobq-bridge)), `runs` ([`azu/runs`](/azu/reference/api/runs)), `mailers` ([`azu/mail`](/azu/reference/api/mail)), `tools` ([`azu/mcp`](/azu/reference/api/mcp)), and what a library adds with [`Instrumentation.catalog`](/azu/reference/api/instrumentation) |
 | `schemas` | The schemas that contracts refer to as `#/components/schemas/<name>` |
 
@@ -35952,6 +35967,29 @@ tab shows it in parts (the map, services, data, background work, agents, infrast
 - **The data part** draws the tables as an entity-relationship diagram, at most 150 of them, the best connected first; the
   list under it has them all. A relation is a foreign key of the schema: a model's `belongs_to` without one draws no line. It
   is one to one when a column of the key is `unique`, or the key is the table's whole primary key, and many to one otherwise.
+
+### One box of the map
+
+`Azu::Dev::BoxReport` gathers what this process knows of one box, `section/name` as in `services/Orders` or `tables/orders`. It
+records nothing and asks no database: it reads the catalog, the traces and what the other tabs keep. `{path}/catalog/box?name=`
+is the page the map's drawer shows, and `{path}/catalog/box.json?name=` the same as JSON (`v` is `1`; a field that is absent is
+not known). A box the map does not have is a 404.
+
+| Field | Value |
+| --- | --- |
+| `findings` | `level` (`bad`, `warn`, `info`), `text`, and `link` to the evidence, from the dashboard's path |
+| `counted`, `numbers` | What is counted, and `calls`, `failed`, `refused` (answers from 400 to 499), `slowest`; `p50`, `p95` and `p99` in milliseconds from 20 calls on. A request failed when it was answered with a 5xx |
+| `used_by`, `reaches`, `uses` | `name` of the other box, `seen` (or declared), `note`; `reaches` are those that use it through another box, named in `through` |
+| `routes` | Of a service: `endpoint` as in the catalog, `source` (the file and line of its handler), `numbers`, `uses` |
+| `table`, `referrers`, `models` | Of a table: its columns, keys and indexes, the foreign keys that refer to it, and the models on it |
+| `operations` | The 12 costliest statements, without their values, or the requests to a host: `count`, `total`, `slowest`, `failed`, `callers` |
+| `facts`, `previews`, `failures`, `traces` | What its catalog entry says and what was counted besides, a mailer's previews, its errors, its newest and slowest traces |
+
+- **Slow** is a p95 of 500 ms or more; for a statement, `database.slow_query_ms`.
+- **"Declares no access rule"** is reported only where `config.auth.enabled` is true.
+- **"No declared index"** reads the schema, not the database: an index made by hand is not known. Not on MySQL, which makes one
+  for each foreign key.
+- **The line of a handler** is read while the app compiles, by `azu/dev` only: a program built without it holds no path.
 
 ## Behavior
 
@@ -87654,6 +87692,7 @@ azu g scaffold post title:string body:text --dry-run         # the file list and
 | `middleware` | An `HTTP::Handler` skeleton                                             | [middleware](/cli/generators/middleware)          |
 | `scaffold`   | All of the above for one resource                                       | [scaffold](/cli/generators/scaffold)              |
 | `migration`  | A migration for a schema change                                         | [migration](/cli/generators/migration)            |
+| `mailbox`    | What the app does with the mail to an address, and its route            | [mailbox](/cli/generators/mailbox)                |
 | `policy`     | Who may do what with one record                                         | [policy](/cli/generators/policy)                  |
 | `mcp_tool`   | An endpoint AI agents call as a tool, behind a token                    | [MCP tool](/cli/generators/mcp-tool)              |
 | `agents`     | A page where a signed-in person creates and revokes their AI agents     | [agents](/cli/generators/agents)                  |
@@ -90281,7 +90320,7 @@ flowchart LR
 ::: warning
 The mailer needs an azu release that has `azu/mail` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -90371,6 +90410,113 @@ Don't put SMTP credentials in a file you commit. `MAIL_URL` belongs in the envir
 
 ---
 
+<!-- https://azutoolkit.org/docs/cli/generators/mailbox -->
+# Mailbox
+
+`azu generate mailbox` writes what the app does with the mail to one or more addresses, and the route that brings it there.
+
+## Overview & visual demo
+
+<figure><img src="../assets/terminal-ui/12-generate-written.png" alt="azu generate after writing: the written files with line counts"><figcaption><p>After Enter, <code>azu g</code> lists the files it wrote and their line counts.</p></figcaption></figure>
+
+```mermaid
+flowchart LR
+  A["azu g mailbox Support support@example.com"] --> B["src/mailboxes/support_mailbox.cr"]
+  A --> C["a line in src/mailboxes/routes.cr"]
+  A --> D["spec/mailboxes/support_mailbox_spec.cr"]
+```
+
+::: warning
+Run [`azu mailbox:install`](/cli/command-reference/azu-mailbox) first. Without it the command stops, says so and writes
+nothing.
+:::
+
+## Quickstart & command syntax
+
+```bash
+azu g mailbox Support support@example.com help@example.com
+```
+
+| Argument or option | Meaning | Default |
+|---|---|---|
+| `name` | `Support` or `SupportMailbox` | required |
+| `addresses` | The addresses whose mail it takes | one made of the name, such as `support@example.com`, to replace |
+| `--force` | Replace a mailbox that exists | off |
+
+The first route that fits wins. A new route goes above `route :all`, and an address that another mailbox takes already is
+refused. For patterns write the route yourself:
+
+```crystal
+Azu::Mailbox.routing do
+  route /^reply\+\w+@/, to: Blog::ReplyMailbox
+  route :all, to: Blog::OtherMailbox
+end
+```
+
+## Realistic output
+
+```text
+src/mailboxes/support_mailbox.cr
+spec/mailboxes/support_mailbox_spec.cr
+src/mailboxes/routes.cr          one line per address
+spec/support/inbound_mail.cr     once
+```
+
+```crystal [src/mailboxes/support_mailbox.cr]
+module Blog
+  # What the app does with mail to support@example.com, help@example.com (src/mailboxes/routes.cr).
+  class SupportMailbox < Azu::Mailbox::Base
+    # Methods to call first. `bounced!` in one turns the mail down, `bounce_with(message)` also answers it.
+    # before_processing :known_sender
+
+    # `mail` has `from`, `subject`, `text`, `html` and `attachments`. Anyone can write any sender: do not take `from` as
+    # proof of who wrote. When this raises, the mail is processed again, so put what may happen once in a transaction
+    # at the end.
+    def process : Nil
+      Log.info { "Support mail #{inbound_email.id} came: say what to do with it in src/mailboxes/support_mailbox.cr" }
+    end
+  end
+end
+```
+
+```crystal [spec/mailboxes/support_mailbox_spec.cr]
+require "../spec_helper"
+require "../support/inbound_mail"
+
+describe Blog::SupportMailbox do
+  it "takes the mail to support@example.com" do
+    mailbox_for(inbound_mail(to: "support@example.com")).should eq "Blog::SupportMailbox"
+  end
+
+  it "processes a mail" do
+    mailbox = Blog::SupportMailbox.new(inbound_mail(to: "support@example.com", subject: "Hello", text: "Hi"))
+    mailbox.process
+    mailbox.mail.subject.should eq "Hello"
+    mailbox.bounced?.should be_false
+  end
+end
+```
+
+The spec needs neither a database nor a worker: `inbound_mail` makes a mail, `mailbox_for` says where the routes send it.
+
+## Do's and don'ts
+
+::: tip
+Do put what may happen once, such as creating a ticket, in a transaction at the end of `process`. When it raises, the mail
+is processed again.
+:::
+
+::: danger
+Don't take `mail.from` as proof of who wrote: anyone can write any sender.
+:::
+
+## See also
+
+- [azu mailbox:install](/cli/command-reference/azu-mailbox)
+- [Mailer](/cli/generators/mailer), for mail the app sends
+
+---
+
 <!-- https://azutoolkit.org/docs/cli/generators/feature -->
 # Feature flag
 
@@ -90392,7 +90538,7 @@ flowchart LR
 ::: warning
 The flag needs an azu release that has `azu/features` (1.6 or newer), which is what a new project requires. A
 project generated earlier requires `~> 1.0.4`: there the command stops, says so and writes nothing. Set
-`version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+`version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -90718,7 +90864,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -90852,7 +90998,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -91134,7 +91280,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again.
 :::
 
 ## Quickstart & command syntax
@@ -91268,7 +91414,7 @@ flowchart LR
 
 ::: warning
 It needs azu 1.25 or newer, which a new project requires. In an older project the command stops, says so and writes
-nothing: set `version: ">= 1.38.0, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
+nothing: set `version: ">= 1.39.1, < 2.0"` for azu in `shard.yml`, run `shards update azu` and run it again. It also needs [JoobQ](/cli/generators/joobq) 0.9 and
 Redis; without JoobQ the command names `azu generate joobq` and writes nothing.
 :::
 
@@ -92590,6 +92736,7 @@ azu serve
 | `azu jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | Run and manage JoobQ background jobs | [jobs](/cli/command-reference/azu-jobs) |
 | `azu mail:preview` | List the app's mail previews (azu/mail), or build one | [mail:preview](/cli/command-reference/azu-mail) |
 | `azu storage:install`, `storage:status`, `storage:purge` | Add uploaded files (azu/storage), count them, delete those no record has | [storage](/cli/command-reference/azu-storage) |
+| `azu mailbox:install` | Take mail in the app (azu/mailbox): tables, addresses for mail providers, routes | [mailbox](/cli/command-reference/azu-mailbox) |
 | `azu task` | List the app's tasks, or run one | [task](/cli/command-reference/azu-task) |
 | `azu runs:list`, `runs:show`, `runs:cancel`, `runs:approve` | List, inspect, cancel and approve durable runs (azu/runs) | [runs](/cli/command-reference/azu-runs) |
 | `azu joobq` | Terminal queue, workflow and dead-letter dashboard | [joobq](/cli/command-reference/azu-joobq) |
@@ -92874,7 +93021,7 @@ A Vite project needs Node.js 22 or newer: run `npm install`, then `azu dev`, whi
 generated `Dockerfile` and CI workflow run it. Scaffold and authentication pages stay server-rendered Jinja
 pages and share the style sheet.
 
-Every new project requires azu `>= 1.38.0, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
+Every new project requires azu `>= 1.39.1, < 2.0`, the release line with `azu/vite` and `azu/inertia` (and with
 `azu/mail` and `azu/features`, which the mailer and feature generators build on).
 
 ## Do's and don'ts
@@ -92943,7 +93090,7 @@ targets:
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.38.0, < 2.0"
+    version: ">= 1.39.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.8, < 2.0"
@@ -93034,7 +93181,7 @@ Then add the dependencies the generated code uses. `azu init` does not do this f
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ">= 1.38.0, < 2.0"
+    version: ">= 1.39.1, < 2.0"
   cql:
     github: azutoolkit/cql
     version: ">= 1.2.8, < 2.0"
@@ -93220,6 +93367,7 @@ The generator type is the first argument. Attributes follow the name as `name:ty
 | `job` | `<name> [param:type]` | `src/jobs/` |
 | `channel` | `<name>` | `src/channels/<name>_channel.cr`, a WebSocket served at `/<name>` |
 | `mailer` | `<name> [methods]` | a mailer class |
+| `mailbox` | `<name> [addresses]` | `src/mailboxes/<name>_mailbox.cr`, its spec and its routes, after [`azu mailbox:install`](/cli/command-reference/azu-mailbox). See [Mailbox](/cli/generators/mailbox) |
 | `policy` | `<name> [questions] [--owner COLUMN]` | `src/policies/<name>_policy.cr`: who may do what with one record. See [Policy](/cli/generators/policy) |
 | `mcp_tool` | `<name> [arg:type] [--read-only]` | an endpoint AI agents call as a tool. See [MCP tool](/cli/generators/mcp-tool) |
 | `agents` | none | a page where a signed-in person creates and revokes their AI agents (web projects with `auth`). See [Agents](/cli/generators/agents) |
@@ -95045,7 +95193,7 @@ Don't run `azu db:reset --force` against a database with data you need. It drops
 <!-- https://azutoolkit.org/docs/cli/command-reference/azu-jobs -->
 # Background jobs commands
 
-Generated applications target Azu `>= 1.38.0, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
+Generated applications target Azu `>= 1.39.1, < 2.0`, CQL `>= 1.2.8, < 2.0` and JoobQ `~> 0.9`. The `jobs:*` commands go through the JoobQ the application has installed, so they read its keys: under `joobq:v1:` from JoobQ 0.8, the bare queue name and `joobq:` before it. JoobQ 0.8 does not read the jobs an earlier release left in Redis: drain the queues before upgrading an application, or move them with `JoobQ.migrate_keyspace!` (see JoobQ's 0.8.0 upgrade note).
 The jobs commands compile a temporary adapter against **your application's JoobQ**.
 This preserves its queue types, DLQ replay rules and Redis configuration. It takes
 longer than a direct Redis lookup; use `azu dev` for continuous queue metrics.
@@ -95368,6 +95516,115 @@ Don't run `storage:purge` in an app that keeps files on purpose without attachin
 
 - [Scaffold](/cli/generators/scaffold#uploaded-files), for what the generated form and API do with files
 - [azu doctor](/cli/command-reference/azu-doctor), which checks `STORAGE_URL` and `STORAGE_SECRET`
+
+---
+
+<!-- https://azutoolkit.org/docs/cli/command-reference/azu-mailbox -->
+# azu mailbox:install
+
+## Overview
+
+`azu mailbox:install` lets a web or api project receive mail. Each mail is kept in the database once, then goes to the
+mailbox its address names: a class of yours, which [`azu generate mailbox`](/cli/generators/mailbox) writes.
+
+```mermaid
+flowchart LR
+  Provider[Postmark, SendGrid, Mailgun, SES or your mail server] --> Inbound["/inbound/..."]
+  Inbound --> Tables[azu_inbound_emails]
+  Tables --> Worker[azu jobs:worker]
+  Worker --> Routes[src/mailboxes/routes.cr]
+  Routes --> Mailbox[SupportMailbox]
+```
+
+<figure><img src="../assets/dev-dashboard/mailbox.png" alt="The Mailbox tab of the dev dashboard, with the kept mails by status, the routes and the newest mails"><figcaption><p>The Mailbox tab of <code>/dev-dashboard</code>, after a few mails came.</p></figcaption></figure>
+
+::: info
+It needs azu 1.39.0 or later. With an older one the command says so and ends with exit code 1.
+:::
+
+## Quickstart
+
+```sh
+azu mailbox:install
+azu generate mailbox Support support@example.com
+azu db:migrate
+```
+
+The command writes the migration of the two `azu_inbound_*` tables and these files:
+
+| File | Holds |
+|---|---|
+| `src/initializers/mailbox.cr` | The schema with the tables, the addresses below `/inbound`, and the queue in a project with JoobQ |
+| `src/mailboxes/routes.cr` | Which mailbox takes which mail. `--force` does not replace it |
+| `src/worker.cr` | With JoobQ: looks for lost mails every 5 minutes, deletes finished ones 30 days after they came |
+
+An address below `/inbound` answers 404 until its setting is there. They are in `.env.example`; the command puts a random
+`MAILBOX_RELAY_PASSWORD` into the git-ignored `.env` and does not print it.
+
+| Setting | Turns on |
+|---|---|
+| `MAILBOX_RELAY_PASSWORD` | `/inbound/relay`, for a mail server of your own |
+| `MAILBOX_POSTMARK_PASSWORD` | `/inbound/postmark` |
+| `MAILBOX_SENDGRID_PASSWORD` | `/inbound/sendgrid` |
+| `MAILBOX_MAILGUN_SIGNING_KEY` | `/inbound/mailgun/mime` |
+| `MAILBOX_SES_TOPIC`, `MAILBOX_SES_BUCKET` | `/inbound/ses` |
+
+Production does not boot without one of them, or with a password under 20 characters. It also needs `MAIL_URL`, such as
+`smtp://user:password@host:587`, because a mailbox may answer a mail. What to set up at each provider is in
+`lib/azu/docs/how-to/mail/receive-mail.md`.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--force` | Replace the initializer when it exists | off |
+
+### Try it
+
+With the server and `azu jobs:worker` running:
+
+```sh
+printf 'From: ada@example.org\r\nSubject: Hello\r\n\r\nHi\r\n' |
+  curl -i -u "azu:$MAILBOX_RELAY_PASSWORD" -H 'Content-Type: message/rfc822' \
+    -H 'X-Original-To: support@example.com' --data-binary @- http://localhost:4000/inbound/relay
+```
+
+It answers 204. The Mailbox tab of `/dev-dashboard` shows the mail and the mailbox that took it.
+
+## Realistic output
+
+```text
+$ azu mailbox:install
+wrote  src/initializers/mailbox.cr
+wrote  src/db/migrations/20261231150355_create_azu_mailbox.cr
+wrote  src/mailboxes/routes.cr
+wrote  src/blog.cr
+wrote  .env.example
+wrote  .env
+wrote  src/worker.cr
+to do  In production set MAIL_URL too (smtp://user:password@host:587): the app does not start without, since a mailbox may answer a mail
+Next: azu db:migrate, then azu generate mailbox Support support@example.com
+```
+
+## Do's and don'ts
+
+::: tip
+Do run a worker. Without [JoobQ](/cli/generators/joobq) mails are kept but nothing processes them. After you add it, run
+`azu mailbox:install --force`.
+:::
+
+::: danger
+Don't move the schedule from `src/worker.cr` to an initializer: JoobQ starts it in every process that loads it, the web
+server and `azu db:migrate` included.
+:::
+
+::: warning
+MySQL cuts a raw message at 64 KB. Run [`azu storage:install`](/cli/command-reference/azu-storage) and uncomment
+`require "azu/mailbox/storage"` in the initializer. MySQL is not tested.
+:::
+
+## See also
+
+- [Mailbox](/cli/generators/mailbox), the class that processes the mail
+- [azu jobs:*](/cli/command-reference/azu-jobs), for the worker
 
 ---
 
