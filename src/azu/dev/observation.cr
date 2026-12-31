@@ -27,6 +27,7 @@ module Azu
       def self.enable : Nil
         @@lock.synchronize do
           QueryStore.instance.redact = JobStore.instance.redact = true unless Azu.current_config.env.development?
+          monitor_requests(false)
           @@enabled.set(true)
         end
       end
@@ -41,6 +42,7 @@ module Azu
           @@enabled.set(false)
           @@watching.set(0)
           collect_queries(false)
+          monitor_requests(false)
           QueryStore.instance.redact = JobStore.instance.redact = false
           forget
           ErrorStore.instance.clear unless Azu.current_config.env.development?
@@ -54,6 +56,7 @@ module Azu
           raise ArgumentError.new("Observation is off") unless enabled?
           @@watching.add(1)
           collect_queries(true, call_sites)
+          monitor_requests(true)
         end
       end
 
@@ -63,6 +66,7 @@ module Azu
           return if @@watching.get.zero?
           next unless @@watching.sub(1) == 1
           collect_queries(false)
+          monitor_requests(false)
           forget
         end
       end
@@ -75,6 +79,13 @@ module Azu
         store = QueryStore.instance
         store.collecting = on
         store.call_sites = on && (call_sites || store.call_sites?)
+      end
+
+      # A monitor that nobody reads costs the requests nothing.
+      private def self.monitor_requests(on : Bool) : Nil
+        config = Azu.current_config
+        return if config.env.development? || config.performance_enabled?
+        config.performance_monitor.try(&.metrics.enabled = on)
       end
 
       # What an app keeps for itself (`database.instrument`, `PERFORMANCE_MONITORING`) stays.

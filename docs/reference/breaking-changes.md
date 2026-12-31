@@ -885,6 +885,8 @@ when nothing; building one outside development logs one `WARN`. The SQL playgrou
 environment (it only matters while the dashboard serves). There is no `allow_in_production` option. `Handler::PerformanceMonitor` has no
 HTTP endpoint and is unchanged. Migration: an app that relied on the dashboard in `staging` or `test` runs it in
 development (`CRYSTAL_ENV=development`); specs that call the handler set the environment (`with_azu_env(Azu::Environment::Development)`).
+To look at a deployed app, use the [remote dashboard](dev/remote-dashboard.md): another listener, on a private address, that shows
+a read-only page to a person whose access was approved. It does not change this rule.
 
 **The default bind host is `127.0.0.1` in development.** `Azu::Configuration#host` used to default to `0.0.0.0` in every
 environment, and an unset `CRYSTAL_ENV` means development, so a forgotten variable exposed the development pages on every

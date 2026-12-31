@@ -90,6 +90,7 @@
 * [Enable HTTP/2](how-to/deployment/enable-http2.md)
 * [Enable HTTP/3](how-to/deployment/enable-http3.md)
 * [Use feature flags](how-to/deployment/use-feature-flags.md)
+* [Inspect production from your machine](how-to/deployment/inspect-production.md)
 
 ## Reference
 
@@ -147,6 +148,7 @@
 * [Feature flags](reference/api/features.md)
 * [Tasks](reference/api/tasks.md)
 * [Dev tools](reference/dev/azu-dev.md)
+* [Remote dashboard](reference/dev/remote-dashboard.md)
 * [Database dashboard](reference/database-dashboard.md)
 * [CQL API](reference/database/cql-api.md)
 * [Query methods](reference/database/query-methods.md)
