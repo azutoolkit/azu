@@ -1,12 +1,12 @@
 ---
-description: "Azu::Mailbox: reads a raw email into its addresses, bodies and files, keeps each inbound mail once in the database, receives it over HTTP, and its limits."
+description: "Azu::Mailbox: reads a raw email into its addresses, bodies and files, keeps each inbound mail once in the database, receives it over HTTP, routes it to your code, and its limits."
 ---
 
 # Mailbox
 
 `require "azu/mailbox"` reads email that others send. It is opt-in (`require "azu"` alone does not load it), loads
 [`azu/mail`](mail.md) and needs no extra shard. It reads mail, [keeps it](#keep-mail) and
-[receives it](#receive-mail) from a mail server or a provider. Routing it to your code is not there yet.
+[receives it](#receive-mail) from a mail server or a provider, and [gives it to your code](#route-mail).
 
 <!-- prelude -->
 ```crystal
@@ -151,7 +151,7 @@ A CQL model with `checksum`, `status`, `provider`, `recipient`, `mailbox`, `byte
 |---|---|---|
 | `InboundEmail.receive!(raw, provider, recipient = nil)` | `InboundEmail` | keeps the mail, or answers the one that is there. `recipient` is the address the provider delivered to. Raises `TooLarge` before anything is written |
 | `duplicate?` | `Bool` | `receive!` found it: the provider sent it again |
-| `status` | `Mailbox::Status` | `Pending`, `Processing`, `Delivered`, `Failed` or `Bounced`; nothing changes it yet |
+| `status` | `Mailbox::Status` | `Pending`, `Processing`, `Delivered`, `Failed` or `Bounced`: see [Route mail](#route-mail) |
 | `raw` | `Bytes` | as it came; raises `Mailbox::NotFound` when it is gone |
 | `mail` | `Mailbox::Mail` | parsed when first asked for |
 | `purge` | `Nil` | deletes the row and the raw message; the same mail can then come again |
@@ -207,6 +207,107 @@ Azu::App.default.routes { mount Azu::Mailbox.app, at: "/inbound" }
 
 In a strict environment the app does not start when `Mailbox.app` is used and no variable is set, or a password has fewer than
 20 characters.
+
+## Route mail
+
+`azu/mailbox/cql` has this too. A mailbox is a class of yours that processes one mail; routes say which mail goes where.
+
+<!-- prelude -->
+```crystal
+class SupportMailbox < Azu::Mailbox::Base
+  before_processing :known_sender
+
+  def process : Nil
+    puts mail.subject # save a ticket here
+  end
+
+  private def known_sender
+    bounced! unless mail.from.try(&.email.ends_with?("@example.com"))
+  end
+end
+
+class CatchAllMailbox < Azu::Mailbox::Base
+  def process : Nil
+    puts "Nobody took mail #{inbound_email.id}"
+  end
+end
+
+Azu::Mailbox.routing do
+  route "support@example.org", to: SupportMailbox
+  route /^support\+\w+@/, to: SupportMailbox
+  route ->(email : Azu::Mailbox::InboundEmail) { email.mail.attachments.any? }, to: SupportMailbox
+  route :all, to: CatchAllMailbox
+end
+```
+
+The first route that fits wins. A `String` is a whole address; a `Regex` sees the address in lower case. Both look at
+`recipient`, the address the provider delivered to. Only without one do they look at `To`, `Cc` and `Bcc`, which the sender
+writes.
+
+### `Azu::Mailbox::Base`
+
+| Member | Notes |
+|---|---|
+| `process` | yours to write |
+| `mail`, `inbound_email` | what the message says, and its row |
+| `before_processing :a, :b` | methods to call first, in order; those of the parent class come before them |
+| `bounced!` | turns the mail down without an answer. The other steps and `process` are not called |
+| `bounce_with(message)` | turns it down and sends a [`Mail::Message`](mail.md) as the answer, in the same thread |
+
+`bounce_with` answers no `automatic?` mail, and marks its answer as automatic, so that two programs do not write to each
+other for ever. Remember that anyone can write any sender: the answer may reach someone who sent nothing.
+
+### Process mail in jobs
+
+`require "azu/mailbox/joobq"`, after `azu/mailbox/cql` and [`azu/joobq`](joobq-bridge.md), queues each mail once it is
+committed. Without routes nothing is queued.
+
+```crystal
+require "azu/joobq"
+require "azu/mailbox/joobq"
+
+JoobQ.configure do
+  queue Azu::CONFIG.mailbox.queue, 2, Azu::Mailbox::RoutingJob
+
+  scheduler do
+    every 5.minutes, Azu::Mailbox::SweepJob
+    every 1.day, Azu::Mailbox::IncinerationJob
+  end
+end
+```
+
+| Job | Does |
+|---|---|
+| `RoutingJob` | `InboundEmail#route` |
+| `SweepJob` | queues mails again that wait for more than 5 minutes, or that a worker died with. Without it a mail that came while Redis was down stays pending |
+| `IncinerationJob` | deletes delivered, bounced and failed mails `config.mailbox.keep_for` after they came |
+
+| Signature | Returns | Notes |
+|---|---|---|
+| `email.route` | `Bool` | processes the mail now. False when it is finished or another process has it. Raises what the mailbox raised |
+| `email.route_later` | `Bool` | queues it. False when Redis is down; always true inside a transaction |
+| `InboundEmail.incinerate(older_than = config.mailbox.keep_for)` | `Int32` | how many were deleted |
+| `InboundEmail.each_waiting(older_than = 5.minutes) { }` | `Nil` | what `SweepJob` queues |
+
+| Status | Means | Afterwards |
+|---|---|---|
+| `Pending` | nobody has started | |
+| `Processing` | a worker has it | after `processing_timeout` another one may take it |
+| `Delivered` | `process` returned | final |
+| `Bounced` | your mailbox turned it down | final |
+| `Failed` | your code raised, or no route fits | `route` tries again. JoobQ does so by itself when your code raised |
+
+**A mail can be processed again** after an error, or when a worker died. Put what may happen once, such as creating a
+ticket, in a transaction at the end of `process`.
+
+| Setting | Default | Notes |
+|---|---|---|
+| `config.mailbox.queue` | `"mailbox"` | |
+| `config.mailbox.processing_timeout` | 1 hour | must be longer than your slowest mail takes, or two workers process it |
+| `config.mailbox.keep_for` | 30 days | |
+
+The log has the id of a mail, its mailbox and the class of an error, never what the error said. JoobQ
+does log the text of an error and keeps it with the job: raise none that quotes the mail.
 
 ## Limits
 

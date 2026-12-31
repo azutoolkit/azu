@@ -50,6 +50,9 @@ module Azu
       def self.bind(schema : ::CQL::Schema) : Nil
         # Without `self` this is the macro of the same name
         self.db_context(schema: schema) # ameba:disable Style/RedundantSelf
+        # Names the type of the id for the compiler: CQL 1.2.14 deletes rows in a way that does not compile when the app has
+        # no `Int64` key before its first migration
+        typeof(::CQL::PrimaryKey(Int64).new(:id).expression)
       end
 
       # Keeps *raw*, unless the same message for the same *recipient* is there already: then it answers that one, which is a
@@ -65,6 +68,7 @@ module Azu
         kept?(checksum) || begin
           email = new(checksum, provider, recipient.try(&.[0, MAX_RECIPIENT]), bytes.size.to_i64)
           Mailbox.config.sources.keep(email, bytes)
+          email.arrived
           email
         end
       rescue ex : ::CQL::RecordNotUnique

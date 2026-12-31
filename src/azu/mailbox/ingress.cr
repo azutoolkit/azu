@@ -14,8 +14,6 @@ require "./ingress/ses"
 
 module Azu
   module Mailbox
-    Log = ::Log.for("azu.mailbox")
-
     # The app that takes mail: mount it once, where its addresses shall start.
     #
     # ```
