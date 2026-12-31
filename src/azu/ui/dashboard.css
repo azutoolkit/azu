@@ -396,17 +396,23 @@
 .azd .azd-map-list { margin-top: 12px; }
 .azd .azd-map-list > summary { cursor: pointer; color: var(--muted); }
 .azd .azd-map-list > .azd-tiles { margin-top: 12px; }
-/* The entity-relationship diagram (dev_dashboard/erd.js). The canvas is moved and scaled as a whole. */
-.azd .azd-erd-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.azd .azd-erd-tools .azd-btn { height: 32px; }
-.azd .azd-erd-scale { min-width: 44px; color: var(--muted); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
-.azd .azd-erd-view {
+/* The canvas of the diagrams (dev_dashboard/canvas.js), which is moved and scaled as a whole. */
+.azd .azd-canvas-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.azd .azd-canvas-tools .azd-btn { height: 32px; }
+.azd .azd-canvas-scale { min-width: 44px; color: var(--muted); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.azd .azd-canvas-view {
   position: relative; height: 420px; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
-  cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
-.azd .azd-erd-view.is-moved { touch-action: none; }
-.azd .azd-erd-view.is-dragging, .azd .azd-erd-view.is-dragging .azd-erd-table { cursor: grabbing; }
-.azd .azd-erd-canvas { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.azd .azd-canvas-view.is-moved { touch-action: none; }
+.azd .azd-canvas-view.is-dragging, .azd .azd-canvas-view.is-dragging .azd-erd-table, .azd .azd-canvas-view.is-dragging .azd-map-box { cursor: grabbing; }
+.azd .azd-canvas-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.azd .azd-canvas-dots path { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; opacity: 0.45; }
+.azd .azd-canvas-mini { position: absolute; right: 10px; bottom: 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--glass-solid); cursor: crosshair; touch-action: none; }
+.azd .azd-canvas-mini.is-off { display: none; }
+.azd .azd-canvas-mini rect { fill: var(--c, var(--muted)); }
+.azd .azd-canvas-mini .azd-canvas-window { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 1.5; }
+.azd .azd-canvas { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
 .azd .azd-erd-table {
   position: absolute; top: 0; left: 0; width: max-content; min-width: 170px; max-width: 340px; border: 1px solid var(--border-strong);
   border-radius: var(--radius); background: var(--glass-solid); font-family: var(--font-mono); font-size: 12px; cursor: move;
@@ -428,14 +434,47 @@
 .azd .azd-erd-none { padding: 8px 12px; }
 .azd .azd-erd-more { width: 100%; height: 28px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--muted); font: 12px var(--font-sans); cursor: pointer; }
 .azd .azd-erd-more:hover { color: var(--text); }
-.azd .azd-erd-lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; }
-.azd .azd-erd-lines path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
-.azd .azd-erd-lines .azd-erd-ends { fill: var(--bg); }
-.azd .azd-erd-lines .azd-erd-hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; }
-.azd .azd-erd-lines .is-near path:not(.azd-erd-hit) { stroke: var(--accent); stroke-width: 2; }
-.azd .azd-erd.is-lit .azd-erd-table:not(.is-near), .azd .azd-erd.is-lit .azd-erd-lines g:not(.is-near), .azd .azd-erd-table.is-out { opacity: 0.3; }
+.azd .azd-canvas-lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; }
+.azd .azd-canvas-lines path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.azd .azd-canvas-lines .azd-erd-ends { fill: var(--bg); }
+.azd .azd-canvas-lines .azd-canvas-hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.azd .azd-canvas-lines .is-near path:not(.azd-canvas-hit) { stroke: var(--accent); stroke-width: 2; }
+.azd .is-lit .azd-erd-table:not(.is-near), .azd .is-lit .azd-map-box:not(.is-near), .azd .is-lit .azd-canvas-lines g:not(.is-near), .azd .azd-erd-table.is-out, .azd .azd-map-box.is-out { opacity: 0.3; }
 .azd .azd-erd.is-lit .azd-erd-table.is-near { border-color: var(--accent); }
-.azd .azd-erd-legend { margin-top: 10px; color: var(--muted); font-size: 12px; }
+/* The architecture map (dev_dashboard/map.js) */
+.azd [data-kind="services"], .azd .azd-canvas-mini .services { --c: var(--accent); }
+.azd [data-kind="tables"], .azd .azd-canvas-mini .tables { --c: var(--chart); }
+.azd [data-kind="jobs"], .azd [data-kind="schedules"], .azd [data-kind="runs"], .azd .azd-canvas-mini .jobs, .azd .azd-canvas-mini .schedules, .azd .azd-canvas-mini .runs { --c: var(--good); }
+.azd [data-kind="mailers"], .azd .azd-canvas-mini .mailers { --c: var(--warn); }
+.azd [data-kind="models"], .azd .azd-canvas-mini .models { --c: var(--v-patch); }
+.azd .azd-map-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+.azd .is-open > .azd-map-body { grid-template-columns: minmax(0, 1fr) 300px; }
+.azd .azd-map-box {
+  position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 10px; width: max-content; min-width: 150px; max-width: 270px; padding: 8px 14px 8px 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--glass-solid); cursor: pointer;
+}
+.azd .azd-map-box:hover, .azd .is-lit .azd-map-box.is-near { border-color: var(--c, var(--text)); }
+.azd .azd-map-box.is-selected { border-color: var(--c, var(--text)); outline: 2px solid var(--c, var(--text)); }
+.azd .azd-map-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c, var(--muted)) 14%, transparent); color: var(--c, var(--muted)); }
+.azd .azd-map-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.azd .azd-map-text strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.azd .azd-map-body .azd-lane-kind { width: auto; font-size: 11px; }
+.azd .azd-map-box-note { color: var(--muted); font-size: 11.5px; }
+.azd .azd-canvas-lines .azd-map-line.is-seen { stroke: var(--chart); stroke-dasharray: 6 5; }
+.azd .azd-canvas-lines .azd-map-arrow { fill: var(--border-strong); stroke: none; }
+.azd .azd-canvas-lines .is-seen ~ .azd-map-arrow { fill: var(--chart); }
+.azd .azd-canvas-lines .is-near .azd-map-arrow { fill: var(--accent); }
+.azd .azd-map-label { fill: var(--muted); font: 11px var(--font-mono); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.azd .azd-map-panel { position: relative; max-height: var(--tall, none); padding: 14px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass-solid); }
+.azd .azd-map-close { position: absolute; top: 8px; right: 8px; }
+.azd .azd-map-panel h4 { padding-right: 32px; overflow-wrap: anywhere; font-size: 15px; }
+.azd .azd-map-panel h5 { margin: 16px 0 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.azd .azd-map-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.azd .azd-map-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: 12.5px var(--font-sans); text-align: left; cursor: pointer; }
+.azd .azd-map-link:hover { background: var(--hover); }
+.azd .azd-map-link code { overflow-wrap: anywhere; }
+.azd .azd-map-link small { margin-left: auto; color: var(--muted); font-size: 11px; }
+.azd .azd-canvas-legend { margin-top: 10px; color: var(--muted); font-size: 12px; }
 .azd .azd-route:hover { background: var(--hover); }
 .azd .azd-path { overflow-wrap: anywhere; font-size: 13px; }
 .azd .azd-param { color: var(--v-patch); font-weight: 600; }
@@ -876,7 +915,13 @@
   .azd .azd-lane { grid-column: 1 / -1; grid-row: 2; }
 }
 
+@media (max-width: 860px) {
+  .azd .is-open > .azd-map-body { grid-template-columns: minmax(0, 1fr); }
+  .azd .azd-map-panel { max-height: none; }
+}
+
 @media (max-width: 480px) {
+  .azd .azd-canvas-mini { display: none; }
   .azd .azd-side .azd-brand-tag { display: none; }
   .azd .azd-two { grid-template-columns: minmax(0, 1fr); }
   .azd .azd-kpi-value { font-size: 26px; }
@@ -884,7 +929,10 @@
 
 /* ---------- 8. Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .azd .azd-erd-table, .azd .azd-erd-lines g { transition: opacity 0.15s; }
+  .azd .azd-erd-table, .azd .azd-map-box, .azd .azd-canvas-lines g { transition: opacity 0.15s; }
+  .azd .azd-canvas.is-gliding { transition: transform 0.25s ease-out; }
+  .azd [data-map]:not(.is-calm) .azd-map-line.is-seen, .azd .is-near .azd-map-line.is-seen { animation: azd-along 0.9s linear infinite; }
+  .azd .is-new { animation: azd-news 0.8s ease-in-out 3; }
   .azd .azd-btn, .azd .azd-icon-btn, .azd .azd-tab, .azd .azd-route, .azd .azd-meter-fill, .azd .azd-bar-fill { transition: background-color 0.15s, color 0.15s, width 0.4s ease; }
   .azd .azd-panel.is-entering { animation: azd-fade 0.18s ease-out; }
   .azd .azd-toast:not(:empty) { animation: azd-appear 0.15s ease-out; }
@@ -911,6 +959,8 @@
 @keyframes azd-flow-blink { 50% { opacity: 0.35; } }
 @keyframes azd-flow-ripple { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
 @keyframes azd-flow-hover { from { transform: translateY(-2px) rotate(130deg); } to { transform: translateY(2px) rotate(140deg); } }
+@keyframes azd-along { to { stroke-dashoffset: -11; } }
+@keyframes azd-news { 50% { opacity: 0.25; } }
 @keyframes azd-appear { from { opacity: 0; } }
 @keyframes azd-fade { from { opacity: 0; transform: translateY(4px); } }
 @keyframes azd-slide { from { opacity: 0; transform: translateX(24px); } }

@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-// The places of the tables in the dev dashboard's entity-relationship diagram: `window.azdERD.layout` in erd.js.
+// The places of the boxes in the dev dashboard's diagrams, and its minimap: `window.azdCanvas` in canvas.js.
 const window = {};
-runInNewContext(readFileSync(new URL("../../src/azu/dev/dev_dashboard/erd.js", import.meta.url), "utf8"), { window });
-const { layout } = window.azdERD;
+runInNewContext(readFileSync(new URL("../../src/azu/dev/dev_dashboard/canvas.js", import.meta.url), "utf8"), { window });
+const { layout, small, spot } = window.azdCanvas;
 
 const box = (name, height = 120, width = 200) => ({ name, width, height });
 const places = (boxes, lines) => new Map([...layout(boxes, lines.map(([from, to]) => ({ from, to })))].map(([name, spot]) => [name, [...spot]]));
@@ -57,4 +57,31 @@ test("wraps a column of many tables instead of one long row", () => {
   const [width, height] = [0, 1].map((axis) => Math.max(...[...found.values()].map((spot) => spot[axis])) - Math.min(...[...found.values()].map((spot) => spot[axis])));
   assert(height < 2500 && width < 3500, `${width} by ${height}`);
   apart(boxes, found);
+});
+
+test("puts a new box in the nearest free place, never on another one", () => {
+  const at = (x, y, width = 200, height = 60) => ({ x, y, width, height });
+  assert.deepEqual([...spot(box("new", 60), [0, 0], [])], [0, 0]);
+  assert.deepEqual([...spot(box("new", 60), [300, 0], [at(0, 0)])], [300, 0]);
+  assert.deepEqual([...spot(box("new", 60), [0, 10], [at(0, 0)])], [0, 88]);
+  let seed = 7;
+  const random = (limit) => { seed = (seed * 48271) % 2147483647; return seed % limit; };
+  for (let round = 0; round < 300; round += 1) {
+    const boxes = [];
+    for (let i = 0; i < 25; i += 1) {
+      const next = { name: `b${i}`, width: 100 + random(200), height: 40 + random(60) };
+      const [x, y] = spot(next, [random(900) - 450, random(500) - 250], boxes);
+      boxes.push({ ...next, x, y });
+    }
+    apart(boxes, new Map(boxes.map(({ name, x, y }) => [name, [x, y]])));
+  }
+});
+
+test("fits a diagram of any shape into the minimap", () => {
+  [[-300, 40, 5000, 300], [0, 0, 100, 4000], [10, 10, 150, 50]].forEach(([left, top, width, height]) => {
+    const { scale, dx, dy } = small({ left, top, width, height }, [168, 104]);
+    const [x1, y1, x2, y2] = [left * scale + dx, top * scale + dy, (left + width) * scale + dx, (top + height) * scale + dy];
+    assert(x1 >= 7.99 && y1 >= 7.99 && x2 <= 160.01 && y2 <= 96.01, [x1, y1, x2, y2].join());
+    assert(Math.abs(x1 + x2 - 168) < 0.01 && Math.abs(y1 + y2 - 104) < 0.01);
+  });
 });

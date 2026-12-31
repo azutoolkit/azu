@@ -1,11 +1,11 @@
 require "./catalog"
-require "./dashboard_snapshot"
 
 module Azu
   module Dev
     # The architecture map: a box for each service, table, job, schedule, run and mailer of a `Catalog`, and for what the
-    # application was seen calling. A solid line is declared (a foreign key, the job of a schedule); a dotted one is what
-    # `Seen` recorded, so an endpoint nobody called yet has none.
+    # application was seen calling. A solid line is declared (a foreign key, the job of a schedule); a dashed one is what
+    # `Seen` recorded, so an endpoint nobody called yet has none. The "Map" part of the Catalog tab writes it into the page,
+    # and `dev_dashboard/map.js` draws it.
     class CatalogMap
       # A box: the section it is from, its name, and a note under it.
       record Box, section : String, name : String, note : String? = nil do
@@ -22,24 +22,20 @@ module Azu
       # In the order they are kept when there are too many. `tools` and flags are not drawn.
       SECTIONS = %w[services tables jobs schedules runs mailers hosts models stores]
 
-      # How each kind of box is drawn.
-      SHAPES = {
-        "services" => {"[", "]"}, "tables" => {"[(", ")]"}, "jobs" => {"[[", "]]"}, "schedules" => {"([", "])"},
-        "runs" => {"{{", "}}"}, "mailers" => {"[/", "/]"}, "hosts" => {"([", "])"}, "models" => {"([", "])"},
-        "stores" => {"[(", ")]"},
-      }
-
       getter boxes : Array(Box)
       getter lines : Array(Line)
       # Boxes left out by `MAX_BOXES`.
       getter omitted : Int32
-      # Endpoints that served a request, of all there are.
-      getter called : Int32
+      # The routes of each service, `GET /users`, and whether one served a request; nil for a channel, which is not recorded.
+      getter routes : Hash(String, Array({String, Bool?}))
 
       def initialize(catalog : Catalog, seen : Seen = Seen.instance)
         used = seen.lines
-        services = (catalog.endpoints + catalog.channels).to_h { |endpoint| {endpoint.handler, endpoint.service} }
-        @called = catalog.endpoints.count { |endpoint| used.has_key?({"endpoints", endpoint.handler}) }
+        endpoints = catalog.endpoints + catalog.channels
+        services = endpoints.to_h { |endpoint| {endpoint.handler, endpoint.service} }
+        @routes = endpoints.group_by(&.service).transform_values(&.map do |endpoint|
+          {endpoint.id, endpoint.method == "WS" ? nil : used.has_key?({"endpoints", endpoint.handler})}
+        end)
 
         lines = declared(catalog)
         used.each do |from, targets|
@@ -59,25 +55,9 @@ module Azu
         @lines = lines.select { |line| drawn.includes?(line.from) && drawn.includes?(line.to) }.uniq!
       end
 
-      # The map as a Mermaid flowchart. Structure and classes only: the dashboard's script adds the colours.
-      def mermaid : String
-        ids = @boxes.each_with_index.to_h { |box, index| {box.node, "b#{index}"} }
-        String.build do |io|
-          io << "flowchart LR\n"
-          @boxes.each { |box| draw(io, ids[box.node], box) }
-          @lines.each do |line|
-            io << "  " << ids[line.from] << (line.seen ? " -.->" : " -->")
-            line.note.try { |note| io << "|\"" << DashboardSnapshot.mermaid_text(note) << "\"|" }
-            io << ' ' << ids[line.to] << '\n'
-          end
-        end
-      end
-
-      private def draw(io : IO, id : String, box : Box) : Nil
-        opening, closing = SHAPES[box.section]
-        io << "  " << id << opening << "\"<b>" << DashboardSnapshot.mermaid_text(box.name) << "</b>"
-        box.note.try { |note| io << "<br/><i>" << DashboardSnapshot.mermaid_text(note) << "</i>" }
-        io << '"' << closing << ":::" << box.section << '\n'
+      # How many other boxes *box* uses, and how many use it.
+      def degree(box : Box) : {Int32, Int32}
+        {@lines.count { |line| line.from == box.node && line.to != box.node }, @lines.count { |line| line.to == box.node && line.from != box.node }}
       end
 
       private def boxes_of(catalog : Catalog) : Hash(Seen::Node, Box)

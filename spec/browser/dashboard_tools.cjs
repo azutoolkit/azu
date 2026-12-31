@@ -11,7 +11,7 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
 
 (async () => {
   const browser = await launchChromium();
-  const app = new App(COMMAND, await freePort(), { CRYSTAL_ENV: "development" });
+  const app = new App(COMMAND, await freePort(), { CRYSTAL_ENV: "development", PERFORMANCE_MONITORING: "true" });
   try {
     await app.start();
     const problems = [];
@@ -148,7 +148,7 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
 
     // The catalog's parts, one in the address and kept by a refresh; "Try it" goes to the REST client
     await page.goto(`${board}#catalog`);
-    await page.locator("#azd-map svg").waitFor();
+    await page.locator("#azd-map .azd-canvas-dots").waitFor();
     await page.locator('#panel-catalog [data-part="services"]').click();
     assert.equal(new URL(page.url()).hash, "#catalog/services");
     await refresh();
@@ -212,7 +212,7 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await page.keyboard.press("ArrowRight");
     assert.notEqual(await spot(), moved);
     assert((await drawn()).off < 2.5);
-    const scale = () => erd.locator(".azd-erd-scale").textContent();
+    const scale = () => erd.locator(".azd-canvas-scale").textContent();
     const fitted = await scale();
     await erd.getByRole("button", { name: "Zoom in" }).click();
     assert.notEqual(await scale(), fitted);
@@ -235,6 +235,111 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await box("settings").getByRole("button", { name: "Browse the rows of settings" }).click();
     await page.waitForFunction(() => location.hash === "#database/browse/settings");
     console.log("ok   the catalog draws the tables, and keeps where they were put");
+
+    // The architecture map: a panel says what a box uses, and a refresh adds what is new without moving the rest
+    const asked = [];
+    page.on("request", (request) => asked.push(request.url()));
+    await page.goto(`${board}#catalog/map`);
+    await page.reload();
+    const map = page.locator("#azd-map");
+    const card = (name) => map.locator(`.azd-map-box[data-box="${name}"]`);
+    await map.locator(".azd-map-line").first().waitFor({ state: "attached" });
+    await page.waitForFunction(() => !document.querySelector(".is-entering")?.getAnimations().length);
+    // How far each line is from the sides of its boxes
+    const joined = () => page.evaluate(() => {
+      const el = document.querySelector("#azd-map");
+      const at = new Map([...el.querySelectorAll(".azd-map-box")].map((one) => [one.dataset.box, one.getBoundingClientRect()]));
+      const paths = [...el.querySelectorAll(".azd-map-line")];
+      const lines = JSON.parse(el.dataset.map).lines;
+      return Math.max(...lines.slice(0, paths.length).map((line, i) => Math.max(...[line.from, line.to].map((name, end) => {
+        const path = paths[i];
+        const point = path.getPointAtLength(end * path.getTotalLength()).matrixTransform(path.getScreenCTM());
+        const side = at.get(name);
+        return Math.max(side.top - point.y, point.y - side.bottom, Math.min(Math.abs(side.left - point.x), Math.abs(side.right - point.x)));
+      }))));
+    });
+    assert((await joined()) < 2, `a line ends ${await joined()} px from its box`);
+    assert.deepEqual(await drag(card("tables/sales"), 20, 60), [20, 60]);
+    assert((await joined()) < 2, "the lines did not follow");
+    const panel = map.locator("#azd-map-panel");
+    assert(!(await panel.isVisible()), "a drag opened the panel");
+    const spots = () => map.locator(".azd-map-box").evaluateAll((all) => Object.fromEntries(all.map((el) => [el.dataset.box, el.style.transform])));
+    await page.keyboard.press("Escape");
+    const before = await spots();
+    const lines = await map.locator(".azd-map-line").count();
+    assert.equal(await page.evaluate(async () => (await fetch("/orders?busy=1")).status), 200);
+    await refresh();
+    await card("hosts/127.0.0.1").waitFor();
+    const after = await spots();
+    assert.equal(await map.locator(".azd-map-line").count(), lines + 2);
+    assert.equal(await map.locator(".azd-map-line.is-seen").count(), 2);
+    Object.entries(before).forEach(([name, place]) => assert.equal(after[name], place, `${name} moved`));
+    assert((await joined()) < 2);
+
+    await card("services/Orders").click();
+    await panel.getByText("Uses (2)").waitFor();
+    assert.equal(await card("services/Orders").getAttribute("aria-expanded"), "true");
+    assert.deepEqual(await panel.locator("li small").allTextContents(), ["seen", "seen", "called", "called"]);
+    await panel.getByRole("button", { name: "table sales" }).click();
+    await panel.getByText("Used by (2)").waitFor(); // the service, and the lines of a sale
+    await panel.getByRole("button", { name: "table customers declared: customer_id" }).waitFor();
+    await page.keyboard.press("Escape");
+    assert(!(await panel.isVisible()));
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.box), "tables/sales");
+    await page.keyboard.press("Enter");
+    await panel.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "sales");
+    await refresh();
+    assert(await panel.isVisible(), "a refresh closed the panel");
+    await panel.getByRole("button", { name: "Close" }).click();
+
+    const mini = map.locator(".azd-canvas-mini");
+    const view = () => map.locator(".azd-canvas").evaluate((el) => el.style.transform);
+    await map.getByRole("button", { name: "Fit" }).click();
+    assert(!(await mini.isVisible()));
+    for (let i = 0; i < 5; i += 1) await map.getByRole("button", { name: "Zoom in" }).click();
+    const zoomed = await view();
+    await mini.click({ position: { x: 12, y: 12 } });
+    assert.notEqual(await view(), zoomed);
+    await page.locator("#azd-filter").fill("127.0.0.1");
+    assert.equal(await map.locator(".azd-map-box:not(.is-out)").count(), 1);
+    await page.locator("#azd-filter").fill("");
+    await page.reload();
+    await map.locator(".azd-map-line").first().waitFor({ state: "attached" });
+    assert.equal((await spots())["tables/sales"], before["tables/sales"]);
+    await map.getByRole("button", { name: "Reset layout" }).click();
+    assert.notEqual((await spots())["tables/sales"], before["tables/sales"]);
+    await card("services/Orders").click();
+    await panel.getByRole("button", { name: "GET /orders" }).click();
+    assert(await page.locator('#azd-catalog-services [data-fold="GET /orders"]').evaluate((el) => el.open));
+    assert(!asked.some((url) => url.endsWith("/mermaid.js")), "the map loaded Mermaid");
+
+    // Two fingers zoom, and a phone reads a box that is tapped
+    const phone = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+    const small = await phone.newPage();
+    small.on("pageerror", (error) => problems.push(error.message));
+    await small.goto(`${board}#catalog/map`);
+    await small.locator("#azd-map .azd-map-line").first().waitFor({ state: "attached" });
+    const percent = async () => parseInt(await small.locator("#azd-map .azd-canvas-scale").textContent(), 10);
+    const tiny = await percent();
+    await small.locator("#azd-map .azd-canvas-view").scrollIntoViewIfNeeded();
+    const area = await small.locator("#azd-map .azd-canvas-view").boundingBox();
+    const touch = await phone.newCDPSession(small);
+    const fingers = (type, apart) => touch.send("Input.dispatchTouchEvent", {
+      type, touchPoints: apart ? [-apart, apart].map((dx, id) => ({ x: area.x + area.width / 2 + dx, y: area.y + 60, id })) : [],
+    });
+    await fingers("touchStart", 20);
+    for (const apart of [30, 40, 60]) await fingers("touchMove", apart);
+    await fingers("touchEnd");
+    assert((await percent()) > tiny * 2, `two fingers: ${tiny}% to ${await percent()}%`);
+    await small.locator('#azd-map [data-action="map-fit"]').click();
+    await small.waitForFunction(() => !document.querySelector("#azd-map .is-gliding"));
+    await small.locator('.azd-map-box[data-box="services/Orders"]').tap({ force: true });
+    await small.locator("#azd-map-panel").waitFor();
+    await small.waitForFunction(() => document.querySelector("#azd-map .azd-canvas-scale").textContent === "70%");
+    assert((await small.evaluate(() => document.documentElement.scrollWidth)) <= 390);
+    await phone.close();
+    console.log("ok   the architecture map says what uses what, and grows with what the app does");
 
     // A task of the app with an argument
     await page.goto(`${board}#tasks`);

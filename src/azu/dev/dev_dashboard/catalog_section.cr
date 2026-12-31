@@ -17,6 +17,10 @@ module Azu
         SECTION_PARTS = {
           "jobs" => "work", "schedules" => "work", "runs" => "work", "mailers" => "work", "tools" => "agents", "infrastructure" => "infrastructure",
         }
+        MAP_ICONS = {
+          "services" => "components", "tables" => "database", "jobs" => "clock", "schedules" => "calendar", "runs" => "pipeline", "mailers" => "mail",
+          "hosts" => "globe", "models" => "sparkle", "stores" => "cache",
+        }
         PART_NAMES = {"work" => "Background work", "agents" => "Agents", "infrastructure" => "Infrastructure", "more" => "More"}
 
         private def render_catalog : Nil
@@ -49,20 +53,71 @@ module Azu
               empty_state "Nothing to draw yet", "Routes, tables and jobs appear here once the app declares them.", "pipeline"
             else
               paragraph map_note(catalog, map), class: "azd-map-note"
-              div id: "azd-map", class: "azd-mermaid", data_mermaid: "#{path}/mermaid.js", data_chart: "map", hidden: nil do
-                pre map.mermaid
-                div class: "azd-mermaid-out", role: "img", aria_label: "Architecture map; the same lines are listed below it", tabindex: "0"
-              end
+              render_map_canvas(catalog, map)
               render_map_list(map)
             end
           end
         end
 
+        private def render_map_canvas(catalog : Dev::Catalog, map : Dev::CatalogMap) : Nil
+          div id: "azd-map", class: "azd-map", hidden: nil, data_map: map_lines(map) do
+            canvas_tools "map"
+            div class: "azd-map-body" do
+              div class: "azd-canvas-view", role: "group", tabindex: "0", aria_label: "Architecture map. Arrow keys move the view, plus and minus zoom; Tab goes to the boxes" do
+                div class: "azd-canvas" do
+                  map.boxes.each { |box| map_box(box, map.degree(box), catalog) }
+                end
+              end
+              aside id: "azd-map-panel", class: "azd-map-panel", aria_label: "The selected box", hidden: nil do
+                icon_button "Close", "close", "map-close", class: "azd-icon-btn azd-map-close"
+                div class: "azd-map-panel-body"
+              end
+            end
+            paragraph "Click a box to see what it uses and what uses it. Drag it to move it, drag the background to pan, and hold Ctrl or Cmd while " \
+                      "scrolling to zoom.", class: "azd-canvas-legend"
+          end
+        end
+
+        # Whether an endpoint was called is only known with the traces.
+        private def map_lines(map : Dev::CatalogMap) : String
+          known = Dev::Traces.enabled?
+          name = ->(node : Dev::Seen::Node) { "#{node[0]}/#{node[1]}" }
+          {
+            lines:    map.lines.map { |line| {from: name.call(line.from), to: name.call(line.to), note: line.note, seen: line.seen} },
+            services: map.routes.transform_values(&.map { |(id, called)| {id: id, called: known ? called : nil} }),
+          }.to_json
+        end
+
+        private def map_box(box : Dev::CatalogMap::Box, degree : {Int32, Int32}, catalog : Dev::Catalog) : Nil
+          kind = box.section.rchop('s')
+          part = map_part(box, catalog)
+          div class: "azd-map-box", role: "button", tabindex: "0", data_box: "#{box.section}/#{box.name}", data_kind: box.section, data_place: part,
+            data_rows: part == "data" && provider.sql_playground? ? "true" : nil, title: box.name, aria_expanded: "false", aria_controls: "azd-map-panel",
+            aria_label: "#{box.name}, #{kind}#{box.note.try { |note| ", #{note}" }}: uses #{degree[0]}, used by #{degree[1]}" do
+            span(class: "azd-map-icon") { icon MAP_ICONS[box.section] }
+            span class: "azd-map-text" do
+              span kind, class: "azd-lane-kind"
+              strong box.name
+              box.note.try { |note| span note, class: "azd-map-box-note" }
+            end
+          end
+        end
+
+        # The part of the tab that has more about a box; nil for what the app was only seen using.
+        private def map_part(box : Dev::CatalogMap::Box, catalog : Dev::Catalog) : String?
+          case box.section
+          when "services" then "services"
+          when "tables"   then "data" if catalog.tables.try(&.any?(&.name.==(box.name)))
+          else                 (SECTION_PARTS[box.section]? || "more") if catalog.sections[box.section]?.try(&.any?(&.name.==(box.name)))
+          end
+        end
+
         private def map_note(catalog : Dev::Catalog, map : Dev::CatalogMap) : String
           String.build do |io|
-            io << "Solid lines are declared: foreign keys, and the job of a schedule. Dotted lines are what this process did since it started"
+            io << "Solid lines are declared: foreign keys, and the job of a schedule. Dashed lines are what this process did since it started"
             if Dev::Traces.enabled?
-              io << ": " << map.called << " of " << catalog.endpoints.size << " endpoints have been called, and the others have no dotted line yet."
+              calls = map.routes.values.flat_map(&.compact_map(&.[1]))
+              io << ": " << calls.count(&.itself) << " of " << calls.size << " endpoints have been called, and the others have no dashed line yet."
             else
               io << ", which is not recorded: config.traces is off."
             end
@@ -73,7 +128,7 @@ module Azu
         end
 
         private def render_map_list(map : Dev::CatalogMap) : Nil
-          details class: "azd-map-list", open: nil, data_fold: "map" do
+          details class: "azd-map-list", id: "azd-map-list", open: nil, data_fold: "map" do
             summary "The lines as a list"
             if map.lines.empty?
               paragraph "No lines yet: declare a foreign key, or call an endpoint that uses a table."
@@ -103,7 +158,7 @@ module Azu
           return empty_state("No routes registered", "Routes declared with get/post/... appear here.", "routes") if routes.empty?
           div class: "azd-tiles" do
             routes.group_by(&.service).to_a.sort_by!(&.first).each do |service, members|
-              tile service, counted(members.size, "route") do
+              tile service, counted(members.size, "route"), entry: "services/#{service}" do
                 members.each { |endpoint| render_catalog_endpoint(endpoint, seen[{"endpoints", endpoint.handler}]?) }
               end
             end
@@ -111,8 +166,8 @@ module Azu
         end
 
         # A card that goes away with the quick filter when nothing in it matches.
-        private def tile(name : String, about : String, code : Bool = false, &block : ->) : Nil
-          tag "section", class: "azd-card azd-tile", data_group: nil do
+        private def tile(name : String, about : String, code : Bool = false, entry : String? = nil, &block : ->) : Nil
+          tag "section", class: "azd-card azd-tile", data_group: nil, data_card: entry do
             div class: "azd-card-head" do
               h3 name, class: code ? "azd-mono" : nil
               span about, class: "azd-card-meta"
@@ -183,13 +238,13 @@ module Azu
 
         private def render_erd(erd : Dev::ERD) : Nil
           div id: "azd-erd", class: "azd-erd", hidden: nil, data_erd: erd_lines(erd) do
-            erd_tools
-            div class: "azd-erd-view", role: "group", tabindex: "0", aria_label: "Diagram of the tables. Arrow keys move the view, plus and minus zoom; Tab goes to the tables" do
-              div class: "azd-erd-canvas" do
+            canvas_tools "erd"
+            div class: "azd-canvas-view", role: "group", tabindex: "0", aria_label: "Diagram of the tables. Arrow keys move the view, plus and minus zoom; Tab goes to the tables" do
+              div class: "azd-canvas" do
                 erd.boxes.each { |box| erd_table(box, erd.neighbours(box.name)) }
               end
             end
-            paragraph class: "azd-erd-legend" do
+            paragraph class: "azd-canvas-legend" do
               text "The forked end of a line is many rows, a bar is one, a circle means there may be none. PK primary key, FK foreign key, UQ unique, ? may be null. " \
                    "Drag a table to move it, drag the background to pan, and hold Ctrl or Cmd while scrolling to zoom."
               text " Too many to draw: #{counted(erd.omitted, "more table")} only in the list." if erd.omitted > 0
@@ -203,13 +258,14 @@ module Azu
           end.to_json
         end
 
-        private def erd_tools : Nil
-          div class: "azd-erd-tools" do
-            icon_button "Zoom out", "minus", "erd-zoom", data_by: "0.8"
-            output "100%", class: "azd-erd-scale", aria_label: "Zoom"
-            icon_button "Zoom in", "plus", "erd-zoom", data_by: "1.25"
-            button "Fit", type: "button", class: "azd-btn", data_action: "erd-fit"
-            button "Reset layout", type: "button", class: "azd-btn", data_action: "erd-reset"
+        # The buttons over a diagram; *key* is its name in `canvas.js`.
+        private def canvas_tools(key : String) : Nil
+          div class: "azd-canvas-tools" do
+            icon_button "Zoom out", "minus", "#{key}-zoom", data_by: "0.8"
+            output "100%", class: "azd-canvas-scale", aria_label: "Zoom"
+            icon_button "Zoom in", "plus", "#{key}-zoom", data_by: "1.25"
+            button "Fit", type: "button", class: "azd-btn", data_action: "#{key}-fit"
+            button "Reset layout", type: "button", class: "azd-btn", data_action: "#{key}-reset"
           end
         end
 
@@ -282,15 +338,15 @@ module Azu
               span entries.size.to_s, class: "azd-count"
             end
             div class: "azd-tiles" do
-              entries.each { |entry| render_catalog_entry(entry) }
+              entries.each { |entry| render_catalog_entry(name, entry) }
             end
           end
         end
 
-        private def render_catalog_entry(entry : Instrumentation::CatalogEntry) : Nil
+        private def render_catalog_entry(section : String, entry : Instrumentation::CatalogEntry) : Nil
           known = entry.facts.reject { |_, value| value.empty? }
           uses = entry.links.map(&.[1]).join(", ")
-          tag "article", class: "azd-card azd-tile", data_filter: "#{entry.name} #{known.map { |fact, value| "#{fact}: #{value}" }.join(' ')} #{uses}" do
+          tag "article", class: "azd-card azd-tile", data_card: "#{section}/#{entry.name}", data_filter: "#{entry.name} #{known.map { |fact, value| "#{fact}: #{value}" }.join(' ')} #{uses}" do
             div class: "azd-card-body" do
               h4 entry.name, class: "azd-mono"
               facts do

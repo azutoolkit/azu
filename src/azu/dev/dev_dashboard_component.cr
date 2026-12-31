@@ -45,7 +45,7 @@ module Azu
     # * Log viewer and request inspector: `LogsSection`, one `<details>` drawer per entry; level toggles, `.azd-log`
     # * Route tree: `RoutesSection#render_route_tree`; `.azd-tree`, colour-coded `.azd-verb` chips
     # * Middleware graph: `RoutesSection#render_pipeline`; a Mermaid flowchart (request down, response back up; `drawCharts` in the script, Mermaid served at `<path>/mermaid.js`) over the `.azd-pipeline` list it replaces
-    # * Catalog: `CatalogSection`; the architecture map is a Mermaid flowchart as well, with its lines as a list under it
+    # * Catalog: `CatalogSection`; the architecture map (`map.js`) and the tables (`erd.js`) are diagrams on one canvas (`canvas.js`), each with a list under it
     # * Database: `DatabaseSection` (Activity) and `BrowseSection` (rows and the SQL editor, run by `database.js`)
     # * Tracing, Cache, Components, Config: one `*Section` module each
     #
@@ -53,7 +53,7 @@ module Azu
     # * `data_provider.cr` (`DashboardDataProvider`): every number shown, memoized per render
     # * `*_section.cr`: one mixin per tab, rendering through the Markup DSL
     # * `widgets.cr`, `status.cr`, `format.cr`: shared building blocks and vocabulary
-    # * `dashboard.css`, `dashboard.js`, `database.js`, `cql.js`, `rest.js`, `workflow.js`, `erd.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
+    # * `dashboard.css`, `dashboard.js`, `database.js`, `cql.js`, `rest.js`, `workflow.js`, `canvas.js`, `erd.js`, `map.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
     #
     # ## State handling
     #
@@ -133,7 +133,9 @@ module Azu
       RUNNER     = {{ read_file("#{__DIR__}/dev_dashboard/cql.js") }}
       REST       = {{ read_file("#{__DIR__}/dev_dashboard/rest.js") }}
       WORKFLOW   = {{ read_file("#{__DIR__}/dev_dashboard/workflow.js") }}
+      CANVAS     = {{ read_file("#{__DIR__}/dev_dashboard/canvas.js") }}
       ERD        = {{ read_file("#{__DIR__}/dev_dashboard/erd.js") }}
+      MAP        = {{ read_file("#{__DIR__}/dev_dashboard/map.js") }}
       THEME_BOOT = {{ read_file("#{__DIR__}/../ui/theme_boot.js") }}
       ICONS      = {{ read_file("#{__DIR__}/../ui/icons.svg") }}
 
@@ -220,7 +222,9 @@ module Azu
             script { raw RUNNER }
             script { raw REST }
             script { raw WORKFLOW }
+            script { raw CANVAS }
             script { raw ERD }
+            script { raw MAP }
             script { raw SCRIPT }
           end
         end

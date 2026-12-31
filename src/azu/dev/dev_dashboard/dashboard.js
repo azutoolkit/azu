@@ -10,7 +10,7 @@
  *   refresh  soft auto-refresh that swaps the server-rendered `[data-live]` regions
  *   database the Database tab's sections, rows and SQL editor live in `database.js`, the CQL Runner in `cql.js`; their
  *            editor is `editor.js`
- *   diagram  the Catalog's tables and their relations are drawn by `erd.js`
+ *   diagrams the Catalog's map and tables are drawn by `map.js` and `erd.js`, both on `canvas.js`
  *   tools    the REST client and task runner; their forms are `[data-keep]`, so a refresh leaves them alone
  *   wiring   one delegated click handler (data-action), one keydown and one input handler
  *
@@ -82,17 +82,16 @@
     if (hash) { try { history.replaceState(null, '', `#${id}${addressOf(id)}`); } catch { /* sandboxed frame */ } }
     announceFilter();
     drawCharts();
-    erd.start();
+    diagrams.forEach((diagram) => diagram.start());
   }
 
-  // ---------- charts (Mermaid): the middleware flowchart and the architecture map ----------
+  // ---------- chart (Mermaid): the middleware flowchart ----------
   // The server writes a chart's structure; the colours come from the theme's tokens, resolved here because
   // Mermaid needs plain colours. Mermaid is fetched from the dashboard's own path the first time a chart is shown.
   // Until it has drawn, and if it cannot, the plain list under it stays. A drawing is kept, so a refresh that
   // brings the same chart puts it back at once.
   let mermaidLoad = null;
   const drawings = new Map(); // id of the chart's box -> { source, svg }
-  const listsClosed = new Set(); // boxes whose list was folded once; after that it is the reader's
 
   // A theme token as #rrggbb: painted on a canvas pixel, since a token may be any CSS colour and Mermaid's
   // style lines take neither commas nor functions.
@@ -121,23 +120,12 @@
 `;
   }
 
-  // The kinds of box differ by shape first; the colour of the border only helps.
-  function mapStyle() {
-    const [text, muted, accent, chart, good, warn, strong, panel] = ['--text', '--muted', '--accent', '--chart', '--good', '--warn', '--border-strong', '--glass-solid'].map(token);
-    const kind = (names, stroke, width = 1.5) => names.map((name) => `  classDef ${name} fill:${panel},stroke:${stroke},color:${text},stroke-width:${width}px\n`).join('');
-    return `${kind(['services'], accent, 2)}${kind(['tables'], chart)}${kind(['jobs', 'schedules', 'runs'], good)}${kind(['mailers'], warn)}${kind(['hosts', 'models', 'stores'], strong)}`
-      + `  linkStyle default stroke:${muted},stroke-width:1.5px\n`;
-  }
-
-  const chartSource = (box) => `${$('pre', box).textContent}\n${box.dataset.chart === 'map' ? mapStyle() : pipelineStyle(box)}`;
+  const chartSource = (box) => `${$('pre', box).textContent}\n${pipelineStyle(box)}`;
 
   function showChart(box, svg) {
     $('.azd-mermaid-out', box).innerHTML = svg;
     box.hidden = false;
-    const list = box.nextElementSibling;
-    if (list.tagName !== 'DETAILS') { list.hidden = true; return; }
-    if (!listsClosed.has(box.id)) list.open = false;
-    listsClosed.add(box.id);
+    box.nextElementSibling.hidden = true;
   }
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -154,7 +142,7 @@
       mermaidLoad.then((mermaid) => {
         mermaid.initialize({
           startOnLoad: false, securityLevel: 'strict', theme: 'base',
-          flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 36, rankSpacing: box.dataset.chart === 'map' ? 60 : 30, wrappingWidth: 520, padding: 14, useMaxWidth: false },
+          flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 36, rankSpacing: 30, wrappingWidth: 520, padding: 14, useMaxWidth: false },
           themeVariables: {
             fontFamily: getComputedStyle($('pre', box)).fontFamily, fontSize: '13px', primaryTextColor: token('--text'),
             lineColor: token('--chart'), edgeLabelBackground: token('--glass-solid'),
@@ -179,6 +167,21 @@
       const [of, name] = el.dataset.partOf.split('/');
       if (of === tab) el.hidden = name !== state.parts[tab];
     });
+  }
+
+  // Opens the part of the catalog that shows an entry, and goes to it: a table of the diagram, an endpoint or a card.
+  function findInCatalog({ dataset: { place, entry } }) {
+    clearFilters();
+    showPart('catalog', place);
+    selectTab('catalog');
+    if (place === 'data') { erd.find(entry); return; }
+    const found = $(`#azd-catalog-${CSS.escape(place)} [data-fold="${CSS.escape(entry)}"], #azd-catalog-${CSS.escape(place)} [data-card="${CSS.escape(entry)}"]`);
+    if (!found) return;
+    if (found.tagName === 'DETAILS') found.open = true;
+    const target = found.querySelector('summary') || found;
+    if (target === found) found.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    found.scrollIntoView({ block: 'center' });
   }
 
   const showParts = () => new Set($$('[data-action="part"]').map((el) => el.dataset.tab)).forEach((tab) => showPart(tab, state.parts[tab]));
@@ -226,7 +229,7 @@
     $$('[data-flag-list]').forEach((list) => {
       $('.azd-flag-none', list).hidden = !!$('[data-flags]:not([hidden])', list);
     });
-    erd.filter(query);
+    diagrams.forEach((diagram) => diagram.filter(query));
     $$('[data-group]').forEach((group) => { group.hidden = !$('[data-filter]:not([hidden])', group); });
     announceFilter();
   }
@@ -523,7 +526,7 @@
           const same = $(`[data-fold="${CSS.escape(fold.dataset.fold)}"]`, clone);
           if (same) same.open = fold.open; // as the reader left it
         });
-        erd.keep(clone);
+        diagrams.forEach((diagram) => diagram.keep(clone));
         const follow = workflows.keep(clone);
         el.replaceWith(clone);
         follow();
@@ -779,6 +782,8 @@
   const workflows = window.azdWorkflow({ $, $$ });
 
   const erd = window.azdERD({ $, $$, store });
+  const map = window.azdMap({ $, $$, store });
+  const diagrams = [erd, map];
 
   // ---------- wiring ----------
   const actions = {
@@ -794,6 +799,7 @@
     ...rest.actions,
     ...workflows.actions,
     ...erd.actions,
+    ...map.actions,
     'task-run': (el) => runTask(el),
     'task-show': (el) => followTask(el.dataset.run),
     'panel-run': runPanel,
@@ -815,6 +821,7 @@
     'flag-new': () => openDialog('#azd-flag'),
     'flag-switch': (el) => switchFlag(el.dataset),
     part: ({ dataset }) => { showPart(dataset.tab, dataset.part); selectTab(state.tab); },
+    'catalog-find': findInCatalog,
     flag: (el) => {
       setFlag(el.closest('[data-flag-list]').dataset.flagList, el.dataset.flag);
       selectTab(state.tab); // the address says which

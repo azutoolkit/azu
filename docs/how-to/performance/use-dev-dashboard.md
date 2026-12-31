@@ -89,9 +89,21 @@ The Catalog tab starts with a map: a box for each service, table, job, schedule,
 host and model the app was seen using.
 
 - A **solid** line is declared: a foreign key, or the job of a schedule.
-- A **dotted** line is what this process did since it started: a service read a table, enqueued a job, sent a mail or
-  called a host. Call an endpoint and its lines appear at the next refresh. The text above the map says how many
-  endpoints have been called; the others have no dotted line yet, which does not mean that they use nothing.
+- A **dashed** line is what this process did since it started: a service read a table, enqueued a job, sent a mail or
+  called a host. It moves towards what is used. Call an endpoint and its lines appear at the next refresh, while everything
+  else stays where it is. The text above the map says how many
+  endpoints have been called; the others have no dashed line yet, which does not mean that they use nothing.
+
+Click a box, or press `Enter` on it, and a panel beside the map lists what it uses and what uses it. Click one of those to
+go on to it. For a service the panel also lists the endpoints and whether each was called, and for a table it opens the
+columns or the rows. `Esc`, or a click on the background, closes it.
+
+| To | Do |
+| --- | --- |
+| Move a box | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
+| Move around | Drag the background, or click in the small map, which is there while a part is out of view |
+| Zoom | The buttons, `+` and `-`, scroll with `Ctrl` or `Cmd` held, or two fingers. **Fit** shows everything again |
+| Find a box | Type in the filter at the top of the page: the others fade |
 
 A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belongs to `Users`. Below the map, open an
 endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
@@ -106,8 +118,8 @@ refers to: the forked end is many rows, a bar is one, and a circle means there m
 | --- | --- |
 | See what a table is joined to | Point at it, or go to it with `Tab` |
 | Move a table | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
-| Move around | Drag the background |
-| Zoom | The buttons, `+` and `-`, or scroll with `Ctrl` or `Cmd` held. **Fit** shows everything again |
+| Move around | Drag the background, or click in the small map |
+| Zoom | The buttons, `+` and `-`, scroll with `Ctrl` or `Cmd` held, or two fingers. **Fit** shows everything again |
 | Find a table or a column | Type in the filter at the top of the page: the other tables fade |
 | See its rows | The magnifying glass in its corner opens it in the Database tab |
 
