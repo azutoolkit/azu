@@ -99,6 +99,9 @@ Everything else is `404`. All but the first and the revocation need `Authorizati
 session's Ed25519 key, whose `htu` is `<url>/<instance><path>`: a proof works on one instance, for one request, within a minute. A
 refusal is `401`.
 
+Every answer has a content security policy that names the dashboard's own scripts by their hashes: nothing that a visitor of the app sent
+could run in the page, or leave it.
+
 ## What is shown
 
 The bar on top names the environment, the app, the instance, the person and the time left.

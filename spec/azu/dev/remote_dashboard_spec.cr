@@ -224,6 +224,24 @@ describe Azu::Dev::Remote do
     end
   end
 
+  it "names every script of its pages in the content policy, so that no other runs" do
+    with_site do |site|
+      site.start
+      site.visit("/boom/1")
+      id = JSON.parse(site.ask("GET", "/dev-dashboard/errors.json").body)[0]["latest_id"]
+      trace = JSON.parse(site.ask("GET", "/dev-dashboard/traces.json").body)["traces"][0]["id"]
+      {"", "/errors/#{id}", "/traces/#{trace}", "/catalog/box?name=nothing"}.each do |path|
+        answer = site.ask("GET", "/dev-dashboard#{path}")
+        policy = answer.headers["Content-Security-Policy"].split(';').find!(&.includes?("script-src"))
+        policy.should_not contain "unsafe"
+        scripts = answer.body.scan(/<script>(.*?)<\/script>/m).map(&.[1])
+        scripts.should_not be_empty
+        scripts.each { |script| policy.should contain Base64.strict_encode(Digest::SHA256.digest(script)) }
+        answer.body.should_not match /<[^>]+ on[a-z]+=/
+      end
+    end
+  end
+
   it "lets go of a revoked session within the time an answer is believed" do
     with_site do |site|
       site.start

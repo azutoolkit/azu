@@ -1,6 +1,7 @@
 require "http/server"
 require "http/server/handlers/compress_handler"
 require "../dashboard_pages"
+require "./content_policy"
 require "./dpop_proof"
 require "./sessions"
 
@@ -49,6 +50,7 @@ module Azu
           headers["Cache-Control"] = "no-store"
           headers["X-Content-Type-Options"] = "nosniff"
           headers["Referrer-Policy"] = "no-referrer"
+          headers["Content-Security-Policy"] = ContentPolicy::HEADER
           return refuse(context, 404, "off", "The remote dashboard is off") if closed? || !@settings.enabled?
           return introduce(context) if context.request.path == WELL_KNOWN && context.request.method == "GET"
           return take_back(context) if context.request.path == "/revocations" && context.request.method == "POST"
