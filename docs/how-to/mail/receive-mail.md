@@ -158,6 +158,11 @@ azu_destination_recipient_limit = 1
 
 Postfix has a limit of its own, `message_size_limit`, 10 MB unless you change it.
 
+## Do something with it
+
+A kept mail is `pending` until a mailbox of yours processes it. [Route mail](../../reference/api/mailbox.md#route-mail) shows
+the class, the routes and the jobs.
+
 ## When a mail does not arrive
 
 | Answer | What it means | What the sender does |

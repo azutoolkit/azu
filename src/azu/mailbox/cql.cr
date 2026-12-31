@@ -5,6 +5,9 @@ require "../cql/cql"
 require "./mailbox"
 require "./cql/sources"
 require "./cql/inbound_email"
+require "./cql/base"
+require "./cql/router"
+require "./cql/lifecycle"
 
 module Azu
   module Mailbox

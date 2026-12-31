@@ -148,7 +148,7 @@ module Azu
       private def self.discard(service : Service, key : String) : Nil
         service.delete(key)
       rescue ex : Storage::Error
-        Log.warn { "The #{service.name} service keeps a file that has no row: #{ex.class.name}" }
+        Storage::Log.warn { "The #{service.name} service keeps a file that has no row: #{ex.class.name}" }
       end
 
       # Counts and digests what the service reads.

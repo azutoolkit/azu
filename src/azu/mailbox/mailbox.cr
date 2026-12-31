@@ -11,6 +11,8 @@ module Azu
   #
   # See docs/reference/api/mailbox.md.
   module Mailbox
+    Log = ::Log.for("azu.mailbox")
+
     class Error < Exception
     end
 
