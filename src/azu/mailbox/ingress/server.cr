@@ -24,10 +24,10 @@ module Azu
         delivery = read(context.request, secret)
         delivery.recipients.each { |recipient| keep(delivery.raw, recipient) }
         context.response.status = :no_content
-      rescue TooLarge | Params::TooLarge
+      rescue TooLarge | Params::TooLarge | Cloud::Amazon::TooLarge
         Log.warn { "Refused a mail from #{provider} that is over config.mailbox.limits" }
         refuse!(too_large, "The mail is too large")
-      rescue ex : ::CQL::Error | DB::Error | IO::Error | ::Redis::Error
+      rescue ex : ::CQL::Error | DB::Error | IO::Error | ::Redis::Error | Cloud::Unavailable | Cloud::Untrusted
         unavailable!(ex)
       rescue ex
         {% if Azu.has_constant?("Storage") %}
@@ -61,9 +61,18 @@ module Azu
       # The body, which ends with `Params::TooLarge` where no mail within the limits is that large. *factor* is
       # how much larger than the raw mail its spelling can be.
       protected def body(request : HTTP::Request, factor : Int32) : IO
-        limit = limits.bytes.to_u64 * factor + ROOM
+        body(request, limit: limits.bytes.to_u64 * factor + ROOM)
+      end
+
+      protected def body(request : HTTP::Request, *, limit : UInt64) : IO
         raise TooLarge.new("The request is too large") if (length = request.content_length) && length > limit
         Params::Multipart::LimitedBody.new(request.body || IO::Memory.new, limit)
+      end
+
+      # For what is wrong here and not with the mail: the sender shall try again.
+      protected def misconfigured!(what : String) : NoReturn
+        Log.error { "A mail from #{provider} could not be kept: #{what}; it is asked for again" }
+        raise closing(Response::ServiceUnavailable.new("The mail could not be kept at the moment", retry_after: 60))
       end
 
       protected def missing!(setting : String) : NoReturn

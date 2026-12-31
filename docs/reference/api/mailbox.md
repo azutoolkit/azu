@@ -185,6 +185,7 @@ Azu::App.default.routes { mount Azu::Mailbox.app, at: "/inbound" }
 | `/postmark` | `MAILBOX_POSTMARK_PASSWORD` | Basic authentication | JSON, `RawEmail` | `OriginalRecipient` |
 | `/sendgrid` | `MAILBOX_SENDGRID_PASSWORD` | Basic authentication | form, `email` | `to` in `envelope` |
 | `/mailgun/mime` | `MAILBOX_MAILGUN_SIGNING_KEY` | HMAC-SHA256 of `timestamp` and `token` | form, `body-mime` | `recipient` |
+| `/ses` | `MAILBOX_SES_TOPIC` | the signature of SNS, and the topic | JSON, `content`, or an object in S3 | `receipt.recipients` |
 
 - 204 is answered once the mail is committed. A mail that is there already is a 204 too. One mail to several recipients is
   kept once for each.
@@ -192,11 +193,16 @@ Azu::App.default.routes { mount Azu::Mailbox.app, at: "/inbound" }
 - A mail over `limits.bytes` is refused with 413, to Postmark with 403 and to Mailgun with 406, which end their retries. A body
   that no mail within the limit can have is not read to its end. `config.upload` does not count here.
 - The log names the provider, the row and the size. It has no address, subject or text.
+- For SES the topic is compared first: a valid signature alone only says that some AWS account sent the message. The
+  certificate and the confirmation are asked for at `https://sns.<region of the topic>.amazonaws.com` and nowhere else,
+  without redirects. An object is read only from `MAILBOX_SES_BUCKET`.
 - `Handler::CSRF` lets these exact addresses through, and no others under the same prefix.
 
 | Setting | Default | Notes |
 |---|---|---|
 | `config.mailbox.relay_password`, `postmark_password`, `sendgrid_password`, `mailgun_signing_key` | the variables above | nil turns the address off |
+| `config.mailbox.ses_topic` | `MAILBOX_SES_TOPIC` | the ARN of the topic; one that is none stops the start |
+| `config.mailbox.ses_bucket` | `MAILBOX_SES_BUCKET` | the bucket of the receipt rule: its name, or `s3://name?region=eu-west-1` when it is not in the topic's region. Read with `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` |
 | `config.mailbox.replays` | `Replays::Memory.new` | the used tokens of Mailgun. `Replays::Redis.new(Azu::Redis.acquire)` shares them between processes; without Redis no mail passes, and Mailgun sends it again |
 
 In a strict environment the app does not start when `Mailbox.app` is used and no variable is set, or a password has fewer than

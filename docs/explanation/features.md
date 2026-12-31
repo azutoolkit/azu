@@ -73,7 +73,7 @@ Azu ships the bridge; the queue is [JoobQ](https://github.com/azutoolkit/joobq).
 - **Queued delivery.** With JoobQ, `deliver_later` stores the rendered message in a job and enqueues it once the response is a success, or later (`in: 5.minutes`). [Mail](../reference/api/mail.md#queued-delivery).
 - **Inbound mail parser (opt-in: `azu/mailbox`).** `Azu::Mailbox.parse` reads a raw email into addresses, bodies and files, with limits, and names what it could not read instead of raising. [Mailbox](../reference/api/mailbox.md)
 - **Inbound mail kept once (opt-in: `azu/mailbox/cql`).** `InboundEmail.receive!` keeps each raw mail in the database, or with `azu/mailbox/storage` in the app's storage, and answers the one it has when a provider sends it again. [Mailbox](../reference/api/mailbox.md#keep-mail)
-- **Inbound mail over HTTP (opt-in: `azu/mailbox/ingress`).** `Azu::Mailbox.app` takes raw mail from a mail server of your own, Postmark, SendGrid and Mailgun, checks who sends it, and answers only once the mail is kept. [Receive email](../how-to/mail/receive-mail.md)
+- **Inbound mail over HTTP (opt-in: `azu/mailbox/ingress`).** `Azu::Mailbox.app` takes raw mail from a mail server of your own, Postmark, SendGrid, Mailgun and Amazon SES, checks who sends it, and answers only once the mail is kept. [Receive email](../how-to/mail/receive-mail.md)
 
 ## Files
 
