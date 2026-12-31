@@ -102,7 +102,7 @@
   <div class="wrap">
     <p class="eyebrow">Features</p>
     <h1 class="reveal">Follow the work, from first route to <span class="stroke">production<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 60 4, 130 12, 190 7 S 265 5, 296 9"/></svg></span></h1>
-    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 75 features follows.</p>
+    <p class="lead">Six parts of a real application, each with the code you write and what Azu does with it. The complete list of 79 features follows.</p>
     <nav class="bench-chips mt-m" aria-label="On this page">
       <a class="chip" href="#build-apis">APIs and routing</a>
       <a class="chip" href="#build-reactive-ui">Reactive UI</a>
@@ -733,7 +733,7 @@ account.withdraw(<span class="tok-n">50</span>)
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></div>
           <h2>Mail</h2>
-          <p>4 features</p>
+          <p>7 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Mailers <span class="tag">opt-in: azu/mail</span></h3>
@@ -754,6 +754,21 @@ account.withdraw(<span class="tok-n">50</span>)
           <h3>Queued delivery</h3>
           <p>With JoobQ, <code>deliver_later</code> stores the rendered message in a job and enqueues it once the response is a success, or later (<code>in: 5.minutes</code>).</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/mail#queued-delivery">Mail</a></p>
+        </li>
+<li>
+          <h3>Inbound mail parser <span class="tag">opt-in: azu/mailbox</span></h3>
+          <p><code>Azu::Mailbox.parse</code> reads a raw email into addresses, bodies and files, with limits, and names what it could not read instead of raising.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/mailbox">Mailbox</a></p>
+        </li>
+<li>
+          <h3>Inbound mail kept once <span class="tag">opt-in: azu/mailbox/cql</span></h3>
+          <p><code>InboundEmail.receive!</code> keeps each raw mail in the database, or with <code>azu/mailbox/storage</code> in the app's storage, and answers the one it has when a provider sends it again.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/mailbox#keep-mail">Mailbox</a></p>
+        </li>
+<li>
+          <h3>Inbound mail over HTTP <span class="tag">opt-in: azu/mailbox/ingress</span></h3>
+          <p><code>Azu::Mailbox.app</code> takes raw mail from a mail server of your own, Postmark, SendGrid, Mailgun and Amazon SES, checks who sends it, and answers only once the mail is kept.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/how-to/mail/receive-mail">Receive email</a></p>
         </li></ul>
       </section>
 <section class="feature-group reveal" id="files">
@@ -876,7 +891,7 @@ account.withdraw(<span class="tok-n">50</span>)
         <header>
           <div class="card-icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></div>
           <h2>Developer experience</h2>
-          <p>13 features</p>
+          <p>14 features</p>
         </header>
         <ul class="feature-list"><li>
           <h3>Project generator</h3>
@@ -885,8 +900,13 @@ account.withdraw(<span class="tok-n">50</span>)
         </li>
 <li>
           <h3>Dev dashboard <span class="tag">opt-in: azu/dev</span></h3>
-          <p>Routes, configuration, logs, request timings, cache and component metrics in the browser, in development only.</p>
+          <p>Routes, logs, request timings, cache and component metrics in the browser, in development only. It also changes settings and flags, calls a route with values from its contract, signed in as a person you choose, and runs tasks.</p>
           <p class="links"><a href="https://azutoolkit.org/docs/azu/tutorials/getting-started#5-the-development-dashboard">Getting started</a> <a href="https://azutoolkit.org/docs/azu/explanation/architecture/performance-design">Performance design</a></p>
+        </li>
+<li>
+          <h3>Tasks</h3>
+          <p>Work a person starts by name, compiled with the app: from the terminal, the dashboard or a server.</p>
+          <p class="links"><a href="https://azutoolkit.org/docs/azu/reference/api/tasks">Tasks</a></p>
         </li>
 <li>
           <h3>SQL and N+1 insight <span class="tag">opt-in: azu/cql</span></h3>

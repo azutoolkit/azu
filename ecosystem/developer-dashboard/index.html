@@ -278,10 +278,12 @@
       <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/dev/azu-dev#tools">Task Runner <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       <div class="window" data-copy>
         <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">src/tasks/seed.cr</span></div>
-        <pre class="code" data-lang="cr" tabindex="0"><code><span class="tok-t">Azu</span>::<span class="tok-t">Dev</span>.task <span class="tok-s">&quot;users:seed&quot;</span>, <span class="tok-s">&quot;Create ten demo users&quot;</span> <span class="tok-k">do</span> |task|
-  <span class="tok-n">10</span>.times <span class="tok-k">do</span> |i|
-    user = <span class="tok-t">User</span>.create!(name: <span class="tok-s">&quot;Demo #{i + 1}&quot;</span>)
-    task.<span class="tok-k">puts</span> <span class="tok-s">&quot;created #{user.name}&quot;</span>
+        <pre class="code" data-lang="cr" tabindex="0"><code><span class="tok-k">module</span> <span class="tok-t">Blog</span>
+  task <span class="tok-s">&quot;users:seed&quot;</span>, <span class="tok-s">&quot;Create ten demo users&quot;</span> <span class="tok-k">do</span> |task|
+    <span class="tok-n">10</span>.times <span class="tok-k">do</span> |i|
+      user = <span class="tok-t">User</span>.create!(name: <span class="tok-s">&quot;Demo #{i + 1}&quot;</span>)
+      task.<span class="tok-k">puts</span> <span class="tok-s">&quot;created #{user.name}&quot;</span>
+    <span class="tok-k">end</span>
   <span class="tok-k">end</span>
 <span class="tok-k">end</span></code></pre>
       </div>

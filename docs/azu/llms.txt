@@ -79,6 +79,7 @@
 - [Guard behavior with contracts](https://azutoolkit.org/docs/azu/how-to/testing/guard-behavior-with-contracts): Write down what a service or endpoint promises, have every call check it, and see in review when a promise changes.
 - [Debug exceptions](https://azutoolkit.org/docs/azu/how-to/errors/debug-exceptions): Read Azu's development exception page, open frames in your editor, find every error in the dev dashboard, and add likely causes and signals of your own.
 - [Send email](https://azutoolkit.org/docs/azu/how-to/mail/send-email): Write a mailer, send a message from an endpoint, test it, and deliver over SMTP in production.
+- [Receive email](https://azutoolkit.org/docs/azu/how-to/mail/receive-mail): Take mail from your own mail server, Postmark, SendGrid, Mailgun or Amazon SES, and keep each one in the database.
 - [Use Vite](https://azutoolkit.org/docs/azu/how-to/templates/use-vite): Build an Azu app's scripts and styles with Vite, with hot module replacement in development and hashed files in production.
 - [Build Inertia pages](https://azutoolkit.org/docs/azu/how-to/endpoints/build-inertia-pages): Serve React, Vue or Svelte pages from Azu endpoints with Inertia, with typed props and validation errors on the form.
 - [Use feature flags](https://azutoolkit.org/docs/azu/how-to/deployment/use-feature-flags): Ship code behind a flag, turn it on for one account, roll it out by percentage, and remove the flag when it is done.
@@ -99,9 +100,11 @@
 - [Verify](https://azutoolkit.org/docs/azu/reference/api/verify): Azu::Verify: check the durable runs and the route access rules of an app without running them, the models step of azu verify.
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary.
 - [Flight Recorder](https://azutoolkit.org/docs/azu/reference/api/flight-recorder): Azu::FlightRecorder: a ring buffer of scrubbed requests and job triggers that is written out as a Replay Bundle when a request fails.
+- [Mailbox](https://azutoolkit.org/docs/azu/reference/api/mailbox): Azu::Mailbox: reads a raw email into its addresses, bodies and files, keeps each inbound mail once in the database, receives it over HTTP, and its limits.
 - [Storage](https://azutoolkit.org/docs/azu/reference/api/storage): Azu::Storage: where an app keeps files. The disk, memory, S3, Google Cloud Storage and mirror services, their methods, STORAGE_URL and the errors.
 - [Storage records](https://azutoolkit.org/docs/azu/reference/api/storage-records): Azu::Storage::Blob and Attachment: rows that say what a kept file is called, what it is, and which record it belongs to, with the migration for their tables.
 - [Native apps](https://azutoolkit.org/docs/azu/reference/api/native): Azu::Native: run an Azu application as a native desktop app on macOS and Linux, without a network port.
+- [Tasks](https://azutoolkit.org/docs/azu/reference/api/tasks): Azu::AppTasks - work a person starts by name, from the terminal, the dev dashboard or a server.
 - [Breaking changes](https://azutoolkit.org/docs/azu/reference/breaking-changes): The breaking changes between Azu versions, and how to migrate across each one.
 - [Authentication and authorization](https://azutoolkit.org/docs/azu/reference/api/auth): `Azu::Auth`, `Azu::Access`, `Azu::RouteOptions`, and `Azu::Handler::Authentication`: principals, authenticators, role hierarchies, permissions, OAuth 2.0 scopes, and check-order guarantees.
 - [Error types](https://azutoolkit.org/docs/azu/reference/errors/error-types): Azu's built-in error types, the status each one answers with, and the body it is written as.
