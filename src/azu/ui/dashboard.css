@@ -395,6 +395,47 @@
 .azd .azd-map-note { color: var(--muted); margin-bottom: 12px; }
 .azd .azd-map-list { margin-top: 12px; }
 .azd .azd-map-list > summary { cursor: pointer; color: var(--muted); }
+.azd .azd-map-list > .azd-tiles { margin-top: 12px; }
+/* The entity-relationship diagram (dev_dashboard/erd.js). The canvas is moved and scaled as a whole. */
+.azd .azd-erd-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.azd .azd-erd-tools .azd-btn { height: 32px; }
+.azd .azd-erd-scale { min-width: 44px; color: var(--muted); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.azd .azd-erd-view {
+  position: relative; height: 420px; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+  cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+}
+.azd .azd-erd-view.is-moved { touch-action: none; }
+.azd .azd-erd-view.is-dragging, .azd .azd-erd-view.is-dragging .azd-erd-table { cursor: grabbing; }
+.azd .azd-erd-canvas { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.azd .azd-erd-table {
+  position: absolute; top: 0; left: 0; width: max-content; min-width: 170px; max-width: 340px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius); background: var(--glass-solid); font-family: var(--font-mono); font-size: 12px; cursor: move;
+}
+.azd .azd-erd-table.is-missing { border-style: dashed; }
+.azd .azd-erd-name {
+  display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 4px 3px 12px; border-bottom: 1px solid var(--border-strong);
+  border-radius: var(--radius) var(--radius) 0 0; background: var(--active); font-size: 13px;
+}
+.azd .azd-erd-name strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.azd .azd-erd-name .azd-icon-btn { flex: none; width: 26px; height: 26px; }
+.azd .azd-erd-table ul { padding: 4px 0; }
+.azd .azd-erd-table li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 24px; padding: 0 12px 0 8px; white-space: nowrap; }
+.azd .azd-erd-table:not(.is-open) .is-folded { display: none; }
+.azd .azd-erd-table li.is-end { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.azd .azd-erd-mark { color: var(--accent); font: 600 10px var(--font-sans); }
+.azd .azd-erd-column { overflow: hidden; text-overflow: ellipsis; }
+.azd .azd-erd-type, .azd .azd-erd-none { color: var(--muted); font-size: 11px; }
+.azd .azd-erd-none { padding: 8px 12px; }
+.azd .azd-erd-more { width: 100%; height: 28px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--muted); font: 12px var(--font-sans); cursor: pointer; }
+.azd .azd-erd-more:hover { color: var(--text); }
+.azd .azd-erd-lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; }
+.azd .azd-erd-lines path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.azd .azd-erd-lines .azd-erd-ends { fill: var(--bg); }
+.azd .azd-erd-lines .azd-erd-hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.azd .azd-erd-lines .is-near path:not(.azd-erd-hit) { stroke: var(--accent); stroke-width: 2; }
+.azd .azd-erd.is-lit .azd-erd-table:not(.is-near), .azd .azd-erd.is-lit .azd-erd-lines g:not(.is-near), .azd .azd-erd-table.is-out { opacity: 0.3; }
+.azd .azd-erd.is-lit .azd-erd-table.is-near { border-color: var(--accent); }
+.azd .azd-erd-legend { margin-top: 10px; color: var(--muted); font-size: 12px; }
 .azd .azd-route:hover { background: var(--hover); }
 .azd .azd-path { overflow-wrap: anywhere; font-size: 13px; }
 .azd .azd-param { color: var(--v-patch); font-weight: 600; }
@@ -624,41 +665,74 @@
   .azd .azd-rest { grid-template-columns: minmax(0, 1fr); }
   .azd .azd-rest-list { max-height: 190px; }
 }
-.azd .azd-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px 28px; list-style: none; }
-.azd .azd-flow-step {
-  position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px; font-size: 12.5px;
-  border: 1px solid var(--border-strong); border-top: 3px solid var(--faint); border-radius: var(--radius-sm); background: var(--glass-solid);
+/* A workflow, top to bottom (dev_dashboard/workflow.js). Each state is drawn here from `data-state`. */
+.azd .azd-flow { position: relative; overflow: clip; overflow-clip-margin: 14px; --mark: 34px; }
+.azd .azd-flow-head { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.azd .azd-flow-now { font-size: 15px; overflow-wrap: anywhere; }
+.azd .azd-flow-count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.azd .azd-flow[data-moving="true"] .azd-flow-replay, .azd .azd-flow:not(.is-replaying):not(:has(.azd-flow-step[data-state="done"])) .azd-flow-replay { display: none; }
+.azd .azd-flow.is-replaying .azd-flow-replay { visibility: hidden; }
+.azd .azd-flow-meter { display: flex; gap: 3px; margin: 8px 0 18px; }
+.azd .azd-flow-meter i { flex: 1; height: 6px; border-radius: 2px; background: var(--track); }
+.azd .azd-flow-track { position: relative; }
+.azd .azd-flow-steps { margin: 0; padding: 0; list-style: none; }
+.azd .azd-flow-step, .azd .azd-flow-end { --state: var(--border-strong); position: relative; display: flex; align-items: flex-start; gap: 14px; }
+.azd .azd-flow-step { padding-bottom: 10px; }
+.azd .azd-flow [data-state="running"] { --state: var(--accent); }
+.azd .azd-flow [data-state="done"] { --state: var(--good); }
+.azd .azd-flow [data-state="warn"] { --state: var(--warn); }
+.azd .azd-flow [data-state="failed"] { --state: var(--bad); }
+.azd .azd-flow-meter i:not([data-state="pending"]) { background: var(--state); }
+.azd .azd-flow-mark {
+  position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--mark); height: var(--mark); box-sizing: border-box; border: 2px solid var(--state);
+  border-radius: 50%; background: var(--glass-solid); color: var(--muted); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.azd .azd-flow-step:not(:last-child)::after {
-  content: ""; position: absolute; top: 50%; right: -18px; width: 9px; height: 9px; transform: translateY(-50%) rotate(45deg);
-  border: solid var(--muted); border-width: 2px 2px 0 0;
+.azd .azd-flow-mark .azd-icon { width: 17px; height: 17px; stroke-width: 2.6; }
+.azd .azd-flow-step .azd-flow-mark .azd-icon { display: none; }
+.azd .azd-flow [data-state="done"] > .azd-flow-mark { background: var(--good); color: var(--glass-solid); }
+.azd .azd-flow [data-state="failed"] > .azd-flow-mark { background: var(--bad); color: var(--glass-solid); }
+.azd .azd-flow [data-state="warn"] > .azd-flow-mark { color: var(--warn); }
+.azd .azd-flow-step:not([data-state="pending"]):not([data-state="running"]) .azd-flow-mark span { display: none; }
+.azd .azd-flow-step[data-state="done"] .is-done, .azd .azd-flow-step[data-state="failed"] .is-failed, .azd .azd-flow-step[data-state="warn"] .is-warn { display: block; }
+.azd .azd-flow-rail { position: absolute; top: var(--mark); bottom: 0; left: calc(var(--mark) / 2 - 1.5px); width: 3px; background: var(--track); }
+.azd .azd-flow-rail::after { content: ""; position: absolute; inset: 0; background: var(--good); transform: scaleY(0); transform-origin: top; }
+.azd .azd-flow-step[data-state="done"] .azd-flow-rail::after { transform: scaleY(1); }
+.azd .azd-flow-rail i { position: absolute; top: 0; left: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0; }
+.azd .azd-flow-body {
+  flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; min-height: var(--mark); padding: 5px 12px; box-sizing: border-box;
+  border: 1px solid transparent; border-radius: var(--radius-sm); font-size: 13px;
 }
-.azd .azd-flow-canvas { height: 340px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); }
-.azd .azd-flow-node {
-  display: flex; flex-direction: column; gap: 6px; width: 230px; padding: 12px; font-size: 12.5px; text-align: left; cursor: grab;
-  color: var(--text); border: 1px solid var(--border-strong); border-top: 3px solid var(--faint); border-radius: var(--radius-sm); background: var(--glass-solid);
+.azd .azd-flow-body > .azd-badge { margin-left: auto; order: 1; }
+.azd .azd-flow-body p { margin: 0; color: var(--muted); }
+.azd .azd-flow-step[data-state="pending"] .azd-flow-body strong, .azd .azd-flow-end[data-state="pending"] strong { color: var(--muted); font-weight: 500; }
+.azd .azd-flow-step:not([data-state="pending"]):not([data-state="done"]) .azd-flow-body {
+  padding-block: 12px; border-color: color-mix(in srgb, var(--state) 55%, transparent); background: color-mix(in srgb, var(--state) 8%, transparent);
 }
-.azd .azd-flow-node p { margin: 0; color: var(--muted); }
-.azd .azd-flow-node[data-running] { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 22%, transparent); }
-.azd .azd-flow-canvas .vue-flow__handle { min-width: 0; min-height: 0; width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--muted); }
-.azd .azd-flow-canvas .vue-flow__controls { border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
-.azd .azd-flow-canvas .vue-flow__controls-button { width: 26px; height: 26px; box-sizing: border-box; background: var(--glass-solid); border-bottom: 1px solid var(--border); }
-.azd .azd-flow-canvas .vue-flow__controls-button svg { fill: var(--text); }
-.azd .azd-flow-canvas .vue-flow__minimap { width: 150px; height: 84px; background: var(--glass-solid); border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
-.azd .azd-flow-canvas .vue-flow__minimap svg { width: 100%; height: 100%; }
-@media (prefers-reduced-motion: reduce) { .azd .azd-flow-canvas .vue-flow__edge.animated path { animation: none; } }
-.azd .azd-flow-step[data-status="good"], .azd .azd-flow-node[data-status="good"] { border-top-color: var(--good); }
-.azd .azd-flow-step[data-status="warn"], .azd .azd-flow-node[data-status="warn"] { border-top-color: var(--warn); }
-.azd .azd-flow-step[data-status="bad"], .azd .azd-flow-node[data-status="bad"] { border-top-color: var(--bad); }
-.azd .azd-flow-step p { margin: 0; color: var(--muted); }
-.azd .azd-flow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-.azd .azd-flow-note { overflow-wrap: anywhere; }
-.azd .azd-flow-note[data-status="bad"] { color: var(--bad); }
+.azd .azd-flow-notes { order: 2; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.azd .azd-flow-note { --state: var(--muted); display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--glass-solid); font-size: 12px; overflow-wrap: anywhere; }
+.azd .azd-flow-note::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--state); }
+.azd .azd-flow-note[data-status="good"] { --state: var(--good); }
+.azd .azd-flow-note[data-status="warn"] { --state: var(--warn); }
+.azd .azd-flow-note[data-status="bad"] { --state: var(--bad); border-color: var(--bad); border-radius: var(--radius-sm); color: var(--bad); }
+.azd .azd-flow.is-replaying [data-state="pending"] .azd-badge, .azd .azd-flow.is-replaying [data-state="pending"] .azd-flow-notes,
+.azd .azd-flow.is-replaying [data-state="running"] .azd-badge, .azd .azd-flow.is-replaying [data-state="running"] .azd-flow-notes { visibility: hidden; }
+.azd .azd-flow.is-replaying .azd-flow-count { visibility: hidden; }
+.azd .azd-flow-end[data-state="done"] strong { color: var(--good); font-size: 15px; }
+/* The rocket is on the current step's mark; its way there is a transition of `transform`. */
+.azd .azd-flow-rocket {
+  position: absolute; z-index: 2; top: 0; left: 0; display: grid; place-items: center; width: var(--mark); height: var(--mark); border-radius: 50%;
+  background: var(--state, var(--border-strong)); color: var(--glass-solid);
+}
+.azd .azd-flow-rocket .azd-icon { width: 19px; height: 19px; transform: rotate(135deg); }
+.azd .azd-flow-rocket[data-state="done"] .azd-icon { transform: rotate(-45deg); }
+.azd .azd-flow-rocket::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--state); border-radius: 50%; opacity: 0; }
+.azd .azd-flow-spark { position: absolute; z-index: 3; width: 7px; height: 7px; border-radius: 1.5px; pointer-events: none; }
 .azd .azd-action-field { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .azd .azd-action-field .azd-btn { height: 34px; }
 @media (max-width: 720px) {
-  .azd .azd-flow { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .azd .azd-flow-step:not(:last-child)::after { top: auto; right: auto; left: 50%; bottom: -17px; transform: translateX(-50%) rotate(135deg); }
+  .azd .azd-flow { --mark: 30px; }
+  .azd .azd-flow-step, .azd .azd-flow-end { gap: 8px; }
+  .azd .azd-flow-body p { order: 2; flex-basis: 100%; }
 }
 .azd .azd-parts { margin-bottom: 16px; }
 .azd .azd-seg-btn .azd-count { margin-left: 6px; color: var(--faint); }
@@ -810,12 +884,33 @@
 
 /* ---------- 8. Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .azd .azd-erd-table, .azd .azd-erd-lines g { transition: opacity 0.15s; }
   .azd .azd-btn, .azd .azd-icon-btn, .azd .azd-tab, .azd .azd-route, .azd .azd-meter-fill, .azd .azd-bar-fill { transition: background-color 0.15s, color 0.15s, width 0.4s ease; }
   .azd .azd-panel.is-entering { animation: azd-fade 0.18s ease-out; }
   .azd .azd-toast:not(:empty) { animation: azd-appear 0.15s ease-out; }
   .azd .azd-drawer[open] { animation: azd-slide 0.16s ease-out; }
   .azd .azd-palette[open] .azd-palette-box { animation: azd-pop 0.14s ease-out; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .azd .azd-flow-rocket { transition: transform 0.75s cubic-bezier(0.6, -0.25, 0.3, 1.25), background-color 0.3s; }
+  .azd .azd-flow-rail::after { transition: transform 0.6s ease-in-out; }
+  .azd .azd-flow-mark, .azd .azd-flow-meter i, .azd .azd-flow-body { transition: background-color 0.3s, border-color 0.3s, color 0.3s, padding 0.3s; }
+  .azd .azd-flow-step[data-state="done"] .azd-flow-mark .azd-icon { animation: azd-flow-stamp 0.4s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .azd .azd-flow-step[data-state="failed"] .azd-flow-body { animation: azd-flow-shake 0.45s ease-out; }
+  .azd .azd-flow-step[data-state="running"] .azd-flow-rail i { animation: azd-flow-packet 1.5s linear infinite; }
+  .azd .azd-flow-step[data-state="running"] .azd-flow-rail i:nth-child(2) { animation-delay: 0.2s; }
+  .azd .azd-flow-step[data-state="running"] .azd-flow-rail i:nth-child(3) { animation-delay: 0.4s; }
+  .azd .azd-flow-meter i[data-state="running"] { animation: azd-flow-blink 1.2s ease-in-out infinite; }
+  .azd .azd-flow-rocket[data-state="running"]::before, .azd .azd-flow-rocket[data-state="warn"]::before { animation: azd-flow-ripple 1.6s ease-out infinite; }
+  .azd .azd-flow-rocket[data-state="running"] .azd-icon { animation: azd-flow-hover 0.8s ease-in-out infinite alternate; }
+  .azd .is-entering .azd-flow-step, .azd .is-entering .azd-flow-end { animation: azd-fade 0.3s ease-out backwards; animation-delay: calc(var(--i) * 40ms); }
+}
+@keyframes azd-flow-stamp { from { transform: scale(0) rotate(-60deg); } }
+@keyframes azd-flow-shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+@keyframes azd-flow-packet { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { top: calc(100% - 7px); opacity: 0; } }
+@keyframes azd-flow-blink { 50% { opacity: 0.35; } }
+@keyframes azd-flow-ripple { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes azd-flow-hover { from { transform: translateY(-2px) rotate(130deg); } to { transform: translateY(2px) rotate(140deg); } }
 @keyframes azd-appear { from { opacity: 0; } }
 @keyframes azd-fade { from { opacity: 0; transform: translateY(4px); } }
 @keyframes azd-slide { from { opacity: 0; transform: translateX(24px); } }

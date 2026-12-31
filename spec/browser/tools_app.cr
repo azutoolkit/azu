@@ -15,6 +15,58 @@ Azu::Env.load_all
 require "../../src/azu/dev"
 require "../../src/azu/features"
 require "../../src/azu/mailbox/cql"
+require "../../src/azu/cql"
+
+# For the mailbox. Declared first: the dashboard shows the tables of the last one.
+MailDB = Azu::CQL.schema(:tools_app, "sqlite3://./app.db?busy_timeout=5000&journal_mode=wal") { }
+
+# The tables of the catalog's diagram: a group, one that refers to itself, a tall one and one on its own.
+ToolsDB = Azu::CQL.schema(:tools_db, "sqlite3://#{File.join(PROJECT, "tools.db")}") do
+  table :customers do
+    primary :id, Int64
+    column :email, String, unique: true
+    column :name, String
+  end
+  table :addresses do
+    primary :id, Int64
+    column :customer_id, Int64, unique: true
+    column :street, String
+    foreign_key :customer_id, references: :customers
+  end
+  table :sales do
+    primary :id, Int64
+    column :customer_id, Int64
+    column :note, String, null: true
+    foreign_key :customer_id, references: :customers
+  end
+  table :categories do
+    primary :id, Int64
+    column :parent_id, Int64, null: true
+    column :title, String
+    foreign_key :parent_id, references: :categories
+  end
+  table :articles do
+    primary :id, Int64
+    column :category_id, Int64, null: true
+    {% for i in 1..16 %}
+      column :detail_{{ i }}, String
+    {% end %}
+    foreign_key :category_id, references: :categories
+  end
+  table :sale_lines do
+    primary :id, Int64
+    column :sale_id, Int64
+    column :article_id, Int64
+    column :quantity, Int32
+    foreign_key :sale_id, references: :sales
+    foreign_key :article_id, references: :articles
+  end
+  table :settings do
+    primary :id, Int64
+    column :value, String
+  end
+end
+ToolsDB.tables.each_value(&.create!)
 
 module ToolsApp
   include Azu
@@ -88,8 +140,6 @@ end
 
 # Inbound mail: "Fail" makes the mailbox raise.
 module ToolsApp
-  DB = Azu::CQL.schema(:tools_app, "sqlite3://./app.db?busy_timeout=5000&journal_mode=wal") { }
-
   class CreateMailbox < CQL::Migration(20270102000000_i64)
     def change
       create_table :azu_inbound_emails do
@@ -120,27 +170,30 @@ module ToolsApp
   end
 end
 
-Azu::Mailbox.bind(ToolsApp::DB)
-ToolsApp::CreateMailbox.new(ToolsApp::DB).change
+Azu::Mailbox.bind(MailDB)
+ToolsApp::CreateMailbox.new(MailDB).change
 Azu::Mailbox.routing { route "help@example.com", to: ToolsApp::SupportMailbox }
 
 Azu::Features.define :new_checkout, description: "The checkout in one page"
 
-# A workflow whose first step its button finishes.
+# A workflow that its button takes on, a step at a time.
 class DeployPanel < Azu::Dev::Panel
-  class_property? done = false
+  class_property at = 0
 
   def content : Nil
-    done = self.class.done?
     action_button "Go on", "go"
-    workflow "deploy", "A deploy", [
-      FlowStep.new("pull", "get the image", done ? Status::Good : Status::Idle, done ? "done" : "running", [{Status::Good, "web1: <b>ok</b>"}]),
-      FlowStep.new("start", "start it", Status::Idle, done ? "running" : "pending"),
-    ]
+    steps = %w[pull start].map_with_index do |name, index|
+      case index <=> self.class.at
+      when .negative? then FlowStep.new(name, "", Status::Good, "done", [{Status::Good, "web1: <b>ok</b>"}])
+      when .zero?     then FlowStep.new(name, "", Status::Idle, "started", running: true)
+      else                 FlowStep.new(name, "", Status::Idle, "pending")
+      end
+    end
+    workflow "deploy", "A deploy", steps
   end
 
   def perform(action : String, value : String) : String
-    self.class.done = true
+    self.class.at += 1
     "Went on"
   end
 end

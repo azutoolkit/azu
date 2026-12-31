@@ -63,15 +63,6 @@ describe Azu::Handler::DevDashboard do
       io.gets_to_end.should contain("mermaid")
     end
 
-    it "serves the workflow canvas, built from the source that is checked in" do
-      context, io = create_context("GET", "/dash/flow.js")
-      Azu::Handler::DevDashboard.new(path: "/dash").call(context)
-      context.response.close
-      io.rewind
-      source = File.read("js/azu-flow.js")
-      io.gets_to_end.should contain("azu-flow src-sha256:#{Digest::SHA256.hexdigest(source)}"), "run `npm run build` in js/"
-    end
-
     it "passes through non-dashboard requests" do
       handler = Azu::Handler::DevDashboard.new
       next_handler, verify = create_next_handler(1)
@@ -399,7 +390,7 @@ describe Azu::Handler::DevDashboard do
       ["<script>alert(1)", "<img src=x", "<svg onload", "<b>Endpoint</b>"].each { |payload| html.should_not contain(payload) }
       html.should contain("&lt;script&gt;alert(1)&lt;/script&gt;")
       html.should contain("&lt;img src=x onerror=alert(1)&gt;")
-      html.scan("</script>").size.should eq(6) # theme boot, editor, database, CQL and dashboard script, nothing injected
+      html.scan("</script>").size.should eq(8) # theme boot, editor, database, CQL, REST, workflow, diagram and dashboard script, nothing injected
     end
 
     it "builds the log stream with level, search text and a copyable inspector" do

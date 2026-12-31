@@ -97,6 +97,25 @@ A service is the namespace of your endpoints: `Shop::Users::ShowEndpoint` belong
 endpoint for its fields, who may call it, what it answers and what it was seen using, and send it to the REST client
 from there. The filter at the top of the page searches all of it.
 
+### See how the tables are related
+
+The Data part draws the declared tables as an entity-relationship diagram. A line goes from a foreign key to the column it
+refers to: the forked end is many rows, a bar is one, and a circle means there may be none.
+
+| To | Do |
+| --- | --- |
+| See what a table is joined to | Point at it, or go to it with `Tab` |
+| Move a table | Drag it, or use the arrow keys while it has the focus. The browser remembers the place; **Reset layout** forgets it |
+| Move around | Drag the background |
+| Zoom | The buttons, `+` and `-`, or scroll with `Ctrl` or `Cmd` held. **Fit** shows everything again |
+| Find a table or a column | Type in the filter at the top of the page: the other tables fade |
+| See its rows | The magnifying glass in its corner opens it in the Database tab |
+
+On a touch screen, zoom in first; then a finger moves the diagram instead of the page. **The tables as a list**, below the
+diagram, has every column in plain tables.
+
+### Read it from a script
+
 For a script or an agent, the same is one JSON document, with the full schemas:
 
 ```bash

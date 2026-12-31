@@ -160,6 +160,82 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await page.waitForFunction(() => document.querySelector("#azd-rest-body").value.includes("ada@example.com"));
     console.log("ok   the catalog opens in parts, and hands a route to the REST client");
 
+    // The tables as a diagram: each line ends at its columns, also after a table was moved
+    await page.goto(`${board}#catalog/data`);
+    const erd = page.locator("#azd-erd");
+    const box = (name) => erd.locator(`.azd-erd-table[data-table="${name}"]`);
+    await erd.locator(".azd-erd-line").first().waitFor({ state: "attached" });
+    // How far each line is from the rows it should end at, and whether two tables overlap
+    const drawn = () => page.evaluate(() => {
+      const el = document.querySelector("#azd-erd");
+      const at = (table, column) => [...el.querySelectorAll(".azd-erd-table")].find((one) => one.dataset.table === table).querySelector(`[data-column="${column}"]`).getBoundingClientRect();
+      const paths = [...el.querySelectorAll(".azd-erd-line")];
+      const off = JSON.parse(el.dataset.erd).map((line, i) => {
+        const path = paths[i];
+        const ends = [path.getPointAtLength(0), path.getPointAtLength(path.getTotalLength())].map((point) => point.matrixTransform(path.getScreenCTM()));
+        return Math.max(...[at(line.from, line.columns[0]), at(line.to, line.references[0])].map((row, end) => Math.max(
+          Math.abs(row.top + row.height / 2 - ends[end].y), Math.min(Math.abs(row.left - ends[end].x), Math.abs(row.right - ends[end].x)))));
+      });
+      const boxes = [...el.querySelectorAll(".azd-erd-table")].map((one) => one.getBoundingClientRect());
+      const over = boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+      return { off: Math.max(...off), lines: off.length, over };
+    });
+    let state = await drawn();
+    assert(state.lines === 6 && state.off < 2.5 && !state.over, JSON.stringify(state));
+    assert.equal(await page.locator("#azd-erd-list").getAttribute("open"), null);
+    await page.waitForFunction(() => !document.querySelector(".is-entering").getAnimations().length); // the tab fades in from below
+    const drag = async (from, dx, dy) => {
+      const place = await from.boundingBox();
+      await page.mouse.move(place.x + 20, place.y + 8);
+      await page.mouse.down();
+      await page.mouse.move(place.x + 20 + dx, place.y + 8 + dy, { steps: 4 });
+      await page.mouse.up();
+      const now = await from.boundingBox();
+      return [now.x - place.x, now.y - place.y].map(Math.round);
+    };
+    assert.deepEqual(await drag(box("sales"), 30, 45), [30, 45]);
+    assert((await drawn()).off < 2.5, "the lines did not follow");
+    const spot = () => box("sales").evaluate((el) => el.style.transform);
+    const moved = await spot();
+    await page.keyboard.press("Escape");
+    await refresh();
+    assert.equal(await spot(), moved);
+    await page.reload();
+    await erd.locator(".azd-erd-line").first().waitFor({ state: "attached" });
+    assert.equal(await spot(), moved);
+
+    // What a table is joined to stays bright; the keyboard moves a table too
+    await box("customers").hover();
+    assert.deepEqual(await erd.locator(".azd-erd-table.is-near").evaluateAll((all) => all.map((el) => el.dataset.table)), ["addresses", "customers", "sales"]);
+    await page.mouse.move(2, 2);
+    await box("sales").focus();
+    await page.keyboard.press("ArrowRight");
+    assert.notEqual(await spot(), moved);
+    assert((await drawn()).off < 2.5);
+    const scale = () => erd.locator(".azd-erd-scale").textContent();
+    const fitted = await scale();
+    await erd.getByRole("button", { name: "Zoom in" }).click();
+    assert.notEqual(await scale(), fitted);
+    await erd.getByRole("button", { name: "Fit" }).click();
+    await erd.getByRole("button", { name: "Reset layout" }).click();
+    assert.notEqual(await spot(), moved);
+    state = await drawn();
+    assert(state.off < 2.5 && !state.over);
+
+    // A tall table opens, the quick filter dims the others, and a table's rows are one click away
+    await box("articles").getByRole("button", { name: "more columns" }).click();
+    assert(await box("articles").locator('[data-column="detail_16"]').isVisible());
+    assert((await drawn()).off < 2.5);
+    await box("articles").getByRole("button", { name: "Fewer columns" }).click();
+    await page.locator("#azd-filter").fill("customer");
+    assert.equal(await erd.locator(".azd-erd-table:not(.is-out)").count(), 3);
+    await page.locator("#azd-filter").fill("");
+    await page.locator("#azd-erd-list > summary").click();
+    await page.locator("#azd-erd-list h3", { hasText: "categories" }).waitFor();
+    await box("settings").getByRole("button", { name: "Browse the rows of settings" }).click();
+    await page.waitForFunction(() => location.hash === "#database/browse/settings");
+    console.log("ok   the catalog draws the tables, and keeps where they were put");
+
     // A task of the app with an argument
     await page.goto(`${board}#tasks`);
     await page.locator('[data-argument="state"]').fill("open");
@@ -205,28 +281,47 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     assert.equal(await page.getByRole("link", { name: "Azu" }).getAttribute("href"), "/dev-dashboard#mailbox");
     console.log("ok   a mail is written, processed, run again and opened, and nothing in it runs or loads");
 
-    // A panel's workflow is a canvas that stays while its steps change; on a phone it is a list
+    // A panel's workflow follows its steps in place, also while the button that moves it has the focus
     await page.goto(`${board}#ship`);
-    const canvas = page.locator("#azd-flow-ship, #azd-flow-deploy");
-    await canvas.locator('[data-running]', { hasText: "pull" }).waitFor();
-    assert.equal(await canvas.getByText("web1: <b>ok</b>").count(), 1);
-    assert.equal(await canvas.locator(".vue-flow__edge").count(), 1);
-    await canvas.getByRole("button", { name: "Zoom in" }).click();
-    await page.waitForTimeout(400);
-    const view = () => canvas.locator(".vue-flow__transformationpane").getAttribute("style");
-    const zoomed = await view();
-    await page.getByRole("button", { name: "Go on" }).click();
-    await canvas.locator('[data-running]', { hasText: "start" }).waitFor();
-    assert.equal(await view(), zoomed, "a new state moved the canvas");
-    assert(!(await page.locator("#panel-ship ol[data-flow]").isVisible()));
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.locator("#panel-ship ol[data-flow]").waitFor();
-    assert(!(await canvas.isVisible()));
-    console.log("ok   a workflow is drawn on a canvas, follows its steps, and is a list on a phone");
+    const flow = page.locator("#azd-flow-deploy");
+    const step = (name, state) => flow.locator(`.azd-flow-step[data-state="${state}"]`).filter({ has: page.locator("strong", { hasText: new RegExp(`^${name}$`) }) });
+    const advance = () => page.evaluate((path) => fetch(`${path}/panels/run`, {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "azu-dashboard" }, body: JSON.stringify({ panel: "ship", action: "go", value: "" }),
+    }).then((response) => response.status), new URL(board).pathname);
+    await step("pull", "running").waitFor();
+    const rocket = () => flow.locator(".azd-flow-rocket").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+    assert.equal(await rocket(), 0);
+    await flow.evaluate((el) => { el.dataset.mine = "kept"; });
+    await page.getByRole("button", { name: "Go on" }).focus();
+    assert.equal(await advance(), 200);
+    await step("start", "running").waitFor({ timeout: 6000 });
+    assert.equal(await step("pull", "done").getByText("web1: <b>ok</b>").count(), 1);
+    assert.equal(await flow.getAttribute("data-mine"), "kept", "the workflow was replaced, so nothing can move");
+    assert(await page.getByRole("button", { name: "Go on" }).evaluate((el) => el === document.activeElement), "the focus was lost");
+    await page.waitForTimeout(900);
+    assert(await rocket() > 30, "the rocket did not follow");
+    await advance();
+    const finish = flow.locator('.azd-flow-end[data-state="done"]');
+    await finish.waitFor({ timeout: 6000 });
+    assert(await flow.locator(".azd-flow-spark").count() > 20, "no confetti");
+    await page.waitForFunction(() => !document.querySelector(".azd-flow-spark"));
+    await flow.getByRole("button", { name: "Replay" }).click();
+    await step("start", "pending").waitFor();
+    await finish.waitFor();
+    assert.equal(await flow.locator(".azd-flow-now").textContent(), "Every step is done");
+    console.log("ok   a workflow follows its steps, celebrates the last one, and can be played again");
+
+    // Somebody who asked for less motion gets the states and no confetti
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await flow.getByRole("button", { name: "Replay" }).click();
+    await step("pull", "pending").waitFor();
+    await finish.waitFor();
+    assert.equal(await flow.locator(".azd-flow-spark").count(), 0);
+    await page.emulateMedia({ reducedMotion: null });
 
     // Everything fits a phone
     await page.setViewportSize({ width: 390, height: 800 });
-    for (const tab of ["rest", "config", "features", "catalog/services", "tasks", "mailbox", "ship"]) {
+    for (const tab of ["rest", "config", "features", "catalog/services", "catalog/data", "tasks", "mailbox", "ship"]) {
       await page.goto(`${board}#${tab}`);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(over <= 0, `#${tab} is ${over}px too wide`);
