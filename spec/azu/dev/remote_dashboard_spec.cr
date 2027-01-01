@@ -61,8 +61,8 @@ private class Site
   getter app : Azu::App
   getter config : Azu::Configuration
 
-  # Asks an OAuth server, or has signed approvals of *pair*.
-  def initialize(pair : SignedPair? = nil)
+  # Asks an OAuth server, or has signed approvals of *pair*, or lets Ana of *pair* in *alone*.
+  def initialize(pair : SignedPair? = nil, alone = false)
     @key = pair.try(&.session) || SigningKey.new
     @authority = Authority.new(@key.jkt)
     @config = Azu::Configuration.new
@@ -76,7 +76,9 @@ private class Site
     end
     settings = Remote::Configuration.new(enabled: true)
     settings.url, settings.host, settings.port = TARGET, "127.0.0.1", 0
-    if pair
+    if pair && alone
+      settings.signed { |people| people.asker "ana", pair.ana.line; people.without_approval = true }
+    elsif pair
       settings.signed { |people| people.asker "ana", pair.ana.line; people.approver "sam", pair.sam.line }
     else
       settings.oauth("http://127.0.0.1:#{@authority.port}", "ledger", "app-secret")
@@ -109,8 +111,8 @@ private class Site
   end
 end
 
-private def with_site(pair : SignedPair? = nil, &)
-  site = Site.new(pair)
+private def with_site(pair : SignedPair? = nil, alone = false, &)
+  site = Site.new(pair, alone)
   ended = Channel(Nil).new(1)
   spawn do
     site.app.start(defaults: true, signals: false, teardown: false)
@@ -171,6 +173,28 @@ describe Azu::Dev::Remote do
 
       error_of(site.ask("POST", "/session", pair.token(by: SigningKey.new))).should eq({401, "invalid_token"})
       error_of(site.ask("POST", "/session", pair.token(pair.approval(scope: "dashboard:data")))).should eq({401, "invalid_token"})
+    end
+  end
+
+  it "lets a listed person in alone where the list says so, and writes that down first" do
+    pair = SignedPair.new
+    with_site(pair, alone: true) do |site|
+      well_known = JSON.parse(site.ask("GET", Remote::Server::WELL_KNOWN, nil).body)
+      # a client that only knows approvals is told to update
+      {well_known["v"], well_known["approval"]}.should eq({2, "none"})
+
+      error_of(site.ask("POST", "/session", pair.token)).should eq({401, "invalid_token"})
+      error_of(site.ask("POST", "/session", pair.entry_token(by: pair.sam))).should eq({401, "invalid_token"})
+      token = pair.entry_token
+      error_of(site.ask("POST", "/session", token, SigningKey.new)).should eq({401, "invalid_dpop_proof"})
+      site.audit_broken = true
+      error_of(site.ask("POST", "/session", token)).should eq({503, "audit_failed"})
+      site.audit_broken = false
+
+      site.ask("POST", "/session", token).status_code.should eq 201
+      site.ask("GET", "/dev-dashboard", token).body.should contain "Read-only for ana"
+      event = site.events.first
+      {event.action, event.details["approver"], event.details["reason"]}.should eq({"dashboard.session_start", "ana", "Checkout answers 500"})
     end
   end
 

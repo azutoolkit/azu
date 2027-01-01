@@ -69,7 +69,7 @@ module Azu
         end
 
         private def introduce(context : HTTP::Server::Context) : Nil
-          respond_json(context, 200, {v: 1, url: @settings.url, app: @settings.app_name, instance: @instance, path: @path,
+          respond_json(context, 200, {v: @approvals.version, url: @settings.url, app: @settings.app_name, instance: @instance, path: @path,
                                       time: Clock.now.to_unix, approval: @approvals.kind, hints: @approvals.hints})
         end
 

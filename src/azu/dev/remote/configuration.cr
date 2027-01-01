@@ -11,8 +11,8 @@ module Azu
     module Remote
       # The private listener and who decides about it (`config.remote_dashboard`).
       #
-      # It is on only when the app requires this file and the process has `REMOTE_DASHBOARD_ENABLED=true`: code alone does
-      # not turn it on.
+      # It is on only when the app requires this file and the process has `REMOTE_DASHBOARD_PEOPLE` or
+      # `REMOTE_DASHBOARD_ENABLED=true`: code alone does not turn it on. Any other value of the latter keeps it off.
       class Configuration
         # The name of this deployment: what an approval is for, and what a proof is signed for. Nothing needs to answer
         # there. Give production and staging different ones, or an approval for one opens the other. `REMOTE_DASHBOARD_URL`.
@@ -30,7 +30,7 @@ module Azu
         property tls_key : String? = ENV["REMOTE_DASHBOARD_TLS_KEY"]?.presence
 
         # Who decides (`signed`, `oauth`, or your own). With `REMOTE_DASHBOARD_ISSUER` in the environment it is that OAuth server,
-        # with `REMOTE_DASHBOARD_ASKERS` and `REMOTE_DASHBOARD_APPROVERS` it is the people listed there.
+        # with `REMOTE_DASHBOARD_PEOPLE`, or `REMOTE_DASHBOARD_ASKERS`, and `REMOTE_DASHBOARD_APPROVERS` it is the people listed there.
         property approvals : Approvals?
 
         # People who may look at one instance at a time.
@@ -47,7 +47,7 @@ module Azu
 
         getter? enabled : Bool
 
-        def initialize(@enabled : Bool = ENV["REMOTE_DASHBOARD_ENABLED"]? == "true")
+        def initialize(@enabled : Bool = Configuration.switched_on?)
           ENV["REMOTE_DASHBOARD_ISSUER"]?.presence.try { |issuer| oauth(issuer) }
           SignedApprovals.from_env(self).try { |approvals| @approvals = approvals }
         end
@@ -62,6 +62,11 @@ module Azu
         # Approvals of an OAuth server, such as Authority. See `OAuthApprovals`.
         def oauth(issuer : String, client_id : String = ENV.fetch("REMOTE_DASHBOARD_CLIENT_ID", ""), client_secret : String = ENV.fetch("REMOTE_DASHBOARD_CLIENT_SECRET", "")) : Nil
           @approvals = OAuthApprovals.new(self, issuer, client_id, client_secret)
+        end
+
+        protected def self.switched_on? : Bool
+          switch = ENV["REMOTE_DASHBOARD_ENABLED"]?.presence
+          switch ? switch == "true" : !ENV[SignedApprovals::PEOPLE]?.presence.nil?
         end
 
         # Ends every session, and lets nobody in until the process starts again.
@@ -108,7 +113,7 @@ module Azu
         end
 
         private def approvals_problem : String?
-          approvals = @approvals || return "say who may approve: `config.remote_dashboard.signed { |people| ... }`"
+          approvals = @approvals || return "say who may look with #{SignedApprovals::PEOPLE}, or say who may approve: `config.remote_dashboard.signed { |people| ... }`"
           approvals.problem
         end
 

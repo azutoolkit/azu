@@ -18,14 +18,36 @@ private def approvals(pair : SignedPair) : Remote::Approvals
   approvals(pair) { }
 end
 
-private def from_env(variables : Hash(String, String)) : Remote::Approvals?
-  before = variables.keys.to_h { |name| {name, ENV[name]?} }
-  variables.each { |name, value| ENV[name] = value }
+# Ana is on a list that needs nobody else.
+private def alone(pair : SignedPair, & : Remote::SignedApprovals ->) : Remote::Approvals
   settings = Remote::Configuration.new(enabled: true)
   settings.url = SignedPair::TARGET
-  settings.approvals
+  settings.signed do |people|
+    people.asker "ana", pair.ana.line
+    people.without_approval = true
+    yield people
+  end
+  settings.approvals.not_nil!
+end
+
+private def alone(pair : SignedPair) : Remote::Approvals
+  alone(pair) { }
+end
+
+private def with_env(variables, &)
+  before = variables.keys.to_h { |name| {name, ENV[name]?} }
+  variables.each { |name, value| ENV[name] = value }
+  yield
 ensure
   before.try &.each { |name, value| ENV[name] = value }
+end
+
+private def from_env(variables : Hash(String, String)) : Remote::Approvals?
+  with_env(variables) do
+    settings = Remote::Configuration.new(enabled: true)
+    settings.url = SignedPair::TARGET
+    settings.approvals
+  end
 end
 
 describe Azu::Dev::Remote::SignedApprovals do
@@ -164,7 +186,120 @@ describe Azu::Dev::Remote::SignedApprovals do
     approvals(pair).grant(pair.token(pair.approval(ticket: "OPS-7\nadmin"))).should be_nil
   end
 
+  describe "without approval" do
+    it "lets a listed person in on their own word, until the time they signed" do
+      pair = SignedPair.new
+      with_fake_clock do |clock|
+        list = alone(pair)
+        list.problem.should be_nil
+        {list.kind, list.version}.should eq({"none", 2})
+        token = pair.entry_token
+        grant = list.grant(token).should_not be_nil
+        {grant.person, grant.scopes, grant.jkt, grant.ends_at}.should eq({"ana", ["dashboard:observe"], pair.session.jkt, Azu::Clock.now.at_beginning_of_second + 60.minutes})
+        grant.details.values_at("approver", "approver_key", "person_key", "reason", "ticket").should eq({"ana", pair.ana.fingerprint, pair.ana.fingerprint, "Checkout answers 500", "OPS-7"})
+        clock.advance(60.minutes)
+        list.grant(token).should be_nil
+      end
+    end
+
+    it "refuses everything else" do
+      pair = SignedPair.new
+      list = alone(pair)
+      now = Azu::Clock.now
+      changed = pair.entry_token.split('.')
+      changed[0] = Base64.urlsafe_encode(pair.entry(jkt: SigningKey.new.jkt), padding: false)
+      {
+        "a key nobody listed"               => pair.entry_token(by: pair.sam),
+        "another session key"               => changed.join('.'),
+        "another deployment"                => pair.entry_token(pair.entry(url: "https://ledger-staging.example.com")),
+        "a signature made for Git"          => pair.entry_token(namespace: "git"),
+        "one signed as an approval"         => pair.entry_token(namespace: "azu-dashboard-approval"),
+        "one that is over"                  => pair.entry_token(pair.entry(at: now - 61.minutes)),
+        "one of tomorrow"                   => pair.entry_token(pair.entry(at: now + 1.day)),
+        "one that is longer than allowed"   => pair.entry_token(pair.entry(minutes: 241)),
+        "one that ends later than it says"  => pair.entry_token(pair.entry(ends_at: (now + 3.hours).to_unix)),
+        "one without an end"                => pair.entry_token(pair.entry(ends_at: Int64::MAX)),
+        "no reason"                         => pair.entry_token(pair.entry(reason: " ")),
+        "a reason that would draw on a log" => pair.entry_token(pair.entry(reason: "ok\e[2K")),
+        "a version nobody knows"            => pair.entry_token(pair.entry(v: 2)),
+        "a field nobody knows"              => pair.entry_token(pair.entry(scope: "dashboard:data")),
+        "an approval"                       => pair.token,
+        "nothing"                           => "",
+      }.each { |what, token| {what, list.grant(token)}.should eq({what, nil}) }
+      list.grant(pair.entry_token).should_not be_nil
+    end
+
+    it "is refused as soon as somebody has to approve" do
+      pair = SignedPair.new
+      approvals(pair).grant(pair.entry_token).should be_nil
+      both = approvals(pair, &.without_approval=(true))
+      both.grant(pair.entry_token).should be_nil
+      both.problem.to_s.should contain "sam is an approver"
+    end
+
+    it "wants the person's touch when it was told to" do
+      pair = SignedPair.new
+      alone(pair, &.require_touch=(true)).problem.to_s.should match /ana would come in with a key that is not on a hardware token/
+      key = SigningKey.new(hardware: true)
+      list = alone(pair) { |people| people.asker "ben", key.line; people.require_touch = true }
+      list.grant(pair.entry_token(by: key)).should_not be_nil
+      list.grant(pair.entry_token(by: key, touched: false)).should be_nil
+      list.grant(pair.entry_token).should be_nil
+    end
+
+    it "asks the app whether it was taken back" do
+      pair = SignedPair.new
+      alone(pair, &.revoked { true }).grant(pair.entry_token).should be_nil
+    end
+  end
+
   describe "with the people in the environment" do
+    it "lets the people of one variable in alone, and turns the dashboard on for them" do
+      pair = SignedPair.new
+      people = {"REMOTE_DASHBOARD_PEOPLE" => "ana #{pair.ana.line}"}
+      list = from_env(people).should_not be_nil
+      list.problem.should be_nil
+      list.grant(pair.entry_token).try(&.person).should eq "ana"
+
+      quoted = from_env({"REMOTE_DASHBOARD_PEOPLE" => %( "#{people.first_value}; ben #{SigningKey.new.line}" )}).should_not be_nil
+      quoted.problem.should be_nil
+      quoted.grant(pair.entry_token).try(&.person).should eq "ana"
+
+      {nil => true, "" => true, "true" => true, "false" => false, "no" => false}.each do |switch, on|
+        with_env(people.merge({"REMOTE_DASHBOARD_ENABLED" => switch})) { {switch, Remote::Configuration.new.enabled?}.should eq({switch, on}) }
+      end
+      with_env({"REMOTE_DASHBOARD_PEOPLE" => "", "REMOTE_DASHBOARD_ENABLED" => nil}) { Remote::Configuration.new.enabled?.should be_false }
+      with_env({"REMOTE_DASHBOARD_ASKERS" => "ana #{pair.ana.line}", "REMOTE_DASHBOARD_ENABLED" => nil}) { Remote::Configuration.new.enabled?.should be_false }
+    end
+
+    it "wants an approval of the same people once an approver is named" do
+      pair = SignedPair.new
+      people = {"REMOTE_DASHBOARD_PEOPLE" => "ana #{pair.ana.line}"}
+      list = from_env(people.merge({"REMOTE_DASHBOARD_APPROVERS" => "sam #{pair.sam.line}"})).should_not be_nil
+      {list.kind, list.version, list.problem}.should eq({"signed", 1, nil})
+      list.grant(pair.token).should_not be_nil
+      list.grant(pair.entry_token).should be_nil
+
+      # somebody meant to name one
+      empty = from_env(people.merge({"REMOTE_DASHBOARD_APPROVERS" => " ; "})).should_not be_nil
+      empty.problem.to_s.should contain "nobody may approve"
+      empty.grant(pair.entry_token).should be_nil
+    end
+
+    it "says what is wrong with the list of people" do
+      ana = SigningKey.new.line
+      {
+        {"ana #{ana}", "ben #{SigningKey.new.line}", ""} => /PEOPLE and REMOTE_DASHBOARD_ASKERS are set: keep one list/,
+        {"ana #{ana}", "", "https://auth.example.com"}   => /ISSUER .* keep the server or the list/,
+        {"ana", "", ""}                                  => /PEOPLE: entry 1 is not/,
+        {" ; ", "", ""}                                  => /nobody may ask.*PEOPLE/,
+        {"ana #{ana}; ben #{ana}", "", ""}               => /listed under another name/,
+      }.each do |(people, askers, issuer), message|
+        list = from_env({"REMOTE_DASHBOARD_PEOPLE" => people, "REMOTE_DASHBOARD_ASKERS" => askers, "REMOTE_DASHBOARD_ISSUER" => issuer}).should_not be_nil
+        list.problem.to_s.should match message
+      end
+    end
+
     it "lets in whom they approve, as a list in code does" do
       pair = SignedPair.new
       ben = SigningKey.new

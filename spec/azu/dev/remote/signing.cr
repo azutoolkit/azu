@@ -112,6 +112,16 @@ class SignedPair
       .join('.') { |part| Base64.urlsafe_encode(part, padding: false) }
   end
 
+  # What Ana signs where nobody has to approve.
+  def entry(at : Time = Azu::Clock.now, minutes = 60, **changes) : String
+    {v: 1, url: TARGET, reason: "Checkout answers 500", ticket: "OPS-7", minutes: minutes, entered_at: at.to_unix,
+     ends_at: (at + minutes.minutes).to_unix, jkt: session.jkt}.merge(changes).to_json
+  end
+
+  def entry_token(document : String = entry, by : SigningKey = ana, touched = true, namespace = "azu-dashboard-entry") : String
+    {document.to_slice, by.ssh_signature(document, namespace, touched)}.join('.') { |part| Base64.urlsafe_encode(part, padding: false) }
+  end
+
   def revocation(token : String, by : SigningKey = sam, url = TARGET) : String
     id = Digest::SHA256.hexdigest(Base64.decode(token.split('.')[0]))
     document = {v: 1, url: url, approval: id}.to_json
