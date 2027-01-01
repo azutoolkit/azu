@@ -125,6 +125,25 @@ describe Azu::DevelopmentTools::Profiler do
   end
 end
 
+class Azu::DevelopmentTools::MemoryLeakDetector
+  # Keeps a snapshot the spec made, in place of one of this process's heap.
+  def keep(snapshot : MemorySnapshot) : Nil
+    @mutex.synchronize { @snapshots << snapshot }
+  end
+end
+
+# A detector that saw the GC heap at these sizes (MB), one snapshot every 30 seconds.
+private def detector_with(heaps : Array(Number)) : Azu::DevelopmentTools::MemoryLeakDetector
+  detector = Azu::DevelopmentTools::MemoryLeakDetector.new
+  heaps.each_with_index { |megabytes, index| detector.keep(heap_snapshot(megabytes, index)) }
+  detector
+end
+
+private def heap_snapshot(megabytes : Number, index : Int32 = 0) : Azu::DevelopmentTools::MemoryLeakDetector::MemorySnapshot
+  Azu::DevelopmentTools::MemoryLeakDetector::MemorySnapshot.new(Time.utc(2027, 1, 1) + (index * 30).seconds,
+    (megabytes * 1024 * 1024).to_i64, {"bytes_since_gc" => 0_i64})
+end
+
 describe Azu::DevelopmentTools::MemoryLeakDetector do
   describe "#take_snapshot" do
     it "captures memory snapshots" do
@@ -154,6 +173,68 @@ describe Azu::DevelopmentTools::MemoryLeakDetector do
       analysis = detector.analyze_leak
       analysis.should be_a(Azu::DevelopmentTools::MemoryLeakDetector::LeakAnalysis)
       analysis.duration.total_seconds.should be >= 0
+    end
+
+    it "sees no leak in a heap that levels off after the warm-up, at any time" do
+      heaps = [7.0] + [18.9] * 99
+      (1..heaps.size).each { |count| detector_with(heaps.first(count)).analyze_leak.leak_detected?.should be_false }
+
+      analysis = detector_with(heaps).analyze_leak
+      analysis.memory_growth_mb.should be_close(11.9, 0.01) # still the first against the last
+    end
+
+    it "sees no leak in a large app that warms up over several snapshots" do
+      detector = detector_with([20, 45, 70, 85, 95] + [100] * 15)
+
+      detector.analyze_leak.leak_detected?.should be_false
+      detector.analyze_leak.suspected_leaks.should be_empty
+      detector.report.should contain("Leak Detected: NO")
+    end
+
+    it "sees no leak in one jump long after the start" do
+      detector_with([19] * 50 + [60] * 5).analyze_leak.leak_detected?.should be_false
+    end
+
+    it "sees a leak in a heap that keeps growing" do
+      detector = detector_with((0...20).map { |index| 7 + index * 4 })
+
+      analysis = detector.analyze_leak
+      analysis.leak_detected?.should be_true
+      analysis.suspected_leaks.should eq ["Large memory growth detected"]
+      detector.report.should contain("Leak Detected: YES")
+    end
+
+    it "takes fewer than 10 snapshots for the warm-up, however steep" do
+      heaps = (0...10).map { |index| 7 + index * 4 }
+
+      detector_with(heaps.first(9)).analyze_leak.leak_detected?.should be_false
+      detector_with(heaps).analyze_leak.leak_detected?.should be_true
+    end
+
+    it "sees a leak that starts after hours of a flat heap" do
+      detector_with([19] * 500 + (1..12).map { |index| 19 + index * 2 }).analyze_leak.leak_detected?.should be_true
+    end
+
+    it "sees a slow leak although the GC grows its heap in steps" do
+      # 8 MB every 40 snapshots: flat over any short stretch
+      detector_with((0...200).map { |index| 20 + index // 40 * 8 }).analyze_leak.leak_detected?.should be_true
+    end
+
+    it "stops seeing a leak once the growth has stopped" do
+      growing = (0...10).map { |index| 10 + index * 3 }
+
+      detector_with(growing).analyze_leak.leak_detected?.should be_true
+      detector_with(growing + [37] * 10).analyze_leak.leak_detected?.should be_false
+    end
+
+    it "compares two given snapshots by the 10 MB between them" do
+      detector = detector_with([7, 19])
+      first, last = detector.recent_snapshots
+
+      analysis = detector.analyze_leak(first, last)
+      analysis.leak_detected?.should be_true
+      detector.analyze_leak(first, heap_snapshot(17)).leak_detected?.should be_false
+      detector.analyze_leak(start_snapshot: first).leak_detected?.should be_true
     end
   end
 end
