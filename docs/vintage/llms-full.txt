@@ -963,6 +963,21 @@ takes about ten minutes. CI has already built and tested an image of the same co
 - **A Blueprint that syncs by itself** may set the path back to the one in its file. Turn its auto-sync off, or add
   `dockerfilePath: ./Dockerfile.render` to your copy of `render.yaml`.
 
+## Open a shell
+
+Render lets the people of your workspace into a paid service with SSH. Render brings the SSH server; the image has
+none, and is only prepared for it.
+
+1. Add your public key to your Render account.
+2. Copy the service's SSH address from its page in the Render dashboard: `srv-...@ssh.<region>.render.com`.
+3. Connect:
+
+   ```bash
+   ssh srv-...@ssh.oregon.render.com
+   ```
+
+Whoever gets a shell runs as Vintage and can read its secrets: give access to the workspace accordingly.
+
 ## What the Blueprint keeps private
 
 `render.yaml` is in a public repository and is the same for everyone: it names no account and holds no secret.
@@ -3471,6 +3486,10 @@ It must pass `GET` requests that stay open (server-sent events) without bufferin
 `DATABASE_POOL_SIZE` sets the connections each process keeps (10 by default). Size PostgreSQL's
 `max_connections` for the sum.
 
+A landing step, the writing of a pull request and a polling round each hold one connection for their lock and use others
+beside it. At most half of a process's pool is held that way; the next ones wait for their turn. If you give the
+`landing` or `pulls` queue more workers, raise the pool with them: with 10 connections, 5 of these run at once.
+
 ## See also
 
 - [Architecture](/vintage/explanation/architecture)
@@ -3573,7 +3592,7 @@ over the stored values only when it names the whole app: every one of the first 
 | `LOG_LEVEL` | `INFO` | How much is logged |
 | `CRYSTAL_LOG_SOURCES` | | Which log sources are written |
 | `TEMPLATES_PATH` | | Where the Jinja templates are |
-| `DATABASE_POOL_SIZE` | `10` | Connections to PostgreSQL per process |
+| `DATABASE_POOL_SIZE` | `10` | Connections to PostgreSQL per process, at least `2`. Up to half of them may be held for a lock (a landing, a pull request, a polling round); with fewer connections, fewer of these run at once |
 | `TZ` | `UTC` in the image | The time zone of the process |
 
 ## Git
@@ -4786,6 +4805,17 @@ whole app ([Configuration](/vintage/reference/configuration)). Another process l
 | Progress line | 300 characters |
 | Request body | 1 MB |
 | "Online" after the last call | 2 minutes |
+
+## Background jobs
+
+How many of each the worker runs at once. The others wait in their queue.
+
+| Job | At once |
+| --- | --- |
+| Reading revisions | 4 |
+| Stepping landing queues, writing pull requests, taking in webhooks, syncing installations | 2 each |
+| Asking a model: checks, and proposals for conflicts | 2 each |
+| Looking for conflicts, reading pull requests, posting to Slack | 1 each |
 
 ## Landing
 

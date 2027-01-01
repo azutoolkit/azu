@@ -16899,6 +16899,9 @@ module MyApp
 end
 ```
 
+An app that others install leaves `signed` out and takes the people from the environment:
+[People in the environment](/azu/reference/dev/remote-dashboard#people-in-the-environment).
+
 ::: danger
 Whoever can change this list and deploy it can let themselves in. Keep it in a file of its own and make a review of that file a rule
 (`CODEOWNERS`, or a policy of your review tool).
@@ -24520,7 +24523,8 @@ a write that breaks a unique index were answered `500`. A handler that rescued t
 them: rescue them in the endpoint. See [CQL bridge](/azu/reference/api/cql-bridge#azucqlmiddleware).
 
 **Text with a NUL character or invalid UTF-8 is refused with `400`.** In a path, query, form field or JSON body it used
-to reach the database or a validation rule and end in a `500`. Uploaded files are not checked.
+to reach the database or a validation rule and end in a `500`. Uploaded files are not checked. An API that hands on JSON
+it does not own can take a NUL in a JSON body again with `hygiene.allow_json_nul = true`.
 
 **JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
 saw no values. A route whose hygiene settings list the allowed types still has to list them.
@@ -34494,6 +34498,7 @@ These exist only after `require "azu/dev"`:
 | `hygiene.strict_content_type?` | `Bool` | `false` | Require `POST`/`PUT`/`PATCH` requests with bodies to carry an allowed `Content-Type` (`415` otherwise) |
 | `hygiene.allowed_content_types` | `Array(String)` | `["application/json", "application/x-www-form-urlencoded", "multipart/form-data"]` | Accepted media types when `strict_content_type?` is enabled |
 | `hygiene.require_json_object?` | `Bool` | `false` | Reject valid non-object JSON roots (`[]`, `"str"`, `123`, `true`, `null`) with `422` (`code: "invalid_body"`) while malformed JSON stays `400` |
+| `hygiene.allow_json_nul?` | `Bool` | `false` | Take text with a NUL character (`\u0000`) in a JSON body, which is otherwise a `400`. For an API that hands on documents it does not own; a PostgreSQL text column does not take a NUL |
 | `hygiene.strict_request_id?` | `Bool` | `false` | Accept incoming `X-Request-ID` only when it matches `\A[A-Za-z0-9._-]{1,128}\z`; regenerate a fresh UUIDv4 otherwise |
 | `csrf_guard.enabled?` | `Bool` | `false` | Require `csrf_guard.header_name` (`"X-CSRF-Protection"` by default) on state-changing cookie/anonymous requests while exempting non-cookie (`:bearer`, `:jwt`) principals |
 | `audit.enabled?` | `Bool` | `false` | Enable `Auth::AuditHook` (automatically enabled when `on_audit` or `auth.enabled` is used) |
@@ -36180,7 +36185,7 @@ process has `REMOTE_DASHBOARD_ENABLED=true`.
 | `app_name` | `REMOTE_DASHBOARD_APP` | host of `url` | What the page calls the app |
 | `host`, `port` | `REMOTE_DASHBOARD_HOST`, `REMOTE_DASHBOARD_PORT` | `127.0.0.1`, `7070` | An address of the machine, not a name |
 | `tls_cert`, `tls_key` | `REMOTE_DASHBOARD_TLS_CERT`, `REMOTE_DASHBOARD_TLS_KEY` | | PEM files; needed on any address but loopback |
-| `approvals` | `REMOTE_DASHBOARD_ISSUER` | | Who decides: `signed { }`, `oauth(...)`, or your own. With the variable it is that OAuth server |
+| `approvals` | `REMOTE_DASHBOARD_ISSUER`, or `REMOTE_DASHBOARD_ASKERS` and `REMOTE_DASHBOARD_APPROVERS` | | Who decides: `signed { }`, `oauth(...)`, or your own. With the first variable it is that OAuth server, with the other two the [people they list](#people-in-the-environment) |
 | `max_sessions` | | `2` | People who may look at one instance at a time |
 | `idle` | | 2 minutes | A session nobody uses for this long ends |
 | `page_ttl` | | 10 seconds | How long a drawn page is given again |
@@ -36193,6 +36198,7 @@ process has `REMOTE_DASHBOARD_ENABLED=true`.
 * the deployment has no `url`;
 * nobody is set to decide, or the list of people has a gap: nobody who asks or approves, a person nobody else can approve, one key under
   two names, or `require_touch` with an approver whose key is not a hardware key;
+* an entry of `REMOTE_DASHBOARD_ASKERS` or `REMOTE_DASHBOARD_APPROVERS` cannot be read, or they are set together with `REMOTE_DASHBOARD_ISSUER`;
 * an OAuth server is set without its address or credentials;
 * no `config.on_audit` callback is registered;
 * the app runs in development, where `Handler::DevDashboard` is the way.
@@ -36212,6 +36218,27 @@ every signature itself: it asks no server and runs no program.
 
 Keys are `ssh-ed25519` or `sk-ssh-ed25519@openssh.com`. RSA and ECDSA keys and SSH certificates are refused.
 
+### People in the environment
+
+An app that others install cannot have the names of one team in its code. It takes them from the environment:
+
+| Variable | Holds |
+| --- | --- |
+| `REMOTE_DASHBOARD_ASKERS` | Who may ask |
+| `REMOTE_DASHBOARD_APPROVERS` | Who may approve what others ask |
+| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `true` for `require_touch`, else `false` or not set |
+
+An entry is a name and the line of a `.pub` file. Entries are on lines of their own, or separated by `;`:
+
+```bash
+REMOTE_DASHBOARD_ASKERS="ana ssh-ed25519 AAAA... ana@laptop; ben ssh-ed25519 AAAA..."
+REMOTE_DASHBOARD_APPROVERS="sam sk-ssh-ed25519@openssh.com AAAA..."
+```
+
+The rules are those of a list in code. `signed { }` in the app's code replaces both variables and `REMOTE_DASHBOARD_REQUIRE_TOUCH`.
+
+### What counts
+
 An approval counts when all of this is true:
 
 * it is signed by a listed approver, for the name and the key of a listed asker, and they are two people;
@@ -36226,7 +36253,7 @@ An approval is good on every instance of the deployment, and for a new session a
 
 ### What it does not do
 
-* The list is code. Whoever can deploy a changed list can let themselves in.
+* The list is code, or the environment of the process. Whoever can deploy a changed list, or change those variables, can let themselves in.
 * Without `require_touch`, a program that can use an approver's `ssh-agent` can approve. With it, the app believes the kind of key
   the public key says: list the key of an approver only after you have seen it made on the hardware token.
 * `azu approve --revoke` reaches one instance, which forgets it when it restarts. Give `revoked` for more.

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.12.2">
+<meta name="crystal_docs.project_version" content="0.13.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Remote::SSHSigner - azu_cli 0.12.2</title>
+  <title>AzuCLI::Remote::SSHSigner - azu_cli 0.13.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.12.2
+        0.13.0
       </span>
     </div>
   </div>
@@ -189,6 +189,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/ContractsAccept" data-name="azucli::commands::contractsaccept">
       <a href="../../AzuCLI/Commands/ContractsAccept.html">ContractsAccept</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DashboardPerson" data-name="azucli::commands::dashboardperson">
+      <a href="../../AzuCLI/Commands/DashboardPerson.html">DashboardPerson</a>
       
     </li>
   
@@ -2152,6 +2157,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote/Desktop" data-name="azucli::remote::desktop">
+      <a href="../../AzuCLI/Remote/Desktop.html">Desktop</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Desktop/Tool" data-name="azucli::remote::desktop::tool">
+      <a href="../../AzuCLI/Remote/Desktop/Tool.html">Tool</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/Remote/Documents" data-name="azucli::remote::documents">
       <a href="../../AzuCLI/Remote/Documents.html">Documents</a>
       
@@ -2174,6 +2194,21 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Remote/Documents/Signed" data-name="azucli::remote::documents::signed">
       <a href="../../AzuCLI/Remote/Documents/Signed.html">Signed</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote/Memory" data-name="azucli::remote::memory">
+      <a href="../../AzuCLI/Remote/Memory.html">Memory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Memory/App" data-name="azucli::remote::memory::app">
+      <a href="../../AzuCLI/Remote/Memory/App.html">App</a>
       
     </li>
   
@@ -2214,6 +2249,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Remote/SSHSigner/Failed" data-name="azucli::remote::sshsigner::failed">
       <a href="../../AzuCLI/Remote/SSHSigner/Failed.html">Failed</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/SSHSigner/Missing" data-name="azucli::remote::sshsigner::missing">
+      <a href="../../AzuCLI/Remote/SSHSigner/Missing.html">Missing</a>
       
     </li>
   
@@ -2970,6 +3010,18 @@ for the touch of a hardware key. This program never reads a private key.</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
+        <a href="#default_path%28home%3AString%3DPath.home.to_s%29%3AString-class-method" class="signature"><strong>.default_path</strong>(home : String = <span class="t">Path</span>.home.to_s) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#make%28home%3AString%3DPath.home.to_s%2Cexecutable%3AString%3D%22ssh-keygen%22%29%3ANil-class-method" class="signature"><strong>.make</strong>(home : String = <span class="t">Path</span>.home.to_s, executable : String = <span class="s">&quot;ssh-keygen&quot;</span>) : Nil</a>
+        
+          <div class="summary"><p>Makes the default key.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#public_file%28path%3AString%29%3AString-class-method" class="signature"><strong>.public_file</strong>(path : String) : String</a>
         
       </li>
@@ -2999,6 +3051,13 @@ for the touch of a hardware key. This program never reads a private key.</p>
     
       <li class="entry-summary">
         <a href="#path%3AString-instance-method" class="signature"><strong>#path</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#public_line%3AString-instance-method" class="signature"><strong>#public_line</strong> : String</a>
+        
+          <div class="summary"><p>The key as an app lists it, without the comment.</p></div>
         
       </li>
     
@@ -3098,6 +3157,39 @@ for the touch of a hardware key. This program never reads a private key.</p>
     Class Method Detail
   </h2>
   
+    <div class="entry-detail" id="default_path(home:String=Path.home.to_s):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>default_path</strong>(home : String = <span class="t">Path</span>.home.to_s) : String
+
+        <a class="method-permalink" href="#default_path%28home%3AString%3DPath.home.to_s%29%3AString-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="make(home:String=Path.home.to_s,executable:String=&quot;ssh-keygen&quot;):Nil-class-method">
+      <div class="signature">
+        
+        def self.<strong>make</strong>(home : String = <span class="t">Path</span>.home.to_s, executable : String = <span class="s">&quot;ssh-keygen&quot;</span>) : Nil
+
+        <a class="method-permalink" href="#make%28home%3AString%3DPath.home.to_s%2Cexecutable%3AString%3D%22ssh-keygen%22%29%3ANil-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Makes the default key. <code>ssh-keygen</code> asks for the passphrase, and overwrites nothing without asking.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="public_file(path:String):String-class-method">
       <div class="signature">
         
@@ -3152,6 +3244,25 @@ for the touch of a hardware key. This program never reads a private key.</p>
 
         <a class="method-permalink" href="#path%3AString-instance-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="public_line:String-instance-method">
+      <div class="signature">
+        
+        def <strong>public_line</strong> : String
+
+        <a class="method-permalink" href="#public_line%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The key as an app lists it, without the comment.</p>
+        </div>
       
       <br/>
       <div>

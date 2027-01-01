@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.12.2">
+<meta name="crystal_docs.project_version" content="0.13.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Remote::Paste - azu_cli 0.12.2</title>
+  <title>AzuCLI::Remote::Paste - azu_cli 0.13.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.12.2
+        0.13.0
       </span>
     </div>
   </div>
@@ -189,6 +189,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/ContractsAccept" data-name="azucli::commands::contractsaccept">
       <a href="../../AzuCLI/Commands/ContractsAccept.html">ContractsAccept</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DashboardPerson" data-name="azucli::commands::dashboardperson">
+      <a href="../../AzuCLI/Commands/DashboardPerson.html">DashboardPerson</a>
       
     </li>
   
@@ -2152,6 +2157,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote/Desktop" data-name="azucli::remote::desktop">
+      <a href="../../AzuCLI/Remote/Desktop.html">Desktop</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Desktop/Tool" data-name="azucli::remote::desktop::tool">
+      <a href="../../AzuCLI/Remote/Desktop/Tool.html">Tool</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/Remote/Documents" data-name="azucli::remote::documents">
       <a href="../../AzuCLI/Remote/Documents.html">Documents</a>
       
@@ -2174,6 +2194,21 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Remote/Documents/Signed" data-name="azucli::remote::documents::signed">
       <a href="../../AzuCLI/Remote/Documents/Signed.html">Signed</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote/Memory" data-name="azucli::remote::memory">
+      <a href="../../AzuCLI/Remote/Memory.html">Memory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Memory/App" data-name="azucli::remote::memory::app">
+      <a href="../../AzuCLI/Remote/Memory/App.html">App</a>
       
     </li>
   
@@ -2214,6 +2249,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Remote/SSHSigner/Failed" data-name="azucli::remote::sshsigner::failed">
       <a href="../../AzuCLI/Remote/SSHSigner/Failed.html">Failed</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/SSHSigner/Missing" data-name="azucli::remote::sshsigner::missing">
+      <a href="../../AzuCLI/Remote/SSHSigner/Missing.html">Missing</a>
       
     </li>
   
@@ -2865,7 +2905,8 @@
     Overview
   </h2>
 
-  <p>Reads a text that somebody pastes into the terminal, which may come in several lines. An empty line gives up.</p>
+  <p>Takes a text of <code><a href="../../AzuCLI/Remote/Documents.html">Documents</a></code> from a person: they paste it, in one or several lines, or copy it and press Enter. What is wrong with
+it is said, and they can try again until they stop (Ctrl-C, or the end of the input).</p>
 
 
 
@@ -2899,6 +2940,29 @@
 
 
 
+  
+    <h2>
+      <a id="constant-summary" class="anchor" href="#constant-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Constant Summary
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="REST">
+        <strong>REST</strong> = <code><span class="n">300</span>.milliseconds</code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>A terminal hands a paste over at once; this is for a slow line.</p>
+      </dd>
+      
+    
+  </dl>
+
 
 
   
@@ -2915,7 +2979,16 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#read%28input%3AIO%2C%26%3AString-%3ET%29%3ATforallT-class-method" class="signature"><strong>.read</strong>(input : IO, & : String -> T) : T forall T</a>
+        <a href="#drop_rest%28input%3AIO%29%3ANil-class-method" class="signature"><strong>.drop_rest</strong>(input : IO) : Nil</a>
+        
+          <div class="summary"><p>What came after the text was pasted with it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#read%28input%3AIO%2Cclipboard%3A-%3EString%7CNil%2Csay%3AString-%3ENil%2C%26%3AString-%3ET%29%3ATforallT-class-method" class="signature"><strong>.read</strong>(input : IO, clipboard :  -> String | Nil, say : String -> Nil, & : String -> T) : T forall T</a>
+        
+          <div class="summary"><p><em>clipboard</em> gives what was copied; the block reads the text and raises <code><a href="../../AzuCLI/Remote/Documents/Malformed.html">Documents::Malformed</a></code> when it is not one.</p></div>
         
       </li>
     
@@ -2943,13 +3016,37 @@
     Class Method Detail
   </h2>
   
-    <div class="entry-detail" id="read(input:IO,&amp;:String-&gt;T):TforallT-class-method">
+    <div class="entry-detail" id="drop_rest(input:IO):Nil-class-method">
       <div class="signature">
         
-        def self.<strong>read</strong>(input : IO, & : String -> T) : T forall T
+        def self.<strong>drop_rest</strong>(input : IO) : Nil
 
-        <a class="method-permalink" href="#read%28input%3AIO%2C%26%3AString-%3ET%29%3ATforallT-class-method">#</a>
+        <a class="method-permalink" href="#drop_rest%28input%3AIO%29%3ANil-class-method">#</a>
       </div>
+      
+        <div class="doc">
+          
+          <p>What came after the text was pasted with it. It must not answer the next question.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="read(input:IO,clipboard:-&gt;String|Nil,say:String-&gt;Nil,&amp;:String-&gt;T):TforallT-class-method">
+      <div class="signature">
+        
+        def self.<strong>read</strong>(input : IO, clipboard :  -> String | Nil, say : String -> Nil, & : String -> T) : T forall T
+
+        <a class="method-permalink" href="#read%28input%3AIO%2Cclipboard%3A-%3EString%7CNil%2Csay%3AString-%3ENil%2C%26%3AString-%3ET%29%3ATforallT-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><em>clipboard</em> gives what was copied; the block reads the text and raises <code><a href="../../AzuCLI/Remote/Documents/Malformed.html">Documents::Malformed</a></code> when it is not one.</p>
+        </div>
       
       <br/>
       <div>

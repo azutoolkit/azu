@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.12.2">
+<meta name="crystal_docs.project_version" content="0.13.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Commands::Connect - azu_cli 0.12.2</title>
+  <title>AzuCLI::Commands::Connect - azu_cli 0.13.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.12.2
+        0.13.0
       </span>
     </div>
   </div>
@@ -189,6 +189,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Commands/ContractsAccept" data-name="azucli::commands::contractsaccept">
       <a href="../../AzuCLI/Commands/ContractsAccept.html">ContractsAccept</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Commands/DashboardPerson" data-name="azucli::commands::dashboardperson">
+      <a href="../../AzuCLI/Commands/DashboardPerson.html">DashboardPerson</a>
       
     </li>
   
@@ -2152,6 +2157,21 @@
       
     </li>
   
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote/Desktop" data-name="azucli::remote::desktop">
+      <a href="../../AzuCLI/Remote/Desktop.html">Desktop</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Desktop/Tool" data-name="azucli::remote::desktop::tool">
+      <a href="../../AzuCLI/Remote/Desktop/Tool.html">Tool</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
   <li class="parent " data-id="azu_cli/AzuCLI/Remote/Documents" data-name="azucli::remote::documents">
       <a href="../../AzuCLI/Remote/Documents.html">Documents</a>
       
@@ -2174,6 +2194,21 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Remote/Documents/Signed" data-name="azucli::remote::documents::signed">
       <a href="../../AzuCLI/Remote/Documents/Signed.html">Signed</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="azu_cli/AzuCLI/Remote/Memory" data-name="azucli::remote::memory">
+      <a href="../../AzuCLI/Remote/Memory.html">Memory</a>
+      
+        <ul>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/Memory/App" data-name="azucli::remote::memory::app">
+      <a href="../../AzuCLI/Remote/Memory/App.html">App</a>
       
     </li>
   
@@ -2214,6 +2249,11 @@
   
   <li class=" " data-id="azu_cli/AzuCLI/Remote/SSHSigner/Failed" data-name="azucli::remote::sshsigner::failed">
       <a href="../../AzuCLI/Remote/SSHSigner/Failed.html">Failed</a>
+      
+    </li>
+  
+  <li class=" " data-id="azu_cli/AzuCLI/Remote/SSHSigner/Missing" data-name="azucli::remote::sshsigner::missing">
+      <a href="../../AzuCLI/Remote/SSHSigner/Missing.html">Missing</a>
       
     </li>
   
@@ -2867,13 +2907,27 @@
     Overview
   </h2>
 
-  <p><code>azu connect --dashboard</code>. Nothing of the project is loaded, and no key or approval is written to a file.</p>
+  <p>The dev dashboard of <code>azu connect</code>. Nothing of the project is loaded, and no key is written to a file.</p>
 
 
 
 
 
 
+
+  <h2>
+    <a id="included-modules" class="anchor" href="#included-modules">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Included Modules
+  </h2>
+  <ul class="other-types-list">
+    
+      <li class="other-type"><a href="../../AzuCLI/Commands/DashboardPerson.html">AzuCLI::Commands::DashboardPerson</a></li>
+    
+  </ul>
 
 
 
@@ -2957,12 +3011,9 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#input%3AIO-instance-method" class="signature"><strong>#input</strong> : IO</a>
+        <a href="#role%3AString-instance-method" class="signature"><strong>#role</strong> : String</a>
         
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#input%3D%28input%3AIO%29-instance-method" class="signature"><strong>#input=</strong>(input : IO)</a>
+          <div class="summary"><p><code>asker</code> or <code>approver</code>, as in the app's configuration.</p></div>
         
       </li>
     
@@ -2973,25 +3024,73 @@
         
       </li>
     
-      <li class="entry-summary">
-        <a href="#terminal%3AProc%28Bool%29-instance-method" class="signature"><strong>#terminal</strong> : Proc(Bool)</a>
-        
-          <div class="summary"><p>Whether a person is at the keyboard, and what they type; replaced in specs.</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#terminal%3D%28terminal%3AProc%28Bool%29%29-instance-method" class="signature"><strong>#terminal=</strong>(terminal : Proc(Bool))</a>
-        
-          <div class="summary"><p>Whether a person is at the keyboard, and what they type; replaced in specs.</p></div>
-        
-      </li>
-    
   </ul>
 
 
 
   <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from module <code><a href="../../AzuCLI/Commands/DashboardPerson.html">AzuCLI::Commands::DashboardPerson</a></code></h3>
+  
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#desktop%3ARemote%3A%3ADesktop-instance-method" class="tooltip">
+      <span>desktop : Remote::Desktop</span>
+    desktop</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#desktop%3D%28desktop%3ARemote%3A%3ADesktop%29-instance-method" class="tooltip">
+      <span>desktop=(desktop : Remote::Desktop)</span>
+    desktop=</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#input%3AIO-instance-method" class="tooltip">
+      <span>input : IO</span>
+    input</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#input%3D%28input%3AIO%29-instance-method" class="tooltip">
+      <span>input=(input : IO)</span>
+    input=</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#memory%3ARemote%3A%3AMemory-instance-method" class="tooltip">
+      <span>memory : Remote::Memory</span>
+    memory</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#memory%3D%28memory%3ARemote%3A%3AMemory%29-instance-method" class="tooltip">
+      <span>memory=(memory : Remote::Memory)</span>
+    memory=</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#role%3AString-instance-method" class="tooltip">
+      <span>role : String</span>
+    role</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#terminal%3AProc%28Bool%29-instance-method" class="tooltip">
+      <span>terminal : Proc(Bool)</span>
+    terminal</a>, 
+    
+  
+    <a href="../../AzuCLI/Commands/DashboardPerson.html#terminal%3D%28terminal%3AProc%28Bool%29%29-instance-method" class="tooltip">
+      <span>terminal=(terminal : Proc(Bool))</span>
+    terminal=</a>
+    
+  
+
+
+      
+
+
+      
+
+
+      
+
+
     
       
 
@@ -3308,27 +3407,22 @@
       </div>
     </div>
   
-    <div class="entry-detail" id="input:IO-instance-method">
+    <div class="entry-detail" id="role:String-instance-method">
       <div class="signature">
         
-        def <strong>input</strong> : IO
+        def <strong>role</strong> : String
 
-        <a class="method-permalink" href="#input%3AIO-instance-method">#</a>
+        <a class="method-permalink" href="#role%3AString-instance-method">#</a>
       </div>
       
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="input=(input:IO)-instance-method">
-      <div class="signature">
-        
-        def <strong>input=</strong>(input : IO)
-
-        <a class="method-permalink" href="#input%3D%28input%3AIO%29-instance-method">#</a>
-      </div>
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from module <a href="../../AzuCLI/Commands/DashboardPerson.html">AzuCLI::Commands::DashboardPerson</a>
+            </div>
+          
+          <p><code>asker</code> or <code>approver</code>, as in the app's configuration.</p>
+        </div>
       
       <br/>
       <div>
@@ -3352,44 +3446,6 @@
           
           <p>Whether the command can answer with one JSON document. A command that streams (a server, a watcher,
 an interactive session) cannot, and does not accept <code>--json</code>.</p>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="terminal:Proc(Bool)-instance-method">
-      <div class="signature">
-        
-        def <strong>terminal</strong> : Proc(Bool)
-
-        <a class="method-permalink" href="#terminal%3AProc%28Bool%29-instance-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-          <p>Whether a person is at the keyboard, and what they type; replaced in specs.</p>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="terminal=(terminal:Proc(Bool))-instance-method">
-      <div class="signature">
-        
-        def <strong>terminal=</strong>(terminal : Proc(Bool))
-
-        <a class="method-permalink" href="#terminal%3D%28terminal%3AProc%28Bool%29%29-instance-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-          <p>Whether a person is at the keyboard, and what they type; replaced in specs.</p>
         </div>
       
       <br/>
