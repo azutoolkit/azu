@@ -170,17 +170,28 @@ module Azu
         getter memory_growth_mb : Float64
         getter duration : Time::Span
         getter suspected_leaks : Array(String)
+        # Whether the heap kept growing over the snapshots kept; `nil` when two given snapshots were compared.
+        getter sustained_growth : Bool?
 
-        def initialize(@start_snapshot, @end_snapshot, @suspected_leaks = [] of String)
+        def initialize(@start_snapshot, @end_snapshot, @suspected_leaks = [] of String, @sustained_growth = nil)
           @memory_growth = @end_snapshot.heap_size - @start_snapshot.heap_size
           @memory_growth_mb = @memory_growth / 1024.0 / 1024.0
           @duration = @end_snapshot.timestamp - @start_snapshot.timestamp
         end
 
+        # Two given snapshots: the heap grew by more than `LEAK_THRESHOLD` between them. The snapshots kept: it kept
+        # growing (`MemoryLeakDetector#analyze_leak`), so a heap that levels off after the warm-up is not a leak.
         def leak_detected?
-          @memory_growth > 10 * 1024 * 1024 # 10MB threshold
+          sustained = @sustained_growth
+          sustained.nil? ? @memory_growth > LEAK_THRESHOLD : sustained
         end
       end
+
+      # Heap growth, in bytes, from which a leak is possible
+      LEAK_THRESHOLD = 10 * 1024 * 1024
+
+      # Fewer snapshots than this (4.5 minutes at the default interval) are the warm-up: no trend is read from them
+      MIN_TREND_SNAPSHOTS = 10
 
       @snapshots = [] of MemorySnapshot
       @monitoring = false
@@ -232,7 +243,9 @@ module Azu
         snapshot
       end
 
-      # Analyze memory usage between two snapshots
+      # Analyze memory usage between two snapshots: the first and the last one kept by default. Without arguments a
+      # leak is growth that goes on over the snapshots kept (`sustained_growth?`), not the difference between the two:
+      # the first one is taken at boot, and every app grows while it warms up.
       def analyze_leak(start_snapshot : MemorySnapshot? = nil, end_snapshot : MemorySnapshot? = nil) : LeakAnalysis
         @mutex.synchronize do
           start_snap = start_snapshot || @snapshots.first?
@@ -240,25 +253,9 @@ module Azu
 
           raise "Not enough snapshots for analysis" unless start_snap && end_snap
 
-          suspected_leaks = [] of String
-
-          # Simple heuristics for leak detection
-          memory_growth = end_snap.heap_size - start_snap.heap_size
-          if memory_growth > 50 * 1024 * 1024 # 50MB
-            suspected_leaks << "Large memory growth detected"
-          end
-
-          # Check memory growth ratio
-          # total_bytes_start = start_snap.gc_stats["total_bytes"]
-          # total_bytes_end = end_snap.gc_stats["total_bytes"]
-          bytes_since_gc_end = end_snap.gc_stats["bytes_since_gc"]
-
-          # If we have significant growth and many bytes allocated since last GC
-          if memory_growth > 10 * 1024 * 1024 && bytes_since_gc_end > 50 * 1024 * 1024 # 10MB growth, 50MB since GC
-            suspected_leaks << "High memory growth with deferred GC - possible leak"
-          end
-
-          LeakAnalysis.new(start_snap, end_snap, suspected_leaks)
+          sustained = start_snapshot || end_snapshot ? nil : sustained_growth?
+          suspected = sustained == false ? [] of String : suspected_leaks(start_snap, end_snap)
+          LeakAnalysis.new(start_snap, end_snap, suspected, sustained)
         end
       end
 
@@ -294,6 +291,40 @@ module Azu
             str << "#{snapshot.timestamp}: #{(snapshot.heap_size / 1024.0 / 1024.0).round(2)}MB\n"
           end
         end
+      end
+
+      # Simple heuristics for what the growth between two snapshots may be
+      private def suspected_leaks(start_snapshot : MemorySnapshot, end_snapshot : MemorySnapshot) : Array(String)
+        suspected = [] of String
+        memory_growth = end_snapshot.heap_size - start_snapshot.heap_size
+        suspected << "Large memory growth detected" if memory_growth > 50 * 1024 * 1024 # 50MB
+
+        # Significant growth and many bytes allocated since the last GC (50MB)
+        if memory_growth > LEAK_THRESHOLD && end_snapshot.gc_stats["bytes_since_gc"] > 50 * 1024 * 1024
+          suspected << "High memory growth with deferred GC - possible leak"
+        end
+        suspected
+      end
+
+      # Whether the heap keeps growing, over the last 10 snapshots or over a longer stretch (20, 40, ... up to all of
+      # them). The GC grows its heap in steps, so a slow leak shows only over a long stretch. Call it with the lock held.
+      private def sustained_growth? : Bool
+        return false if @snapshots.size < MIN_TREND_SNAPSHOTS
+
+        count = MIN_TREND_SNAPSHOTS
+        while count < @snapshots.size
+          return true if growing_throughout?(count)
+          count *= 2
+        end
+        growing_throughout?(@snapshots.size)
+      end
+
+      # Whether the heap grew by more than a third of `LEAK_THRESHOLD` in each third of the last `count` snapshots.
+      # After a warm-up, or a single jump, the last third is flat.
+      private def growing_throughout?(count : Int32) : Bool
+        first = @snapshots.size - count
+        heaps = (0..3).map { |third| @snapshots[first + third * (count - 1) // 3].heap_size }
+        heaps.each_cons_pair.all? { |before, after| after - before > LEAK_THRESHOLD // 3 }
       end
     end
 
