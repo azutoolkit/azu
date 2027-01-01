@@ -157,24 +157,30 @@ module Azu::OpenAPI
       true
     end
 
+    # A list of which one entry is enough; with several lists, where one entry of each is needed, a list of them.
+    private def one_of(groups : Array(Array(String))) : Value
+      lists = groups.map { |entries| entries.map(&.as(Value)).as(Value) }
+      lists.size == 1 ? lists.first : lists
+    end
+
     private def apply_requirement_metadata!(object : Map, scopes : Array(Value), requirement : Access::Requirement, config : Configuration) : Nil
-      if role = requirement.role
-        scopes << "role:#{role}"
-        object["x-required-role"] = role
-      end
+      needed = requirement.needed_roles(config.auth.roles)
+      needed.each { |role| scopes << "role:#{role}" }
+      needed.last?.try { |role| object["x-required-role"] = role }
+      object["x-required-roles"] = needed.map(&.as(Value)) if needed.size > 1
       unless requirement.all_permissions.empty?
         requirement.all_permissions.each { |perm| scopes << perm }
         object["x-required-permissions"] = requirement.all_permissions.map(&.as(Value))
       end
       unless requirement.any_permissions.empty?
         requirement.any_permissions.each { |perm| scopes << perm }
-        object["x-required-any-permissions"] = requirement.any_permissions.map(&.as(Value))
+        object["x-required-any-permissions"] = one_of(requirement.any_permission_groups)
       end
       object["x-required-mfa"] = true if requirement.mfa?
-      object["x-required-amr"] = requirement.amr.map(&.as(Value)) unless requirement.amr.empty?
+      object["x-required-amr"] = one_of(requirement.amr_groups) unless requirement.amr.empty?
       requirement.acr.try { |acr| object["x-required-acr"] = acr }
       object["x-required-social"] = true if requirement.social?
-      object["x-required-social-providers"] = requirement.auth_providers.map(&.as(Value)) unless requirement.auth_providers.empty?
+      object["x-required-social-providers"] = one_of(requirement.auth_provider_groups) unless requirement.auth_providers.empty?
       apply_agent_metadata!(object, requirement)
       return unless config.auth.document_requirements_in_description?
 

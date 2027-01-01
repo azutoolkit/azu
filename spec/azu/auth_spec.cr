@@ -562,3 +562,13 @@ describe Azu::Auth do
     end
   end
 end
+
+describe Azu::Access::Requirement do
+  it "names the roles that are needed, without those a higher one includes" do
+    roles = %w(viewer operator admin)
+    rule = Azu::Access.role(:viewer) & Azu::Access.role(:admin) & Azu::Access.role(:billing)
+    rule.needed_roles(roles).should eq ["admin", "billing"]
+    rule.needed_roles.should eq ["viewer", "admin", "billing"]
+    Azu::Access.authenticated.needed_roles(roles).should be_empty
+  end
+end
