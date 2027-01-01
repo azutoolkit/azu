@@ -83,7 +83,9 @@ and azu 1.46.0 for `cli-dev-overview`, `cli-dev-pipeline` and every `dev-dashboa
    `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard`, `/dev-dashboard#database`, `#mail` and
    `#features`; WebP quality 90. Take the overview within 30 seconds of the start: the heap grows while the app warms up, and
    from the second memory sample on the page calls that a possible leak. `dev-dashboard-pipeline` is
-   `/dev-dashboard#routes/middleware` at 1440x1390, taken once the chart's `svg` is in the page. `dev-dashboard-tasks`,
+   `/dev-dashboard#routes/middleware` at 1440x1390, taken once the chart's `svg` is in the page. `dev-dashboard-requests`
+   is `#requests` with the trace of the first `POST /posts` open, and `dev-dashboard-catalog` is `#catalog` with the box of the service
+   `Posts` open and **Fit** pressed. `dev-dashboard-tasks`,
    `-rest` and `-cql` are the same size as the first ones, on `#tasks`, `#rest` and `#cql`, in this order: run the task, post
    `{"name": "Grace"}`, then run the snippet in the image.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
@@ -113,7 +115,7 @@ and azu 1.46.0 for `cli-dev-overview`, `cli-dev-pipeline` and every `dev-dashboa
     the app in Flint's `spec/e2e/app`, with the two servers of its `spec/e2e/lab.py`. The second one deploys the app's mode
     `bad-worker`.
 
-The files are 9 to 207 KB, about 3.6 MB together. Keep a new one under about 250 KB.
+The files are 9 to 207 KB, about 3.9 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 

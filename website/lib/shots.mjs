@@ -87,6 +87,22 @@ export const shots = {
     alt: "The Azu development dashboard in a browser, Overview page: a health score of 70 with a high error rate flagged; cards for traffic, latency, failed requests and queries; the latest failure, a 404 on GET /nope; the slowest endpoints; and the runtime with uptime, memory and versions.",
     caption: "The development dashboard of the generated app at <code>/dev-dashboard</code>, after the same requests.",
   },
+  "dev-dashboard-requests": {
+    ...web,
+    width: 2880,
+    height: 1840,
+    title: "/dev-dashboard · Requests",
+    alt: "The Requests page of the Azu development dashboard with the trace of POST /posts open beside the list: answered 303 in 1.62 ms by Blog::Posts::CreateEndpoint, and a waterfall of three operations, a committed transaction, the INSERT into posts inside it and a mail from UserMailer.",
+    caption: "One <code>POST /posts</code> as a waterfall: the transaction, the <code>INSERT</code> inside it and the mail sent at the end.",
+  },
+  "dev-dashboard-catalog": {
+    ...web,
+    width: 2880,
+    height: 1840,
+    title: "/dev-dashboard · Catalog",
+    alt: "The Catalog page of the Azu development dashboard: an architecture map of eight boxes, where the selected service Posts has dashed lines to the mailer UserMailer and the table posts; beside it a drawer about Posts with 12 calls, none failed, the slowest 1.62 ms, what it uses, and its seven endpoints.",
+    caption: "The map of the generated app with the service <code>Posts</code> open: the mailer and the table it was seen using, its numbers and its endpoints.",
+  },
   "dev-dashboard-database": {
     ...web,
     width: 2880,

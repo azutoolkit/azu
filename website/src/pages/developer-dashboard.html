@@ -1,6 +1,6 @@
 <!--
 title: Azu development dashboard: requests, SQL and N+1 detection
-description: The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.
+description: The Azu development dashboard: request traces, SQL with N+1 findings, a map of the app, errors, jobs, mail and flags, with a CQL runner, a REST client and a task runner.
 out: ecosystem/developer-dashboard/index.html
 page: ecosystem
 -->
@@ -43,6 +43,34 @@ page: ecosystem
       <article class="card"><h3>Jobs and cache</h3><p>The background jobs this process enqueued or ran, with the request behind each, and the cache's hit rate and recent operations.</p></article>
       <article class="card"><h3>Config</h3><p>The operational switches of the running app.</p></article>
     </div>
+  </div>
+</section>
+
+<section class="section-tight" id="requests">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Requests</p>
+      <h2>What one request did, step by step</h2>
+      <p class="lead">Open a request or a job and see its work as a waterfall: each SQL statement, transaction, cache read, mail and call to another service, drawn where it ran. A <code>SELECT</code> that ran several times with only its values changing is marked N+1.</p>
+      <p>Narrow the list to 5xx, 4xx, slow, N+1 or jobs. Scripts and agents read the same traces as JSON.</p>
+      <p class="muted">Needs azu 1.32 or newer.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/how-to/performance/use-dev-dashboard.md#see-what-a-request-did}}">Read a trace <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-requests}}
+  </div>
+</section>
+
+<section class="section-tight" id="catalog">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Catalog</p>
+      <h2>A map of what the app is made of</h2>
+      <p class="lead">The Catalog draws a box for each service, table, job and mailer. Solid lines are declared, such as a foreign key. Dashed ones are what the running app was seen doing, so they appear as you call its endpoints.</p>
+      <p>Click a box for what needs attention, its numbers, what a change to it reaches, and its code. “Copy as Markdown” takes that to a design document or an AI agent. The Data view draws the tables and their foreign keys as a diagram.</p>
+      <p class="muted">Needs azu 1.42 or newer.</p>
+      <p><a class="btn btn-ghost btn-small" href="{{doc docs/how-to/performance/use-dev-dashboard.md#see-what-the-app-is-made-of}}">Use the map <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{shot dev-dashboard-catalog}}
   </div>
 </section>
 
