@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azu development dashboard: requests, SQL and N+1 detection</title>
-<meta name="description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.">
+<meta name="description" content="The Azu development dashboard: request traces, SQL with N+1 findings, a map of the app, errors, jobs, mail and flags, with a CQL runner, a REST client and a task runner.">
 
 <link rel="canonical" href="https://azutoolkit.org/ecosystem/developer-dashboard/">
 <meta name="theme-color" content="#000000">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Azu">
 <meta property="og:title" content="Azu development dashboard: requests, SQL and N+1 detection">
-<meta property="og:description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.">
+<meta property="og:description" content="The Azu development dashboard: request traces, SQL with N+1 findings, a map of the app, errors, jobs, mail and flags, with a CQL runner, a REST client and a task runner.">
 <meta property="og:url" content="https://azutoolkit.org/ecosystem/developer-dashboard/">
 <meta property="og:image" content="https://azutoolkit.org/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Azu development dashboard: requests, SQL and N+1 detection">
-<meta name="twitter:description" content="The Azu development dashboard: requests, SQL with N+1 findings, errors, jobs, mail and flags of the running app, with a CQL runner, a REST client and a task runner.">
+<meta name="twitter:description" content="The Azu development dashboard: request traces, SQL with N+1 findings, a map of the app, errors, jobs, mail and flags, with a CQL runner, a REST client and a task runner.">
 
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -125,7 +125,7 @@
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-overview.webp"><img src="../../assets/img/shots/dev-dashboard-overview.webp" width="2880" height="1840" decoding="async" alt="The Azu development dashboard in a browser, Overview page: a health score of 70 with a high error rate flagged, uptime, memory, latency, active routes, traffic, errors, cache, database, components and runtime cards."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-overview.webp"><img src="../../assets/img/shots/dev-dashboard-overview.webp" width="2880" height="1840" decoding="async" alt="The Azu development dashboard in a browser, Overview page: a health score of 70 with a high error rate flagged; cards for traffic, latency, failed requests and queries; the latest failure, a 404 on GET /nope; the slowest endpoints; and the runtime with uptime, memory and versions."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>The development dashboard of the generated app at <code>/dev-dashboard</code>, after the same requests.</figcaption>
 </figure>
@@ -146,20 +146,60 @@
   </div>
 </section>
 
+<section class="section-tight" id="requests">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Requests</p>
+      <h2>What one request did, step by step</h2>
+      <p class="lead">Open a request or a job and see its work as a waterfall: each SQL statement, transaction, cache read, mail and call to another service, drawn where it ran. A <code>SELECT</code> that ran several times with only its values changing is marked N+1.</p>
+      <p>Narrow the list to 5xx, 4xx, slow, N+1 or jobs. Scripts and agents read the same traces as JSON.</p>
+      <p class="muted">Needs azu 1.32 or newer.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/how-to/performance/use-dev-dashboard#see-what-a-request-did">Read a trace <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Requests</span></div>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-requests.webp"><img src="../../assets/img/shots/dev-dashboard-requests.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Requests page of the Azu development dashboard with the trace of POST /posts open beside the list: answered 303 in 1.62 ms by Blog::Posts::CreateEndpoint, and a waterfall of three operations, a committed transaction, the INSERT into posts inside it and a mail from UserMailer."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>One <code>POST /posts</code> as a waterfall: the transaction, the <code>INSERT</code> inside it and the mail sent at the end.</figcaption>
+</figure>
+  </div>
+</section>
+
+<section class="section-tight" id="catalog">
+  <div class="wrap kit-split reveal">
+    <div>
+      <p class="eyebrow amber">Catalog</p>
+      <h2>A map of what the app is made of</h2>
+      <p class="lead">The Catalog draws a box for each service, table, job and mailer. Solid lines are declared, such as a foreign key. Dashed ones are what the running app was seen doing, so they appear as you call its endpoints.</p>
+      <p>Click a box for what needs attention, its numbers, what a change to it reaches, and its code. “Copy as Markdown” takes that to a design document or an AI agent. The Data view draws the tables and their foreign keys as a diagram.</p>
+      <p class="muted">Needs azu 1.42 or newer.</p>
+      <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/how-to/performance/use-dev-dashboard#see-what-the-app-is-made-of">Use the map <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <figure class="capture capture-web">
+  <div class="window">
+    <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Catalog</span></div>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-catalog.webp"><img src="../../assets/img/shots/dev-dashboard-catalog.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Catalog page of the Azu development dashboard: an architecture map of eight boxes, where the selected service Posts has dashed lines to the mailer UserMailer and the table posts; beside it a drawer about Posts with 12 calls, none failed, the slowest 1.62 ms, what it uses, and its seven endpoints."><span class="sr-only"> (opens the full-size image)</span></a>
+  </div>
+  <figcaption>The map of the generated app with the service <code>Posts</code> open: the mailer and the table it was seen using, its numbers and its endpoints.</figcaption>
+</figure>
+  </div>
+</section>
+
 <section class="section-tight" id="pipeline">
   <div class="wrap kit-split reveal">
     <div>
       <p class="eyebrow amber">Middleware pipeline</p>
       <h2>The handlers a request passes, in order</h2>
-      <p class="lead">The Routes page draws the handler chain as a flowchart: the client, each handler the app registered with a line on what it does, the router and the endpoint. Solid arrows carry the request down, dotted ones the response back up. The chart is drawn by a copy of Mermaid that ships with <code>azu/dev</code>, so the page still loads nothing from elsewhere.</p>
+      <p class="lead">The Middleware view of the Routes page draws the handler chain as a flowchart: the client, each handler the app registered with a line on what it does, the router and the endpoint. Solid arrows carry the request down, dotted ones the response back up. The chart is drawn by a copy of Mermaid that ships with <code>azu/dev</code>, so the page still loads nothing from elsewhere.</p>
       <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/how-to/performance/use-dev-dashboard">Use the dev dashboard <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Routes</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-pipeline.webp"><img src="../../assets/img/shots/dev-dashboard-pipeline.webp" width="2880" height="2480" loading="lazy" decoding="async" alt="The Routes page of the Azu development dashboard: a flowchart from Client through eight numbered handlers, CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer, SecurityHeaders and Static, to the Router and the Endpoint, with solid request arrows going down and dotted response arrows coming back up."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-pipeline.webp"><img src="../../assets/img/shots/dev-dashboard-pipeline.webp" width="2880" height="2780" loading="lazy" decoding="async" alt="The Middleware view of the Routes page of the Azu development dashboard: a flowchart from Client through eight numbered handlers, CSRF, RequestId, DevDashboard, PerformanceMonitor, Logger, Rescuer, SecurityHeaders and Static, to the Router and the Endpoint, with solid request arrows going down and dotted response arrows coming back up."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
-  <figcaption>The Routes page of the generated app: its eight handlers in order, each with what it does, and the round trip of a request.</figcaption>
+  <figcaption>The Middleware view of the generated app: its eight handlers in order, each with what it does, and the round trip of a request.</figcaption>
 </figure>
   </div>
 </section>
@@ -175,7 +215,7 @@
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Database</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-database.webp"><img src="../../assets/img/shots/dev-dashboard-database.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Database page of the Azu development dashboard: 8 queries, no slow queries, no N+1 patterns, and a table of recent SQL statements, each with its time, the request that ran it and the call site."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-database.webp"><img src="../../assets/img/shots/dev-dashboard-database.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Database page of the Azu development dashboard, Activity view: 10 queries, no slow queries, no N+1 patterns, a query health of 100, and a table of recent SQL statements, each with its time, the request that ran it and the call site."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>The dashboard's Database page in a generated app: each CQL query with its time, the request that ran it and the line it came from.</figcaption>
 </figure>
@@ -193,9 +233,9 @@
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Mail</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-mail.webp"><img src="../../assets/img/shots/dev-dashboard-mail.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Mail page of the Azu development dashboard: a table of three deliveries by UserMailer on the log transport, each with one recipient, the outcome delivered and a duration."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-mail.webp"><img src="../../assets/img/shots/dev-dashboard-mail.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Mail page of the Azu development dashboard: a table of three deliveries by UserMailer on the log transport, each with one recipient, the outcome delivered and a duration; below it, the previews of two mails, password_reset and welcome."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
-  <figcaption>The Mail page lists what <code>azu/mail</code> attempted: mailer, transport, recipients, outcome and duration, and the error class when a delivery fails.</figcaption>
+  <figcaption>The Mail page lists what <code>azu/mail</code> attempted: mailer, transport, recipients, outcome and duration, and the error class when a delivery fails. Below are the previews the app defines.</figcaption>
 </figure>
   </div>
 </section>
@@ -205,15 +245,15 @@
     <div>
       <p class="eyebrow amber">Feature flags</p>
       <h2>Which flags are on, and why</h2>
-      <p class="lead">An app that loads <code>azu/features</code> gets a Features tab: every flag, whether it is on, and what decides it: the environment, a switch, a rollout or the default. The tab only reads.</p>
+      <p class="lead">An app that loads <code>azu/features</code> gets a Features tab: every flag, whether it is on, and what decides it: the environment, a switch, a rollout or the default. Switch a flag for everyone from the page, or add a new one: it works at once and is written to <code>src/initializers/features.cr</code>.</p>
       <p><a class="btn btn-ghost btn-small" href="https://azutoolkit.org/docs/azu/reference/api/features">Feature flags <svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · Features</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-features.webp"><img src="../../assets/img/shots/dev-dashboard-features.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Features page of the Azu development dashboard: two flags, one on. beta_search is on by a switch; new_checkout is off on a 25% rollout."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-features.webp"><img src="../../assets/img/shots/dev-dashboard-features.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The Features page of the Azu development dashboard: two flags with a switch each, one on. beta_search is on by a switch and can be reset; new_checkout is off on a 25% rollout. A New flag button is at the top."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
-  <figcaption>The Features page lists the flags from <code>azu/features</code> and what decides each one right now.</figcaption>
+  <figcaption>The Features page lists the flags from <code>azu/features</code>, switches them, and says what decides each one right now.</figcaption>
 </figure>
   </div>
 </section>
@@ -243,7 +283,7 @@
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · CQL Runner</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-cql.webp"><img src="../../assets/img/shots/dev-dashboard-cql.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The CQL Runner of the Azu development dashboard: a three-line snippet that creates a user, prints the number of users and lists the last four; below it the note that the run was rolled back, the four users as a table, the printed line and the SQL statements with their times."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-cql.webp"><img src="../../assets/img/shots/dev-dashboard-cql.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The CQL Runner of the Azu development dashboard: an editor with a three-line snippet that creates a user, prints the number of users and lists the last four; buttons to run, check and explain it; below them the note that the run was rolled back, the four users as a table, the printed line and the SQL statements with their times."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption>A snippet that adds a user and lists the newest four. Linus is in the result and not in the database: the run was rolled back.</figcaption>
 </figure>
@@ -262,7 +302,7 @@
     <figure class="capture capture-web">
   <div class="window">
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">/dev-dashboard · REST Client</span></div>
-    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-rest.webp"><img src="../../assets/img/shots/dev-dashboard-rest.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The REST Client of the Azu development dashboard: POST /users with a JSON body, switches for cookies and the CSRF token, and the answer, 201 Created in 6 ms, with its JSON body and headers."><span class="sr-only"> (opens the full-size image)</span></a>
+    <a class="capture-link" href="../../assets/img/shots/dev-dashboard-rest.webp"><img src="../../assets/img/shots/dev-dashboard-rest.webp" width="2880" height="1840" loading="lazy" decoding="async" alt="The REST Client of the Azu development dashboard: the list of the app's routes on the left, POST /users with a JSON body on the right, and below it the answer, 201 Created in 5 ms, with its JSON body."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
   <figcaption><code>POST /users</code> with a JSON body, sent through the app, CSRF check included.</figcaption>
 </figure>
@@ -310,7 +350,7 @@
     <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">azu dev</span></div>
     <a class="capture-link" href="../../assets/img/shots/cli-dev-overview.webp"><img src="../../assets/img/shots/cli-dev-overview.webp" width="2520" height="1760" loading="lazy" decoding="async" alt="The azu dev terminal dashboard on its Overview panel: a navigation column ending in Mailers and Features, a system health card at 70, cards for uptime, memory, latency, routes, traffic, errors, cache, database, components and runtime, and the latest log lines and queries of the running app."><span class="sr-only"> (opens the full-size image)</span></a>
   </div>
-  <figcaption><code>azu dev</code> after a few requests to the scaffolded blog. The app reports its own numbers to the terminal: 16 requests, a 404, 8 queries.</figcaption>
+  <figcaption><code>azu dev</code> after a few requests to the scaffolded blog. The app reports its own numbers to the terminal: 15 requests, a 404, 10 queries.</figcaption>
 </figure>
     <p class="lead mt-l">The Pipeline panel is the same handler chain in the terminal, for an app on azu 1.6.2 or newer.</p>
     <figure class="capture capture-term">

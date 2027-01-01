@@ -35999,13 +35999,24 @@ The dashboard's Tracing tab lists the ten names with the most total time.
 | --- | --- | --- |
 | `start_monitoring(interval = 30.seconds)`, `stop_monitoring` | `Nil` | A fiber that takes a snapshot every `interval` |
 | `take_snapshot` | `MemorySnapshot` | `timestamp`, `heap_size`, `gc_stats` (`heap_size`, `free_bytes`, `unmapped_bytes`, `bytes_since_gc`, `total_bytes`); the last 1,000 are kept |
-| `analyze_leak(start_snapshot = nil, end_snapshot = nil)` | `LeakAnalysis` | Between the first and the last snapshot by default; raises `Exception` (`Not enough snapshots for analysis`) when there is none |
+| `analyze_leak(start_snapshot = nil, end_snapshot = nil)` | `LeakAnalysis` | Between the first and the last snapshot by default, with the trend over the snapshots kept (below); raises `Exception` (`Not enough snapshots for analysis`) when there is none |
 | `recent_snapshots(limit = 100)` | `Array(MemorySnapshot)` | |
 | `report` | `String` | `No memory snapshots available` before the first snapshot |
 
-`LeakAnalysis` has `memory_growth` (bytes), `memory_growth_mb`, `duration`, `suspected_leaks` and `leak_detected?`, which
-is true when the heap grew by more than 10 MB. `suspected_leaks` names growth over 50 MB, and growth over 10 MB with more
-than 50 MB allocated since the last collection.
+`LeakAnalysis` has `memory_growth` (bytes), `memory_growth_mb`, `duration`, `suspected_leaks`, `sustained_growth` and
+`leak_detected?`. What counts as a leak depends on what was compared:
+
+- **`analyze_leak` without arguments** looks at the trend, because every app grows while it warms up. `leak_detected?`
+  (and `sustained_growth`) is true when the heap keeps growing: over the last 10 snapshots, or the last 20, 40 and so on
+  up to all of them, it grew by more than 3.3 MB in each third of that stretch, so by more than 10 MB in all. A heap that
+  levels off is not a leak (after a long growth it stops counting as one once it was flat for about half as long as it
+  grew), and with fewer than 10 snapshots (4.5 minutes at the default interval) nothing is. The dashboard's
+  "Possible leak" badge, `leak_suspected` in the telemetry and the exception page's memory hint use this rule.
+- **With a snapshot given**, the two are compared: `leak_detected?` is true when the heap grew by more than 10 MB between
+  them, and `sustained_growth` is `nil`.
+
+`suspected_leaks` names growth over 50 MB, and growth over 10 MB with more than 50 MB allocated since the last
+collection. It is empty when the trend shows no leak.
 
 **`Benchmark`**:
 
