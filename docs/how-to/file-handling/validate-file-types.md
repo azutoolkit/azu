@@ -63,7 +63,7 @@ the next section.
 
 ## Comprehensive file validation
 
-Combine the checks. A failure raises `Azu::Response::ValidationError`, which `Azu::Handler::Rescuer` answers with `422`
+Combine the checks. A failure raises `Azu::Response::ValidationError`, which the endpoint answers with `422`
 and the field name. The endpoint validates, then keeps the file under a name you chose, and removes the temp file on
 every path:
 

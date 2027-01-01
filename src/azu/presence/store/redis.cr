@@ -7,8 +7,8 @@ module Azu
       # Redis store shared by every node. A topic is the hash `<prefix>t:<topic>` (`ref` => meta JSON), each key of
       # a topic has an index hash `<prefix>k:<topic>\u001f<key>` (`ref` => node, so "is this key present" reads one
       # small hash, not the topic), and the leases are the hash `<prefix>nodes` (`node` => expiry in unix
-      # milliseconds). Expiry is decided by readers from the leases, not by Redis key TTLs, so it follows
-      # `Azu::Clock`; the hashes carry a long Redis TTL only as a last resort for topics nobody renews any more.
+      # milliseconds). Expiry is decided by readers from the leases, not by Redis key TTLs; the hashes
+      # carry a long Redis TTL only as a last resort for topics nobody renews any more.
       #
       # With `server_time: true` (the default) leases are written and judged against the Redis `TIME`, so the
       # nodes need no synchronized clocks. `server_time: false` uses `Azu::Clock` instead, which lets specs drive

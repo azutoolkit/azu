@@ -55,6 +55,7 @@ The run checks find nothing when azu/runs is not loaded.
 | `Verify.print(io = STDOUT, app)` | `Verify::MARKER` (`AZU_VERIFY_JSON:`) and the document on one line: what `azu verify` reads |
 | `Verify::Workflows.findings(definitions)` | The run checks on a list of `JoobQPro::Workflows::Definition`s, for a spec |
 | `Verify.configure { \|c\| ... }` | Changes the configuration below |
+| `Verify.exempt(check, subject, because)`, `Verify.rule(name) { \|route\| ... }` | The same as `exempt` and `rule` in `configure` |
 
 `Verify::Finding` has:
 - `check`;

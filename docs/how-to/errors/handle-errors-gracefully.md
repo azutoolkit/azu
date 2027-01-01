@@ -6,9 +6,10 @@ description: Catch, format, log and report errors in your Azu application.
 
 ## Built-in error handling
 
-Azu provides a Rescuer handler for catching exceptions. It renders an `Azu::Response::Error` with its own status and
-turns any other exception into a `500`, in the format the `Accept` header asks for (HTML, JSON, XML or plain text).
-`start` without arguments already includes it:
+An `Azu::Response::Error` raised in an endpoint's `call` is answered by the endpoint itself, with the error's own status.
+The Rescuer handler catches the rest: it turns any other exception into a `500`, and renders an `Azu::Response::Error`
+that another handler raised. Both write the format the `Accept` header asks for (HTML, JSON, XML or plain text).
+`start` without arguments already includes `Rescuer`:
 
 ```crystal
 module MyApp
@@ -60,15 +61,27 @@ of their own.
 
 ## Custom error handler
 
-Create a handler that answers errors in your own format. A handler is an `HTTP::Handler`: it calls `call_next` and
-rescues what the rest of the chain raises. Put it after `Rescuer` to see errors first, or instead of it to own the
-format.
+To answer `Azu::Response::Error`s in your own format, set `config.error_renderer`. It writes the body of the errors
+raised in `call`, of a request that breaks its contract (`400`, `422`), of the router's `404` and of what `Rescuer`
+answers. The status is set before it runs:
 
-A handler sees only the errors raised inside `call` (and by the handlers after it). A request that breaks its contract
-never reaches `call`: the endpoint answers it itself, with `400` when the body or a field cannot be read as the
-contract's types and `422` with the failing fields when a validation rule fails. Neither reaches this handler, which
-sees only the final status code on the way out. Its `JSON::ParseException` and `KeyError` branches are for code in
-`call` that parses JSON or reads `params["name"]` itself:
+```crystal
+Azu::CONFIG.error_renderer = ->(context : HTTP::Server::Context, error : Azu::Response::Error) do
+  context.response.content_type = "application/json"
+  context.response.print({error: error.detail, details: error.errors}.to_json)
+end
+```
+
+With it, `raise Azu::Response::NotFound.new("/users/2")` answers `404` with
+`{"error":"The server can't find the requested resource.","details":[]}`.
+
+To decide the status of other exceptions too, create a handler. A handler is an `HTTP::Handler`: it calls `call_next` and
+rescues what the rest of the chain raises. Put it after `Rescuer` to see exceptions first, or instead of it.
+
+A handler never sees an `Azu::Response::Error` raised in `call`, nor a request that breaks its contract: the endpoint
+answers both, and the handler sees only the final status code on the way out. The `Azu::Response::Error` branch below is
+for the handlers after this one, and the `JSON::ParseException` and `KeyError` branches are for code in `call` that
+parses JSON or reads `params["name"]` itself:
 
 ```crystal
 class ErrorHandler
@@ -229,12 +242,14 @@ class ErrorLogger
 end
 ```
 
-Put it after `Rescuer` in the handler list so it sees the exception before `Rescuer` turns it into a response.
+Put it after `Rescuer` in the handler list so it sees the exception before `Rescuer` turns it into a response. An
+`Azu::Response::Error` raised in `call` does not pass through it, not even a `500` such as `DatabaseError`: the endpoint
+answers it without an error line in the log. Log it where you raise it.
 
 ## Error monitoring
 
-Send errors to external monitoring. The `ExternalTracker` module below stands in for your tracker's SDK (Sentry,
-Honeybadger, ...):
+Send unexpected exceptions to external monitoring (an `Azu::Response::Error` raised in `call` does not reach a
+handler). The `ExternalTracker` module below stands in for your tracker's SDK (Sentry, Honeybadger, ...):
 
 ```crystal
 module ExternalTracker

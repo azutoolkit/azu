@@ -71,7 +71,7 @@ app.server(app.default_handlers(handlers))
 |---|---|---|---|
 | `name` | `String?` | the action name with `_` (`Posts::CreateEndpoint` is `posts_create`) | 1 to 128 letters, digits, `_`, `-` or `.` |
 | `title` | `String?` | `nil` | A display name for the tool |
-| `description` | `String?` | the endpoint's `description`, then its `summary`, then `"POST /posts"` | What the agent reads to decide whether to call it |
+| `description` | `String?` | the endpoint's `description`, then its `summary`, then `"POST /posts"` | What the agent reads to decide whether to call it. With `confirm: true`, "Each call needs a person's approval." follows it |
 | `read_only` | `Bool?` | `true` for GET, `false` otherwise | `readOnlyHint` |
 | `destructive` | `Bool?` | `true` for DELETE, left out otherwise | `destructiveHint`, given only for a tool that is not read-only |
 | `idempotent` | `Bool?` | `true` for PUT and DELETE, left out otherwise | `idempotentHint` |
@@ -105,7 +105,7 @@ A hint that is left out lets the client assume the cautious default.
 | `PROTOCOL_VERSIONS` | `Array(String)` | The versions `initialize` negotiates: `2025-11-25`, `2025-06-18`, `2025-03-26`, newest first |
 | `MODERN_VERSIONS` | `Array(String)` | The versions without a handshake: `2026-07-28` |
 | `SUPPORTED_VERSIONS` | `Array(String)` | Both, newest first |
-| `Catalog.new(app).tools` | `Array(Tool)` | The tools of `app`, as `tools/list` gives them |
+| `Catalog.new(app).tools` | `Array(Tool)` | The tools of `app` and of the apps mounted in it, as `tools/list` gives them |
 | `Tool#definition` | `OpenAPI::Map` | One tool's definition: name, description, `inputSchema`, `outputSchema`, annotations |
 
 ## Behavior
@@ -142,14 +142,15 @@ A hint that is left out lets the client assume the cautious default.
 - **Output schema.** The response's schema, given only when it is a JSON object (a `JSON::Serializable`
   response or `Response::Json(T)`). A successful call whose body is a JSON object returns it as
   `structuredContent` as well as text.
-- **Calls.** The arguments fill the path's parameters. They become the query string of a GET or the JSON body
-  otherwise, and the request goes to the app's router in process. The router's hooks (`requires:`, roles,
+- **Calls.** The arguments fill the path's parameters. They become the query string of a GET or DELETE, or the
+  JSON body otherwise, and the request goes to the app's router in process. The router's hooks (`requires:`, roles,
   permissions, MFA) and the endpoint (contract validation, `authorize`, before actions) run as for an HTTP
-  request. A route declared `humans_only!` is not a tool (see [Agents](agents.md)). The caller is the principal
+  request. A route declared `humans_only!` is not a tool, and under `c.auth.agents = :opt_in` neither is a
+  route that is not public and does not let agents in (see [Agents](agents.md)). The caller is the principal
   that the handlers in front of the MCP handler authenticated. The
   `Authorization` and `X-Request-ID` headers are passed on.
-- **Errors.** A refusal or failure (status 400 or higher) is a result with `isError: true` and the response
-  body as text: the validation problems, or the missing permission. The agent can read it and change the
+- **Errors.** A refusal or failure (any status but a 2xx, a redirect included) is a result with `isError: true` and
+  the response body as text: the validation problems, or the missing permission. The agent can read it and change the
   call. A missing path argument and a path or query argument that is not a scalar are tool errors as well. An
   unknown tool, or arguments that are not an object, get JSON-RPC error `-32602`.
 - **Authentication.** When `config.auth.enabled` is on, `Handler::Authentication` runs before the MCP handler
@@ -157,7 +158,8 @@ A hint that is left out lets the client assume the cautious default.
   client to sign in.
 - **Approval.** A `confirm: true` tool runs only when `approval` returns `true`. Without an `approval` the call
   is refused with a message that asks the agent to have a person run it.
-- **Catalog.** The tool list is built by the first request and kept: routes added later do not appear.
+- **Catalog.** The tool list is built by the first request and kept: routes added later do not appear. When
+  two tools have the same name, the later one gets `_2` at the end, the next `_3`.
 
 ## Protocol 2026-07-28
 
@@ -242,7 +244,8 @@ Clients of the earlier protocol cannot be asked, so their `confirm: true` calls 
 A tool that takes long, or that a person must allow, can run as an MCP task (protocol `2025-11-25`). The call is
 answered at once, a worker makes it as a durable [run](runs.md), and the agent asks how it is going. Tasks need
 `require "azu/mcp/tasks"`, which loads `azu/runs` (joobq `~> 0.9` and Redis), and a worker process that runs
-`Azu::Runs.worker`.
+`Azu::Runs.worker`. A worker process without an `MCP::Handler` calls the tools of `Azu::App.default`; for another app, set
+`Azu::MCP::Tasks.app = app` there.
 
 ```crystal
 require "azu/mcp/tasks"

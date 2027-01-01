@@ -125,12 +125,13 @@ rendered, as an RFC 7807 problem document (`application/problem+json` when the c
   "title": "Not Acceptable",
   "status": 406,
   "detail": "None of the media types in the Accept header can be rendered. Supported: application/json, text/html.",
-  "supported": ["application/json", "text/html"]
+  "supported": ["application/json", "text/html"],
+  "instance": "/users/ada"
 }
 ```
 
 It is sent as `application/problem+json` only when the Accept header names it, otherwise as `application/json` (always so with
-`error_format = Azu::ErrorFormat::Legacy`). It is JSON
+`error_format` set to `Legacy` or `Envelope`, which do not change this body). It is JSON
 whatever the client accepts, since it just said it accepts nothing the response renders.
 
 An endpoint declared with a `Negotiable` response type (`Endpoint(Request, UserPage)`) refuses the
@@ -146,8 +147,9 @@ with `Azu::Negotiation.negotiate!` before doing anything.
 
 ### OpenAPI
 
-The document lists every media type of a negotiated response under the `200` response. The JSON one
-carries the response schema when the type is a `JSON::Serializable`; the others are described as strings.
+The document lists every media type of a negotiated response under the success response (`200`, or the endpoint's
+`success_status`). The JSON one carries the response schema when the type is a `JSON::Serializable`; the others are
+described as strings.
 
 ## Limits
 

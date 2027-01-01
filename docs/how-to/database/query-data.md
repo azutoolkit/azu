@@ -191,20 +191,23 @@ names = User.pluck(:name)                            # Array(DB::Any)
 pairs = User.pluck(:id, :name, as: {Int64, String})  # Array({Int64, String})
 first_name = User.pick(:name, as: String)
 admin_ids = User.where(role: "admin").ids            # Array(Int64)
-roles = User.distinct(:role, as: String)
+roles = User.distinct_values(:role, as: String)
 ```
 
 ## Aggregations
 
-`count`, `sum`, `average`, `minimum` and `maximum` run in the database. The model builder has no grouped aggregates:
-build the query on the schema and read tuples. With one admin and four other users:
+`count`, `sum`, `average`, `minimum` and `maximum` run in the database. After `group`, `grouped_count` and the other
+`grouped_*` methods return a value per group; the query builder of the schema returns tuples. With one admin and four
+other users:
 
 ```crystal
-total = User.count                                   # Int64
+total = User.count
 admin_count = User.where(role: "admin").count
 with_email = User.count(:email)
 oldest = User.maximum(:age)
 average_age = User.average(:age)
+
+User.group(:role).grouped_count(keys: String)        # => {"admin" => 1, "user" => 4}
 
 counts = AcmeDB.query.from(:users).select(:role).count(as: :total).group(:role).all(as: {String, Int64})
 counts                                               # => [{"admin", 1}, {"user", 4}]
@@ -223,7 +226,7 @@ busy_roles                                           # => [{"user", 4}]
 
 `joins` and `left_joins` take an association name declared with `belongs_to` or `has_many`; the join condition comes
 from the foreign key and the query still returns the model it started from. An association is a collection you can read
-or narrow: `where` on it returns a `CQL::Query`, so pass the model to `all`.
+or narrow with `where`, `order` and `limit`.
 
 A `scope` is a named, chainable query defined on the model (the four on `Post` above). Scopes compose with each other
 and with `where`, `order` and `limit`:
@@ -234,7 +237,7 @@ users_with_or_without_posts = User.query.left_joins(:posts).distinct.all
 
 user = User.find!(1_i64)
 posts = user.posts.to_a
-published = user.posts.where(published: true).all(Post)
+published = user.posts.where(published: true).all
 count = user.posts.count
 author = Post.find!(1_i64).user   # User?
 
@@ -246,7 +249,7 @@ Post.published.popular.count
 ## Eager loading
 
 Reading an association per record runs one query per record (the N+1 problem). `preload` loads the named association
-of all records with one extra query. It works for `has_many`, `has_one` and `belongs_to`:
+of all records with one extra query (two for `many_to_many`):
 
 ```crystal
 # N+1: one query for users, then one per user
@@ -307,7 +310,8 @@ end
 none of them run callbacks.
 {% endhint %}
 
-`delete_all` on a query loads the records and calls `delete!` on each, so their callbacks run:
+`update_all` on a query changes the rows that match and returns how many. `delete_all` on a query deletes them; when the
+model has destroy callbacks or `dependent:` associations, it loads the records and calls `delete!` on each, so they run:
 
 ```crystal
 exists = User.exists?(email: "alice@example.com")
@@ -325,7 +329,7 @@ User.find_in_batches(batch_size: 500) do |batch|
 end
 
 User.update_by({:role => "user".as(DB::Any)}, {:active => false.as(DB::Any)})
-User.update_all({:active => true.as(DB::Any)})
+User.where(role: "admin").update_all(active: true)
 User.delete_by!(role: "banned")
 User.where(active: false).delete_all
 ```

@@ -104,8 +104,7 @@ end
 {% hint style="warning" %}
 Spark reads the secret that signs the join tokens from `SPARK_SECRET` itself, so set `SPARK_SECRET` in production
 and staging. Without it, development and test use a random per-process secret (tokens do not survive a restart), and
-production and staging raise `Azu::Spark::ConfigurationError` the first time a token is signed or verified, not at
-boot.
+in production and staging `Azu::Spark.install` raises `Azu::Spark::ConfigurationError`, so the app does not boot.
 {% endhint %}
 
 Props given to `Spark.render` are checked at compile time against the `prop` declarations.

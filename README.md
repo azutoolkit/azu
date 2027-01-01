@@ -263,8 +263,10 @@ Features marked *opt-in* need their own `require`. The [full list](docs/explanat
 | Responses | Content negotiation, streaming and server-sent events, error classes and pages | [Response](docs/reference/api/response.md), [Streaming](docs/reference/api/streaming.md) |
 | Real-time | Channels, `PubSub` (memory or Redis), presence, Spark live views | [Channel](docs/reference/api/channel.md), [Presence](docs/reference/api/presence.md), [Spark](docs/explanation/spark-live-views.md) |
 | Templates | Jinja (Crinja), preloaded at boot outside development, form, link, asset, date, number, HTML and i18n helpers | [Helpers](docs/reference/templates/helpers.md) |
-| Security | CSRF, security headers, CORS, throttling, IP spoofing guard, session seam, secrets | [Handlers](docs/reference/handlers/built-in.md), [Env](docs/reference/configuration/env.md) |
-| Operations | Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown | [Cache](docs/reference/api/cache.md), [Shutdown](docs/how-to/deployment/graceful-shutdown.md) |
+| Security | Authentication, access rules and policies, CSRF, security headers, CORS, throttling, IP spoofing guard, session seam, secrets | [Auth](docs/reference/api/auth.md), [Handlers](docs/reference/handlers/built-in.md), [Env](docs/reference/configuration/env.md) |
+| Mail, files and jobs | Mailers and inbound mail (*opt-in* `azu/mail`, `azu/mailbox`), files on disk, S3 or Google Cloud Storage (*opt-in* `azu/storage`), a JoobQ bridge (*opt-in* `azu/joobq`) | [Mail](docs/reference/api/mail.md), [Storage](docs/reference/api/storage.md), [Jobs](docs/reference/api/joobq-bridge.md) |
+| AI | Endpoints as MCP tools (*opt-in* `azu/mcp`), agents as principals, typed answers from a model (*opt-in* `azu/ai`), durable runs with approvals (*opt-in* `azu/runs`) | [MCP tools](docs/reference/api/mcp.md), [AI](docs/reference/api/ai.md), [Runs](docs/reference/api/runs.md) |
+| Operations | Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown, HTTP/2 (*opt-in* `azu/http2`) | [Cache](docs/reference/api/cache.md), [Shutdown](docs/how-to/deployment/graceful-shutdown.md) |
 | Testing and docs | Test client (*opt-in* `azu/testing`), OpenAPI 3.1 from your contracts | [Testing](docs/reference/api/testing.md), [OpenAPI](docs/reference/api/openapi.md) |
 | Development | Dashboard (*opt-in* `azu/dev`), SQL and N+1 insight (*opt-in* `azu/cql`), `.env` loading (`Azu::Env.load_all`, which generated apps call before `require "azu"`), the [CLI](https://github.com/azutoolkit/azu_cli) | [CQL bridge](docs/reference/api/cql-bridge.md), [Azu::Env](docs/reference/configuration/env.md) |
 
@@ -321,7 +323,7 @@ The raw snapshot is committed: [report](benchmark/snapshots/2026-12-15-v1.5.3-cq
 - **Looking something up?** [Reference](docs/README.md#reference).
 - **Want the why?** [Concepts](docs/README.md#concepts), starting with [Everything in the box](docs/explanation/features.md).
 - **Want running code?** [Examples](docs/examples.md): the apps in `playground/` and how to start them.
-- **Upgrading?** [Migrate to 0.6](docs/how-to/migrate-to-0.6.md) and [breaking changes](docs/reference/breaking-changes.md).
+- **Upgrading?** [Migrate to 1.0](docs/how-to/migrate-to-1.0.md), [Migrate to 0.6](docs/how-to/migrate-to-0.6.md) and [breaking changes](docs/reference/breaking-changes.md).
 
 ## Status and compatibility
 

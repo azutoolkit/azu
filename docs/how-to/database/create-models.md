@@ -135,8 +135,8 @@ Model rules protect the table. Checks on incoming HTTP data belong to the reques
 that fails here, so keep both.
 
 `validate` takes the attribute and one or more predicates; `message:` overrides the default message. The predicates
-are `presence`, `required`, `size`, `match`, `gt`, `gte`, `lt`, `lte`, `eq`, `in`, `exclude`, `confirmation` and
-`accept` (see the [validations reference](../../reference/database/validations.md)):
+are `presence`, `required`, `size`, `match`, `gt`, `gte`, `lt`, `lte`, `eq`, `in`, `exclude`, `confirmation`, `accept`
+and `uniqueness` (see the [validations reference](../../reference/database/validations.md)):
 
 ```crystal
 class User
@@ -150,31 +150,18 @@ user.valid?                          # => false
 user.errors.map(&.message)           # => ["name must have a size of 2..100", "must be an email address"]
 ```
 
-A predicate fails for `nil`, so `validate :age, gt: 0` also rejects a user without an age.
+A predicate fails for `nil`, so `validate :age, gt: 0` also rejects a user without an age; add `allow_nil: true` to
+accept one.
 
 ### Check uniqueness and answer 422
 
-There is no uniqueness rule. Check it in a
-[custom validator](../../reference/database/validations.md#custom-validators) attached with `use`. `valid_or_422!`
-(from `azu/cql`) runs the validations and returns the record, or raises `Azu::Response::ValidationError`, which the
-`Rescuer` renders as the same `422` a request-contract failure gets:
+`uniqueness: true` looks for another row with the same value. `valid_or_422!` (from `azu/cql`) runs the validations and
+returns the record, or raises `Azu::Response::ValidationError`, which an endpoint answers as the same `422` a
+request-contract failure gets:
 
 ```crystal
-class UniqueEmail < CQL::ActiveRecord::Validations::CustomValidator
-  def initialize(@record : User)
-  end
-
-  def valid? : Array(CQL::ActiveRecord::Validations::Error)
-    errors = [] of CQL::ActiveRecord::Validations::Error
-    if @record.new_record? && User.exists?(email: @record.email)
-      errors << CQL::ActiveRecord::Validations::Error.new(:email, "has already been taken")
-    end
-    errors
-  end
-end
-
 class User
-  use UniqueEmail
+  validate :email, uniqueness: true, message: "has already been taken"
 end
 
 User.new("Alice", "alice@example.com").valid_or_422!.save!
@@ -187,12 +174,11 @@ rescue ex : Azu::Response::ValidationError
 end
 ```
 
-`save` and `save!` raise `CQL::ActiveRecord::Validations::ValidationError` for an invalid record; `save` returns
-`false` only when a callback halts it.
+`save` returns `false` for an invalid record, and `save!` raises `CQL::ActiveRecord::Validations::ValidationError`.
 
 {% hint style="warning" %}
-The uniqueness check races: two requests can pass it at the same time, so the `unique: true` column is the last line
-of defence; rescue the database error it raises as well.
+The uniqueness check races: two requests can pass it at the same time, so keep the `unique: true` column as well. When the
+index refuses the second row, `save` and `save!` report it as the error of the rule.
 {% endhint %}
 
 ## Associations
@@ -225,7 +211,7 @@ end
 
 user = User.find!(1_i64)
 user.posts.to_a                      # => Array(Post), loaded lazily
-user.posts.where(title: "Hello").all(Post)
+user.posts.where(title: "Hello").all
 user.profile                         # => Profile?
 Post.find!(1_i64).user               # => User? (belongs_to is optional unless you pass optional: false)
 ```
@@ -234,8 +220,8 @@ Pass `foreign_key:` on `has_many` and `has_one`: without it CQL guesses `<model_
 `dependent:` (`:destroy`, `:delete_all`, `:nullify`, `:restrict_with_error` for `has_many`; `:destroy`, `:delete`,
 `:nullify` for `has_one`) is applied by `delete!`, in the same transaction as the parent's own delete. A
 foreign key created with `references :user, on_delete: :cascade` in a migration (see
-[Run migrations](run-migrations.md#create-a-table)) also covers rows deleted with plain SQL. `preload` works for
-`has_many`, `has_one` and `belongs_to`.
+[Run migrations](run-migrations.md#create-a-table)) also covers rows deleted with plain SQL. `preload` loads an
+association for many records at once (see [Query data](query-data.md#eager-loading)).
 
 ### Many to many
 
@@ -280,8 +266,8 @@ post.tags_count                      # => Int64
 ## Callbacks
 
 The callbacks are `before_validation`, `after_validation`, `before_save`, `after_save`, `before_create`,
-`after_create`, `before_update`, `after_update`, `before_destroy` and `after_destroy`. Each takes the name of a method;
-a method that returns `false` stops the operation:
+`after_create`, `before_update`, `after_update`, `before_destroy`, `after_destroy`, `after_commit` and `after_rollback`.
+Each takes the name of a method; a `before_*` method that returns `false` stops the operation:
 
 ```crystal
 class User
@@ -378,7 +364,8 @@ User.new("Alice", "alice@example.com").to_json
 # => {"destroyed":false,"name":"Alice","email":"alice@example.com"}
 ```
 
-`nil` fields are left out, and the model's own `destroyed` flag is included. An Azu endpoint usually returns a
+`nil` fields are left out, and the model's own `destroyed` flag is included. `to_json` does not compile on a model that
+declares a `has_many` association, so keep this for models without one. An Azu endpoint usually returns a
 response object built from the model instead; `Azu::CQL::FromModel` builds it from the model's fields (see
 [CQL bridge](../../reference/api/cql-bridge.md#model-to-response)).
 

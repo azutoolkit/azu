@@ -13,7 +13,6 @@ Run Crystal test specifications.
 - `--unit` - Run unit tests only
 - `--verbose` - Show detailed output
 - `--fail-fast` - Stop on first failure
-- `--coverage` - Generate coverage report
 
 ## Examples
 ```
@@ -30,12 +29,15 @@ When this skill is invoked:
 
 1. **Default (no arguments):** Run all specs
    ```bash
-   crystal spec
+   scripts/run_specs.sh
    ```
+   This is what CI runs. `crystal spec` runs them in one program, which needs more than 16 GB of memory. Specs that need
+   Redis, or PostgreSQL (`AZU_TEST_PG_URL`), are skipped without it. Simulator specs need a flag:
+   `crystal spec -Dazu_sim spec/azu/sim`.
 
 2. **With specific files:** Run those files
    ```bash
-   crystal spec spec/azu/router_spec.cr spec/azu/endpoint_spec.cr
+   crystal spec spec/azu/router_spec.cr spec/azu/cache_spec.cr
    ```
 
 3. **With `--tag`:** Run tagged tests
@@ -73,6 +75,8 @@ When this skill is invoked:
   - `security_spec.cr` - CSRF, CORS, security
   - `static_files_spec.cr` - File serving
   - `performance_spec.cr` - Benchmarks
+  - `wire_spec.cr` - Requests over a real socket
+- **Browser tests:** `spec/browser/run.sh` (Playwright), not part of `crystal spec`
 
 ## Output Handling
 

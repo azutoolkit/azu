@@ -11,7 +11,7 @@ category. A person with the `approver` role decides, and the money goes out once
 [`playground/agentic_app/`](https://github.com/azutoolkit/azu/tree/master/playground/agentic_app); this tutorial walks
 through it file by file:
 
-- three MCP tools, reachable only with an agent's token, and only for an agent that acts for a person;
+- three MCP tools, reachable only with an agent's token; filing and withdrawing need an agent that acts for a person;
 - a durable run that asks the model once, waits for a person, pays, and undoes its work when a later step fails;
 - a page that shows the expense's state live;
 - specs that send the request contract's edge cases, check the run and the access rules without running them, and a
@@ -94,8 +94,8 @@ end
 
 `require_delegation` lets an agent in only when it acts for a person who gave it the `expenses:submit` scope. An
 agent that acts for nobody gets `403`. The expense belongs to that person (`Expenses.person`: the agent's
-`delegator`), and `visible!` answers 404 for an expense of someone else. `expenses_get` and `expenses_withdraw` are
-built the same way. See [Agents](../reference/api/agents.md).
+`delegator`), and `visible!` answers 404 for an expense of someone else, unless an approver asks. `expenses_withdraw` is
+built the same way. `expenses_get` changes nothing and has no `require_delegation`. See [Agents](../reference/api/agents.md).
 
 The decision is not a tool. `humans_only!` keeps every agent out, delegated or not, and `require_role :approver`
 keeps out the people who are not approvers:

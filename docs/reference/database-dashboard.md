@@ -9,7 +9,8 @@ with the request that ran them, slow queries, query patterns, transactions and c
 section shows the rows of each table and has a read-only [SQL editor](#sql-editor). The dashboard comes with `require "azu/dev"`; the statements come from an integration that records into
 `Azu::QueryStore`. For CQL that is `require "azu/cql"`, which subscribes to CQL's events and does not wrap or patch
 CQL; another ORM can record into the same store. Azu core does not depend on CQL. The tab is not a production query
-log: the store records in every environment, but the dashboard and its SQL editor serve in development only.
+log: statements are recorded in development, test and pipeline unless `database.instrument?` says otherwise, and the
+dashboard and its SQL editor serve in development only.
 
 The CQL setup lives in one initializer of your app, which configures CQL with its own `configure` and attaches the
 dashboard:
@@ -60,14 +61,17 @@ out like this is [`playground/azu_cql_postgres`](https://github.com/azutoolkit/a
 | --- | --- | --- |
 | `configure { \|c\| ... }` | `::CQL::Configure::Config` | Installs the instrumentation, then forwards to `CQL.configure` |
 | `schema(name = :app, uri = nil, lazy = nil, driver = nil) { ... }` | `::CQL::Schema` | Defines a schema, installs the instrumentation and attaches it; see [Schema connections](#schema-connections) |
+| `config`, `reset_config!` | `::CQL::Configure::Config`, `Nil` | CQL's configuration, and back to its defaults |
 | `attach(schema)` | `::CQL::Schema` | Attaches an existing schema: the pool card and the Browse section use it |
 | `attach { AppDB }` | `Nil` | The same for a schema defined later; the block runs the first time the dashboard needs it |
 | `verify!(schema)` | `::CQL::Schema` | Runs `SELECT 1`; raises `Azu::CQL::VerificationError` naming the redacted URL when the database cannot be reached |
 | `health_check(schema, timeout = 2.seconds)` | `Proc(Bool)` | A check for `Azu::Handler::HealthCheck` |
+| `ping(schema, timeout = 2.seconds)` | `Bool` | Whether the database answers `SELECT 1` in time |
 | `engine(schema)` | `::CQL::Postgres::AsyncEngine?` | The native PostgreSQL engine behind a schema, `nil` on crystal-db's pool |
 | `transaction(schema) { ... }` | | Runs the block in `schema.transaction`; its statements show as one transaction in the tab |
 | `request_cache_stats` | `Azu::CQL::RequestCacheStats?` | The repeated-query counts of the request being served by `Middleware.new(query_cache: true)`; see [Repeated queries per request](api/cql-bridge.md#repeated-queries-per-request) |
 | `track(schema)`, `untrack(schema)`, `shutdown` | `Nil` | The schemas whose pools `Azu.shutdown` closes (`schema` and `attach` track for you) |
+| `tracked_schemas`, `close(schema)` | `Array(::CQL::Schema)`, `Nil` | Those schemas; `close` closes the pool of one |
 | `Instrumentor.install`, `Instrumentor.uninstall`, `Instrumentor.installed?` | | The `CQL::Telemetry` subscribers (named `azu.dashboard`); installing twice replaces them |
 
 CQL's types are also reachable under the Azu namespace (`Azu::CQL::Schema`, `Azu::CQL::ActiveRecord::Model`, ...), so
@@ -105,8 +109,10 @@ The abstract class an integration subclasses for the pool card and the Browse se
 | `read_only(sql : String, limit : Int32)` | `{Array(String), Array(Array(String?))}` | Runs the statement, which was already checked, in a transaction that is always rolled back; at most `limit` rows, values as text, `nil` for NULL |
 | `read_only(sql : String, params : Array(DatabaseAdapter::Value), limit : Int32)` | the same | Optional; the same with bound values (`String \| Int64 \| Float64 \| Bool`), which filtering the rows of a table needs. The default hands a statement without values to the method above and raises `NotImplementedError` for one with values |
 | `pool` | `PoolSnapshot?` | `PoolSnapshot.new(open, idle, in_flight, max)` |
-| `dialect` | `String` | Picks the EXPLAIN syntax: `"sqlite"`, `"postgres"`, anything else gets plain `EXPLAIN` |
-| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references)`, with `Column.new(name, type, null, primary, unique)`; `unique` is `false` when left out. `nil`, the default, means that the adapter cannot say |
+| `dialect` | `String` | `"sqlite"`, `"postgres"` or `"mysql"`: how statements are checked, names quoted and values bound, and the EXPLAIN syntax (`"sqlite"` and `"postgres"` have their own, anything else gets plain `EXPLAIN`) |
+| `tables` | `Array(Table)?` | Optional; what the application declares, for the tables of the Browse section and the [Catalog tab](dev/azu-dev.md#catalog): `Table.new(name, columns, references, indexes)`, with `Column.new(name, type, null, primary, unique)`; `unique` is `false` when left out. `nil`, the default, means that the adapter cannot say |
+| `models` | `Array(Model)?` | Optional; the models the [CQL Runner](dev/azu-dev.md#tools) suggests |
+| `schema_snapshot` | `JSON::Any?` | Optional; metadata of the declared schema |
 | `adapter_name`, `connection_source` | `String?` | Optional; shown on the pool card |
 
 ## Options
@@ -184,8 +190,8 @@ Bound values often hold passwords and personal data, so the tab keeps them out b
 
 ### Slow queries
 
-A statement at or over `database.slow_query_ms` is counted on the Slow queries card and logged once at warn level, in
-every environment, with up to 300 characters of its SQL:
+A statement at or over `database.slow_query_ms` is counted on the Slow queries card and logged once at warn level,
+wherever `database.instrument?` is on, with up to 300 characters of its SQL:
 
 ```text
 2026-10-26T15:11:34.843183Z   WARN - Azu: Slow query (447.0ms, limit 50.0ms) in SlowEndpoint: WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 1500000) SELECT count(*) FROM c
@@ -227,8 +233,8 @@ you click it. In a result of the SQL editor they are read, since you asked for t
 under an ordinary name is shown like any other value.
 
 The browser posts `{"table": "posts", "sort": "title", "desc": true, "page": 2, "filters": [{"column": "id", "op": ">", "value": "9"}],
-"reveal": []}` to `{path}/data`; only `table` is needed. The answer has `columns`, `rows`, `hidden`, `page`, `more`,
-`total` (`null` above 10,000) and `sql`. Table and column names must be declared ones and are quoted; values are bound.
+"reveal": []}` to `{path}/data`; only `table` is needed. The answer has `table`, `columns`, `rows`, `hidden`, `page`, `more`,
+`total` (`null` above 10,000), `sql` and `duration_ms`. Table and column names must be declared ones and are quoted; values are bound.
 A name or value it cannot use gets `422` with an `error`; who may ask is decided as for the SQL editor.
 
 ### SQL editor
@@ -280,7 +286,7 @@ Outside development the dashboard passes `{path}/sql` and `{path}/data` on like 
   An existing schema can be attached directly: `Azu::CQL.attach(AppDB)`.
 * **Which URL?** In order: the `uri` argument of `Azu::CQL.schema`, `CQL.config.db` once it has been set, then
   `database.uri`. With none of them `Azu::CQL.schema` raises. The adapter comes from the scheme (`postgres://`,
-  `postgresql://`, `mysql://`, `sqlite3://`; anything else raises).
+  `postgresql://`, `cockroachdb://`, `mysql://`, `sqlite3://`; anything else raises).
 * **Pool settings.** When the URL comes from `CQL.config`, `c.pool.size`, `c.pool.max_idle_size` and `c.pool.checkout_timeout`
   are appended to it as crystal-db parameters (`max_pool_size`, ...). Parameters already in the URL always win.
   Azu does not use `CQL.config.full_db_url`, which also injects SSL, authentication and retry settings:

@@ -115,7 +115,7 @@ module Azu
       end
 
       # Gives this handle back. The pool closes with its last handle (see `Azu::Redis.acquire`), after which the
-      # client raises `Pool::ClosedError`. Closing twice does nothing.
+      # client raises `Redis::ClosedError`. Closing twice does nothing.
       def close : Nil
         callback = @close_lock.synchronize { @on_close.tap { @on_close = nil } }
         callback.try(&.call)

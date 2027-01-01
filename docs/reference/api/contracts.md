@@ -159,8 +159,8 @@ it "answers what SignUpRequest says" do
 end
 ```
 
-A `match:` pattern is not generated from: a case that breaks it is labelled invalid. Fields of other types keep
-their one sample value.
+A `match:` pattern is not generated from: a case that breaks it is labelled invalid. A boolean is sent as
+both values, an array empty and with one item. Fields of other types keep their one sample value.
 
 ## Options
 
@@ -203,6 +203,7 @@ their one sample value.
   the spacing or the line breaks of a block does not change its hash; adding or removing parentheses does.
 - The compiler refuses:
   - a contract on a method the type does not define as an instance method;
+  - an `expects` block with parameters;
   - an `ensures` block with more than two parameters, or with two and no `old:`;
   - a `mode:` other than `:check`, `:log` and `:off`;
   - an `invariant` that names no method on a type with no other contract;

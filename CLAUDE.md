@@ -13,7 +13,7 @@ Azu is a high-performance, type-safe web framework for Crystal that emphasizes d
 ```bash
 # Build
 shards install              # Install dependencies
-shards build                # Build targets from shard.yml
+crystal build src/azu.cr --no-codegen  # Type-check the library (shard.yml has no targets, so `shards build` fails)
 crystal build playground/example_app.cr  # Build example app
 
 # Test
@@ -25,12 +25,11 @@ crystal spec -Dazu_sim spec/azu/sim  # Simulator specs (empty without the flag)
 
 # Lint & Format
 crystal tool format         # Format code
-crystal tool format --check # Check formatting (CI)
+crystal tool format --check --exclude lib --exclude playground/lib --exclude website # Check formatting (CI)
 crystal run lib/ameba/bin/ameba.cr -- ./src  # Static analysis, as CI's Lint step runs it
 
 # Documentation
-crystal docs                # Generate API documentation
-crystal docs --output=docs/api  # Custom output directory
+crystal docs src/azu.cr --output=bin/api-docs  # Generate API documentation (without --output it writes into docs/; bin/ is git-ignored; without the file it fails on the opt-in modules)
 
 # Development
 crystal run playground/example_app.cr  # Run example app
@@ -40,7 +39,9 @@ crystal run playground/example_app.cr  # Run example app
 
 ```
 src/azu/
-├── azu.cr              # Core module & startup
+├── (../azu.cr)         # src/azu.cr: the `Azu` module, the facade over `App.default`; requires the core
+├── configuration.cr    # Azu::Configuration: every setting with its variable and boot checks; the configuration classes of the server limits, uploads, WebSockets, ... are here too
+├── environment.cr      # Azu::Environment (`CRYSTAL_ENV`)
 ├── env.cr              # Azu::Env: `.env` loading, typed ENV accessors, `secret` (random outside the strict environments, error inside: production and staging by default, `AZU_STRICT_ENVS`), `require_at_boot` (names `App#start` checks before binding); standalone (`require "azu/env"`), no work at require time (`.env` files skip the CLI's denylist, i.e. LD_*/PATH/HOME/CRYSTAL_*/GIT_*/compiler and *FLAGS/proxy/cert/locale/TZ names, ... unless `unsafe: true`; `secret` warns once on the random fallback). Inside the app the rule is `Azu.strict_environment?` (CRYSTAL_ENV or `config.env`)
 ├── infrastructure.cr   # `Azu.infrastructure do database :main, url: "DATABASE_URL", engine: :postgres; redis ...; secret ... end`: a macro (literals only: Flint and the CLI read it from the source, so keep the three words and `url:`/`engine:`) into Infrastructure.resources; each variable goes to `Env.require_at_boot`, `check_boot!` refuses an address of another kind, catalog section `infrastructure`; docs/reference/configuration/infrastructure.md
 ├── clock.cr            # Azu::Clock: the time source for TTLs, windows and token lifetimes; Clock::Fake + `with_fake_clock` in specs
@@ -59,16 +60,24 @@ src/azu/
 ├── runs/               # Opt-in durable runs (`require "azu/runs"`, entry point runs/runs.cr; needs joobq ~> 0.9 and Redis): JoobQ Pro workflows (`require "joobq/pro"`) with `Runs.define` (the workflow DSL plus `approval`, approval.cr: a `wait_for` on `approval-<step>` and a `<step>-decision` step that fails the run on a no), Actor (who started it: search attributes `azu_actor`/`azu_agent`/`azu_delegator`/`azu_request`), Context (`Runs.current` in an activity; each attempt in a RequestContext and JobStore queue `runs`), `start`/`approve` (an agent never approves; `by:` is an Access::Requirement)/`status`/`list`/`cancel`/`wait`/`output` (visible to the actor, its delegator, `config.visible`), `worker`, Status (names, states, errors: no values), memo.cr (`Runs.memo(key) { }`: a step's answer kept per run, step and key in a Redis hash (`config.memo_ttl`), replayed on a retry); `Instrumentation.runs` (the 50 newest as `RunRow`s, the `runs` section of `azu dev`'s telemetry); not simulated; docs/reference/api/runs.md
 ├── mcp/                # Opt-in MCP tools (`require "azu/mcp"`, entry point mcp/mcp.cr): `mcp_tool` endpoint macro, Catalog (tools from routes, input/output schema from the OpenAPI contracts), Server (JSON-RPC: initialize, ping, tools/list, tools/call), envelope.cr + modern.cr (protocol 2026-07-28 on the same path: no handshake, each request's `_meta` and `Mcp-*` headers checked, `server/discover`, `on_client`), client_confirm.cr (`client_confirm`: a `confirm: true` call asks in the agent's client with a signed, single-use `requestState`, `MCP_SECRET`; no proof that a person agreed), Invocation (a call dispatched through the router with the caller's principal), Handler (Streamable HTTP POST, Origin check, `approval` for `confirm: true`), tasks.cr (`require "azu/mcp/tasks"`: `mcp_tool task: true` calls run as the azu/runs run `azu-mcp-call`, as a `Runs::Snapshot` of the caller, never its token; `tasks/get|result|cancel|list` bound to the caller, and the tasks extension of 2026-07-28 (`extension_task`: the server decides, `tasks/get` brings the result); `confirm: true` waits at the approval `confirm`); docs/reference/api/mcp.md
 ├── openapi/            # Azu::OpenAPI: OpenAPI 3.1 document from Endpoint contracts + Handler (docs/reference/api/openapi.md)
-├── endpoint.cr         # Type-safe request handlers
+├── handler/endpoint.cr # Azu::Endpoint: type-safe request handlers; answers a broken contract and a `Response::Error` raised in `call` itself (`Rescuer` gets the rest)
+├── declared_endpoints.cr  # The routes of the verb macros, kept until `App.default` reads its router
+├── hygiene.cr          # `config.hygiene`: body size (413), content type (415), JSON body checks, strict request ids
+├── server_limits.cr    # The connection limit and the clocks that end slow requests
+├── error.cr + error_format.cr  # Azu::ErrorContext; how errors are written for JSON clients (`Problem`, `Envelope`, `Legacy`)
 ├── request.cr          # Request contracts with validation
 ├── response.cr         # Response objects & error classes
 ├── response/           # Negotiable (Accept), Stream, EventStream (SSE), NotAcceptable
 ├── negotiation.cr      # Accept parsing & format selection
 ├── channel.cr          # WebSocket channel handlers; `send` queues into channel/outbox.cr (one writer fiber per connection, `websocket.outbox_capacity`); `Channel::Messages` (channel/messages.cr) is the opt-in typed layer: `message "say", Say` reads `{type, payload, ref}` frames as `Azu::Request` contracts
 ├── presence.cr + presence/  # Azu::Presence: who is in a topic across nodes (Tracker, Store::Memory/Redis, Tracked channel module)
+├── pub_sub.cr + pub_sub/  # Azu::PubSub: topics shared by channels and components (Memory, Redis)
+├── session_adapter.cr  # Azu::SessionAdapter: how templates and CSRF read an app's session library
+├── log_format.cr, log_text.cr, log_budget.cr  # Azu::AsyncLogging and the log format; text of a client made safe for a log line; a cap on lines per second
+├── redaction.cr        # Azu::Redaction: what the dashboard's stores keep outside development
 ├── spark.cr            # Real-time component system
 ├── spark/client/azu_spark.js  # GENERATED minified Spark client; edit js/azu-spark.js, then `npm run build` in js/
-├── component.cr        # Static markup components (`Azu::Component`)
+├── component.cr + markup.cr  # Static markup components (`Azu::Component`) and the HTML DSL they share with Spark
 ├── cache.cr            # Multi-store caching (Memory/Redis)
 ├── redis.cr + redis/   # Azu::Redis: the one Redis pool/config/retry that cache, pubsub and presence share
 ├── params.cr           # Parameter extraction & uploads
@@ -104,6 +113,7 @@ src/azu/
 │   ├── performance_monitor.cr  # Handler::PerformanceMonitor
 │   ├── performance_reporter.cr # Log/JSON reporters
 │   ├── development_tools.cr    # Profiler, memory leak detector
+│   ├── dashboard_snapshot.cr   # Dev::DashboardSnapshot: what the dashboard page shows, collected once per page
 │   ├── telemetry.cr            # Dev::Telemetry: 1 Hz JSON snapshots to azu dev's dashboard over AZU_TELEMETRY_SOCKET (`dashboard_export.cr` is its `dashboard` section: mail deliveries from `MailStore` under `mailers`, the flags under `flags`, the handler chain with a note per Azu handler under `pipeline`: `DashboardSnapshot::PIPELINE_NOTES`, which the Routes tab's flowchart draws too: `pipeline_mermaid` is its Mermaid source, drawn by `drawCharts` in dashboard.js with `dev_dashboard/vendor/mermaid.min.js` (MIT, 3.5 MB, served by the handler at `<path>/mermaid.js`; replace the file to update it))
 │   ├── dev_dashboard.cr        # Handler::DevDashboard (also /errors/<id>, errors.json)
 │   ├── error_store.cr          # ErrorStore: server errors kept for the Errors tab (fed by Instrumentation.on_exception)
@@ -129,8 +139,8 @@ src/azu/
 │   ├── dashboard_pages.cr      # Handler::DashboardPages: the read-only pages `Handler::DevDashboard` and the remote server share
 │   ├── remote/                 # Opt-in remote dashboard (`require "azu/dev/remote"`, entry point remote/remote.cr, loaded by dev/remote.cr: Crystal finds `x/x.cr` of a shard for the first level only, so a nested entry point needs a file of its own (`spec/azu/shard_paths_spec.cr`); `REMOTE_DASHBOARD_PEOPLE`, or `REMOTE_DASHBOARD_ENABLED=true`): `App#start` also binds a private listener on a thread of its own; approvals.cr (`Approvals`: who decides), signed_approvals.cr (the default: documents signed with SSH keys of the people listed in the config or in `REMOTE_DASHBOARD_ASKERS`/`_APPROVERS`, no server; `REMOTE_DASHBOARD_PEOPLE` without approvers lets them in on an `Entry` they sign themselves; the CLI writes the same documents, so change both), oauth_approvals.cr (introspection, believed 15 s, fail closed), ssh_signature.cr + ed25519.cr (OpenSSH signatures, hardware keys too; vectors in spec/fixtures/sshsig), dpop_proof.cr (the proof of each request, without authly), sessions.cr (audited start and end, `Observation.watch`), content_policy.cr (the page's scripts by hash: a new `script { raw ... }` goes in its list), server.cr (an allowlist of pages, 404 for the rest); docs/reference/dev/remote-dashboard.md
 │   └── dev_dashboard_component.cr + dev_dashboard/  # The dashboard page and its sections
-└── helpers/            # Template helpers DSL
-    ├── helpers.cr      # Main require & DSL macros
+├── helpers.cr          # Main require & DSL macros of the template helpers
+└── helpers/            # Template helpers
     ├── registry.cr     # Thread-safe helper registration
     ├── context.cr      # HTTP context for templates
     ├── i18n.cr         # Internationalization system
@@ -292,18 +302,15 @@ end
 
 ### Integration Tests
 
-- Spawn example app in background
-- Use HTTP client for real requests
-- Kill process on suite completion
+- `spec/integration/` calls handler chains with a hand-built context (`IntegrationHelpers`)
+- For real requests bind an `HTTP::Server` on a free port (`bind_unused_port`) and use an HTTP client (`wire_spec.cr`)
 
 ### Test Helpers
 
 ```crystal
 include IntegrationHelpers  # Context creation utilities
 
-def create_context(method : String, path : String, body : String? = nil)
-  # Helper for creating HTTP context
-end
+context, io = create_context("POST", "/users", headers, body) # io receives the response
 ```
 
 ## Performance Considerations
@@ -340,7 +347,7 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
 | -------------- | ------------------------ |
 | schema         | Type-safe validation     |
 | crinja         | Jinja2 template engine   |
-| redis ~> 2.9.0 | Caching & sessions       |
+| redis ~> 2.9.0 | Cache, pub/sub, presence, throttle |
 
 ## CI/CD Notes
 
@@ -379,8 +386,8 @@ The dev dashboard, performance monitor, profiler and reporter live in `src/azu/d
 
 1. Create handler in `src/azu/handler/`
 2. Implement `call(context)` method
-3. Chain with `next.try &.call(context)`
-4. Add to handler pipeline in configuration
+3. Chain with `call_next(context)`
+4. Add it to the array given to `start` (`defaults: true` puts it inside the default stack)
 
 ### Adding a Component
 
@@ -459,7 +466,7 @@ See `docs/reference/templates/helpers.md` for full documentation.
 
 ```crystal
 Azu.configure do |config|
-  config.env = Environment::Development
+  config.env = Azu::Environment::Development
   config.template_hot_reload = true
 end
 ```

@@ -121,7 +121,8 @@ module Azu
       # The largest urlencoded body read for the token by default (`max_form_size`).
       FORM_SIZE_LIMIT = 1_048_576_u64
 
-      # The body is over `upload.max_file_size`: answered with 413, never buffered past the limit.
+      # The body is over `max_form_size` or `upload.max_file_size`, or has too many pairs (`upload.max_params`): answered
+      # with 413, never buffered past the limit.
       private class BodyTooLarge < Exception
       end
 
@@ -697,7 +698,7 @@ module Azu
       end
 
       # Extract token from form data. Only a body that carries the token in a form is read, and never past
-      # `upload.max_file_size` (`BodyTooLarge`); the endpoint still gets the whole body afterwards.
+      # `max_form_size` or `upload.max_file_size` (`BodyTooLarge`); the endpoint still gets the whole body afterwards.
       private def extract_token_from_form(context : HTTP::Server::Context) : String?
         content_type = context.request.headers["Content-Type"]?.try(&.downcase)
         return unless content_type

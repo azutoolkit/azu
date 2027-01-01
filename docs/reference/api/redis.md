@@ -59,7 +59,8 @@ config.redacted_url # => "rediss://:***@redis.internal:6380/2"
 
 A malformed number raises an `ArgumentError` that names the variable and not its value. The subsystems add their own
 URL variable in front of `REDIS_URL`: `PUBSUB_REDIS_URL` for PubSub, and `PRESENCE_REDIS_URL`, then
-`PUBSUB_REDIS_URL`, for Presence. With none of them set, `REDIS_URL` is used, then
+`PUBSUB_REDIS_URL`, for Presence; `THROTTLE_REDIS_URL` for the Redis store of `Handler::Throttle`, and
+`FEATURES_REDIS_URL` for that of [feature flags](features.md). With none of them set, `REDIS_URL` is used, then
 `redis://localhost:6379/0`.
 
 {% hint style="warning" %}
@@ -196,8 +197,8 @@ late reply would answer the next command. A server error reply and a pool timeou
 
 ### Shutdown
 
-`Azu.shutdown` stops Spark, then Presence, then PubSub, then calls `Azu::Redis.shutdown`, which closes every
-shared pool (only the async log pipeline is flushed after it). The order matters: Presence's departures are published through PubSub, which needs the pool. A closed
+`Azu.shutdown` stops Spark, then Presence, then PubSub, runs the `Azu.on_shutdown` hooks, then calls
+`Azu::Redis.shutdown`, which closes every shared pool (only the logs are flushed after it). The order matters: Presence's departures are published through PubSub, which needs the pool. A closed
 client raises `Azu::Redis::ClosedError`.
 
 ### Instrumentation

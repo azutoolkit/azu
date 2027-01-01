@@ -169,6 +169,8 @@ Generates an email input:
 {{ email_field("user", "email", required=true) }}
 ```
 
+`email_field`, `password_field` and `number_field` take the parameters of [`text_field`](#text_field).
+
 ### password_field
 
 Generates a password input:
@@ -196,7 +198,8 @@ Generates a textarea:
 {{ textarea("post", "content", rows=5, cols=40) }}
 ```
 
-Additional parameters: `rows`, `cols`
+Parameters: `object`, `attribute`, `value`, `placeholder`, `class`, `id`, `required`, `disabled`, `readonly`, `rows`, `cols`,
+`data`
 
 ### hidden_field
 
@@ -205,6 +208,8 @@ Generates a hidden input:
 ```jinja
 {{ hidden_field("user", "id", value=user.id) }}
 ```
+
+Parameters: `object`, `attribute`, `value`, `id`
 
 ### checkbox
 
@@ -215,7 +220,7 @@ Generates a checkbox, preceded by a hidden input with the value `0` so an unchec
 {{ checkbox("user", "newsletter", label="Subscribe to newsletter") }}
 ```
 
-Additional parameters: `value` (default `"1"`), `checked`, `label`, `class`, `id`, `disabled`. It takes no `required`.
+Additional parameters: `value` (default `"1"`), `checked`, `label`, `class`, `id`, `disabled`, `data`. It takes no `required`.
 
 ### radio_button
 
@@ -226,7 +231,7 @@ Generates a radio button:
 {{ radio_button("user", "role", value="user", label="Regular User", checked=true) }}
 ```
 
-Additional parameters: `value`, `checked`, `label`
+Additional parameters: `value`, `checked`, `label`, `class`, `id`, `disabled`, `data`
 
 ### select_field
 
@@ -244,10 +249,13 @@ Generates a select dropdown:
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `options` | array | `[]` | Array of {value, label} objects |
+| `options` | array | `[]` | Array of `{value, label}` objects (with `disabled` too, when needed), or of plain values |
 | `selected` | string | `nil` | Pre-selected value |
-| `include_blank` | string | `nil` | Blank option text |
-| `multiple` | bool | `false` | Allow multiple selection |
+| `include_blank` | string or bool | `nil` | Text of a first option with an empty value; `true` leaves the text empty |
+| `multiple` | bool | `false` | Allow multiple selection; the field is named `object[attribute][]` |
+| `required`, `disabled` | bool | `false` | The attributes of the same name |
+| `class`, `id` | string | `nil` | CSS class and element ID |
+| `data` | hash | `nil` | Data attributes |
 
 ### label_tag
 
@@ -257,6 +265,8 @@ Generates a label element:
 {{ label_tag("user_email", "Email Address") }}
 ```
 
+Parameters: `for_field`, `text`, `class`, `id`
+
 ### submit_button
 
 Generates a submit button:
@@ -264,6 +274,8 @@ Generates a submit button:
 ```jinja
 {{ submit_button("Create Account", class="btn btn-primary") }}
 ```
+
+Parameters: `text` (default `"Submit"`), `class`, `id`, `disabled`, `name`, `value`, `data`
 
 ---
 
@@ -296,7 +308,9 @@ pass.
 
 ### button_to
 
-Generates a form with a submit button (for non-GET actions):
+Generates a form with a submit button (for non-GET actions). The form carries the request's CSRF token as a hidden
+`_csrf` field (no field when the render has no [`csrf_token`](#request-variables)), and PUT, PATCH and DELETE add a hidden
+`_method` field:
 
 ```jinja
 {{ button_to("Delete", "/users/1", method="delete", confirm="Are you sure?") }}
@@ -309,7 +323,8 @@ Generates a form with a submit button (for non-GET actions):
 | `text` | string | `""` | Button text |
 | `href` | string | `""` | Action URL |
 | `method` | string | `"post"` | HTTP method |
-| `class` | string | `nil` | CSS class |
+| `class` | string | `nil` | CSS class of the button |
+| `id` | string | `nil` | Element ID of the button |
 | `confirm` | string | `nil` | Confirmation message |
 | `disabled` | bool | `false` | Disable button |
 | `data` | hash | `nil` | Data attributes |
@@ -514,7 +529,7 @@ Generates anchor tags for any endpoint:
 
 ```jinja
 {{ link_to_get_users("Users", params={'page': '2', 'per_page': '10'}) }}
-{# Output: <a href="/users?page=2&per_page=10">Users</a> #}
+{# Output: <a href="/users?page=2&amp;per_page=10">Users</a> #}
 
 {{ link_to_get_user("View User", id="123", params={'tab': 'profile'}) }}
 {# Output: <a href="/users/123?tab=profile">View User</a> #}
@@ -678,6 +693,19 @@ Filter that returns the asset URL:
 {{ "images/logo.png" | asset_path }}  {# e.g., "/assets/images/logo.png" #}
 ```
 
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `prefix` | string | the asset prefix | Replaces the prefix for this path |
+| `version` | string | the asset version | Appended as `?v=` |
+
+The filter prefixes every value, a URL or a `/` path too; the tags below do not. Two process-wide settings apply to all
+asset helpers:
+
+```crystal
+Azu::Helpers::Builtin::AssetHelpers.asset_prefix = "/static" # default "/assets"
+Azu::Helpers::Builtin::AssetHelpers.asset_version = "42"     # default none; `?v=42` on asset_path, scripts and style sheets
+```
+
 ### image_tag
 
 Generates an image element:
@@ -698,6 +726,7 @@ Generates an image element:
 | `class` | string | `nil` | CSS class |
 | `id` | string | `nil` | Element ID |
 | `loading` | string | `nil` | Loading strategy (lazy, eager) |
+| `srcset`, `sizes` | string | `nil` | The attributes of the same name, as given |
 
 ### javascript_tag
 
@@ -717,6 +746,8 @@ Generates a script element:
 | `defer` | bool | `false` | Defer loading |
 | `async` | bool | `false` | Async loading |
 | `type` | string | `nil` | Script type |
+| `crossorigin`, `integrity` | string | `nil` | The attributes of the same name |
+| `nomodule` | bool | `false` | Skip in browsers with module support |
 | `id` | string | `nil` | Element ID |
 
 ### stylesheet_tag
@@ -733,7 +764,8 @@ Generates a link stylesheet element:
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `href` | string | `""` | Stylesheet URL |
-| `media` | string | `"all"` | Media type |
+| `media` | string | `nil` | Media type; no attribute without it |
+| `crossorigin`, `integrity` | string | `nil` | The attributes of the same name |
 | `id` | string | `nil` | Element ID |
 
 ### favicon_tag
@@ -743,6 +775,8 @@ Generates a favicon link:
 ```jinja
 {{ favicon_tag("favicon.ico") }}
 ```
+
+Parameters: `href` (default `"favicon.ico"`) and `type` (by default the MIME type of the file's extension)
 
 ### preload_tag
 
@@ -794,6 +828,8 @@ Filter that formats a time as relative past:
 {{ created_at | time_ago }}  {# e.g., "5 minutes ago", "2 days ago" #}
 ```
 
+Less than a minute away prints `just now`, and a time in the future `in 5 minutes`.
+
 ### relative_time
 
 Filter that formats time relative to now (past or future):
@@ -821,6 +857,9 @@ Function that generates a time element:
 {{ time_tag(time=created_at, format="%B %d, %Y") }}
 {# Output: <time datetime="2024-01-15T10:30:00Z">January 15, 2024</time> #}
 ```
+
+Parameters: `time` (default now), `format` (default `"%B %d, %Y"`), `datetime` (a pattern for the attribute, RFC 3339
+without it), `class`, `id`
 
 ### distance_of_time
 
@@ -850,8 +889,9 @@ Function that describes the time between two moments in the same words:
 A `Time` is used as it is, an integer (or a string of digits) is a unix timestamp, and another string is read, in
 this order, as RFC 3339 with an offset (`2026-01-01T10:00:00+02:00`), as `YYYY-MM-DDTHH:MM:SS` or
 `YYYY-MM-DD HH:MM:SS` in UTC, or as a `YYYY-MM-DD` date at midnight UTC. `time_ago`, `relative_time` and
-`date_format` read strings the same way. A string that matches none counts as now. The order
-does not matter. Words go up to years: `seconds`, `minutes`, `hours`, `days`, `weeks`, `months` (30 days), `years`
+`date_format` read strings the same way. A value that is no time, such as `nil` or a string that matches none, prints
+nothing in all of them. The order of the two moments does not matter. Words go up to years: `seconds`, `minutes`,
+`hours`, `days`, `weeks`, `months` (30 days), `years`
 (365 days).
 
 ---
@@ -876,6 +916,10 @@ Filter that formats a number as currency:
 | `precision` | int | `2` | Decimal places |
 | `delimiter` | string | `","` | Thousands delimiter |
 | `separator` | string | `"."` | Decimal separator |
+| `format` | string | `"%s%n"` | Where the symbol (`%s`) and the number (`%n`) go |
+
+A negative amount starts with `-`. Here and in the other number filters but `filesize` and `ordinal`, a value that is not a
+number prints nothing.
 
 ### number_with_delimiter
 
@@ -886,6 +930,8 @@ Filter that adds thousands separators:
 {{ 1234567 | number_with_delimiter(delimiter=".") }} {# 1.234.567 #}
 ```
 
+Parameters: `delimiter` (default `","`), `separator` (the decimal one, default `"."`)
+
 ### percentage
 
 Filter that formats a decimal as percentage:
@@ -894,6 +940,8 @@ Filter that formats a decimal as percentage:
 {{ 0.756 | percentage }}            {# 76% #}
 {{ 0.756 | percentage(precision=1) }} {# 75.6% #}
 ```
+
+Parameters: `precision` (default `0`), `format` (default `"%n%"`)
 
 ### filesize
 
@@ -904,6 +952,8 @@ Filter that formats bytes as human-readable:
 {{ 1048576 | filesize }}    {# 1.0 MB #}
 {{ 1073741824 | filesize }} {# 1.0 GB #}
 ```
+
+A unit is 1024 of the one before it; `precision` (default `1`) sets the decimals.
 
 ### number_to_human
 
@@ -950,6 +1000,8 @@ Filter that converts newlines to `<br>` and wraps in paragraphs:
 {{ text | simple_format }}
 {{ text | simple_format(tag="div") }}
 ```
+
+The text is escaped. `html_attrs` (a hash) sets attributes on every paragraph.
 
 ### highlight
 
@@ -1015,6 +1067,9 @@ Filter that converts URLs and emails to links:
 {# "Visit https://example.com" → "Visit <a href="...">...</a>" #}
 ```
 
+`link_attrs` (a hash) sets attributes on the links to URLs, which get `rel="noopener noreferrer"` unless it has a `rel`. The
+text is escaped first; `sanitize=false` turns that off, for text you trust only.
+
 ### urlize
 
 Filter that turns `http://`, `https://` and `www.` addresses into links, and escapes the rest of the text. It
@@ -1072,7 +1127,8 @@ Function that generates an HTML tag:
 {# <div class="container">Hello</div> #}
 ```
 
-`content` is escaped unless it is already safe markup (another helper's output, or `| safe`).
+`content` is escaped unless it is already safe markup (another helper's output, or `| safe`). The other parameters are
+`id`, `data` and `attrs` (hashes).
 
 ### Attribute names and URLs
 
@@ -1162,7 +1218,8 @@ Filter that localizes dates using translation formats:
 
 `l("date.short")` reads the key `date.short` as written, so the formats sit directly under `date` in the locale
 file. When the key is missing it falls back to built-in formats for `date.short` (`%b %d`), `date.long`
-(`%B %d, %Y`), `time.short`, `time.long`, `datetime.short` and `datetime.long`.
+(`%B %d, %Y`), `time.short`, `time.long`, `datetime.short` and `datetime.long`, and for any other key to
+`%Y-%m-%d %H:%M:%S`. Without an argument the key is `date.default`.
 
 ### current_locale
 
@@ -1222,8 +1279,10 @@ Filter that returns display name for a locale code:
 Function for simple pluralization:
 
 ```jinja
-{{ pluralize(count=items.size, singular="item", plural="items") }}
+{{ pluralize(count=(items | length), singular="item", plural="items") }}
 ```
+
+It prints the word without the number. Without `plural`, it adds `s` to `singular`.
 
 ---
 
@@ -1236,7 +1295,7 @@ Spark live views are not driven by template helpers: install the client with
 
 ### component_id
 
-Returns the `id` of a component object (or its string form).
+Filter that returns the `id` of a component object (or the value as a string).
 
 ---
 

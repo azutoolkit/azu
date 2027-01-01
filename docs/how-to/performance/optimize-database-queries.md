@@ -33,7 +33,9 @@ constraint.
 
 ## Analyze query plans
 
-Ask the database how it runs a statement. `EXPLAIN` is a SQL statement like any other, so run it through the connection:
+Ask the database how it runs a statement. A model's query has `explain`, and `explain(analyze: true)` runs and times it:
+`User.where(email: "test@example.com").explain`. `EXPLAIN` is a SQL statement like any other, so for raw SQL run it
+through the connection:
 
 ```crystal
 require "cql"
@@ -200,7 +202,7 @@ if stats = Azu::CQL.request_cache_stats
 end
 ```
 
-It stores no rows and speeds nothing up, and requests served at the same time share CQL's counters for now; see
+It stores no rows and speeds nothing up; see
 [Repeated queries per request](../../reference/api/cql-bridge.md#repeated-queries-per-request).
 
 ## Select only needed columns
@@ -370,7 +372,7 @@ recent_posts = Post.order(created_at: :desc).limit(10).all
 ## Batch writes
 
 Single statements beat loops of single-row statements. `update_by` updates all matching rows in one `UPDATE`;
-`schema.insert` takes an array of rows for one multi-row `INSERT`. Neither runs validations or callbacks:
+`insert_all` writes an array of rows with multi-row `INSERT`s. Neither runs validations or callbacks:
 
 ```crystal
 require "sqlite3"
@@ -410,11 +412,10 @@ User.update_by({:active => true.as(DB::Any)}, {:active => false.as(DB::Any)})
 end
 
 # Good: one multi-row INSERT
-rows = [
-  {:name => "A".as(DB::Any), :email => "a@example.com".as(DB::Any)},
-  {:name => "B".as(DB::Any), :email => "b@example.com".as(DB::Any)},
-] of Hash(Symbol, DB::Any)
-AcmeDB.insert.into(:users).values(rows).commit
+User.insert_all([
+  {name: "A", email: "a@example.com"},
+  {name: "B", email: "b@example.com"},
+])
 ```
 
 ## Parameters and prepared statements
@@ -514,8 +515,9 @@ expensive_stats
 
 ## Read replicas
 
-CQL has no replica routing. If you run a replica, define a second schema for it and bind read-only models to that schema;
-writes keep going through the primary models:
+If you run a replica, define a second schema for it and bind read-only models to that schema;
+writes keep going through the primary models. To keep one schema instead, give `CQL::Schema.define` a
+`CQL::RoutedSource` (`writing:`, `reading:`) as its `source:` and wrap reads in `CQL.connected_to(role: :reading) { ... }`:
 
 ```crystal
 require "cql"
@@ -619,7 +621,7 @@ CQL::Telemetry.subscribe("app.statement_counter") { |_event| statements.add(1) }
 ```
 
 With `require "azu/cql"` the dashboard subscribes the same way and also logs queries slower than
-`database.slow_query_ms` (see [Database dashboard](../../reference/database-dashboard.md)).
+`database.slow_query_ms`, in the environments where it records (see [Database dashboard](../../reference/database-dashboard.md)).
 
 ## See also
 

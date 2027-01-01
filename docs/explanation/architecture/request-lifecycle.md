@@ -164,18 +164,24 @@ is written, after which the head (status and headers) can no longer change, so a
 
 The response travels back out through the handlers: the code after each `call_next` runs, innermost first.
 
-An exception does not unwind politely. It skips the code after `call_next` of every handler between the raise and
-the `Rescuer` that catches it, so a handler that must always run its second half (a timer, a resource) uses
-`ensure`. `Logger` does, which is why it logs requests that raised.
+An exception that leaves the endpoint does not unwind politely. It skips the code after `call_next` of every handler
+between the raise and the `Rescuer` that catches it, so a handler that must always run its second half (a timer, a
+resource) uses `ensure`. `Logger` does, which is why it logs requests that raised.
 
 ## Error handling
 
 ```mermaid
 flowchart TD
-    raised["exception raised in the endpoint's call (or in a handler)"] --> bubbles["bubbles up through the handlers after Rescuer, skipping their code after call_next"]
+    raised["exception raised in the endpoint's call"] --> own{"Azu::Response::Error?"}
+    own -->|"yes"| endpoint["the endpoint writes the error response: every handler sees a normal return with the error status"]
+    own -->|"no"| bubbles["bubbles up through the handlers after Rescuer, skipping their code after call_next"]
+    handler["any exception raised in a handler after Rescuer"] --> bubbles
     bubbles --> rescuer["Rescuer catches it and writes the error response"]
     rescuer --> before["the handlers before Rescuer (Logger, RequestId) see a normal return with the error status"]
 ```
+
+An `Azu::Response::Error` raised in `call` never leaves the endpoint: it writes the error response itself, as it does
+for a broken contract. Any other exception, and an error a handler raises, reaches `Rescuer`.
 
 | Raised | Status |
 |---|---|

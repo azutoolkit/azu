@@ -20,15 +20,15 @@ Build Crystal projects and targets.
 
 - `example` - Build the playground example app
 - `lib` - Build library only (check for errors)
-- Default: Build main target from shard.yml
+- Default: `lib` (Azu is a library: its `shard.yml` has no targets, so `shards build` fails)
 
 ## Examples
 
 ```
-/build                      # Build default target
+/build                      # Type-check the library
 /build example              # Build example app
-/build --release            # Production build
-/build --release --static   # Static production binary
+/build example --release    # Production build
+/build example --release --static   # Static production binary
 /build --clean              # Clean and rebuild
 ```
 
@@ -36,10 +36,10 @@ Build Crystal projects and targets.
 
 When this skill is invoked:
 
-1. **Default (no options):** Build using shards
+1. **Default (no options), or `lib`:** Verify the library compiles
 
    ```bash
-   shards build
+   crystal build src/azu.cr --no-codegen
    ```
 
 2. **With `example` target:** Build playground app
@@ -51,8 +51,6 @@ When this skill is invoked:
 3. **With `--release`:** Optimized production build
 
    ```bash
-   shards build --release
-   # Or for specific target:
    crystal build playground/example_app.cr -o bin/example_app --release
    ```
 
@@ -71,14 +69,8 @@ When this skill is invoked:
 6. **With `--clean`:** Clean build artifacts first
 
    ```bash
-   rm -rf lib/.shards bin/
+   rm -rf lib/ bin/
    shards install
-   shards build
-   ```
-
-7. **With `lib` target:** Verify library compiles
-   ```bash
-   crystal build src/azu.cr --no-codegen
    ```
 
 ## Build Output
@@ -94,5 +86,6 @@ Common build issues:
 
 - **Missing shards:** Run `shards install`
 - **Version conflicts:** Check `shard.lock` vs `shard.yml`
+- **`undefined symbol: environ` at start:** link with lld (`apt-get install lld`, `export CC="cc -fuse-ld=lld"`)
 - **LLVM issues:** Verify Crystal installation
 - **Static build fails:** Check for dynamic library dependencies

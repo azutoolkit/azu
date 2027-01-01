@@ -232,7 +232,7 @@ the third argument.
 {% hint style="warning" %}
 Month and day names come from `Time#to_s` and are English in every locale: `%d de %B` prints `15 de January`. Give
 other languages numeric formats, or pass names you translated yourself. `l` accepts a `Time`, a Unix timestamp or a
-`YYYY-MM-DD` (or `YYYY-MM-DDTHH:MM:SS`) string; any other value is formatted as the current time.
+`YYYY-MM-DD` (or `YYYY-MM-DDTHH:MM:SS`) string, and prints nothing for any other value.
 {% endhint %}
 
 Numbers are not localized by `l`. The number filters take their separators as arguments, so keep the separators in

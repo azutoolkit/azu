@@ -173,9 +173,9 @@ module Azu
       # Formats bytes as human-readable file size.
       #
       # ```
-      # Util.filesize(1024)       # => "1 KB"
-      # Util.filesize(1048576)    # => "1 MB"
-      # Util.filesize(1073741824) # => "1 GB"
+      # Util.filesize(1024)       # => "1.0 KB"
+      # Util.filesize(1048576)    # => "1.0 MB"
+      # Util.filesize(1073741824) # => "1.0 GB"
       # ```
       def filesize(bytes : Number, precision : Int32 = 1) : String
         units = ["B", "KB", "MB", "GB", "TB", "PB"]
@@ -498,10 +498,10 @@ module Azu
         tag(name, attrs, nil, self_closing: true)
       end
 
-      # URL-encodes a string.
+      # Encodes a string as a form or query value (a space is `+`).
       #
       # ```
-      # Util.url_encode("hello world") # => "hello%20world"
+      # Util.url_encode("hello world") # => "hello+world"
       # ```
       def url_encode(text : String) : String
         URI.encode_www_form(text)

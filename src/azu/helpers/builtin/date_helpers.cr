@@ -9,7 +9,7 @@ module Azu
       # <p>Created: {{ post.created_at | time_ago }}</p>
       # <p>Published: {{ post.published_at | date_format("%B %d, %Y") }}</p>
       # <p>Event: {{ event.date | relative_time }}</p>
-      # {{ time_tag(post.created_at, format="date.long") }}
+      # {{ time_tag(post.created_at, format="%B %d, %Y") }}
       # ```
       module DateHelpers
         def self.register : Nil

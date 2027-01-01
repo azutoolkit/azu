@@ -30,7 +30,9 @@ csrf_secret = Azu::Env.secret("CSRF_SECRET")
 | --- | --- |
 | `Azu::Env.load(path = ".env", override = false, unsafe = false)` | Reads one file; returns the names it set. A missing file is not an error. |
 | `Azu::Env.load_all(dir = ".", override = false, unsafe = false)` | Reads `.env`, `.env.<CRYSTAL_ENV>` and `.env.local` from `dir`. |
-| `Azu::Env.parse(text)` | Parses text into a `Hash(String, String)` and touches nothing else. |
+| `Azu::Env.parse(source, origin = "(string)")` | Parses text into a `Hash(String, String)` and touches nothing else. `origin` is the file name errors give. |
+| `Azu::Env.assign(source, name, value, origin = "(string)")` | The text of a file with `name` set to `value`, in place or on a new last line; writes nothing. |
+| `Azu::Env.from_file?(name)` | Whether the variable got its value from a file and not from the process environment. |
 
 Precedence, highest first:
 
@@ -52,7 +54,7 @@ A blank value counts as unset.
 | --- | --- |
 | `fetch?(name)` | `String?` |
 | `fetch(name)` / `fetch(name, default)` | `String`; without a default raises `MissingError` |
-| `bool(name)` / `bool(name, default)` | `true/false/1/0/yes/no/on/off`, any case |
+| `bool(name)` / `bool(name, default)` | `Bool`, from `true/false/1/0/yes/no/on/off/t/f/y/n` in any case |
 | `int(name)` / `int(name, default)` | `Int32` |
 | `url(name)` / `url(name, default)` | `URI` (needs a scheme) |
 | `environment` / `production?` | `CRYSTAL_ENV` lowercased, `development` when unset |
@@ -66,7 +68,8 @@ Errors name the variable and never its value: `PORT is not an integer`, `DATABAS
 
 `Azu::Env.secret(name)` is the guard the generated applications use: the variable when set; a random value
 outside the strict environments (the same value for the life of the process, so two readers of one name agree); an
-`Azu::Env::MissingError` (`CSRF_SECRET is not set`) in one of them.
+`Azu::Env::MissingError` (`CSRF_SECRET is not set`) in one of them. `Azu::Env.generated_secrets` lists the names that run on
+a random value.
 
 `Azu::Env.require_at_boot(*names)` registers the variables the application cannot run without
 (`SESSION_SECRET`, `DATABASE_URL`, ...): `Azu::App#start` checks them before it binds (`Configuration#check_boot`,
@@ -109,8 +112,9 @@ end
 ### Logging
 
 `Azu::Env.redact(name, value)` returns `[FILTERED]` for names that look like secrets (`SECRET`, `PASSWORD`,
-`PASSPHRASE`, `PASSCODE`, `TOKEN`, `CSRF`, `PRIVATE`, `CREDENTIAL`, `*KEY`, `COOKIE`, `AUTH`, `DSN`, `SALT`, `SIGNING`) and hides the password inside a URL;
-`Azu::Env.redacted(hash)` does it for a hash. Use them whenever you print variables.
+`PASSPHRASE`, `PASSCODE`, `TOKEN`, `JWT`, `CSRF`, `PRIVATE`, `CREDENTIAL`, `*KEY`, `COOKIE`, `AUTH`, `DSN`, `SALT`, `SIGNING`, `*_SESSION`,
+`PASS`, `PIN`, ...). In any other value it hides the password inside a URL and the query parameters whose names look like secrets;
+`Azu::Env.redact_url(value)` does only that, and `Azu::Env.redacted(hash)` does `redact` for a hash. Use them whenever you print variables.
 
 ## Behavior
 
@@ -169,8 +173,8 @@ in the application (`Azu::Helpers::I18n`, `Time::Location`), not in the process 
 
 ### What Azu reads through it
 
-`Azu::Configuration` reads `PORT`, `HOST`, `CRYSTAL_ENV` and `DATABASE_URL` (the deprecated
-`config.database.uri`) with `Env`, so an invalid `PORT` fails with a message naming it. The generated
+`Azu::Configuration` reads `PORT`, `HOST`, `SERVER_THREADS`, `PUBLIC_URL`, `CRYSTAL_ENV`, `AZU_CQL_DRIVER` and `DATABASE_URL`
+(the deprecated `config.database.uri`) with `Env`, so an invalid `PORT` fails with a message naming it. The generated
 applications of `azu new` load `.env` at boot and read `CSRF_SECRET` / `SESSION_SECRET` with `Env.secret`.
 
 ## See also

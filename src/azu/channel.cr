@@ -170,9 +170,9 @@ module Azu
       start_heartbeat
     end
 
-    # Queues a text frame; the connection's writer fiber sends it, in order. Safe to call from any fiber, never
-    # waits for the peer and never raises for a peer that is gone. A peer that is not reading (its
-    # `outbox_capacity` frames are waiting) is closed with 1013.
+    # Queues a text frame; the connection's writer fiber sends it, in order. Safe to call from any fiber, does
+    # not wait for the peer to read (a full queue gets a few milliseconds to drain) and never raises for a peer
+    # that is gone. A peer that is not reading (its `outbox_capacity` frames are waiting) is closed with 1013.
     def send(message : String) : Nil
       outbox_push(message)
     end

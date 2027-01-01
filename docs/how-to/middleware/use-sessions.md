@@ -36,7 +36,7 @@ end
 `Session::Web.use_store` adds the typed `context.session` and `context.flash` to `HTTP::Server::Context`.
 
 {% hint style="warning" %}
-`SESSION_SECRET` is required in production.
+`SESSION_SECRET` is required in production and staging (see [`Azu::Env.secret`](../../reference/configuration/env.md#boot-checks-and-secrets)).
 {% endhint %}
 
 Put `Session::SessionHandler(UserSession).new(Session.session)` in the handler list before the router; it saves the

@@ -9,8 +9,8 @@
 #     end
 #   end
 #
-# A first visit gets the root template with the page in `data-page`; a visit made by the Inertia client
-# (`X-Inertia: true`) gets the page object as JSON. `Azu::Inertia::Handler` does the rest of the protocol.
+# A first visit gets the root template with the page object in it (`config.inertia.initial_page` says where); a
+# visit made by the Inertia client (`X-Inertia: true`) gets the page object as JSON. `Azu::Inertia::Handler` does the rest of the protocol.
 require "json"
 require "html"
 require "digest/sha1"

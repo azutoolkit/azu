@@ -313,9 +313,9 @@ Azu::PubSub.backend = Azu::PubSub::Redis.new # PUBSUB_REDIS_URL, then REDIS_URL
 
 Channels and Spark components need no change. What stays per process is whatever you keep in your own
 variables, and presence until it uses `Azu::Presence::Store::Redis`. WebSockets are sticky to the server
-that accepted them. On shutdown every open channel socket is sent a close frame with code 1001 (going
-away) and waited for within `shutdown_timeout`, and Spark connections are closed with a "service restart"
-code, so the browser reconnects to another process (see [Shut Down Gracefully](../../how-to/deployment/graceful-shutdown.md)).
+that accepted them. On shutdown every open channel socket, Spark's included, is sent a close frame with
+code 1001 (going away) and waited for within `shutdown_timeout`, so the Spark client in the browser
+reconnects to another process (see [Shut Down Gracefully](../../how-to/deployment/graceful-shutdown.md)).
 
 ## See also
 

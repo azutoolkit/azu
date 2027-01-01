@@ -60,10 +60,11 @@ Without either:
 
 | Environment | `secret` |
 |---|---|
-| `production`, `staging` | raises `Azu::Spark::ConfigurationError`, and so does `Azu::Spark.install`, at boot and before it registers a route |
+| strict (`production` and `staging` by default) | raises `Azu::Spark::ConfigurationError`, and so does `Azu::Spark.install`, at boot and before it registers a route |
 | every other | a random value (64 hex characters), generated once per configuration, so tokens and snapshots do not survive a restart and are not accepted by another process |
 
-The environment is that of the current configuration (`Azu.current_config.env`). Every process that serves the same
+[Which environments are strict](env.md#boot-checks-and-secrets) is judged on `CRYSTAL_ENV` and on the environment of the current
+configuration (`Azu.strict_environment?`). Every process that serves the same
 pages needs the same secret: set `SPARK_SECRET` to the same value on every node.
 
 ### Other rules

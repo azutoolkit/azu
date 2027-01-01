@@ -222,7 +222,7 @@ Azu::PubSub.broadcast("events", {kind: "order", id: 1})
 
 ## Broadcast from another fiber
 
-`Azu::PubSub.broadcast` is safe to call from any fiber and `Channel#send` is guarded by a mutex, so a
+`Azu::PubSub.broadcast` and `Channel#send` (which queues the frame) are safe to call from any fiber, so a
 background fiber can publish periodically:
 
 ```crystal

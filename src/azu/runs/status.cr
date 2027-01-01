@@ -12,7 +12,7 @@ module Azu
         include JSON::Serializable
 
         getter id : String
-        # pending, scheduled, running, waiting, completed, failed, skipped, cancelled.
+        # pending, scheduled, running, waiting, retry_wait, completed, failed, skipped, cancelled.
         getter state : String
         getter attempts : Int32
         getter error : String?

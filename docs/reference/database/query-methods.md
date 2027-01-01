@@ -15,16 +15,23 @@ complete program. Schemas, models and transactions are on [CQL API](cql-api.md).
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `all` | `Array(T)` | every matching record |
-| `first`, `last` | `T?` | ordered by primary key unless the query is ordered |
-| `first!`, `last!` | `T` | raise when there is no record |
+| `first`, `last` | `T?` | in the query's order; without one, `first` takes the row the database returns first and `last` the highest primary key |
+| `first(n)`, `last(n)` | `Array(T)` | up to `n` records |
+| `first!`, `last!` | `T` | raise `DB::NoResultsError` when there is no record |
+| `take`, `take(n)`, `take!` | as `first` | the same as `first`, `first(n)` and `first!` |
+| `sole`, `find_sole_by(**attrs)` | `T` | the one match; raises `DB::NoResultsError` for none and `CQL::SoleRecordExceeded` for more |
 | `find(id)`, `find?(id)` | `T?` | by primary key |
 | `find!(id)` | `T` | raises `DB::NoResultsError` |
+| `find([1, 2])`, `find!([1, 2])` | `Array(T)` | by several keys, in their order; `find` skips a missing one, `find!` raises |
 | `find_by(**attrs)` | `T?` | first record matching all attributes |
 | `find_by!(**attrs)` | `T` | raises `DB::NoResultsError` |
 | `each { |record| ... }` | | iterate the matches |
 | `to_a` | `Array(T)` | same as `all` on a builder |
 
-There is no `take` or `find_by?`; use `limit(n).all` and `find_by`.
+There is no `find_by?`; use `find_by`.
+
+These also build or save a record when nothing matches: `find_or_initialize_by`, `find_or_create_by`,
+`create_or_find_by`, `first_or_initialize`, `first_or_create` and `first_or_create!`.
 
 
 ## Filtering
@@ -33,14 +40,14 @@ There is no `take` or `find_by?`; use `limit(n).all` and `find_by`.
 
 | Form | Example |
 | --- | --- |
-| keyword arguments | `where(active: true, role: "admin")`, `AND`ed; an array gives `IN` |
+| keyword arguments | `where(active: true, role: "admin")`, `AND`ed; an array gives `IN`, a range `BETWEEN` |
 | `Hash` | `where({:active => true})` |
 | SQL with `?` | `where("age > ?", 18)` |
 | SQL with names | `where("age > :min", min: 18)` |
 | column DSL block | `where { (age > 18) & (role == "admin") }` |
 
-The DSL block yields the model's typed columns. Operators: `==`, `!=`, `>`, `>=`, `<`, `<=`, `like`, `not_like`, `in`,
-`not_in`, `between`, `null`, `not_null`; combine with `&`, `|`, `.not`. Values are always bound as parameters.
+The DSL block yields the model's typed columns. Operators: `==`, `!=`, `>`, `>=`, `<`, `<=`, `like`, `not_like`, `ilike`,
+`starts_with`, `in`, `not_in`, `between`, `null`, `not_null`; combine with `&`, `|`, `.not`. Values are always bound as parameters.
 
 ### Examples
 
@@ -132,9 +139,10 @@ User.where("deleted_at IS NULL")
 User.where { (age > 18) & (role == "admin") }
 User.where { (role == "banned").not }
 User.where { deleted_at.null }
-User.where_like(:name, "%smith%")
-User.query.where_gt(:age, 18)
-User.query.where_lt(:age, 65)
+User.where { name.like("%smith%") }
+User.where { (age > 18) & (age < 65) }
+User.where.not(role: "banned")
+User.where(role: "admin").or(User.where(active: false))
 ```
 
 {% hint style="warning" %}
@@ -144,9 +152,11 @@ Reject a `nil` that comes from untrusted input before passing it.
 
 ### Excluding and OR
 
-There is no `where.not(...)` and no `or` method on a builder. Express them with the DSL block:
-`User.where { (role == "admin").not }`, `User.where { (role == "admin") | (role == "moderator") }`, or a SQL fragment.
-`merge(other_builder)` combines two builders with `AND`.
+`where.not(...)` negates a condition, and `or(other_builder)` and `and(other_builder)` combine two builders that differ
+only in their conditions. In one call, use the DSL block: `User.where { (role == "admin").not }`,
+`User.where { (role == "admin") | (role == "moderator") }`. `merge(other_builder)` combines two builders with `AND`.
+`where.missing(:posts)` keeps the records without an associated one, `where.associated(:posts)` those with one.
+`rewhere(**attrs)` replaces the earlier conditions on the same columns, and `unscope(:where)` drops them all.
 
 ## Ordering
 
@@ -156,8 +166,9 @@ There is no `where.not(...)` and no `or` method on a builder. Express them with 
 | `order(:role, :name)` | ascending by each symbol |
 | `reorder(...)` | replaces the existing ordering |
 | `reverse_order` | flips the directions |
+| `in_order_of(:role, ["admin", "user"])` | by the position in the list; rows with another value are left out unless `filter: false` |
 
-The argument is a column name; `order("LOWER(name) ASC")` is rejected with `Column ... not found`.
+The argument is a column name; `order("LOWER(name) ASC")` raises `CQL::UnknownColumnError`.
 
 
 ## Limiting
@@ -178,9 +189,10 @@ The argument is a column name; `order("LOWER(name) ASC")` is rejected with `Colu
 | --- | --- |
 | `select(:id, :name)` | a builder whose `all`/`first` return rows with only those columns |
 | `distinct` | the builder with `SELECT DISTINCT` |
-| `distinct(:role, as: String)` | the distinct values of a column |
+| `distinct_values(:role, as: String)` | the distinct values of a column |
 | `pluck(:name)` | `Array(DB::Any)` (on a filtered builder `as:` is required) |
 | `pluck(:id, :name, as: {Int64, String})` | `Array({Int64, String})` |
+| `pluck { name }`, `pluck { {id, name} }` | the same, typed by the model's properties |
 | `pick(:name, as: String)` | the first value |
 | `ids` | the primary keys (`Array(Int64)` by default) |
 
@@ -273,35 +285,39 @@ emails = User.where(active: true).pluck(:email, as: String)
 pairs = User.pluck(:id, :name, as: {Int64, String})
 first_name = User.order(:name).pick(:name, as: String)
 ids = User.where(role: "admin").ids
-roles = User.distinct(:role, as: String)
+roles = User.distinct_values(:role, as: String)
 ```
 
-`select("raw SQL")` is not supported on a model; for expressions use the schema's query builder or raw SQL (below).
+`select` takes column names, and a SQL expression raises `CQL::UnknownColumnError`; for expressions use the schema's query builder or raw SQL (below).
 
 ## Aggregation
 
 | Method | Returns |
 | --- | --- |
-| `count`, `count(:column)` | `Int64` |
-| `sum(:column)` | the sum (an integer for integer columns) |
-| `average(:column)` (`avg`) | `Float64` |
-| `minimum(:column)` / `maximum(:column)` (`min` / `max`) | the column's value |
-| `size` | same as `count` |
+| `count`, `count(:column)` | `Int32 \| Int64` |
+| `sum(:column)` | the sum (an integer for integer columns), `0` without rows |
+| `average(:column)` (`avg`) | the average, `0.0` without rows |
+| `minimum(:column)` / `maximum(:column)` (`min` / `max`) | the column's value, `0` without rows |
+| `size` | the count as `Int64` |
 
+`sum`, `avg`, `min` and `max` take `as:` for a typed value, which is `nil` without rows: `Post.sum(:views, as: Int64)`.
 
 ## Grouping
 
-Grouped aggregates are built on the schema's query builder, which returns tuples (see the examples after Existence).
+After `group`, `grouped_count`, `grouped_sum`, `grouped_average`, `grouped_minimum` and `grouped_maximum` return a `Hash`
+with a value per group: `User.group(:role).grouped_count(keys: String)`. `having` filters the groups. The schema's query
+builder returns tuples instead (see the examples after Existence).
 
 
 ## Joining
 
-`joins` and `left_joins` take association names (`belongs_to`/`has_many`) and derive the `ON` clause from the foreign
-key. The block form of `join` takes an explicit condition. They are methods of the builder, so start with `query`.
+`joins` and `left_joins` take association names and derive the `ON` clause from the foreign
+key. Keyword arguments go deeper: `joins(posts: :comments)`. The block form of `join` takes an explicit condition.
 
 
-`preload(:posts)` loads a `has_many`, `has_one` or `belongs_to` association for all returned records in one extra
-query.
+`preload(:posts)` loads an association for all returned records in one extra query (two for `many_to_many`), and
+`preload(posts: :comments)` the next level too. `eager_load(:posts)` reads the records and a `has_many`, `has_one` or
+`belongs_to` association in one query with a `LEFT OUTER JOIN`.
 
 
 There is no `includes` and no string-condition `join`/`left_join`.
@@ -405,6 +421,8 @@ by_role = MyDB.query
   .group(:role)
   .all(as: {String, Int64})
 
+User.group(:role).grouped_count(keys: String) # Hash(String, Int64)
+
 busy_roles = MyDB.query
   .from(:users)
   .select(:role)
@@ -441,15 +459,18 @@ User.none.all
 
 ## Bulk writes
 
-These issue a single statement and do not validate or run callbacks (except `delete_all` on a query, which loads each
-record and calls `delete!`):
+These do not validate. None runs callbacks, except `delete_all` on a query:
 
 | Method | Description |
 | --- | --- |
 | `User.update_by(where_attrs, update_attrs)` | `UPDATE ... WHERE`; both arguments are `Hash(Symbol, DB::Any)` |
-| `User.update_all(attrs)` | updates every row |
+| `update_all(**attrs)` | updates the rows of the query and returns how many: `User.where(active: false).update_all(role: "user")`; on the class it updates every row |
+| `update_counters(views: 1)` | adds to number columns in the database |
+| `User.insert_all(rows)` | a multi-row `INSERT` from an array of named tuples; returns the number inserted |
+| `User.upsert_all(rows, on_conflict: :email)` | the same, updating the row that already has the value |
 | `User.delete_by!(**attrs)` | `DELETE ... WHERE` |
-| `query.delete_all` | loads the matches and calls `delete!` on each |
+| `User.delete_all` | deletes every row |
+| `query.delete_all` | deletes the matches and returns how many. It calls `delete!` on each when the model has destroy callbacks or `dependent:` associations, and deletes them by key otherwise |
 
 
 ## Scopes
@@ -459,13 +480,14 @@ record and calls `delete!`):
 
 ## Locking
 
-On PostgreSQL, CockroachDB and MySQL `with_query(&.lock)` appends `FOR UPDATE`; `lock(:share)`, `skip_locked: true` and
+On PostgreSQL, CockroachDB and MySQL `lock` appends `FOR UPDATE`; `lock(:share)`, `skip_locked: true` and
 `nowait: true` adjust it. SQLite raises `CQL::DialectError`.
 
 
 ## Inspecting the SQL
 
-`to_sql` returns the statement and `to_sql_with_params` the statement with its bound values.
+`to_sql` returns the statement, `to_sql_with_params` the statement with its bound values, and `explain` the database's
+plan for it (`explain(analyze: true)` runs the query).
 
 ### Examples
 
@@ -549,8 +571,8 @@ User.where(active: false).delete_all
 User.active.with_role("admin").order(name: :asc).limit(10).all
 Post.published.recent.by_user(1_i64).count
 
-User.where(id: 1_i64).with_query(&.lock).first
-User.where(role: "worker").with_query(&.lock(skip_locked: true)).all
+User.where(id: 1_i64).lock.first
+User.where(role: "worker").lock(skip_locked: true).all
 
 sql, params = User.where(role: "admin").limit(5).to_sql_with_params
 ```
