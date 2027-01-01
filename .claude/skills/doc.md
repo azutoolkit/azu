@@ -9,7 +9,7 @@ Generate and serve Crystal API documentation.
 
 ## Options
 - `--serve` - Generate and serve documentation locally
-- `--output <path>` - Custom output directory (default: `docs/api`)
+- `--output <path>` - Custom output directory (default: `bin/api-docs`, which is git-ignored)
 - `--open` - Open documentation in browser after generation
 - `--json` - Generate JSON documentation (for tooling)
 
@@ -27,13 +27,13 @@ When this skill is invoked:
 
 1. **Default (no options):** Generate HTML documentation
    ```bash
-   crystal docs --output=docs/api
+   crystal docs --output=bin/api-docs
    ```
 
 2. **With `--serve`:** Generate and serve locally
    ```bash
-   crystal docs --output=docs/api
-   cd docs/api && python3 -m http.server 8080
+   crystal docs --output=bin/api-docs
+   cd bin/api-docs && python3 -m http.server 8080
    ```
    Then inform user: "Documentation available at http://localhost:8080"
 
@@ -44,13 +44,13 @@ When this skill is invoked:
 
 4. **With `--open`:** Generate and open browser
    ```bash
-   crystal docs --output=docs/api
-   open docs/api/index.html  # macOS
+   crystal docs --output=bin/api-docs
+   open bin/api-docs/index.html  # macOS
    ```
 
 5. **With `--json`:** Generate JSON for tooling
    ```bash
-   crystal docs --format=json --output=docs/api.json
+   crystal docs --format=json > bin/api-docs.json   # JSON goes to the standard output
    ```
 
 ## Documentation Structure
