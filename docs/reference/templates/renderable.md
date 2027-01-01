@@ -59,6 +59,7 @@ response rendered by an endpoint sees the same variables. A key in *data* wins o
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `load(template : String)` | `Crinja::Template` | The parsed template; raises `Crinja::TemplateNotFoundError` when no directory has it |
+| `render(template : String, data = nil)` | `String` | Renders with *data* (a `Hash` or `NamedTuple`) and the globals, without request variables; for a helper that renders a fragment |
 | `prepare` | `Nil` | Preloads every template now and raises `Templates::PreloadError` for the first that does not parse or a directory that cannot be read. A no-op with hot reload on. `App#start` calls it once the server is bound, before anything else is started |
 | `preloaded?` | `Bool` | True when hot reload is off |
 | `hot_reload=(enabled : Bool)` | | Switches between reloading and preloading; `config.template_hot_reload=` calls it |
@@ -84,8 +85,9 @@ The directories of `path` are searched in order, then `error_path`, then the bui
 
 ### Preloaded or reloaded
 
-With hot reload on, `load` checks the files' modification times at most once a second and re-reads what changed.
-With it off the templates are **preloaded**: `prepare` finds every `*.html`, `*.jinja` and `*.j2` file below the
+With hot reload on, `load` reads the file each time and parses it again when its content changed, so an edit shows in the
+next render. At most once a second it also checks the modification times and rebuilds its loader when a file is new or
+changed. With it off the templates are **preloaded**: `prepare` finds every `*.html`, `*.jinja` and `*.j2` file below the
 directories, reads and parses each once, and `load` looks the parsed template up by name. Includes and `extends`
 resolve through the same map. Nothing is read from disk per request, so an edit to a template file needs a restart.
 A file added after the preload is still found by the file loader. Without `prepare`, the preload happens on the
@@ -93,7 +95,7 @@ first `load`.
 
 | Environment (`CRYSTAL_ENV`) | Templates |
 |---|---|
-| `development` | reloaded (modification time checked at most once a second) |
+| `development` | reloaded |
 | `test`, `pipeline` | reloaded, so specs can write templates while running |
 | `staging`, `production`, `build`, `integration`, `acceptance` | preloaded |
 | `template_hot_reload` / `TEMPLATE_HOT_RELOAD` set | wins over the environment, e.g. reload in staging |

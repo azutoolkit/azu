@@ -5,7 +5,7 @@ description: The breaking changes between Azu versions, and how to migrate acros
 # Breaking changes
 
 Every change merged to `master` is released: as a patch version by default, as a minor one when its commit message
-carries `(MINOR)` (0.6.0 to 0.9.0 and 1.1.0 to 1.6.0 did) and a major one when it carries `(MAJOR)` (1.0.0), so each change is listed under the first release that shipped it,
+carries `(MINOR)` and a major one when it carries `(MAJOR)` (1.0.0), so each change is listed under the first release that shipped it,
 newest first; a release that shipped a breaking change as a patch says so in its entry. Changes that are merged but not
 released yet are under [Next release](#next-release). [Migrate to 1.0](../how-to/migrate-to-1.0.md) takes an
 application from 0.9 to the current release; [Migrate to 0.6](../how-to/migrate-to-0.6.md) walks an application
@@ -13,6 +13,16 @@ from an early 0.5 release to the current API, with old and new code side by side
 [GitHub](https://github.com/azutoolkit/azu/releases).
 
 ## Next release
+
+None.
+
+## 1.40.0
+
+**With CQL older than 1.4.0, waiting for SQLite's lock stops the whole server again.** `azu/cql` no longer changes the
+`sqlite3` driver itself: CQL does the same since 1.4.0. If your app uses SQLite, update the `cql` shard to 1.4.0 or newer. See
+[CQL bridge](api/cql-bridge.md#waiting-for-sqlites-lock).
+
+## 1.38.0
 
 **A `validate` in a subclass no longer changes its parent.** The rules of a request contract were kept in one place for a
 class and all its subclasses, so the last `validate` for a field applied to every one of them, and `use` in a subclass
@@ -29,66 +39,24 @@ it repeats for a field overrides that one rule, for itself only. Check these:
 
 See [Subclasses](api/request.md#subclasses).
 
-**With CQL older than 1.4.0, waiting for SQLite's lock stops the whole server again.** `azu/cql` no longer changes the
-`sqlite3` driver itself: CQL does the same since 1.4.0. If your app uses SQLite, update the `cql` shard to 1.4.0 or newer. See
-[CQL bridge](api/cql-bridge.md#waiting-for-sqlites-lock).
-
 **Rules for one field in separate `validate` calls all apply.** Before 1.30.3 the last call replaced the others, and since then
 a second call did not compile. Now only a rule the field already has, such as a second `gt:`, does not compile. If you come
 from a version before 1.30.3, rules that were dropped without a word are enforced. See
 [Several calls for one field](api/request.md#several-calls-for-one-field).
 
+## 1.37.0
+
 **Deleting a kept file needs the table `azu_storage_variant_records`.** `Blob#purge` now deletes the resized copies of an image
 too. The migration in [Storage records](api/storage-records.md) and `azu storage:install` have always created the table; if you
 left it out, add it before you update.
+
+## 1.36.0
 
 **A multipart form keeps every value of a repeated field.** Only the last one was kept, so a list lost the others.
 `params.form["name"]` now answers the first value, as with other forms; `params["name"]` and request contracts still answer the
 last one, and `params.fetch_all("name")` and `Array` properties all of them.
 
-**An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
-point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
-`Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
-host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
-and are not affected. See [MCP](api/mcp.md#behavior).
-
-**The dev dashboard refuses host names that could be another site's (security fix).** The same trick could read the
-dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer only when opened by IP address, at
-`localhost` or at a name under `.localhost`; `myapp.test` or a tunnel's domain gets `403`, and there is no setting to allow
-one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
-and a loopback address or localhost name, as the CQL and task runners already did.
-
-**Development shows error details only at `localhost` or an IP address (security fix).** A site using the same trick could
-read the exception page of any route that raised: the message, your source, the request and the environment variables
-(redacted where the name looks like a secret). At another host name, such as `myapp.test`, an error is now answered as in
-production, with a line that says so. The rest of the app works there as before, and the log and the dashboard keep the
-whole error. Spark's error frames follow the same rule, in the test environment too. See
-[Debug exceptions](../how-to/errors/debug-exceptions.md).
-
-**A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
-printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
-used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of
-pages that print one beside text a request can choose. See
-[Handler::CSRF](handlers/built-in.md).
-
-**A repeated form or query key reaches an `Array` property whole.** `tags=a&tags=b` gave a contract's `tags` only `b`;
-it now holds both. Other properties still get the last value.
-
-**The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
-`humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
-also when both apps had `auth.enabled`. They are enforced now, by the mounted app's own `config.auth` when that is
-enabled and by the serving app's otherwise. Callers without the role get `403`. A mounted app with `auth.enabled` under
-an app that authenticates nobody answers `401` to everything that is not `public: true`: enable authentication on the
-serving app. The CSRF header guard, body limits and audit events set on a mounted app's `config` now apply to its
-routes too. See [Mount an app](../how-to/apps/mount-an-app.md#access-rules-in-the-mounted-app).
-
-**A tool call in a worker process keeps the route's access rules (security fix).** An MCP task run by a process that only
-calls `Azu::Runs.worker`, without building a server, did not check the tool's `requires:`. It does now, as the
-web process always did.
-
-**`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
-`shards update http2 http3`. Applications that use neither have nothing to do. See
-[Enable HTTP/2](../how-to/deployment/enable-http2.md#add-the-shard).
+## 1.30.8
 
 **A stream that fails no longer looks complete.** When the block of a `Response::Stream` raised, the client got a
 `200` with an empty or short body that ended as if it were whole, and a transaction around the request committed. An
@@ -104,7 +72,7 @@ them: rescue them in the endpoint. See [CQL bridge](api/cql-bridge.md#azucqlmidd
 
 **Text with a NUL character or invalid UTF-8 is refused with `400`.** In a path, query, form field or JSON body it used
 to reach the database or a validation rule and end in a `500`. Uploaded files are not checked. An API that hands on JSON
-it does not own can take a NUL in a JSON body again with `hygiene.allow_json_nul = true`.
+it does not own can take a NUL in a JSON body again with `hygiene.allow_json_nul = true` (1.45.0 and newer).
 
 **JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
 saw no values. A route whose hygiene settings list the allowed types still has to list them.
@@ -121,6 +89,58 @@ middle of an upload could hold every database connection. Bodies over 1 MB go to
 **Fibers that wait for a `cache.fetch` get its value.** They used to queue and read the store one after another, and
 fetches nested in opposite orders never ended. A waiting fiber no longer runs its own block when the value was not
 kept, for example because its `ttl` had already passed. See [Cache](api/cache.md#stampede-prevention).
+
+## 1.30.7
+
+**Development shows error details only at `localhost` or an IP address (security fix).** A site using the same trick could
+read the exception page of any route that raised: the message, your source, the request and the environment variables
+(redacted where the name looks like a secret). At another host name, such as `myapp.test`, an error is now answered as in
+production, with a line that says so. The rest of the app works there as before, and the log and the dashboard keep the
+whole error. Spark's error frames follow the same rule, in the test environment too. See
+[Debug exceptions](../how-to/errors/debug-exceptions.md).
+
+## 1.30.6
+
+**An MCP server without authentication refuses browser pages on a domain name nobody listed (security fix).** A site could
+point its own domain name at the machine that runs the app and call the tools from a visitor's browser. A request with an
+`Origin` and no authenticated principal now gets `403`, unless the origin is in `allowed_origins`, or is the request's own
+host and that is an IP address, `localhost` or a name under `.localhost`. Clients that are not browsers send no `Origin`
+and are not affected. See [MCP](api/mcp.md#behavior).
+
+**The dev dashboard refuses host names that could be another site's (security fix).** The same trick could read the
+dashboard: recorded SQL, requests, errors and a CSRF token. Its pages now answer only when opened by IP address, at
+`localhost` or at a name under `.localhost`; `myapp.test` or a tunnel's domain gets `403`, and there is no setting to allow
+one. The SQL playground, which could read the development database, also needs a browser on the machine that runs the app
+and a loopback address or localhost name, as the CQL and task runners already did.
+
+**A page no longer replaces the browser's CSRF token.** With `SignedDoubleSubmit` and `DoubleSubmit`, each page that
+printed a token set a new one, and forms open in other tabs were answered `403`. The token of the request's cookie is
+used again while it is valid. Tokens are therefore not random per page: do not put `Handler::Compression` in front of
+pages that print one beside text a request can choose. See
+[Handler::CSRF](handlers/built-in.md).
+
+**A repeated form or query key reaches an `Array` property whole.** `tags=a&tags=b` gave a contract's `tags` only `b`;
+it now holds both. Other properties still get the last value.
+
+## 1.25.0
+
+**The routes of a mounted app now keep their access rules (security fix).** `requires:`, `require_role`, `require_mfa!`,
+`humans_only!` and the other access rules on a mounted app's routes were not enforced: any signed-in caller got through,
+also when both apps had `auth.enabled`. They are enforced now, by the mounted app's own `config.auth` when that is
+enabled and by the serving app's otherwise. Callers without the role get `403`. A mounted app with `auth.enabled` under
+an app that authenticates nobody answers `401` to everything that is not `public: true`: enable authentication on the
+serving app. The CSRF header guard, body limits and audit events set on a mounted app's `config` now apply to its
+routes too. See [Mount an app](../how-to/apps/mount-an-app.md#access-rules-in-the-mounted-app).
+
+**A tool call in a worker process keeps the route's access rules (security fix).** An MCP task run by a process that only
+calls `Azu::Runs.worker`, without building a server, did not check the tool's `requires:`. It does now, as the
+web process always did.
+
+## 1.19.0
+
+**`azu/http2` needs `http2` 0.2, and `azu/http3` needs `http3` 0.1.2.** Change the versions in `shard.yml` and run
+`shards update http2 http3`. Applications that use neither have nothing to do. See
+[Enable HTTP/2](../how-to/deployment/enable-http2.md#add-the-shard).
 
 ## 1.18.0
 

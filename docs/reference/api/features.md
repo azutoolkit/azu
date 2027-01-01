@@ -6,7 +6,7 @@ description: "Azu::Features: feature flags with per-scope switches and percentag
 
 `require "azu/features"` adds feature flags. It is opt-in (`require "azu"` alone does not load it) and needs no
 extra shard. A flag is defined in code, then switched at runtime for everyone, for one scope (a user, an
-account) or for a share of the scopes. It has no web interface.
+account) or for a share of the scopes. Outside the development dashboard it has no web interface.
 
 ```crystal
 require "azu"
@@ -25,11 +25,11 @@ Azu::Features.active?(:new_checkout, for: 42) # => true
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `define(name, default: false, percentage: nil, description: nil)` | `Features::Definition` | `name` is lower case letters, digits and underscores |
+| `define(name, default: false, percentage: nil, description: nil)` | `Features::Definition` | `name` is lower case letters, digits and underscores, starting with a letter, 63 characters at most |
 | `active?(name, for: nil)` | `Bool` | raises `UnknownFeature` for a name that was not defined |
-| `enable(name, for: nil)` | `Nil` | for everyone, or for one scope |
+| `enable(name, for: nil)` | `Nil` | for everyone, or for one scope. For everyone, it replaces a `rollout` |
 | `disable(name, for: nil)` | `Nil` | |
-| `rollout(name, percentage)` | `Nil` | on for that share of the scopes, 0 to 100 |
+| `rollout(name, percentage)` | `Nil` | on for that share of the scopes, 0 to 100. Replaces a switch for everyone; switches for single scopes stay |
 | `reset(name)` | `Nil` | forgets every runtime switch of the flag |
 | `definitions` | `Array(Features::Definition)` | |
 | `with(name, enabled = true) { }` | the block's value | forces the flag inside the block; for specs |

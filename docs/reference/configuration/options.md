@@ -50,7 +50,7 @@ so set environment variables before that (or assign in code).
 |---|---|---|---|
 | `port` | `Int32` | `4000` | `PORT` |
 | `host` | `String` | `"127.0.0.1"` in development, `"0.0.0.0"` in every other environment | `HOST` |
-| `trusted_proxies` | `Array(String)` | `[]` | `TRUSTED_PROXIES` (comma separated IP addresses and CIDR blocks): the reverse proxies whose `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are believed, by the template variables `client_ip`, `secure` and `current_url` and by `Handler::Throttle` built without `trusted_proxies:`. Nothing a client sends is believed otherwise. A catch-all block raises |
+| `trusted_proxies` | `Array(String)` | `[]` | `TRUSTED_PROXIES` (comma separated IP addresses and CIDR blocks): the reverse proxies whose `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are believed: by the template variables `client_ip`, `secure` and `current_url`, `Handler::Throttle` built without `trusted_proxies:`, the origin checks of `Handler::CSRF` and of WebSockets, automatic HSTS and the client address of audit events. Nothing a client sends is believed otherwise. A catch-all block raises |
 | `public_url` | `String?` | none | `PUBLIC_URL`: where people reach the app (`https://example.com`), what `Azu.absolute_url(path)` and the template function `absolute_url` start with. Without it they use `http://localhost:<port>`, and raise in a strict environment. A query, fragment or user name in it raises |
 | `port_reuse?` | `Bool` | `true` | `PORT_REUSE` (`"true"` enables) |
 | `threads` | `Int32` | `1` | `SERVER_THREADS`: the threads that serve connections, see [Threads](#threads) |
@@ -150,7 +150,8 @@ logs one error a second instead of spinning. IPv6 listeners use the same code bu
 | `ssl_mode` | `String` | `"none"` | `SSL_MODE` (OpenSSL `verify_mode`) |
 
 `tls?` is true when both `ssl_cert` and `ssl_key` are set, and `start` then binds with TLS.
-(`SecurityHeaders` in the default stack sends HSTS exactly then.) There is no `ssl` or `reuse_port` option.
+(`SecurityHeaders` in the default stack sends HSTS then, and also for a request that a trusted proxy marks with
+`X-Forwarded-Proto: https`.) With only one of the two set, `start` raises `Configuration::BootError`. There is no `ssl` or `reuse_port` option.
 
 ```crystal
 require "azu"
@@ -196,7 +197,7 @@ Azu::CONFIG.log = Log.for("my_app")
 |---|---|---|---|
 | `template_hot_reload?` | `Bool` | `true` for `development`, `test` and `pipeline`, else `false` | `TEMPLATE_HOT_RELOAD` |
 | `template_autoescape?` | `Bool` | `true` | `TEMPLATE_AUTOESCAPE` (`false` turns it off; a value other than `true` keeps it on and `App#start` logs a warning) |
-| `template_preload_ignore` | `Array(String)` | `[]` | `TEMPLATE_PRELOAD_IGNORE` (comma separated globs) |
+| `template_preload_ignore` | `Array(String)` | `[]` | `TEMPLATE_PRELOAD_IGNORE` (comma separated globs); `TEMPLATE_COMPILE_IGNORE`, its deprecated older name, is read when it is not set |
 | `templates.path` | `Array(String)` | the working directory's `../../templates` | `TEMPLATES_PATH` (comma separated) |
 | `templates.error_path` | `String` | the error templates inside the azu source (compile-time path) | `ERROR_TEMPLATE` |
 
@@ -386,6 +387,11 @@ to build a server wins. To change a setting at run time use the setters of `Azu:
 | `assets.cache_max_age` | `Int32` (seconds) | 31 536 000 | `ASSETS_CACHE_MAX_AGE` |
 | `assets.integrity?` | `Bool` | `false` | `ASSETS_INTEGRITY` |
 
+Azu itself uses only `cache_max_age`, for the files of `Handler::Static` in the default stack. `prefix`, `fingerprint?` and
+`manifest_path` decide what `config.assets.fingerprinted_path("app.js")` returns, for an app that calls it; `path` and
+`integrity?` have no effect. The template helpers have
+[settings of their own](../templates/helpers.md#asset_path).
+
 ### Database
 
 Only the instrumentation of `azu/cql` is configured here; the connection is CQL's.
@@ -433,18 +439,28 @@ These exist only after `require "azu/dev"`:
 | `api_defaults!` | `Configuration` | — | Preset for strict JSON APIs: sets `error_format = ErrorFormat::Envelope`, `router.method_not_allowed = true`, `router.method_override = false`, `hygiene.strict_content_type = true`, `hygiene.require_json_object = true`, and `hygiene.strict_request_id = true` |
 | `error_format` | `ErrorFormat` | `ErrorFormat::Problem` | `Problem` (RFC 7807), `Envelope` (`{"error":{"code","message","details","request_id"}}`), or `Legacy` |
 | `error_envelope.wrapper_key` | `String?` | `"error"` | Outer JSON key for `ErrorFormat::Envelope` (`nil` writes a flat object) |
-| `error_envelope.validation_mode` / `validation_error_mode` | `ValidationErrorMode` | `AllMessages` | `AllMessages` (`Hash(String, Array(String))`) or `FirstMessageOnly` (`Hash(String, String)`) |
+| `error_envelope.validation_mode` / `validation_error_mode` | `ValidationErrorMode` | `All` | `All` (`Hash(String, Array(String))`) or `FirstMessageOnly` (`Hash(String, String)`) |
 | `error_renderer` | `Proc(HTTP::Server::Context, Response::Error, Nil)?` | `nil` | Custom error renderer proc |
 | `auth` | `Auth::Configuration` | disabled | Authentication, role hierarchy, per-verb defaults, and Authly setup (see [Authentication and authorization](../api/auth.md#options)) |
-| `hygiene.max_body_size` | `UInt64?` | `nil` | Global request body size limit in bytes (`413 Payload Too Large` when exceeded) |
-| `hygiene.strict_content_type?` | `Bool` | `false` | Require `POST`/`PUT`/`PATCH` requests with bodies to carry an allowed `Content-Type` (`415` otherwise) |
-| `hygiene.allowed_content_types` | `Array(String)` | `["application/json", "application/x-www-form-urlencoded", "multipart/form-data"]` | Accepted media types when `strict_content_type?` is enabled |
-| `hygiene.require_json_object?` | `Bool` | `false` | Reject valid non-object JSON roots (`[]`, `"str"`, `123`, `true`, `null`) with `422` (`code: "invalid_body"`) while malformed JSON stays `400` |
+| `hygiene.max_body_size` | `UInt64?` | `nil` | Request body size limit in bytes (`413 Payload Too Large` when exceeded). With `nil` a body that is read into params is limited by `upload.max_file_size` |
+| `hygiene.strict_content_type?` | `Bool` | `false` | Require `POST`/`PUT`/`PATCH`/`DELETE` requests with bodies to carry an allowed `Content-Type` (`415` otherwise) |
+| `hygiene.allowed_content_types` | `Array(String)` | `["application/json"]` | Accepted media types when `strict_content_type?` is enabled |
+| `hygiene.require_json_object?` | `Bool` | `false` | Reject valid non-object JSON roots (`[]`, `"str"`, `123`, `true`) with `422` (`non_object_json_code`); an empty or `null` body counts as `{}`. Malformed JSON answers `malformed_json_status` |
+| `hygiene.malformed_json_status`, `hygiene.malformed_json_code`, `hygiene.malformed_json_message` | `HTTP::Status`, `String`, `String` | `400`, `"invalid_json"`, `"Request body is not valid JSON"` | The answer to malformed JSON while `require_json_object?` is on |
+| `hygiene.non_object_json_code`, `hygiene.non_object_json_message` | `String` | `"validation_failed"`, `"Request body must be a JSON object"` | The code and message of that `422` |
 | `hygiene.allow_json_nul?` | `Bool` | `false` | Take text with a NUL character (`\u0000`) in a JSON body, which is otherwise a `400`. For an API that hands on documents it does not own; a PostgreSQL text column does not take a NUL |
-| `hygiene.strict_request_id?` | `Bool` | `false` | Accept incoming `X-Request-ID` only when it matches `\A[A-Za-z0-9._-]{1,128}\z`; regenerate a fresh UUIDv4 otherwise |
-| `csrf_guard.enabled?` | `Bool` | `false` | Require `csrf_guard.header_name` (`"X-CSRF-Protection"` by default) on state-changing cookie/anonymous requests while exempting non-cookie (`:bearer`, `:jwt`) principals |
-| `audit.enabled?` | `Bool` | `false` | Enable `Auth::AuditHook` (automatically enabled when `on_audit` or `auth.enabled` is used) |
+| `hygiene.strict_request_id?` | `Bool` | `false` | Accept an incoming `X-Request-ID` only when it matches `\A[A-Za-z0-9._:-]+\z` and has at most `max_request_id_length` characters; generate one otherwise |
+| `hygiene.max_request_id_length` | `Int32` | `64` | Longest `X-Request-ID` accepted while `strict_request_id?` is on |
+| `csrf_guard.enabled?` | `Bool` | `false` | Require the header `csrf_guard.header_name` on state-changing cookie/anonymous requests while exempting non-cookie (`:bearer`, `:jwt`) principals |
+| `csrf_guard.header_name` | `String` | `"X-Requested-With"` | The header the guard asks for |
+| `csrf_guard.expected_value` | `String?` | `nil` | The value the header must have; with `nil` any non-empty value will do |
+| `csrf_guard.verify_session_token?` | `Bool` | `false` | Also compare the header with the CSRF token of the [session adapter](../api/session-adapter.md) |
+| `csrf_guard.check_origin?` | `Bool` | `false` | Also check `Origin` or `Referer` when the request has one |
+| `csrf_guard.error_code`, `csrf_guard.error_message` | `String` | `"csrf"`, `"CSRF header check failed"` | The code and message of the `403` |
+| `audit.enabled?` | `Bool` | `false` | Enable `Auth::AuditHook`. `config.on_audit` turns it on; `auth.enabled` installs the hook too. Events are made only while something listens to them |
 | `audit.anonymous_rate_limit` | `Int32?` | `nil` | Optional cap on anonymous audit events per client IP per `anonymous_rate_window` |
+| `audit.anonymous_rate_window` | `Time::Span` | `1.minute` | The window of `anonymous_rate_limit` |
+| `audit.critical_error_code`, `audit.critical_error_message` | `String` | `"audit_unavailable"`, `"Audit log unavailable"` | The code and message of the `503` when the record of an `audit_critical: true` route cannot be written |
 | `on_response(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::RequestEvent` (`method`, `route_pattern`, `path`, `status`, `duration`, `request_id`) after each response |
 | `on_audit(&block)` | `Nil` | — | Registers a callback receiving `Instrumentation::AuditEvent` (`action`, `method`, `route_pattern`, `path`, `principal`, `status`, `outcome`, `error_code`, `duration`, `request_id`, `client_address`, `details`) |
 
@@ -455,16 +471,21 @@ what the server runs. `router` is the app's `Azu::Router`.
 
 ### Environment variables
 
-Every variable Azu reads is in the tables on this page, plus the `REDIS_*` variables of
+The variables that `require "azu"` reads are in the tables on this page, plus the `REDIS_*` variables of
 [`Azu::Redis::Config.from_env`](../api/redis.md#config) and the `PUBSUB_REDIS_URL` and `PRESENCE_REDIS_URL` of PubSub
-and Presence. `REDIS_URL` is the fallback of `PUBSUB_REDIS_URL` and
+and Presence. Modules you require yourself have variables of their own, on their pages: [AI](../api/ai.md),
+[contracts](../api/contracts.md), [development tools](../dev/azu-dev.md), [feature flags](../api/features.md), [HTTP/2](../../how-to/deployment/enable-http2.md),
+[HTTP/3](../../how-to/deployment/enable-http3.md), [Inertia](../api/inertia.md), [mail](../api/mail.md),
+[mailbox](../api/mailbox.md), [MCP](../api/mcp.md), [native apps](../api/native.md),
+[remote dashboard](../dev/remote-dashboard.md) and [storage](../api/storage.md). `REDIS_URL` is the fallback of `PUBSUB_REDIS_URL` and
 `PRESENCE_REDIS_URL`, and deliberately not of `CACHE_REDIS_URL` (a Redis cache has no default URL). `AZU_ENV` and `SECRET_KEY` are not read: the signing secret of Spark
 live views is `SPARK_SECRET`.
 
 | Variable | Option |
 |---|---|
 | `CRYSTAL_ENV` | `env` |
-| `PORT`, `HOST`, `PORT_REUSE`, `SERVER_THREADS`, `SHUTDOWN_TIMEOUT`, `KUBERNETES_SERVICE_HOST` | `port`, `host`, `port_reuse?`, `threads`, `shutdown_timeout`, `container?` |
+| `PORT`, `HOST`, `PORT_REUSE`, `TRUSTED_PROXIES`, `PUBLIC_URL`, `SERVER_THREADS`, `SHUTDOWN_TIMEOUT`, `KUBERNETES_SERVICE_HOST` | `port`, `host`, `port_reuse?`, `trusted_proxies`, `public_url`, `threads`, `shutdown_timeout`, `container?` |
+| `SERVER_HEADER_TIMEOUT`, `SERVER_READ_TIMEOUT`, `SERVER_WRITE_TIMEOUT`, `SERVER_KEEP_ALIVE_TIMEOUT`, `SERVER_MIN_BODY_RATE`, `SERVER_MAX_CONNECTIONS` | [Connection limits](#connection-limits) |
 | `SSL_CERT`, `SSL_KEY`, `SSL_CA`, `SSL_MODE` | TLS |
 | `TEMPLATE_HOT_RELOAD`, `TEMPLATE_AUTOESCAPE`, `TEMPLATE_PRELOAD_IGNORE`, `TEMPLATES_PATH`, `ERROR_TEMPLATE` | templates |
 | `CACHE_*` | `cache_config` |
@@ -480,6 +501,7 @@ These are read outside `Azu::Configuration`:
 | `AZU_ALLOW_DEV_ON_ANY_HOST` | `Bool` | `false` | `true` lets `start` serve the development pages on a non-loopback host with `CRYSTAL_ENV` unset, with a warning instead of a `Configuration::BootError` ([Environments](environments.md#the-default-environment)) |
 | `THROTTLE_STORE`, `THROTTLE_REDIS_URL` | `memory` or `redis` (anything else raises); a URL | `memory`; `REDIS_URL` | Where [`Handler::Throttle`](../handlers/built-in.md#handlerthrottle) keeps its counters when built without `store:`, and the Redis it uses |
 | `CSRF_MAX_FORM_SIZE` | `UInt64` | `1048576` | The most of a urlencoded body `Handler::CSRF` reads to find the token (`max_form_size`); a larger one answers `413` |
+| `JWT_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE` | `String` | `Azu::Env.secret("JWT_SECRET")`; none; none | What `config.auth.jwt` uses for the arguments it is not given ([Authentication](../api/auth.md#options)) |
 | `CSRF_SECRET` | `String` | `Azu::Env.secret("CSRF_SECRET")`: random per process, `Azu::Env::MissingError` in the strict environments | Key `Handler::CSRF` signs its tokens with when it is given none |
 | `PERFORMANCE_SLOW_REQUEST_THRESHOLD` | `Float64` (milliseconds) | `1000` | `Handler::PerformanceMonitor` (`azu/dev`) logs a warning for a request that takes longer |
 | `PERFORMANCE_MEMORY_THRESHOLD` | `Int64` (bytes) | `10485760` (10 MB) | `Handler::PerformanceMonitor` (`azu/dev`) logs a warning for a request whose memory use grows by more |

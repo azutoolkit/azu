@@ -34,7 +34,7 @@ model). Options go on the tag as `data-spark-*` attributes (see [Hidden tabs](#h
 ```javascript
 Spark.on("state", ({ from, to, reason, attempts }) => {}); // see Observability
 Spark.on("open", ({ attempts }) => {});            // connected and greeted
-Spark.on("close", ({ code, reason }) => {});       // 1012 = server restart, 4000 = heartbeat timeout
+Spark.on("close", ({ code, reason }) => {});       // 1001 = server going away, 4000 = given up by the client
 Spark.on("reconnect", ({ delay, attempts }) => {}); // a reconnect is scheduled in `delay` ms
 Spark.on("error", ({ code, message }) => {});      // protocol errors, "queue_full", "stale_event"
 Spark.on("event_dropped", ({ event, reason }) => {}); // an event will never be delivered
@@ -42,6 +42,7 @@ Spark.off("open", handler);
 Spark.status;     // "connecting" | "connected" | "reconnecting" | "disconnected"
 Spark.queued;     // events waiting to be sent
 Spark.unacked;    // events sent and not yet answered
+Spark.push(element, "event", { id: 1 }); // send an event of the component around element
 Spark.connect();  // start again after Spark.disconnect()
 Spark.disconnect();
 Spark.stats();    // a snapshot of counters, see Observability
@@ -49,14 +50,28 @@ Spark.configure({ hiddenIdle: 60000, live: true, debug: false, text: { stale: "V
 ```
 
 `Spark` is an alias of `AzuSpark`. The same occasions are dispatched as DOM events on `document`
-(`spark:open`, `spark:close`, `spark:reconnect`, `spark:error`, `spark:queued`, `spark:event_dropped`) and the page status
-is mirrored in `<html data-spark-status="...">`, which stylesheets can use.
+(`spark:open`, `spark:close`, `spark:reconnect`, `spark:error`, `spark:event_dropped`) and the page status
+is mirrored in `<html data-spark-status="...">`, which stylesheets can use; each change of it is also an event named
+after the new status (`spark:connected`, `detail` is `{ attempts }`). Three more events:
+
+| Event | `detail` | When |
+| --- | --- | --- |
+| `queued` | `{ event, size }` | an event has to wait; dispatched on its element, and bubbles |
+| `offline` | `{ event }` | an event was made while the client is `stopped` or `idle` and is not sent; dispatched on its element, and bubbles |
+| `expired` | `{ code }` | the page can never join (`invalid_token`) or `mount` refused it (`rejected`) |
+
+The `code` of an `error` is one of these:
+
+| From | Codes |
+| --- | --- |
+| the server | `invalid_token`, `invalid_snapshot`, `rejected`, `bad_request`, `unknown_target`, `unknown_event`, `stale_event`, `limit_exceeded`, `rate_limited`, `internal` |
+| the client | `queue_full`, `too_large`, `patch_failed` |
 
 ### Observability
 
 `Spark.on(name, fn)` subscribes to the events below (and to the ones above); `Spark.off` removes the
 handler. The same occasions are dispatched as `spark:<name>` DOM events (a `CustomEvent`, `detail`
-holds the object shown) on `document`. The first four are **telemetry**: they cost a few integer
+holds the object shown) on `document`. `state`, `rtt`, `timing` and `delivery` are **telemetry**: they cost a few integer
 increments while nobody listens, because the detail object and the DOM event are only made for a
 name somebody subscribed to with `Spark.on` (a plain `addEventListener("spark:rtt", ...)` hears
 nothing unless some `Spark.on("rtt", ...)` or debug tracing is active).
@@ -133,6 +148,9 @@ stateDiagram-v2
     backoff --> connecting : retry elapsed / visible
     backoff --> offline : offline event
     offline --> backoff : online, retry after a short jittered delay, attempts kept
+    connecting --> offline : offline event
+    joining --> offline : offline event
+    open --> offline : offline event
 
     connecting --> closing : stop / pagehide
     joining --> closing : stop / pagehide
@@ -143,13 +161,13 @@ stateDiagram-v2
     open --> closing : hidden for idleMs, close 1000
     joining --> closing : hidden for idleMs, close 1000
     connecting --> closing : hidden for idleMs, close 1000
-    backoff --> closing : hidden for idleMs, close 1000
-    offline --> closing : hidden for idleMs, close 1000
+    backoff --> hidden_idle : hidden for idleMs
+    offline --> hidden_idle : hidden for idleMs
     closing --> hidden_idle : closed, after the 1000 close
     hidden_idle --> connecting : visible / focus / pageshow / an event is made (attempts kept)
 
-    stopped --> connecting : connect / pageshow
-    closing --> connecting : pageshow (restored from the bfcache), once the close finished
+    stopped --> connecting : connect
+    closing --> connecting : connect / pageshow (restored from the bfcache), once the close finished
 ```
 
 - **Backoff.** After a lost connection the client waits a random time between 0 and
@@ -239,6 +257,10 @@ them by hand. An element reacts when it, or an ancestor inside a component, has 
 
 `spark-change` fires on every edit of a text control (`input`) and on `change` of all others
 (checkbox, radio, select, range ...).
+
+Besides the `spark-value-*` entries an event carries the value of its element. A form sends its fields by name (a name
+that repeats becomes an array). A single control, for every kind but `spark-click`, sends its value as `value` and under its
+`name`: a boolean for a checkbox, an array for a multiple select. Files are never sent.
 
 ### One listener per event type
 
@@ -378,7 +400,7 @@ is 1: `enc` is an optional field both sides ignore when they do not know it.
 ### Why not `permessage-deflate`
 
 The WebSocket extension would be negotiated by the browser and the server with no change to the
-protocol, but Crystal's `HTTP::WebSocket` (1.19.1 and 1.22.0 alike) cannot do it: the upgrade handler
+protocol, but Crystal's `HTTP::WebSocket` (1.22.1) cannot do it: the upgrade handler
 never reads `Sec-WebSocket-Extensions` or answers it, and the frame reader looks only at the opcode,
 so it would neither inflate an incoming frame nor set RSV1 on an outgoing one. Without the extension
 the browser never offers compressed frames, so the application-level scheme above is the only choice

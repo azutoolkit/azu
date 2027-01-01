@@ -52,7 +52,9 @@ development is `127.0.0.1`, not `0.0.0.0`: a process that forgot its `CRYSTAL_EN
   the host is not loopback, because the development pages would be served on every interface: set `CRYSTAL_ENV`, or bind
   `127.0.0.1`. `AZU_ALLOW_DEV_ON_ANY_HOST=true` serves them anyway, with a warning, for a development machine that serves its
   network on purpose. `Configuration#check_boot` runs this, the TLS files check (`SSL_CERT` without `SSL_KEY`, or the
-  reverse, is an error rather than silent plain HTTP) and the [boot variables](env.md#boot-checks-and-secrets).
+  reverse, is an error rather than silent plain HTTP), the [boot variables](env.md#boot-checks-and-secrets), the
+  [declared infrastructure](infrastructure.md), and the WebSocket, thread and
+  [authentication](../api/auth.md#boot-validation-configurationcheck_auth_boot) settings.
 - A container that must be reached from outside sets `CRYSTAL_ENV` and `HOST` itself, as the Dockerfile in
   [Deploying to production](../../tutorials/deploying-to-production.md) does.
 
@@ -125,7 +127,8 @@ Notes on the rows:
 - `Handler::DevDashboard` checks `Azu.current_config.env.development?` on every request, so the environment of the app serving
   the request decides, whatever the handler list contains. Outside development it calls the next handler (the router
   answers `404` for an unrouted `/dev-dashboard`) and never renders the dashboard, rows or the SQL editor; building it
-  there logs one `WARN`. There is no option to allow it in production. `Handler::PerformanceMonitor` answers no
+  there logs one `WARN`. There is no option to allow it in production; the read-only
+  [remote dashboard](../dev/remote-dashboard.md) is a listener of its own. `Handler::PerformanceMonitor` answers no
   request of its own (it only records metrics), so it has nothing to gate.
 - The profiler and memory monitor exist after `require "azu/dev"`; `PERFORMANCE_PROFILING` and
   `PERFORMANCE_MEMORY_MONITORING` set them explicitly.
@@ -199,13 +202,13 @@ end
 ```
 
 Set `CRYSTAL_ENV=production` in the process environment, `SPARK_SECRET` if you use Spark, and `SSL_CERT` / `SSL_KEY`
-if Azu terminates TLS itself (behind a TLS-terminating proxy the default stack sends HSTS to the requests the proxy
+if Azu terminates TLS itself (behind a TLS-terminating proxy listed in `config.trusted_proxies` the default stack sends HSTS to the requests the proxy
 marks with `X-Forwarded-Proto: https`; one that does not forward it needs `SecurityHeaders.new(hsts: true)` in your
 own handler array).
 
 {% hint style="warning" %}
-Behind a proxy, `Throttle` sees the proxy's address for every request unless the proxy is listed in its
-`trusted_proxies:` ([Behind a reverse proxy](../handlers/built-in.md#behind-a-reverse-proxy)).
+Behind a proxy, `Throttle` sees the proxy's address for every request unless the proxy is listed in
+`config.trusted_proxies` (`TRUSTED_PROXIES`) or in its `trusted_proxies:` ([Behind a reverse proxy](../handlers/built-in.md#behind-a-reverse-proxy)).
 {% endhint %}
 
 ### Environment files

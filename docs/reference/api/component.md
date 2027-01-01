@@ -42,7 +42,9 @@ Greeting.new("Azu").render
 
 Text is HTML-escaped. `raw(html)` writes markup unescaped, `text(string)` writes escaped text.
 Attributes are named arguments; `true` renders a bare boolean attribute (`disabled: true`) and `false`
-omits it. There is no `p` helper (it would clash with `Kernel#p`); write a paragraph with
+omits it. Any other attribute renders its value as text (`"aria-busy": true` is `aria-busy='true'`), and `nil` renders
+the bare name. Names are lowercased and every character but letters, digits and `-` becomes `-` (`data_id` is
+`data-id`). There is no `p` helper (it would clash with `Kernel#p`); write a paragraph with
 `tag(:p) { text "..." }`.
 
 ```crystal
@@ -120,10 +122,10 @@ end
 | Macro | Description |
 | --- | --- |
 | `prop name : Type [= default]` | A read-only input supplied by the page (`Spark.render`) or the parent (`live`). A prop without a default is required. Defines a getter. |
-| `state name : Type = default` | Server-owned state; a default is required. Assigning a different value (`self.count += 1`) schedules a render. |
+| `state name : Type = default` | Server-owned state; a default is required. Assigning a different value (`self.count += 1`) schedules a render. Plain values and collections of them are compared by value; any other object counts as different unless it is the same object. |
 | `state name : Type = default, persist: true` | The value survives reconnects and server restarts inside a signed snapshot kept by the browser. It must be JSON serializable and not secret. |
 | `assign a: 1, b: 2` | Assigns several states at once; names and value types are checked at compile time. |
-| `event def name(args) : Nil` | A method the browser may trigger. Parameters are read from the payload by name and need a type restriction. Nothing else can be invoked from the client. |
+| `event def name(args) : Nil` | A method the browser may trigger. Parameters are read from the payload by name and need a type restriction: `String`, an integer or float type, `Bool`, an enum, an `Array` of those, a nilable of those, or an `Azu::Request`, which gets the whole payload. A payload that does not fit is answered with `bad_request` and the handler does not run. Nothing else can be invoked from the client. |
 | `mountable` | Allows `Azu::Spark.render` to render this component from a page. Props must be JSON serializable. |
 | `container "li", class: "todo"` | Chooses the wrapping element (default `div`) and its static attributes. |
 
@@ -131,6 +133,9 @@ end
 `id`, `socket`, `render`, `mount`, `unmount`, `assigns`, `handle_event` and `handle_info` cannot be used
 as prop or state names.
 {% endhint %}
+
+`errors_on(request, :field)` returns the messages (`Array(String)`) of the validations of an `Azu::Request` that failed
+for one field, to show them in `render`.
 
 ### Lifecycle
 
@@ -172,7 +177,7 @@ end
 | --- | --- |
 | `mount(socket, params)` | On the initial HTTP render (`socket.connected?` is `false`) and again when the WebSocket joins. Initialise state, read `socket.session`, subscribe, or call `socket.reject!`. |
 | `handle_info(message, socket)` | A PubSub broadcast, a timer or a `send_info` message arrived. The component renders afterwards. |
-| `unmount(socket)` | The component left the page or the connection closed. |
+| `unmount(socket)` | The component left the page or the connection closed. It also runs after the initial HTTP render (`socket.connected?` is `false`). |
 | `render` | Describes the HTML with the `Azu::Markup` DSL. |
 
 ### Socket
@@ -304,6 +309,18 @@ describe Counter do
   end
 end
 ```
+
+`mount` also takes `session:` and `params:` (both `Hash(String, String)`) and `snapshot:`. Without a block it returns the view,
+which you `close` yourself. The view has:
+
+| Method | Description |
+| --- | --- |
+| `trigger(event, target = component, **payload)` | Sends a client event, to a child with `target:`. |
+| `send_info(payload)`, `broadcast(topic, payload)` | Deliver a message to `handle_info`, directly or through PubSub. |
+| `settle(wait = 0.seconds)` | Waits *wait*, for timers and tasks, and handles the messages that arrived. |
+| `html`, `assigns`, `component` | The markup with children expanded; the props and state; the component itself. |
+| `components(Type)` | The mounted components of a class, children included. |
+| `patches`, `pushes`, `redirect`, `snapshot` | What was sent to the browser so far: patches, `push_event`s, the last redirect and the last state snapshot. |
 
 See [Test WebSockets](../../how-to/testing/test-websockets.md) for the connection level.
 

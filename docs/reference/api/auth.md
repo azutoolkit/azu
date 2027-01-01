@@ -49,19 +49,19 @@ end
 | `Principal#roles` | `Enumerable(String)` | Granted role names |
 | `Principal#permissions`, `Principal#scopes` | `Enumerable(String)` | Granted permissions / OAuth 2.0 scopes |
 | `Principal#claims` | `Hash(String, JSON::Any)` | Verified token claims (`{}` when none) |
-| `Principal#auth_scheme` | `Symbol` | `:bearer`, `:jwt`, `:cookie`, etc. Used by `Handler::CSRF` to exempt non-cookie credentials |
+| `Principal#auth_scheme` | `Symbol` | `:bearer`, `:jwt`, `:dpop`, `:agent`, `:cookie`, etc. Used by `Handler::CSRF` to exempt non-cookie credentials |
 | `Principal#enrolment_pending?` | `Bool` | When `true`, refuses routes that are not `enrolment_exempt: true` or `public: true` with `403` |
 | `Principal#valid?(context)` | `Bool` | Per-request validity hook; returning `false` answers `401` |
 | `Principal#has_role?(role)` | `Bool` | Exact role membership check |
 | `Principal#has_permission?(perm)`, `Principal#has_scope?(scope)` | `Bool` | Exact permission / scope membership check |
-| `Principal#mfa_verified?` | `Bool` | `true` when multi-factor authentication has been verified (`mfa` claim, `amr` containing `"challenge_response"`/`"mfa"`/`"totp"`/`"webauthn"`, or `acr` `"aal2"`/`"aal3"`/`"mfa"`/`"phr"`) |
+| `Principal#mfa_verified?` | `Bool` | `true` when multi-factor authentication has been verified (an `mfa`, `mfa_verified` or `challenge_verified` claim, `amr` containing one of `Identity::DEFAULT_MFA_AMR` such as `"mfa"`, `"otp"`, `"totp"`, `"webauthn"`, `"hwk"`, `"sms"`, `"pin"` or `"challenge_response"`, or `acr` one of `Identity::DEFAULT_MFA_ACR` such as `"aal2"`, `"aal3"`, `"phr"` or `"mfa"`) |
 | `Principal#amr` | `Enumerable(String)` | Authentication Method References (`amr` claim) |
 | `Principal#acr` | `String?` | Authentication Context Class Reference (`acr` claim) |
 | `Principal#has_amr?(method)` | `Bool` | Case-insensitive `amr` membership check |
 | `Principal#challenge_authenticated?` | `Bool` | `true` when `amr` includes `"challenge_response"` or `"urn:ietf:params:oauth:grant-type:challenge"` |
 | `Principal#social_authenticated?` | `Bool` | `true` when `auth_provider` is present or `amr` includes `"social"` / `"urn:ietf:params:oauth:grant-type:social"` |
 | `Principal#auth_provider`, `Identity#provider` | `String?` | Social / identity provider name (`"google"`, `"github"`, etc., from `provider`/`idp` claim or `"social:<provider>"` `cid`) |
-| `Principal#social_uid` | `String?` | External provider subject identifier (`social_uid` / `idp_sub` claim) |
+| `Principal#social_uid` | `String?` | External provider subject identifier (`social_uid` claim) |
 | `Identity.from_claims(payload)` | `Identity` | Builds an `Identity` from a `Hash(String, JSON::Any)` or `Authly::Claims` |
 | `Identity#client_id` | `String?` | `"cid"` or `"client_id"` claim |
 | `Identity#token_id` | `String?` | `"jti"` claim |
@@ -87,16 +87,16 @@ On `HTTP::Server::Context`:
 | Signature | Returns | Meaning |
 |---|---|---|
 | `Azu::Access.role(*roles)` | `Access::Requirement` | Requires any of the listed roles (or a higher role in `config.auth.roles`) |
-| `Azu::Access.permissions(* perms)`, `Azu::Access.scopes(*scopes)` | `Access::Requirement` | Requires all listed permissions / OAuth 2.0 scopes |
+| `Azu::Access.permissions(*perms)`, `Azu::Access.scopes(*scopes)` | `Access::Requirement` | Requires all listed permissions / OAuth 2.0 scopes |
 | `Azu::Access.any_permission(*perms)`, `Azu::Access.any_scope(*scopes)` | `Access::Requirement` | Requires at least one of the listed permissions / scopes |
 | `Azu::Access.mfa(*amr, acr = nil)` | `Access::Requirement` | Requires multi-factor authentication (`principal.mfa_verified?`), optionally constraining `amr` and/or `acr` |
 | `Azu::Access.challenge_response` | `Access::Requirement` | Requires Authly challenge-response MFA (`mfa: true` and `amr` matching `"challenge_response"` or `"urn:ietf:params:oauth:grant-type:challenge"`) |
 | `Azu::Access.social(*providers)` | `Access::Requirement` | Requires social login authentication (`principal.social_authenticated?`), optionally constrained to one of `providers` (e.g. `:google`, `:github`) |
 | `Azu::Access.authenticated` | `Access::Requirement` | Requires an authenticated principal without a specific role or scope constraint |
-| `req_a & req_b` | `Access::Requirement` | Combines two requirements so both must hold |
+| `req_a & req_b` | `Access::Requirement` | Combines two requirements. Permissions, MFA and agent rules add up; the roles of `req_b` replace those of `req_a`, and the `any_permission` lists and social providers become one list, of which one entry is enough. So combine rules of different kinds: `role(:admin) & role(:viewer)` lets a viewer in |
 | `req.satisfied_by?(principal, role_hierarchy)` | `Bool` | Evaluates role, permission, scope, social, and MFA constraints against `principal` |
 
-`Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `scopes:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`) and composes in three layers:
+`Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, `success_status`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `any_permission:`, `scopes:`, `any_scope:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`, `humans_only:`, `agents_allowed:`, `delegation:`) and composes in three layers:
 `scope_options.merge(endpoint.route_options).merge(call_site_options)`.
 
 ### Policies (`Azu::Policy`)
@@ -126,6 +126,7 @@ end
 | `record` | the `Record` type | What they ask about |
 | `role?(role)` | `Bool` | Whether the principal has the role, or one above it in `config.auth.roles` |
 | `permission?(permission)` | `Bool` | Whether the principal holds the permission |
+| `agent?`, `human?` | `Bool` | Whether an [AI agent](agents.md) asks, or a person |
 
 | Inside an endpoint | Returns | Description |
 |---|---|---|
@@ -177,13 +178,18 @@ Two things to know:
 | Option / Builder | Type | Default | Meaning |
 |---|---|---|---|
 | `enabled?` / `enabled=` | `Bool` | `false` | Installs `Handler::Authentication`, `Auth::Authorize`, `Hygiene::BodyCheck`, and `Auth::AuditHook` in `App#default_handlers`. Automatically becomes `true` when `jwt`, `bearer`, `authenticate`, or `authly` is called |
-| `jwt(secret, *, issuer, audience, algorithm, leeway, &validator)` | `JWTAuthenticator` | — | Configures HMAC JWT verification, sets `bearer_format ||= "JWT"`, and enables `config.auth` |
+| `jwt(secret, *, issuer, audience, algorithm = "HS256", leeway = 0, &validator)` | `JWTAuthenticator` | — | Configures HMAC JWT verification. Left out, `secret` is `Azu::Env.secret("JWT_SECRET")`, and `issuer` and `audience` are `JWT_ISSUER` and `JWT_AUDIENCE`; while one is `nil` its claim is not checked. Also sets `bearer_format ||= "JWT"`, and enables `config.auth` |
 | `bearer(tokens, &lookup)` | `BearerAuthenticator` | — | Configures Bearer token authentication and enables `config.auth` |
 | `authenticate(&block)` | `ProcAuthenticator` | — | Configures a custom authentication block and enables `config.auth` |
 | `authly(verifier, *, realm = "authly", provider = false, dpop_url = nil, dpop_verifier = nil, &validator)` | `AuthlyAuthenticator` | — | Configures Authly / `TokenVerifier` authentication, enables `config.auth`, and when `provider: true` mounts Authly's OAuth 2.0 / OIDC provider routes. `dpop_url` (the app's public address) takes DPoP-bound tokens with their proof |
+| `authly(*, audience, legacy_tokens = false, realm = "authly", provider = false, dpop_url = nil)` | `AuthlyAuthenticator` | — | The same with Authly's own `StrategyTokenVerifier`, when `authly` is loaded (`ArgumentError` otherwise). Left out, `audience` is `JWT_AUDIENCE` |
+| `authenticator` / `authenticator=` | `Authenticator?` | `nil` | The authenticator in use. Assigning one does not set `enabled` |
 | `role_hierarchy(*roles)` | `Array(String)` | `[]` | Sets `roles` from lowest to highest privilege and defaults `GET`/`HEAD` to `roles.first` and `POST`/`PUT`/`PATCH`/`DELETE` to `roles[1]? \|\| roles.first` |
 | `roles` / `roles=` | `Array(String)` | `[]` | Ordered role names from lowest to highest privilege without changing verb defaults |
 | `default_read_role=` / `default_write_role=` | `Symbol \| String` | — | Sets the default role for `GET`/`HEAD` or `POST`/`PUT`/`PATCH`/`DELETE` |
+| `default_read_access=` / `default_write_access=` | `Access::Requirement` | — | The same with a requirement in place of a role |
+| `default_role(verb, role)` | `Access::Requirement` | — | Sets the default role for a single HTTP verb |
+| `verb_defaults` | `Hash(Method, Access::Requirement)` | `{}` | The per-verb defaults these methods set |
 | `default_access(verb, requirement)` | `Access::Requirement` | — | Sets the default requirement for a single HTTP verb |
 | `default_access` | `Access::Requirement?` | `nil` | Fallback requirement when a verb has no entry in `verb_defaults` |
 | `enrolment_gate` | `Proc(Principal, Router::Route, Bool)?` | `nil` | Custom enrolment check returning `true` when allowed or `false` when blocked (`403`) |
@@ -194,6 +200,9 @@ Two things to know:
 | `unauthorized_code` / `unauthorized_message` / `www_authenticate` | `String` | `"unauthorized"` / `"Authentication required"` / `"Bearer"` | Default `401` code, message, and `WWW-Authenticate` header |
 | `forbidden_code` / `forbidden_message` | `String` | `"forbidden"` / `"Insufficient permissions"` | Default `403` code and message |
 | `security_scheme_name` / `bearer_format` | `String` / `String?` | `"bearerAuth"` / `nil` | OpenAPI security scheme name and optional `bearerFormat` |
+| `document_requirements_in_description?` | `Bool` | `false` | Adds each route's requirement to its description in the OpenAPI document |
+
+The rules for AI agents (`agents`, `agent_messages`) are on [Agents](agents.md).
 
 ## Behavior
 
@@ -262,7 +271,7 @@ The routes of a [mounted app](router.md#mounting-another-app) are checked with t
 ## Limits
 
 - `Azu::Auth::JWTAuthenticator` verifies HMAC (`HS256`, `HS384`, `HS512`) tokens using Crystal's standard library. For asymmetric algorithms (`RS256`, `ES256`, `EdDSA`), JWKS key rotation, opaque tokens, and OAuth 2.0 / OIDC grants, use `config.auth.authly` with [Authly](https://github.com/azutoolkit/authly).
-- Signed JWTs remain valid until their `exp` timestamp unless you supply a revocation block to `config.auth.jwt` / `config.auth.authly` or use Authly's revocation store.
+- Signed JWTs remain valid until their `exp` timestamp (a JWT without `exp` never expires) unless you supply a revocation block to `config.auth.jwt` / `config.auth.authly` or use Authly's revocation store.
 
 ## See also
 
