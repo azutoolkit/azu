@@ -35,6 +35,7 @@
 - [Write a policy](https://azutoolkit.org/docs/vintage/how-to/policies/write-a-policy): Say who has to approve which kind of change, for the organization and for one repository.
 - [Webhooks or polling](https://azutoolkit.org/docs/vintage/how-to/operate/webhooks-or-polling): How Vintage hears about pushes, checks and pull requests, with webhooks or by asking GitHub.
 - [Watch the jobs](https://azutoolkit.org/docs/vintage/how-to/operate/watch-the-jobs): Run the JoobQUI console beside a Vintage on Render to watch and operate its job queues.
+- [Look at production](https://azutoolkit.org/docs/vintage/how-to/operate/look-at-production): Open the development dashboard of a deployed Vintage from your machine, read-only, once a second person has approved it.
 - [Back up and restore](https://azutoolkit.org/docs/vintage/how-to/operate/back-up-and-restore): What to back up, how to dump and restore the database of the Docker bundle, and what needs no backup.
 - [Upgrade](https://azutoolkit.org/docs/vintage/how-to/operate/upgrade): Move a running Vintage to a newer version with the Docker bundle.
 - [Run on several machines](https://azutoolkit.org/docs/vintage/how-to/operate/run-on-several-machines): Run more than one web process and worker against the same database, Redis and mirror directory.
