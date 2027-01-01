@@ -7221,32 +7221,33 @@ Look at a deployed app from your machine, in one of two ways. Both are read-only
 | | `azu connect` | `--snapshot` |
 | --- | --- | --- |
 | Shows | The dev dashboard in your browser: requests, traces, errors, queries, jobs, the map | A HUD of metrics in the terminal |
-| The app needs | `azu/dev/remote` and its settings | A collector that writes a file |
-| Who may look | Whoever somebody else approved, for a time | Whoever has the monitoring key |
+| The app needs | `azu/dev/remote` and one setting | A collector that writes a file |
+| Who may look | Whoever is on the app's list; if the app wants it, after somebody else approved | Whoever has the monitoring key |
 
 ## Quickstart: the dev dashboard
 
-The app has to be prepared once: [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production/)
-in azu's documentation.
-
-Once, on your machine:
+You need SSH to the machine the app runs on, and an Ed25519 SSH key. Say where the app is:
 
 ```sh
-azu connect --setup
+azu connect deploy@app-1.example.com
 ```
 
-It finds your Ed25519 SSH key, or offers to make one, asks for your name and prints one line. Send that line to whoever maintains the app;
-it is no secret. From then on:
+1. The first time `ssh` shows the fingerprint of the server and asks whether you trust it. Compare it with what your host publishes.
+2. When the app has no dashboard yet, the command prints the one setting it needs, with your public key in it. Set it, restart the app, and
+   run the command again. What the app's code needs is in
+   [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production).
+3. Say why you want to look: the app writes it down. `ssh-keygen` signs with your key, which may ask for a passphrase or a touch.
+4. Your browser opens. The link is printed as well; it works once, in one browser. **Ctrl-C** ends the session, and so does its time.
+
+From then on the name of the app is enough, and without one you choose from the apps you went to:
 
 ```sh
-azu connect
+azu connect ledger --reason "Checkout answers 500" --minutes 30
 ```
 
-It asks which app, why, and for how long. The next time the apps you went to are a list to choose from. Everything can also be said at once:
+### When somebody has to approve
 
-```sh
-azu connect azu-production --reason "Checkout answers 500" --minutes 30
-```
+An app can name approvers. Then the command first prints a **message** with your request, which is also on your clipboard:
 
 ```mermaid
 flowchart LR
@@ -7257,25 +7258,26 @@ flowchart LR
   SSH --> App[Private listener of the app]
 ```
 
-1. It connects through SSH and prints a **message** with your request, which is also on your clipboard. Send it to somebody who may
-   approve, for example in chat.
+1. Send it to an approver, for example in chat.
 2. They copy it, run [`azu approve`](/cli/command-reference/azu-approve), read it, sign it, and send their answer back.
-3. Copy the answer and press **Enter**. Pasting works too. `ssh-keygen` signs with your own key, which may ask for a passphrase or a touch.
-4. Your browser opens. The link is printed as well; it works once, in one browser. **Ctrl-C** ends the session.
+3. Copy the answer and press **Enter**. Pasting works too.
 
 Neither text is a secret: the approval is worth nothing without your SSH key. It is remembered and works again until its time is over: after
 a crash or a deploy run `azu connect` again. With another `--reason`, `--ticket` or `--minutes` it asks for a new one.
+
+Your name has to be the one in the app's list then. `azu connect --setup` asks for it and prints your line for the list, in the form of the
+app's code and of its environment.
 
 <figure><img src="../assets/terminal-ui/remote-dashboard.png" alt="The dev dashboard of a production app, opened through azu connect"><figcaption><p>The dashboard of the app in <code>scripts/remote_dashboard/</code>, through <code>azu connect --dashboard</code>.</p></figcaption></figure>
 
 | Option | What it does |
 | --- | --- |
 | `APP` | An SSH host, the `https://` address of the listener, or the name of an app you went to before |
-| `--reason TEXT` | Why you want to look. The approver reads it, and the app's audit log keeps it. Asked for otherwise |
+| `--reason TEXT` | Why you want to look. The app's audit log keeps it, and an approver reads it. Asked for otherwise |
 | `--minutes N` | For how long. Default: 60, or the longest time the app allows when that is shorter |
 | `--ticket TEXT` | The ticket or incident |
-| `--setup` | Prints your line for the app's configuration, and remembers your name and key |
-| `--as NAME` | Your name in the app's list. Asked for once, then remembered |
+| `--setup` | For an app with approvers: prints your line for its list, and remembers your name and key |
+| `--as NAME` | Your name in the app's list. Needed only when somebody has to approve; asked for once, then remembered |
 | `--key PATH` | Your Ed25519 SSH key, then remembered. Default: `~/.ssh/id_ed25519_sk`, then `~/.ssh/id_ed25519` |
 | `--no-open` | Prints the link and leaves the browser alone |
 | `--approval FILE` | Reads the approval from a file |
@@ -7298,8 +7300,12 @@ your user only; delete it to be asked again. Forwardings that your
 
 | It says | What to do |
 | --- | --- |
-| `ssh did not connect` | Try `ssh HOST` first: host key, key, network |
-| `There is no remote dashboard here` | The app was not started with `REMOTE_DASHBOARD_ENABLED=true`, or uses another port |
+| `ssh did not connect` | Try `ssh HOST` first: key, network |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | The server is another one than before. Find out why before you remove its old line from `~/.ssh/known_hosts` |
+| `No dashboard to connect to` | Set what it printed and restart the app. If that is done: the app is switched off with `REMOTE_DASHBOARD_ENABLED=false`, does not load `azu/dev/remote`, or uses another port |
+| `You are not on the list` | Add what it printed to `REMOTE_DASHBOARD_PEOPLE` and restart the app |
+| `The app speaks version 2` | Update this CLI: `azu update` |
+| `There is no remote dashboard here` | Something else answers on that port |
 | `The app does not accept this approval` | Compare your name and key, and the approver's, with the list in the app; ask for a shorter time |
 | Nothing is copied | On Linux it needs `wl-copy`, `xclip` or `xsel`. Over SSH there is no clipboard: copy and paste the text by hand |
 | The browser does not find `azu-….localhost` | An older Safari does not know these names: open the link in Chrome, Edge or Firefox |
@@ -7503,7 +7509,7 @@ actual deployment before connecting.
 
 ## Overview
 
-Somebody ran [`azu connect`](/cli/command-reference/azu-connect) and sent you a message with a text that starts with
+An app with approvers lets nobody look alone. Somebody ran [`azu connect`](/cli/command-reference/azu-connect) and sent you a message with a text that starts with
 `azu-request:`. You decide whether they may look. The app has a list of its approvers and their SSH keys, and checks your signature itself.
 
 ```mermaid
@@ -7595,7 +7601,7 @@ azu approve --revoke azu-production
 
 Choose it from the approvals you gave on this machine, or paste another. The app ends its session at once. This reaches the one instance `APP` leads to, and is forgotten when that
 instance restarts, unless the app keeps it (`revoked` in
-[azu's reference](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard/)).
+[azu's reference](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard)).
 
 ## Exit codes
 

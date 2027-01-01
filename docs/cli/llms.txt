@@ -45,7 +45,7 @@
 - [azu init](https://azutoolkit.org/docs/cli/command-reference/azu-init): Prepare an existing Crystal project for the Azu CLI by creating the directories the generators write to.
 - [azu generate](https://azutoolkit.org/docs/cli/command-reference/azu-generate): Generate models, endpoints, requests, pages, services, migrations and whole CRUD scaffolds, previewed on a terminal and undoable with azu undo.
 - [azu dev](https://azutoolkit.org/docs/cli/command-reference/azu-dev): Run your app in development, rebuilding and restarting it on every source change, with a dashboard for builds, the CLI's commands, a console, requests, SQL, jobs and logs.
-- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Look at production from your machine, read-only - the dev dashboard after an approval, or a HUD of metric snapshots.
+- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Look at production from your machine, read-only - the dev dashboard, or a HUD of metric snapshots.
 - [azu approve](https://azutoolkit.org/docs/cli/command-reference/azu-approve): Approve, with your SSH key, that somebody looks at the dev dashboard of a production app.
 - [azu mcp](https://azutoolkit.org/docs/cli/command-reference/azu-mcp): Connect coding assistants to the native Crystal Azu Toolkit MCP server with explicit workspace trust and reviewed changes.
 - [azu joobq](https://azutoolkit.org/docs/cli/command-reference/azu-joobq): Inspect JoobQ queues, workflow steps, retries and dead letters from a bounded terminal dashboard.

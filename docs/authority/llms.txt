@@ -8,6 +8,7 @@
 - [How-to Guides](https://azutoolkit.org/docs/authority/how-to/)
 - [Run it with Docker Compose](https://azutoolkit.org/docs/authority/how-to/run-with-docker-compose): The server, its worker, PostgreSQL and Redis on one machine.
 - [Run it in production](https://azutoolkit.org/docs/authority/how-to/run-in-production): What the server needs, what to run and what to check before people depend on it.
+- [Look at production](https://azutoolkit.org/docs/authority/how-to/look-at-production): Open the development dashboard of a running server from your machine, read-only.
 - [Move an application from Authority 1.x](https://azutoolkit.org/docs/authority/how-to/move-from-1x): What changes for the applications that used Authority 1.x.
 - [Sign in from a browser or mobile app](https://azutoolkit.org/docs/authority/how-to/browser-and-mobile-apps): Sign people in from an application that cannot keep a secret.
 - [Sign in from a device or command line](https://azutoolkit.org/docs/authority/how-to/devices): Sign people in where there is no browser, with a code they type on their phone.

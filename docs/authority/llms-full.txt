@@ -159,6 +159,7 @@ Stop everything with `docker compose --env-file .env.compose --profile mailbox d
 
 - [Run it with Docker Compose](/authority/how-to/run-with-docker-compose)
 - [Run it in production](/authority/how-to/run-in-production)
+- [Look at production](/authority/how-to/look-at-production)
 - [Protect accounts](/authority/how-to/protect-accounts)
 - [Sign in with Google, GitHub and others](/authority/how-to/social-sign-in)
 - [Change secrets and keys](/authority/how-to/change-secrets-and-keys)
@@ -327,9 +328,76 @@ Before people depend on it:
 - [ ] **Second factor for the console** is on, in the settings.
 - [ ] A restored backup starts with your copy of `AUTHORITY_SECRETS_KEY`.
 
+To see its requests, queries and errors while it runs, [look at production](/authority/how-to/look-at-production).
+
 ## Update
 
 Start the new version of the server, then of the worker. Migrations are applied when the server starts. Take a backup first: a migration is not undone by starting the old version.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/look-at-production -->
+# Look at production
+
+The dashboard you know from development (requests, traces, SQL, errors) also opens on a deployed server, for the people you list. It is off until you list somebody, read-only, and answers only on the machine or in the container the server runs in.
+
+You need SSH into that place, an Ed25519 SSH key, and the Azu CLI, 0.14.0 or later.
+
+## The first time
+
+Say where the server runs:
+
+```bash
+azu connect deploy@auth-1.example.com
+```
+
+Compare the fingerprint it shows with the one your host publishes, and answer `yes`. The command then prints the one variable the server needs, with your public key in it:
+
+```bash
+REMOTE_DASHBOARD_PEOPLE="ana ssh-ed25519 AAAA..."
+```
+
+Give it to the server and restart it. The worker does not need it. Several people are separated by `;`.
+
+- **On Render** the service needs a paid instance type: a free one has no SSH. Its SSH address, such as `srv-...@ssh.oregon.render.com`, is under **Connect**, **SSH**, and the variable goes under **Environment**. Render's [page on SSH](https://render.com/docs/ssh) lists the fingerprints of its hosts.
+- **With Docker** the listener is inside the container, where an SSH server on the machine outside does not reach it. The image has no SSH server; it is prepared for a host that brings its own, as Render does.
+
+Never publish port 7070, and never route a public address to it.
+
+## Look
+
+```bash
+azu connect authority
+```
+
+It asks why, signs with your SSH key, and opens the browser. **Ctrl-C** ends the visit, and so does its time: an hour, or what you say with `--minutes`.
+
+The opening of a visit is in the [audit log](/authority/reference/audit-log) before anything is shown, with who looked and why. If it cannot be written, nobody gets in. Its end is recorded too, except when the process was killed during it.
+
+## Who can get in
+
+Whoever has SSH to the server and a key on the list, without asking anybody. Whoever can change the server's variables can put themselves on it. Both can already read `AUTHORITY_SECRETS_KEY`, so this gives them little that is new, but keep that group small.
+
+To have a second person agree to each visit, name who may approve:
+
+```bash
+REMOTE_DASHBOARD_APPROVERS="sam ssh-ed25519 AAAA..."
+```
+
+`azu connect` then prints a request to send to one of them, who reads and signs it with `azu approve`. Nobody approves their own. [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production) has the details.
+
+## What it shows
+
+- **The server only.** Mail and jobs run in the worker, which has no dashboard.
+- **From the moment somebody looks.** Requests and SQL are kept in memory while a visit lasts, and then forgotten.
+- **Shapes, not contents.** Headers, cookies, forms and bodies are never kept. SQL is shown without its values and a path without its query, which is where codes and mailed links carry their secret. An error's message is free text, which Azu cleans as well as it can: treat the page as internal.
+- **Nothing to change.** Every page is read-only.
+
+A deploy or a restart ends the visit; run `azu connect` again.
+
+## Turn it off
+
+Remove `REMOTE_DASHBOARD_PEOPLE`, or set `REMOTE_DASHBOARD_ENABLED=false`, and restart the server.
 
 ---
 
@@ -1246,6 +1314,19 @@ The server and the worker read the same variables. A file `.env` beside the serv
 | `PERFORMANCE_MONITORING` | `false` | Records requests for `/dev-dashboard`, in development only |
 | `AUTHORITY_ACCOUNT_PASSWORD` | | Read by the [command line](/authority/reference/command-line) instead of asking |
 
+### The dashboard for production
+
+Off by default. [Look at production](/authority/how-to/look-at-production) explains it. Only the server reads these, not the worker.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `REMOTE_DASHBOARD_PEOPLE` | | Who may look: `name ssh-ed25519 AAAA…`, several separated by `;`. Opens the listener |
+| `REMOTE_DASHBOARD_APPROVERS` | | In the same form, who has to approve each visit. Nobody approves their own |
+| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | Takes only hardware keys that were touched: the approver's, or without approvers the visitor's |
+| `REMOTE_DASHBOARD_ENABLED` | | `false` closes the dashboard whatever the lists say |
+| `REMOTE_DASHBOARD_URL` | `AUTHORITY_URL` | The name of the deployment that a visitor signs for: an `https` address without a path |
+| `REMOTE_DASHBOARD_PORT` | `7070` | The port on `127.0.0.1` |
+
 ## Settings
 
 An administrator changes these in the console. All processes use the new value within five seconds.
@@ -1340,7 +1421,7 @@ Every sign-in and every change is recorded, with who did it, from which address,
 | `failed` | Something broke |
 | `pending` | The server stopped in the middle. Check whether it happened |
 
-A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen.
+A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen. In the same way nobody gets into the dashboard for production without a record of it.
 
 ## Actions
 
@@ -1359,6 +1440,7 @@ A change of who has access is written as `pending` before it is made. If the log
 | `provider.` | `save`, `delete` |
 | `signing_key.` | `rotate` |
 | `audit.` | `export` |
+| `dashboard.` | `open`, `close`: a visit to the [dashboard for production](/authority/how-to/look-at-production) |
 
 What an agent did names both the agent and the person it acted for.
 

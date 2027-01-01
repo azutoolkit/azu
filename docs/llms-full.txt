@@ -94095,32 +94095,33 @@ Look at a deployed app from your machine, in one of two ways. Both are read-only
 | | `azu connect` | `--snapshot` |
 | --- | --- | --- |
 | Shows | The dev dashboard in your browser: requests, traces, errors, queries, jobs, the map | A HUD of metrics in the terminal |
-| The app needs | `azu/dev/remote` and its settings | A collector that writes a file |
-| Who may look | Whoever somebody else approved, for a time | Whoever has the monitoring key |
+| The app needs | `azu/dev/remote` and one setting | A collector that writes a file |
+| Who may look | Whoever is on the app's list; if the app wants it, after somebody else approved | Whoever has the monitoring key |
 
 ## Quickstart: the dev dashboard
 
-The app has to be prepared once: [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production/)
-in azu's documentation.
-
-Once, on your machine:
+You need SSH to the machine the app runs on, and an Ed25519 SSH key. Say where the app is:
 
 ```sh
-azu connect --setup
+azu connect deploy@app-1.example.com
 ```
 
-It finds your Ed25519 SSH key, or offers to make one, asks for your name and prints one line. Send that line to whoever maintains the app;
-it is no secret. From then on:
+1. The first time `ssh` shows the fingerprint of the server and asks whether you trust it. Compare it with what your host publishes.
+2. When the app has no dashboard yet, the command prints the one setting it needs, with your public key in it. Set it, restart the app, and
+   run the command again. What the app's code needs is in
+   [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production).
+3. Say why you want to look: the app writes it down. `ssh-keygen` signs with your key, which may ask for a passphrase or a touch.
+4. Your browser opens. The link is printed as well; it works once, in one browser. **Ctrl-C** ends the session, and so does its time.
+
+From then on the name of the app is enough, and without one you choose from the apps you went to:
 
 ```sh
-azu connect
+azu connect ledger --reason "Checkout answers 500" --minutes 30
 ```
 
-It asks which app, why, and for how long. The next time the apps you went to are a list to choose from. Everything can also be said at once:
+### When somebody has to approve
 
-```sh
-azu connect azu-production --reason "Checkout answers 500" --minutes 30
-```
+An app can name approvers. Then the command first prints a **message** with your request, which is also on your clipboard:
 
 ```mermaid
 flowchart LR
@@ -94131,25 +94132,26 @@ flowchart LR
   SSH --> App[Private listener of the app]
 ```
 
-1. It connects through SSH and prints a **message** with your request, which is also on your clipboard. Send it to somebody who may
-   approve, for example in chat.
+1. Send it to an approver, for example in chat.
 2. They copy it, run [`azu approve`](/cli/command-reference/azu-approve), read it, sign it, and send their answer back.
-3. Copy the answer and press **Enter**. Pasting works too. `ssh-keygen` signs with your own key, which may ask for a passphrase or a touch.
-4. Your browser opens. The link is printed as well; it works once, in one browser. **Ctrl-C** ends the session.
+3. Copy the answer and press **Enter**. Pasting works too.
 
 Neither text is a secret: the approval is worth nothing without your SSH key. It is remembered and works again until its time is over: after
 a crash or a deploy run `azu connect` again. With another `--reason`, `--ticket` or `--minutes` it asks for a new one.
+
+Your name has to be the one in the app's list then. `azu connect --setup` asks for it and prints your line for the list, in the form of the
+app's code and of its environment.
 
 <figure><img src="../assets/terminal-ui/remote-dashboard.png" alt="The dev dashboard of a production app, opened through azu connect"><figcaption><p>The dashboard of the app in <code>scripts/remote_dashboard/</code>, through <code>azu connect --dashboard</code>.</p></figcaption></figure>
 
 | Option | What it does |
 | --- | --- |
 | `APP` | An SSH host, the `https://` address of the listener, or the name of an app you went to before |
-| `--reason TEXT` | Why you want to look. The approver reads it, and the app's audit log keeps it. Asked for otherwise |
+| `--reason TEXT` | Why you want to look. The app's audit log keeps it, and an approver reads it. Asked for otherwise |
 | `--minutes N` | For how long. Default: 60, or the longest time the app allows when that is shorter |
 | `--ticket TEXT` | The ticket or incident |
-| `--setup` | Prints your line for the app's configuration, and remembers your name and key |
-| `--as NAME` | Your name in the app's list. Asked for once, then remembered |
+| `--setup` | For an app with approvers: prints your line for its list, and remembers your name and key |
+| `--as NAME` | Your name in the app's list. Needed only when somebody has to approve; asked for once, then remembered |
 | `--key PATH` | Your Ed25519 SSH key, then remembered. Default: `~/.ssh/id_ed25519_sk`, then `~/.ssh/id_ed25519` |
 | `--no-open` | Prints the link and leaves the browser alone |
 | `--approval FILE` | Reads the approval from a file |
@@ -94172,8 +94174,12 @@ your user only; delete it to be asked again. Forwardings that your
 
 | It says | What to do |
 | --- | --- |
-| `ssh did not connect` | Try `ssh HOST` first: host key, key, network |
-| `There is no remote dashboard here` | The app was not started with `REMOTE_DASHBOARD_ENABLED=true`, or uses another port |
+| `ssh did not connect` | Try `ssh HOST` first: key, network |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | The server is another one than before. Find out why before you remove its old line from `~/.ssh/known_hosts` |
+| `No dashboard to connect to` | Set what it printed and restart the app. If that is done: the app is switched off with `REMOTE_DASHBOARD_ENABLED=false`, does not load `azu/dev/remote`, or uses another port |
+| `You are not on the list` | Add what it printed to `REMOTE_DASHBOARD_PEOPLE` and restart the app |
+| `The app speaks version 2` | Update this CLI: `azu update` |
+| `There is no remote dashboard here` | Something else answers on that port |
 | `The app does not accept this approval` | Compare your name and key, and the approver's, with the list in the app; ask for a shorter time |
 | Nothing is copied | On Linux it needs `wl-copy`, `xclip` or `xsel`. Over SSH there is no clipboard: copy and paste the text by hand |
 | The browser does not find `azu-….localhost` | An older Safari does not know these names: open the link in Chrome, Edge or Firefox |
@@ -94377,7 +94383,7 @@ actual deployment before connecting.
 
 ## Overview
 
-Somebody ran [`azu connect`](/cli/command-reference/azu-connect) and sent you a message with a text that starts with
+An app with approvers lets nobody look alone. Somebody ran [`azu connect`](/cli/command-reference/azu-connect) and sent you a message with a text that starts with
 `azu-request:`. You decide whether they may look. The app has a list of its approvers and their SSH keys, and checks your signature itself.
 
 ```mermaid
@@ -94469,7 +94475,7 @@ azu approve --revoke azu-production
 
 Choose it from the approvals you gave on this machine, or paste another. The app ends its session at once. This reaches the one instance `APP` leads to, and is forgotten when that
 instance restarts, unless the app keeps it (`revoked` in
-[azu's reference](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard/)).
+[azu's reference](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard)).
 
 ## Exit codes
 
@@ -98282,6 +98288,7 @@ Stop everything with `docker compose --env-file .env.compose --profile mailbox d
 
 - [Run it with Docker Compose](/authority/how-to/run-with-docker-compose)
 - [Run it in production](/authority/how-to/run-in-production)
+- [Look at production](/authority/how-to/look-at-production)
 - [Protect accounts](/authority/how-to/protect-accounts)
 - [Sign in with Google, GitHub and others](/authority/how-to/social-sign-in)
 - [Change secrets and keys](/authority/how-to/change-secrets-and-keys)
@@ -98450,9 +98457,76 @@ Before people depend on it:
 - [ ] **Second factor for the console** is on, in the settings.
 - [ ] A restored backup starts with your copy of `AUTHORITY_SECRETS_KEY`.
 
+To see its requests, queries and errors while it runs, [look at production](/authority/how-to/look-at-production).
+
 ## Update
 
 Start the new version of the server, then of the worker. Migrations are applied when the server starts. Take a backup first: a migration is not undone by starting the old version.
+
+---
+
+<!-- https://azutoolkit.org/docs/authority/how-to/look-at-production -->
+# Look at production
+
+The dashboard you know from development (requests, traces, SQL, errors) also opens on a deployed server, for the people you list. It is off until you list somebody, read-only, and answers only on the machine or in the container the server runs in.
+
+You need SSH into that place, an Ed25519 SSH key, and the Azu CLI, 0.14.0 or later.
+
+## The first time
+
+Say where the server runs:
+
+```bash
+azu connect deploy@auth-1.example.com
+```
+
+Compare the fingerprint it shows with the one your host publishes, and answer `yes`. The command then prints the one variable the server needs, with your public key in it:
+
+```bash
+REMOTE_DASHBOARD_PEOPLE="ana ssh-ed25519 AAAA..."
+```
+
+Give it to the server and restart it. The worker does not need it. Several people are separated by `;`.
+
+- **On Render** the service needs a paid instance type: a free one has no SSH. Its SSH address, such as `srv-...@ssh.oregon.render.com`, is under **Connect**, **SSH**, and the variable goes under **Environment**. Render's [page on SSH](https://render.com/docs/ssh) lists the fingerprints of its hosts.
+- **With Docker** the listener is inside the container, where an SSH server on the machine outside does not reach it. The image has no SSH server; it is prepared for a host that brings its own, as Render does.
+
+Never publish port 7070, and never route a public address to it.
+
+## Look
+
+```bash
+azu connect authority
+```
+
+It asks why, signs with your SSH key, and opens the browser. **Ctrl-C** ends the visit, and so does its time: an hour, or what you say with `--minutes`.
+
+The opening of a visit is in the [audit log](/authority/reference/audit-log) before anything is shown, with who looked and why. If it cannot be written, nobody gets in. Its end is recorded too, except when the process was killed during it.
+
+## Who can get in
+
+Whoever has SSH to the server and a key on the list, without asking anybody. Whoever can change the server's variables can put themselves on it. Both can already read `AUTHORITY_SECRETS_KEY`, so this gives them little that is new, but keep that group small.
+
+To have a second person agree to each visit, name who may approve:
+
+```bash
+REMOTE_DASHBOARD_APPROVERS="sam ssh-ed25519 AAAA..."
+```
+
+`azu connect` then prints a request to send to one of them, who reads and signs it with `azu approve`. Nobody approves their own. [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production) has the details.
+
+## What it shows
+
+- **The server only.** Mail and jobs run in the worker, which has no dashboard.
+- **From the moment somebody looks.** Requests and SQL are kept in memory while a visit lasts, and then forgotten.
+- **Shapes, not contents.** Headers, cookies, forms and bodies are never kept. SQL is shown without its values and a path without its query, which is where codes and mailed links carry their secret. An error's message is free text, which Azu cleans as well as it can: treat the page as internal.
+- **Nothing to change.** Every page is read-only.
+
+A deploy or a restart ends the visit; run `azu connect` again.
+
+## Turn it off
+
+Remove `REMOTE_DASHBOARD_PEOPLE`, or set `REMOTE_DASHBOARD_ENABLED=false`, and restart the server.
 
 ---
 
@@ -99369,6 +99443,19 @@ The server and the worker read the same variables. A file `.env` beside the serv
 | `PERFORMANCE_MONITORING` | `false` | Records requests for `/dev-dashboard`, in development only |
 | `AUTHORITY_ACCOUNT_PASSWORD` | | Read by the [command line](/authority/reference/command-line) instead of asking |
 
+### The dashboard for production
+
+Off by default. [Look at production](/authority/how-to/look-at-production) explains it. Only the server reads these, not the worker.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `REMOTE_DASHBOARD_PEOPLE` | | Who may look: `name ssh-ed25519 AAAA…`, several separated by `;`. Opens the listener |
+| `REMOTE_DASHBOARD_APPROVERS` | | In the same form, who has to approve each visit. Nobody approves their own |
+| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | Takes only hardware keys that were touched: the approver's, or without approvers the visitor's |
+| `REMOTE_DASHBOARD_ENABLED` | | `false` closes the dashboard whatever the lists say |
+| `REMOTE_DASHBOARD_URL` | `AUTHORITY_URL` | The name of the deployment that a visitor signs for: an `https` address without a path |
+| `REMOTE_DASHBOARD_PORT` | `7070` | The port on `127.0.0.1` |
+
 ## Settings
 
 An administrator changes these in the console. All processes use the new value within five seconds.
@@ -99463,7 +99550,7 @@ Every sign-in and every change is recorded, with who did it, from which address,
 | `failed` | Something broke |
 | `pending` | The server stopped in the middle. Check whether it happened |
 
-A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen.
+A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen. In the same way nobody gets into the dashboard for production without a record of it.
 
 ## Actions
 
@@ -99482,6 +99569,7 @@ A change of who has access is written as `pending` before it is made. If the log
 | `provider.` | `save`, `delete` |
 | `signing_key.` | `rotate` |
 | `audit.` | `export` |
+| `dashboard.` | `open`, `close`: a visit to the [dashboard for production](/authority/how-to/look-at-production) |
 
 What an agent did names both the agent and the person it acted for.
 
