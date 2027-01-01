@@ -7,6 +7,7 @@
 require "digest/sha256"
 require "json"
 require "../../azu"
+require "./shown"
 require "./violation"
 require "./lock"
 require "./dsl"
@@ -57,9 +58,9 @@ module Azu
 
     # :nodoc:
     #
-    # A value for the counterexample: `inspect`, or `[FILTERED]` for a name that looks like a secret.
+    # A value for the counterexample, without its secrets (`Shown`).
     def self.describe(name : String, value) : String
-      Env.redact(name, value.inspect)
+      Shown.named(name, value)
     end
   end
 end
