@@ -102,7 +102,7 @@ A `Response::Error`.
 | Method | Returns | Notes |
 |---|---|---|
 | `#contract` | `String` | The contract that did not hold: `Account#withdraw expects amount > 0` |
-| `#counterexample` | `Hash(String, String)` | The arguments, the instance variables (`@balance`), `result` and `old`, each as `inspect` |
+| `#counterexample` | `Hash(String, String)` | The arguments, the instance variables (`@balance`), `result` and `old`, each as `inspect`, without secrets |
 | `#status` | `HTTP::Status` | `INTERNAL_SERVER_ERROR` |
 | `#code` | `String` | `"contract_violated"` |
 
@@ -181,10 +181,19 @@ their one sample value.
   - `Off` does not evaluate the block. The `old:` snapshot is still taken.
 - A violation is logged on `azu.contract` with its counterexample:
   `Account#withdraw expects amount > 0 did not hold (amount=-1, @balance=10)`.
-- A name that looks like a secret (`token`, `password`, `secret`, ...) is shown as `[FILTERED]` in the
-  counterexample.
+- The counterexample leaves out what lets somebody in:
+  - what has a name that looks like a secret (`token`, `password`, `cookie`, ...) is shown as `[FILTERED]`, also as a
+    field of a request contract or inside another object, a hash or a string;
+  - the HTTP request is shown as its method and path (`[value]` for a part that could be somebody's), without headers,
+    query or body, and headers and cookies by their names only;
+  - a `Bearer` token, an `Authorization` or `Cookie` header, a `password=...` pair and the password of an address are
+    taken out of any text.
+- A value is cut at 4,000 characters; a list that may hold requests or objects shows its first 20 entries.
+- A secret in a field whose name does not say so (`@value`, `@note`) is still logged. Give such a type an `inspect` that
+  leaves it out.
 - A violation raised in an endpoint answers `500` through the app's error format. The counterexample is the
-  problem's `details` in development only; elsewhere the body names the contract and nothing else:
+  error's `details` in development only, which the [envelope format](../errors/error-types.md) prints; otherwise the body
+  names the contract and nothing else:
 
   ```json
   {"type":"about:blank","title":"Contract violated","status":500,"detail":"TransferEndpoint#call expects transfer_request.amount < 100 did not hold","errors":[],"error_id":"88e18cbec7b2870252a4fd5c5704ce77","instance":"/transfer"}

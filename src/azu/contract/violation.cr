@@ -4,8 +4,9 @@ module Azu
     # (`code: "contract_violated"`, `detail` naming the contract).
     #
     # `counterexample` holds the arguments, the instance variables and the `old:` snapshot the contract saw, each
-    # as `inspect` (`[FILTERED]` for a name that looks like a secret). It is written to the log, and it is the
-    # problem's `details` in development only: the body sent elsewhere names the contract and nothing else.
+    # as `inspect` with `[FILTERED]` for what has a secret-looking name, and the request without its headers, query and
+    # body (`Shown`). It is written to the log, and it is the error's `details` in development only (the `Envelope` format
+    # prints them): the body sent elsewhere names the contract and nothing else.
     class Violation < Response::Error
       getter contract : String
       getter counterexample : Hash(String, String)
