@@ -1,7 +1,8 @@
 module Azu
   module Spark
     # Base class of failures a client may cause or learn about. The `code` is what the wire
-    # protocol reports; the message is only echoed to clients in the development environment.
+    # protocol reports; the message is only echoed to clients in development and test (not to
+    # one on a foreign host).
     class Error < Exception
       def code : String
         "internal"

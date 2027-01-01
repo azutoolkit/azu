@@ -15,7 +15,7 @@ module Azu
   #
   # Azu::Env.required("DATABASE_URL", "CSRF_SECRET") # one error naming every missing variable
   # port = Azu::Env.int("PORT", 4000)
-  # secret = Azu::Env.secret("CSRF_SECRET") # random outside production, an error in production
+  # secret = Azu::Env.secret("CSRF_SECRET") # random outside the strict environments, an error in them
   # ```
   #
   # Precedence, highest first: the process environment, `.env.local`, `.env.<CRYSTAL_ENV>`, `.env`. A file never
@@ -252,8 +252,8 @@ module Azu
       raise MissingError.new(missing) unless missing.empty?
     end
 
-    # The secret `name`: its value when set; a random value outside production (the same one for the life of the
-    # process, so two readers of one name agree); an error in production. Set it in the environment or `.env`.
+    # The secret `name`: its value when set; a random value outside the strict environments (the same one for the life of
+    # the process, so two readers of one name agree); an error in them (`strict_environments`). Set it in the environment or `.env`.
     #
     # The random fallback is per process: several processes (or a restart) disagree on it, which breaks signed
     # cookies and tokens, so it logs one warning per name. Set the variable in `.env` for development.

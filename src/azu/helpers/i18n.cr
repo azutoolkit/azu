@@ -11,8 +11,8 @@ module Azu
     # - YAML and JSON translation files
     # - Interpolation with named parameters
     # - Pluralization rules
-    # - Date and number localization
-    # - Locale detection from requests
+    # - Date formats per locale
+    # - A locale per request (`Azu::Handler::Locale`)
     #
     # ## Setup
     #
@@ -46,7 +46,7 @@ module Azu
     # ```jinja
     # {{ t("welcome.title") }}
     # {{ t("welcome.greeting", name=user.name) }}
-    # {{ t("users.count", count=users.size) }}
+    # {{ t("users.count", count=(users | length)) }}
     # ```
     class I18n
       # Configuration for I18n
@@ -233,7 +233,7 @@ module Azu
         end
       end
 
-      # Localize a date or number.
+      # Localize a date: *format* is a key whose translation is a `Time#to_s` pattern, or a built-in pattern without one.
       #
       # ```
       # I18n.l(Time.utc, format: "date.short") # => "Jan 15"

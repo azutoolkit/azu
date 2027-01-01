@@ -1,7 +1,7 @@
 module Azu::Response
   # The client accepts none of the representations a response can render (406). The body lists the
   # media types that can be rendered, as a problem document (`application/problem+json` for a client that
-  # names it in Accept, `application/json` otherwise or with the legacy error format).
+  # names it in Accept, `application/json` otherwise or with the legacy or envelope error format).
   class NotAcceptable < Error
     getter supported : Array(String)
 

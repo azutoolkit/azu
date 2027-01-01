@@ -11,8 +11,8 @@ module Azu
   # Usage:
   # ```
   # # Basic usage
-  # Azu.cache.get("key")                    # => String?
-  # Azu.cache.set("key", "value", ttl: 300) # => Bool
+  # Azu.cache.get("key")                          # => String?
+  # Azu.cache.set("key", "value", ttl: 5.minutes) # => Bool
   #
   # # Block syntax (Rails-like)
   # result = Azu.cache.fetch("expensive_key", ttl: 1.hour) do

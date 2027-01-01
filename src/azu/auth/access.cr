@@ -64,7 +64,8 @@ module Azu
         @mfa || !@amr.empty? || !@acr.nil?
       end
 
-      # Combines two requirements so both must hold.
+      # Combines two requirements. Permissions, MFA, `social` and agent rules add up. The roles and the `acr` of *other*
+      # replace the ones here, and `any_permissions` and `auth_providers` become one list, of which one entry is enough.
       def &(other : Requirement) : Requirement
         Requirement.new(
           roles: other.roles.empty? ? @roles : other.roles,
