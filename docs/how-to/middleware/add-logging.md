@@ -69,9 +69,10 @@ end
 {% endtab %}
 {% endtabs %}
 
-Azu's own messages come from the sources `Azu` (request lines), `Azu::Rescuer` (errors answered by `Rescuer`),
-`Azu::Router` (unrouted paths) and `Azu::Cache::MemoryStore` / `Azu::Cache::RedisStore`, so you can bind those names to
-different levels or backends.
+Azu's own messages come from sources named after the part that logs, among them `Azu` (request lines), `Azu::Rescuer`
+(errors answered by `Rescuer`), `Azu::Router` (unrouted paths), `Azu::Handler::CSRF` (refused requests) and
+`Azu::Cache::MemoryStore` / `Azu::Cache::RedisStore`; the opt-in modules use names such as `azu.mail` and `azu.cql`.
+So you can bind those names to different levels or backends.
 
 ## Logging in endpoints
 

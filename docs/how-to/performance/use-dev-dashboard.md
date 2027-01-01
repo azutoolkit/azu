@@ -72,13 +72,15 @@ the trash button to clear the recorded numbers.
 | Errors | Every server error since boot, grouped by class and the line that raised it; each opens its exception page ([Debug exceptions](../errors/debug-exceptions.md)) | `Rescuer`, in development, with or without the monitor |
 | Routes | Endpoints: every registered route. Middleware: the handlers given to `start`, drawn as a [Mermaid](https://mermaid.js.org) flowchart (the request going down through each handler to the router and the endpoint, the response coming back up, with a note on what each of Azu's handlers does; Mermaid is served by the dashboard itself, and without JavaScript the same chain shows as a plain list) | The app itself |
 | Catalog | A [map of the app](#see-what-the-app-is-made-of) whose boxes open with [everything known about them](#look-into-one-box), then the tables, jobs, schedules, durable runs, mailers and agent tools it declares | The app itself, CQL's schema, and the modules you require |
-| Components | Mount, refresh and event timings of live components | Live components, while monitoring is on |
+| Components | Mounts, unmounts, refreshes and events of live components | Live components, while monitoring is on |
+| Mail, Mailbox, Storage, Features | Deliveries and previews, inbound mail, file operations, and feature flags with their switches ([what each shows](../../reference/dev/azu-dev.md#handlerdevdashboard)) | `azu/mail`, `azu/mailbox/cql`, `azu/storage` and `azu/features`, when the app loads them |
 | Tracing | Latency distribution, slowest requests, endpoints by average time, profiler spans, memory trend | The monitor, the profiler and the memory monitor |
 | Database | Query KPIs, recent queries (narrow them to slow, N+1 or failed), slow queries, patterns, N+1 analysis, transactions, connection pool. Browse: [the rows of each table and an SQL editor](#look-at-the-data) | An ORM integration: `require "azu/cql"` ([Database dashboard](../../reference/database-dashboard.md)) |
 | CQL Runner | An editor for Crystal CQL that suggests your models, columns and scopes, checks what you write and runs it, rolled back unless you commit ([Tools](../../reference/dev/azu-dev.md#tools)) | An attached database and the `crystal` compiler |
+| REST Client, Task Runner | Send a request to one of the app's routes, and run the app's tasks ([Tools](../../reference/dev/azu-dev.md#tools)) | The app itself |
 | Jobs | The background jobs this process enqueued or ran, newest first: class, queue, state, the request behind each, duration and error. Narrow them to one state | A job integration: `require "azu/joobq"` ([JoobQ bridge](../../reference/api/joobq-bridge.md)), with or without the monitor |
 | Cache | Hit rate, operation breakdown, recent operations | `Azu::Cache` operations, while monitoring is on |
-| Config | Server, templates, cache, performance, assets, uploads and i18n settings | The app's configuration |
+| Config | The app's [secrets and settings](../../reference/dev/azu-dev.md#settings-and-flags), to change them in `.env.local`; server, templates, cache, performance, assets, uploads and i18n settings | The `.env` files and the app's configuration |
 
 The button left of the filter, or the `[` key, collapses the sidebar into icons. Point at one for its name; counts that need
 attention stay on it. The browser remembers the choice.
@@ -213,8 +215,8 @@ Below it are the tables:
 
 ## Time your own code
 
-In development the profiler is on from `start`. Wrap a block to see it under **Profiler spans** in Performance
-Tracing:
+In development the profiler is on from `start`. Wrap a block to see it under **Profiler spans** in the Tracing
+tab:
 
 ```crystal
 require "azu"

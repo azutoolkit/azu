@@ -37,6 +37,7 @@ PORT=4000
 | `HTTP2_ENABLED`, `HTTP2_CLEARTEXT`, `HTTP2_MAX_CONCURRENT_STREAMS` | `true`, `false`, `100` | read with `require "azu/http2"`, see [Enable HTTP/2](enable-http2.md) |
 | `HTTP3_ENABLED`, `HTTP3_PORT`, `HTTP3_ADVERTISED_PORT`, `HTTP3_MAX_CONNECTIONS`, `HTTP3_SECRET` | `false`, the TCP port, the port bound, `10000`, random | read with `require "azu/http3"` (experimental), see [Enable HTTP/3](enable-http3.md) |
 | `CACHE_STORE`, `CACHE_REDIS_URL` | `memory`, | see [Redis cache](../caching/setup-redis-cache.md) |
+| `JWT_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE` | random outside staging and production, where it is required; empty; empty | what `config.auth.jwt` uses when it is called without them, see [Authentication](../../reference/api/auth.md#options) |
 | `SPARK_SECRET` | | signing secret for Spark live views, required in staging and production |
 | `WEBSOCKET_ALLOWED_ORIGINS` | empty | comma separated origins allowed to open a channel |
 | `WEBSOCKET_OUTBOX_CAPACITY`, `WEBSOCKET_WRITE_TIMEOUT` | `256`, `30` | frames a connection may have waiting before a peer that is not reading is closed, seconds one write may wait for the peer |
@@ -61,7 +62,8 @@ puts MyApp.env
 ## Secrets
 
 Keep secrets out of the image and out of source control: pass them as environment variables (`docker run -e`,
-`systemd` `EnvironmentFile=`, your platform's secret store). Azu itself reads `SPARK_SECRET` and `CSRF_SECRET`;
+`systemd` `EnvironmentFile=`, your platform's secret store). Azu itself reads `SPARK_SECRET`, `CSRF_SECRET` and
+`JWT_SECRET`, each only when it is used;
 register the ones the application reads with `Azu::Env.require_at_boot("SESSION_SECRET", "DATABASE_URL")`, and
 `start` refuses to boot in production or staging naming every one that is missing, before it binds a port (a
 warning in the other environments). `start` also refuses `SSL_CERT` without `SSL_KEY` (or the reverse), and a
@@ -190,7 +192,7 @@ MyApp.start [
 
 `start` handles `SIGTERM` and `SIGINT` for you: it stops accepting connections, waits for the requests in flight
 (up to `config.shutdown_timeout`, `SHUTDOWN_TIMEOUT` seconds, 30 by default), closes the Spark and PubSub
-backends and returns. Give the process manager at least that long before it kills the process (`docker stop -t 40`,
+backends, the database and Redis pools, and returns. Give the process manager at least that long before it kills the process (`docker stop -t 40`,
 `TimeoutStopSec=40` in systemd, `terminationGracePeriodSeconds` in Kubernetes).
 
 {% hint style="warning" %}
@@ -231,8 +233,8 @@ reference and [Create models](../database/create-models.md#database-connection).
 
 `Azu::Handler::Throttle` counts requests per client address. By default it keeps its counters in the memory of
 the process, so each instance of a scaled deployment counts separately; `THROTTLE_STORE=redis` (on `THROTTLE_REDIS_URL`,
-then `REDIS_URL`) makes every instance count together. Behind a load balancer pass its address or
-network as `trusted_proxies:`, or every visitor is counted as the load balancer
+then `REDIS_URL`) makes every instance count together. Behind a load balancer list its address or
+network in `TRUSTED_PROXIES` (or pass it as `trusted_proxies:`), or every visitor is counted as the load balancer
 ([Behind a reverse proxy](../../reference/handlers/built-in.md#behind-a-reverse-proxy)):
 
 ```crystal

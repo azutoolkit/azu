@@ -76,7 +76,7 @@ end
 From a browser:
 
 ```javascript
-const socket = new WebSocket("ws://localhost:3000/echo");
+const socket = new WebSocket("ws://localhost:4000/echo");
 
 socket.onopen = () => socket.send("hello");
 socket.onmessage = (event) => console.log(JSON.parse(event.data));
@@ -90,7 +90,7 @@ From Crystal, for a script or a test, use `HTTP::WebSocket`:
 ```crystal
 require "http/web_socket"
 
-socket = HTTP::WebSocket.new("localhost", "/echo", 3000)
+socket = HTTP::WebSocket.new("localhost", "/echo", 4000)
 socket.on_message { |message| puts message }
 spawn { socket.run }
 
@@ -329,8 +329,8 @@ closes; there is nothing to clean up in `on_close`.
 
 ## Error handling
 
-An exception that escapes a callback ends that connection. Rescue what you can recover from and tell the
-client:
+An exception that escapes a callback ends that connection, and `on_close` does not run. Rescue what you
+can recover from and tell the client:
 
 ```crystal
 class SafeChannel < Azu::Channel
@@ -368,7 +368,8 @@ end
 ## Limits
 
 `Azu::CONFIG.websocket` holds the settings of every channel; override the class methods
-`allowed_origins`, `max_message_size` and `ping_interval` to change them for one channel class.
+`allowed_origins`, `max_message_size`, `ping_interval`, `idle_timeout`, `outbox_capacity` and
+`max_subscriptions` to change them for one channel class.
 
 ```crystal
 Azu::CONFIG.websocket.allowed_origins = ["https://app.example.com"]

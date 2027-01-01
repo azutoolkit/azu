@@ -22,10 +22,11 @@ Things that are per process in Azu:
 
 - the memory cache (`CACHE_STORE=memory`, the default);
 - `Azu::Handler::Throttle` counters, unless `THROTTLE_STORE=redis` (or `store: Throttle::Store::Redis.new(...)`) shares them;
+- the switches of [feature flags](use-feature-flags.md#share-switches-between-nodes), unless they are kept in Redis;
 - the in-memory `Azu::PubSub` backend and the default `Azu::Presence` store (see
   [Real-time across processes](#real-time-across-processes));
 - the CSRF key while `CSRF_SECRET` is unset: `Azu::Handler::CSRF` reads `CSRF_SECRET` itself (and raises in production
-  without it), so set the same `CSRF_SECRET` everywhere;
+  and staging without it), so set the same `CSRF_SECRET` everywhere;
 - the Spark signing secret: set the same `SPARK_SECRET` everywhere.
 
 ## Several cores on one machine
@@ -58,7 +59,7 @@ Any load balancer works. Point its health check at
 [`Azu::Handler::HealthCheck`](../../reference/handlers/built-in.md#handlerhealthcheck), and pass the `Upgrade` and
 `Connection` headers through so channels can open WebSockets. Behind a proxy every connection comes from the
 proxy's address, which [`Handler::Throttle`](../../reference/handlers/built-in.md#behind-a-reverse-proxy) corrects only for
-the proxies you list in `trusted_proxies:`; [`Handler::Throttle`](../../reference/handlers/built-in.md#handlerthrottle) and
+the proxies you list in `TRUSTED_PROXIES` or `trusted_proxies:`; [`Handler::Throttle`](../../reference/handlers/built-in.md#handlerthrottle) and
 [`Handler::IpSpoofing`](../../reference/handlers/built-in.md#handleripspoofing) state what that means for rate limits
 and forwarded headers.
 
