@@ -5,9 +5,9 @@ description: "The CQL ORM as Azu apps use it: schemas, adapters, tables, models,
 # CQL API
 
 CQL (Crystal Query Language) is the ORM used with Azu for database operations. It is a separate shard
-([`azutoolkit/cql`](https://github.com/azutoolkit/cql)): add `cql` and a driver shard (`sqlite3`, `pg` or `mysql`) to your
-`shard.yml`. Azu core does not depend on it; the optional bridge `require "azu/cql"` connects CQL to the dev dashboard
-(see [Database dashboard](../database-dashboard.md)).
+([`azutoolkit/cql`](https://github.com/azutoolkit/cql)): add `cql` to your `shard.yml`, and the driver shard `sqlite3` or
+`mysql` for those databases (PostgreSQL needs none). Azu core does not depend on it; the optional bridge
+`require "azu/cql"` connects CQL to the dev dashboard (see [Database dashboard](../database-dashboard.md)).
 
 This page describes the CQL release Azu installs: its `shard.yml` asks for CQL 1.4.1 or a newer 1.x, so `shards install` takes the newest one, and CI compiles the examples below against it. For task-oriented guides see
 [Create Models](../../how-to/database/create-models.md),
@@ -56,9 +56,9 @@ and URI. That schema opens its pool right away; append `?initial_pool_size=0` to
 | Adapter | URI Format | Driver shard |
 | --- | --- | --- |
 | `CQL::Adapter::SQLite` | `sqlite3://./path/to/db.db` | `sqlite3` |
-| `CQL::Adapter::Postgres` | `postgres://user:pass@host:5432/db` | `pg` |
+| `CQL::Adapter::Postgres` | `postgres://user:pass@host:5432/db` | none (CQL's own driver; `pg` is used when you require it) |
 | `CQL::Adapter::MySql` | `mysql://user:pass@host:3306/db` | `mysql` |
-| `CQL::Adapter::CockroachDB` | `postgres://user@host:26257/db` | `pg` |
+| `CQL::Adapter::CockroachDB` | `cockroachdb://user@host:26257/db` | none, as for PostgreSQL |
 
 The URI query string carries crystal-db pool options such as `initial_pool_size`, `max_pool_size` and
 `checkout_timeout`.
@@ -71,11 +71,11 @@ Inside `table :name do ... end` in the schema file, and inside `create_table :na
 | --- | --- |
 | `primary :id, Int64` | primary key; `Int32`, `Int64` or `UUID`; auto increment for integers |
 | `column :name, Type, null:, default:, unique:, size:, as:` | a column of any supported Crystal type |
-| `integer`, `bigint`, `float`, `double`, `real`, `text`, `varchar`, `boolean`, `timestamp`, `date`, `json`, `interval`, `blob` | typed shortcuts taking the same options |
+| `integer`, `bigint`, `float`, `double`, `real`, `decimal`, `text`, `varchar`, `boolean`, `timestamp`, `timestamptz`, `date`, `time`, `json`, `interval`, `blob` | typed shortcuts taking the same options |
 | `timestamps` | `created_at` and `updated_at`, `NOT NULL` with a database default |
 | `lock_version :version` | integer column for optimistic locking |
 | `foreign_key :user_id, references: :users, on_delete: :cascade` | foreign key (`:no_action`, `:cascade`, `:restrict`, `:set_null`, `:set_default`) |
-| `unique_constraint [:a, :b]`, `check_constraint "price > 0"` | table constraints |
+| `unique [:a, :b]`, `check "price > 0"` | table constraints |
 
 **Column types:** `String`, `Int32`, `Int64`, `UInt32`, `UInt64`, `Float32`, `Float64`, `Bool`, `Time`, `Time::Span`,
 `JSON::Any`, `Slice(UInt8)`, `UUID`. Columns are `NOT NULL` unless `null: true`; `default:` takes a literal value.
@@ -121,7 +121,8 @@ User.table     # => :users
 ```
 
 `CQL::Model` is an alias of `CQL::ActiveRecord::Model`. The type argument is the primary key type (`Int32`, `Int64`,
-`UUID`); the model gets `id : Pk?`, `id!`, `persisted?` and `new_record?`. Use `class`, not `struct`.
+`UUID`, or `String` for a ULID); the model gets `id : Pk?`, `id!`, `persisted?` and `new_record?`. A `struct` works as
+well, but is copied when it is passed on, so prefer a `class` for records you change.
 
 ### CRUD operations
 
@@ -158,7 +159,7 @@ end
 
 # Create
 user = User.new("Alice", "alice@example.com")
-user.save                                       # validates, runs callbacks, INSERTs; Bool
+user.save                                       # validates, runs callbacks, INSERTs; false when invalid
 user.save!                                      # same, raises instead of returning false
 created = User.create!(name: "Bob", email: "bob@example.com")   # INSERT only, see below
 
@@ -180,7 +181,7 @@ user.reload!                                    # re-reads the row
 user.delete!                                    # Bool; runs before/after_destroy callbacks
 User.delete!(2_i64)                             # by id
 User.delete_by!(active: false)                  # by attributes
-User.where(active: false).delete_all            # loads and delete!s each record
+User.where(active: false).delete_all            # the number deleted
 ```
 
 {% hint style="warning" %}
@@ -188,9 +189,9 @@ User.where(active: false).delete_all            # loads and delete!s each record
 Build the record with `new` and call `save`/`save!` for the full lifecycle.
 {% endhint %}
 
-`save`, `save!` and the instance `create!`
-raise `CQL::ActiveRecord::Validations::ValidationError` for an invalid record; `save` returns `false` only when a
-callback returns `false`.
+`save` returns `false` for an invalid record (`errors` says why) and when a callback returns `false`. `save!` raises
+`CQL::ActiveRecord::Validations::ValidationError` or `CQL::RecordNotSaved` instead, and the instance `create!`, which runs
+no callbacks, raises the first.
 
 ### Query methods
 
@@ -302,21 +303,25 @@ user.profile                       # Profile?
 Post.find!(1_i64).user             # User?
 ```
 
-- `has_many name, Class, foreign_key:, dependent:, inverse_of:, scope:` gives a collection with `to_a`, `each`, `size`,
+- `has_many name, Class, foreign_key:, dependent:, inverse_of:, through:, source:, as:, autosave:` gives a collection with `to_a`, `each`, `size`,
   `count`, `empty?`, `first`, `last`, `build`, `create`, `where`, `limit`, `order`, `delete` and `ids`.
-- `has_one name, Class, foreign_key:, dependent:, cache:` adds `name`, `name=`, `build_name`, `create_name`.
-- `belongs_to assoc, Class, foreign_key, optional:, cache:` adds `assoc`, `assoc=`, `build_assoc`, `create_assoc`.
+- `has_one name, Class, foreign_key:, dependent:, cache:, through:, source:, as:, inverse_of:, autosave:` adds `name`, `name=`, `build_name`, `create_name`.
+- `belongs_to assoc, Class, foreign_key, optional:, cache:, counter_cache:, touch:, autosave:` adds `assoc`, `assoc=`,
+  `build_assoc`, `create_assoc`. `belongs_to assoc, polymorphic: [Post, Photo]` points at one of several models.
 - `many_to_many name, Class, join_through: JoinModel, foreign_key:, association_foreign_key:` adds the collection and
   `name_ids`, `name_count`, `add_<singular>`, `remove_<singular>`.
 - `delete!` applies `dependent:` in the same transaction as the record's own delete. `has_many` takes `:destroy`,
   `:delete_all`, `:nullify` or `:restrict_with_error` (`delete!` raises `RelationError` and deletes nothing while
   records exist); `has_one` takes `:destroy`, `:delete` or `:nullify`.
-- A collection's `where`, `limit` and `order` return a `CQL::Query`: finish with `.all(Post)`.
+- A collection's `where`, `limit` and `order` return a `QueryBuilder`: finish with `.all`.
 
 ### Callbacks
 
 `before_validation`, `after_validation`, `before_save`, `after_save`, `before_create`, `after_create`, `before_update`,
-`after_update`, `before_destroy`, `after_destroy`. Each takes a method name; returning `false` halts the operation:
+`after_update`, `before_destroy`, `after_destroy`, `after_commit`, `after_rollback`, and `around_save`, `around_create`,
+`around_update`, `around_destroy`, whose method yields to run the operation. Each takes a method name, with `if:` and
+`unless:` (and `on: :create` or `:update` for the validation, save, commit and rollback ones). A `before_*` callback
+returning `false` halts the operation:
 
 ```crystal
 require "sqlite3"
@@ -397,7 +402,8 @@ User.with_role("admin").count
 ### Validations
 
 `validate :attribute, rule: value, message: "..."` with the rules `presence`, `required`, `size`, `match`, `gt`, `gte`,
-`lt`, `lte`, `eq`, `in`, `exclude`, `confirmation`, `accept`; `use CustomValidator` for the rest. See
+`lt`, `lte`, `eq`, `in`, `exclude`, `confirmation`, `accept`, `uniqueness`; `validate_with :method` or
+`use CustomValidator` for the rest. See
 [Database validations](validations.md).
 
 ### Transactions
@@ -454,8 +460,8 @@ User.transaction do |outer|       # Model.transaction is schema.transaction
 end
 ```
 
-An exception rolls back and propagates; `DB::Rollback` rolls back quietly and the call returns `nil`. There are no
-isolation-level or read-only options and no `after_commit`; see
+An exception rolls back and propagates; `DB::Rollback` rolls back quietly and the call returns `nil`. `transaction` takes
+`isolation:` and `read_only:`, and `schema.on_commit { ... }` runs a block after the commit; see
 [Handle Transactions](../../how-to/database/handle-transactions.md).
 
 ### Raw queries
@@ -569,11 +575,15 @@ end
 | Error | Raised when |
 | --- | --- |
 | `DB::NoResultsError` | `find!`, `find_by!` and `first!` found nothing |
-| `CQL::ActiveRecord::Validations::ValidationError` | `save`, `save!`, `validate!` on an invalid record |
-| `CQL::RecordInvalid`, `CQL::RecordNotSaved` | defined by CQL for failed saves; `save!` raises them only in rare paths |
+| `CQL::ActiveRecord::Validations::ValidationError` | `save!`, `validate!` and the instance `create!` on an invalid record; a subclass of `CQL::RecordInvalid` |
+| `CQL::RecordNotSaved` | a callback stopped `save!` |
+| `CQL::RecordNotFound` | `save`, `save!` or `update!` on a record whose row is gone |
+| `CQL::SoleRecordExceeded` | `sole` found more than one record |
+| `CQL::ConstraintError` | the database refused a write: its subclasses are `Unique` (also a `CQL::RecordNotUnique`), `ForeignKey`, `NotNull` and `Check`; the driver's error is the `cause` |
+| `CQL::UnknownColumnError` | a query names a column the table does not declare |
 | `CQL::DialectError` | SQL the dialect cannot express (for example `FOR UPDATE` on SQLite) |
 | `CQL::Migrator::Error` | migration failures |
-| `DB::Error` and subclasses | driver errors: constraint violations, lost connections |
+| `DB::Error` and subclasses | other driver errors, such as lost connections |
 
 With `require "azu/cql"`, `model.valid_or_422!` raises `Azu::Response::ValidationError` (422) for an invalid record,
 and `Azu::CQL::Middleware` turns an escaping `CQL::RecordInvalid`, `CQL::ValidationError` or model validation error
