@@ -27,12 +27,12 @@ When this skill is invoked:
 
 1. **Default (no options):** Generate HTML documentation
    ```bash
-   crystal docs --output=bin/api-docs
+   crystal docs src/azu.cr --output=bin/api-docs
    ```
 
 2. **With `--serve`:** Generate and serve locally
    ```bash
-   crystal docs --output=bin/api-docs
+   crystal docs src/azu.cr --output=bin/api-docs
    cd bin/api-docs && python3 -m http.server 8080
    ```
    Then inform user: "Documentation available at http://localhost:8080"
@@ -44,7 +44,7 @@ When this skill is invoked:
 
 4. **With `--open`:** Generate and open browser
    ```bash
-   crystal docs --output=bin/api-docs
+   crystal docs src/azu.cr --output=bin/api-docs
    open bin/api-docs/index.html  # macOS
    ```
 

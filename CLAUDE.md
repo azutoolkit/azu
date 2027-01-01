@@ -29,7 +29,7 @@ crystal tool format --check --exclude lib --exclude playground/lib --exclude web
 crystal run lib/ameba/bin/ameba.cr -- ./src  # Static analysis, as CI's Lint step runs it
 
 # Documentation
-crystal docs --output=bin/api-docs  # Generate API documentation (without --output it writes into docs/; bin/ is git-ignored)
+crystal docs src/azu.cr --output=bin/api-docs  # Generate API documentation (without --output it writes into docs/; bin/ is git-ignored; without the file it fails on the opt-in modules)
 
 # Development
 crystal run playground/example_app.cr  # Run example app

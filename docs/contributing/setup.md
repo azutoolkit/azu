@@ -104,8 +104,8 @@ A block that is only a fragment opts out with `<!-- skip -->` on the line before
 something that is not meant to compile (shell output, historical APIs) use another language tag such as
 `text`. CI fails when a Markdown file has a `crystal` block and is not listed in `docs/.checked`.
 
-`crystal docs --output=bin/api-docs` generates the API documentation from the doc comments in `src/`. Name the folder:
-without it the files go into `docs/`.
+`crystal docs src/azu.cr --output=bin/api-docs` generates the API documentation from the doc comments in
+`src/`. Name the file, or the command fails on the opt-in modules, and the folder, or the files go into `docs/`.
 
 ## Before you open a pull request
 
