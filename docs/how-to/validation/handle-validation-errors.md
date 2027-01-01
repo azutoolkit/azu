@@ -78,8 +78,8 @@ instead; see [Migrate to 0.6](../migrate-to-0.6.md#contracts-answer-422).
 ## Custom error responses
 
 Create a custom error response format by building it from the `Schema::Error`s of a request. A request that breaks
-its contract always gets the body above, so return a response like this one from an endpoint that validates by hand
-(see the next section):
+its contract gets the body above unless you set [an error renderer](#custom-error-handler), so return a response like
+this one from an endpoint that validates by hand (see the next section):
 
 ```crystal
 struct ValidationErrorResponse
@@ -170,41 +170,29 @@ A `Hash(String, Array(String))` of field errors works as well:
 
 ## Custom error handler
 
-A handler sees only the errors raised inside `call`, such as the domain error above. A request that breaks its
-contract never reaches `call`: the endpoint answers it itself, with `400` when the body or a field cannot be read as the
-contract's types and `422` with the failing fields when a validation rule fails. A handler that rescues
-`Azu::Response::ValidationError` never sees those; it sees only the final status code on the way out. To answer
-contract failures in your own format, validate by hand as in [Manual Validation Handling](#manual-validation-handling).
-
-This handler answers the `ValidationError`s raised inside `call` in its own format. `Rescuer` also rescues
-`ValidationError`, so the handler goes after it in the list (closer to the router):
+The endpoint answers every `ValidationError` itself: the one of a request that breaks its contract, and the one raised
+inside `call`, such as the domain error above. A handler that rescues `Azu::Response::ValidationError` never sees either;
+it sees only the final status code on the way out. To answer them in your own format, set `config.error_renderer`, which
+writes the body of every `Azu::Response::Error` after the status is set:
 
 ```crystal
-class ValidationErrorHandler
-  include HTTP::Handler
-
-  def call(context : HTTP::Server::Context)
-    call_next(context)
-  rescue error : Azu::Response::ValidationError
-    context.response.status_code = 422
-    context.response.content_type = "application/json"
-    context.response.print({
-      error:   "Validation Failed",
-      details: error.field_errors,
-    }.to_json)
-  end
+Azu::CONFIG.error_renderer = ->(context : HTTP::Server::Context, error : Azu::Response::Error) do
+  body = if error.is_a?(Azu::Response::ValidationError)
+           {error: "Validation Failed", details: error.field_errors}.to_json
+         else
+           error.json(context)
+         end
+  context.response.content_type = "application/json"
+  context.response.print body
 end
-
-module MyApp
-  include Azu
-end
-
-MyApp.start [ValidationErrorHandler.new] of HTTP::Handler, defaults: true
 ```
 
 With it, `POST /register` with `email=ada@example.com` gets
-`{"error":"Validation Failed","details":{"email":["has already been taken"]}}`, while a `POST /users` that breaks
-`CreateUserRequest` still gets the problem document above.
+`{"error":"Validation Failed","details":{"email":["has already been taken"]}}`, and a `POST /users` with empty fields that
+breaks `CreateUserRequest` gets
+`{"error":"Validation Failed","details":{"name":["can't be blank"],"email":["is invalid"]}}`. The renderer replaces the
+choice by `Accept`, so here every other error is JSON too, for browsers as well. For one form only, validate by hand
+as in [Manual Validation Handling](#manual-validation-handling).
 
 ## Collecting all errors
 

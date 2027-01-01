@@ -6,9 +6,9 @@ description: "Subscribe to cache operations, Redis calls and Spark component ste
 
 `Azu::Instrumentation` is the seam between Azu's core and the code that measures it: `require "azu/dev"` (the
 development dashboard and performance monitor) plugs in here, and so can a metrics or tracing library of your own.
-Core reports finished cache operations, Redis calls and Spark component steps, and announces when a configuration is
-prepared and collected. It comes with `require "azu"`. With no subscriber, each report costs a nil check. It does not
-report requests or SQL: request timing is a handler's job, and SQL goes to `Azu::QueryStore` through `azu/cql`.
+Core reports finished responses, cache operations, Redis calls and Spark component steps, failed requests and audit
+events, and announces when a configuration is prepared and collected; the opt-in modules report their own work here. It
+comes with `require "azu"`. With no subscriber, each report costs a nil check.
 
 ```crystal
 require "azu"
@@ -27,6 +27,10 @@ end
 | `on_cache(enabled : Proc(Bool) = -> { true }, &block : CacheOperation ->)` | Called after each operation of an `Azu::Cache::Manager` (`Azu.cache`) |
 | `on_redis(enabled : Proc(Bool) = -> { true }, &block : RedisCommand ->)` | Called after each `run`, `multi` and `pipelined` of an `Azu::Redis::Client` |
 | `on_component(enabled : Proc(Bool) = -> { true }, &block : ComponentEvent ->)` | Called after each lifecycle step of a Spark component |
+| `on_response(enabled : Proc(Bool) = -> { true }, &block : RequestEvent ->)` | Called after each response. [`config.on_response`](../configuration/options.md#authentication-authorization-hygiene-and-observability) does it for one app |
+| `on_audit(enabled : Proc(Bool) = -> { true }, &block : AuditEvent ->)` | Called with each audit event, while `audit.enabled?` or `auth.enabled?` is on. `config.on_audit` does it for one app and turns `audit.enabled?` on |
+| `on_exception(enabled : Proc(Bool) = -> { true }, &block : ExceptionPage::Report ->)` | Called when `Handler::Rescuer` answers a request with a server error, with the report the exception page shows |
+| `on_mail(enabled : Proc(Bool) = -> { true }, &block : MailEvent ->)` | Called after each delivery attempt of [`azu/mail`](mail.md): the mailer, the transport, the number of recipients, the duration and the error, never an address or a subject |
 | `on_storage(enabled : Proc(Bool) = -> { true }, &block : StorageEvent ->)` | Called after each upload, download and deletion of [`azu/storage`](storage.md), and after a program made a variant (`transform`) or a `preview`, or read a file (`analyze`): the operation, the service, the bytes, the duration and the error's class, never a key or a file name |
 | `on_inbound_mail(enabled : Proc(Bool) = -> { true }, &block : InboundMailEvent ->)` | Called after [`azu/mailbox/cql`](mailbox.md) kept a mail (`pending`), and after a mailbox was done with it (`delivered`, `bounced`, `failed`): the provider, the class of the mailbox, the duration and the error's class, never an address or a subject |
 | `on_llm(enabled : Proc(Bool) = -> { true }, &block : LLMEvent ->)` | Called after each [`Azu::LLM.call`](llm.md), with the prompt's digest and never its text |
@@ -56,7 +60,7 @@ is off.
 | `store` | `String` | `cache_config.store`: `memory`, `redis` or `null` |
 | `key_size` | `Int32` | Bytes of the key |
 | `value_size` | `Int32?` | Bytes written, for `set` |
-| `ttl` | `Time::Span?` | For `set`, the TTL applied (`default_ttl` when the caller gave none); for `increment` and `decrement`, the one passed |
+| `ttl` | `Time::Span?` | For `set`, the TTL applied (`default_ttl` when the caller gave none); the same for `increment` and `decrement` |
 | `duration_ms` | `Float64` | Time the store took |
 | `hit` | `Bool?` | For `get` only: whether a value was found |
 | `error` | `String?` | The message of the exception the operation raised |
@@ -65,7 +69,7 @@ is off.
 
 | Field | Type | Value |
 | --- | --- | --- |
-| `operation` | `String` | The caller's label: `get`, `setex`, `publish`, `presence`, ...; `command`, `multi` and `pipeline` by default |
+| `operation` | `String` | The caller's label: `get`, `psetex`, `publish`, `presence`, ...; `command`, `multi` and `pipeline` by default |
 | `client` | `String` | `Azu::Redis::Config#name` of the client |
 | `duration_ms` | `Float64` | Including retries |
 | `error` | `String?` | The message of the exception the call ended with |
@@ -80,6 +84,28 @@ is off.
 | `age` | `Time::Span` | Time since the component was mounted |
 | `duration_ms` | `Float64` | Time the step took |
 | `memory_before`, `memory_after` | `Int64` | GC heap size in bytes before and after the step |
+
+`Instrumentation::RequestEvent`:
+
+| Field | Type | Value |
+| --- | --- | --- |
+| `method`, `path` | `String` | Of the request |
+| `route_pattern` | `String?` | The pattern of the route (`/users/:id`); `nil` when none matched |
+| `status` | `Int32` | The status of the response |
+| `duration` | `Time::Span` | Time the request took |
+| `request_id` | `String?` | The id of the request |
+
+`Instrumentation::AuditEvent` has the fields of `RequestEvent` and these, and `agent_id` and `delegator_id` for a request
+made by an [agent](agents.md):
+
+| Field | Type | Value |
+| --- | --- | --- |
+| `action` | `String?` | The route's `audit_action` |
+| `principal` | `Auth::Principal?` | Who made the request |
+| `outcome` | `AuditOutcome` | `Pending` (before an `audit_critical` action), `Succeeded`, `Denied`, `RateLimited` or `Failed` |
+| `error_code` | `String?` | The code of the error answered |
+| `client_address` | `String?` | The client's address, read through `config.trusted_proxies` |
+| `details` | `Hash(String, String)` | What else is known of it, `{}` mostly |
 
 ### Catalog entries
 

@@ -54,7 +54,7 @@ and treat the bundle directory as you treat your logs.
 | `max_body` | `16384` | Largest body kept, in bytes |
 | `directory` | `"tmp/flight"` | Where bundles are written (files are created with mode `0600`) |
 | `keep` | `20` | Bundles kept in the directory |
-| `min_interval` | `10.seconds` | At most one bundle per this span |
+| `min_interval` | `10.seconds` | At most one bundle of an exception per this span |
 | `scrub` | `[]` | More name patterns to replace |
 | `principal` | `nil` | Names the sender of a request. Never return a credential |
 | `enabled?` | `true` | Off: nothing is recorded or written |
@@ -63,8 +63,8 @@ and treat the bundle directory as you treat your logs.
 
 * When `Handler::Rescuer` reports an unhandled exception. The bundle's `trigger` is the exception
   class and `request_id` the failing request.
-* When you call `Azu::FlightRecorder.dump(reason)`, for a failure the app detects itself. It returns
-  the path.
+* When you call `Azu::FlightRecorder.dump(reason, message = nil)`, for a failure the app detects itself,
+  whatever `min_interval` says. It returns the path, or nil when nothing was recorded or the recorder is off.
 
 ```crystal
 require "azu"

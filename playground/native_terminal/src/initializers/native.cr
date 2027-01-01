@@ -21,8 +21,8 @@ Azu::Native.on_ready do
       terminal.separator
       terminal.item("Assistant", keys: "CmdOrCtrl+Shift+A") { NativeTerminal::CommandChannel.tell("assistant") }
     end
-    # These have Cmd+C, Cmd+V, Cmd+M on macOS, and do not work in the window without a menu. On Linux they would have
-    # Ctrl+C, Ctrl+V and Ctrl+M, which a terminal needs for itself: the page copies with Ctrl+Shift+C there.
+    # These have Cmd+C, Cmd+V, Cmd+M on macOS, and do not work in the window without a menu. Linux gets no such menus:
+    # a terminal needs Ctrl+C, Ctrl+V and Ctrl+M for itself, and the page copies with Ctrl+Shift+C there.
     {% if flag?(:darwin) %}
       bar.submenu "Edit" do |edit|
         edit.roles :undo, :redo, :separator, :cut, :copy, :paste, :select_all

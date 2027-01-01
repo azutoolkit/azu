@@ -49,7 +49,7 @@ true. The prompt is sent to the provider, so do not put into it what must not le
 | --- | --- | --- |
 | `effort` | not set | How hard the model thinks: `low`, `medium`, `high`, ... Not set, Claude gets `medium` and others their own default. A model that knows no such setting refuses it |
 | `max_tokens` | `16_000` | The most a model may write, its thinking included |
-| `fallback` | `true` | When Claude declines, another Claude model is asked inside the same call. `Answer#model` names the one that wrote the answer |
+| `fallback` | `true` | When Claude declines, another Claude model is asked inside the same call. `Answer#model` names the one that wrote the answer. Only the Fable 5.1 and 5.2, Opus 5, 5.5 and 5.6 and Sonnet 5.5 and 5.6 models have one: any other raises `Declined` |
 | `retries` | `2` | How often a request is sent again when the provider is busy or cannot be reached |
 | `max_wait` | 30 seconds | The longest wait between two attempts. A provider that asks for more ends the call |
 | `deadline` | 5 minutes | For one request with its retries and waits. In a stream: the longest silence |
@@ -85,7 +85,7 @@ answer = Azu::AI.stream("Explain this invoice: #{invoice}") { |text| print text 
 
 | Method | Returns | For |
 | --- | --- | --- |
-| `AI.stream(prompt, ..., handle: nil) { \|text\| }` | `Answer` | Any code |
+| `AI.stream(prompt, ..., handle: AI::Handle.new) { \|text\| }` | `Answer` | Any code |
 | `AI.events(prompt, ..., heartbeat: 5.seconds)` | `Azu::Response::EventStream` | An endpoint, read by the browser's `EventSource` |
 | `AI.stream(socket, prompt, ...)` | `Azu::Spark::Task` | A Spark component, which gets `AI::Progress` in `handle_info` |
 
@@ -156,7 +156,7 @@ A `Turn` is `finished?`, `waiting?` or `limited?`. It has the `text`, the `calls
   tools. The person must be a person: not an agent, and not one who is still enrolling.
 - **Access rules need `config.auth`**, as for any request.
 - **Which tools.** Only those named. A name the model makes up, and arguments that break the contract, go back to it as an error it
-  can correct.
+  can correct. `new` raises `ArgumentError` for a name the app has no tool for, and for a `task: :required` tool.
 - **Waiting for a person.** A tool with `confirm: true`, or named in `confirm:`, does not run before `decide`. The other calls of the
   same turn run first. A decision counts once, for the calls that were shown, for `limits.decision_time`. All calls that wait are
   decided together. A new question while one waits is a no.
@@ -206,6 +206,9 @@ provider's (200 characters at most), which may quote the request.
 | `UnsupportedSchema` | See [Typed answers](#typed-answers) |
 | `NotConfigured` | A key, a model or an address is missing or wrong |
 
+A prompt that cannot be sent raises `ArgumentError` instead: a message without text, a conversation that does not end with the
+user, or a `max_tokens` that is not positive.
+
 ## Accounting and runs
 
 Every request goes through [`Azu::LLM.call`](llm.md): the model, the tokens and the time are reported, with a digest of the
@@ -239,9 +242,9 @@ end
 give it a moment: `view.trigger("ask", question: "Hi").settle(50.milliseconds)`.
 
 The block gives the text of the answer, an `AI::Answer`, or an `AI::Reply` with the reason the model stopped. It may raise:
-`raise Azu::AI::Unavailable.new("busy")`. `Azu::AI.use("notes_write", {text: "Milk"})` is a reply that asks for a tool. The fake answers
-for every app of the process. To ask a real model from a spec, call `Azu::AI.unfake` and
-set `config.ai.client = Azu::AI::Http.new(config.ai)`.
+`raise Azu::AI::Unavailable.new("busy")`. `Azu::AI.use("notes_write", {text: "Milk"})` is a reply that asks for a tool;
+`.and_use(tool, arguments)` on it asks for another in the same turn. The fake answers for every app of the process. To ask a
+real model from a spec, call `Azu::AI.unfake` and set `config.ai.client = Azu::AI::Http.new(config.ai)`.
 
 ## What it does not do
 

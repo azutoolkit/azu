@@ -5,7 +5,7 @@
 #   bin/ledger_sim --replay 0x... --trace-json # the timeline of that universe, statement by statement
 #   LEDGER_FIXED=1 bin/ledger_sim --seeds 200 --chaos   # the corrected transfer stays green
 #
-# docs/how-to/testing/simulate.md walks through it.
+# docs/how-to/testing/simulate-your-app.md walks through it.
 require "../../src/azu/sim/sqlite"
 require "../../src/azu/cql/cql"
 

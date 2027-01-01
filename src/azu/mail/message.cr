@@ -63,7 +63,7 @@ module Azu
       property html : String?
       getter headers : Hash(String, String)
       getter attachments : Array(Attachment)
-      # The mailer and action that built it (`UserMailer#welcome`), for logs and the dev dashboard.
+      # The class of the mailer that built it (`UserMailer`), for logs and the dev dashboard.
       property origin : String?
 
       def initialize(*, to, @subject : String, from = nil, cc = nil, bcc = nil, reply_to = nil,

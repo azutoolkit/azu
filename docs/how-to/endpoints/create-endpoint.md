@@ -80,7 +80,7 @@ end
 
 ## HTTP method macros
 
-Use macros to declare the HTTP method. Each endpoint declares one route:
+Use macros to declare the HTTP method. Here each endpoint declares one route:
 
 ```crystal
 struct EmptyResponse
@@ -218,8 +218,9 @@ end
 
 {% tabs %}
 {% tab title="Verb macro" %}
-A verb macro (`get`, `post`, ...) registers the endpoint when the type is defined, so there is nothing to add to the
-handler chain: endpoints are reached through the router, and `start` serves them.
+A verb macro (`get`, `post`, ...) declares the route on the type, and the app registers it at the latest when it
+starts, so there is nothing to add to the handler chain: endpoints are reached through the router, and `start` serves
+them.
 
 ```crystal
 module MyApp

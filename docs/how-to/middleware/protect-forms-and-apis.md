@@ -167,9 +167,9 @@ The handler answers it itself, `200` with an empty body and these headers, and t
 ```text
 Access-Control-Allow-Origin: https://app.example.com
 Access-Control-Allow-Methods: POST
-Access-Control-Allow-Headers: content-type, authorization
+Access-Control-Allow-Headers: Content-Type, Authorization
 Access-Control-Max-Age: 600
-Vary: Origin
+Vary: Origin,Access-Control-Request-Method,Access-Control-Request-Headers
 ```
 
 The `POST` that follows reaches the endpoint, and its response carries `Access-Control-Allow-Origin:

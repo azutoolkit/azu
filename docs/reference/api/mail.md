@@ -42,7 +42,7 @@ directories. One of the two is enough; with both the message is `multipart/alter
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `Message.new(to:, subject:, from: nil, cc: nil, bcc: nil, reply_to: nil, text: nil, html: nil)` | the message | for mail that needs no template |
+| `Message.new(to:, subject:, from: nil, cc: nil, bcc: nil, reply_to: nil, text: nil, html: nil, headers: {}, attachments: [])` | the message | for mail that needs no template; `headers` is a `Hash(String, String)` |
 | `attach(filename, content, content_type = "application/octet-stream")` | `self` | `content` is `Bytes` or a `String` |
 | `inline(filename, content, content_type, cid = filename)` | `self` | a file the HTML body shows with `<img src="cid:logo.png">` |
 | `header(name, value)` | `self` | an extra header; the message's own (`From`, `Subject`, `Content-Type`, ...) cannot be replaced |
@@ -51,6 +51,12 @@ directories. One of the two is enough; with both the message is `multipart/alter
 | `deliver(transport = Azu::Mail.config.transport)` | `Nil` | sends now; raises what the transport raises |
 | `deliver_later(queue = Azu::Mail.config.queue, in: nil)` | `Bool` | with `require "azu/mail/joobq"`; see [Queued delivery](#queued-delivery) |
 | `to_rfc822` | `String` | the message as it travels |
+
+### `Azu::Mail::Attachment`
+
+`Attachment.new(filename, content, content_type = "application/octet-stream", content_id = nil)` is a file for
+`attachments:`. `content` is `Bytes` or a `String`; with a `content_id` the file is an inline one. A file name with a line
+break, a quote or a path raises `InvalidMessage`.
 
 ### `Azu::Mail::Address`
 
@@ -134,10 +140,12 @@ process.
 - **Errors.** `Transport::Smtp` raises `Azu::Mail::DeliveryError`. `retry?` is true for a `4xx` answer or a network
   failure, false for a `5xx` answer or a certificate that was not accepted. The message never quotes the
   server's answer. Once the server has accepted the message, a failure while saying goodbye is not an error.
+- **SMTP time limits.** Connecting may take 10 seconds (`connect_timeout`), each read or write 15 (`io_timeout`) and the
+  whole delivery 30 (`deadline`). They are properties of the transport; running out of time is worth a retry.
 - **Provider APIs.** They follow the same rule: `retry?` is true for `408`, `429`, `5xx`, a network failure and an answer
   that did not come within 30 seconds (`transport.deadline`), false for anything else the provider refuses. The error
-  names the status and the provider's error code, never its sentence, which can quote an address. No redirect is
-  followed. An answer that got lost can mean that the message was sent, so a retry can send it twice.
+  names the status and, where the provider has one, its error code, never its sentence, which can quote an
+  address. No redirect is followed. An answer that got lost can mean that the message was sent, so a retry can send it twice.
 - **SES keys.** Only the three variables are read: a key from an instance or container role is not looked up. Pass
   `Cloud::Credentials` to `Transport::Ses.new` to use one, and replace the transport before it expires.
 - **Boot check.** In a strict environment (`production` and `staging` by default) `App#start` raises

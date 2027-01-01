@@ -63,14 +63,15 @@ without a receiver. Each returns `Nil`.
 | `mount(child : Configuration, at : String)` | `Nil` | What `Builder#mount` calls with the app's configuration |
 | `mount_authly(handler = nil, *, prefix = "")` | `Nil` | Registers Authly's OAuth 2.0 and OIDC provider endpoints |
 | `routes(scope = "", &)` | the block's value | Yields a `Router::Builder` on this router, with `scope` as its prefix |
-| `before_dispatch(hook_or_block)`, `around_dispatch`, `after_dispatch` | `self` | Registers a post-match `Router::Hook` (or block) |
-| `method_not_allowed` / `method_not_allowed=` | `Bool` | When `true` (or set to a `Proc(HTTP::Server::Context, Array(String), Nil)` responder), answers `405` with `Allow` when a path matches under another method |
+| `before_dispatch(hook_or_block)`, `around_dispatch`, `after_dispatch` | `self` | Registers a post-match `Router::Hook` (or block). The blocks take `(context, route)`, `(context, route, run)` with `run.call` for the rest, and `(context, route, error)` with the `Response::Error?` of the request |
+| `method_not_allowed?` / `method_not_allowed=` | `Bool` | When `true` (or set to a `Proc(HTTP::Server::Context, Array(String), Nil)` responder), answers `405` with `Allow` when a path matches under another method |
 | `not_found` / `not_found=` | `Proc(HTTP::Server::Context, Nil)?` | Custom responder for `404 Not Found` |
 | `head_wrapping?` / `head_wrapping=` | `Bool` | Whether `get` routes answer `HEAD` requests automatically (`true` by default) |
 | `method_override?` / `method_override=` | `Bool` | Whether `POST` requests may override their method to `PUT`, `PATCH`, or `DELETE` (`true` by default) |
 | `process(context)` | — | Routes one request: the method override, the lookup, `context.request.path_params`, post-match hooks, then the route's `call`. The app calls it after the last handler |
 | `path_of(endpoint : Routable.class)` | `String?` | The path the type was last registered under on this router, without the mount prefix; nil when this router does not route it |
 | `mounted_as` | `Router::Mount?` | The mount this router's app is served through; nil when it is not mounted. `mount` sets it |
+| `freeze`, `frozen?` | `Nil`, `Bool` | Refuses routes from now on, here and in the mounted apps; `App#start` calls it (see [Route matching](#route-matching)) |
 | `mount_prefix` | `String` | What precedes every path of this router in a URL: the mount paths of every level, `""` when not mounted |
 | `route_info` | `Array(Hash(String, String))` | One hash per route, in declaration order: `"method"`, `"path"`, `"resource"` (the route key, method and path: `/get/users`), `"handler"` (the class name, or the channel's), `"description"` |
 | `route_table(include_mounts = true)` | `Array(Router::RouteEntry)` | Low-cardinality route table (including mounted apps) with `method`, `pattern`, `handler`, and `options` (`requires`, `public?`, `summary`, etc.) |
@@ -84,7 +85,8 @@ without a receiver. Each returns `Nil`.
 | Error | Raised when |
 |---|---|
 | `Azu::Router::DuplicateRoute` | A method and path is declared twice, including the `HEAD` a `get` adds and the paths of a mount |
-| `ArgumentError` | `mount` at a path that does not start with `/` or is `/`; an app mounted a second time; `endpoint` of a type without routes; `register` with an unknown verb |
+| `ArgumentError` | `mount` at a path that does not start with `/` or is `/`; an app mounted a second time; `endpoint` of a type without routes; `register` with an unknown verb; a route path that does not start with `/` or has a wildcard before its last segment; `mount_authly` without a handler when `authly` is not loaded |
+| `Azu::Router::Frozen` | A route is added after `App#start` (or `freeze`) |
 
 ## Behavior
 
@@ -258,8 +260,7 @@ branch when one dead-ends. With `/users`, `/users/:id` and `/users/*rest` declar
 
 A segment is a parameter only when it starts with `:` (or a wildcard with `*`, which must be the last segment): in
 `/users:search` or `/files/report-:id` the colon is literal, as in the OpenAPI document. Each route keeps its own
-parameter names, so `/posts/:id` and `/posts/:post_id/comments` can both be declared for one method. A parameter's
-value is the raw segment, not percent-decoded.
+parameter names, so `/posts/:id` and `/posts/:post_id/comments` can both be declared for one method.
 
 Routes are declared before the app serves: `App#start` freezes its router, and the routers of the apps mounted in it,
 before it listens. After that `add`, `root`, `ws`, `mount` and `register` (and the verb methods) raise
@@ -294,7 +295,8 @@ example `Allow: GET, HEAD, POST, OPTIONS`), or `404` when the path routes none. 
 [Built-in handlers](../handlers/built-in.md)).
 
 HTML forms can only `GET` or `POST`, so a `POST` may ask to be handled as `PUT`, `PATCH` or `DELETE` with a `_method`
-field (urlencoded form body or query string) or the `X-HTTP-Method-Override` header. Only `POST` is overridable and
+field (urlencoded form body or query string) or the `X-HTTP-Method-Override` header. In a body the field is looked for
+in the first 8 KB, so put it before long fields. Only `POST` is overridable and
 only to those three verbs.
 
 ### Not found and method not allowed (`404` and `405`)

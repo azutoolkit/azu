@@ -86,8 +86,8 @@ make an outside effect happen once.
 | `Runs.approve(id, step, principal:, approve: true, note: nil)` | The `Decision` sent. Raises `Runs::Refused` for an agent, for a principal `by:` does not accept, for a step that is not waiting or not an approval, and for a finished run; `Runs::NotFound` when there is no run |
 | `Runs.status(id, principal:)` | `Runs::Status`, or nil when the run does not exist or `principal` may not see it |
 | `Runs.list(principal:, status: nil, limit: 50, scan: 500)` | The runs `principal` may see, newest first, among the `scan` most recent |
-| `Runs.cancel(id, principal:, reason: nil)` | False when the run had finished. Steps not started never run; completed steps with a `compensate:` are undone |
-| `Runs.wait(id, principal:, timeout: 30.seconds)` | The status once the run has finished, or when `timeout` passes |
+| `Runs.cancel(id, principal:, reason: nil)` | False when the run had finished. Steps not started never run; completed steps with a `compensate:` are undone. Raises `Runs::NotFound` when there is no run `principal` may see |
+| `Runs.wait(id, principal:, timeout: 30.seconds)` | The status once the run has finished, or when `timeout` passes. Raises `Runs::NotFound` like `cancel` |
 | `Runs.output(id, principal:)` | The run's output once it completed: each step's output by step id |
 | `Runs.worker(**options)` | A `JoobQPro::Workflows::Worker` that runs every declared run; `start` it in the worker process and `stop` it before exit |
 

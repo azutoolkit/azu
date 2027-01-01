@@ -5,7 +5,8 @@ description: "Upgrade from Azu 0.9 to the current 1.x release."
 # Migrate to 1.0
 
 Before you start: your app runs on Azu 0.9 and its specs pass. Details are in
-[Breaking changes](../reference/breaking-changes.md#100); 1.2 to 1.6 broke nothing.
+[Breaking changes](../reference/breaking-changes.md#100), which also lists what later 1.x releases changed: read the entries
+above 1.0.0 too.
 
 ## 1. Raise the requirement
 

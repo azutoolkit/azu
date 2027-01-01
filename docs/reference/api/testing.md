@@ -101,7 +101,8 @@ client.request("POST", "/greet", body: %({"name":"Lin"}), headers: {"Content-Typ
 ```
 
 `client.accept(:json)` (also `:html`, `:text`, `:xml`) and `client.request_id = "abc"` set default headers;
-`client.headers` is the default header set itself.
+`client.headers` is the default header set itself. `client.as_agent(token)` calls as an [agent](agents.md) from then on:
+it sends `Authorization: Bearer <token>` with every request and clears the client's cookies.
 
 ### Response
 
@@ -302,7 +303,8 @@ one afterwards; requests of clients that have a clock run one at a time to keep 
 
 ### Cleaning up
 
-`login_with` and `with_csrf` install the in-memory session adapter on the app's configuration. `client.close`
+`login_with` installs the in-memory session adapter on the app's configuration, and so does `with_csrf` when the CSRF
+handler keeps its tokens in the session. `client.close`
 removes it (the last open client of the app does), and `Azu::Testing::Client.open(app) { |client| ... }`
 closes for you. Close clients in an `after_each` when you share `Azu::App.default` between examples.
 
@@ -349,7 +351,8 @@ socket.close
 ```
 
 `receive(timeout = 2.seconds)` raises `WebSocket::Timeout`, or `WebSocket::Closed` once the socket is closed; `receive?` answers nil instead. `close` sends a
-close frame and waits for the channel's `on_close`.
+close frame and waits for the channel's `on_close`. `closed?` tells whether the socket is closed and `close_code` the
+code of the server's close frame.
 
 ### Live components
 

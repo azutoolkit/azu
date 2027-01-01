@@ -21,15 +21,16 @@ end
 ```
 
 {% hint style="warning" %}
-`config.templates` is built on first use from `template_hot_reload` and the template path, so set both before the
-first render, at boot.
+Set both at boot, so the start checks the templates of every directory. Assigning `template_hot_reload` later still
+switches templates that were built already.
 {% endhint %}
 
 ## How it works
 
-With hot reload on, at most once per second a template render checks the modification times of the `*.html`,
-`*.jinja` and `*.j2` files below the template directories (and Azu's own error pages). When one is new or changed,
-Azu rebuilds its template loader, and files that are added or deleted count as changes too. No restart is needed.
+With hot reload on, a render reads the template's file (and the files it includes or extends) again, and parses it when
+the content changed, so an edit shows in the next render. At most once per second a render also checks the modification
+times of the `*.html`, `*.jinja` and `*.j2` files below the template directories; when one is new or changed, Azu
+rebuilds its template loader. No restart is needed.
 
 With hot reload off, templates are preloaded instead: at boot (`Azu.prepare`) every template below the template
 directories is read and parsed once, and a render is a lookup by name. An edited template file is not read again until

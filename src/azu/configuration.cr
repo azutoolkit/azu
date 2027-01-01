@@ -652,7 +652,6 @@ module Azu
     property? playground : Bool = ENV.fetch("AZU_DB_PLAYGROUND", "true") == "true"
   end
 
-  # Configuration for file upload handling
   # What the server does with a connection that is slow or one too many. Applied to the sockets the server accepts
   # (`App#start`; a server you bind yourself with `server.bind_tcp` has none of it).
   #
@@ -711,6 +710,7 @@ module Azu
     end
   end
 
+  # Configuration for file upload handling
   class UploadConfiguration
     property max_file_size : UInt64 = ENV.fetch("UPLOAD_MAX_FILE_SIZE", "10485760").to_u64 # 10MB default
     # The whole multipart request, headers of its parts included, counted as it streams in: a larger one is answered 413

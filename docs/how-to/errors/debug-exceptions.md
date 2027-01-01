@@ -67,9 +67,10 @@ AZU_EDITOR="myeditor://open?path=%{file}&line=%{line}"
 ## Find every error in the dev dashboard
 
 With `require "azu/dev"` and `Azu::Handler::DevDashboard` mounted (see [Use the dev dashboard](../performance/use-dev-dashboard.md)),
-every server error is kept: unexpected exceptions and 5xx responses, not 4xx refusals. The dashboard's **Errors** tab
-lists them grouped by class and the line of your code that raised them, with a count, the occurrences of the last hour
-and when each was last seen.
+every server error that reaches `Rescuer` is kept: unexpected exceptions and the 5xx `Azu::Response::Error`s handlers
+raise, not 4xx refusals. An `Azu::Response::Error` raised in an endpoint's `call` is answered by the endpoint and is
+not kept. The dashboard's **Errors** tab lists them grouped by class and the line of your code that raised them, with
+a count, the occurrences of the last hour and when each was last seen.
 
 ![The dev dashboard's Errors tab](../../assets/exception-page/dashboard-errors.png)
 
@@ -129,8 +130,8 @@ A provider that raises is skipped; the page still renders.
 
 ## Send errors to a tracker
 
-`Azu::Instrumentation.on_exception` receives the same report for every server error, in any environment, so it can
-forward errors to an external service:
+`Azu::Instrumentation.on_exception` receives the same report for every error the dashboard would keep, in any
+environment, so it can forward errors to an external service:
 
 ```crystal
 Azu::Instrumentation.on_exception do |report|

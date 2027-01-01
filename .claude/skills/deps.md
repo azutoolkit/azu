@@ -26,7 +26,7 @@ Manage Crystal shard dependencies.
 /deps update                    # Update all shards
 /deps outdated                  # Check for updates
 /deps add redis                 # Add redis shard
-/deps add kemal --version 1.0   # Add with version
+/deps add redis ~> 2.9.0        # Add with a version constraint
 /deps remove redis              # Remove shard
 /deps list                      # Show dependency tree
 ```
@@ -64,12 +64,12 @@ When this skill is invoked:
 
 6. **`list`:** Display dependency tree
    ```bash
-   shards list
+   shards list --tree
    ```
 
 7. **With `--production`:** Skip dev dependencies
    ```bash
-   shards install --production
+   shards install --without-development
    ```
 
 ## Dependency Management Best Practices
@@ -89,14 +89,14 @@ When adding a shard, I will:
 
 ### Lock File
 - `shard.lock` pins exact versions
-- Commit lock file for reproducible builds
+- Azu is a library: its `/shard.lock` is git-ignored, do not commit it
 - `shards update` refreshes lock file
 
 ## Current Dependencies
 
 From `shard.yml`:
-- **radix** - Routing
-- **exception_page** - Error pages
-- **schema** - Validation
-- **crinja** - Templates
-- **redis ~> 2.9.0** - Caching
+- **schema ~> 0.2.7** - Validation
+- **crinja ~> 0.9.0** - Templates (`src/azu/templates/crinja_patches.cr` reopens it: check it before moving the version)
+- **redis ~> 2.9.0** - Cache, pub/sub, presence, throttle
+
+For development only: **cql**, **joobq**, **sqlite3**, **pg**, **ameba**, **http2** and **http3**.

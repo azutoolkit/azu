@@ -50,8 +50,7 @@ An endpoint returns an object whose `render` produces the body; it is written to
 bodies are buffered by the standard library and written when the endpoint returns, large ones leave while they are
 written. `Static` sends files with a weak `ETag` derived from the file's modification time and size, answers `304` to a matching
 `If-None-Match`, serves byte ranges, and gzips or deflates compressible types larger than 860 bytes when the client
-accepts it. `Compression` gives other responses the
-standard library's gzip.
+accepts it. `Compression` does the same for other text responses, except event streams.
 
 ## Templates
 
@@ -85,8 +84,8 @@ Every connection runs in a fiber, scheduled cooperatively by Crystal. A fiber yi
 operations), so a request waiting on a socket does not block the others, and CPU-bound work in an endpoint does
 block the thread it runs on. Move heavy computation to a bounded background-job system or an appropriate
 execution context; merely spawning a fiber does not provide another CPU or make a busy loop yield. The upload,
-cache cleanup and heartbeat tasks are fibers of the same process. Crystal 1.22's modern default context starts
-with one worker: applications opt into parallel execution by resizing it at boot, as described in the
+cache cleanup and heartbeat tasks are fibers of the same process. One thread serves all requests by default; several
+processes on one port, or `config.threads` (`SERVER_THREADS`), use more cores, as described in the
 [concurrency guide](../request-path-performance.md#multi-core-configuration-and-remaining-boundaries).
 
 ## Measured

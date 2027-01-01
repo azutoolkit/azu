@@ -118,7 +118,7 @@ returns the refusal code, or nil.
 | `public_paths` | `Enumerable(String)` | `[]` | Exact paths inside `paths` that need no token (an OpenAPI document) |
 | `allowed_origins` | `Enumerable(String)` | `[]` | Browser origins allowed besides the request's own host |
 | `rate_limits` | `Throttle::Limits?` | 300 calls a minute, then 30 s | Per agent. `nil` turns it off |
-| `failure_limits` | `Throttle::Limits?` | 20 unknown tokens a minute, then 60 s | Per client address. `nil` turns it off |
+| `failure_limits` | `Throttle::Limits?` | 20 calls with a missing or unknown token a minute, then 60 s | Per client address. `nil` turns it off |
 | `store` | `Throttle::Store?` | `Throttle::Store::Memory` | Where the counts are kept: `Throttle::Store.from_env` counts across instances in Redis |
 | `realm` | `String` | `"agents"` | The `WWW-Authenticate` realm |
 | `unauthorized_message` | `String` | | The message of the 401 answer |
@@ -146,7 +146,8 @@ returns the refusal code, or nil.
 
 - **Order.** Put `AgentGate` before `Handler::Authentication`. A principal that an earlier stage set is kept
   (still subject to `valid?`), so the authenticator only runs for requests the gate does not guard.
-- **Answers.** The gate's own refusals are `{"error": {"code", "message"}}` with `Cache-Control: no-store`:
+- **Answers.** The gate's own refusals are `{"error": {"code", "message"}}` with `Cache-Control: no-store`, a header it also sets for the calls it lets
+  through:
   - `401 unauthorized` with `WWW-Authenticate: Bearer realm="agents"`;
   - `403 forbidden_origin`;
   - `429 too_many_requests` with `Retry-After`.

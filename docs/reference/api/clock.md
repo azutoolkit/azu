@@ -68,7 +68,7 @@ These read `Azu::Clock`:
 
 | Reader | Reads |
 | --- | --- |
-| `Cache::MemoryStore` entry TTLs | `instant` |
+| `Cache::MemoryStore` entry TTLs, and when a cache without its Redis asks again | `instant` |
 | `Handler::Throttle` request windows and blocks | `instant` |
 | `Handler::CSRF` timestamps of `SignedDoubleSubmit` tokens, and their age check against `cookie_max_age` | `now` |
 | Spark join tokens (`token_ttl`) and state snapshots (`snapshot_ttl`) | `now` |
@@ -76,6 +76,7 @@ These read `Azu::Clock`:
 | `Presence::Store::Memory` leases, and `Store::Redis` with `server_time: false` | `now` |
 | `Azu::Redis` pool: idle time before the `PING` health check, and the wait between retries | `instant`, `sleep` |
 | `Handler::Static`: how often it looks at the public directory again | `coarse_nanoseconds`, `now` |
+| Opt-in modules: signed storage addresses, Inertia's flash cookie, the cache of `Features::Store::Redis`, signed mailbox requests, AI time limits, and the timestamps of stored rows | `now`, `instant` |
 | `Azu::Testing::Client` and its cookie jar: cookie expiry | `now` |
 
 `Azu::Testing::Client.new(app, clock: Azu::Clock::Fake.new)` installs its clock around each of its requests, and

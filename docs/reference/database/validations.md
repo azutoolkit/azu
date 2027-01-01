@@ -19,16 +19,14 @@ a typo stops compilation with `unknown attribute`:
 validate :attribute, rule: expected, ..., message: "text"
 ```
 
-{% hint style="warning" %}
-Calling `validate` again for the same attribute replaces the earlier call, so put all rules for an attribute in one
-call.
-{% endhint %}
+Calling `validate` again for the same attribute adds rules to the earlier ones.
 
 Rules are evaluated in the order written. A rule that fails adds one `Error` with the default message below, or with
 `message:` when given (one custom message is used for every rule of that call).
 
 An unknown rule name stops compilation: `unsupported predicate ... Supported predicates: eq, exclude, gt, gte, in, lt, lte,
-match, size, presence, required, confirmation, accept.`
+match, size, presence, required, confirmation, accept, uniqueness; options: message, on, if, unless, allow_nil,
+allow_blank.`
 
 ### Validation rules
 
@@ -44,19 +42,34 @@ match, size, presence, required, confirmation, accept.`
 | `exclude: [...]` | the value is not in the array or range | `<attr> must not be included in <expected>` |
 | `accept: true` | the value is `true`, `"true"`, `"1"`, `"on"` or `"yes"` (`accept: ["a", "b"]` for a custom set) | `<attr> must be accepted` |
 | `confirmation: :other` | the value equals the property `other` (both set) | `<attr> confirmation doesn't match` |
+| `uniqueness: true` | no other row has the value (`{scope: :team_id}` limits the check to rows with the same `team_id`, `{case_sensitive: false}` ignores case) | `<attr> has already been taken` |
 
 The `in` and `exclude` messages print the Crystal literal as written, so an array of strings reads
 `status must be included in ["active", "archived"] of ::String`; pass `message:` for user-facing text.
 
+`uniqueness` runs one query per rule and does not check a `nil` value. Back it with a unique index: when two writers pass
+the check at the same time, the index refuses the second, and `save` reports that as the same error.
+
 {% hint style="warning" %}
-A `nil` value fails every rule: `gt: 0` on an `Int32?` property that is `nil` fails, and `confirmation` fails unless
-both properties are set. For an optional value write a custom validator or give the property a default.
+A `nil` value fails every other rule: `gt: 0` on an `Int32?` property that is `nil` fails, and `confirmation` fails unless
+both properties are set. For an optional value add `allow_nil: true`. `match` does not compile on a nilable property
+without it.
 {% endhint %}
 
 `presence` calls `empty?`, so it does not compile on numbers; use `required: true` or a comparison for those.
-There is no `length`, `format`, `numericality`, `inclusion`, `exclusion`, `uniqueness`, `allow_nil`, `allow_blank`,
-`if`/`unless`, and the `on:` option does not compile (`undefined macro variable 'context'`); see
-[Custom Validators](#custom-validators) for how to express those.
+There is no `length`, `format`, `numericality`, `inclusion` or `exclusion`.
+
+### Rule options
+
+These options apply to every rule of the `validate` call:
+
+| Option | Meaning |
+| --- | --- |
+| `message: "text"` | replaces the default messages |
+| `on: :create`, `on: :update` | runs the rules in that context only; any symbol works with `valid?(:symbol)` |
+| `if: :method`, `unless: :method` | runs the rules when the model's method answers true, or false |
+| `allow_nil: true` | skips the rules for `nil` |
+| `allow_blank: true` | skips the rules for `nil`, a blank string and an empty collection |
 
 ```crystal
 require "sqlite3"
@@ -161,7 +174,10 @@ Person.new("a@example.com", 0).errors.map(&.message)   # => ["must be positive"]
 
 ### Custom validators
 
-For anything the rules cannot say (uniqueness, optional values, cross-field checks, context-dependent rules) subclass
+`validate_with :check_dates` runs a method of the model after the rules; the method calls `errors.add(:field, "message")`
+for what is wrong. It takes `on:`, `if:` and `unless:` too.
+
+For a check that several models share, or that needs a class of its own, subclass
 `CQL::ActiveRecord::Validations::CustomValidator`, return the failures from `valid?` and attach it with `use`. The
 class has all the rule predicates available as helper methods (`presence?`, `gt?`, `match?`, ...). `use` takes one
 or more validators (`use UniqueEmail, AdultsOnly`) and can be called again; the errors of the `use` validators come
@@ -224,14 +240,18 @@ Order.new("A-1", 10.0, 20.0).errors.map(&.message)   # => ["cannot exceed the to
 
 ### valid?
 
-Runs the validations and returns `true` when there are no errors.
+Runs the validations and returns `true` when there are no errors; `invalid?` is the opposite. The context is `:create` for
+a new record and `:update` for a saved one, unless you pass one: `valid?(:publish)`.
 
 ### errors
 
-Runs the validations and returns `Array(CQL::ActiveRecord::Validations::Error)`; each error has a `field` (`Symbol`)
-and a `message` (`String`). Neither `valid?` nor `errors` runs callbacks, so call your normalization yourself first
-when a `before_validation` callback matters.
-There is no `full_messages`, `on(:field)` or `errors.add`; build those from the array:
+Returns a `CQL::Errors` with what the last `valid?`, `validate!` or `save` found. It is not computed again when an
+attribute changes, so call `valid?` again; a record that was never validated is validated now. Neither `valid?` nor
+`errors` runs callbacks, so call your normalization yourself first when a `before_validation` callback matters.
+
+`CQL::Errors` is an `Enumerable` of `CQL::ActiveRecord::Validations::Error`, each with a `field` (`Symbol`), a `message`
+(`String`) and a `type` (`Symbol?`, the rule that failed). It also has `full_messages`, `messages_for(:field)`,
+`include?(:field)`, `details`, `to_h`, `add`, `delete` and `clear`:
 
 ```crystal
 require "sqlite3"
@@ -271,9 +291,10 @@ name_errors = user.errors.select { |error| error.field == :name }
 
 ### validate!
 
-Raises `CQL::ActiveRecord::Validations::ValidationError` (message: all error messages joined with `,`) when invalid and
-returns `true` otherwise. `save`, `save!` and the instance `create!` call it, so they raise the same error for an invalid
-record; `save` returns `false` only when a callback returns `false`.
+Raises `CQL::ActiveRecord::Validations::ValidationError` (a `CQL::RecordInvalid`; message: all error messages joined with
+`,`) when invalid and returns `true` otherwise. `save!` and the instance `create!` raise the same error for an invalid
+record. `save` returns `false` for an invalid record, and when a callback returns `false`; `save!` raises
+`CQL::RecordNotSaved` for that callback.
 
 {% hint style="warning" %}
 The class-level `create!(**fields)`, `update!`, `update_by`, `update_all` and the bulk deletes do not validate.
@@ -287,15 +308,15 @@ The class-level `create!(**fields)`, `update!`, `update_by`, `update_all` and th
 
 1. `created_at`/`updated_at` are set
 2. `before_validation` callbacks
-3. `after_validation` callbacks
-4. validation (`validate!`, raising `ValidationError` when invalid)
+3. validation; an invalid record stops here (`save` returns `false`, `save!` raises `ValidationError`)
+4. `after_validation` callbacks; an `errors.add` in one stops the save as a failed rule does
 5. `before_save`, then `before_create` or `before_update`
-6. the `INSERT` or `UPDATE`
+6. the `INSERT` or `UPDATE`, inside the `around_save` and `around_create` or `around_update` callbacks
 7. `after_create` or `after_update`, then `after_save`
+8. `after_commit`, once the outermost transaction has committed
 
-`before_validation` and `after_validation` both run before the rules are evaluated, so `after_validation` also runs
-for an invalid record. It can call `errors`, which validates on demand; use `before_save` for work that needs a valid
-record. A callback returning `false` stops the sequence and `save` returns `false`.
+The write and the callbacks of step 7 run in one transaction, so one that raises undoes the write. A `before_*` or
+`after_validation` callback returning `false` stops the sequence and `save` returns `false`.
 
 ```crystal
 require "sqlite3"

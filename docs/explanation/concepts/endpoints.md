@@ -442,7 +442,8 @@ struct ShowUserEndpoint
 end
 ```
 
-The handler chain catches and converts these to HTTP responses (`Azu::Handler::Rescuer`).
+The endpoint answers these itself, with their status and in the format the `Accept` header asks for. Any other exception
+reaches `Azu::Handler::Rescuer`, which answers `500`.
 
 ## Testing endpoints
 

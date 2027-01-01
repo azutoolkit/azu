@@ -302,7 +302,7 @@ end
 
 `create_user_request` is the contract parsed from the body (JSON, form or query string), named after the request
 type. `params["id"]` reads the `:id` segment of the path. `status 201` and `status 204` set the response code.
-Raising an `Azu::Response::Error` such as `NotFound` or `ValidationError` ends the request; `Azu::Handler::Rescuer`
+Raising an `Azu::Response::Error` such as `NotFound` or `ValidationError` ends the request: the endpoint
 turns it into the response, in the format the `Accept` header asks for.
 
 ## Step 5: Start the application

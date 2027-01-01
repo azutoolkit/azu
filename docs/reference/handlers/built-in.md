@@ -21,8 +21,9 @@ MyApp.start [
 ```
 
 `MyApp.start` without an array serves `Azu::App#default_handlers`: `RequestId`, `Logger`, `Rescuer`,
-`SecurityHeaders` and `Static` (see [Default stack](#default-stack)). An array you pass is used as given; with
-`defaults: true` it is placed inside the default stack instead, after `SecurityHeaders` and before `Static`:
+`SecurityHeaders` and `Static`, with `Authentication` before `Static` when `config.auth` is enabled (see [Default
+stack](#default-stack)). An array you pass is used as given; with `defaults: true` it is placed inside the default
+stack instead, after `SecurityHeaders` and before `Static`:
 
 ```crystal
 module MyApp
@@ -63,21 +64,28 @@ there. A handler instance can be part of one chain only.
 | `Logger` | `config.log` |
 | `Rescuer` | |
 | `SecurityHeaders` | `hsts: true` when `config.tls?`, else `:auto` |
+| `Authentication` | only when `config.auth` is enabled (see [Authentication and authorization](../api/auth.md#handlers-and-router-hooks)) |
 | `Static` | `./public`, `fallthrough: true` |
 
-`Azu::App#default_handlers(handlers)` is the same stack with `handlers` inside it, after `SecurityHeaders` (so the
-rescuer catches what they raise and their refusals carry the headers) and before `Static` (so a file is served only
-to a request they let through); `start(handlers, defaults: true)` serves it.
+`Azu::App#default_handlers(handlers)` is the same stack with `handlers` inside it, after `SecurityHeaders` and
+`Authentication` (so the rescuer catches what they raise and their refusals carry the headers) and before `Static` (so
+a file is served only to a request they let through); `start(handlers, defaults: true)` serves it.
 
 ### Handler::RequestId
 
 ```crystal
-Azu::Handler::RequestId.new(header_name: "X-Request-ID")
+Azu::Handler::RequestId.new(header_name: "X-Request-ID", strict: false, max_length: nil)
 ```
 
 Keeps the request id the client sent, or generates `req_<unix ms>_<hex>`. The id is written to the request and
 response headers, and `Azu::RequestContext.current?.try(&.request_id)` returns it anywhere in the request's fiber
 (logs, database instrumentation). Put it first.
+
+With `strict: true` a client's id is kept only when it consists of letters, digits and `. _ : -` and has at most
+`max_length` bytes (64 by default; giving `max_length` turns `strict` on); any other is replaced by a generated one. The
+`hygiene.strict_request_id`
+[option](../configuration/options.md#authentication-authorization-hygiene-and-observability) does the same for every
+`RequestId` of the app.
 
 `Azu::RequestContext.current?` returns an `Azu::RequestContext::Info`, or `nil` outside a request:
 
@@ -130,14 +138,15 @@ that is told to stop writes what is left before it ends.
 ### Handler::SimpleLogger
 
 ```crystal
-Azu::Handler::SimpleLogger.new(log: Log.for("http"))
+Azu::Handler::SimpleLogger.new
 ```
 
 An alternative to `Logger` that reports through Azu's asynchronous logging pipeline: the line is written from a
-spawned fiber after the request, at info for 2xx/3xx, warn for 4xx and error for 5xx, with method, path, endpoint,
-status, latency, remote address, user agent and content length as fields. It also copies the request id into
-`X-Request-ID`. Without `log:` it logs to the app serving the request (`Azu.current_config.log`), as `Logger` does.
-Use one of `Logger` and `SimpleLogger`, not both.
+spawned fiber after the request, at info for 2xx/3xx, warn for 4xx and error for 5xx. The line holds only a message such
+as `HTTP Request completed`: it does not name the method, path or status, so use `Logger` when you need those. Warnings
+and errors go to the log source `azu.http`, info lines to `Azu::AsyncLogging`; `log:` is stored but the lines do not go
+to it. A request that raises is logged at error with its exception. It also gives a request without an `X-Request-ID`
+header one. Use one of `Logger` and `SimpleLogger`, not both.
 
 ### Handler::Rescuer
 
@@ -145,7 +154,9 @@ Use one of `Logger` and `SimpleLogger`, not both.
 Azu::Handler::Rescuer.new(log: Log.for("Azu::Rescuer"))
 ```
 
-Catches what the handlers after it, the router and the endpoint raise and answers with an error response.
+Catches what the handlers after it raise, and what leaves the endpoint, and answers with an error response. A
+`Response::Error` raised in an endpoint's `call` does not leave it: the endpoint answers it itself, with the same status
+and body as below, and `Rescuer` neither logs nor reports it.
 
 | Raised | Status |
 |---|---|
@@ -153,33 +164,39 @@ Catches what the handlers after it, the router and the endpoint raise and answer
 | `Response::BadRequest` | 400 |
 | `Response::AuthenticationError` | 401 |
 | `Response::AuthorizationError`, `Response::Forbidden` | 403 |
+| `Response::MethodNotAllowed` | 405 |
 | `Response::NotAcceptable` | 406 |
 | `Response::TimeoutError` | 408 |
+| `Response::Conflict` | 409 |
 | `Response::PayloadTooLarge` | 413 |
+| `Response::UnsupportedMediaType` | 415 |
 | `Response::ValidationError` | 422 |
+| `Response::UpgradeRequired` | 426 |
 | `Response::RateLimitError` | 429 |
 | `Response::DatabaseError` | 500 |
 | `Response::ExternalServiceError` | 502 |
+| `Response::ServiceUnavailable` | 503 |
 | any other `Response::Error` | its `status` |
-| an `IO::Error` of the request's chunked body (a size line, line end or trailer that does not parse) | 400, and the connection is closed |
+| an `IO::Error` of the request's chunked body (a size line, line end or trailer that does not parse) | 400 without a body, and the connection is closed |
+| a client too slow to send its request (see [Connection limits](../configuration/options.md#connection-limits)) | 408 without a body, and the connection is closed |
 | any other exception | 500 |
 
-`HTTP::Server::ClientError` (the peer went away) is logged at debug level and not answered. `Rescuer` sees only
-what is raised inside an endpoint's `call` and the handlers after it. A request that breaks its contract never
-reaches `call`: the endpoint answers it itself, `400` when the body or a field cannot be read as the contract's
-types, `413` when it is over `upload.max_file_size`, and `422` with the failing fields when a validation rule fails,
-so `Rescuer` never sees it. The
-router answers an unrouted path with `404` itself, and a negotiated endpoint answers `406` itself.
+`HTTP::Server::ClientError` (the peer went away) is logged at debug level and not answered. An error raised once the
+response has started cannot become an error page: it is logged, and the connection ends with what was sent so far.
+A request that breaks its contract never reaches `call`: the endpoint answers it itself, `400` when the body or a
+field cannot be read as the contract's types, `413` when it is over `upload.max_file_size`, and `422` with the failing
+fields when a validation rule fails, so `Rescuer` never sees it. The router answers an unrouted path with `404`
+itself, and a negotiated endpoint answers `406` itself.
 
 The body is chosen by the first media type of the `Accept` header: JSON, HTML, XML or plain text, and plain text
-without a header or with `*/*`. In development the error includes the request context, HTML clients receive
-Azu's exception page and JSON clients an `exception` member with the same triage (see
-[Debug exceptions](../../how-to/errors/debug-exceptions.md)); a server error is also reported to
+without a header or with `*/*` (JSON with `config.error_format = Envelope`). In development the error includes the
+request context, HTML clients receive Azu's exception page and JSON clients an `exception` member with the same triage
+(see [Debug exceptions](../../how-to/errors/debug-exceptions.md)); a server error is also reported to
 `Instrumentation.on_exception` subscribers, so the dev dashboard keeps it. In any other environment the context is
-`null` and HTML clients get the `error.html` template (the app's own, or Azu's built-in one), an unexpected exception
-included: a `500` page titled `500 · Internal Server Error` that does not show the exception's message.
-Without `Rescuer`, an exception reaching Crystal's server becomes a bare `text/plain` `500 Internal Server Error`
-and a stack trace in the log.
+left out and HTML clients get the `error.html` template (the app's own, or Azu's built-in one), an unexpected
+exception included: a `500` page titled `500 · Internal Server Error` that does not show the exception's message.
+Without `Rescuer`, an exception reaching Crystal's server becomes a bare `text/plain` `500 Internal Server Error` and
+a stack trace in the log.
 
 ### Handler::SecurityHeaders
 
@@ -192,6 +209,7 @@ Azu::Handler::SecurityHeaders.new(
   permissions_policy: "camera=(), microphone=(), geolocation=()",
   cross_origin_opener_policy: "same-origin-allow-popups",
   cross_origin_resource_policy: "same-site",
+  trusted_proxies: nil, # default: config.trusted_proxies
 )
 ```
 
@@ -376,7 +394,7 @@ Azu::Handler::CORS.new(
 - `credentials : Bool` - send `Access-Control-Allow-Credentials: true`. It cannot be combined with `"*"` in `origins`:
   `CORS.new` (and the `origins=` / `credentials=` setters) raise `ArgumentError`, because a handler that echoed every origin
   with credentials would let any site read a signed-in user's responses. List the origins instead.
-- `max_age : Int32?` - `Access-Control-Max-Age` of preflights.
+- `max_age : Int32?` - `Access-Control-Max-Age` of preflights (default 0; `nil` leaves it out).
 - `expose_headers`, `vary` - extra `Access-Control-Expose-Headers` / `Vary` content.
 
 With the allowed origin `https://app.example.com`:
@@ -436,6 +454,7 @@ Azu::Handler::CSRF.new(
   secure_cookies: true,
   token_store: nil, # SynchronizerToken only; default: CSRF::CookieTokenStore
   check_origin: true,
+  max_form_size: nil, # default: CSRF_MAX_FORM_SIZE, then 1 MB (see below)
 )
 ```
 
@@ -447,13 +466,15 @@ Azu::Handler::CSRF.new(
 - `check_origin : Bool` - whether a request that names its origin must come from this app's own (see below; default
   `true`).
 - `log : Log` - where the handler's warnings go (default `Log.for("Azu::Handler::CSRF")`).
+- `error_code : String` - the `code` of a refusal (default `"csrf"`).
 
 Requests with a method in `POST PUT PATCH DELETE` must send a token that matches the `csrf_token` cookie, in the
 `X-CSRF-TOKEN` header or an `_csrf` form field; a token in the query string is ignored (a URL is logged, kept in the
 browser history and sent as a `Referer`). Other methods pass. A failing request
 gets `403 CSRF token validation failed`. A path that is an entry of `skip_routes`, or below one (`/webhooks` covers `/webhooks/stripe`, not
 `/webhooks-admin`), is not checked, and
-`Azu::Handler::CSRF.exempt("/exact/path")` exempts one path for every instance.
+`Azu::Handler::CSRF.exempt("/exact/path")` exempts one path for every instance. Nor is a request checked whose principal,
+set by a handler earlier in the chain, signed in with something other than a cookie (a bearer token or a JWT).
 
 Before the token, a request that carries an `Origin` header (or, without one, a `Referer`) must come from the origin
 the app is served under, as `CSRF.validate_origin` judges it, or the answer is `403 CSRF origin check failed` and the
@@ -477,7 +498,8 @@ Where the form token is looked for, and how much of the body is read for it:
 - `application/x-www-form-urlencoded` (the media type is matched whatever its case): the body is read up to
   `max_form_size` (1 MB by default; `upload.max_file_size` when that is smaller) and parsed for the field. A
   `Content-Length` over the limit, or a body (chunked, say) that turns out longer, is answered with
-  `413 Payload Too Large` and `Connection: close`, after reading at most the limit plus one byte. Raise `max_form_size`
+  `413 Payload Too Large` and `Connection: close`, after reading at most the limit plus one byte; so is one with more than
+  `upload.max_params` pairs. Raise `max_form_size`
   for forms that post more, such as a large textarea: `Azu::Handler::CSRF.default.max_form_size = 5_000_000_u64`, the
   `max_form_size:` argument of `CSRF.new`, or the `CSRF_MAX_FORM_SIZE` environment variable (bytes) for every handler.
 - `multipart/form-data`: the parts are walked once, front to back, over the first 64 KB (`CSRF::MULTIPART_SCAN_LIMIT`)
@@ -598,6 +620,7 @@ meta tag of a page carries the same token. The class methods act on `CSRF.defaul
 | `CSRF.strategy`, `secret_key`, `cookie_name`, `header_name`, `param_name`, `cookie_max_age`, `secure_cookies` | | Read and write (`=`) the settings of `default`; `secret_key=` also applies to instances built afterwards without a key |
 | `CSRF.exempt(path : String)` | `Nil` | Exempts one exact path for every instance |
 | `CSRF.exempt { \|path\| ... }` | `Nil` | The same for paths known only later, such as those of a mounted app: asked with each path that is checked |
+| `CSRF.header_guard(config = Azu.current_config.csrf_guard)` | `CSRF` | A handler that asks for a header instead of a token; what [`csrf_guard.enabled`](../configuration/options.md#authentication-authorization-hygiene-and-observability) installs on the router |
 | `CSRF.in_use?` | `Bool` | True once any `CSRF` was built in the process; templates get `csrf_token`, `csrf_tag` and `csrf_metatag` only then |
 
 ```crystal
@@ -703,7 +726,7 @@ Azu::Handler::Throttle.new(
   accept `0.0.0.0/0` and `::/0` on purpose (refuse or exempt everything). An IPv4-mapped entry takes an IPv4 prefix
   length (`::ffff:10.0.0.0/8`, not `/104`).
 - A server listening on a UNIX socket has no peer address to compare: `trusted_proxies` never matches there, the
-  header is ignored and every client is counted as one. Listen on TCP (loopback is enough: `"127.0.0.1"`, `"::1"`),
+  header is ignored and requests pass uncounted. Listen on TCP (loopback is enough: `"127.0.0.1"`, `"::1"`),
   or rate-limit in the proxy.
 
 How the proxies append the address:
@@ -782,6 +805,12 @@ Picks the available locale (`Azu::Helpers::I18n.available_locales`) that best ma
 scopes it to the request with `Helpers::I18n.with_locale`. `Locale.negotiate("es,en;q=0.5", ["en", "es"], "en")`
 returns `"es"`; `"pt"` matches `"pt-BR"`, `"en-GB"` matches `"en"`, `"*"` and unknown languages give the default.
 
+### Authentication, authorization and audit
+
+`Handler::Authentication` and the router hooks `Auth::Authorize` and `Auth::AuditHook` are on
+[Authentication and authorization](../api/auth.md#handlers-and-router-hooks); `Handler::AgentGate`, for the paths AI
+agents call, is on [Agents](../api/agents.md#azuhandleragentgate).
+
 ### Handlers from `azu/dev`
 
 `Handler::PerformanceMonitor` and `Handler::DevDashboard` exist only after `require "azu/dev"`; see
@@ -791,7 +820,7 @@ environment only: elsewhere it passes every request to the next handler, and bui
 
 ## Limits
 
-- `Throttle` counts in the process: several processes each keep their own counters.
+- `Throttle` counts in the process unless its store is Redis: several processes each keep their own counters.
 
 ## See also
 

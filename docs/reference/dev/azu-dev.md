@@ -35,7 +35,7 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 
 ### `Handler::DevDashboard`
 
-`Azu::Handler::DevDashboard.new(path = "/dev-dashboard", metrics = nil, log = Azu::CONFIG.log, queries = QueryStore.instance)`
+`Azu::Handler::DevDashboard.new(path = "/dev-dashboard", metrics = nil, log = Azu::CONFIG.log, queries = QueryStore.instance, errors = ErrorStore.instance, jobs = JobStore.instance)`
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
@@ -51,9 +51,10 @@ dashboard.metrics.same?(monitor.metrics)             # => true
 | Request | Answer |
 | --- | --- |
 | `{path}`, any method | `200`, `text/html; charset=utf-8`: the whole dashboard as one document (inline CSS, script and icons; it loads nothing from elsewhere) |
-| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries and file operations, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
+| `GET {path}?clear=true` | Clears `metrics`, `queries`, `errors`, `jobs`, the kept mail deliveries, inbound mail events and file operations, the traces and what the map saw, then `302` with `Location: {path}` and an empty body |
 | `POST {path}/sql`, `POST {path}/data` | The SQL editor and the rows of a table: see [Database dashboard](../database-dashboard.md#browse-the-rows) |
 | `POST {path}/cql`, `POST {path}/tasks/run`, `GET {path}/tasks/runs/<id>` | The CQL and task runners: see [Tools](#tools) |
+| `POST {path}/settings`, `POST {path}/features`, `POST {path}/panels/run` | Show or save a setting, create or switch a flag, and a button of a panel: see [Settings and flags](#settings-and-flags) |
 | `GET {path}/csrf.json` | The CSRF header and a token for the REST client, both `null` when the app has no CSRF handler |
 | `GET {path}/errors.json`, `GET {path}/errors/<id>`, `GET {path}/errors/<id>.json` | The kept errors: see [Debug exceptions](../../how-to/errors/debug-exceptions.md#find-every-error-in-the-dev-dashboard) |
 | `GET {path}/mail/preview?name=<preview>` | One [mail preview](../api/mail.md#azumailpreview); `part=text` shows its text, `part=body` is its HTML body alone |
@@ -220,7 +221,7 @@ Azu::Dev.panel("queue", "Queue", "What waits, and who waits for it", group: "Too
   the step that is being done `running: true`: while there is one the page asks for news every other second, for as long as
   something changes at least every two minutes. Pass `moving:` when work goes on between two steps too. *Replay* plays
   the steps again. A new `description` is a new workflow; with the same one a refresh animates what changed.
-* An id is taken once, and not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
+* An id has lower-case letters, digits and dashes, is taken once, and is not one of the built-in tabs'; otherwise `Azu::Dev.panel` raises `ArgumentError`.
 * `remote: true` also shows the panel on the [remote dashboard](remote-dashboard.md) of a deployed app, where its buttons do
   nothing. Say it only when `content` shows no secret and nobody's data: Azu cannot clean what your code draws.
 
@@ -248,7 +249,7 @@ id is the `X-Request-ID` request header; without one the monitor sets a new one 
 | `enabled?`, `enabled=(value : Bool)` | `Bool` | Turns recording on and off (on when built) |
 | `clear_metrics` | `Nil` | Empties `metrics` |
 | `generate_report(since : Time? = nil)` | `String` | Plain text, starting with `=== Performance Report ===` |
-| `log_summary_report(since = nil)`, `log_beautiful_report(since = nil)` | `Nil` | Coloured reports written to standard output |
+| `log_summary_report(since = nil)`, `log_beautiful_report(since = nil)` | `Nil` | Coloured reports written to standard output; `generate_beautiful_report(since = nil)` returns the second as a `String` |
 | `to_json(io : IO)` | `Nil` | `stats`, the last 50 requests, components and cache operations, `cache_stats`, `cache_breakdown`, `endpoint_breakdown` |
 
 ### `PerformanceMetrics`
@@ -261,8 +262,8 @@ instances share one lock, so recording from many fibers is safe.
 | `aggregate_stats(since : Time? = nil)` | `AggregatedStats` | Over the requests recorded at or after `since`, by default since the store was built or last cleared (`start_time`) |
 | `endpoint_stats(endpoint, since = nil)` | `Hash(String, Float64)` | As on the monitor |
 | `cache_stats(store_type = nil, since = nil)` | `Hash(String, Float64)` | `total_operations`, `get_operations`, `set_operations`, `delete_operations`, `error_operations`, `hit_operations`, `miss_operations`, `hit_rate`, `error_rate`, `avg_processing_time`, `min_processing_time`, `max_processing_time`, `avg_value_size_bytes`, `total_data_written` |
-| `cache_operation_breakdown(since = nil)` | `Hash(String, Hash(String, Float64))` | The same figures per operation |
-| `component_stats(component_type = nil, since = nil)` | `Hash(String, Float64)` | Mount, refresh and event timings of live components |
+| `cache_operation_breakdown(since = nil)` | `Hash(String, Hash(String, Float64))` | By operation: `count`, `error_count`, `error_rate`, `avg_time`, `min_time`, `max_time`; for `get` also `hit_rate`, for `set` also `avg_value_size` and `total_data_written` |
+| `component_stats(component_type = nil, since = nil)` | `Hash(String, Float64)` | `total_components`, `mount_events`, `unmount_events`, `refresh_events`, `avg_component_age` (seconds) |
 | `recent_requests(limit = 100)`, `recent_caches(limit = 100)`, `recent_components(limit = 100)` | arrays of `RequestMetric`, `CacheMetric`, `ComponentMetric` | Oldest first |
 | `record_request(...)`, `record_cache(...)`, `record_component(...)` | `Nil` | What the monitor and the instrumentation hooks call; nothing is recorded while `enabled` is false |
 | `clear` | `Nil` | Empties the store and resets `start_time` |
@@ -277,7 +278,7 @@ decimals), `avg_response_time`, `min_response_time`, `max_response_time`, `p95_r
 
 Every reporter reads `Azu::CONFIG.performance_monitor`, the monitor of the global configuration. While it is `nil` a
 report is the message `Performance monitoring is not enabled` (`{"error":"Performance monitoring is not enabled"}` in
-JSON).
+JSON); a health check says `Performance monitoring is disabled`.
 
 | Type | Methods |
 | --- | --- |
@@ -381,7 +382,7 @@ process gets one of its own. `Azu::Dev::TraceStore.instance` holds them: `traces
 | `id`, `kind` (`Request`, `Job`), `at`, `duration` in ms | |
 | `method`, `path`, `endpoint`, `status`, `request_id` | For a job: `JOB`, the queue, its class, no status, and the id of the request that enqueued it |
 | `error` | The class of the exception that failed the request, or the job's error |
-| `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?`. A statement also has `statement`, itself without its values, and `caller`, the line that sent it |
+| `spans` | Its operations: `source` (`Sql`, `Transaction`, `Cache`, `Redis`, `Component`, `Mail`, `Storage`, `Model`, `Http`), `name`, `detail`, `error`, `start` and `duration` in ms, `depth`, `repeated?`. A statement also has `statement`, itself without its values, and `caller`, the line that sent it |
 | `payload` | Headers and bodies, only with `traces.payloads` |
 
 - **Where.** The Requests tab lists them. `{path}#requests/<flag>` opens it narrowed to `5xx`, `4xx`, `slow`, `n1` or `job`.
@@ -437,11 +438,12 @@ not known). A box the map does not have is a 404.
 | Field | Value |
 | --- | --- |
 | `findings` | `level` (`bad`, `warn`, `info`), `text`, and `link` to the evidence, from the dashboard's path |
+| `box`, `section`, `name`, `declared` | The name that was asked for, its two parts, and `false` when the app was only seen using it |
 | `counted`, `numbers` | What is counted, and `calls`, `failed`, `refused` (answers from 400 to 499), `slowest`; `p50`, `p95` and `p99` in milliseconds from 20 calls on. A request failed when it was answered with a 5xx |
 | `used_by`, `reaches`, `uses` | `name` of the other box, `seen` (or declared), `note`; `reaches` are those that use it through another box, named in `through` |
 | `routes` | Of a service: `endpoint` as in the catalog, `source` (the file and line of its handler), `numbers`, `uses` |
 | `table`, `referrers`, `models` | Of a table: its columns, keys and indexes, the foreign keys that refer to it, and the models on it |
-| `operations` | The 12 costliest statements, without their values, or the requests to a host: `count`, `total`, `slowest`, `failed`, `callers` |
+| `operations` | The 12 costliest statements, without their values, or the requests to a host: `count`, `total`, `slowest`, `failed`, `writes`, `callers`. `more_operations` counts the others |
 | `facts`, `previews`, `failures`, `traces` | What its catalog entry says and what was counted besides, a mailer's previews, its errors, its newest and slowest traces |
 
 - **Slow** is a p95 of 500 ms or more; for a statement, `database.slow_query_ms`.
@@ -474,7 +476,8 @@ not known). A box the map does not have is a 404.
   by IP address, at `localhost` or at a name under `.localhost`: any site can point its own domain name at your machine
   (DNS rebinding) and read what your browser reads, so every other name gets `403`, one from `/etc/hosts` or a tunnel
   included.
-- **CSRF.** Building the dashboard adds `{path}/sql` and `{path}/data` to `Handler::CSRF.exempt`, in every environment (see
+- **CSRF.** Building the dashboard adds the paths it posts to (`{path}/sql`, `data`, `cql`, `tasks/run`, `panels/run`, `settings`,
+  `features`, `mailbox/receive` and `mailbox/again`) to `Handler::CSRF.exempt`, in every environment (see
   [App](../api/app.md#limits)).
 - **Periodic reports** run only when `Azu::CONFIG.env` is development; elsewhere `start_periodic_reporting` does nothing.
 
@@ -501,7 +504,7 @@ not known). A box the map does not have is a 404.
 
 `Azu::Dev::DashboardSnapshot` owns the calculations used by the browser provider and the CLI's optional `dashboard` telemetry field. `Azu::Components::DashboardDataProvider` remains a compatibility façade. The snapshot includes health insights (`health.measured` is false until a request is recorded, and the score then means nothing), p50/p99 latency, route counts, cache/component metrics, tracing summaries, profiler spans, and bounded graph series. Its memory series measures GC heap; RSS is a separate value.
 
-`azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata, and the migrations the database has recorded (read again after five seconds), without adding a second CQL subscriber.
+`azu dev` supplies a private `AZU_TELEMETRY_SOCKET`. Export runs only in development, once a second, with a write deadline and a 1 MiB payload ceiling. Existing telemetry v1 fields are retained. The `requests` and `dashboard` fields need the monitor (`PERFORMANCE_MONITORING=true`); without it both are `null`. `AZU_APP_NAME` is the name the process reports. Use `Azu::CQL.attach { AppDB }` to supply SQL, pool, transaction, and declared-schema metadata, and the migrations the database has recorded (read again after five seconds), without adding a second CQL subscriber.
 
 Optional application integrations can report metadata through:
 
@@ -515,8 +518,8 @@ Azu::Dev::IntegrationEvents.mailer("WelcomeMailer", "Static example text")
 Azu::Dev::IntegrationEvents.delivery("WelcomeMailer", "delivered")
 ```
 
-These APIs do nothing outside development. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
+These APIs do nothing outside development, and ignore a value they do not know: the backend is `cookie`, `redis` or `memory`; a session event is `sign-in`, `sign-out`, `sign-up`, `created` or `expired`, with the outcome `accepted`, `rejected` or `throttled`; a delivery is `delivered` or `failed`. Record outcomes only after they are known. Cookie sessions never expose an active-session count; server-side integrations may supply an authoritative `active: count.to_i64`. Mailer previews must be static examples, not customer messages. Events retain at most 100 entries per integration and do not accept credentials, recipients, or session contents.
 
-Deliveries made through [`azu/mail`](../api/mail.md) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/storage`](../api/storage.md) loaded, the snapshot has the services and the newest file operations: the service, the bytes, the outcome, the duration and the error class, never a key or a file name. With [`azu/features`](../api/features.md) loaded, the snapshot also lists every flag as the Features tab shows it. `azu dev` draws both in its Mailers and Features views.
+Deliveries made through [`azu/mail`](../api/mail.md) are exported without any of this: the mailer, the transport, the number of recipients, the outcome, the duration and the error class, never an address, a subject or a body. The app's mail previews are listed by name, with the address that shows them. With [`azu/storage`](../api/storage.md) loaded, the snapshot has the services and the newest file operations: the service, the bytes, the outcome, the duration and the error class, never a key or a file name. With [`azu/features`](../api/features.md) loaded, the snapshot also lists every flag as the Features tab shows it. With [`azu/mailbox/cql`](../api/mailbox.md) loaded it has the mailboxes, how many mails have each status and the newest events, never an address; with [`azu/runs`](../api/runs.md) the newest runs; and the newest [`Azu::LLM.call`](../api/llm.md)s with their tokens and the prompt's digest. `azu dev` draws the mail and the flags in its Mailers and Features views.
 
 The CLI labels older or missing telemetry as unavailable, marks stale samples, and hides explicitly disabled features. Production SSH monitoring keeps its separate, sanitized read-only contract.

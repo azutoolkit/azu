@@ -244,7 +244,7 @@ Filters transform values:
 | `capitalize` | Capitalize first | `{{ "hello" | capitalize }}` → `Hello` |
 | `title` | Title case | `{{ "hello world" | title }}` → `Hello World` |
 | `trim` | Remove whitespace | `{{ " hello " | trim }}` → `hello` |
-| `truncate(n)` | Truncate to n chars | `{{ text | truncate(50) }}` |
+| `truncate(n)` | Cut to n characters at a word, `...` included; text up to 5 characters longer is left whole | `{{ text | truncate(50) }}` |
 | `replace(a, b)` | Replace substring | `{{ name | replace(" ", "-") }}` |
 | `striptags` | Remove HTML tags | `{{ html | striptags }}` |
 
@@ -253,7 +253,7 @@ Filters transform values:
 | Filter | Description | Example |
 |--------|-------------|---------|
 | `abs` | Absolute value | `{{ -5 | abs }}` → `5` |
-| `round` | Round number | `{{ 3.7 | round }}` → `4` |
+| `round` | Round number | `{{ 3.7 | round }}` → `4.0` |
 | `round(n)` | Round to n decimals | `{{ 3.14159 | round(2) }}` → `3.14` |
 
 ### List filters
@@ -281,6 +281,9 @@ Filters transform values:
 {{ value | default("N/A") }}
 {{ user.name | default("Anonymous") }}
 ```
+
+The default replaces an undefined or nil value, not an empty string. `user` itself must be defined: an attribute of an
+undefined variable raises `Crinja::UndefinedError`.
 
 ### Chaining filters
 
@@ -311,6 +314,7 @@ Test values with `is`:
 | `string` | Value is string |
 | `number` | Value is number |
 | `iterable` | Value is iterable |
+| `in(seq)` | Value is in the list, or the text in the string |
 
 {% hint style="warning" %}
 There is no `empty` test, and an empty list or string is truthy, so `{% if not items %}` does not catch it. Test
@@ -352,9 +356,11 @@ the length: `{% if items | length == 0 %}`.
 
 ### In operator
 
+Crinja has no `in` operator (`"admin" in roles` is a syntax error). Use the `in` test:
+
 ```html
-{% if "admin" in roles %}
-{% if user.id in allowed_ids %}
+{% if "admin" is in(roles) %}
+{% if user.id is not in(allowed_ids) %}
 ```
 
 ## Whitespace control

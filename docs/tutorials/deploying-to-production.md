@@ -58,9 +58,9 @@ UserAPI.start [
 Azu reads `PORT`, `HOST` and `SHUTDOWN_TIMEOUT` from the environment itself (Step 3 sets them), so the app does not
 configure them. `Static` passes a request for something that is not a file on to the router (`fallthrough` is `true`
 by default; `fallthrough: false` answers `404` itself). `HealthCheck` answers `GET /health` with `{"status":"ok"}`
-before the request reaches the router. `hsts: :auto` sends `Strict-Transport-Security` to the requests a proxy
-forwards as `X-Forwarded-Proto: https`; `hsts: true` sends it always, for an app that terminates TLS itself or a
-proxy that does not forward the header. Requiring `azu` does not set up `Log`:
+before the request reaches the router. `hsts: :auto` sends `Strict-Transport-Security` to the requests a proxy listed in
+`TRUSTED_PROXIES` forwards as `X-Forwarded-Proto: https`; `hsts: true` sends it always, for an app
+that terminates TLS itself or a proxy that does not forward the header. Requiring `azu` does not set up `Log`:
 you choose the level and backend, as above. See [Configure Production](../how-to/deployment/configure-production.md)
 for every setting.
 
@@ -88,7 +88,10 @@ DATABASE_URL=postgres://user:password@db.example.com:5432/myapp_prod
 CACHE_STORE=redis
 CACHE_REDIS_URL=redis://redis.example.com:6379/0
 SHUTDOWN_TIMEOUT=30
+TRUSTED_PROXIES=10.0.0.5
 ```
+
+`TRUSTED_PROXIES` lists the addresses or networks of the reverse proxies in front of the app. Leave it out without one.
 
 Secrets (`SPARK_SECRET`, and with an `azu new` application `SESSION_SECRET` and `CSRF_SECRET`) come from your
 platform's secret store. Generate one with `openssl rand -base64 48`. A generated application refuses to start in
@@ -201,8 +204,8 @@ Any process manager works (systemd, Docker, your platform's runtime). What Azu n
 
 {% hint style="warning" %}
 Behind a reverse proxy that terminates TLS and forwards WebSocket upgrades, Azu sees the proxy's address as the
-client address, which `Throttle` uses to count requests, unless you pass the proxy's address or network as
-`trusted_proxies:` to `Throttle`: it then counts the client in `X-Forwarded-For`
+client address, which `Throttle` uses to count requests, unless the proxy is in `TRUSTED_PROXIES`
+(`config.trusted_proxies`): it then counts the client in `X-Forwarded-For`
 ([Behind a reverse proxy](../reference/handlers/built-in.md#behind-a-reverse-proxy)).
 {% endhint %}
 
@@ -213,7 +216,7 @@ Before going live:
 - [ ] `CRYSTAL_ENV=production`
 - [ ] Secrets in the environment, not in the image or the repository
 - [ ] Database migrations run
-- [ ] TLS in front of the app, forwarding `X-Forwarded-Proto` (or `hsts: true` once it works)
+- [ ] TLS in front of the app, forwarding `X-Forwarded-Proto`, with the proxy in `TRUSTED_PROXIES` (or `hsts: true` once it works)
 - [ ] `/health` answers and is used by the load balancer or `HEALTHCHECK`
 - [ ] Logging configured (`Log.setup`)
 - [ ] Rate limiting where the API is public

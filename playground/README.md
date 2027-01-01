@@ -19,6 +19,10 @@ start them from there. They need Crystal 1.22.1 or newer and the SQLite library 
 finds it and `bin/expenses_sim --seeds 200 --chaos` stays green. The tutorial
 [Build an agentic app](../docs/tutorials/build-an-agentic-app.md) walks through the app.
 
+`redis_sessions/` is a project of its own ([its README](redis_sessions/README.md)). `runs_example.cr`, `mcp_tasks_example.cr`
+and `sim/ledger_sim.cr` are programs that print to the terminal; [docs/examples.md](../docs/examples.md#runs-tasks-and-simulation)
+says how to start each.
+
 `examples/` holds single-file scripts (`crystal run playground/examples/direct_log_test.cr`). Every one of them
 compiles and runs to completion (CI type-checks them); `server_exception_test.cr` listens on `PORT`, or on a free port
 when it is not set. [docs/examples.md](../docs/examples.md#scripts) says what each one shows.
@@ -67,7 +71,7 @@ Open <http://127.0.0.1:4000/__dev> and choose **Database** in the sidebar. The p
 The rows and the SQL editor are only available in development, to clients on a loopback address.
 It accepts one `SELECT`/`WITH`/`EXPLAIN` statement and always rolls back.
 
-This demo mounts the dashboard without the performance monitor, so the request tabs (Overview, Logs, Performance
+This demo mounts the dashboard without the performance monitor, so the request tabs (Requests, Logs,
 Tracing) stay empty; the example app with `PERFORMANCE_MONITORING=true` fills them.
 
 ### How it is wired
@@ -132,6 +136,6 @@ through Redis so several processes share one room. Its counter and chat room are
 `example_app.cr` is the general-purpose example: endpoints and request contracts, Jinja pages with i18n and
 CSRF-protected forms, the memory cache, a WebSocket channel and error responses. Built and run with
 `PERFORMANCE_MONITORING=true` it also mounts the dev dashboard at `/dev-dashboard` with the performance monitor, so
-Overview, Logs, Performance Tracing and Cache fill as you use the pages, next to Routes and Config. Its database is
+Overview, Requests, Logs, Tracing and Cache fill as you use the pages, next to Routes and Config. Its database is
 plain crystal-db, so the Database tab stays empty (the CQL demos fill it), and it has no live components for the
 Components tab. `/dev-tools?action=generate_test_data` adds sample numbers.

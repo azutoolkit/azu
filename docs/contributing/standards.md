@@ -100,7 +100,8 @@ See [Create Custom Middleware](../how-to/middleware/create-custom-middleware.md)
 
 ## Errors
 
-Custom errors inherit from `Azu::Response::Error`, which `Azu::Handler::Rescuer` renders with the error's status.
+Custom errors inherit from `Azu::Response::Error`. The endpoint (or `Azu::Handler::Rescuer`, for one raised in a handler)
+renders them with the error's status.
 Raise them instead of building error responses by hand.
 
 ```crystal
@@ -189,7 +190,7 @@ end
 ## Pull requests
 
 - Keep a pull request to one change, with specs and updated docs.
-- `crystal spec`, `crystal tool format --check --exclude lib --exclude playground/lib` and the docs check must pass.
+- `crystal spec`, `crystal tool format --check --exclude lib --exclude playground/lib --exclude website` and the docs check must pass.
 - Describe behaviour changes in the pull request; anything that breaks an API goes in
   [Breaking Changes](../reference/breaking-changes.md).
 

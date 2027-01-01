@@ -32,7 +32,9 @@ process has `REMOTE_DASHBOARD_PEOPLE` or `REMOTE_DASHBOARD_ENABLED=true`.
 * nobody is set to decide, or the list of people has a gap: nobody who asks, nobody who approves (unless it is a list
   [without approval](#without-approval)), a person nobody else can approve, one key under two names, or `require_touch` with a key that is
   not a hardware key;
-* an entry of a list in the environment cannot be read, or the lists are set together with `REMOTE_DASHBOARD_ISSUER`;
+* `without_approval` is on and the list has an approver;
+* an entry of a list in the environment cannot be read, `REMOTE_DASHBOARD_REQUIRE_TOUCH` is neither `true` nor `false`, both
+  `REMOTE_DASHBOARD_PEOPLE` and `REMOTE_DASHBOARD_ASKERS` are set, or a list is set together with `REMOTE_DASHBOARD_ISSUER`;
 * an OAuth server is set without its address or credentials;
 * no `config.on_audit` callback is registered;
 * the app runs in development, where `Handler::DevDashboard` is the way.

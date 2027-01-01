@@ -195,20 +195,26 @@ Azu
 ├── Endpoint       Request handling
 ├── Request        Input contracts and validation
 ├── Response       Output contracts and error types
+├── Auth, Policy   Principals, access rules, what a principal may do with a record
+├── OpenAPI        The document made from the contracts
+├── Structured     JSON from outside, read into a request contract
 ├── Handler        Middleware (RequestId, Logger, Rescuer, Static, CORS, CSRF, ...)
 ├── Channel        WebSocket channels
 ├── PubSub         Topics, in memory or over Redis
+├── Presence       Who is in a topic
 ├── Spark          Live views (Spark::Component)
 ├── Component      Static markup components, with Markup
 ├── Cache          Memory, Redis and null stores
+├── Env, Clock     Variables and secrets; the time source
 ├── Templates      Crinja rendering
 ├── Helpers        Template helpers and i18n
 ├── Instrumentation  Hooks for optional tooling
 └── RequestContext   The request being served, per fiber
 ```
 
-Two directories are opt-in and are not loaded by `require "azu"`: `azu/cql` (the CQL bridge, query telemetry) and
-`azu/dev` (the dashboard, performance monitor and profiler).
+Everything else is opt-in and not loaded by `require "azu"`: `azu/dev` (the dashboard, performance monitor and
+profiler), `azu/cql` (the CQL bridge, query telemetry), `azu/testing`, `azu/mail`, `azu/storage`, `azu/mcp` and more.
+[Everything in the box](../features.md) names the `require` of each.
 
 ## Performance
 

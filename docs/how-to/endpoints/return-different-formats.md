@@ -229,7 +229,7 @@ request without `Accept`, or with `*/*`, gets JSON because of `prefer :json`. A 
 (`Accept: image/png`) gets a `406` before `call` runs, and `?format=text` overrides the header. The rules are in
 [Content negotiation](../../reference/api/content-negotiation.md).
 
-Errors raised from an endpoint are negotiated for you: `Azu::Handler::Rescuer` renders them as HTML, JSON, XML
+Errors raised from an endpoint are negotiated for you: an `Azu::Response::Error` is rendered as HTML, JSON, XML
 or plain text according to `Accept`.
 
 ## Setting headers

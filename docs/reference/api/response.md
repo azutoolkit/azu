@@ -49,6 +49,9 @@ end
 Azu ships these response types:
 
 - `Azu::Response::Empty`, for an endpoint that sends no body (below);
+- `Azu::Response::Json.new(value)`, which writes `value.to_json` straight to the response as `application/json`, without
+  building the body as a `String` first. Once a large body has started, a serializer that raises can no longer become an
+  error page;
 - the `Azu::Response::Negotiable` module, which renders one response as HTML, JSON, XML or text by the `Accept`
   header, and answers `Azu::Response::NotAcceptable` (406) when none fits: see [Content negotiation](content-negotiation.md);
 - `Azu::Response::Stream` and `Azu::Response::EventStream`, which write a chunked body or server-sent events while
@@ -141,10 +144,11 @@ end
 ### Azu::Response::Error
 
 Base class for error responses. It is an `Exception` and an `Azu::Response`. Raise it, or one of its subclasses, from
-an endpoint and `Azu::Handler::Rescuer` renders it with the status and in the format the `Accept` header asks for
+an endpoint and the endpoint writes it with the status and in the format the `Accept` header asks for
 (HTML, JSON, XML or plain text).
 
-Properties are `status`, `title`, `detail`, `source`, `errors`, `context`, `error_id` and `fingerprint`;
+Properties are `status`, `title`, `detail`, `code`, `details`, `headers`, `source`, `errors`, `context`, `error_id`,
+`fingerprint` and `instance`;
 `status_code` is the numeric status.
 
 ```crystal
@@ -156,8 +160,9 @@ error.detail      # => "Payment failed"
 ### Built-in errors
 
 `BadRequest` (400), `AuthenticationError` (401), `AuthorizationError` and `Forbidden` (403), `NotFound` (404),
-`NotAcceptable` (406), `TimeoutError` (408), `PayloadTooLarge` (413), `ValidationError` (422), `RateLimitError` (429),
-`DatabaseError` (500) and `ExternalServiceError` (502); their constructors and bodies are on
+`MethodNotAllowed` (405), `NotAcceptable` (406), `TimeoutError` (408), `Conflict` (409), `PayloadTooLarge` (413),
+`UnsupportedMediaType` (415), `ValidationError` (422), `UpgradeRequired` (426), `RateLimitError` (429),
+`DatabaseError` (500), `ExternalServiceError` (502) and `ServiceUnavailable` (503); their constructors and bodies are on
 [Error types](../errors/error-types.md).
 
 ### Using error responses
@@ -184,7 +189,7 @@ end
 Answers `422` with the failing fields. When a request breaks a validation rule of its contract, the endpoint
 answers this `422` itself before `call` runs (neither `Rescuer` nor the router is involved, and a handler that
 rescues `ValidationError` never sees it). Raise it yourself inside `call` for checks the contract cannot express;
-`Rescuer` renders that one.
+the endpoint answers that one too.
 
 ```crystal
 raise Azu::Response::ValidationError.new({
@@ -200,7 +205,8 @@ By default the body is an RFC 7807 problem document (`Content-Type: application/
 ```json
 {"type": "about:blank", "title": "Validation Error", "status": 422,
  "detail": "The request could not be processed due to validation errors.",
- "errors": {"email": ["is invalid"], "name": ["is required"]}}
+ "errors": {"email": ["is invalid"], "name": ["is required"]},
+ "instance": "/users"}
 ```
 
 Every other `Response::Error` (a `404` from the router, `BadRequest`, `AuthenticationError`, an unhandled exception

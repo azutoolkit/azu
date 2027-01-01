@@ -387,6 +387,7 @@ end
 - `file : ::File` - The temp file holding the content
 - `size : UInt64?` - Size in bytes
 - `headers : HTTP::Headers` - File headers
+- `temp_path : String` - Path of the temp file, which is deleted when the request ends
 
 ## Behavior
 
@@ -402,13 +403,17 @@ the chain, with:
 | Status | When |
 |---|---|
 | `400` | The body or a field cannot be read as the contract's types, the `Content-Type` header is malformed, or a path, query, form or JSON value (or name) has a NUL character or is not valid UTF-8 |
-| `413` | The body is larger than `upload.max_file_size` (a urlencoded or JSON body, or one file or field), or a multipart request goes over `upload.max_request_size`, `upload.max_parts` or `upload.max_files` |
+| `413` | The body is larger than `upload.max_file_size` (a urlencoded or JSON body, or one file or field; `hygiene.max_body_size` takes its place for urlencoded and JSON bodies when set), a query string or urlencoded body has more than `upload.max_params` pairs, or a multipart request goes over `upload.max_request_size`, `upload.max_parts` or `upload.max_files` |
 | `422` | A validation rule fails; the body lists the failing fields (see [ValidationError](response.md#validationerror)) |
 
 {% hint style="warning" %}
 Neither `Rescuer` nor the router answers these, so a handler that rescues `Azu::Response::ValidationError` never
 sees them; handlers around the endpoint still see the final status code.
 {% endhint %}
+
+With `hygiene.require_json_object` (also set by `config.api_defaults!`) a JSON body that is not an object, or a value that
+cannot be read as a field's type, is a `422` instead; the `hygiene` options are on
+[Configuration options](../configuration/options.md#authentication-authorization-hygiene-and-observability).
 
 ## See also
 

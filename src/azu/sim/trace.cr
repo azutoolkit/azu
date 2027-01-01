@@ -13,7 +13,7 @@ module Azu
       getter at_us : Int64
       # The task (fiber) it happened in; 0 is the simulator itself.
       getter task : Int32
-      # `http.request`, `http.response`, `sql`, `job.enqueued`, `fault`, `task.spawn`, `clock.advance`, ...
+      # `http.request`, `http.response`, `sql`, `job.enqueued`, `fault`, `task.spawn`, ...
       getter kind : String
       getter detail : String
       # The event that started this task (`task.spawn`) or that this one answers, when there is one.

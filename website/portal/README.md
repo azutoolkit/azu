@@ -1,7 +1,7 @@
 # Docs portal
 
-<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, Authly, Session, the CLI, Flint, Authority, Vintage and
-Northstar Ledger in one VitePress site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this folder only builds them.
+<https://azutoolkit.org/docs/>: the docs of Azu, CQL, JoobQ, JoobQUI, Authly, Session, the CLI, Flint, Authority, Vintage
+and Northstar Ledger in one VitePress site. Each project's pages stay in its own `docs/` and `docs/SUMMARY.md`; this folder only builds them.
 
 ```bash
 cd website/portal && npm ci

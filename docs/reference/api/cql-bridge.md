@@ -157,8 +157,7 @@ server = app.server(handlers)
 
 * It opens the request's `Azu::RequestContext` (reusing the one `RequestId` opened), so every statement and
   transaction CQL reports to `Azu::QueryStore` through `Azu::CQL::Instrumentor` carries the request id and shows up
-  tagged in the dashboard. `Azu::Instrumentation` is not involved: its hooks cover the cache, components and app
-  prepare/finalize, while SQL is observed through `CQL::Telemetry`.
+  tagged in the dashboard. The store passes each one on to `Azu::Instrumentation.on_query` and `on_transaction`.
 * With `transaction: true` the rest of the chain runs in one CQL transaction on one connection (held for the whole
   request, even one that never queries). It commits when the response status is below `rollback_from` (400 by
   default) and rolls back on an exception or a status at or above it. Rolling back by status writes nothing to the log
@@ -166,7 +165,8 @@ server = app.server(handlers)
   failed-login counter: record those outside the request transaction, or set `rollback_from: 500`.
 * The request's body is read before the transaction opens, so a client that sends it slowly holds no database
   connection: up to 1 MB stays in memory, more goes to a temp file in `config.upload.temp_dir`, up to
-  `hygiene.max_body_size` when it is set and `upload.max_request_size` (64 MB) otherwise. Put handlers that refuse
+  `hygiene.max_body_size` when it is set and the larger of `upload.max_request_size` (64 MB) and `upload.max_file_size`
+  otherwise. Put handlers that refuse
   requests, such as `Throttle` and authentication, before this one, so that refused requests are not read. A client that is slow to
   *read* a response larger than the socket buffers still holds the connection, for `SERVER_WRITE_TIMEOUT` at most.
 * Place it after `Rescuer` (the exception keeps propagating and is rendered there) and after `Static` and any health
@@ -188,7 +188,7 @@ server = app.server(handlers)
 {% hint style="warning" %}
 If the commit itself fails, the middleware discards the body the handler buffered (while headers have not been sent)
 before re-raising, so the `Rescuer`'s error page is not appended to a success body. A response already flushed, which
-Crystal does once the body exceeds its output buffer (about 8 KB), cannot be taken back: for large bodies the client
+Crystal does once the body exceeds its output buffer (32 KB), cannot be taken back: for large bodies the client
 may see the success status and a truncated reply.
 {% endhint %}
 
@@ -294,20 +294,21 @@ the same names for the common predicates, so a rule copies between them:
 | --- | --- | --- |
 | `presence`, `required`, `eq`, `in`, `exclude`, `match`, `size` (Int or Range) | yes | yes |
 | `gt`, `gte`, `lt`, `lte` (numbers, `Time`) | yes | yes |
-| `confirmation`, `accept` | no | yes |
+| `confirmation`, `accept`, `uniqueness` | no | yes |
+| `on:`, `if:`, `unless:`, `allow_nil:`, `allow_blank:` | no | yes |
 | `message:` | one message for the attribute | one message for the attribute |
 
-Differences that cannot be reconciled without changing the shards (the schema shard has no `confirmation` or
-`accept`, and neither side has validation contexts: CQL's `validate` accepts `on:`, but a model that uses it does not
-compile; the schema shard's `gt`/`gte`/`lt`/`lte` take `Int`, `Float` and `Time`): CQL predicates return false for `nil` (so a
-nilable attribute fails `size`/`match` instead of raising), the schema shard's do not (use a non-nilable request
+Differences that cannot be reconciled without changing the shards (the
+schema shard's `gt`/`gte`/`lt`/`lte` take `Int`, `Float` and `Time`): CQL predicates return false for `nil`, so a
+nilable attribute without a value is invalid unless the rule has `allow_nil: true` (`match` does not compile on one
+without it), the schema shard's do not (use a non-nilable request
 field); and `{min:, max:}` size options exist in neither, use a Range (`size: 2..50`). Both report errors as
 `{field : Symbol, message : String}`.
 
 Because of that, one adapter serves both:
 
 * `model.valid_or_422!` runs the model's validations and returns the model, or raises `Azu::Response::ValidationError`
-  (422, a problem document, `application/problem+json` when the client's `Accept` names it and `application/json` otherwise, `errors` keyed by field). Raise it from an endpoint, or let the `Rescuer` render it.
+  (422, a problem document, `application/problem+json` when the client's `Accept` names it and `application/json` otherwise, `errors` keyed by field). An endpoint answers it when it is raised in `call`; raised outside one, the `Rescuer` renders it.
 * `Azu::CQL.unprocessable(errors)` builds that error from any enumerable of errors, and from the exceptions CQL raises
   itself (`CQL::RecordInvalid`, `CQL::ValidationError`, and the validation error `save` raises).
 

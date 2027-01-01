@@ -1,7 +1,7 @@
 module Azu
   # Allows to test which environment Azu is running in.
   #
-  # The current application environment is determined via the CRYSTAL_ENV variable from your .env file.
+  # The current application environment is determined via the CRYSTAL_ENV environment variable.
   enum Environment
     # Build environment ideal for building images and compiling
     Build

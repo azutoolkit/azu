@@ -5,7 +5,8 @@ description: Azu's built-in error types, the status each one answers with, and t
 # Error types
 
 Every HTTP error Azu writes is an `Azu::Response::Error`: an `Exception` that is also an `Azu::Response`. Raise it
-from an endpoint and `Azu::Handler::Rescuer` writes it to the client with its status, in the format the `Accept`
+in an endpoint's `call` and the endpoint writes it to the client with its status (`Azu::Handler::Rescuer` does so for one
+that a handler raises), in the format the `Accept`
 header asks for. The classes come with `require "azu"`. This page lists them, their statuses and the body they are
 written as; it does not cover exceptions that are not `Response::Error`s, which `Rescuer` answers with a `500`.
 
@@ -31,6 +32,7 @@ error.title       # => "Payment failed"
 - `context : ErrorContext?` - Additional context
 - `error_id : String` - Unique id of this error, sent as `X-Error-ID`
 - `fingerprint : String` - Stable hash of class, title, detail and source, sent as `X-Error-Fingerprint`
+- `instance : String?` - The request path, set when the error is written
 
 ### BadRequest (400)
 
@@ -45,7 +47,8 @@ raise Azu::Response::BadRequest.new("Missing required field: email")
 
 ### AuthenticationError (401)
 
-Authentication required.
+Authentication required. Sends `WWW-Authenticate: Bearer`; `www_authenticate:` changes the value, and `nil` leaves the
+header out. `Unauthorized` is an alias.
 
 ```crystal
 raise Azu::Response::AuthenticationError.new
@@ -67,7 +70,8 @@ raise Azu::Response::AuthorizationError.new("Admin access required")
 
 ### Forbidden (403)
 
-An `AuthorizationError` with a fixed message, "The server understood the request but refuses to authorize it."
+An `AuthorizationError` with a message of its own by default, "The server understood the request but refuses to
+authorize it."
 
 ```crystal
 raise Azu::Response::Forbidden.new
@@ -75,7 +79,7 @@ raise Azu::Response::Forbidden.new
 
 ### NotFound (404)
 
-Resource not found. The argument is the path, which is kept in `source`.
+Resource not found. The argument is the path, which is kept in `source`; `message:` replaces the detail.
 
 ```crystal
 raise Azu::Response::NotFound.new("/users/123")
@@ -108,7 +112,8 @@ raise Azu::Response::Conflict.new("Email already registered", code: "email_taken
 
 ### PayloadTooLarge (413)
 
-The request body is larger than the server accepts. Raised for bodies and uploads over the configured limits.
+The request body is larger than the server accepts. Raised for bodies and uploads over the configured limits. The
+answer carries `Connection: close`.
 
 ```crystal
 raise Azu::Response::PayloadTooLarge.new
@@ -116,7 +121,8 @@ raise Azu::Response::PayloadTooLarge.new
 
 ### UnsupportedMediaType (415)
 
-The request `Content-Type` is not accepted by the endpoint or `config.hygiene.allowed_content_types`.
+The request `Content-Type` is not accepted by the endpoint or `config.hygiene.allowed_content_types`. Given `accept`,
+a list of media types, the answer names them in `Accept` and `Accept-Post`.
 
 ```crystal
 raise Azu::Response::UnsupportedMediaType.new("Content-Type must be application/json")
@@ -132,9 +138,10 @@ raise Azu::Response::UpgradeRequired.new("TLS/1.3 required", upgrade: "TLS/1.3")
 
 ### ValidationError (422)
 
-Validation error with the failing fields. When a request breaks a validation rule of its contract, the endpoint
-answers this `422` itself before `call` runs, so neither `Rescuer` nor the router is involved and a handler that
-rescues `ValidationError` never sees it. Raise it yourself inside `call` for checks the contract cannot express.
+Validation error with the failing fields (`UnprocessableEntity` is an alias). When a request breaks a validation rule
+of its contract, the endpoint answers this `422` itself before `call` runs, so neither `Rescuer` nor the router is
+involved and a handler that rescues `ValidationError` never sees it. Raise it yourself inside `call` for checks the
+contract cannot express.
 
 ```crystal
 raise Azu::Response::ValidationError.new({
@@ -143,6 +150,7 @@ raise Azu::Response::ValidationError.new({
 })
 
 raise Azu::Response::ValidationError.new("email", "is invalid")
+raise Azu::Response::ValidationError.new("The dates overlap") # no field
 ```
 
 **Properties:**
@@ -160,7 +168,8 @@ raise Azu::Response::ValidationError.new("email", "is invalid")
   "errors": {
     "email": ["is invalid"],
     "name": ["is required"]
-  }
+  },
+  "instance": "/users"
 }
 ```
 
@@ -169,7 +178,8 @@ With `config.error_format = Azu::ErrorFormat::Legacy` the body is PascalCase (`F
 
 ### RateLimitError (429)
 
-Rate limit exceeded. When `retry_after` (seconds) is given, the response carries a `Retry-After` header.
+Rate limit exceeded (`TooManyRequests` is an alias). When `retry_after` (seconds) is given, the response carries a
+`Retry-After` header.
 
 ```crystal
 raise Azu::Response::RateLimitError.new
@@ -226,7 +236,8 @@ raise Azu::Response::Forbidden.new(context)
 ```
 
 **Properties:** `timestamp`, `request_id`, `user_id`, `session_id`, `ip_address`, `user_agent`, `referer`,
-`endpoint`, `method`, `params` and `headers`.
+`endpoint`, `method`, `params`, `headers` and `environment` (the redacted process environment, only when it was asked
+for).
 
 `ErrorContext.from_http_context(context, request_id)` fills the request fields from an `HTTP::Server::Context`.
 Context is shown to clients only in the development environment, at `localhost` or an IP address
@@ -265,10 +276,11 @@ raise InsufficientFundsError.new(100.0, 25.0)
 
 ### Error response format
 
-`Rescuer` (and the router, for an unrouted path, and the endpoint, for a broken contract) writes an error in the
-format the first entry of the `Accept` header asks for: HTML (an error page), JSON, XML or plain text. With no
-`Accept`, or `*/*`, the body is plain text. The JSON body is an RFC 7807 problem document, the same shape the `422`
-of a broken request contract uses, and it is the same for every JSON client (see the `Content-Type` note below):
+The endpoint (for an error raised in `call` and a broken contract), the router (for an unrouted path) and `Rescuer` (for
+everything else) write an error in the format the first entry of the `Accept` header asks for: HTML (an error page),
+JSON, XML or plain text. With no `Accept`, or `*/*`, the body is plain text (JSON with `error_format = Envelope`). The
+JSON body is an RFC 7807 problem document, the same shape the `422` of a broken request contract uses, and it is the
+same for every JSON client (see the `Content-Type` note below):
 
 ```json
 {
@@ -277,7 +289,8 @@ of a broken request contract uses, and it is the same for every JSON client (see
   "status": 422,
   "detail": "Insufficient funds: need $100.0, have $25.0",
   "errors": [],
-  "error_id": "4f2a..."
+  "error_id": "4f2a...",
+  "instance": "/transfers"
 }
 ```
 
@@ -287,11 +300,17 @@ of a broken request contract uses, and it is the same for every JSON client (see
 - `errors` is a list of messages here; a `ValidationError` (and the contract `422`) puts an object of field name to
   messages there.
 - `error_id` is the value of the `X-Error-ID` response header.
-- In development `context` and `backtrace` are added. Production bodies never carry them.
-- `error_format = Envelope` (also enabled by `config.api_defaults!`) writes a structured JSON envelope (`{"error":{"code":"...","message":"...","details":...,"request_id":"..."}}`) as `application/json`. `config.error_envelope.wrapper_key` customizes the outer key (`"error"` by default, or `nil` for a flat object), `config.validation_error_mode` selects `FirstMessageOnly` or `AllMessages`, and `config.error_renderer` replaces the renderer proc altogether.
+- In development `context`, `backtrace` and `exception` (the triage of the [exception
+  page](../../how-to/errors/debug-exceptions.md#read-the-exception-page)) are added, except to a `ValidationError`.
+  Production bodies never carry them.
+- `error_format = Envelope` (also enabled by `config.api_defaults!`) writes a structured JSON envelope
+  (`{"error":{"code":"...","message":"...","details":...,"request_id":"..."}}`) as `application/json`.
+  `config.error_envelope.wrapper_key` customizes the outer key (`"error"` by default, or `nil` for a flat object),
+  `config.validation_error_mode` selects `All` (the default) or `FirstMessageOnly`, and `config.error_renderer`
+  replaces the renderer proc altogether.
 - `error_format = Legacy` writes a PascalCase body (`Status`, `Link`, `Title`, `Detail`, `Source`, `Errors`,
-  `ErrorId`, `Fingerprint`, `Context`, `Backtrace`, `Timestamp`) as `application/json`, for validation failures and for
-  every other error.
+  `ErrorId`, `Fingerprint`, `Context`, `Backtrace`, `Exception`, `Timestamp`) as `application/json`. That of a validation
+  failure has `FieldErrors` in place of `Link`, `Source`, `Errors`, `Backtrace` and `Exception`.
 
 ### HTTP status codes summary
 

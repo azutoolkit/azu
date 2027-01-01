@@ -5,18 +5,12 @@ require "./helpers"
 module Azu
   # Templates are used by Azu when rendering responses.
   #
-  # Since many views render significant content, for example a
-  # whole HTML file, it is common to put these files into a particular
-  # directory, typically "src/templates".
-  #
-  # This module provides conveniences for reading all files from a particular
-  # directory and embedding them into a single module. Imagine you have a directory with templates:
-  #
-  # Templates::Renderable will define a private function named `render(template : String, data)` with
-  # one clause per file system template.
+  # The template set of a configuration (`config.templates`): the directories it searches (`path`, then `error_path`,
+  # then the built-in error pages), the Crinja environment that renders them, and whether templates are preloaded at
+  # boot or reloaded when they change. A type that includes `Templates::Renderable` renders one with `view`:
   #
   # ```
-  # render(template : String, data)
+  # view "users/show.jinja", {"name" => "Ada"}
   # ```
   class Templates
     @crinja : Crinja

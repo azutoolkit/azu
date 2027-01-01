@@ -7,7 +7,7 @@ description: Enqueue work from an endpoint and process it in a separate worker p
 Azu has no job queue of its own; [JoobQ](https://github.com/azutoolkit/joobq) is a separate shard that keeps jobs in Redis, so **you need a Redis server** for this guide (Redis is optional for Azu itself). `azu new` includes JoobQ by default, and `--no-joobq` leaves it out.
 
 {% hint style="info" %}
-The code below uses the JoobQ 0.4.2 API. Check [JoobQ's README](https://github.com/azutoolkit/joobq) for the version you install.
+The code below uses the JoobQ 0.9 API. Check [JoobQ's README](https://github.com/azutoolkit/joobq) for the version you install.
 {% endhint %}
 
 {% stepper %}
@@ -21,9 +21,10 @@ dependencies:
     version: ~> 1.6
   joobq:
     github: azutoolkit/joobq
+    version: ~> 0.9
 ```
 
-JoobQ reads its Redis connection from the environment (`REDIS_HOST`, `REDIS_PORT`, `REDIS_POOL_SIZE`, `REDIS_PASS`, see its README).
+JoobQ reads its Redis connection from the environment: `REDIS_URL`, or `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASS` when it is not set (see its README).
 {% endstep %}
 
 {% step %}
@@ -66,7 +67,7 @@ Generated projects keep the same settings in `config/joobq.<environment>.yml` an
 {% step %}
 #### Enqueue from an endpoint
 
-`enqueue` puts the job on the queue now, `enqueue_at` delays it by a time span, and `schedule(every:)` repeats it.
+`enqueue` puts the job on the queue now, `delay(for:)` delays it by a time span, and `schedule(every:)` repeats it.
 
 ```crystal
 struct WelcomeRequest
@@ -95,7 +96,7 @@ struct WelcomeEndpoint
 
   def call : WelcomeResponse
     EmailJob.enqueue(email_address: welcome_request.email, subject: "Welcome!")
-    EmailJob.enqueue_at(2.hours, email_address: welcome_request.email, subject: "Reminder")
+    EmailJob.delay(for: 2.hours, email_address: welcome_request.email, subject: "Reminder")
     status 202
     content_type "application/json"
     WelcomeResponse.new
@@ -103,7 +104,7 @@ struct WelcomeEndpoint
 end
 ```
 
-Recurring jobs are set up once, at boot, not per request: `EmailJob.schedule(every: 1.day, email_address: "team@example.com", subject: "Daily digest")`.
+Recurring jobs are set up once, when the worker process boots, not per request: `EmailJob.schedule(every: 1.day, email_address: "team@example.com", subject: "Daily digest")`. The process that calls `schedule` performs the job itself, the first time at once, so every process that calls it runs it.
 {% endstep %}
 
 {% step %}

@@ -68,7 +68,8 @@ module Azu
       def handle_info(message : PubSub::Message, socket : Socket) : Nil
       end
 
-      # Releases resources when the component leaves the page or the connection closes.
+      # Releases resources when the component leaves the page or the connection closes, and after the initial HTTP
+      # render (`socket.connected?` is false).
       # Subscriptions and timers are cancelled automatically.
       def unmount(socket : Socket) : Nil
       end

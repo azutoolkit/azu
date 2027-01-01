@@ -9,7 +9,7 @@ Run Crystal applications and examples.
 
 ## Options
 - `--port <port>` - Specify server port (default: 4000)
-- `--host <host>` - Specify host binding (default: 0.0.0.0)
+- `--host <host>` - Specify host binding (default: 127.0.0.1 in development, 0.0.0.0 elsewhere)
 - `--env <env>` - Set environment (development, test, production)
 - `--watch` - Enable file watching for auto-reload
 
@@ -22,7 +22,7 @@ Run Crystal applications and examples.
 /run                        # Run example app
 /run --port 3000            # Run on port 3000
 /run --env production       # Run in production mode
-/run playground/custom.cr   # Run custom file
+/run playground/azu_cql_demo.cr  # Run another app
 ```
 
 ## Instructions
@@ -41,13 +41,14 @@ When this skill is invoked:
 
 3. **With `--host`:** Set custom host
    ```bash
-   HOST=127.0.0.1 crystal run playground/example_app.cr
+   HOST=0.0.0.0 CRYSTAL_ENV=development crystal run playground/example_app.cr
    ```
 
 4. **With `--env`:** Set environment
    ```bash
-   AZU_ENV=production crystal run playground/example_app.cr
+   CRYSTAL_ENV=production crystal run playground/example_app.cr
    ```
+   Production needs its secrets (`CSRF_SECRET`, and `SPARK_SECRET` with Spark): without them the app does not boot.
 
 5. **With `--watch`:** Enable file watching (requires sentry or similar)
    ```bash
@@ -73,13 +74,13 @@ After starting, report:
 ## Development Tools
 
 When running in development mode:
-- Dev dashboard available at `/dev-dashboard`
 - Template hot-reload enabled
 - Detailed error pages shown
-- Performance monitoring active
+- With `PERFORMANCE_MONITORING=true` (set for the build and the run), the example app has the dev dashboard at
+  `/dev-dashboard` and performance monitoring
 
 ## Stopping
 
 The server runs in foreground. To stop:
 - Press Ctrl+C
-- Or use `/kill` skill to terminate background processes
+- If it runs in the background, stop that process (SIGTERM shuts it down gracefully)

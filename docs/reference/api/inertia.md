@@ -33,8 +33,8 @@ struct UsersIndex
 end
 ```
 
-A first visit to `/users` gets the root template with the page in a `data-page` attribute. A visit the Inertia
-client makes (`X-Inertia: true`) gets the page object as JSON:
+A first visit to `/users` gets the root template with the page object in it (see `initial_page` under
+[Options](#options)). A visit the Inertia client makes (`X-Inertia: true`) gets the page object as JSON:
 
 ```json
 {"component": "Users/Index", "props": {"users": ["Ada", "Grace"], "errors": {}}, "url": "/users", "version": "3f2a..."}
@@ -85,7 +85,7 @@ variables of your own (a `Hash(String, String)`, computed on a first visit only)
 
 | Signature | Returns | Notes |
 |---|---|---|
-| `response.inertia` | `Inertia::TestPage` | `component`, `props` (`JSON::Any`), `url`, `version`; read from the JSON body or from `data-page` |
+| `response.inertia` | `Inertia::TestPage` | `component`, `props` (`JSON::Any`), `url`, `version`; read from the JSON body or from the page a first visit carries |
 | `Azu::Inertia.headers(version = current)` | `HTTP::Headers` | what the Inertia client sends |
 
 ## Options
@@ -95,7 +95,7 @@ variables of your own (a `Hash(String, String)`, computed on a first visit only)
 | `config.inertia.root_template` | `String` | `app.jinja` | the template of a first visit |
 | `config.inertia.root_id` | `String` | `app` | the id of the element the client mounts on |
 | `config.inertia.initial_page` | `InitialPage` | `Script` | where a first visit carries the page: `Script` is `<script data-page="app" type="application/json">` (Inertia 3), `Attribute` is `data-page` on the root element (Inertia 1 and 2) |
-| `config.inertia.version` | `String` | digest of the build manifest | the asset version |
+| `config.inertia.version` | `String` | digest of the build manifest | the asset version; empty while there is no manifest |
 | `config.inertia.manifest_path` | `String` | `public/build/.vite/manifest.json` | the file the default version is a digest of |
 | `config.inertia.share { \|context\| ... }` | block | none | props every page gets; the block returns a JSON object |
 | `config.inertia.flash` | `Inertia::Flash` | a signed cookie | where validation errors wait for the next page |
@@ -106,7 +106,7 @@ variables of your own (a `Hash(String, String)`, computed on a first visit only)
 - **Validation.** When an endpoint refuses an Inertia request with `Response::ValidationError` (a failed
   request contract, `unprocessable!`), the answer is not the `422` document: it is a `303` back to the page the
   request came from (the `Referer`, when it is a page of this site; `/` otherwise), and that page gets
-  `props.errors`, one message per field. With an `X-Inertia-Error-Bag` header the errors are nested under
+  `props.errors`, one message per field (under `base` when the error names no field). With an `X-Inertia-Error-Bag` header the errors are nested under
   the bag's name. A request that is not Inertia's still gets the `422`.
 - **Errors storage.** The default keeps the errors in a cookie (`azu_inertia_errors`: signed, `HttpOnly`, one
   minute, read once). `INERTIA_SECRET` signs it and must be the same on every node; like any
@@ -118,7 +118,8 @@ variables of your own (a `Hash(String, String)`, computed on a first visit only)
 - **Partial reloads.** When `X-Inertia-Partial-Component` names the page's component, `X-Inertia-Partial-Data`
   keeps only the props it lists and `X-Inertia-Partial-Except` drops the ones it lists. `errors` is always sent.
 - **Caching.** Both kinds of answer carry `Vary: X-Inertia`.
-- **Escaping.** The page object in `data-page` is HTML-escaped.
+- **Escaping.** In the script element every `<` of the page object is written `\u003c`; in a `data-page` attribute
+  the page object is HTML-escaped.
 
 ## Limits
 

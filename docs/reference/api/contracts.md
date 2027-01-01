@@ -159,8 +159,8 @@ it "answers what SignUpRequest says" do
 end
 ```
 
-A `match:` pattern is not generated from: a case that breaks it is labelled invalid. Fields of other types keep
-their one sample value.
+A `match:` pattern is not generated from: a case that breaks it is labelled invalid. A boolean is sent as
+both values, an array empty and with one item. Fields of other types keep their one sample value.
 
 ## Options
 
@@ -181,8 +181,10 @@ their one sample value.
   - `Off` does not evaluate the block. The `old:` snapshot is still taken.
 - A violation is logged on `azu.contract` with its counterexample:
   `Account#withdraw expects amount > 0 did not hold (amount=-1, @balance=10)`.
-- A name that looks like a secret (`token`, `password`, `secret`, ...) is shown as `[FILTERED]` in the
-  counterexample.
+- A variable whose name looks like a secret (`token`, `password`, `secret`, ...) is shown as `[FILTERED]` in the
+  counterexample. Only the variable's own name counts: any other value is logged as its `inspect` text, with what
+  it holds. For a contract on an endpoint's `call` that includes the request with its headers (`Authorization`,
+  `Cookie`) and body, in production too, so treat the `azu.contract` log as sensitive.
 - A violation raised in an endpoint answers `500` through the app's error format. The counterexample is the
   problem's `details` in development only; elsewhere the body names the contract and nothing else:
 
@@ -194,6 +196,7 @@ their one sample value.
   the spacing or the line breaks of a block does not change its hash; adding or removing parentheses does.
 - The compiler refuses:
   - a contract on a method the type does not define as an instance method;
+  - an `expects` block with parameters;
   - an `ensures` block with more than two parameters, or with two and no `old:`;
   - a `mode:` other than `:check`, `:log` and `:off`;
   - an `invariant` that names no method on a type with no other contract;

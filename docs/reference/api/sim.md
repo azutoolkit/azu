@@ -56,12 +56,13 @@ raises `Azu::Sim::NetworkError` when the `network` fault loses the request or it
 |---|---|
 | `network` | A request or its response is lost |
 | `duplicate` | A request or a job is delivered twice |
-| `db-deadlock` | A statement inside a transaction raises `Azu::Sim::SQLite::Deadlock` (with `azu/sim/postgres`: a `PQ::PQError` with SQLSTATE `40P01`, before the statement is sent) |
+| `db-deadlock` | A statement inside a transaction raises `Azu::Sim::SQLite::Deadlock` (with `azu/sim/postgres`: any statement but those that control a transaction raises a `PQ::PQError` with SQLSTATE `40P01`, before it is sent) |
 | `db-disconnect` | A statement raises `DB::ConnectionLost`; with `azu/sim/postgres` the connection is closed for real, so the server releases what its session held (advisory locks included) |
 | `clock-skew` | The wall clock steps by up to five seconds either way; the monotonic clock does not |
-| `job-crash` | A worker dies before a job, or after running it and before acknowledging it; the job runs again after `Azu::Sim::Jobs.visibility_timeout` |
+| `job-crash` | A worker dies before a job, or after running it and before acknowledging it; the job runs again after `Azu::Sim::Jobs.visibility_timeout` (30 seconds) |
 
-Each enabled fault happens with the chance of `--fault-rate` (0.05) at each place it can. A response of
+Each enabled fault happens with the chance of `--fault-rate` (0.05) at each place it can; `clock-skew` with
+a tenth of it after each step. A response of
 500 or more in a request that was hit by a fault is not reported as a failure.
 
 ## The simulated database
@@ -95,11 +96,14 @@ connections in fibers of its own, which would hold a universe up.
 
 ## Waits on the outside world
 
-A read from a socket or a pipe, `Socket#connect`, `Process#wait` and a blocking system call (`Fiber.syscall`,
+A read from or a write to a socket or a pipe, `Socket#connect`, `Process#wait` and a blocking system call (`Fiber.syscall`,
 which DNS lookups and `flock` go through) are external windows: while one is open no other task runs and
 virtual time does not move; the simulator waits in real time. A subprocess
 under a `select` timeout therefore sees none of its real duration. Mark anything else that blocks on the
 outside with `Azu::Sim.external { ... }`.
+
+`Azu::Sim.real_random { ... }` gives the block the machine's own randomness instead of the universe's, for work whose
+amount depends on state kept between universes, such as opening a pooled connection. Only the calling fiber draws it.
 
 * A universe replays as long as the outside answers the same for the same inputs. The nondeterminism
   check finds out when it does not.
@@ -130,7 +134,7 @@ Queues are registered as in the app (`JoobQ.configure { queue ... }`).
 |---|---|
 | `--seeds N` | Universes per scenario (100) |
 | `--seed SEED` | First seed, decimal or `0x` hex; the others are derived from it. Default: random |
-| `--replay SEED` | Run exactly this universe and print its timeline |
+| `--replay SEED` | Run exactly this universe and print its timeline. Needs `--scenario` when there are several |
 | `--scenario NAME` | Only this scenario |
 | `--faults LIST` | Comma-separated faults |
 | `--chaos` | Every fault |
@@ -138,13 +142,14 @@ Queues are registered as in the app (`JoobQ.configure { queue ... }`).
 | `--replay-bundle FILE` | Replay a Flight Recorder bundle; with `--seeds`, in many universes around it |
 | `--jitter MS` | With `--replay-bundle`: move each input by up to this much (50 with `--seeds`, else 0) |
 | `--json` | One JSON document on stdout |
-| `--trace-json` | With `--replay` or `--replay-bundle`: the document carries the whole timeline |
+| `--trace-json` | With `--replay` or `--replay-bundle`: the document carries the whole timeline. Implies `--json` |
 | `--keep-going` | Do not stop at the first failing seed |
 | `--max-events N` | Fail a universe after this many events (2000000) |
 | `--check-every N` | Check invariants after every Nth step (1) |
 | `--log LEVEL` | Show the app's log, on stderr (off) |
 | `--list` | Scenarios, invariants and faults |
 | `--mcp` | Serve the MCP tools on stdin and stdout |
+| `-h`, `--help` | The options |
 
 Exit codes: `0` every universe green, `1` a universe failed, `2` the call was wrong and nothing ran.
 
@@ -158,7 +163,10 @@ Exit codes: `0` every universe green, `1` a universe failed, `2` the call was wr
 | `virtual_time_ms` | When, in the universe |
 | `repro_cmd` | The command that runs this universe again, with its faults |
 | `external_ms` | Real time spent waiting on the outside world, with `--replay` (absent when none) |
-| `universes`, `first_seed`, `total_virtual_time_ms`, `real_time_ms` | The run |
+| `faults` | The enabled faults |
+| `events`, `trace_digest`, `leaked_fibers` | With `--replay`: the events of the timeline, their digest, and the fibers still waiting at the end (absent when none) |
+| `universes`, `first_seed`, `total_virtual_time_ms`, `real_time_ms` | The run over many seeds |
+| `failures` | With `--keep-going`: every failing universe, when there is more than one |
 
 ### Timeline events
 
@@ -184,7 +192,7 @@ where known `request_id` and `cause` (the event it answers).
 | Tool | Arguments | Answer |
 |---|---|---|
 | `sim_run` | `seeds`, `seed`, `scenario`, `faults`, `chaos`, `fault_rate` | The report |
-| `sim_replay` | `seed` (required), `scenario`, `faults`, `chaos`, `fault_rate`, `offset`, `limit`, `kinds`, `task` | The report and a page of events. The default page is the last 200 |
+| `sim_replay` | `seed` (required), `scenario` (required when there are several), `faults`, `chaos`, `fault_rate`, `offset`, `limit`, `kinds`, `task` | The report and a page of events. The default page is the last 200 |
 | `sim_list` | | Scenarios, invariants and faults |
 
 The binary must be rebuilt after a code change; the server answers for the code it was built from.
