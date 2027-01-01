@@ -103,7 +103,8 @@ a write that breaks a unique index were answered `500`. A handler that rescued t
 them: rescue them in the endpoint. See [CQL bridge](api/cql-bridge.md#azucqlmiddleware).
 
 **Text with a NUL character or invalid UTF-8 is refused with `400`.** In a path, query, form field or JSON body it used
-to reach the database or a validation rule and end in a `500`. Uploaded files are not checked.
+to reach the database or a validation rule and end in a `500`. Uploaded files are not checked. An API that hands on JSON
+it does not own can take a NUL in a JSON body again with `hygiene.allow_json_nul = true`.
 
 **JSON bodies sent with a `+json` type are read.** `application/vnd.api+json` and the like were ignored, so the contract
 saw no values. A route whose hygiene settings list the allowed types still has to list them.

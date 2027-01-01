@@ -39,6 +39,9 @@ module MyApp
 end
 ```
 
+An app that others install leaves `signed` out and takes the people from the environment:
+[People in the environment](../../reference/dev/remote-dashboard.md#people-in-the-environment).
+
 {% hint style="danger" %}
 Whoever can change this list and deploy it can let themselves in. Keep it in a file of its own and make a review of that file a rule
 (`CODEOWNERS`, or a policy of your review tool).
