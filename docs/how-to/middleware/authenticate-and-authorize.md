@@ -111,7 +111,7 @@ Inside `#call` or any `before_action` hook:
 
 ## 3. Group routes under a shared scope requirement
 
-When registering routes with `app.routes`, pass role or scope options to `scope` or individual verbs. Options compose in three layers: `scope ▷ endpoint ▷ call-site`:
+When registering routes with `app.routes`, pass role or scope options to `scope` or individual verbs. Options compose in three layers: `scope ▷ endpoint ▷ call-site`. The access rules of all three must hold, so a route can ask for more than its scope and never for less; `public: true` opens a route on purpose, and an access rule in a later layer than it starts over. The scope's rule does not reach an app mounted inside the scope: that app's routes have their own:
 
 ```crystal
 app = Azu::App.new

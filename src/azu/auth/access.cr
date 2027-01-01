@@ -15,38 +15,45 @@ module Azu
   # ```
   module Access
     class Requirement
-      getter roles : Array(String)
       getter all_permissions : Array(String)
-      getter any_permissions : Array(String)
       getter? mfa : Bool
-      getter amr : Array(String)
       getter acr : String?
       getter? social : Bool
-      getter auth_providers : Array(String)
+
+      # The lists of which one entry is enough. Each rule that was combined keeps its own list, and a caller must
+      # match an entry of every one of them.
+      getter role_groups : Array(Array(String))
+      getter any_permission_groups : Array(Array(String))
+      getter amr_groups : Array(Array(String))
+      getter auth_provider_groups : Array(Array(String))
+
       # What the route says about AI agents (`Auth::Principal#agent?`): `:forbidden` (people only), `:allowed` (agents
       # may call it, which matters with `c.auth.agents = :opt_in`), or nil (nothing said).
       getter agents : Symbol?
       # Non-nil when an agent must act for a person (`Auth::Agent#delegated?`) holding these scopes.
       getter delegation : Array(String)?
 
-      def_equals_and_hash @roles, @all_permissions, @any_permissions, @mfa, @amr, @acr, @social, @auth_providers,
-        @agents, @delegation
+      def_equals_and_hash @role_groups, @all_permissions, @any_permission_groups, @mfa, @amr_groups, @acr, @social,
+        @auth_provider_groups, @agents, @delegation
 
       def initialize(
         role : String? = nil,
         @all_permissions : Array(String) = [] of String,
-        @any_permissions : Array(String) = [] of String,
+        any_permissions : Array(String) = [] of String,
         *,
         roles : Array(String)? = nil,
         @mfa : Bool = false,
-        @amr : Array(String) = [] of String,
+        amr : Array(String) = [] of String,
         @acr : String? = nil,
         @social : Bool = false,
-        @auth_providers : Array(String) = [] of String,
+        auth_providers : Array(String) = [] of String,
         @agents : Symbol? = nil,
         @delegation : Array(String)? = nil,
       )
-        @roles = roles || (role ? [role] : [] of String)
+        @role_groups = group(roles || (role ? [role] : [] of String))
+        @any_permission_groups = group(any_permissions)
+        @amr_groups = group(amr)
+        @auth_provider_groups = group(auth_providers)
         unless @agents.nil? || AGENT_RULES.includes?(@agents)
           raise ArgumentError.new("agents: must be :forbidden or :allowed (got #{@agents.inspect})")
         end
@@ -54,30 +61,78 @@ module Azu
 
       AGENT_RULES = {:forbidden, :allowed}
 
+      # Every role that a rule names. With several `role_groups`, a caller needs one of each.
+      def roles : Array(String)
+        @role_groups.flatten.uniq!
+      end
+
+      # Every permission of the `any_permission_groups`.
+      def any_permissions : Array(String)
+        @any_permission_groups.flatten.uniq!
+      end
+
+      # Every method of the `amr_groups`.
+      def amr : Array(String)
+        @amr_groups.flatten.uniq!
+      end
+
+      # Every provider of the `auth_provider_groups`.
+      def auth_providers : Array(String)
+        @auth_provider_groups.flatten.uniq!
+      end
+
       # Primary required role (or `nil` when none was set).
       def role : String?
-        @roles.first?
+        @role_groups.first?.try(&.first?)
+      end
+
+      # The role each rule asks for first, without those that a higher one in `role_hierarchy` brings along.
+      def needed_roles(role_hierarchy : Array(String) = [] of String) : Array(String)
+        needed = @role_groups.map(&.first).uniq!
+        highest = needed.compact_map { |name| role_hierarchy.index(name) }.max?
+        needed.reject { |name| role_hierarchy.index(name).try { |index| index < (highest || index) } }
       end
 
       # True when this requirement mandates MFA, a specific `amr`, or a specific `acr`.
       def mfa_requirement? : Bool
-        @mfa || !@amr.empty? || !@acr.nil?
+        @mfa || !@amr_groups.empty? || !@acr.nil?
       end
 
-      # Combines two requirements so both must hold.
+      # Both requirements: a caller must meet this one and *other*, so a combination is never looser than either. Of
+      # two lists of which one entry is enough (roles, `any_permissions`, `amr`, `auth_providers`) it takes an entry of
+      # each. Two different `acr` values raise, since a caller has one.
       def &(other : Requirement) : Requirement
-        Requirement.new(
-          roles: other.roles.empty? ? @roles : other.roles,
-          all_permissions: (@all_permissions + other.all_permissions).uniq,
-          any_permissions: (@any_permissions + other.any_permissions).uniq,
+        both = Requirement.new(
+          all_permissions: @all_permissions | other.all_permissions,
           mfa: @mfa || other.mfa?,
-          amr: (@amr + other.amr).uniq,
-          acr: other.acr || @acr,
+          acr: combine_acr(@acr, other.acr),
           social: @social || other.social?,
-          auth_providers: (@auth_providers + other.auth_providers).uniq,
           agents: combine_agents(@agents, other.agents),
           delegation: combine_delegation(@delegation, other.delegation)
         )
+        {self, other}.each { |rule| both.add_groups(rule) }
+        both
+      end
+
+      # :nodoc:
+      protected def add_groups(rule : Requirement) : Nil
+        @role_groups |= rule.role_groups
+        @any_permission_groups |= rule.any_permission_groups
+        @amr_groups |= rule.amr_groups
+        @auth_provider_groups |= rule.auth_provider_groups
+      end
+
+      # A rule without entries asks for nothing.
+      private def group(entries : Array(String)) : Array(Array(String))
+        entries.empty? ? [] of Array(String) : [entries]
+      end
+
+      private def combine_acr(left : String?, right : String?) : String?
+        return left || right unless left && right
+        return left if left.compare(right, case_insensitive: true).zero?
+
+        raise ArgumentError.new("Two access rules ask for different acr values (#{left.inspect} and #{right.inspect}), " \
+                                "and a caller has one: name it in one place, in the scope or on the route")
       end
 
       # Why `principal`, an agent, may not use a route with this requirement: `"humans_only"`,
@@ -114,18 +169,9 @@ module Azu
 
       # True when `principal` satisfies the role, permission, and social provider rules of this requirement.
       def role_and_permissions_satisfied_by?(principal : Auth::Principal, role_hierarchy : Array(String) = [] of String) : Bool
-        unless @roles.empty?
-          return false unless @roles.any? { |req_role| role_satisfied?(principal, req_role, role_hierarchy) }
-        end
-
-        unless @all_permissions.empty?
-          return false unless @all_permissions.all? { |perm| principal.has_permission?(perm) }
-        end
-
-        unless @any_permissions.empty?
-          return false unless @any_permissions.any? { |perm| principal.has_permission?(perm) }
-        end
-
+        return false unless @role_groups.all?(&.any? { |required| role_satisfied?(principal, required, role_hierarchy) })
+        return false unless @all_permissions.all? { |perm| principal.has_permission?(perm) }
+        return false unless @any_permission_groups.all?(&.any? { |perm| principal.has_permission?(perm) })
         return false unless social_satisfied?(principal)
         return false if agent_refusal(principal)
 
@@ -136,9 +182,7 @@ module Azu
       def mfa_satisfied_by?(principal : Auth::Principal) : Bool
         return false if @mfa && !principal.mfa_verified?
 
-        unless @amr.empty?
-          return false unless @amr.any? { |method| principal.has_amr?(method) }
-        end
+        return false unless @amr_groups.all?(&.any? { |method| principal.has_amr?(method) })
 
         if expected_acr = @acr
           return false unless principal.acr.try(&.downcase) == expected_acr.downcase
@@ -152,18 +196,18 @@ module Azu
         parts = [] of String
         append_role_summary(parts)
         parts << "permissions #{@all_permissions.map { |perm| "`#{perm}`" }.join(", ")}" unless @all_permissions.empty?
-        parts << "any permission of #{@any_permissions.map { |perm| "`#{perm}`" }.join(", ")}" unless @any_permissions.empty?
+        @any_permission_groups.each { |perms| parts << "any permission of #{quoted(perms)}" }
         append_mfa_and_social_summary(parts)
         append_agent_summary(parts)
         parts.empty? ? "authenticated" : parts.join(" and ")
       end
 
       private def append_role_summary(parts : Array(String)) : Nil
-        if @roles.size == 1
-          parts << "role `#{@roles.first}`"
-        elsif @roles.size > 1
-          parts << "role in #{@roles.map { |role_name| "`#{role_name}`" }.join(", ")}"
-        end
+        @role_groups.each { |names| parts << "role #{"in " if names.size > 1}#{quoted(names)}" }
+      end
+
+      private def quoted(names : Array(String)) : String
+        names.join(", ") { |name| "`#{name}`" }
       end
 
       private def append_agent_summary(parts : Array(String)) : Nil
@@ -176,24 +220,20 @@ module Azu
 
       private def append_mfa_and_social_summary(parts : Array(String)) : Nil
         parts << "MFA" if @mfa
-        parts << "AMR in #{@amr.map { |method| "`#{method}`" }.join(", ")}" unless @amr.empty?
+        @amr_groups.each { |methods| parts << "AMR in #{quoted(methods)}" }
         if expected_acr = @acr
           parts << "ACR `#{expected_acr}`"
         end
-        if !@auth_providers.empty?
-          parts << "social provider in #{@auth_providers.map { |prov| "`#{prov}`" }.join(", ")}"
-        elsif @social
-          parts << "social login"
-        end
+        @auth_provider_groups.each { |providers| parts << "social provider in #{quoted(providers)}" }
+        parts << "social login" if @social && @auth_provider_groups.empty?
       end
 
       private def social_satisfied?(principal : Auth::Principal) : Bool
         return false if @social && !principal.social_authenticated?
-        unless @auth_providers.empty?
-          provider = principal.auth_provider.try(&.downcase)
-          return false unless provider && @auth_providers.any? { |allowed| allowed.downcase == provider }
-        end
-        true
+        return true if @auth_provider_groups.empty?
+
+        provider = principal.auth_provider.try(&.downcase) || return false
+        @auth_provider_groups.all?(&.any? { |allowed| allowed.downcase == provider })
       end
 
       private def role_satisfied?(principal : Auth::Principal, required : String, hierarchy : Array(String)) : Bool
@@ -465,7 +505,8 @@ module Azu
     end
 
     # Returns a new `RouteOptions` where fields explicitly set on `other` override `self`.
-    # If `other` sets `public: true`, any inherited `requires` is cleared.
+    # The access rules of both hold (`Requirement#&`).
+    # If `other` sets `public: true`, any inherited `requires` is cleared, and a rule merged later starts over.
     # If `other` sets `requires` without setting `public: true`, `public` becomes `false`.
     def merge(other : RouteOptions) : RouteOptions
       merged_public, merged_requires = merge_access(other)

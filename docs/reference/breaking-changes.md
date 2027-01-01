@@ -14,6 +14,22 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**Combined access rules no longer loosen each other (security fix).** The second rule could weaken the first:
+`Access.role(:admin) & Access.role(:viewer)` let a viewer in, and a route in `scope "/admin", role: :admin` was open to viewers
+when its endpoint said `require_role :viewer`. Now a caller must meet every rule, wherever it comes from: `&`, several
+`require_*` calls in an endpoint and its parents, and the scope, endpoint and call-site layers. Two `any_permission`, `amr` or
+social provider lists ask for an entry of each, instead of one entry of either. Check these:
+
+- A route that lowered the role of its scope now answers `403` to callers with the lower role. Move it out of the scope, or
+  give the scope the lower role and the other routes the higher one. `public: true` still opens a route.
+- Without an order of roles (`config.auth.roles`), a scope with one role and a route with another ask for both. Name the roles that
+  are enough in one rule: `require_role :editor, :owner`.
+- A verb default (`default_write_role` and the like) is still used only for a route without a rule of its own.
+- The OpenAPI document changes for routes with combined rules, so write `azu.contracts.lock` again if you keep one.
+- Two different `acr` values for one route raise `ArgumentError` when the route is built.
+
+See [Access requirements](api/auth.md#access-requirements-azuaccess-and-azurouteoptions).
+
 **A `validate` in a subclass no longer changes its parent.** The rules of a request contract were kept in one place for a
 class and all its subclasses, so the last `validate` for a field applied to every one of them, and `use` in a subclass
 registered the validator for the parent too. Each type now has its own. A subclass inherits its parent's rules, and a rule

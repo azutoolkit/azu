@@ -13,7 +13,8 @@ module Azu
     # ```
     #
     # Inside a `scope` every path, including those of mounts, starts with the scope's prefix,
-    # and routes inherit any scope-level access or hygiene options unless they specify their own.
+    # and routes inherit any scope-level hygiene options unless they specify their own. The scope's access rule holds
+    # for every route in it, next to the route's own: a route can ask for more, not for less. `public: true` opens one.
     class Builder
       def initialize(
         @router : Router,

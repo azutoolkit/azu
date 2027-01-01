@@ -434,7 +434,7 @@ Class-level macros inside an `Azu::Endpoint` body configure its `Azu::RouteOptio
 | Macro | Effect |
 |---|---|
 | `public!(flag = true)` | Marks the endpoint `public: true` so authentication and authorization are skipped |
-| `require_role(*roles)` / `allow_roles(*roles)` | Requires at least `role` (or any of `roles`, or higher in `config.auth.roles`) |
+| `require_role(*roles)` / `allow_roles(*roles)` | Requires at least `role` (or any of `roles`, or higher in `config.auth.roles`). Every call counts, those of a parent class too |
 | `require_permissions(*perms)` / `require_scopes(*scopes)` | Requires all listed permissions or OAuth 2.0 scopes |
 | `require_any_permission(*perms)` / `require_any_scope(*scopes)` | Requires at least one of the listed permissions or scopes |
 | `require_mfa!(*amr, acr = nil)` / `require_mfa(*amr, acr = nil)` | Requires verified multi-factor authentication (and optionally specific `amr` method(s) and/or `acr` level); answers `403` with `code: "mfa_required"` and `WWW-Authenticate` when missing |
