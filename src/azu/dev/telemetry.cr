@@ -7,7 +7,8 @@ module Azu
   module Dev
     # Reports to `azu dev`'s dashboard. `azu dev` creates a Unix socket (mode 0600) and passes its path as
     # AZU_TELEMETRY_SOCKET; in development the app connects and writes one JSON snapshot per line, once a second:
-    # requests (with `PERFORMANCE_MONITORING=true`), SQL from the `QueryStore`, and the GC heap. No route is exposed,
+    # requests and the dashboard's numbers (with `PERFORMANCE_MONITORING=true`), SQL from the `QueryStore`, errors, jobs,
+    # traces, the declared schema, and the GC heap. No route is exposed,
     # a snapshot that cannot be sent is dropped, and nothing runs without the variable.
     module Telemetry
       VERSION  = 1

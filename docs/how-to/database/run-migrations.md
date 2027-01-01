@@ -109,7 +109,7 @@ Every column is `NOT NULL` unless you pass `null: true`. The other column option
 | Crystal type | Helper | SQL (SQLite / PostgreSQL) |
 | --- | --- | --- |
 | `Int32` | `integer` | INTEGER |
-| `Int64` | `bigint` | INTEGER / BIGINT |
+| `Int64` | `bigint` | BIGINT |
 | `Float64` | `double` | DOUBLE / DOUBLE PRECISION |
 | `String` | `text`, `varchar` | TEXT / VARCHAR |
 | `Bool` | `boolean` | BOOLEAN |
@@ -124,7 +124,7 @@ The other declarations in the block:
 - `timestamps` adds `created_at` and `updated_at`.
 - `references :post` adds `post_id`, with an index and a foreign key to `posts`. `on_delete:` takes `:cascade`,
   `:restrict`, `:set_null`, `:set_default` or `:no_action`.
-- `index [...]`, `unique_constraint [...]` and `check_constraint "..."` add indexes and constraints.
+- `index [...]`, `unique [...]` and `check "..."` add indexes and constraints.
 
 SQLite enforces foreign keys because `Azu::CQL.schema` opens its connections with `foreign_keys` on.
 
@@ -256,7 +256,7 @@ migrator = AcmeDB.migrator(CQL::MigratorConfig.new(auto_sync: false))
 migrator.up                           # apply every pending migration
 migrator.up_to(20261218210200_i64)    # apply the pending ones up to and including this version
 migrator.rollback(steps: 3)           # undo the three newest
-migrator.redo                         # undo the newest migration, then apply every pending one
+migrator.redo                         # undo the newest migration, then apply it again
 migrator.pending_migrations           # the classes not applied yet
 ```
 

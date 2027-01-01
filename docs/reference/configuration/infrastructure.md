@@ -19,7 +19,7 @@ end
 | `redis :name, url: "VARIABLE"` | A Redis server |
 | `secret "VARIABLE"` | A secret that `Azu::Env.secret` does not read already |
 
-A name has lower-case letters, digits and underscores, and is declared once.
+A name has up to 30 lower-case letters, digits and underscores, starts with a letter, and is declared once.
 
 ## At boot
 

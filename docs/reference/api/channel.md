@@ -57,7 +57,15 @@ end
 ```
 
 The route is a `Channel::Upgrader`: it validates the handshake and the `Origin` header, answers
-`101 Switching Protocols` and hands the socket to a new channel instance.
+`101 Switching Protocols` and hands the socket to a new channel instance. Otherwise it answers:
+
+| Status | When |
+| --- | --- |
+| `400` | The handshake is incomplete: not a `GET` over HTTP/1.1, or no `Host` or `Sec-WebSocket-Key` |
+| `403` | The `Origin` is not allowed (see [Origin check](#origin-check)) |
+| `426` | Another `Sec-WebSocket-Version` than 13; the response names 13 |
+
+A request that asks for no upgrade is not routed to the channel: without an HTTP route at the same path it gets `404`.
 
 ### Callbacks
 
@@ -68,11 +76,11 @@ The route is a `Channel::Upgrader`: it validates the handshake and the `Origin` 
 | `on_binary(binary : Bytes)` | A binary frame arrived. |
 | `on_ping(message : String)` | The client sent a ping. The pong is answered automatically. |
 | `on_pong(message : String)` | The client answered a ping. |
-| `on_close(code, message)` | The client closed the connection, or it was lost. `code` is `HTTP::WebSocket::CloseCode?`. |
+| `on_close(code, message)` | The client closed the connection, or it was lost (`code` is then `AbnormalClosure`). `code` is `HTTP::WebSocket::CloseCode?`. |
 | `on_broadcast(message : PubSub::Message)` | A message was broadcast to a topic this channel subscribed to. Optional: the default sends the payload to the socket. |
 
 {% hint style="warning" %}
-An exception raised from a callback ends the connection; subscriptions are still released.
+An exception raised from a callback ends the connection without calling `on_close`; subscriptions are still released.
 {% endhint %}
 
 ### Instance methods
@@ -83,12 +91,12 @@ An exception raised from a callback ends the connection; subscriptions are still
 | `context` | `HTTP::Server::Context` | The upgrade request, available from `on_connect` on. |
 | `params` | `HTTP::Params` | The query string of the upgrade request. |
 | `headers` | `HTTP::Headers` | The headers of the upgrade request (`Origin`, cookies, ...). |
-| `send(message : String)` | `Nil` | Queues a text frame; the connection's writer fiber sends it, in order. Safe to call from any fiber, never waits for the peer and never raises for one that is gone. A peer with `websocket.outbox_capacity` frames waiting is closed with 1013. |
+| `send(message : String)` | `Nil` | Queues a text frame; the connection's writer fiber sends it, in order. Safe to call from any fiber; it does not wait for the peer to read (only a full queue gets up to 5 ms to drain) and never raises for one that is gone. A peer with `websocket.outbox_capacity` frames waiting is closed with 1013. |
 | `send(bytes : Bytes)` | `Nil` | Queues a binary frame (a copy of *bytes*). |
 | `close(code = NormalClosure, message = nil)` | `Nil` | Sends a close frame. A socket that is already gone is ignored. |
-| `subscribe(topic : String)` | `Nil` | Joins a PubSub topic; broadcasts reach `on_broadcast`. |
+| `subscribe(topic : String)` | `Nil` | Joins a PubSub topic; broadcasts reach `on_broadcast`. Raises `Channel::TooManySubscriptions` past `max_subscriptions`, and `ArgumentError` for a topic that starts with `presence:`. |
 | `unsubscribe(topic : String)` | `Nil` | Leaves a topic. |
-| `broadcast(topic : String, message : String)` | `Nil` | Publishes to every subscriber of the topic, in this process or in others when the PubSub backend is shared. |
+| `broadcast(topic : String, message : String)` | `Nil` | Publishes to every subscriber of the topic, in this process or in others when the PubSub backend is shared. Raises `ArgumentError` for a topic that starts with `presence:`. |
 
 Path parameters of the route (`ws "/rooms/:room", RoomChannel`) are on the upgrade request:
 
@@ -132,6 +140,7 @@ These class methods read the `websocket` options of the current configuration (s
 | `max_message_size : Int32` | `websocket.max_message_size` (1 MiB) | Larger frames close the connection with `CloseCode::MessageTooBig`. |
 | `ping_interval : Time::Span?` | `websocket.ping_interval` (30 s) | Interval between server pings; `nil` disables them. |
 | `idle_timeout : Time::Span?` | `websocket.idle_timeout` (90 s) | A connection that sent no frame for this long (never less than two pings) is closed with `1001` at the next ping and torn down; the connection itself is dropped a second later unless the peer answered, and `on_close` runs when the socket's loop ends. `nil`, or no pings, never closes it. |
+| `outbox_capacity : Int32` | `websocket.outbox_capacity` (256) | Frames one connection may have waiting to be written; past it the connection is closed with 1013. |
 | `max_subscriptions : Int32` | `websocket.max_subscriptions` (64) | Topics one connection may hold; `subscribe` raises `Channel::TooManySubscriptions` past it. |
 | `origin_allowed?(request) : Bool` | | The check the upgrader runs: the `Origin` must be listed, or be the request's `Host` under the scheme the request was served with (this app's TLS, else a trusted proxy's `X-Forwarded-Proto`, configured by `TRUSTED_PROXIES`; either scheme when neither is known). A request without `Origin` (a non-browser client) is accepted. |
 
@@ -340,10 +349,10 @@ end
 
 ### Shutdown
 
-When the app shuts down (`SIGTERM`, `SIGINT`, `App#stop`) every open channel socket is sent a close frame
+When the app shuts down (`SIGTERM`, `SIGINT`, `App#stop`) every open channel socket, Spark's included, is sent a close frame
 with code 1001 (going away) at once; `on_close` runs with the code the peer answers with (normally the same 1001), and the app waits for
 that within `shutdown_timeout`. A socket that registers after shutdown began is closed without `on_connect`; one that registered just before still runs it and is then closed. `App#start` then
-calls `Azu.shutdown`, which closes Spark connections and the PubSub backend. See [Shut down gracefully](../../how-to/deployment/graceful-shutdown.md).
+calls `Azu.shutdown`, which stops the Spark connections that are left, presence and the PubSub backend. See [Shut down gracefully](../../how-to/deployment/graceful-shutdown.md).
 
 ## See also
 

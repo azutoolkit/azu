@@ -162,8 +162,10 @@ route or a contract does.
 
 ## Add what Azu does not generate
 
-Summaries, descriptions and security schemes are not in the code, so Azu leaves them out. `Document#to_h` returns the
-document's own map; edit it before you serve or write the document:
+An endpoint declares its `summary`, `description` and `success_status`, and `config.auth` gives the document its bearer
+scheme (see [what the document contains](../../reference/api/openapi.md#what-the-document-contains)). For anything else,
+such as a `deprecated` mark or an API key scheme, `Document#to_h` returns the document's own map; edit it before you
+serve or write the document:
 
 <!-- prelude -->
 ```crystal
@@ -171,11 +173,11 @@ document = Azu::OpenAPI.document(Azu::App.default, OPENAPI_INFO)
 root = document.to_h
 
 create = root["paths"].as(Azu::OpenAPI::Map)["/api/users"].as(Azu::OpenAPI::Map)["post"].as(Azu::OpenAPI::Map)
-create["summary"] = "Create a user"
+create["deprecated"] = true
 
 components = (root["components"] ||= Azu::OpenAPI::Map.new).as(Azu::OpenAPI::Map)
-components["securitySchemes"] = Azu::OpenAPI::Map{"bearer" => Azu::OpenAPI::Map{"type" => "http", "scheme" => "bearer"}}
-root["security"] = [Azu::OpenAPI::Map{"bearer" => [] of Azu::OpenAPI::Value}] of Azu::OpenAPI::Value
+components["securitySchemes"] = Azu::OpenAPI::Map{"apiKey" => Azu::OpenAPI::Map{"type" => "apiKey", "in" => "header", "name" => "X-Api-Key"}}
+root["security"] = [Azu::OpenAPI::Map{"apiKey" => [] of Azu::OpenAPI::Value}] of Azu::OpenAPI::Value
 ```
 
 `document.to_json` now includes the edits. `Azu::OpenAPI::Handler` builds a document of its own, so serve the edited

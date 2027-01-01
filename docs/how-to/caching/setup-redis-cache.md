@@ -44,7 +44,8 @@ When the manager is built it pings Redis. If the ping fails, it retries `cache_c
 error is logged and **the cache is disabled**: `Azu.cache` becomes a `NullStore`, `set` returns `false`, `get`
 returns `nil` and `fetch` runs its block every time. The application keeps serving and never raises because
 Redis is down. With the defaults, the first use of `Azu.cache` waits 3 seconds (1 s + 2 s between the three
-attempts) before the cache is disabled. Restart the process after Redis is back to use it again.
+attempts) before the cache is disabled. From then on Redis is asked again in the background, at most every 30 seconds,
+when the cache is used, and once it answers the cache works again without a restart.
 
 A `RedisStore` built directly, or a command that fails after start-up, is logged and swallowed the same way: `get`
 returns `nil`, `set` and `delete` return `false`.
@@ -68,7 +69,7 @@ data = Azu.cache.get("user:1")
 ```
 
 `Azu.cache` prefixes every key with `key_prefix` (`azu` by default), so `"user:1"` is stored as `azu:user:1`. A TTL
-is stored with `SETEX` in whole seconds. Without one, `cache_config.default_ttl` (an hour) applies.
+is stored with `PSETEX`, in milliseconds. Without one, `cache_config.default_ttl` (an hour) applies.
 
 ### Fetch pattern
 
@@ -165,7 +166,8 @@ uses if you call it.
 
 ## Rate limiting
 
-Use `Azu::Handler::Throttle` for per-client request limits; it keeps its counters in process and needs no cache.
+Use [`Azu::Handler::Throttle`](../../reference/handlers/built-in.md#handlerthrottle) for per-client request limits; it does not
+use the cache. It counts in process, or in Redis with `THROTTLE_STORE=redis`.
 
 ## Health check
 

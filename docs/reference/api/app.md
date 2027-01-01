@@ -58,6 +58,7 @@ app.start # serves until SIGINT/SIGTERM or app.stop
 | `prepare` | `Nil` | What `start` does before it serves: preloads the templates and starts the parts that need a running app (step 2 of [start](#start)). `Azu.prepare` is `App.default.prepare` |
 | `config` | `Configuration` | |
 | `router` | `Router` | `config.router` |
+| `tasks` | `AppTasks` | The app's tasks (see [Tasks](tasks.md)) |
 | `routes(&)` | `Nil` | Declares the app's routes: the verbs, `endpoint`, `ws`, `scope` and `mount` (see [Router](router.md#routerbuilder)) |
 | `default_handlers` | `Array(HTTP::Handler)` | The default stack, new instances on every call |
 | `default_handlers(handlers)` | `Array(HTTP::Handler)` | The default stack with `handlers` after `SecurityHeaders` (and `Authentication`) and before `Static`. A handler that is an authentication stage replaces `Authentication` |
@@ -118,6 +119,7 @@ MyApp.start # Azu::App.default.start
 | `log` | `Log` | `Azu::CONFIG.log`, the logger the framework writes to |
 | `start` | `Nil` | `Azu::App.default.start`: the default handlers, signals trapped, teardown on (see [start](#start)) |
 | `start(handlers : Array(HTTP::Handler), *, defaults : Bool = false)` | `Nil` | `Azu::App.default.start(handlers, defaults: defaults)`: the array exactly as given, or inside the default stack with `defaults: true` |
+| `task(name, description = "", *, args = [], needs = [], &)` | `Nil` | Defines a task of `Azu::App.default` (see [Tasks](tasks.md)) |
 
 #### Module functions
 
@@ -132,11 +134,13 @@ MyApp.start # Azu::App.default.start
 | `Azu.shutting_down?` | `Bool` | True once the app serving this request has begun shutting down (SIGINT, SIGTERM or `begin_shutdown`) |
 | `Azu.shutdown_signal` | `::Channel(Nil)` | Closed when the app serving this request begins shutting down, for `select when Azu.shutdown_signal.receive?`. Outside an app it never closes |
 | `Azu.mounted_path(endpoint : Routable.class, fallback : String = "")` | `String` | The endpoint's path in the app whose configuration is current, with the prefix that app is mounted at; `fallback` when its router does not route the endpoint |
+| `Azu.absolute_url(path : String)` | `String` | `path` as a full address below `public_url` of the current configuration (see [Configuration options](../configuration/options.md)). Raises `ArgumentError` for a path that does not start with `/` |
+| `Azu.strict_environment?` | `Bool` | Whether `CRYSTAL_ENV` or the current configuration's `env` is a strict environment (see [Environment variables](../configuration/env.md)) |
 | `Azu.cache` | `Cache::Manager` | `current_config.cache`: `set(key, value, ttl:)`, `get`, `delete` (see [Cache](cache.md)) |
 | `Azu.setup_logging` | `Nil` | Installs Azu's log format at the `Debug` level for the whole process. Opt-in: neither `require "azu"` nor `start` touches `Log` |
 | `Azu.prepare` | `Nil` | `Azu::App.default.prepare` |
 | `Azu.on_shutdown(&block : ->)` | `Nil` | Registers a hook for `Azu.shutdown`. Hooks run in reverse order of registration; one that raises is logged and does not stop the others |
-| `Azu.shutdown` | `Nil` | Closes Spark connections, the default presence tracker, the PubSub backend, the `on_shutdown` hooks and, last, the shared Redis pools. `start` calls it once the last app has stopped (with `teardown: true`); safe to call again |
+| `Azu.shutdown` | `Nil` | Closes Spark connections, the default presence tracker, the PubSub backend, runs the `on_shutdown` hooks, closes the shared Redis pools and, last, writes out the log lines still queued. `start` calls it once the last app has stopped (with `teardown: true`); safe to call again |
 
 #### Constants
 
@@ -159,11 +163,11 @@ app.start(signals: false, teardown: false) # embedded in a program (or a spec) t
 ```
 
 `default_handlers` is the default stack, in this order: `RequestId`, `Logger` (writing to `config.log`), `Rescuer`,
-`SecurityHeaders` (HSTS when `config.tls?`), `Authentication` when `config.auth` is enabled, and `Static` (files from
-`public/`, falling through to the router). It returns new instances on every call, since a handler belongs to one chain.
-An array you pass instead is used exactly as given and nothing is added to it; its handlers run in the order listed,
-and the chain ends in the router. Endpoints are not handlers: they are reached through the router. With
-`defaults: true` the array goes inside the default stack, before `Static`:
+`SecurityHeaders` (HSTS always when `config.tls?`, otherwise `hsts: :auto`), `Authentication` when `config.auth` is
+enabled, and `Static` (files from `public/`, falling through to the router). It returns new instances on every call,
+since a handler belongs to one chain. An array you pass instead is used exactly as given and nothing is added to it;
+its handlers run in the order listed, and the chain ends in the router. Endpoints are not handlers: they are reached
+through the router. With `defaults: true` the array goes inside the default stack, before `Static`:
 
 ```crystal
 app.start [Azu::Handler::CSRF.new] of HTTP::Handler, defaults: true
@@ -172,15 +176,19 @@ app.start [Azu::Handler::CSRF.new] of HTTP::Handler, defaults: true
 
 `start` blocks until the app stops. It does, in order:
 
-1. Builds the server for the handlers (`App#server`) and binds `config.host`:`config.port`, over TLS when `config.tls?`. A bind
-   error (the port is taken) is raised to the caller with nothing left behind: nothing was prepared, the handlers are
-   unchained, so the same array can be passed to a second `start`.
+1. Checks the configuration (`Configuration#check_boot`) before anything is bound: the development pages on a
+   public host with `CRYSTAL_ENV` unset, one of `SSL_CERT` and `SSL_KEY` without the other, WebSocket limits or a
+   number of threads that cannot work, and an incomplete [auth setup](auth.md) raise `Azu::Configuration::BootError`; in a
+   strict environment a variable registered with `Azu::Env.require_at_boot` that is not set raises
+   `Azu::Env::MissingError`. A loopback address inside a container is a WARN (`Set HOST=0.0.0.0`).
+   Then builds the server for the handlers (`App#server`) and binds `config.host`:`config.port`, over TLS when
+   `config.tls?`. A bind error (the port is taken) is raised to the caller with nothing left behind: nothing was
+   prepared, the handlers are unchained, so the same array can be passed to a second `start`.
 2. `prepare`: preloads the templates (unless `template_hot_reload` is on; a template that does not parse raises
    `Azu::Templates::PreloadError` and the server is closed), the async log pipeline, the cache settings check, the
-   upload temp directory and its cleanup, and the `azu/dev` hooks. Then the log lines about the environment and the
-   address: one INFO when the environment is the default (`CRYSTAL_ENV` not set, see
-   [Environments](../configuration/environments.md#the-default-environment)), and the WARNs about a loopback address inside
-   a container (`set HOST=0.0.0.0`) or the development pages on every interface.
+   upload temp directory and its cleanup, and the `azu/dev` hooks. Then freezes the routers (see
+   [Router](router.md)) and logs one INFO when the environment is the default (`CRYSTAL_ENV` not set, see
+   [Environments](../configuration/environments.md#the-default-environment)).
 3. With `signals: true`, traps SIGINT and SIGTERM. A signal stops **every** app started with `start` (the trap is
    process-wide, there is one, not one per app): requests are refused with a `503`, open WebSockets get a close frame
    `1001`, streaming responses see `Azu.shutdown_signal` close, and the servers close. The trap replaces any trap the
@@ -191,8 +199,8 @@ app.start [Azu::Handler::CSRF.new] of HTTP::Handler, defaults: true
    flight and logs a warning when some were dropped.
 5. With `teardown: true`, once the **last** app started this way has stopped, runs `Azu.shutdown`: Spark connections,
    presence, PubSub, the hooks registered with `Azu.on_shutdown` (in reverse order; `azu/cql` registers the closing of
-   the database pools) and the shared Redis pools. These parts are process-wide, which is why one app stopping while
-   another still runs leaves them alone.
+   the database pools), the shared Redis pools and the log lines still queued. These parts are process-wide, which is
+   why one app stopping while another still runs leaves them alone.
 
 {% hint style="warning" %}
 **An app starts once.** `start` on a running app raises `Azu::App::AlreadyRunning`; on an app that has stopped, or has
@@ -273,10 +281,11 @@ Everything on this page works on `Azu::App.default` too (`Azu::App.default.stop`
 - **A program that ends before its apps.** `start` in a spawned fiber returns only when that app has drained. A
   program whose main fiber finishes first ends that drain and skips the teardown, so wait for every app's `start` to
   return.
-- **The dashboard's paths in the CSRF exemptions.** Building a `Handler::DevDashboard` adds `{path}/sql` and `{path}/data` to the
-  process-wide `Handler::CSRF.exempt` list in every environment (the handler is built before the app that will serve it
-  is known). The exemption is inert while the dashboard passes requests on, which is everywhere except development, but
-  it stays in the list: a route of your own at the same path is exempt from CSRF checks too.
+- **The dashboard's paths in the CSRF exemptions.** Building a `Handler::DevDashboard` adds the paths it takes a
+  `POST` on (`{path}/sql`, `{path}/data`, `{path}/cql`, `{path}/settings`, ...) to the process-wide
+  `Handler::CSRF.exempt` list in every environment (the handler is built before the app that will serve it is known).
+  The exemption is inert while the dashboard passes requests on, which is everywhere except development, but it stays
+  in the list: a route of your own at the same path is exempt from CSRF checks too.
 
 ## See also
 

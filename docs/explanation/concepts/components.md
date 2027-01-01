@@ -151,7 +151,8 @@ class Settings < Azu::Spark::Component
 end
 ```
 
-Assigning a value equal to the current one does nothing, so no render is scheduled. By default state
+Assigning a plain value (or a collection of them) equal to the current one does nothing, so no render is scheduled; any
+other object counts as new unless it is the same object. By default state
 is lost when the connection ends. `state count : Int32 = 0, persist: true` stores the value in a
 signed snapshot that the browser sends back when it reconnects (it must be JSON serializable and not
 secret). `props` never change on their own: the page or the parent supplies them.

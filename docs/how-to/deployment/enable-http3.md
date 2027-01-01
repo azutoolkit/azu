@@ -104,6 +104,8 @@ module MyApp
   configure do |config|
     config.http3.enabled = true                  # HTTP3_ENABLED
     config.http3.port = 4000                     # the UDP port, when it is not the TCP port (HTTP3_PORT)
+    config.http3.advertised_port = 443           # the port clients are told, when a mapping changes it (HTTP3_ADVERTISED_PORT)
+    config.http3.alt_svc_max_age = 1.day         # how long a client may remember the Alt-Svc header (its `ma`)
     config.http3.max_connections = 10_000        # QUIC connections at once (HTTP3_MAX_CONNECTIONS)
     config.http3.max_field_section_size = 16_384 # bytes of request headers
     config.http3.min_transfer_rate = 1024        # bytes a second a client must send or take (SERVER_MIN_BODY_RATE)

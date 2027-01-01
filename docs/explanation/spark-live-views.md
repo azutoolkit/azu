@@ -94,7 +94,8 @@ backoff and the last signed state snapshot, so the page continues where it was. 
 ### Background tabs and accessibility
 
 A tab that stays hidden for five minutes closes its socket cleanly and rejoins from its last state
-snapshot when it is shown again, so idle tabs do not hold server resources and nothing is lost: the
+snapshot when it is shown again, so idle tabs do not hold server resources. State declared with
+`persist: true` is kept, other state starts again as after any reconnect, and the
 events that were unanswered are sent again in order (`data-spark-hidden-idle` changes the window,
 `0` disables it). Connection trouble (reconnecting, offline, an event that was dropped) is announced
 through one polite live region that never takes focus, and a component root is marked
@@ -118,8 +119,9 @@ implement it), and how to see it in DevTools, is in
 
 A click or an edit is sent as an *event*, and the connection can break at any moment. Spark numbers
 every event on the client, keeps it until the server answers, and sends the unanswered ones again after
-a reconnect: delivery is **at least once**. The server remembers, per page, the highest number it took,
-so a repeat is answered (`dup`) but not applied twice: the state of your components sees each event
+a reconnect: delivery is **at least once**. The server remembers, per connection and page component, the
+highest number it took, so a repeat is answered (`dup`) but not applied twice, and after a reconnect the
+event is applied to the snapshot the page is restored from: the state of your components sees each event
 once. The answer to an event also carries its number (`ack`), on the diff as well as on the reply, so
 an event whose diff arrived is never resent.
 

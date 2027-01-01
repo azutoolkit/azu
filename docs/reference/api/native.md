@@ -51,11 +51,13 @@ decide where its data goes. In development the project's own values are kept.
 |---|---|---|
 | `Azu::Native.boot(secrets = [], database = "app.db")` | `Nil` | does nothing outside the shell |
 | `Azu::Native.running?` | `Bool` | whether the shell started this program |
+| `Azu::Native.development?` | `Bool` | whether `azu dev` started the shell |
 | `Azu::Native.data_dir` | `Path` | the folder for this person's files; raises `Native::Error` outside the shell |
 | `Azu::Native.call(name, arguments, timeout)` | `JSON::Any` | asks the shell; `timeout: nil` waits, as for a person |
 | `Azu::Native.on(event) { \|data\| }` | `Nil` | calls the block for each event of the shell |
 | `Azu::Native.on_ready { }` | `Nil` | calls the block once the shell is there; never without one |
 | `Azu::Native.available?` | `Bool` | whether native calls can be made: in the shell, or in `Native.fake` |
+| `Azu::Native.person_environment` | `Hash(String, String)` | the environment the person opened the app with, for a program it starts |
 | `Azu::Native.quit` | `Nil` | closes the app |
 
 `config.native.call_timeout` (10 seconds) is the default timeout.
@@ -96,12 +98,16 @@ end
 | `Native.shortcut(keys) { }`, `Native.remove_shortcut(keys)` | keys that work while another program is in front |
 | `Native::Window.show`, `.hide`, `.title=`, `.visit(path)` | `visit` opens a page of the app |
 | `Native::Keychain.get(name)`, `.set(name, value)`, `.delete(name)` | the system's store for secrets |
-| `Native::Updater.check`, `.install { \|percent\| }`, `.restart` | signed updates |
+| `Native::Updater.check(timeout)`, `.install { \|percent\| }`, `.restart` | signed updates; `check` returns an `Update` with `version` and `notes`, or nil |
 
 On macOS, put the entries of the Edit menu in the menu as above: without them Cmd+C and Cmd+V do not work in the window.
-On Linux the same roles take Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z, and `minimize`, `close_window` and `quit` take
-Ctrl+M, Ctrl+W and Ctrl+Q. A page with a [terminal](#terminal) needs those keys for itself, so leave the roles out there:
-`flag?(:darwin)` in a macro tells the systems apart.
+On Linux only `quit` has keys, Ctrl+Q; the page has those of the editing entries without a menu. A page with a
+[terminal](#terminal) needs Ctrl+Q for itself, so use an `item` that calls `Native.quit` there: `flag?(:darwin)` in a macro
+tells the systems apart.
+
+`item(text, keys:, enabled: true, checked: nil) { }` is an entry, with a check mark when `checked` is a `Bool`. The roles
+are `about`, `quit`, `undo`, `redo`, `cut`, `copy`, `paste`, `select_all`, `minimize`, `maximize`, `fullscreen`, `hide`,
+`hide_others`, `show_all`, `close_window` and `separator`; Linux leaves out `hide_others` and `show_all`.
 
 ### Terminal
 
@@ -127,7 +133,7 @@ JSON:
 |---|---|---|
 | page | `{"ack": 1}` | so many binary messages were drawn |
 | page | `{"resize": [120, 40]}` | the new size, in cells |
-| app | `{"exit": 0}`, `{"exit": null, "signal": "HUP"}` | the program has ended |
+| app | `{"exit": 0, "signal": null}`, `{"exit": null, "signal": "HUP"}` | the program has ended |
 | app | `{"error": "..."}` | it did not start |
 
 A page has to send `ack`: after 16 messages without one the output waits, so a program that prints without end does not
@@ -141,6 +147,18 @@ socket.onmessage = ({ data }) => {
 terminal.onData((text) => socket.send(new TextEncoder().encode(text)));
 terminal.onResize(({ cols, rows }) => socket.send(JSON.stringify({ resize: [cols, rows] })));
 ```
+
+`Terminal.new(command, arguments, directory:, env:, columns:, rows:)` starts the person's shell (`$SHELL`) in their home
+folder, 80 by 24, unless told otherwise, and raises `Native::Failed` when the command cannot be started. Without a page:
+
+| Method | Notes |
+|---|---|
+| `each_output { \|bytes\| }` | what the programs print, until they have ended |
+| `write(input)` | types a `String` or `Bytes` |
+| `resize(columns, rows)` | 1 to 1000 cells each |
+| `wait` | the `Process::Status`; something has to read the output meanwhile |
+| `ended?`, `pid` | |
+| `close` | hangs up, and kills what has not ended after a second |
 
 Closing the page ends the programs in its terminal. They run in the environment the person opened the app with, without
 the app's secrets. Outside the desktop shell a terminal raises `Native::Unsupported`: a web server must not offer one by

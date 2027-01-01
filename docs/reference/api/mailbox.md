@@ -194,8 +194,8 @@ Azu::App.default.routes { mount Azu::Mailbox.app, at: "/inbound" }
   that no mail within the limit can have is not read to its end. `config.upload` does not count here.
 - The log names the provider, the row and the size. It has no address, subject or text.
 - For SES the topic is compared first: a valid signature alone only says that some AWS account sent the message. The
-  certificate and the confirmation are asked for at `https://sns.<region of the topic>.amazonaws.com` and nowhere else,
-  without redirects. An object is read only from `MAILBOX_SES_BUCKET`.
+  certificate and the confirmation are asked for at `https://sns.<region of the topic>.amazonaws.com`
+  (`.amazonaws.com.cn` for a topic in China) and nowhere else, without redirects. An object is read only from `MAILBOX_SES_BUCKET`.
 - `Handler::CSRF` lets these exact addresses through, and no others under the same prefix.
 
 | Setting | Default | Notes |

@@ -119,14 +119,14 @@ server = app.server([*app.default_handlers, handler] of HTTP::Handler)
   success response is `200` unless the endpoint declares `success_status 201` (or `204`, which has no content): the endpoint still sets
   the status itself with `status` in `call`; the declaration only tells the document. A `Response::Negotiable` lists every media type it renders, with the schema under
   `application/json` (`{}` when there is none) and `{"type": "string"}` under the others.
-- **Security and route metadata.** Operations carry any `summary` and `description` declared on the endpoint or route (`RouteOptions`). When `config.auth` is enabled or a route has an effective access requirement, `components.securitySchemes` includes the HTTP bearer security scheme (`config.auth.security_scheme_name`, `"bearerAuth"` by default, with optional `bearerFormat` such as `"JWT"`), protected operations emit `security: [{"bearerAuth": [...]}]` and name their rules in `x-required-role`, `x-required-permissions`, `x-required-any-permissions`, `x-required-mfa`, `x-required-amr`, `x-required-acr`, `x-required-social` and `x-required-social-providers`, and `public: true` routes emit `security: []`. When `config.auth.document_requirements_in_description?` is `true`, the operation description also includes a human-readable summary of required roles and scopes.
+- **Security and route metadata.** Operations carry any `summary` and `description` declared on the endpoint or route (`RouteOptions`). When `config.auth` is enabled or a route has an effective access requirement, `components.securitySchemes` includes the HTTP bearer security scheme (`config.auth.security_scheme_name`, `"bearerAuth"` by default, with optional `bearerFormat` such as `"JWT"`), protected operations emit `security: [{"bearerAuth": [...]}]`, and `public: true` routes emit `security: []`. When `config.auth.document_requirements_in_description?` is `true`, the operation description also includes a human-readable summary of required roles and scopes. What a requirement asks for is also written as extensions: `x-required-role`, `x-required-permissions`, `x-required-any-permissions`, `x-required-mfa`, `x-required-amr`, `x-required-acr`, `x-required-social`, `x-required-social-providers`, `x-enrolment-exempt`, and for AI agents `x-agent-access` (see [Agents](agents.md)).
   When combined rules ask for an entry of each of several lists, `x-required-any-permissions`, `x-required-amr` and `x-required-social-providers` hold a list of those lists. Two roles of which neither includes the other are in `x-required-roles`.
-- **Errors.** An operation with request fields adds `400` and `422`; one with a path parameter adds `404`; a protected operation adds `401` and `403`; a route with a body size limit adds `413`; a route with content-type restrictions adds `415`.
+- **Errors.** An operation with request fields adds `400` and `422`; one with a path parameter adds `404`; a protected operation adds `401` and `403`; `config.router.method_not_allowed = true` adds `405` to every operation. For a method with a body, a size limit (the route's, or the app's `config.hygiene`) adds `413` and a content-type restriction adds `415`.
   They reference shared `components`: `Azu.ValidationProblem` is the RFC 7807 problem body (listed as
   `application/problem+json` and `application/json`) that `Response::ValidationError` writes, and `Azu.Error` is the
   problem body (listed as `application/problem+json` and `application/json`) the other `Response::Error` classes write
   for a client that accepts JSON (`type`, `title`, `status`, `detail`, `errors`, `error_id`, and `instance` when the
-  error knows the path). The document follows the `error_format` the app has when it is built: with `Envelope` (`config.api_defaults!`) the error responses are `application/json` referencing `Azu.ErrorEnvelope` and `Azu.ValidationErrorEnvelope`; with `Legacy` they reference `Azu.LegacyValidationError` and `Azu.LegacyError` (the PascalCase bodies,
+  error knows the path). The document follows the `error_format` the app has when it is built: with `Envelope` (`config.api_defaults!`) all the error responses are `application/json` referencing `Azu.ErrorEnvelope`; with `Legacy` they reference `Azu.LegacyValidationError` and `Azu.LegacyError` (the PascalCase bodies,
   `Status` being the underscored `HTTP::Status` member name).
 - **Components.** Every `JSON::Serializable` type becomes a named schema under `components.schemas`, named
   after its type (`Shop::Address` is `Shop.Address`; a generic `Page(Shop::User)` is `Page.Shop.User`, since
@@ -143,7 +143,7 @@ server = app.server([*app.default_handlers, handler] of HTTP::Handler)
 | `Bool` | `boolean` |
 | `Time` | `string`, `date-time` |
 | `UUID` | `string`, `uuid` |
-| `enum` | `string` with `enum` of the members as `to_json` writes them (underscored) |
+| `enum` | `string` with `enum` of the members as `to_json` writes them (underscored); a `@[Flags]` enum is an `array` of them |
 | `Array(T)`, `Set(T)` | `array` with `items` |
 | `Hash(String, T)` | `object` with `additionalProperties` |
 | `T?` | the schema of `T`, and the field is not required |
@@ -162,13 +162,14 @@ The options of `validate` are read from the request type:
 | --- | --- |
 | `presence: true` | required, and `minLength` / `minItems` 1 |
 | `required: true` | required |
-| `size: 3..8`, `size: 6` | `minLength` / `maxLength` (`minItems` / `maxItems` for arrays) |
+| `size: 3..8`, `size: 6` | `minLength` / `maxLength` (`minItems` / `maxItems` for arrays, `minProperties` / `maxProperties` for hashes) |
 | `gt`, `gte`, `lt`, `lte` | `exclusiveMinimum`, `minimum`, `exclusiveMaximum`, `maximum` |
 | `eq: v` | `const` |
 | `in: [..]`, `in: 1..5` | `enum`, or `minimum` / `maximum` |
 | `exclude: [..]` | `not: {enum: [..]}` |
 | `match: /re/` | `pattern` |
 
+An option is read when it is a literal (or a constant of the type that holds one); a computed one is left out.
 Custom validators added with `Schema::Validation.use` are code and cannot be described, and the
 validations of a generic type (`Page(T)`) are not read.
 
@@ -201,7 +202,7 @@ pick them up. It describes the `App` it is given, nothing else.
 
 With `docs: "/docs"` it also answers `GET` and `HEAD` at `/docs` with an HTML page of the same document: every
 operation with its parameters, request bodies and responses, then the shared schemas, linked from where they are used
-(the shared error responses, `BadRequest`, `NotFound` and `ValidationFailed`, are named, not expanded).
+(the shared error responses, such as `BadRequest`, `NotFound` and `ValidationFailed`, are named, not expanded).
 The page is rendered on the server, so it works offline and has no script and nothing loaded from elsewhere; every
 value is HTML-escaped. It carries its own `Content-Security-Policy` (`default-src 'none'` and the hash of its inline
 style), which replaces the app's policy for that path only. It is a reference to read, not a console: to send requests
@@ -224,8 +225,8 @@ and the mounted apps. Treat it like source code you would show to a client.
 
 ## Limits
 
-- **Not generated:** parameter descriptions, examples, and a success status other than `200` (an endpoint's status is set while it runs, so the document cannot
-  know about a `201` or `204`). Azu cannot read them from the code; add them by editing `to_h` (see
+- **Not generated:** examples, and a success status other than `200` that the endpoint does not declare with
+  `success_status` (it is set while the endpoint runs). Add what Azu cannot read from the code by editing `to_h` (see
   [Publish your OpenAPI document](../../how-to/api/publish-openapi.md#add-what-azu-does-not-generate)).
 - **JSON only.** There is no YAML writer (`JSON.parse(document.to_json).to_yaml`, with `require "yaml"`,
   converts it and keeps the key order). The `docs:` page is read-only; for "try it out", point Swagger UI, Redoc or

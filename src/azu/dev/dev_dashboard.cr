@@ -26,8 +26,8 @@ module Azu
     # It serves only in the development environment: in any other environment (judged on every request, by the
     # configuration of the app serving it) it hands the request to the next handler as if it were not in the chain, and
     # building one logs a warning (judged by the configuration current at construction, which is the global one
-    # unless built inside `Azu.with_config`). There is no opt-in for production. Its SQL editor's path is exempt from
-    # CSRF checks in every environment; the exemption is inert while the dashboard passes requests on.
+    # unless built inside `Azu.with_config`). There is no opt-in for production. The paths it posts to are exempt from
+    # CSRF checks in every environment; the exemptions are inert while the dashboard passes requests on.
     #
     # Usage:
     # ```

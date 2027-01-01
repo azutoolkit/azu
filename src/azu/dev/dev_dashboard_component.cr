@@ -51,11 +51,13 @@ module Azu
     # * Database: `DatabaseSection` (Activity) and `BrowseSection` (rows and the SQL editor, run by `database.js`)
     # * Tracing, Cache, Components, Config: one `*Section` module each
     #
-    # Files, all next to this one in `dev_dashboard/`:
-    # * `data_provider.cr` (`DashboardDataProvider`): every number shown, memoized per render
+    # Files, in `dev_dashboard/` unless named otherwise:
+    # * `dashboard_snapshot.cr`, next to this one (`Dev::DashboardSnapshot`): every number shown, memoized per render
     # * `*_section.cr`: one mixin per tab, rendering through the Markup DSL
-    # * `widgets.cr`, `status.cr`, `format.cr`: shared building blocks and vocabulary
-    # * `dashboard.css`, `dashboard.js`, `database.js`, `cql.js`, `rest.js`, `workflow.js`, `canvas.js`, `erd.js`, `map.js`, `theme_boot.js`, `icons.svg`: static assets embedded at compile time
+    # * `widgets.cr`, `status.cr`, `format.cr`, `dashboard.css`, `theme_boot.js`, `icons.svg`, in `src/azu/ui/`: building blocks,
+    #   vocabulary and looks, shared with the exception page
+    # * `dashboard.js`, `editor.js`, `database.js`, `cql.js`, `rest.js`, `workflow.js`, `canvas.js`,
+    #   `erd.js`, `map.js`: scripts embedded at compile time
     #
     # ## State handling
     #
@@ -352,7 +354,7 @@ module Azu
         end
       end
 
-      # The handler is not gated by environment, so outside development say so loudly.
+      # `Handler::DevDashboard` serves in development only; a program that renders the component itself in production or staging shows a warning.
       private def render_exposure_banner : Nil
         @remote.try { |view| return render_remote_banner(view) }
         env = Azu.current_config.env

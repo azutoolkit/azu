@@ -145,7 +145,7 @@ curl -H "Accept: application/json" "http://127.0.0.1:4000/hello"
 # {"type":"about:blank","title":"Bad Request","status":400,"detail":"Missing required property: 'name'.","errors":[],"error_id":"dd7debd7409df9e9a279f3f67b62ec48","instance":"/hello","backtrace":"..."}
 ```
 
-(`backtrace` appears in development only.) So: `400` means "I could not read that", `422` means "I read it, and the values are not acceptable".
+(`backtrace`, and an `exception` member left out here, appear in development only.) So: `400` means "I could not read that", `422` means "I read it, and the values are not acceptable".
 
 {% hint style="warning" %}
 Always pass an `Accept` header with curl in development; without one the error comes back as a plain-text debug page.
@@ -254,7 +254,7 @@ Outside development Azu preloads templates (reads and parses them once) at boot,
 
 ## 5. The development dashboard
 
-The dashboard shows your routes, configuration, logs and request timings. It is opt-in and serves in development only. The timings come from the performance monitor, a second handler that records every request it sees. Change `src/server.cr`:
+The dashboard shows your routes, configuration, logs and request timings. It is opt-in, and this handler serves in development only. The timings come from the performance monitor, a second handler that records every request it sees. Change `src/server.cr`:
 
 <!-- skip -->
 {% code title="src/server.cr" %}

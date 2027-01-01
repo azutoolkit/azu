@@ -34,7 +34,8 @@ Azu::Presence.untrack("room:1", "alice")           # removes what this node trac
 - `list(topic)` returns the live metas of every node, by key.
 
 Limits keep a topic bounded: a key is at most 256 bytes, a meta at most `max_meta_bytes` of JSON (1024) and a
-node tracks at most `max_entries` (10 000) metas. `Azu::Presence::LimitExceeded` is raised beyond them.
+node tracks at most `max_entries` (10 000) metas. `Azu::Presence::LimitExceeded` is raised beyond them. A topic or key
+that contains U+001F raises `ArgumentError`.
 
 ### Diffs
 
@@ -137,11 +138,11 @@ following a topic (and drops its subscription and its remembered view) when the 
 `Tracked` channel gives its watches back in `teardown`.
 
 `update(topic, key, ref, meta)` replaces a meta (it tracks the new one before it untracks the old one, so the key
-neither departs nor arrives). `shutdown` untracks everything this node tracked and stops the heartbeat; a later
+neither departs nor arrives) and returns the new one, or nil when this node does not own *ref*. `shutdown` untracks everything this node tracked and stops the heartbeat; a later
 `track` starts it again, and `Azu.shutdown` calls it for the default tracker.
 
 A store is a Strategy: implement `Azu::Presence::Store` (`put`, `delete`, `stored`, `renew`, `leases`, `forget`,
-`evict`, and optionally `shutdown`, `now` and `present?`) and the shared expiry logic in `live` comes with it.
+`evict`, and optionally `shutdown`, `now`, `refs`, `refresh` and `present?`) and the shared expiry logic in `live` comes with it.
 
 ## Behavior
 
@@ -178,7 +179,7 @@ A store is a Strategy: implement `Azu::Presence::Store` (`put`, `delete`, `store
 - **Cost.** `list` and a sweep of a watched topic read the whole topic, so track users per room, not one global
   topic with millions of metas. `track` and `untrack` read only the small index of the key (`Store::Redis`
   keeps one hash per key), and a sweep writes only what the store lost, then extends the retention of the rest
-  in one pipelined call per topic.
+  in at most 64 pipelined calls per topic.
 
 ## See also
 

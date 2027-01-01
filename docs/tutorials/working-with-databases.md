@@ -206,7 +206,7 @@ end
 
 The contract only declares the fields; the rules live on the model, so every `save` checks them.
 `valid_or_422!` (from `azu/cql`) runs the model's validations and returns the user, or raises
-`Azu::Response::ValidationError`, which the `Rescuer` renders as the same `422` a contract failure gets. `save!`
+`Azu::Response::ValidationError`, which the endpoint answers as the same `422` a contract failure gets. `save!`
 inserts the row and sets `id`, `created_at` and `updated_at`.
 
 Start the app with `crystal run src/server.cr` and, from another terminal, create a user:

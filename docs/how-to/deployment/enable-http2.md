@@ -66,7 +66,7 @@ HTTP/2 without TLS to its backends ("h2c", prior knowledge), allow it:
 HTTP2_CLEARTEXT=true
 ```
 
-Leave it off on a port that is reachable from outside the proxy.
+`config.http2.cleartext = true` does the same in code. Leave it off on a port that is reachable from outside the proxy.
 
 ## Limits
 
@@ -99,7 +99,7 @@ A client that floods a connection (requests cancelled as soon as they are opened
 settings, empty frames) is disconnected; `reset_burst`, `reset_rate`, `control_burst` and `control_rate` set how much
 is tolerated.
 
-To keep a build that requires `azu/http2` on HTTP/1.1, set `HTTP2_ENABLED=false`.
+To keep a build that requires `azu/http2` on HTTP/1.1, set `HTTP2_ENABLED=false` (`config.http2.enabled = false`).
 
 ## Make pages load faster
 

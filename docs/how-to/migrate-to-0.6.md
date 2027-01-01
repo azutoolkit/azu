@@ -143,7 +143,7 @@ handlers = [
 server = app.server(handlers)
 ```
 
-`Handler::Logger`, `SimpleLogger` and `Throttle` log to the app that serves the request when you do not
+`Handler::Logger` and `Throttle` log to the app that serves the request when you do not
 pass `log:`; pass one to choose a log yourself. Each handler instance belongs to one chain, so build
 new ones for every app.
 
@@ -202,8 +202,7 @@ server = app.server(handlers)
 An endpoint whose request type has validations no longer runs when the request breaks them: the endpoint
 answers `422` itself, before `call`. The first `Accept` entry picks the format of the body: a JSON client gets an
 RFC 7807 problem body (`application/problem+json` when it names that type, `application/json` otherwise), `text/html`
-an HTML page, an XML type XML, and a request without `Accept`, or with `*/*`, `text/plain`. To keep the pre-0.6 body
-for one more minor release:
+an HTML page, an XML type XML, and a request without `Accept`, or with `*/*`, `text/plain`. To keep the pre-0.6 body:
 
 ```crystal
 require "azu"

@@ -48,7 +48,7 @@ module Azu
       RESERVED_HANDLERS = %w[on_connect on_message on_binary on_ping on_pong on_close on_broadcast on_unknown]
 
       # The `ref` of the frame being handled, as JSON text (`7`, `"a"`), for `reply`. It is set only while the
-      # handler runs: a fiber the handler spawns keeps its own copy and passes it to `push`.
+      # handler runs: a fiber the handler spawns keeps its own copy and passes it to `reply_to`.
       getter message_ref : String? = nil
 
       # Declares that frames of *type* carry *contract* (an `Azu::Request`) and go to *to*, by default

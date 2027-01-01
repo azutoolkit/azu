@@ -56,6 +56,9 @@ The block of `download` is captured: leave it by raising, not with `break` or `r
 reached. `part_size=` raises the size of a part; a file has at most 10,000 of them. With an S3 key that may not list the
 bucket, `exist?` raises for a file that is not there, because S3 answers 403.
 
+A service of your own subclasses `Azu::Storage::Service`. With `Azu::Storage::Service.register("scheme") { |uri| ... }` it
+is chosen by `STORAGE_URL=scheme://...`; the block gets the `URI` and returns the service.
+
 ### `Azu::Storage::Service::Mirror`
 
 | Signature | Returns | Notes |
@@ -87,6 +90,15 @@ A copy that fails is logged and does not undo the upload.
 | `config.storage.proxy_cache_control` | `String` | `private, max-age=3600` | |
 | `config.storage.add(service)` | `Storage::Service` | | |
 | `config.storage[name]` | `Storage::Service` | | |
+| `config.storage.transformer` | `Storage::Transformer` | vips or ImageMagick, whichever is installed | |
+| `config.storage.max_image_pixels`, `max_image_bytes` | `Int64` | 50,000,000 and 100 MiB | |
+| `config.storage.previewers` | `Array(Storage::Previewer)` | Poppler for PDFs, FFmpeg for videos | |
+| `config.storage.max_preview_bytes` | `Int64` | 500 MiB | |
+| `config.storage.command` | `Storage::Command` | 2 programs at once (`limit`), 30 seconds each (`timeout`), 5 seconds of waiting for a turn (`patience`) | |
+| `config.storage.purge_queue`, `mirror_queue`, `analyze_queue` | `String` | `storage_purge`, `storage_mirror`, `storage_analyze` | |
+
+The options from `transformer` on come with the modules that use them: [variants](../../how-to/file-handling/resize-images.md),
+[previews](../../how-to/file-handling/preview-files.md) and [jobs](../../how-to/file-handling/storage-jobs.md).
 
 Without `STORAGE_URL` files are kept in memory in a test process (`CRYSTAL_ENV=test` or `pipeline`) and in the directory
 `storage` elsewhere. In production and staging the app refuses to boot unless the place was chosen and outlives the

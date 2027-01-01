@@ -85,7 +85,7 @@ flowchart TB
     build -->|"no"| bad["400: call does not run"]
     build -->|"yes"| rules{"Do the validate rules hold?"}
     rules -->|"no"| invalid["422 with the failing fields: call does not run"]
-    rules -->|"yes"| call["call runs with create_user_request"]
+    rules -->|"yes"| run["call runs with create_user_request"]
     run --> response["UserResponse is rendered and sent"]
 ```
 

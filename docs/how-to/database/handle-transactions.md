@@ -152,8 +152,8 @@ User.count                           # => 0
 ## Error handling
 
 Exceptions leave the transaction rolled back and reach your `rescue`, so rescue around the `transaction` call, not
-inside it. Records saved with `save`/`save!` raise `CQL::ActiveRecord::Validations::ValidationError` when invalid;
-`create!(**fields)` and `update!` skip validations and callbacks, so build records with `new` and call `save!` when
+inside it. `save!` raises `CQL::ActiveRecord::Validations::ValidationError` for an invalid record, while `save` returns
+`false`, which rolls nothing back. `create!(**fields)` and `update!` skip validations and callbacks, so build records with `new` and call `save!` when
 you need them (see [Database validations](../../reference/database/validations.md#checking-validity)):
 
 ```crystal
@@ -165,6 +165,8 @@ begin
   puts "Saved both users"
 rescue ex : CQL::ActiveRecord::Validations::ValidationError
   puts "Validation failed, nothing was saved: #{ex.message}"
+rescue ex : CQL::ConstraintError
+  puts "The database refused a row: #{ex.message}"
 rescue ex : DB::Error
   puts "Database error: #{ex.message}"
 end
@@ -225,37 +227,35 @@ middleware does not fit (streaming and WebSocket routes); the
 
 ## Isolation levels and read-only transactions
 
-`transaction` takes no options. To change the isolation level or make a transaction read-only, issue the statement as
-the first thing inside the block on the transaction's connection:
+`transaction` takes `isolation:` (`:read_uncommitted`, `:read_committed`, `:repeatable_read` or `:serializable`) and
+`read_only:`:
 
 ```crystal
-AcmeDB.transaction do |tx|
-  tx.connection.exec("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
-  tx.connection.exec("SET TRANSACTION READ ONLY")
-  puts tx.connection.scalar("SELECT COUNT(*) FROM accounts")
+AcmeDB.transaction(isolation: :serializable, read_only: true) do
+  puts Account.count
 end
 ```
 
-The statements are PostgreSQL syntax. `Azu::CQL.schema` picks the adapter from the URL, so the same schema runs on
-PostgreSQL when `DATABASE_URL` is a `postgres://` URL.
+SQLite takes `:serializable` only; any other level, and `read_only: true`, raises `CQL::DialectError`. Both options raise
+`ArgumentError` in a nested transaction. A serializable transaction can fail because of another one: to run the block
+again when that happens, use `AcmeDB.retrying_transaction(attempts: 3, isolation: :serializable) { ... }`.
 
 ## Locking records
 
 PostgreSQL, CockroachDB and MySQL support row locks; SQLite raises `CQL::DialectError` when SQL with a lock is
-generated, because it serializes writers instead. `QueryBuilder` has no `lock` method, so reach the underlying query
-with `with_query`. `lock` takes `:update` (default) or `:share`, and `skip_locked:` or `nowait:`:
+generated, because it serializes writers instead. `lock` takes `:update` (default) or `:share`, and `skip_locked:` or `nowait:`:
 
 ```crystal
 AcmeDB.transaction do
   # SELECT ... FROM accounts WHERE accounts.id = $1 FOR UPDATE
-  account = Account.where(id: 1_i64).with_query(&.lock).first!
+  account = Account.where(id: 1_i64).lock.first!
   account.balance -= 10.0
   account.save!
 end
 
 AcmeDB.transaction do
   # Skip rows another transaction has locked (job-queue style)
-  Account.where(user_id: 7_i64).with_query(&.lock(skip_locked: true)).all
+  Account.where(user_id: 7_i64).lock(skip_locked: true).all
 end
 ```
 
@@ -266,7 +266,7 @@ deadlock:
 
 ```crystal
 def locked_account(id : Int64) : Account
-  Account.where(id: id).with_query(&.lock).first!
+  Account.where(id: id).lock.first!
 end
 
 def transfer(from_id : Int64, to_id : Int64, amount : Float64) : Nil
@@ -312,25 +312,24 @@ import_users([{"name" => "Alice", "email" => "alice@example.com"}])
 
 ## After-commit work
 
-CQL has no `after_commit` or `after_rollback` callbacks. Do the follow-up work after `transaction` returns, so it only
-runs when the transaction committed:
+Do the follow-up work after the commit, so it does not run for a transaction that rolled back. `AcmeDB.on_commit` runs a
+block once the outermost transaction has committed, and at once when none is open:
 
 ```crystal
 def place_order(total : Float64) : Order?
-  order = AcmeDB.transaction do
-    Order.create!(total: total)
+  AcmeDB.transaction do
+    order = Order.create!(total: total)
+    AcmeDB.on_commit { Log.info { "order #{order.id} placed, send the confirmation email" } }
+    order
   end
-
-  # Reached only when the transaction committed
-  order.try { |placed| Log.info { "order #{placed.id} placed, send the confirmation email" } }
-  order
 end
 
 place_order(42.0)
 ```
 
-Inside a request wrapped by `Azu::CQL::Middleware` the block above is a savepoint, so the order is committed only
-when the request's transaction commits.
+Inside a request wrapped by `Azu::CQL::Middleware` the block above is a savepoint, so the order is committed, and the
+`on_commit` block runs, only when the request's transaction commits. A model's `after_commit` callbacks follow the same
+rule for records written with `save`, `save!` and `delete!`.
 
 ## See also
 

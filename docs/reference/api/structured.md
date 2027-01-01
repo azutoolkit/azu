@@ -55,7 +55,8 @@ result.problems.map(&.field)  # => ["severity"]
 - **Rules.** The same `validate` rules a request is checked with, so a value that passes is one an endpoint
   would accept.
 - **Problems.** A broken rule gives the field's name and the rule's message. A missing or mistyped field gives
-  that field with the parser's message. A document that is not JSON gives one problem with an empty field.
+  that field with the parser's message. A document that is not JSON gives one problem with an empty field,
+  and so does a `Time` or `UUID` that cannot be read.
   `problems` is JSON-serializable, so it can go back to the model as the reason to try again.
 - **Schema.** `schema` is built like the [OpenAPI](openapi.md) request schema: the rules become keywords
   (`minimum`, `maxLength`, `pattern`, `enum`), and fields without a default are `required`.

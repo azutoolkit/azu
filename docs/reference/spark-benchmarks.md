@@ -23,7 +23,7 @@ scripts/bench_spark.sh --compare base.json  # run, then diff against an earlier 
 
 ## Options
 
-The client suite needs node 22 with `playwright` and chromium (point `PLAYWRIGHT_MODULE` and
+The script needs node 22. The client suite also needs `playwright` and chromium (point `PLAYWRIGHT_MODULE` and
 `CHROMIUM_PATH` at them); the server suite needs a Crystal compiler (`BENCH_CRYSTAL`). A suite whose tool is
 missing is skipped with a message, or fails when `BENCH_REQUIRED=1`. The runner writes a JSON result file
 (and a Markdown rendering) into `benchmark/spark/results/`.
@@ -111,7 +111,8 @@ on the same machine, back to back.
 
 ### In CI
 
-`.github/workflows/spark-bench.yml` runs nightly and on demand. It is opt-in and not a required check.
+`.github/workflows/spark-bench.yml` runs nightly (unless the last nightly run measured the same commit) and on demand.
+It is opt-in and not a required check.
 With `baseline_ref` set, one job measures that ref and the current one on the same runner and prints the
 comparison; the JSON files are uploaded as a workflow artifact.
 

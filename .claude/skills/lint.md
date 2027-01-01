@@ -19,28 +19,28 @@ When this skill is invoked:
 
 1. **Default behavior (no options):** Run both formatting check and Ameba analysis
    ```bash
-   crystal tool format --check src/ spec/
-   ameba src/ spec/
+   crystal tool format --check --exclude lib --exclude playground/lib --exclude website
+   crystal run lib/ameba/bin/ameba.cr -- ./src
    ```
 
 2. **With `--fix`:** Auto-fix formatting issues
    ```bash
-   crystal tool format src/ spec/
+   crystal tool format --exclude lib --exclude playground/lib --exclude website
    ```
 
 3. **With `--check`:** CI-compatible check mode
    ```bash
-   crystal tool format --check src/ spec/ && ameba src/ spec/
+   crystal tool format --check --exclude lib --exclude playground/lib --exclude website && crystal run lib/ameba/bin/ameba.cr -- ./src
    ```
 
 4. **With `--ameba`:** Run only Ameba static analysis
    ```bash
-   ameba src/ spec/
+   crystal run lib/ameba/bin/ameba.cr -- ./src
    ```
 
 5. **With `--format`:** Run only formatting
    ```bash
-   crystal tool format src/ spec/
+   crystal tool format --exclude lib --exclude playground/lib --exclude website
    ```
 
 ## Output Handling
@@ -54,4 +54,5 @@ When this skill is invoked:
 
 Ameba is configured via `.ameba.yml` in the project root:
 - Max cyclomatic complexity: 10
-- Excluded files: dev/ (performance_monitor, performance_reporter, dev_dashboard_component), demo_reporting
+- Excluded files: a list per rule of the files that broke it when CI started to run Ameba. New code follows every rule:
+  do not add a file to a list

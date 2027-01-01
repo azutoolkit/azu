@@ -4,9 +4,10 @@ description: Create custom error types for your Azu application.
 
 # Create custom errors
 
-An error is an `Azu::Response::Error`: an exception that is also a response. `Azu::Handler::Rescuer` catches it and
-writes it with its status, in the format the `Accept` header asks for. A subclass sets the title, the status
-(an `HTTP::Status`) and the list of messages through `super`, and the longer explanation in `@detail`.
+An error is an `Azu::Response::Error`: an exception that is also a response. The endpoint
+answers one raised in its `call`, and `Azu::Handler::Rescuer` one raised in a handler, with the error's status and in the
+format the `Accept` header asks for. A subclass sets the title, the status (an `HTTP::Status`) and the list of
+messages through `super`, and the longer explanation in `@detail`.
 
 ## Basic custom error
 
@@ -33,7 +34,8 @@ end
 
 ## Error with context
 
-Keep additional data on the error and expose it in the body by overriding `json`:
+Keep additional data on the error and expose it in the body by overriding `json`. Give it the optional argument shown
+here: an override without one is not called when the error is written for a request.
 
 ```crystal
 record FieldError, field : String, message : String
@@ -50,7 +52,7 @@ class ImportFailed < Azu::Response::Error
     @detail = "#{@rows.size} rows could not be imported"
   end
 
-  def json : String
+  def json(http_context : HTTP::Server::Context? = nil) : String
     {
       error:   detail,
       details: rows.map { |row| {field: row.field, message: row.message} },
@@ -119,7 +121,7 @@ module Errors
       @detail = message
     end
 
-    def json : String
+    def json(http_context : HTTP::Server::Context? = nil) : String
       {
         error: {
           code:    code,
@@ -167,7 +169,7 @@ module Errors
       super("Validation Failed", HTTP::Status::UNPROCESSABLE_ENTITY, "Validation failed", "VALIDATION_FAILED")
     end
 
-    def json : String
+    def json(http_context : HTTP::Server::Context? = nil) : String
       {
         error: {
           code:    code,
@@ -195,7 +197,7 @@ end
 
 ## Error responses
 
-Add request details to the body. `Rescuer` calls `to_s(context)` on the error, which sets the status and picks the
+Add request details to the body. Azu calls `to_s(context)` on the error, which sets the status and picks the
 format; override `json` for the JSON one and `json_content_type` if the body has its own media type:
 
 ```crystal
@@ -212,7 +214,7 @@ class ApiError < Azu::Response::Error
     super(title: message, status: status, errors: [] of String)
   end
 
-  def json : String
+  def json(http_context : HTTP::Server::Context? = nil) : String
     error = {
       code:      code,
       message:   detail,
@@ -230,8 +232,8 @@ end
 
 ## Error handler integration
 
-Custom errors need no handler of their own: `Rescuer`, part of the default stack, rescues every
-`Azu::Response::Error`, including yours.
+Custom errors need no handler of their own: an endpoint answers every `Azu::Response::Error` its `call` raises,
+including yours, and `Rescuer`, part of the default stack, those that handlers raise.
 
 ```crystal
 module MyApp

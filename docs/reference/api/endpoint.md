@@ -37,8 +37,9 @@ end
 
 ### HTTP method macros
 
-`get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `connect` and `trace` register the endpoint with the
-router of `Azu::App.default` when the struct is defined. A `get` route also answers `HEAD`.
+`get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `connect` and `trace` declare a route of the
+endpoint. The router of `Azu::App.default` takes the declared routes the next time it is read, at the latest when the
+app starts (see [Router](router.md#verb-macros)). A `get` route also answers `HEAD`.
 
 ```crystal
 struct NoContent
@@ -100,7 +101,8 @@ end
 ```
 
 {% hint style="warning" %}
-Each struct declares one route: the path is remembered per type for `Endpoint.path`, so give an endpoint one verb macro.
+A struct with several verb macros gets all their routes, but one path is remembered per type: `Endpoint.path` is the path
+of the last macro. Give an endpoint one verb macro when something links to it.
 {% endhint %}
 
 To register an endpoint on an app of your own instead, route it explicitly (see [Router](router.md)):
@@ -157,6 +159,7 @@ struct SearchEndpoint
     params.path             # Hash(String, String)
     params.form             # HTTP::Params
     params.files            # uploaded files
+    params.json             # String?, the body of a JSON request
     params.to_h             # Hash(String, String)
     Azu::Response::Empty.new
   end
@@ -389,7 +392,8 @@ end
 **Parameters:**
 - `*links : String` - values of `Link` headers
 
-It returns whether the hints were sent: only over [HTTP/2](../../how-to/deployment/enable-http2.md).
+It returns whether the hints were sent: only over [HTTP/2](../../how-to/deployment/enable-http2.md) and
+[HTTP/3](../../how-to/deployment/enable-http3.md).
 
 ### Path parameters
 
@@ -440,9 +444,10 @@ Class-level macros inside an `Azu::Endpoint` body configure its `Azu::RouteOptio
 | `require_mfa!(*amr, acr = nil)` / `require_mfa(*amr, acr = nil)` | Requires verified multi-factor authentication (and optionally specific `amr` method(s) and/or `acr` level); answers `403` with `code: "mfa_required"` and `WWW-Authenticate` when missing |
 | `require_challenge_response!` | Requires Authly challenge-response MFA (`Azu::Access.challenge_response`) |
 | `require_social!(*providers)` | Requires social login authentication, optionally restricted to one of `providers` (e.g. `:google`, `:github`) |
+| `humans_only!` / `agents_allowed!` / `require_delegation(*scopes)` | Refuses AI agents, invites them, or lets them in only for a person (see [Agents](agents.md#access-rules)) |
 | `requires(requirement)` | Combines an `Azu::Access::Requirement` into the endpoint's requirement |
 | `enrolment_exempt!(exempt = true)` | Exempts the endpoint from the enrolment gate (`principal.enrolment_pending?`) |
-| `csrf_exempt!(exempt = true)` | Exempts the endpoint from `Handler::CSRF` checks |
+| `csrf_exempt!(exempt = true)` | Exempts the endpoint from a CSRF check that runs on the router, such as [`csrf_guard`](../configuration/options.md#authentication-authorization-hygiene-and-observability). A `Handler::CSRF` in the handler array runs before the route is known: exempt a path there with [`CSRF.exempt`](../handlers/built-in.md) |
 | `audit(action = nil, *, critical = false, enabled = true)` | Configures structured audit logging for the endpoint |
 | `audit!(*, critical = false)` | Enables audit logging and derives `audit_action` from the endpoint's type name (e.g. `Queues::PurgeEndpoint` -> `"queues.purge"`) |
 | `no_audit!` | Disables audit logging on this endpoint (`audit: false`) |
@@ -486,6 +491,9 @@ struct AuditedActionEndpoint
 end
 ```
 
+An `around_action` wraps everything else: the `before_action`s in the order declared, `call`, then the `after_action`s. An
+`after_action` method takes the response or no argument.
+
 ### Principal, authorization, error, and halt helpers
 
 Available as private methods inside `call` and action hooks:
@@ -504,12 +512,13 @@ Available as private methods inside `call` and action hooks:
 | `auth_provider` | Returns the social / identity provider name (`"google"`, `"github"`, etc.) or `nil` |
 | `claims` / `authly_claims` / `authly_claims!` | Verified token claims (`Hash(String, JSON::Any)`, or `Authly::Claims` when `Authly` is loaded) |
 | `authorize!(requirement_or_kwargs)` | Checks `role:`, `roles:`, `permissions:`, `scopes:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`, etc. against `principal!` or raises `403` |
+| `authorize(record, Policy, :question?, hide: false)` / `allowed?(record, Policy, :question?)` | Ask an `Azu::Policy` about one record (see [Policies](auth.md#policies-azupolicy)) |
 | `unauthorized!(message, *, code, www_authenticate, details)` | Raises `401` (`Response::AuthenticationError`) |
 | `forbidden!(message, *, code, details)` | Raises `403` (`Response::AuthorizationError`) |
 | `not_found!(message, *, path, code, details)` | Raises `404` (`Response::NotFound`) |
 | `bad_request!(message, *, code, details)` | Raises `400` (`Response::BadRequest`) |
 | `conflict!(message, *, code, details)` | Raises `409` (`Response::Conflict`) |
-| `unprocessable!(field, message, *, code)` | Raises `422` (`Response::ValidationError`) |
+| `unprocessable!(field, message, *, code)` / `unprocessable!(message, *, code, details)` | Raises `422` (`Response::ValidationError`) |
 | `halt!(status = 200, body = "", headers = nil)` | Writes `status`, `headers`, and `body` immediately and short-circuits the action |
 
 ## See also

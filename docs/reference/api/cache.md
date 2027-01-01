@@ -96,18 +96,19 @@ store = Azu::Cache::RedisStore.new(
 A failing command is logged and swallowed: `get` returns `nil`, `set` / `delete` return `false`, `increment`
 returns `nil`. Through `Azu::CONFIG` use `cache_config.store = "redis"` and `cache_config.redis_url`. If the first
 connection check fails `cache_connection_retries` times (waiting `cache_connection_retry_delay` seconds, doubling
-each time, so 3 seconds of waiting with the defaults), the manager logs the failure and falls back to a disabled
-`NullStore`. Everything then behaves as a cache that never hits.
+each time, so 3 seconds of waiting with the defaults), the failure is logged and `Azu.cache` falls back to a disabled
+`NullStore`, a cache that never hits. Redis is then asked again in the background, at most every 30 seconds, when the
+cache is used; its first answer puts the Redis cache in place.
 {% endtab %}
 
 {% tab title="NullStore" %}
-Stores nothing. Used when caching is disabled or Redis is unavailable at startup.
+Stores nothing. Used when caching is disabled, or while Redis has not answered since the start.
 {% endtab %}
 {% endtabs %}
 
 ### Methods of `Azu.cache`
 
-On a disabled cache every method does nothing and returns `nil`, `false`, `0` or an empty hash. TTLs are `Time::Span`s; when none is
+On a disabled cache `fetch` runs its block every time and every other method does nothing and returns `nil`, `false`, `0` or an empty hash. TTLs are `Time::Span`s; when none is
 given, `cache_config.default_ttl` seconds apply.
 
 ### set
@@ -196,7 +197,7 @@ Azu.cache.increment("hits", 5)   # => 7
 Azu.cache.decrement("hits")      # => 6
 ```
 
-`increment(key, amount = 1, ttl = nil) : Int32?`. The amount is positional (there is no `by:`). The TTL is set
+`increment(key, amount = 1, ttl = nil) : Int32?`, and `decrement` with the same arguments. The amount is positional (there is no `by:`). The TTL is set
 when the counter is created; later calls do not renew it. For rate limiting use `Azu::Handler::Throttle`, which does
 not use the cache.
 
