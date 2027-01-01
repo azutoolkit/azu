@@ -51,8 +51,8 @@ prose of `src/pages/performance.html`.
 `{{shot name}}` in a page becomes a framed `<figure>` with the image, its size, alt text and caption from
 `lib/shots.mjs`; the files are in `src/assets/img/shots/`. Every one shows what the program printed: nothing is drawn
 by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 and azu 1.0 were used for `cli-new`, `cli-generate` and
-`cli-routes-doctor`; azu_cli 0.1.64 and azu 1.6.0 for the `cli-dev-*` and `dev-dashboard-*` ones, except
-`cli-dev-pipeline` and `dev-dashboard-pipeline`: azu_cli 0.1.70 and azu 1.6.2):
+`cli-routes-doctor`; azu_cli 0.1.64 and azu 1.6.0 for `cli-dev-commands`, `-build`, `-mailers` and `-features`; azu_cli 0.13.0
+and azu 1.46.0 for `cli-dev-overview`, `cli-dev-pipeline` and every `dev-dashboard-*`):
 
 1. Build the CLI (`shards build` in `azu_cli`) and put `bin/azu` on `PATH`. Use a clean `HOME` with a git identity,
    so the prompt reads `~` and `~/blog`.
@@ -67,12 +67,13 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    | `cli-routes-doctor` | 98x34 | `azu routes`, then `azu doctor` (after `azu db:setup`) |
    | `cli-dev-overview`, `-commands`, `-build`, `-mailers`, `-features` | 140x44 | `azu dev`; once the app runs, some requests with curl (pages, three form posts with their CSRF token, one 404); then the keys `x`, `d`, `m` and `F` (`p` for `cli-dev-pipeline`) |
 
-   Before `azu dev`, the blog gets mail and flags, so those panels have something to show: `azu` in `shard.yml`
-   set to `~> 1.6` and `shards update azu` (a new project pins `~> 1.0.4`, which has no `azu/mail`), then
+   Before `azu dev`, the blog gets mail and flags, so those panels have something to show:
    `azu generate mailer User welcome password_reset`, `azu generate feature new_checkout --percentage 25` and
    `azu generate feature beta_search`. By hand: `UserMailer.new.welcome("ada@example.com").deliver` in
    `Posts::CreateEndpoint#call`, `Azu::Features.enable :beta_search` at the end of `src/initializers/features.cr`, and
-   `MAIL_FROM="Blog <noreply@example.com>"` in `.env.development`.
+   `MAIL_FROM="Blog <noreply@example.com>"` in `.env.development`. For the Tools tabs: `azu generate model User name:string`,
+   `GET` and `POST /users` that answer JSON, and the task of `src/snippets/site/dev-task.cr` in `src/tasks/seed.cr`.
+   Send the requests once to warm the app up, clear the recorded numbers (the trash button), and send them again.
 
 3. Replay the bytes in xterm.js (`@xterm/xterm`; the first three also used `@xterm/addon-canvas`, which drew the
    later ones at the wrong scale and was left out for them; JetBrains Mono 15 px, background
@@ -80,10 +81,11 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
    the inline ones. Save as lossless WebP (Pillow: `lossless=True, method=6`).
 4. `dev-dashboard-overview`, `-database`, `-mail` and `-features`: while that `azu dev` runs, Playwright at 1440x920,
    `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard`, `/dev-dashboard#database`, `#mail` and
-   `#features`; WebP quality 90. `dev-dashboard-pipeline` is `/dev-dashboard#routes` at 1440x1240, taken once the
-   chart's `svg` is in the page. `dev-dashboard-cql`, `-rest` and `-tasks` (azu 1.28.0) are the same size on `#cql`, `#rest`
-   and `#tasks` of a small app: a `User` model on SQLite, `GET` and `POST /users` behind `Handler::CSRF`, and the task of
-   `src/snippets/site/dev-task.cr`. In this order: run the task, post `{"name": "Grace"}`, then run the snippet in the image.
+   `#features`; WebP quality 90. Take the overview within 30 seconds of the start: the heap grows while the app warms up, and
+   from the second memory sample on the page calls that a possible leak. `dev-dashboard-pipeline` is
+   `/dev-dashboard#routes/middleware` at 1440x1390, taken once the chart's `svg` is in the page. `dev-dashboard-tasks`,
+   `-rest` and `-cql` are the same size as the first ones, on `#tasks`, `#rest` and `#cql`, in this order: run the task, post
+   `{"name": "Grace"}`, then run the snippet in the image.
 5. Update `width`, `height`, `alt` and `caption` in `lib/shots.mjs`: the alt text and the captions quote numbers
    that are in the image.
 6. `joobqui-overview`, `-queues`, `-dead-letters` and `-workflow` (the JoobQ and JoobQUI pages) are the JoobQUI console from
@@ -111,7 +113,7 @@ by hand. To retake them (Crystal 1.22.1, Node with Playwright; azu_cli 0.1.62 an
     the app in Flint's `spec/e2e/app`, with the two servers of its `spec/e2e/lab.py`. The second one deploys the app's mode
     `bad-worker`.
 
-The files are 9 to 207 KB, about 3.2 MB together. Keep a new one under about 250 KB.
+The files are 9 to 207 KB, about 3.6 MB together. Keep a new one under about 250 KB.
 
 ## Deployment
 
