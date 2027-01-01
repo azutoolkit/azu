@@ -114,6 +114,16 @@ describe Azu::Dev::Example do
     example.mfa?.should be_true
   end
 
+  it "signs in with a role and a scope of every rule that must hold" do
+    config = Azu::Configuration.new
+    config.auth.enabled = true
+    config.router.get "/orders", RestClientSpecShop::ListEndpoint, requires: Azu::Access.role(:clerk, :boss) & Azu::Access.role(:staff) &
+                                                                             Azu::Access.any_permission(:a, :b) & Azu::Access.any_permission(:c)
+    example = Azu::Dev::Example.for("GET", "/orders", config) || raise "no example"
+    example.roles.should eq ["clerk", "staff"]
+    example.scopes.should eq ["a", "c"]
+  end
+
   it "puts the fields of a GET in the query, and gives every part of the path a value" do
     list = Azu::Dev::Example.for("GET", "/orders", app) || raise "no example"
     list.variants.first.body.should eq ""

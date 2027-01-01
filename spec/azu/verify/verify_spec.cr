@@ -27,6 +27,16 @@ module VerifySpec
     end
   end
 
+  struct AdminAndViewerEndpoint
+    include Azu::Endpoint(Azu::BareRequest, Done)
+    require_role :admin
+    require_role :viewer
+
+    def call : Done
+      Done.new
+    end
+  end
+
   struct AdminMfaEndpoint
     include Azu::Endpoint(Azu::BareRequest, Done)
     require_role :admin
@@ -211,6 +221,13 @@ describe Azu::Verify do
   describe "access.admin_mfa" do
     it "finds a route that needs a privileged role and not MFA, and a role above it" do
       VerifySpec.found("access.admin_mfa").sort.should eq ["GET /admin", "GET /owner"]
+    end
+
+    it "finds a privileged role that another required role follows" do
+      app = Azu::App.new
+      app.config.auth.enabled = true
+      app.routes { get "/both", VerifySpec::AdminAndViewerEndpoint }
+      VerifySpec.found("access.admin_mfa", app).should eq ["GET /both"]
     end
 
     it "follows the privileged roles of the configuration" do

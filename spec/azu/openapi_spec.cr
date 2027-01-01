@@ -1101,4 +1101,21 @@ describe "OpenAPI 3.1 auth requirements, route metadata, hygiene responses, and 
     post_users["x-enrolment-exempt"].should eq true
     post_users["security"][0]["bearerAuth"].as_a.map(&.as_s).should eq ["role:operator", "users:create"]
   end
+
+  it "lists the groups of rules that must each hold, and never as one list of alternatives" do
+    app = Azu::App.new
+    app.config.auth.enabled = true
+    app.config.auth.document_requirements_in_description = true
+    both = Azu::Access.role(:admin) & Azu::Access.role(:staff, :contractor) &
+           Azu::Access.any_permission(:a, :b) & Azu::Access.any_permission(:c) & Azu::Access.mfa(:otp) & Azu::Access.mfa(:hwk)
+    app.router.get "/users", OpenAPISpec::Users::ListEndpoint.new, requires: both
+
+    operation = JSON.parse(Azu::OpenAPI.document(app, OpenAPISpec.info).to_json)["paths"]["/users"]["get"]
+    operation["x-required-role-groups"].should eq JSON.parse(%([["admin"],["staff","contractor"]]))
+    operation["x-required-any-permission-groups"].should eq JSON.parse(%([["a","b"],["c"]]))
+    operation["x-required-amr-groups"].should eq JSON.parse(%([["otp"],["hwk"]]))
+    %w[x-required-role x-required-any-permissions x-required-amr].each { |key| operation[key]?.should be_nil }
+    operation["security"][0]["bearerAuth"].should eq JSON.parse(%(["role:admin","role:staff","a","b","c"]))
+    operation["description"].as_s.should contain "role `admin` and role in `staff`, `contractor`"
+  end
 end

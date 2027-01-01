@@ -93,11 +93,27 @@ On `HTTP::Server::Context`:
 | `Azu::Access.challenge_response` | `Access::Requirement` | Requires Authly challenge-response MFA (`mfa: true` and `amr` matching `"challenge_response"` or `"urn:ietf:params:oauth:grant-type:challenge"`) |
 | `Azu::Access.social(*providers)` | `Access::Requirement` | Requires social login authentication (`principal.social_authenticated?`), optionally constrained to one of `providers` (e.g. `:google`, `:github`) |
 | `Azu::Access.authenticated` | `Access::Requirement` | Requires an authenticated principal without a specific role or scope constraint |
-| `req_a & req_b` | `Access::Requirement` | Combines two requirements so both must hold |
+| `req_a & req_b` | `Access::Requirement` | Both must hold: `role(:admin) & role(:staff)` needs both roles, and `any_permission(:a) & any_permission(:b)` needs both permissions. To accept either, name them in one call: `role(:admin, :staff)`. The same goes for `amr`. Two different `acr` values, or provider lists with none in common, raise `ArgumentError`, since nobody could satisfy both |
 | `req.satisfied_by?(principal, role_hierarchy)` | `Bool` | Evaluates role, permission, scope, social, and MFA constraints against `principal` |
 
 `Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `scopes:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`) and composes in three layers:
 `scope_options.merge(endpoint.route_options).merge(call_site_options)`.
+
+Within one layer every access rule must hold, as with `&`: an endpoint with two `require_role` lines needs a role of each, and
+so does a route with both `requires:` and `role:`. Between layers, and between a parent endpoint class and its subclass:
+
+| Rule | The inner layer |
+|---|---|
+| Roles, `acr` | replaces the outer layer's when it sets its own |
+| Permissions, scopes, `any_permission`, MFA, `amr`, social providers, agent rules | adds to the outer layer's: both must hold |
+| `public: true` | clears every rule of the outer layers |
+
+Options on a verb inside the endpoint (`get "/x", role: :admin`) belong to the call-site layer: that role replaces the one of a
+`require_role` line.
+
+When several role rules must hold, the OpenAPI operation has `x-required-role-groups` (one list for each rule; one role of each
+list is needed) in place of `x-required-role`. `x-required-any-permission-groups` and `x-required-amr-groups` stand in for
+`x-required-any-permissions` and `x-required-amr` in the same way.
 
 ### Policies (`Azu::Policy`)
 

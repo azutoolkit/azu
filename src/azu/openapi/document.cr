@@ -158,20 +158,15 @@ module Azu::OpenAPI
     end
 
     private def apply_requirement_metadata!(object : Map, scopes : Array(Value), requirement : Access::Requirement, config : Configuration) : Nil
-      if role = requirement.role
-        scopes << "role:#{role}"
-        object["x-required-role"] = role
-      end
+      apply_role_metadata!(object, scopes, requirement.role_groups)
       unless requirement.all_permissions.empty?
         requirement.all_permissions.each { |perm| scopes << perm }
         object["x-required-permissions"] = requirement.all_permissions.map(&.as(Value))
       end
-      unless requirement.any_permissions.empty?
-        requirement.any_permissions.each { |perm| scopes << perm }
-        object["x-required-any-permissions"] = requirement.any_permissions.map(&.as(Value))
-      end
+      requirement.any_permissions.each { |perm| scopes << perm }
+      apply_any_of!(object, "x-required-any-permissions", "x-required-any-permission-groups", requirement.any_permission_groups)
       object["x-required-mfa"] = true if requirement.mfa?
-      object["x-required-amr"] = requirement.amr.map(&.as(Value)) unless requirement.amr.empty?
+      apply_any_of!(object, "x-required-amr", "x-required-amr-groups", requirement.amr_groups)
       requirement.acr.try { |acr| object["x-required-acr"] = acr }
       object["x-required-social"] = true if requirement.social?
       object["x-required-social-providers"] = requirement.auth_providers.map(&.as(Value)) unless requirement.auth_providers.empty?
@@ -181,6 +176,31 @@ module Azu::OpenAPI
       note = "Requires #{requirement.summary}."
       existing = object["description"]?.try(&.as?(String))
       object["description"] = existing ? "#{existing} #{note}" : note
+    end
+
+    # `x-required-role` is the first role that is enough. When several rules name roles, one of each is needed:
+    # `x-required-role-groups` lists them, and no single role is given.
+    private def apply_role_metadata!(object : Map, scopes : Array(Value), groups : Array(Array(String))) : Nil
+      groups.each { |group| scopes << "role:#{group.first}" }
+      if groups.size == 1
+        object["x-required-role"] = groups.first.first
+      elsif groups.size > 1
+        object["x-required-role-groups"] = group_values(groups)
+      end
+    end
+
+    # One list of alternatives goes under *key*. Several, where one of each is needed, go under *groups_key* instead: as
+    # one list they would read as alternatives.
+    private def apply_any_of!(object : Map, key : String, groups_key : String, groups : Array(Array(String))) : Nil
+      if groups.size == 1
+        object[key] = groups.first.map(&.as(Value))
+      elsif groups.size > 1
+        object[groups_key] = group_values(groups)
+      end
+    end
+
+    private def group_values(groups : Array(Array(String))) : Array(Value)
+      groups.map { |group| group.map(&.as(Value)).as(Value) }
     end
 
     # `x-agent-access`: whether AI agents may call the operation (`humans-only`, `delegated`, `allowed`), with the

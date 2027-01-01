@@ -40,8 +40,8 @@ module Azu
       end
 
       def initialize(endpoint : Catalog::Endpoint, schemas : OpenAPI::Map, requirement : Access::Requirement? = nil)
-        @roles = requirement.try(&.roles.first?).try { |role| [role] } || [] of String
-        @scopes = requirement.try { |rule| rule.all_permissions + rule.any_permissions.first(1) } || [] of String
+        @roles = requirement.try(&.role_groups.map(&.first).uniq!) || [] of String
+        @scopes = requirement.try { |rule| (rule.all_permissions + rule.any_permission_groups.map(&.first)).uniq! } || [] of String
         @mfa = requirement.try(&.mfa_requirement?) || false
         @access = endpoint.access
         @variants = [] of Variant

@@ -127,6 +127,10 @@ app.routes do
 end
 ```
 
+A role set by an inner layer replaces the scope's: `PurgeQueueEndpoint` needs `operator`, not `viewer`. Permissions, scopes, MFA
+and social providers add up instead, so those of the scope and of the endpoint must all hold. Rules in the same layer always
+add up: two `require_role` lines on one endpoint need both roles, and `allow_roles :operator, :admin` accepts either.
+
 ## 4. Integrate with Authly (`azutoolkit/authly`)
 
 Azu works directly with [Authly](https://github.com/azutoolkit/authly) for OAuth 2.0 and OpenID Connect:

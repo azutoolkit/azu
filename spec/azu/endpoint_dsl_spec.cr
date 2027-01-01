@@ -202,6 +202,46 @@ module EndpointDslSpecFixtures
     get "/admin/sibling"
   end
 
+  struct TwoRolesEndpoint
+    include Azu::Endpoint(Azu::Request, TextOut)
+
+    get "/two-roles"
+    require_role :billing
+    allow_roles :staff, :contractor
+
+    def call : TextOut
+      TextOut.new("two roles")
+    end
+  end
+
+  struct TwoRolesInActionEndpoint
+    include Azu::Endpoint(Azu::Request, TextOut)
+
+    get "/two-roles-in-action"
+
+    def call : TextOut
+      authorize!(role: :billing, roles: [:staff, :contractor])
+      TextOut.new("two roles")
+    end
+  end
+
+  struct TwoScopesEndpoint
+    include Azu::Endpoint(Azu::Request, TextOut)
+
+    get "/two-scopes"
+    require_any_scope "a", "b"
+    require_any_permission "c"
+
+    def call : TextOut
+      TextOut.new("two scopes")
+    end
+  end
+
+  class SubViewerEndpoint < BaseAdminEndpoint
+    get "/admin/sub-viewer"
+    require_role :viewer
+  end
+
   struct MockClaims
     getter payload : Hash(String, JSON::Any)
 
@@ -558,6 +598,51 @@ describe "Azu::Endpoint DSL, Action Hooks, and Conventions" do
       b2.should eq "base"
       h2["X-Base-Hook"]?.should eq "ran"
       h2["X-Sub-Hook"]?.should be_nil
+    end
+  end
+
+  describe "several rules on one endpoint, and layers of them" do
+    it "needs every rule of the endpoint, and lets an inner layer replace the role only" do
+      app = Azu::App.new
+      app.config.auth.enabled = true
+      app.config.auth.bearer({
+        "billing" => Azu::Auth::Identity.new("1", roles: ["billing"]),
+        "staff"   => Azu::Auth::Identity.new("2", roles: ["staff"]),
+        "both"    => Azu::Auth::Identity.new("3", roles: ["billing", "contractor"]),
+        "b"       => Azu::Auth::Identity.new("4", permissions: ["b"]),
+        "c"       => Azu::Auth::Identity.new("5", permissions: ["c"]),
+        "bc"      => Azu::Auth::Identity.new("6", permissions: ["b", "c"]),
+        "bcd"     => Azu::Auth::Identity.new("7", permissions: ["b", "c", "d"]),
+        "d"       => Azu::Auth::Identity.new("10", permissions: ["d"]),
+        "viewer"  => Azu::Auth::Identity.new("8", roles: ["viewer"]),
+        "admin"   => Azu::Auth::Identity.new("9", roles: ["admin"]),
+      })
+      app.routes do
+        endpoint EndpointDslSpecFixtures::TwoRolesEndpoint
+        endpoint EndpointDslSpecFixtures::TwoRolesInActionEndpoint
+        endpoint EndpointDslSpecFixtures::TwoScopesEndpoint
+        endpoint EndpointDslSpecFixtures::SubViewerEndpoint
+        scope "/scoped", role: :admin, any_permission: ["d"] do
+          endpoint EndpointDslSpecFixtures::TwoScopesEndpoint
+        end
+        scope "/relaxed", role: :admin do
+          endpoint EndpointDslSpecFixtures::SubViewerEndpoint
+        end
+        scope "/pooled", any_permission: ["d"] do
+          endpoint EndpointDslSpecFixtures::TwoScopesEndpoint
+        end
+      end
+      status = ->(path : String, token : String) { call_dsl_app(app, "GET", path, HTTP::Headers{"Authorization" => "Bearer #{token}"})[0] }
+
+      %w[billing staff both].map { |token| status.call("/two-roles", token) }.should eq [403, 403, 200]
+      %w[billing staff both].map { |token| status.call("/two-roles-in-action", token) }.should eq [403, 403, 200]
+      %w[b c bc].map { |token| status.call("/two-scopes", token) }.should eq [403, 403, 200]
+      %w[d bc bcd].map { |token| status.call("/pooled/two-scopes", token) }.should eq [403, 403, 200]
+      # The subclass's role replaces its parent's, and the scope's.
+      %w[viewer admin].map { |token| status.call("/admin/sub-viewer", token) }.should eq [200, 403]
+      %w[viewer admin].map { |token| status.call("/relaxed/admin/sub-viewer", token) }.should eq [200, 403]
+      # A layer that names no role keeps the scope's.
+      status.call("/scoped/two-scopes", "bcd").should eq 403
     end
   end
 

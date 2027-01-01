@@ -429,7 +429,8 @@ the prefix of the app it is mounted in: see [Template helpers](../templates/help
 
 ### Declarative security, hygiene, audit, and OpenAPI macros
 
-Class-level macros inside an `Azu::Endpoint` body configure its `Azu::RouteOptions` (inherited by subclasses and merged with `scope` and call-site options):
+Class-level macros inside an `Azu::Endpoint` body configure its `Azu::RouteOptions` (inherited by subclasses and merged with `scope` and call-site options). Access rules add up: two `require_role` lines need a
+role of each, while `allow_roles :a, :b` accepts either. See [how layers combine](auth.md#access-requirements-azuaccess-and-azurouteoptions):
 
 | Macro | Effect |
 |---|---|

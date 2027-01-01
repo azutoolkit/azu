@@ -300,6 +300,18 @@ describe Azu::Auth do
       end
     end
 
+    it "fails at boot for an unknown role in any of the rules that are combined" do
+      app = Azu::App.new
+      app.config.auth.enabled = true
+      app.config.auth.roles = [:viewer, :operator]
+      app.config.auth.authenticator = Azu::Auth::BearerAuthenticator.new({"t" => Azu::Auth::Identity.new("1", roles: ["viewer"])})
+      app.router.get "/super", AuthSpecGetEndpoint.new, requires: Azu::Access.role(:superadmin) & Azu::Access.role(:viewer)
+
+      expect_raises(Azu::Configuration::BootError, /Unknown role "superadmin"/) do
+        app.validate_pipeline!(app.default_handlers)
+      end
+    end
+
     describe "with a mounted app" do
       api = ->(role : Symbol) do
         Azu::App.new.tap do |app|

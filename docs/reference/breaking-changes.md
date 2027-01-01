@@ -14,6 +14,25 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
+**Access rules that are combined must all hold (security fix).** `a & b` on two `Azu::Access` requirements kept only the roles and
+the `acr` of `b`, and put the `any_permission`, `amr` and social provider lists together, so one entry of either was enough.
+The same happened to access macros repeated on an endpoint: of two `require_role` lines only the last counted. Every one now
+has to hold, and callers who got in with only one of them get `403`. Check these:
+
+- Repeated `require_role` or `allow_roles` on one endpoint, `&` between roles, and `requires:` or `roles:` next to `role:` in one call
+  need a role of each. If you meant either role, name them together: `allow_roles :editor, :admin`, or `Azu::Access.role(:editor, :admin)`.
+- Repeated `require_any_permission`, `require_any_scope`, `require_mfa!` with methods, and `require_social!` with providers
+  need one of each. This also holds between a `scope` and its routes, and between a parent endpoint and its subclass.
+- A role or an `acr` set by an endpoint, a subclass or a route still replaces that of the `scope` or the parent.
+- Two different `acr` values in one layer, or provider lists with none in common, raise `ArgumentError` where they are combined, while the app loads or its routes are registered: nobody
+  could satisfy both.
+- `Requirement#roles`, `#any_permissions` and `#amr` list every name mentioned. Code that decides with them should call
+  `satisfied_by?`, or read `role_groups`, `any_permission_groups` and `amr_groups`.
+- Where several lists must hold, the OpenAPI document has `x-required-role-groups`, `x-required-any-permission-groups` and
+  `x-required-amr-groups` in place of `x-required-role`, `x-required-any-permissions` and `x-required-amr`.
+
+See [Access requirements](api/auth.md#access-requirements-azuaccess-and-azurouteoptions).
+
 **A `validate` in a subclass no longer changes its parent.** The rules of a request contract were kept in one place for a
 class and all its subclasses, so the last `validate` for a field applied to every one of them, and `use` in a subclass
 registered the validator for the parent too. Each type now has its own. A subclass inherits its parent's rules, and a rule
