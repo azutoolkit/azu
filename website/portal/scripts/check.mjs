@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { BASE_PATH, DOCS_BASE as BASE, SITE_URL } from "../../lib/site.mjs"
 import { projects } from "../projects.mjs"
+import { pageAt } from "./routes.mjs"
 
 const portal = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const dist = join(portal, "dist")
@@ -65,9 +66,11 @@ for (const file of pages) {
     links++
     const [path, anchor] = href.startsWith("#") ? [from, href.slice(1)] : href.slice(BASE.length - 1).split("#")
     const target = decodeURI(path.replace(/\.html$/, ""))
-    const known = ids.get(target) || ids.get(target.replace(/\/$/, "")) || ids.get(`${target}/`)
+    const known = pageAt(ids, target)
     if (!known) {
-      if (!existsSync(join(dist, target))) problems.push(`${from}: link to missing page ${href}`)
+      const file = join(dist, target)
+      const slashed = target.endsWith("/") && ids.has(target.slice(0, -1))
+      if (!existsSync(file) || !statSync(file).isFile()) problems.push(`${from}: link to missing page ${href}${slashed ? " (it is there without the slash at the end)" : ""}`)
       continue
     }
     if (anchor && !known.has(decodeURIComponent(anchor))) problems.push(`${from}: link to missing anchor ${href}`)
