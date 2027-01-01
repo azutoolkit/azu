@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.46.2">
+<meta name="crystal_docs.project_version" content="1.47.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Templates - azu 1.46.2</title>
+  <title>Azu::Templates - azu 1.47.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.46.2
+        1.47.0
       </span>
     </div>
   </div>
@@ -2608,14 +2608,10 @@
   </h2>
 
   <p>Templates are used by Azu when rendering responses.</p>
-<p>Since many views render significant content, for example a
-whole HTML file, it is common to put these files into a particular
-directory, typically &quot;src/templates&quot;.</p>
-<p>This module provides conveniences for reading all files from a particular
-directory and embedding them into a single module. Imagine you have a directory with templates:</p>
-<p>Templates::Renderable will define a private function named <code><a href="../Azu/Templates.html#render%28template%3AString%2Cdata%3Dnil%29%3AString-instance-method">#render(template : String, data)</a></code> with
-one clause per file system template.</p>
-<pre><code class="language-crystal">render(template : <span class="t">String</span>, data)</code></pre>
+<p>The template set of a configuration (<code>config.templates</code>): the directories it searches (<code><a href="../Azu/Templates.html#path%3AArray%28String%29-instance-method">#path</a></code>, then <code><a href="../Azu/Templates.html#error_path%3AString-instance-method">#error_path</a></code>,
+then the built-in error pages), the Crinja environment that renders them, and whether templates are preloaded at
+boot or reloaded when they change. A type that includes <code><a href="../Azu/Templates/Renderable.html">Templates::Renderable</a></code> renders one with <code>view</code>:</p>
+<pre><code class="language-crystal">view <span class="s">&quot;users/show.jinja&quot;</span>, {<span class="s">&quot;name&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;Ada&quot;</span>}</code></pre>
 
 
 
@@ -2642,21 +2638,21 @@ one clause per file system template.</p>
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L21" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L15" target="_blank">
         azu/templates.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates/crinja_patches.cr#L152" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates/crinja_patches.cr#L152" target="_blank">
         azu/templates/crinja_patches.cr:152
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates/crinja_patches.cr#L485" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates/crinja_patches.cr#L485" target="_blank">
         azu/templates/crinja_patches.cr:485
       </a>
     
@@ -2678,7 +2674,7 @@ one clause per file system template.</p>
   <dl>
     
       <dt class="entry-const" id="BUILTIN">
-        <strong>BUILTIN</strong> = <code>{<span class="s">&quot;error.html&quot;</span> <span class="o">=&gt;</span> <span class="o">{{</span> read_file(<span class="s">&quot;/tmp/tmp.WkjlV4NEV8/azu/src/azu/templates/error.html&quot;</span>) }}, <span class="s">&quot;error_debug.html&quot;</span> <span class="o">=&gt;</span> <span class="o">{{</span> read_file(<span class="s">&quot;/tmp/tmp.WkjlV4NEV8/azu/src/azu/templates/error_debug.html&quot;</span>) }}}</code>
+        <strong>BUILTIN</strong> = <code>{<span class="s">&quot;error.html&quot;</span> <span class="o">=&gt;</span> <span class="o">{{</span> read_file(<span class="s">&quot;/tmp/tmp.rucvTLAXR6/azu/src/azu/templates/error.html&quot;</span>) }}, <span class="s">&quot;error_debug.html&quot;</span> <span class="o">=&gt;</span> <span class="o">{{</span> read_file(<span class="s">&quot;/tmp/tmp.rucvTLAXR6/azu/src/azu/templates/error_debug.html&quot;</span>) }}}</code>
       </dt>
       
       <dd class="entry-const-doc">
@@ -2701,7 +2697,7 @@ template: <code>{% autoescape false %}...{% endautoescape %}</code>.</p>
       
     
       <dt class="entry-const" id="SOURCE_DIRECTORY">
-        <strong>SOURCE_DIRECTORY</strong> = <code><span class="t">File</span>.join(<span class="s">&quot;/tmp/tmp.WkjlV4NEV8/azu/src/azu&quot;</span>, <span class="s">&quot;templates&quot;</span>)</code>
+        <strong>SOURCE_DIRECTORY</strong> = <code><span class="t">File</span>.join(<span class="s">&quot;/tmp/tmp.rucvTLAXR6/azu/src/azu&quot;</span>, <span class="s">&quot;templates&quot;</span>)</code>
       </dt>
       
     
@@ -2949,7 +2945,7 @@ template: <code>{% autoescape false %}...{% endautoescape %}</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L227" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L221" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2971,7 +2967,7 @@ template: <code>{% autoescape false %}...{% endautoescape %}</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L236" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L230" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3007,7 +3003,7 @@ has no inner extension and would not be escaped. With <code>enabled</code> every
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L222" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L216" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3028,7 +3024,7 @@ has no inner extension and would not be escaped. With <code>enabled</code> every
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L468" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L462" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3058,7 +3054,7 @@ has no inner extension and would not be escaped. With <code>enabled</code> every
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L244" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L238" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3080,7 +3076,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L242" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L236" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3101,7 +3097,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L260" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L254" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3122,7 +3118,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L473" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L467" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3143,7 +3139,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L81" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L75" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3164,7 +3160,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L86" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L80" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3185,7 +3181,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L305" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L299" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3201,7 +3197,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L150" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3217,7 +3213,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L158" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L152" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3233,7 +3229,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L254" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L248" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3254,7 +3250,7 @@ so it applies to preloaded templates too.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L323" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L317" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3278,7 +3274,7 @@ variables. Render fragments with <code><a href="../Azu/Templates.html#render%28t
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L286" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L280" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3294,7 +3290,7 @@ variables. Render fragments with <code><a href="../Azu/Templates.html#render%28t
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L157" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L151" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3310,7 +3306,7 @@ variables. Render fragments with <code><a href="../Azu/Templates.html#render%28t
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L249" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L243" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3333,7 +3329,7 @@ with <code>{{ }}</code> in it) would otherwise stop the boot. They are still fou
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L70" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L64" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3349,7 +3345,7 @@ with <code>{{ }}</code> in it) would otherwise stop the boot. They are still fou
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L72" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L66" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3371,7 +3367,7 @@ with <code>{{ }}</code> in it) would otherwise stop the boot. They are still fou
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L300" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L294" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3395,7 +3391,7 @@ render fragments should call this, not <code><a href="../Azu/Templates.html#load
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/templates.cr#L269" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/templates.cr#L263" target="_blank">View source</a>]
         
       </div>
     </div>

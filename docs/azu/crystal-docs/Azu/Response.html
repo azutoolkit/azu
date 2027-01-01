@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.46.2">
+<meta name="crystal_docs.project_version" content="1.47.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Response - azu 1.46.2</title>
+  <title>Azu::Response - azu 1.47.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.46.2
+        1.47.0
       </span>
     </div>
   </div>
@@ -2606,8 +2606,8 @@
   </h2>
 
   <p>A response is a message sent from a server to a client</p>
-<p><code><a href="../Azu.html">Azu</a>:<a href="../Azu/Response.html">Response</a></code> represents an interface for all Azu server responses. You can
-still use Crystal <code>HTTP::Response</code> class to generete response messages.</p>
+<p><code><a href="../Azu/Response.html">Azu::Response</a></code> represents an interface for all Azu server responses. You can
+still write to Crystal's <code><a href="../HTTP/Server/Response.html">HTTP::Server::Response</a></code> (<code>context.response</code>).</p>
 <p>The response <code>#status</code> and <code>#headers</code> must be configured before writing the response body.
 Once response output is written, changing the<code> #status</code> and <code>#headers</code> properties has no effect.</p>
 <h2><a id="defining-responses" class="anchor" href="#defining-responses">
@@ -2616,17 +2616,12 @@ Once response output is written, changing the<code> #status</code> and <code>#he
   </svg>
 </a>Defining Responses</h2>
 <pre><code class="language-crystal"><span class="k">module</span> <span class="t">MyApp</span>
-  <span class="k">class</span> <span class="t">Home</span><span class="t">::</span><span class="t">Page</span>
-    <span class="k">include</span> <span class="t">Response</span><span class="t">::</span><span class="t">Html</span>
+  <span class="k">struct</span> <span class="t">HomePage</span>
+    <span class="k">include</span> <span class="t">Azu</span><span class="t">::</span><span class="t">Response</span>
+    <span class="k">include</span> <span class="t">Azu</span><span class="t">::</span><span class="t">Templates</span><span class="t">::</span><span class="t">Renderable</span>
 
-    <span class="t">TEMPLATE_PATH</span> <span class="o">=</span> <span class="s">&quot;home/index.jinja&quot;</span>
-
-    <span class="k">def</span> <span class="m">html</span>
-      render <span class="t">TEMPLATE_PATH</span>, assigns
-    <span class="k">end</span>
-
-    <span class="k">def</span> <span class="m">assigns</span>
-      {
+    <span class="k">def</span> <span class="m">render</span>
+      view <span class="s">&quot;home/index.jinja&quot;</span>, {
         <span class="s">&quot;welcome&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;Hello World!&quot;</span>,
       }
     <span class="k">end</span>
@@ -2680,42 +2675,42 @@ Once response output is written, changing the<code> #status</code> and <code>#he
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response.cr#L38" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response.cr#L33" target="_blank">
         azu/response.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response/event_stream.cr#L3" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response/event_stream.cr#L3" target="_blank">
         azu/response/event_stream.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response/json.cr#L1" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response/json.cr#L1" target="_blank">
         azu/response/json.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response/negotiable.cr#L1" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response/negotiable.cr#L1" target="_blank">
         azu/response/negotiable.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response/not_acceptable.cr#L1" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response/not_acceptable.cr#L1" target="_blank">
         azu/response/not_acceptable.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response/stream.cr#L1" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response/stream.cr#L1" target="_blank">
         azu/response/stream.cr
       </a>
     
@@ -2790,7 +2785,7 @@ Once response output is written, changing the<code> #status</code> and <code>#he
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response.cr#L34" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2812,7 +2807,7 @@ Once response output is written, changing the<code> #status</code> and <code>#he
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/response.cr#L43" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/response.cr#L38" target="_blank">View source</a>]
         
       </div>
     </div>

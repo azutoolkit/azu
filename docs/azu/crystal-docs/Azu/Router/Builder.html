@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.46.2">
+<meta name="crystal_docs.project_version" content="1.47.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Router::Builder - azu 1.46.2</title>
+  <title>Azu::Router::Builder - azu 1.47.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.46.2
+        1.47.0
       </span>
     </div>
   </div>
@@ -2616,7 +2616,8 @@
   mount admin_app, at: <span class="s">&quot;/admin&quot;</span>
 <span class="k">end</span></code></pre>
 <p>Inside a <code><a href="../../Azu/Router/Builder.html#scope%28prefix%3APath%3D%22%22%2Coptions%3ARouteOptions%7CNil%3Dnil%2C%2A%2Aopts%2C%26%29%3ANil-instance-method">#scope</a></code> every path, including those of mounts, starts with the scope's prefix,
-and routes inherit any scope-level access or hygiene options unless they specify their own.</p>
+and routes inherit any scope-level hygiene options unless they specify their own. The scope's access rule holds
+for every route in it, next to the route's own: a route can ask for more, not for less. <code>public: true</code> opens one.</p>
 
 
 
@@ -2643,7 +2644,7 @@ and routes inherit any scope-level access or hygiene options unless they specify
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L17" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L18" target="_blank">
         azu/router/builder.cr
       </a>
     
@@ -2817,7 +2818,7 @@ and routes inherit any scope-level access or hygiene options unless they specify
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L19" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2849,7 +2850,7 @@ and routes inherit any scope-level access or hygiene options unless they specify
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2865,7 +2866,7 @@ and routes inherit any scope-level access or hygiene options unless they specify
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2893,7 +2894,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L48" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L49" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2909,7 +2910,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2925,7 +2926,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2941,7 +2942,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L79" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L80" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2962,7 +2963,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L84" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L85" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2978,7 +2979,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2994,7 +2995,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3010,7 +3011,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3026,7 +3027,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3042,7 +3043,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L67" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L68" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3058,7 +3059,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3074,7 +3075,7 @@ below this builder's prefix:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/router/builder.cr#L57" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/router/builder.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>

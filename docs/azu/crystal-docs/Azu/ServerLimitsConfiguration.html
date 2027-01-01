@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.46.2">
+<meta name="crystal_docs.project_version" content="1.47.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::ServerLimitsConfiguration - azu 1.46.2</title>
+  <title>Azu::ServerLimitsConfiguration - azu 1.47.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.46.2
+        1.47.0
       </span>
     </div>
   </div>
@@ -2607,8 +2607,7 @@
     Overview
   </h2>
 
-  <p>Configuration for file upload handling
-What the server does with a connection that is slow or one too many. Applied to the sockets the server accepts
+  <p>What the server does with a connection that is slow or one too many. Applied to the sockets the server accepts
 (<code><a href="../Azu/App.html#start%28handlers%3AArray%28HTTP%3A%3AHandler%29%7CNil%3Dnil%2C%2A%2Cdefaults%3ABool%3Dfalse%2Csignals%3ABool%3Dtrue%2Cteardown%3ABool%3Dtrue%29%3ANil-instance-method">App#start</a></code>; a server you bind yourself with <code>server.bind_tcp</code> has none of it).</p>
 <p>Over TLS the rules run on the decrypted request (<code><a href="../Azu/LimitedSSLSocket.html">LimitedSSLSocket</a></code>), the handshake included in <code><a href="../Azu/ServerLimitsConfiguration.html#header_timeout%3ATime%3A%3ASpan%7CNil-instance-method">#header_timeout</a></code>.</p>
 
@@ -2637,7 +2636,7 @@ What the server does with a connection that is slow or one too many. Applied to 
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L660" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L659" target="_blank">
         azu/configuration.cr
       </a>
     
@@ -2859,7 +2858,7 @@ What the server does with a connection that is slow or one too many. Applied to 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L706" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L705" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2875,7 +2874,7 @@ What the server does with a connection that is slow or one too many. Applied to 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L696" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L695" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2891,7 +2890,7 @@ What the server does with a connection that is slow or one too many. Applied to 
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L685" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L684" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2929,7 +2928,7 @@ client that sends them slowly, a byte at a time, is cut here however often it se
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L666" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L665" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2953,7 +2952,7 @@ client that sends them slowly, a byte at a time, is cut here however often it se
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L666" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L665" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2974,7 +2973,7 @@ client that sends them slowly, a byte at a time, is cut here however often it se
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L672" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L671" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2995,7 +2994,7 @@ client that sends them slowly, a byte at a time, is cut here however often it se
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L672" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L671" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3018,7 +3017,7 @@ lower: a limit above it would never engage, and <code>accept</code> would fail w
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L681" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L680" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3041,7 +3040,7 @@ lower: a limit above it would never engage, and <code>accept</code> would fail w
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L681" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L680" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3065,7 +3064,7 @@ turns the rule off.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L677" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L676" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3089,7 +3088,7 @@ turns the rule off.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L677" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L676" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3110,7 +3109,7 @@ turns the rule off.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L668" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L667" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3131,7 +3130,7 @@ turns the rule off.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L668" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L667" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3152,7 +3151,7 @@ turns the rule off.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L670" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L669" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3173,7 +3172,7 @@ turns the rule off.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/configuration.cr#L670" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/configuration.cr#L669" target="_blank">View source</a>]
         
       </div>
     </div>

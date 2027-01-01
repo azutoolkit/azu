@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.46.2">
+<meta name="crystal_docs.project_version" content="1.47.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>Azu::Access::Requirement - azu 1.46.2</title>
+  <title>Azu::Access::Requirement - azu 1.47.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.46.2
+        1.47.0
       </span>
     </div>
   </div>
@@ -2623,7 +2623,7 @@
   </h2>
   
     
-      <a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L17" target="_blank">
+      <a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L17" target="_blank">
         azu/auth/access.cr
       </a>
     
@@ -2690,7 +2690,7 @@
       <li class="entry-summary">
         <a href="#%26%28other%3ARequirement%29%3ARequirement-instance-method" class="signature"><strong>#&</strong>(other : Requirement) : Requirement</a>
         
-          <div class="summary"><p>Combines two requirements so both must hold.</p></div>
+          <div class="summary"><p>Both requirements: a caller must meet this one and <em>other</em>, so a combination is never looser than either.</p></div>
         
       </li>
     
@@ -2728,15 +2728,36 @@
       <li class="entry-summary">
         <a href="#amr%3AArray%28String%29-instance-method" class="signature"><strong>#amr</strong> : Array(String)</a>
         
+          <div class="summary"><p>Every method of the <code><a href="../../Azu/Access/Requirement.html#amr_groups%3AArray%28Array%28String%29%29-instance-method">#amr_groups</a></code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#amr_groups%3AArray%28Array%28String%29%29-instance-method" class="signature"><strong>#amr_groups</strong> : Array(Array(String))</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#any_permission_groups%3AArray%28Array%28String%29%29-instance-method" class="signature"><strong>#any_permission_groups</strong> : Array(Array(String))</a>
+        
       </li>
     
       <li class="entry-summary">
         <a href="#any_permissions%3AArray%28String%29-instance-method" class="signature"><strong>#any_permissions</strong> : Array(String)</a>
         
+          <div class="summary"><p>Every permission of the <code><a href="../../Azu/Access/Requirement.html#any_permission_groups%3AArray%28Array%28String%29%29-instance-method">#any_permission_groups</a></code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#auth_provider_groups%3AArray%28Array%28String%29%29-instance-method" class="signature"><strong>#auth_provider_groups</strong> : Array(Array(String))</a>
+        
       </li>
     
       <li class="entry-summary">
         <a href="#auth_providers%3AArray%28String%29-instance-method" class="signature"><strong>#auth_providers</strong> : Array(String)</a>
+        
+          <div class="summary"><p>Every provider of the <code><a href="../../Azu/Access/Requirement.html#auth_provider_groups%3AArray%28Array%28String%29%29-instance-method">#auth_provider_groups</a></code>.</p></div>
         
       </li>
     
@@ -2774,6 +2795,13 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#needed_roles%28role_hierarchy%3AArray%28String%29%3D%5B%5DofString%29%3AArray%28String%29-instance-method" class="signature"><strong>#needed_roles</strong>(role_hierarchy : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>) : Array(String)</a>
+        
+          <div class="summary"><p>The role each rule asks for first, without those that a higher one in <code>role_hierarchy</code> brings along.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#role%3AString%7CNil-instance-method" class="signature"><strong>#role</strong> : String | Nil</a>
         
           <div class="summary"><p>Primary required role (or <code>nil</code> when none was set).</p></div>
@@ -2788,7 +2816,16 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#role_groups%3AArray%28Array%28String%29%29-instance-method" class="signature"><strong>#role_groups</strong> : Array(Array(String))</a>
+        
+          <div class="summary"><p>The lists of which one entry is enough.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#roles%3AArray%28String%29-instance-method" class="signature"><strong>#roles</strong> : Array(String)</a>
+        
+          <div class="summary"><p>Every role that a rule names.</p></div>
         
       </li>
     
@@ -2866,7 +2903,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L35" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L39" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2897,13 +2934,15 @@
       
         <div class="doc">
           
-          <p>Combines two requirements so both must hold.</p>
+          <p>Both requirements: a caller must meet this one and <em>other</em>, so a combination is never looser than either. Of
+two lists of which one entry is enough (roles, <code><a href="../../Azu/Access/Requirement.html#any_permissions%3AArray%28String%29-instance-method">#any_permissions</a></code>, <code><a href="../../Azu/Access/Requirement.html#amr%3AArray%28String%29-instance-method">#amr</a></code>, <code><a href="../../Azu/Access/Requirement.html#auth_providers%3AArray%28String%29-instance-method">#auth_providers</a></code>) it takes an entry of
+each. Two different <code><a href="../../Azu/Access/Requirement.html#acr%3AString%7CNil-instance-method">#acr</a></code> values raise, since a caller has one.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L68" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L104" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2942,7 +2981,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L23" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2965,7 +3004,7 @@ person, or for an agent the rules let through.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L86" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L141" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2987,7 +3026,7 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L32" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3003,7 +3042,7 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L19" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L18" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3016,10 +3055,47 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
         <a class="method-permalink" href="#amr%3AArray%28String%29-instance-method">#</a>
       </div>
       
+        <div class="doc">
+          
+          <p>Every method of the <code><a href="../../Azu/Access/Requirement.html#amr_groups%3AArray%28Array%28String%29%29-instance-method">#amr_groups</a></code>.</p>
+        </div>
+      
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L22" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L75" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="amr_groups:Array(Array(String))-instance-method">
+      <div class="signature">
+        
+        def <strong>amr_groups</strong> : Array(Array(String))
+
+        <a class="method-permalink" href="#amr_groups%3AArray%28Array%28String%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L27" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="any_permission_groups:Array(Array(String))-instance-method">
+      <div class="signature">
+        
+        def <strong>any_permission_groups</strong> : Array(Array(String))
+
+        <a class="method-permalink" href="#any_permission_groups%3AArray%28Array%28String%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3032,10 +3108,31 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
         <a class="method-permalink" href="#any_permissions%3AArray%28String%29-instance-method">#</a>
       </div>
       
+        <div class="doc">
+          
+          <p>Every permission of the <code><a href="../../Azu/Access/Requirement.html#any_permission_groups%3AArray%28Array%28String%29%29-instance-method">#any_permission_groups</a></code>.</p>
+        </div>
+      
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L20" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L70" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="auth_provider_groups:Array(Array(String))-instance-method">
+      <div class="signature">
+        
+        def <strong>auth_provider_groups</strong> : Array(Array(String))
+
+        <a class="method-permalink" href="#auth_provider_groups%3AArray%28Array%28String%29%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L28" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3048,10 +3145,15 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
         <a class="method-permalink" href="#auth_providers%3AArray%28String%29-instance-method">#</a>
       </div>
       
+        <div class="doc">
+          
+          <p>Every provider of the <code><a href="../../Azu/Access/Requirement.html#auth_provider_groups%3AArray%28Array%28String%29%29-instance-method">#auth_provider_groups</a></code>.</p>
+        </div>
+      
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L80" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3072,7 +3174,7 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L34" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3111,7 +3213,7 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L21" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L19" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3132,7 +3234,7 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L63" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L97" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3153,7 +3255,28 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L136" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L182" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="needed_roles(role_hierarchy:Array(String)=[]ofString):Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>needed_roles</strong>(role_hierarchy : Array(String) = <span class="o">[]</span> <span class="k">of</span> <span class="t">String</span>) : Array(String)
+
+        <a class="method-permalink" href="#needed_roles%28role_hierarchy%3AArray%28String%29%3D%5B%5DofString%29%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The role each rule asks for first, without those that a higher one in <code>role_hierarchy</code> brings along.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L90" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3174,7 +3297,7 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L58" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L85" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3195,7 +3318,29 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L116" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L171" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="role_groups:Array(Array(String))-instance-method">
+      <div class="signature">
+        
+        def <strong>role_groups</strong> : Array(Array(String))
+
+        <a class="method-permalink" href="#role_groups%3AArray%28Array%28String%29%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The lists of which one entry is enough. Each rule that was combined keeps its own list, and a caller must
+match an entry of every one of them.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L25" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3208,10 +3353,15 @@ may call it, which matters with <code>c.auth.agents = :opt_in</code>), or nil (n
         <a class="method-permalink" href="#roles%3AArray%28String%29-instance-method">#</a>
       </div>
       
+        <div class="doc">
+          
+          <p>Every role that a rule names. With several <code><a href="../../Azu/Access/Requirement.html#role_groups%3AArray%28Array%28String%29%29-instance-method">#role_groups</a></code>, a caller needs one of each.</p>
+        </div>
+      
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3234,7 +3384,7 @@ holding a role at or above a required role's index satisfies the role check.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L111" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L166" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3250,7 +3400,7 @@ holding a role at or above a required role's index satisfies the role check.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L24" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L21" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3271,7 +3421,7 @@ holding a role at or above a required role's index satisfies the role check.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/azutoolkit/azu/blob/v1.46.2/src/azu/auth/access.cr#L151" target="_blank">View source</a>]
+          [<a href="https://github.com/azutoolkit/azu/blob/v1.47.0/src/azu/auth/access.cr#L195" target="_blank">View source</a>]
         
       </div>
     </div>

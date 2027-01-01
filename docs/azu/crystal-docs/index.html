@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="1.46.2">
+<meta name="crystal_docs.project_version" content="1.47.0">
 <meta name="crystal_docs.project_name" content="azu">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="azu">
-  <title>azu 1.46.2</title>
+  <title>azu 1.47.0</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        1.46.2
+        1.47.0
       </span>
     </div>
   </div>
@@ -2805,8 +2805,10 @@ puts <span class="t">Azu</span><span class="t">::</span><span class="t">OpenAPI<
 | Responses | Content negotiation, streaming and server-sent events, error classes and pages | <a href="docs/reference/api/response.md">Response</a>, <a href="docs/reference/api/streaming.md">Streaming</a> |
 | Real-time | Channels, <code>PubSub</code> (memory or Redis), presence, Spark live views | <a href="docs/reference/api/channel.md">Channel</a>, <a href="docs/reference/api/presence.md">Presence</a>, <a href="docs/explanation/spark-live-views.md">Spark</a> |
 | Templates | Jinja (Crinja), preloaded at boot outside development, form, link, asset, date, number, HTML and i18n helpers | <a href="docs/reference/templates/helpers.md">Helpers</a> |
-| Security | CSRF, security headers, CORS, throttling, IP spoofing guard, session seam, secrets | <a href="docs/reference/handlers/built-in.md">Handlers</a>, <a href="docs/reference/configuration/env.md">Env</a> |
-| Operations | Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown | <a href="docs/reference/api/cache.md">Cache</a>, <a href="docs/how-to/deployment/graceful-shutdown.md">Shutdown</a> |
+| Security | Authentication, access rules and policies, CSRF, security headers, CORS, throttling, IP spoofing guard, session seam, secrets | <a href="docs/reference/api/auth.md">Auth</a>, <a href="docs/reference/handlers/built-in.md">Handlers</a>, <a href="docs/reference/configuration/env.md">Env</a> |
+| Mail, files and jobs | Mailers and inbound mail (<em>opt-in</em> <code>azu/mail</code>, <code>azu/mailbox</code>), files on disk, S3 or Google Cloud Storage (<em>opt-in</em> <code>azu/storage</code>), a JoobQ bridge (<em>opt-in</em> <code>azu/joobq</code>) | <a href="docs/reference/api/mail.md">Mail</a>, <a href="docs/reference/api/storage.md">Storage</a>, <a href="docs/reference/api/joobq-bridge.md">Jobs</a> |
+| AI | Endpoints as MCP tools (<em>opt-in</em> <code>azu/mcp</code>), agents as principals, typed answers from a model (<em>opt-in</em> <code>azu/ai</code>), durable runs with approvals (<em>opt-in</em> <code>azu/runs</code>) | <a href="docs/reference/api/mcp.md">MCP tools</a>, <a href="docs/reference/api/ai.md">AI</a>, <a href="docs/reference/api/runs.md">Runs</a> |
+| Operations | Memory and Redis cache, static files, compression, health check, request ids, graceful shutdown, HTTP/2 (<em>opt-in</em> <code>azu/http2</code>) | <a href="docs/reference/api/cache.md">Cache</a>, <a href="docs/how-to/deployment/graceful-shutdown.md">Shutdown</a> |
 | Testing and docs | Test client (<em>opt-in</em> <code>azu/testing</code>), OpenAPI 3.1 from your contracts | <a href="docs/reference/api/testing.md">Testing</a>, <a href="docs/reference/api/openapi.md">OpenAPI</a> |
 | Development | Dashboard (<em>opt-in</em> <code>azu/dev</code>), SQL and N+1 insight (<em>opt-in</em> <code>azu/cql</code>), <code>.env</code> loading (<code>Azu::Env.load_all</code>, which generated apps call before <code>require &quot;azu&quot;</code>), the <a href="https://github.com/azutoolkit/azu_cli">CLI</a> | <a href="docs/reference/api/cql-bridge.md">CQL bridge</a>, <a href="docs/reference/configuration/env.md">Azu::Env</a> |</p>
 <h2><a id="performance" class="anchor" href="#performance">
@@ -2864,7 +2866,7 @@ puts <span class="t">Azu</span><span class="t">::</span><span class="t">OpenAPI<
 <li><strong>Looking something up?</strong> <a href="docs/README.md#reference">Reference</a>.</li>
 <li><strong>Want the why?</strong> <a href="docs/README.md#concepts">Concepts</a>, starting with <a href="docs/explanation/features.md">Everything in the box</a>.</li>
 <li><strong>Want running code?</strong> <a href="docs/examples.md">Examples</a>: the apps in <code>playground/</code> and how to start them.</li>
-<li><strong>Upgrading?</strong> <a href="docs/how-to/migrate-to-0.6.md">Migrate to 0.6</a> and <a href="docs/reference/breaking-changes.md">breaking changes</a>.</li>
+<li><strong>Upgrading?</strong> <a href="docs/how-to/migrate-to-1.0.md">Migrate to 1.0</a>, <a href="docs/how-to/migrate-to-0.6.md">Migrate to 0.6</a> and <a href="docs/reference/breaking-changes.md">breaking changes</a>.</li>
 </ul>
 <h2><a id="status-and-compatibility" class="anchor" href="#status-and-compatibility">
   <svg class="octicon-link" aria-hidden="true">
