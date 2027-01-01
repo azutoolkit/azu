@@ -396,16 +396,37 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     await write.getByLabel("From").fill("Ada <ada@example.com>");
     await write.getByLabel("To").fill("help@example.com");
     await write.getByLabel("Subject").fill("Fail");
-    await write.getByLabel("Text").fill("Hello");
+    await write.getByLabel("Text").fill("Hello\n".repeat(20));
     await refresh();
     assert.equal(await write.getByLabel("Subject").inputValue(), "Fail", "a refresh emptied the mail");
+    // A refresh follows each result and draws the panel anew. A click while it does is lost, so each step waits for it.
+    const outdate = () => mailbox.evaluate((el) => { el.dataset.old = ""; });
+    const refreshed = () => page.locator("#panel-mailbox:not([data-old])").waitFor();
+    const answers = async (button, answer) => {
+      await outdate();
+      await button.click();
+      await result.getByText(answer).waitFor();
+      await refreshed();
+    };
+    // Here one comes while the next subject is being typed
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    const isBoard = (url) => url.pathname === new URL(board).pathname;
+    await page.route(isBoard, async (route) => { await held; await route.continue(); });
     await write.getByRole("button", { name: "Receive it" }).click();
     await result.getByText("Exception: <b>no</b> ticket").waitFor();
-    await write.getByLabel("Subject").fill("Hello");
-    await write.getByRole("button", { name: "Receive it" }).click();
-    await result.getByText("delivered by ToolsApp::SupportMailbox").waitFor();
-    await mailbox.getByRole("button", { name: "Run mail 1" }).click();
-    await result.getByText("Mail 1 failed in ToolsApp::SupportMailbox").waitFor();
+    await write.getByLabel("Subject").fill("Hel?");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await write.getByLabel("Text").evaluate((el) => { el.scrollTop = 40; });
+    await outdate();
+    release();
+    await refreshed();
+    await page.keyboard.type("lo");
+    assert.equal(await write.getByLabel("Subject").inputValue(), "Hello", "a refresh took the focus or the selection from the mail being written");
+    assert.equal(await write.getByLabel("Text").evaluate((el) => el.scrollTop), 40, "a refresh scrolled the mail back to its start");
+    await page.unroute(isBoard);
+    await answers(write.getByRole("button", { name: "Receive it" }), "delivered by ToolsApp::SupportMailbox");
+    await answers(mailbox.getByRole("button", { name: "Run mail 1" }), "Mail 1 failed in ToolsApp::SupportMailbox");
     await mailbox.getByText("Or paste a whole message").click();
     const paste = mailbox.locator('form[data-form="mailbox"]').last();
     // A server of the sender's: the browser announces what the policy stops too, so what arrives is what counts
@@ -415,8 +436,7 @@ const COMMAND = process.env.TOOLS_SERVER_CMD || "crystal run spec/browser/tools_
     const theirs = `http://127.0.0.1:${sender.address().port}`;
     await paste.getByLabel("Message").fill("To: help@example.com\nSubject: <img src=x onerror=\"document.title='owned'\">\nMIME-Version: 1.0\nContent-Type: text/html\n\n"
       + `<h1>Dear you</h1><script>top.document.title="owned"</script><img src="${theirs}/seen.gif"><meta http-equiv="refresh" content="0;url=${theirs}/gone">`);
-    await paste.getByRole("button", { name: "Receive it" }).click();
-    await result.getByText("Mail 3: delivered").waitFor();
+    await answers(paste.getByRole("button", { name: "Receive it" }), "Mail 3: delivered");
     await result.getByRole("link", { name: "Open it" }).click();
     await page.frameLocator("iframe").getByRole("heading", { name: "Dear you" }).waitFor();
     await page.waitForTimeout(500);

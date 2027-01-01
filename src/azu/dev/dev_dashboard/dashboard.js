@@ -568,12 +568,14 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const next = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (!force && userBusy()) { workflows.news(next); return; }
+      const focused = document.activeElement;
+      const scrolled = [];
       $$('[data-live]').forEach((el) => {
         const fresh = next.getElementById(el.id);
         if (!fresh) return;
         const clone = document.importNode(fresh, true);
-        const scrolled = $$('[data-keep], [data-keep] *', el).filter((node) => node.scrollTop || node.scrollLeft)
-          .map((node) => [node, node.scrollLeft, node.scrollTop]);
+        $$('[data-keep], [data-keep] *', el).filter((node) => node.scrollTop || node.scrollLeft)
+          .forEach((node) => scrolled.push([node, node.scrollLeft, node.scrollTop]));
         $$('[data-keep]', clone).forEach((node) => {
           const kept = document.getElementById(node.id);
           if (kept) node.replaceWith(kept); // moved, with what was typed and shown in it
@@ -586,13 +588,16 @@
         const follow = workflows.keep(clone);
         el.replaceWith(clone);
         follow();
-        scrolled.forEach(([node, left, top]) => { node.scrollLeft = left; node.scrollTop = top; }); // lost on the way
       });
       database.refreshed();
       cql.start();
       rest.start();
       showParts();
       selectTab(state.tab, { hash: false });
+      // What is kept lost its focus and its scroll offset when it was moved: what is typed next would go nowhere. Given
+      // back only here, as the new markup comes with the first tab open, and what is hidden takes neither.
+      if (focused?.isConnected && focused !== document.activeElement) focused.focus({ preventScroll: true });
+      scrolled.forEach(([node, left, top]) => { node.scrollLeft = left; node.scrollTop = top; });
       syncToggles();
       applyFilters();
       workflows.start();
