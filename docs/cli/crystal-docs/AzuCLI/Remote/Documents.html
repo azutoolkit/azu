@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.13.0">
+<meta name="crystal_docs.project_version" content="0.14.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Remote::Documents - azu_cli 0.13.0</title>
+  <title>AzuCLI::Remote::Documents - azu_cli 0.14.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.13.0
+        0.14.0
       </span>
     </div>
   </div>
@@ -2958,6 +2958,15 @@
       </dt>
       
     
+      <dt class="entry-const" id="ENTRY">
+        <strong>ENTRY</strong> = <code><span class="s">&quot;azu-dashboard-entry&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>What a person signs for themselves where nobody has to approve.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="HIDDEN">
         <strong>HIDDEN</strong> = <code>{<span class="s">&#39;\u00AD&#39;</span>..<span class="s">&#39;\u00AD&#39;</span>, <span class="s">&#39;͏&#39;</span>..<span class="s">&#39;͏&#39;</span>, <span class="s">&#39;\u061C&#39;</span>..<span class="s">&#39;\u061C&#39;</span>, <span class="s">&#39;ᅟ&#39;</span>..<span class="s">&#39;ᅠ&#39;</span>, <span class="s">&#39;឴&#39;</span>..<span class="s">&#39;឵&#39;</span>, <span class="s">&#39;᠋&#39;</span>..<span class="s">&#39;᠏&#39;</span>, <span class="s">&#39;\u200B&#39;</span>..<span class="s">&#39;\u200F&#39;</span>, <span class="s">&#39;\u202A&#39;</span>..<span class="s">&#39;\u202E&#39;</span>, <span class="s">&#39;\u2060&#39;</span>..<span class="s">&#39;\u206F&#39;</span>, <span class="s">&#39;⠀&#39;</span>..<span class="s">&#39;⠀&#39;</span>, <span class="s">&#39;ㅤ&#39;</span>..<span class="s">&#39;ㅤ&#39;</span>, <span class="s">&#39;︀&#39;</span>..<span class="s">&#39;️&#39;</span>, <span class="s">&#39;\uFEFF&#39;</span>..<span class="s">&#39;\uFEFF&#39;</span>, <span class="s">&#39;ﾠ&#39;</span>..<span class="s">&#39;ﾠ&#39;</span>, <span class="s">&#39;￰&#39;</span>..<span class="s">&#39;\uFFFB&#39;</span>, <span class="s">&#39;󠀀&#39;</span>..<span class="s">&#39;󠿿&#39;</span>}</code>
       </dt>
@@ -3040,6 +3049,13 @@
     
       <li class="entry-summary">
         <a href="#encode%28value%3AString%7CBytes%29%3AString-class-method" class="signature"><strong>.encode</strong>(value : String | Bytes) : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#entry%28url%3AString%2Creason%3AString%2Cticket%3AString%7CNil%2Cminutes%3AInt32%2Cjkt%3AString%2Cnow%3ATime%29%3AString-class-method" class="signature"><strong>.entry</strong>(url : String, reason : String, ticket : String | Nil, minutes : Int32, jkt : String, now : Time) : String</a>
+        
+          <div class="summary"><p>Lets the key <em>jkt</em> look at the deployment at <em>url</em>.</p></div>
         
       </li>
     
@@ -3181,6 +3197,25 @@ break them into lines. The last dot says that nothing is missing. Of several tex
 
         <a class="method-permalink" href="#encode%28value%3AString%7CBytes%29%3AString-class-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="entry(url:String,reason:String,ticket:String|Nil,minutes:Int32,jkt:String,now:Time):String-class-method">
+      <div class="signature">
+        
+        def self.<strong>entry</strong>(url : String, reason : String, ticket : String | Nil, minutes : Int32, jkt : String, now : Time) : String
+
+        <a class="method-permalink" href="#entry%28url%3AString%2Creason%3AString%2Cticket%3AString%7CNil%2Cminutes%3AInt32%2Cjkt%3AString%2Cnow%3ATime%29%3AString-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Lets the key <em>jkt</em> look at the deployment at <em>url</em>.</p>
+        </div>
       
       <br/>
       <div>

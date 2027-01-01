@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Crystal Docs 1.21.0">
-<meta name="crystal_docs.project_version" content="0.13.0">
+<meta name="crystal_docs.project_version" content="0.14.0">
 <meta name="crystal_docs.project_name" content="azu_cli">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="azu_cli">
-  <title>AzuCLI::Remote::Tunnel - azu_cli 0.13.0</title>
+  <title>AzuCLI::Remote::Tunnel - azu_cli 0.14.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.13.0
+        0.14.0
       </span>
     </div>
   </div>
@@ -2964,7 +2964,7 @@ not a port: other users of this machine could reach a port.</p>
       
     
       <dt class="entry-const" id="WAIT">
-        <strong>WAIT</strong> = <code><span class="n">2</span>.minutes</code>
+        <strong>WAIT</strong> = <code><span class="n">5</span>.minutes</code>
       </dt>
       
     
@@ -3131,7 +3131,8 @@ not a port: other users of this machine could reach a port.</p>
       
         <div class="doc">
           
-          <p>Forwarding is all it may do: no command, terminal, agent or shared connection.</p>
+          <p>Forwarding is all it may do: no command, terminal, agent or shared connection. About a host nobody went to before ssh asks the
+person, on the terminal and with the fingerprint; one whose key has changed it refuses, whatever <code>~/.ssh/config</code> says.</p>
         </div>
       
       <br/>

@@ -103039,68 +103039,65 @@ of its own it cannot start until the console answers.
 <!-- https://azutoolkit.org/docs/vintage/how-to/operate/look-at-production -->
 # Look at production
 
-The dashboard you know from development (requests, traces, SQL, errors) also opens on a deployed Vintage, to one
-person, for a limited time, after **somebody else approved** it. It is off until you turn it on, read-only, and
-answers only on the machine or in the container Vintage runs in.
+The dashboard you know from development (requests, traces, SQL, errors) also opens on a deployed Vintage, for the
+people you list. It is off until you list somebody, read-only, and answers only on the machine or in the container
+Vintage runs in.
 
-It is azu's remote dashboard: [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production)
-explains how an approval is checked.
+You need SSH into that place, an Ed25519 SSH key, and the azu CLI, 0.14.0 or later.
 
-## Before you start
+## The first time
 
-- **Two people**, each with an Ed25519 SSH key. Nobody approves their own request.
-- **The azu CLI**, 0.13.0 or later, on both machines.
-- **SSH into the place where the web process runs.** The listener is on `127.0.0.1:7070` there. With Docker that is
-  inside the container: an SSH server on the machine outside does not reach it. On Render it is
-  [the service's own SSH address](/vintage/how-to/install/deploy-on-render#open-a-shell).
-- **One plain `ssh` to that place, done once**, to compare and accept its host key. `azu connect` refuses a server
-  whose key nobody has accepted.
+Say where the web process runs:
+
+```bash
+azu connect deploy@vintage-1.example.com
+```
+
+Compare the fingerprint it shows with the one your host publishes, and answer `yes`. The command then prints the one
+variable Vintage needs, with your public key in it:
+
+```bash
+REMOTE_DASHBOARD_PEOPLE="ana ssh-ed25519 AAAA..."
+```
+
+Give it to the web process and restart it. Several people are separated by `;`.
+
+- **On Render** use [the service's own SSH address](/vintage/how-to/install/deploy-on-render#open-a-shell), and set the variable
+  under **Environment**.
+- **With Docker** the listener is inside the container: an SSH server on the machine outside does not reach it, and the
+  image has none of its own.
 
 ::: warning
 Never publish port 7070, and never route a public address to it.
 :::
 
-## Name the people
-
-Each of them runs one of these and sends you the line it prints. It is no secret.
+## Look
 
 ```bash
-azu connect --setup
+azu connect vintage
 ```
 
-```bash
-azu approve --setup
-```
+It asks why, signs with your SSH key, and opens the browser. **Ctrl-C** ends the visit, and so does its time: an hour,
+or what you say with `--minutes`.
 
-## Turn it on
+## Who can get in
 
-Give the web process these variables and restart it:
-
-```bash
-REMOTE_DASHBOARD_ENABLED=true
-REMOTE_DASHBOARD_URL=https://vintage.example.com
-REMOTE_DASHBOARD_ASKERS="ana ssh-ed25519 AAAA..."
-REMOTE_DASHBOARD_APPROVERS="sam ssh-ed25519 AAAA..."
-```
-
-`REMOTE_DASHBOARD_URL` is the name an approval is given for: use another one for each deployment. Several people are
-separated by `;`. Vintage refuses to start with the dashboard on and nobody to approve, and the log says why.
+Whoever has SSH to the web process and a key on the list, without asking anybody.
 
 ::: danger
-Whoever can change these variables can let themselves in. They can already read Vintage's secrets, so this adds
+Whoever can change Vintage's variables can put themselves on the list. They can already read its secrets, so this adds
 nothing new to guard, but keep that group small.
 :::
 
-## Look
-
-Whoever wants to look gives the SSH host of the web process, and sends the printed request to an approver:
+To have a second person agree to each visit, name who may approve:
 
 ```bash
-azu connect vintage-production --reason "Reviews open slowly" --minutes 30
+REMOTE_DASHBOARD_APPROVERS="sam ssh-ed25519 AAAA..."
 ```
 
-The approver runs `azu approve`, pastes the request, reads it, signs it and sends the answer back. Pasted into the
-waiting command, it opens the dashboard in the browser. **Ctrl-C** ends the visit.
+`azu connect` then prints a request to send to one of them, who reads and signs it with `azu approve`. Nobody approves
+their own. [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production)
+has the details.
 
 ## What it shows
 
@@ -103111,7 +103108,7 @@ waiting command, it opens the dashboard in the browser. **Ctrl-C** ends the visi
   internal.
 - **Nothing to change.** Every page is read-only.
 
-A deploy or a restart ends the visit; `azu connect` opens it again while the approval lasts.
+A deploy or a restart ends the visit; run `azu connect` again.
 
 ## Who has looked
 
@@ -103123,12 +103120,13 @@ SELECT created_at, person, approver, reason, ticket, ended_at, ended_because
 FROM dashboard_sessions ORDER BY id DESC LIMIT 20;
 ```
 
-`ended_at` stays empty while a visit lasts, and for good when the process was killed during one. Nothing deletes
-these rows.
+`approver` is the person themselves when nobody had to approve. `ended_at` stays empty while a visit lasts, and for good
+when the process was killed during one. Nothing deletes these rows.
 
 ## Turn it off
 
-Remove `REMOTE_DASHBOARD_ENABLED` and restart. Every visit ends with the old process.
+Remove `REMOTE_DASHBOARD_PEOPLE`, or set `REMOTE_DASHBOARD_ENABLED=false`, and restart. Every visit ends with the old
+process.
 
 ## See also
 
@@ -103468,11 +103466,11 @@ Optional, and off by default. [Look at production](/vintage/how-to/operate/look-
 
 | Variable | Default | For |
 | --- | --- | --- |
-| `REMOTE_DASHBOARD_ENABLED` | `false` | `true` opens the private listener of the web process |
-| `REMOTE_DASHBOARD_URL` | | Names this deployment, as `https://vintage.example.com`: an approval is for this name |
-| `REMOTE_DASHBOARD_ASKERS` | | Who may ask to look: a name and the line of their SSH public key, several separated by `;` |
-| `REMOTE_DASHBOARD_APPROVERS` | | Who may approve what others ask, written the same way |
-| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | `true` takes approvals only from hardware keys |
+| `REMOTE_DASHBOARD_PEOPLE` | | Who may look: a name and the line of their SSH public key, several separated by `;`. Opens the private listener of the web process |
+| `REMOTE_DASHBOARD_APPROVERS` | | Who has to approve each visit, written the same way. Nobody approves their own |
+| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | `true` takes only hardware keys that were touched: the approver's, or without approvers the visitor's |
+| `REMOTE_DASHBOARD_ENABLED` | | `false` closes the dashboard whatever the lists say |
+| `REMOTE_DASHBOARD_URL` | `APP_URL` | The name of this deployment that a visitor signs for, an `https` address |
 | `REMOTE_DASHBOARD_PORT` | `7070` | The listener's port on `127.0.0.1` |
 
 ## The Docker bundle only
