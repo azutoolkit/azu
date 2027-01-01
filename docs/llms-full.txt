@@ -9097,7 +9097,7 @@ Inside `#call` or any `before_action` hook:
 
 ## 3. Group routes under a shared scope requirement
 
-When registering routes with `app.routes`, pass role or scope options to `scope` or individual verbs. Options compose in three layers: `scope ▷ endpoint ▷ call-site`:
+When registering routes with `app.routes`, pass role or scope options to `scope` or individual verbs. Options compose in three layers: `scope ▷ endpoint ▷ call-site`. The access rules of all three must hold, so a route can ask for more than its scope and never for less; `public: true` opens a route on purpose, and an access rule in a later layer than it starts over. The scope's rule does not reach an app mounted inside the scope: that app's routes have their own:
 
 ```crystal
 app = Azu::App.new
@@ -20481,7 +20481,7 @@ Class-level macros inside an `Azu::Endpoint` body configure its `Azu::RouteOptio
 | Macro | Effect |
 |---|---|
 | `public!(flag = true)` | Marks the endpoint `public: true` so authentication and authorization are skipped |
-| `require_role(*roles)` / `allow_roles(*roles)` | Requires at least `role` (or any of `roles`, or higher in `config.auth.roles`) |
+| `require_role(*roles)` / `allow_roles(*roles)` | Requires at least `role` (or any of `roles`, or higher in `config.auth.roles`). Every call counts, those of a parent class too |
 | `require_permissions(*perms)` / `require_scopes(*scopes)` | Requires all listed permissions or OAuth 2.0 scopes |
 | `require_any_permission(*perms)` / `require_any_scope(*scopes)` | Requires at least one of the listed permissions or scopes |
 | `require_mfa!(*amr, acr = nil)` / `require_mfa(*amr, acr = nil)` | Requires verified multi-factor authentication (and optionally specific `amr` method(s) and/or `acr` level); answers `403` with `code: "mfa_required"` and `WWW-Authenticate` when missing |
@@ -21616,6 +21616,7 @@ server = app.server([*app.default_handlers, handler] of HTTP::Handler)
   the status itself with `status` in `call`; the declaration only tells the document. A `Response::Negotiable` lists every media type it renders, with the schema under
   `application/json` (`{}` when there is none) and `{"type": "string"}` under the others.
 - **Security and route metadata.** Operations carry any `summary` and `description` declared on the endpoint or route (`RouteOptions`). When `config.auth` is enabled or a route has an effective access requirement, `components.securitySchemes` includes the HTTP bearer security scheme (`config.auth.security_scheme_name`, `"bearerAuth"` by default, with optional `bearerFormat` such as `"JWT"`), protected operations emit `security: [{"bearerAuth": [...]}]`, and `public: true` routes emit `security: []`. When `config.auth.document_requirements_in_description?` is `true`, the operation description also includes a human-readable summary of required roles and scopes. What a requirement asks for is also written as extensions: `x-required-role`, `x-required-permissions`, `x-required-any-permissions`, `x-required-mfa`, `x-required-amr`, `x-required-acr`, `x-required-social`, `x-required-social-providers`, `x-enrolment-exempt`, and for AI agents `x-agent-access` (see [Agents](/azu/reference/api/agents)).
+  When combined rules ask for an entry of each of several lists, `x-required-any-permissions`, `x-required-amr` and `x-required-social-providers` hold a list of those lists. Two roles of which neither includes the other are in `x-required-roles`.
 - **Errors.** An operation with request fields adds `400` and `422`; one with a path parameter adds `404`; a protected operation adds `401` and `403`; `config.router.method_not_allowed = true` adds `405` to every operation. For a method with a body, a size limit (the route's, or the app's `config.hygiene`) adds `413` and a content-type restriction adds `415`.
   They reference shared `components`: `Azu.ValidationProblem` is the RFC 7807 problem body (listed as
   `application/problem+json` and `application/json`) that `Response::ValidationError` writes, and `Azu.Error` is the
@@ -22496,7 +22497,7 @@ A `Response::Error`.
 | Method | Returns | Notes |
 |---|---|---|
 | `#contract` | `String` | The contract that did not hold: `Account#withdraw expects amount > 0` |
-| `#counterexample` | `Hash(String, String)` | The arguments, the instance variables (`@balance`), `result` and `old`, each as `inspect` |
+| `#counterexample` | `Hash(String, String)` | The arguments, the instance variables (`@balance`), `result` and `old`, each as `inspect`, without secrets |
 | `#status` | `HTTP::Status` | `INTERNAL_SERVER_ERROR` |
 | `#code` | `String` | `"contract_violated"` |
 
@@ -22575,12 +22576,19 @@ both values, an array empty and with one item. Fields of other types keep their 
   - `Off` does not evaluate the block. The `old:` snapshot is still taken.
 - A violation is logged on `azu.contract` with its counterexample:
   `Account#withdraw expects amount > 0 did not hold (amount=-1, @balance=10)`.
-- A variable whose name looks like a secret (`token`, `password`, `secret`, ...) is shown as `[FILTERED]` in the
-  counterexample. Only the variable's own name counts: any other value is logged as its `inspect` text, with what
-  it holds. For a contract on an endpoint's `call` that includes the request with its headers (`Authorization`,
-  `Cookie`) and body, in production too, so treat the `azu.contract` log as sensitive.
+- The counterexample leaves out what lets somebody in:
+  - what has a name that looks like a secret (`token`, `password`, `cookie`, ...) is shown as `[FILTERED]`, also as a
+    field of a request contract or inside another object, a hash or a string;
+  - the HTTP request is shown as its method and path (`[value]` for a part that could be somebody's), without headers,
+    query or body, and headers and cookies by their names only;
+  - a `Bearer` token, an `Authorization` or `Cookie` header, a `password=...` pair and the password of an address are
+    taken out of any text.
+- A value is cut at 4,000 characters; a list that may hold requests or objects shows its first 20 entries.
+- A secret in a field whose name does not say so (`@value`, `@note`) is still logged. Give such a type an `inspect` that
+  leaves it out.
 - A violation raised in an endpoint answers `500` through the app's error format. The counterexample is the
-  problem's `details` in development only; elsewhere the body names the contract and nothing else:
+  error's `details` in development only, which the [envelope format](/azu/reference/errors/error-types) prints; otherwise the body
+  names the contract and nothing else:
 
   ```json
   {"type":"about:blank","title":"Contract violated","status":500,"detail":"TransferEndpoint#call expects transfer_request.amount < 100 did not hold","errors":[],"error_id":"88e18cbec7b2870252a4fd5c5704ce77","instance":"/transfer"}
@@ -24585,7 +24593,21 @@ from an early 0.5 release to the current API, with old and new code side by side
 
 ## Next release
 
-None.
+**Combined access rules no longer loosen each other (security fix).** The second rule could weaken the first:
+`Access.role(:admin) & Access.role(:viewer)` let a viewer in, and a route in `scope "/admin", role: :admin` was open to viewers
+when its endpoint said `require_role :viewer`. Now a caller must meet every rule, wherever it comes from: `&`, several
+`require_*` calls in an endpoint and its parents, and the scope, endpoint and call-site layers. Two `any_permission`, `amr` or
+social provider lists ask for an entry of each, instead of one entry of either. Check these:
+
+- A route that lowered the role of its scope now answers `403` to callers with the lower role. Move it out of the scope, or
+  give the scope the lower role and the other routes the higher one. `public: true` still opens a route.
+- Without an order of roles (`config.auth.roles`), a scope with one role and a route with another ask for both. Name the roles that
+  are enough in one rule: `require_role :editor, :owner`.
+- A verb default (`default_write_role` and the like) is still used only for a route without a rule of its own.
+- The OpenAPI document changes for routes with combined rules, so write `azu.contracts.lock` again if you keep one.
+- Two different `acr` values for one route raise `ArgumentError` when the route is built.
+
+See [Access requirements](/azu/reference/api/auth#access-requirements-azuaccess-and-azurouteoptions).
 
 ## 1.40.0
 
@@ -26236,7 +26258,7 @@ On `HTTP::Server::Context`:
 | `Azu::Access.challenge_response` | `Access::Requirement` | Requires Authly challenge-response MFA (`mfa: true` and `amr` matching `"challenge_response"` or `"urn:ietf:params:oauth:grant-type:challenge"`) |
 | `Azu::Access.social(*providers)` | `Access::Requirement` | Requires social login authentication (`principal.social_authenticated?`), optionally constrained to one of `providers` (e.g. `:google`, `:github`) |
 | `Azu::Access.authenticated` | `Access::Requirement` | Requires an authenticated principal without a specific role or scope constraint |
-| `req_a & req_b` | `Access::Requirement` | Combines two requirements. Permissions, MFA and agent rules add up; the roles of `req_b` replace those of `req_a`, and the `any_permission` lists and social providers become one list, of which one entry is enough. So combine rules of different kinds: `role(:admin) & role(:viewer)` lets a viewer in |
+| `req_a & req_b` | `Access::Requirement` | Combines two requirements so both must hold: of two role lists (or `any_permission`, `amr` or provider lists) it asks for an entry of each. Two different `acr` values raise `ArgumentError`, since a caller has one |
 | `req.satisfied_by?(principal, role_hierarchy)` | `Bool` | Evaluates role, permission, scope, social, and MFA constraints against `principal` |
 
 `Azu::RouteOptions` holds per-route security, hygiene, audit, and OpenAPI metadata (`requires`, `public`, `enrolment_exempt`, `csrf_exempt`, `audit`, `audit_action`, `audit_critical`, `summary`, `description`, `max_body_size`, `content_types`, `success_status`, plus shorthand keywords `role:`, `roles:`, `permissions:`, `any_permission:`, `scopes:`, `any_scope:`, `mfa:`, `amr:`, `acr:`, `challenge_response:`, `social:`, `humans_only:`, `agents_allowed:`, `delegation:`) and composes in three layers:
