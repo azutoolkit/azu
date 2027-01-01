@@ -191,5 +191,5 @@ goes to the page on the docs portal (`lib/docs.mjs`). The links in `features.md`
 ## Docs portal
 
 `portal/` builds <https://azutoolkit.org/docs/> with VitePress from the `docs/` folder of each toolkit
-repository (Azu, CQL, JoobQ, Authly, Session, CLI, Flint, Authority, Vintage, Northstar Ledger). The pages stay in those repositories; see
+repository (Azu, CQL, JoobQ, JoobQUI, Authly, Session, CLI, Flint, Authority, Vintage, Northstar Ledger). The pages stay in those repositories; see
 `portal/README.md`.

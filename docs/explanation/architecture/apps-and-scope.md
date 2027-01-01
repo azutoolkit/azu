@@ -56,7 +56,7 @@ See [request-path performance](../request-path-performance.md) for concurrency b
 | Handler chain, server, requests in flight, open WebSockets, shutdown signal | The SIGINT/SIGTERM trap, `Azu.on_shutdown` hooks and `Azu.shutdown`, the async log pipeline, the `Handler::CSRF.exempt` paths |
 
 Handlers sit between the two. One that reads a setting while it serves reads the app serving the request:
-`Logger`, `SimpleLogger` and `Throttle` without `log:`, and `Rescuer` deciding whether a `500` shows the exception's
+`Logger` and `Throttle` without `log:`, and `Rescuer` deciding whether a `500` shows the exception's
 message (development only). A default taken when the handler is built comes from `Azu::CONFIG`: `Static`'s
 `cache_max_age` and the `log:` of the `azu/dev` handlers. `default_handlers` passes the app's own `cache_max_age`.
 
@@ -94,8 +94,8 @@ What follows from that:
 - **One current app.** `Azu.current_app` stays the parent: the request counts as the parent's, the parent's
   shutdown refuses it with `503`, and a socket accepted through the mount is closed with `1001` when the parent stops.
 - **The configuration of the mounted app, inside the mount only.** Templates, cache, WebSocket settings and the
-  errors the admin app answers itself (its `404`, a contract's `400` and `422`) follow `admin.config`. An exception
-  that escapes the admin endpoint is rendered by the parent's `Rescuer`, after the mount has put the parent's
+  errors the admin app answers itself (its `404`, a contract's `400` and `422`, an `Azu::Response::Error` raised in an
+  endpoint) follow `admin.config`. Any other exception is rendered by the parent's `Rescuer`, after the mount has put the parent's
   configuration and the full path back.
 - **No boot of its own.** `start` preloads the templates of the app it starts and applies its i18n settings. The
   mounted app's templates (with hot reload off) are preloaded on their first render unless you call `admin.prepare`,

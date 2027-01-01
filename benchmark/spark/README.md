@@ -48,7 +48,8 @@ close cycle after the first one: a steady rise is a leak, a plateau is pooled me
 
 ## Requirements
 
-- node 22 and `playwright` with chromium (`PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`); without them the client suite is skipped
+- node 22 for every suite
+- `playwright` with chromium (`PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`); without it the client suite is skipped
   (`BENCH_REQUIRED=1` makes a skip a failure)
 - a Crystal compiler for the server suite (`BENCH_CRYSTAL`, default `crystal`; a docker wrapper works,
   then also set `BENCH_EXEC_PREFIX` to the same wrapper so the built binary runs where it was built)
@@ -101,6 +102,6 @@ container are relative: quote ratios and same-session comparisons, never absolut
 
 ## Opt-in CI
 
-`.github/workflows/spark-bench.yml` runs nightly and on `workflow_dispatch`, never on pull requests, and
-is not a required check. Give `baseline_ref` and the same job measures that ref and this one on the same
+`.github/workflows/spark-bench.yml` runs nightly (unless the last nightly run measured the same commit) and on
+`workflow_dispatch`, never on pull requests, and is not a required check. Give `baseline_ref` and the same job measures that ref and this one on the same
 runner and prints the comparison. The JSON files are uploaded as an artifact.

@@ -27,6 +27,10 @@ Azu is at 1.x. [Everything in the box](../explanation/features.md) describes eac
   loads `.env` files and reads secrets.
 - An OpenAPI 3.1 document generated from the endpoint contracts. See [OpenAPI](../reference/api/openapi.md).
 - Templates are preloaded outside development, and a syntax error fails the boot.
+- [Declared infrastructure](../reference/configuration/infrastructure.md) (`Azu.infrastructure`) and the application's own
+  [tasks](../reference/api/tasks.md).
+- Several processes on one port, or several server threads (`config.threads`). See
+  [Scale horizontally](../how-to/deployment/scale-horizontally.md).
 
 ### Real-time
 
@@ -65,9 +69,14 @@ Azu is at 1.x. [Everything in the box](../explanation/features.md) describes eac
 
 Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 
-- [Mail](../reference/api/mail.md), [Vite](../reference/templates/vite.md), [Inertia](../reference/api/inertia.md)
+- [Mail](../reference/api/mail.md), and [inbound mail](../reference/api/mailbox.md) routed to mailbox classes.
+- [Storage](../reference/api/storage.md) for files on disk, S3 or Google Cloud Storage, with attachments for CQL models,
+  direct uploads, image variants and previews.
+- [Vite](../reference/templates/vite.md), [Inertia](../reference/api/inertia.md)
   and [Feature flags](../reference/api/features.md).
 - The [CQL bridge](../reference/api/cql-bridge.md) and the [JoobQ bridge](../reference/api/joobq-bridge.md).
+- [HTTP/2](../how-to/deployment/enable-http2.md), and experimental [HTTP/3](../how-to/deployment/enable-http3.md).
+- [Native apps](../reference/api/native.md) (experimental): the application in a desktop window on macOS and Linux.
 - [Runtime contracts](../reference/api/contracts.md) (`expects`, `ensures`, `invariant`), their lock file, and
   property cases built from a request contract's `validate` rules (`Contract.check`).
 
@@ -77,8 +86,11 @@ Each loads with its own `require`, so `require "azu"` alone pays nothing for it:
 - Deterministic simulation: one seed drives the clock, randomness and scheduling, with SQLite, PostgreSQL and
   JoobQ support. See [Simulation](../reference/api/sim.md).
 - The [Flight Recorder](../reference/api/flight-recorder.md) writes a replay bundle when a request raises.
-- The dev dashboard (errors, database, jobs, mail, features and the handler pipeline) and a development
-  exception page. See [Dev tools](../reference/dev/azu-dev.md).
+- The dev dashboard (requests with their traces, errors, a map of the app, database, jobs, mail, storage and features;
+  a REST client, a CQL runner and the app's tasks) and a development exception page. See
+  [Dev tools](../reference/dev/azu-dev.md).
+- The [remote dashboard](../reference/dev/remote-dashboard.md): the dashboard of a deployed app, read-only, for listed
+  people.
 
 ### Project
 
@@ -202,7 +214,7 @@ event sourcing helpers. They would live in separate shards where possible, so th
 
 ## Release process
 
-Every push to `master` whose `test` job passes is a release: the `release` job of
+Every push to `master` that changed code and passes every job is a release: the `release` job of
 [`.github/workflows/crystal.yml`](https://github.com/azutoolkit/azu/blob/master/.github/workflows/crystal.yml)
 commits the new version to `shard.yml`, tags that commit `v<version>` and publishes a GitHub release. The bump is
 a patch unless a commit message since the last tag contains `(MINOR)` or `(MAJOR)`; do not change the version in

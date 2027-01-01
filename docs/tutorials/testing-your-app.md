@@ -43,9 +43,9 @@ Add `require "../src/your_app"` (your application's main file) after these lines
 `require "./spec_helper"`. The examples below repeat the requires so each one runs on its own.
 
 `Azu::Testing::Client.new` drives `Azu::App.default`, where endpoints declared with `get`, `post` and the other
-verb macros register, through two handlers: `RequestId` (so responses carry `X-Request-ID`) and `Rescuer` (so
-errors raised in `call` become the 404 or 401 responses clients see). A request that breaks its contract is
-answered with 400 or 422 by the endpoint itself.
+verb macros register, through two handlers: `RequestId` (so responses carry `X-Request-ID`) and `Rescuer` (so an
+unexpected exception becomes the `500` clients see). The endpoint itself answers a broken contract with 400 or 422,
+and an `Azu::Response::Error` raised in `call` with its own status, such as 404 or 401.
 
 ## Step 2: Testing endpoints
 

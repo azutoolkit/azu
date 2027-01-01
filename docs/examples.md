@@ -23,6 +23,8 @@ development and listen on `127.0.0.1`.
 | [CQL on SQLite](https://github.com/azutoolkit/azu/blob/master/playground/azu_cql_demo.cr) | The dashboard's Database tab: queries tagged with their request, an N+1 pattern, transactions, a slow query, the rows of its tables and the SQL editor | `crystal run playground/azu_cql_demo.cr` | <http://127.0.0.1:4000/__dev> |
 | [CQL on PostgreSQL](https://github.com/azutoolkit/azu/blob/master/playground/azu_cql_postgres/app.cr) | The same on PostgreSQL, laid out like an `azu new` project | `crystal run playground/azu_cql_postgres/app.cr` | <http://127.0.0.1:4000/__dev> |
 | [Spark demo](https://github.com/azutoolkit/azu/blob/master/playground/spark_demo/app.cr) | Live components: a counter, a field the server follows as you type, a 150-row table, a chat room every tab shares | `crystal run playground/spark_demo/app.cr` | <http://127.0.0.1:3000> |
+| [Expense approvals](https://github.com/azutoolkit/azu/blob/master/playground/agentic_app/app.cr) | MCP tools for agents, a durable approval run with a model step and compensations, a live status (needs Redis); [Build an agentic app](tutorials/build-an-agentic-app.md) walks through it | `crystal run playground/agentic_app/app.cr` | MCP at <http://127.0.0.1:4000/mcp> |
+| [Redis sessions](https://github.com/azutoolkit/azu/blob/master/playground/redis_sessions/README.md) | Encrypted sessions of the `session` shard in Redis, with CSRF tokens kept in the session | see its README | `/session` |
 | [Native terminal](https://github.com/azutoolkit/azu/blob/master/playground/native_terminal/README.md) | A desktop app: terminals in tabs, a menu, a system-wide shortcut, a key in the keychain, a model that answers beside the terminal | see its README | its own window |
 
 ## Example app
@@ -87,6 +89,16 @@ REDIS_URL=redis://localhost:6379/0 crystal run playground/spark_demo/app.cr
 
 Set `SPARK_SECRET` when you run it anywhere but your machine: without it the demo signs its tokens with a fixed demo
 secret. [Building live components](tutorials/building-live-components.md) builds similar components step by step.
+
+## Runs, tasks and simulation
+
+Three programs print to the terminal and end. The first two need Redis (`REDIS_URL`, or `localhost:6379`).
+
+| Program | Shows | Start it |
+| --- | --- | --- |
+| `playground/runs_example.cr` | A durable run that waits for a person's approval while its worker is replaced | `crystal run playground/runs_example.cr` |
+| `playground/mcp_tasks_example.cr` | The same for an agent's MCP call that runs as a task | `crystal run playground/mcp_tasks_example.cr` |
+| `playground/sim/ledger_sim.cr` | A race in a bank ledger, and the simulation that finds it ([Simulate your app](how-to/testing/simulate-your-app.md)) | `crystal build playground/sim/ledger_sim.cr -Dazu_sim -o bin/ledger_sim`, then `bin/ledger_sim --seeds 200` |
 
 ## Scripts
 

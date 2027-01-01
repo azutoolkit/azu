@@ -103,10 +103,11 @@ MyApp.start [
 ] of HTTP::Handler
 ```
 
-An array you pass is used exactly as given and nothing is added to it. `MyApp.start` without an argument serves
-`Azu::App#default_handlers`: `RequestId`, `Logger`, `Rescuer`, `SecurityHeaders` (HSTS follows `config.tls?`) and
-`Static` serving `./public` with `fallthrough: true`. `Compression`, `HealthCheck`, `CORS`, `CSRF` and `Throttle`
-are opt-in.
+An array you pass is used exactly as given and nothing is added to it, unless you pass `defaults: true` too: then it goes
+inside the default stack. `MyApp.start` without an argument serves
+`Azu::App#default_handlers`: `RequestId`, `Logger`, `Rescuer`, `SecurityHeaders` (HSTS on requests that came over TLS),
+`Authentication` when `config.auth` is set up, and `Static` serving `./public` with `fallthrough: true`. `Compression`,
+`HealthCheck`, `CORS`, `CSRF` and `Throttle` are opt-in.
 
 {% hint style="warning" %}
 A handler stores the next handler of the chain it is in, so one instance can be in one chain only. Reusing it
@@ -126,6 +127,8 @@ Handlers are ideal for concerns that span many endpoints. Azu ships these (see t
 | Request ids | `Azu::Handler::RequestId` |
 | Request logging | `Azu::Handler::Logger` |
 | Error pages | `Azu::Handler::Rescuer` |
+| Authentication | `Azu::Handler::Authentication` |
+| Paths that AI agents call | `Azu::Handler::AgentGate` |
 | Security headers | `Azu::Handler::SecurityHeaders` |
 | Static files | `Azu::Handler::Static` |
 | Cross-origin requests | `Azu::Handler::CORS` |
@@ -136,12 +139,13 @@ Handlers are ideal for concerns that span many endpoints. Azu ships these (see t
 | Forged forwarding headers | `Azu::Handler::IpSpoofing` |
 | `Accept-Language` negotiation | `Azu::Handler::Locale` |
 
-Authentication and authorization are application code: write a handler (below) or check in the endpoint.
+Who may use a route is declared on the endpoint and checked after routing; see
+[Authentication and authorization](../../reference/api/auth.md).
 
 ### Request modification
 
-A handler can change the request the endpoint sees. The request headers are the only channel an endpoint can read,
-so a handler that passes information down must overwrite what the client sent, never trust it:
+A handler can change the request the endpoint sees. A handler that passes information down in a request header must
+overwrite what the client sent, never trust it:
 
 ```crystal
 class CurrentUserHandler
@@ -309,7 +313,8 @@ MyApp.start [
 
 ## Error handling
 
-`Azu::Handler::Rescuer` catches what the handlers after it and the endpoint raise:
+`Azu::Handler::Rescuer` catches what the handlers after it raise, and what leaves the endpoint. An
+`Azu::Response::Error` raised in `call` does not: the endpoint answers it itself.
 
 - `Azu::Response::Error` and its subclasses (`NotFound`, `BadRequest`, `AuthenticationError`, ...) are answered with
   their own status code,
@@ -317,9 +322,9 @@ MyApp.start [
 - `HTTP::Server::ClientError` (a client that went away) is logged at debug level and ignored.
 
 The body follows the request's `Accept` header (JSON, HTML, XML or plain text; plain text when there is none).
-In development the error carries the request context and HTML clients get an exception page; in production the
-context is `null`, HTML clients get the `error.html` template, and for an unexpected exception they get a bare
-`500 Internal Server Error`. Put `Rescuer` early.
+In development, when the app is asked for at localhost or an IP address, the error carries the request context and HTML
+clients get an exception page. Anywhere else both are left out, HTML clients get the `error.html` template, and an
+unexpected exception is titled `Internal Server Error` without its message. Put `Rescuer` early.
 
 ## Testing handlers
 

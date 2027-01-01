@@ -10,7 +10,8 @@ description: How to get a working checkout of Azu, run its specs and checks, and
   [crystal-lang.org/install](https://crystal-lang.org/install/) and check it with `crystal --version`.
 - **Git**, and a fork of [azutoolkit/azu](https://github.com/azutoolkit/azu) if you want to open a pull request.
 - **SQLite development headers** (`libsqlite3-dev` on Debian and Ubuntu): the specs link against SQLite.
-- **Redis** is optional; the cache specs that need it are skipped when no server answers.
+- **Redis** is optional; the specs that need it are skipped when no server answers.
+- **PostgreSQL** is optional; the specs that need it are skipped unless `AZU_TEST_PG_URL` names a database.
 
 ## Get the code
 
@@ -28,6 +29,7 @@ Use `fix/...` for bug fixes and `docs/...` for documentation changes.
 
 ```bash
 crystal spec                      # all specs
+scripts/run_specs.sh              # all specs in three programs, as CI runs them, for a machine with 16 GB or less
 crystal spec spec/azu/             # one directory
 crystal spec spec/azu/router_spec.cr   # one file
 crystal run playground/example_app.cr  # the example application
@@ -82,7 +84,7 @@ end
 
 ```bash
 crystal tool format                # format the code
-crystal tool format --check --exclude lib --exclude playground/lib   # what CI runs
+crystal tool format --check --exclude lib --exclude playground/lib --exclude website   # what CI runs
 crystal run lib/ameba/bin/ameba.cr -- ./src   # static analysis, what CI runs (see .ameba.yml)
 ```
 
@@ -102,12 +104,13 @@ A block that is only a fragment opts out with `<!-- skip -->` on the line before
 something that is not meant to compile (shell output, historical APIs) use another language tag such as
 `text`. CI fails when a Markdown file has a `crystal` block and is not listed in `docs/.checked`.
 
-`crystal docs` generates the API documentation from the doc comments in `src/`.
+`crystal docs --output=bin/api-docs` generates the API documentation from the doc comments in `src/`. Name the folder:
+without it the files go into `docs/`.
 
 ## Before you open a pull request
 
 1. `crystal spec` passes.
-2. `crystal tool format --check --exclude lib --exclude playground/lib` is clean.
+2. `crystal tool format --check --exclude lib --exclude playground/lib --exclude website` is clean.
 3. `crystal run lib/ameba/bin/ameba.cr -- ./src` reports nothing.
 4. Behaviour changes have a spec, and documentation that mentions the changed API is updated.
 
