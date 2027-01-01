@@ -21,6 +21,7 @@
 - [Configuring the server in the console](https://azutoolkit.org/docs/joobqui/operate/configuration)
 - [Accounts, SSO, 2FA, roles](https://azutoolkit.org/docs/joobqui/operate/access)
 - [Monitoring](https://azutoolkit.org/docs/joobqui/operate/monitoring)
+- [Look at production](https://azutoolkit.org/docs/joobqui/operate/look-at-production)
 - [Backups and retention](https://azutoolkit.org/docs/joobqui/operate/retention)
 - [Secrets](https://azutoolkit.org/docs/joobqui/operate/secrets)
 - [Auditing](https://azutoolkit.org/docs/joobqui/operate/auditing)

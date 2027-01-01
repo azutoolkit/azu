@@ -1,6 +1,6 @@
 # Azu Toolkit documentation
 
-## Azu 1.46.0
+## Azu 1.46.2
 
 - [Azu Web Framework Overview](https://azutoolkit.org/docs/azu/): Typed request and response contracts, segment-tree routing and built-in real-time for Crystal web apps.
 - [Getting started](https://azutoolkit.org/docs/azu/tutorials/getting-started): Build a small Azu app in about 15 minutes: a validated endpoint, an HTML page, a test and the development dashboard.
@@ -370,6 +370,7 @@
 - [Configuring the server in the console](https://azutoolkit.org/docs/joobqui/operate/configuration)
 - [Accounts, SSO, 2FA, roles](https://azutoolkit.org/docs/joobqui/operate/access)
 - [Monitoring](https://azutoolkit.org/docs/joobqui/operate/monitoring)
+- [Look at production](https://azutoolkit.org/docs/joobqui/operate/look-at-production)
 - [Backups and retention](https://azutoolkit.org/docs/joobqui/operate/retention)
 - [Secrets](https://azutoolkit.org/docs/joobqui/operate/secrets)
 - [Auditing](https://azutoolkit.org/docs/joobqui/operate/auditing)

@@ -67436,7 +67436,7 @@ that run your jobs.
 
 - [**Deploy**](/joobqui/operate/deploy/): What the server needs, the setup page, Docker Compose, a single container, unattended installs, TLS and proxies, first sign-in.
 - [**Scale**](/joobqui/operate/scale/): More instances behind a load balancer, what runs once, connection pools, Redis and PostgreSQL capacity, limits.
-- [**Manage**](/joobqui/operate/lifecycle): Start, check and stop, settings, access, monitoring, backups, secrets, upgrades.
+- [**Manage**](/joobqui/operate/lifecycle): Start, check and stop, settings, access, monitoring, [the dashboard of a running server](/joobqui/operate/look-at-production), backups, secrets, upgrades.
 - [**Troubleshoot**](/joobqui/troubleshooting/): Find a symptom or an error code and what to do about it.
 
 ## What runs
@@ -68536,6 +68536,92 @@ Series: `joobqui_queue_size|processing|dead|paused|concurrency{queue}`, `joobqui
 The console's overview shows throughput and latency percentiles (`GET /api/v1/telemetry/summary`).
 [Alert rules](/joobqui/develop/alerts) turn these signals into notifications.
 
+To see the server's own requests, SQL and errors while it runs, [look at production](/joobqui/operate/look-at-production).
+
+---
+
+<!-- https://azutoolkit.org/docs/joobqui/operate/look-at-production -->
+# Look at production
+
+The console shows your jobs. This shows the server itself: its requests, their SQL and its errors, in the development
+dashboard of Azu, the framework JoobQUI is built on. It is off until you list somebody, read-only, and answers only on the
+machine or in the container the server runs in.
+
+You need SSH into that place, an Ed25519 SSH key, and the [Azu CLI](https://azutoolkit.org/docs/cli/), 0.14.0 or later.
+
+## The first time
+
+Say where the server runs:
+
+```sh
+azu connect deploy@jobs-1.example.com
+```
+
+Compare the fingerprint it shows with the one your host publishes, and answer `yes`. The command then prints the one
+variable the server needs, with your public key in it:
+
+```sh
+REMOTE_DASHBOARD_PEOPLE="ana ssh-ed25519 AAAA..."
+```
+
+Put it in the environment of the server and restart it. Several people are separated by `;`. It is not on the Settings page:
+an admin of the console must not be able to add a key.
+
+- **On Render** the service needs a paid instance type: a free one has no SSH. Its SSH address, such as
+  `srv-...@ssh.oregon.render.com`, is under **Connect**, **SSH**, and the variable goes under **Environment**.
+- **In a container** the listener is inside it, where an SSH server on the machine outside does not reach it. The image has no
+  SSH server; it is prepared for a host that brings its own, as Render does.
+
+Never publish port 7070, and never route a public address to it.
+
+## Look
+
+```sh
+azu connect joobqui
+```
+
+It asks why, signs with your SSH key, and opens the browser. **Ctrl-C** ends the visit, and so does its time: an hour, or
+what you say with `--minutes`.
+
+The name of the deployment you sign for is the public address (`JOOBQUI_PUBLIC_URL`), or the one Render gave the service. The
+server does not start with somebody on the list and no address: set that, or `REMOTE_DASHBOARD_URL`.
+
+## Who can get in
+
+Whoever has SSH to the server and a key on the list, without asking anybody, whatever their role in the console. With SSH
+they can already read its secrets, so this gives them little that is new, but keep that group small.
+
+To have a second person agree to each visit, name who may approve:
+
+```sh
+REMOTE_DASHBOARD_APPROVERS="sam ssh-ed25519 AAAA..."
+```
+
+`azu connect` then prints a request to send to one of them, who reads and signs it with `azu approve`. Nobody approves their
+own. [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production) has the
+details.
+
+## What it shows
+
+- **This server only.** With several instances you see the one you connected to, and never a worker: jobs run there.
+- **From the moment somebody looks.** Requests and SQL are kept in memory while a visit lasts, and then forgotten.
+- **Shapes, not contents.** Headers, cookies and bodies are never kept, so no job's arguments are either. SQL is shown without
+  its values and a path without its query. Names in a path, such as a queue or a job id, are shown. An error's message is free
+  text, which Azu cleans as well as it can: treat the page as internal.
+- **Nothing to change.** Every page is read-only.
+
+A restart ends the visit; run `azu connect` again.
+
+## Who has looked
+
+The [audit log](/joobqui/operate/auditing) has a `dashboard.open` for each visit, with the name, the key, who approved it and why, written
+**before** anything is shown. When it cannot be written, nobody gets in. `dashboard.close` says how the visit ended; it is missing
+when the process was killed during one. Both have the visit's id as their request id.
+
+## Turn it off
+
+Remove `REMOTE_DASHBOARD_PEOPLE`, or set `REMOTE_DASHBOARD_ENABLED=false`, and restart the server.
+
 ---
 
 <!-- https://azutoolkit.org/docs/joobqui/operate/retention -->
@@ -68713,6 +68799,8 @@ id. Routes that know better record their own action (`token.create`, `user.role`
 `sdk.batch.create` (one row for a Pro batch, naming its id), `sdk.workflow.start`, `sdk.workflow.signal`,
 `sdk.schedule.register` and `sdk.blueprint.register`; an SDK update is `workflow.update` and a search-attribute change
 `workflow.attributes`, as from the console. Command-line tasks record actor `cli:<user>` (`USER` or `LOGNAME`; `cli:unknown` when neither is set, as in a container).
+A visit to the [dashboard of the running server](/joobqui/operate/look-at-production) is `dashboard.open` and `dashboard.close` with the actor
+`dashboard:<name>`; without its first row nobody gets in.
 
 ![The console's Audit page: filters for actor, action, outcome and dates, CSV and JSON export, and rows with time, actor, action, target, outcome and source address.](../screenshots/audit-light.webp)
 
@@ -76222,6 +76310,17 @@ These are read from the environment only: the console does not offer them. The d
 | `JOOBQUI_ALLOW_PRIVATE_WEBHOOKS` | `false` | true lets webhook channels use http and addresses inside the network (development only). Exactly "true". Single sign-on has its own switch, JOOBQUI_OIDC_ALLOW_PRIVATE_HOSTS. |
 | `JOOBQUI_WORKFLOW_ARCHIVE_DIR` | (empty) | Archive: a directory (a persistent volume; created 0700 if missing, the start stops if it cannot be written). With it, retention writes each finished run to a gzip file here BEFORE deleting it, and a run that cannot be archived stays in Redis. Unset: no archive. |
 | `JOOBQ_PRO_BUILD_ID` | (empty) | The build a JoobQ Pro workflow worker carries (read by the worker, not by the web process): runs are pinned to a build when they start. |
+
+### The development dashboard of a running server
+
+| Variable | In the example file | What it does |
+|---|---|---|
+| `REMOTE_DASHBOARD_PEOPLE` | `"ana ssh-ed25519 AAAA..."` | Who may open it, through SSH, with `azu connect`, which prints your entry: a name and the line of an SSH public key (ssh-ed25519), several separated by ";". Public keys, no secrets. Setting it opens a listener on 127.0.0.1 of the server; a `--worker` has none. Only read from the process environment, never a setting of the console. |
+| `REMOTE_DASHBOARD_APPROVERS` | `"sam ssh-ed25519 AAAA..."` | The same form: somebody of this list has to approve each visit, when it is set. Nobody approves their own. |
+| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | true: take only hardware keys that were touched (the approver's, or without approvers the visitor's). |
+| `REMOTE_DASHBOARD_ENABLED` | `true` | false closes the dashboard whatever the lists say. |
+| `REMOTE_DASHBOARD_URL` | `https://jobs.example.com` | The name of the deployment that a visitor signs for, an https address. Default: JOOBQUI_PUBLIC_URL, else the address Render gave the service (RENDER_EXTERNAL_URL). |
+| `REMOTE_DASHBOARD_PORT` | `7070` | The port on 127.0.0.1. Never publish it. |
 
 ### Libraries
 
