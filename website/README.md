@@ -81,8 +81,7 @@ and azu 1.46.0 for `cli-dev-overview`, `cli-dev-pipeline` and every `dev-dashboa
    the inline ones. Save as lossless WebP (Pillow: `lossless=True, method=6`).
 4. `dev-dashboard-overview`, `-database`, `-mail` and `-features`: while that `azu dev` runs, Playwright at 1440x920,
    `deviceScaleFactor: 2`, `colorScheme: "dark"`, on `/dev-dashboard`, `/dev-dashboard#database`, `#mail` and
-   `#features`; WebP quality 90. Take the overview within 30 seconds of the start: the heap grows while the app warms up, and
-   from the second memory sample on the page calls that a possible leak. `dev-dashboard-pipeline` is
+   `#features`; WebP quality 90. `dev-dashboard-pipeline` is
    `/dev-dashboard#routes/middleware` at 1440x1390, taken once the chart's `svg` is in the page. `dev-dashboard-requests`
    is `#requests` with the trace of the first `POST /posts` open, and `dev-dashboard-catalog` is `#catalog` with the box of the service
    `Posts` open and **Fit** pressed. `dev-dashboard-tasks`,
