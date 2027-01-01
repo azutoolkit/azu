@@ -21,8 +21,16 @@ module Azu
       # which the person it was given to says which key signs the requests. Neither is a secret: without the person's SSH key
       # an approval is worth nothing.
       #
+      # An app that others install takes the list from the environment instead (`from_env`).
+      #
       # Whoever can change and deploy the list can let themselves in: guard the file with a required review.
       class SignedApprovals < Approvals
+        ASKERS    = "REMOTE_DASHBOARD_ASKERS"
+        APPROVERS = "REMOTE_DASHBOARD_APPROVERS"
+        TOUCH     = "REMOTE_DASHBOARD_REQUIRE_TOUCH"
+        # `ana ssh-ed25519 AAAA... ana@laptop`
+        ENTRY = /\A(\S.*?)\s+((?:sk-)?ssh-\S+\s+\S.*)\z/
+
         # How long the answer of `revoked` is believed.
         TRUSTED_FOR = 15.seconds
         # How far the clocks may be apart.
@@ -101,8 +109,42 @@ module Azu
         @taken_back = {} of String => Hash(String, Time)
         @answers = {} of String => {Bool, Time::Instant}
         @lock = Mutex.new
+        @unreadable : String?
 
         def initialize(@settings : Configuration)
+        end
+
+        # The people of `REMOTE_DASHBOARD_ASKERS` and `REMOTE_DASHBOARD_APPROVERS`, nil when neither is set. An entry is a name and
+        # the line of a `.pub` file; entries are on lines of their own or separated by `;`. What cannot be read is the
+        # `problem`: it stops the boot of a process whose dashboard is on, and no other.
+        def self.from_env(settings : Configuration) : SignedApprovals?
+          return unless ENV[ASKERS]?.presence || ENV[APPROVERS]?.presence
+          new(settings).tap(&.read_env)
+        end
+
+        protected def read_env : Nil
+          return @unreadable = "REMOTE_DASHBOARD_ISSUER and #{ASKERS} or #{APPROVERS} are set: keep the server or the list" if ENV["REMOTE_DASHBOARD_ISSUER"]?.presence
+          entries(ASKERS) { |name, key| asker(name, key) }
+          entries(APPROVERS) { |name, key| approver(name, key) }
+          case ENV[TOUCH]?.presence
+          when "true"       then @require_touch = true
+          when nil, "false" then @require_touch = false
+          else                   raise ArgumentError.new("#{TOUCH} must be true or false")
+          end
+        rescue ex : ArgumentError
+          @unreadable = ex.message
+        end
+
+        # An entry that is no entry is not repeated: it may be a private key that somebody pasted.
+        private def entries(variable : String, & : String, String ->) : Nil
+          ENV.fetch(variable, "").split(/[;\n]/, remove_empty: true).map(&.strip).reject(&.empty?).each_with_index(1) do |entry, number|
+            match = ENTRY.match(entry) || raise ArgumentError.new("#{variable}: entry #{number} is not `name ssh-ed25519 AAAA...`")
+            begin
+              yield match[1], match[2]
+            rescue ex : ArgumentError
+              raise ArgumentError.new("#{variable}: #{ex.message}")
+            end
+          end
         end
 
         # *name* may ask, with the key of this line of a `.pub` file. Say it again for another key. Raises `ArgumentError`.
@@ -128,8 +170,9 @@ module Azu
         end
 
         def problem : String?
-          return "nobody may ask: `people.asker \"ana\", \"ssh-ed25519 ...\"`" if @askers.empty?
-          return "nobody may approve: `people.approver \"sam\", \"ssh-ed25519 ...\"`" if @approvers.empty?
+          return @unreadable if @unreadable
+          return "nobody may ask: `people.asker \"ana\", \"ssh-ed25519 ...\"`, or #{ASKERS}" if @askers.empty?
+          return "nobody may approve: `people.approver \"sam\", \"ssh-ed25519 ...\"`, or #{APPROVERS}" if @approvers.empty?
           if owner = shared_key
             return "#{owner.name} has a key that is also listed under another name: an approval would not say who gave it"
           end

@@ -18,6 +18,16 @@ private def approvals(pair : SignedPair) : Remote::Approvals
   approvals(pair) { }
 end
 
+private def from_env(variables : Hash(String, String)) : Remote::Approvals?
+  before = variables.keys.to_h { |name| {name, ENV[name]?} }
+  variables.each { |name, value| ENV[name] = value }
+  settings = Remote::Configuration.new(enabled: true)
+  settings.url = SignedPair::TARGET
+  settings.approvals
+ensure
+  before.try &.each { |name, value| ENV[name] = value }
+end
+
 describe Azu::Dev::Remote::SignedApprovals do
   it "lets the person in whom the approver named, until the time that was signed" do
     pair = SignedPair.new
@@ -152,5 +162,75 @@ describe Azu::Dev::Remote::SignedApprovals do
   it "refuses a ticket that would break a line of the log" do
     pair = SignedPair.new
     approvals(pair).grant(pair.token(pair.approval(ticket: "OPS-7\nadmin"))).should be_nil
+  end
+
+  describe "with the people in the environment" do
+    it "lets in whom they approve, as a list in code does" do
+      pair = SignedPair.new
+      ben = SigningKey.new
+      list = from_env({"REMOTE_DASHBOARD_ASKERS"    => "ana #{pair.ana.line}; ben  #{ben.line} ;",
+                       "REMOTE_DASHBOARD_APPROVERS" => "\nsam #{pair.sam.line}\n\n"}).should be_a Remote::SignedApprovals
+      list.problem.should be_nil
+      list.require_touch?.should be_false
+      list.grant(pair.token).try(&.person).should eq "ana"
+      list.grant(pair.token(pair.approval(person: "ben", key: ben.fingerprint), connects: ben)).try(&.person).should eq "ben"
+      list.grant(pair.token(by: ben)).should be_nil
+    end
+
+    it "takes a name of several words" do
+      pair = SignedPair.new
+      list = from_env({"REMOTE_DASHBOARD_ASKERS" => "Ana Diaz #{pair.ana.line}", "REMOTE_DASHBOARD_APPROVERS" => "sam #{pair.sam.line}"}).not_nil!
+      list.problem.should be_nil
+      list.grant(pair.token(pair.approval(person: "Ana Diaz"))).try(&.person).should eq "Ana Diaz"
+    end
+
+    it "wants a touch when the environment says so" do
+      pair = SignedPair.new(hardware: true)
+      list = from_env({"REMOTE_DASHBOARD_ASKERS" => "ana #{pair.ana.line}", "REMOTE_DASHBOARD_APPROVERS" => "sam #{pair.sam.line}", "REMOTE_DASHBOARD_REQUIRE_TOUCH" => "true"}).not_nil!
+      list.problem.should be_nil
+      list.grant(pair.token).should_not be_nil
+      list.grant(pair.token(touched: false)).should be_nil
+    end
+
+    it "decides nothing when neither list is set, or both are empty" do
+      from_env({} of String => String).should be_nil
+      from_env({"REMOTE_DASHBOARD_ASKERS" => "", "REMOTE_DASHBOARD_APPROVERS" => ""}).should be_nil
+    end
+
+    it "gives way to a list in code" do
+      pair = SignedPair.new
+      ENV["REMOTE_DASHBOARD_ASKERS"] = "ben #{SigningKey.new.line}"
+      approvals(pair).grant(pair.token).try(&.person).should eq "ana"
+    ensure
+      ENV.delete("REMOTE_DASHBOARD_ASKERS")
+    end
+
+    it "says what stops the boot, and names the variable" do
+      ana, sam = SigningKey.new.line, SigningKey.new.line
+      rsa = "ssh-rsa AAAAB3NzaC1yc2E= ana@laptop"
+      {
+        {"ana #{ana}", "", "", ""}                                   => /nobody may approve/,
+        {"", "sam #{sam}", "", ""}                                   => /nobody may ask/,
+        {"ana #{ana}", "ana #{sam}", "", ""}                         => /nobody else can approve what ana asks/,
+        {"ana #{ana}", "sam #{ana}", "", ""}                         => /also listed under another name/,
+        {"ana #{ana}; #{sam}", "sam #{sam}", "", ""}                 => /ASKERS: entry 2 is not/,
+        {"ana #{ana}", "sam", "", ""}                                => /APPROVERS: entry 1 is not/,
+        {"ana #{rsa}", "sam #{sam}", "", ""}                         => /ASKERS: .*ssh-rsa.* not supported/,
+        {"ana ssh-ed25519 %%%", "sam #{sam}", "", ""}                => /ASKERS: The key of "ana"/,
+        {"ana #{ana}", "sam #{sam}", "yes", ""}                      => /REQUIRE_TOUCH must be true or false/,
+        {"ana #{ana}", "sam #{sam}", "true", ""}                     => /not on a hardware token/,
+        {"ana #{ana}", "sam #{sam}", "", "https://auth.example.com"} => /ISSUER .* keep the server or the list/,
+      }.each do |(askers, approvers, touch, issuer), message|
+        list = from_env({"REMOTE_DASHBOARD_ASKERS" => askers, "REMOTE_DASHBOARD_APPROVERS" => approvers, "REMOTE_DASHBOARD_REQUIRE_TOUCH" => touch, "REMOTE_DASHBOARD_ISSUER" => issuer})
+        list.not_nil!.problem.to_s.should match message
+      end
+    end
+
+    it "does not repeat what may be a private key" do
+      key = "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA"
+      problem = from_env({"REMOTE_DASHBOARD_ASKERS" => key}).not_nil!.problem.to_s
+      problem.should contain "entry 1"
+      problem.should_not match /OPENSSH|b3Blbn/
+    end
   end
 end

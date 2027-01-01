@@ -29,7 +29,8 @@ module Azu
         property tls_cert : String? = ENV["REMOTE_DASHBOARD_TLS_CERT"]?.presence
         property tls_key : String? = ENV["REMOTE_DASHBOARD_TLS_KEY"]?.presence
 
-        # Who decides (`signed`, `oauth`, or your own). With `REMOTE_DASHBOARD_ISSUER` in the environment it is that OAuth server.
+        # Who decides (`signed`, `oauth`, or your own). With `REMOTE_DASHBOARD_ISSUER` in the environment it is that OAuth server,
+        # with `REMOTE_DASHBOARD_ASKERS` and `REMOTE_DASHBOARD_APPROVERS` it is the people listed there.
         property approvals : Approvals?
 
         # People who may look at one instance at a time.
@@ -48,6 +49,7 @@ module Azu
 
         def initialize(@enabled : Bool = ENV["REMOTE_DASHBOARD_ENABLED"]? == "true")
           ENV["REMOTE_DASHBOARD_ISSUER"]?.presence.try { |issuer| oauth(issuer) }
+          SignedApprovals.from_env(self).try { |approvals| @approvals = approvals }
         end
 
         # Approvals that a person on your list signs with their SSH key. See `SignedApprovals`.
