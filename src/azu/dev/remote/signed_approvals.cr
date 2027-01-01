@@ -23,8 +23,12 @@ module Azu
       #
       # An app that others install takes the list from the environment instead (`from_env`).
       #
+      # With `people.without_approval = true` and no approver, a person on the list comes in alone: they sign an `Entry` in
+      # place of the two documents. `REMOTE_DASHBOARD_PEOPLE` is that list in the environment.
+      #
       # Whoever can change and deploy the list can let themselves in: guard the file with a required review.
       class SignedApprovals < Approvals
+        PEOPLE    = "REMOTE_DASHBOARD_PEOPLE"
         ASKERS    = "REMOTE_DASHBOARD_ASKERS"
         APPROVERS = "REMOTE_DASHBOARD_APPROVERS"
         TOUCH     = "REMOTE_DASHBOARD_REQUIRE_TOUCH"
@@ -79,6 +83,24 @@ module Azu
           getter jkt : String
         end
 
+        # What a person signs to come in where nobody has to approve (`azu connect`).
+        struct Entry
+          include JSON::Serializable
+          include JSON::Serializable::Strict
+
+          NAMESPACE = "azu-dashboard-entry"
+
+          getter v : Int32
+          getter url : String
+          getter reason : String
+          getter ticket : String?
+          getter minutes : Int32
+          getter entered_at : Int64
+          getter ends_at : Int64
+          # The thumbprint of the session's key.
+          getter jkt : String
+        end
+
         # What an approver signs to take an approval back (`azu approve --revoke`).
         struct Revocation
           include JSON::Serializable
@@ -94,7 +116,9 @@ module Azu
         # Somebody's key.
         record Owner, name : String, key : SSHKey
 
-        # The approver's key must be on a hardware token, and touched for each approval.
+        # Whoever is on the list comes in alone. It needs a list without approvers, so that nobody thinks they are asked.
+        property? without_approval : Bool = false
+        # The key that decides (the approver's, or without approval the person's) must be on a hardware token, and touched each time.
         property? require_touch : Bool = false
         # The longest an approval may be.
         property max_minutes : Int32 = 240
@@ -114,16 +138,21 @@ module Azu
         def initialize(@settings : Configuration)
         end
 
-        # The people of `REMOTE_DASHBOARD_ASKERS` and `REMOTE_DASHBOARD_APPROVERS`, nil when neither is set. An entry is a name and
-        # the line of a `.pub` file; entries are on lines of their own or separated by `;`. What cannot be read is the
-        # `problem`: it stops the boot of a process whose dashboard is on, and no other.
+        # The people of `REMOTE_DASHBOARD_PEOPLE`, or of `REMOTE_DASHBOARD_ASKERS`, and of `REMOTE_DASHBOARD_APPROVERS`; nil when
+        # none is set. `PEOPLE` without `APPROVERS` is the only way to a list without approval: `ASKERS` alone is one that was
+        # not finished. An entry is a name and the line of a `.pub` file; entries are on lines of their own or separated by `;`.
+        # What cannot be read is the `problem`: it stops the boot of a process whose dashboard is on, and no other.
         def self.from_env(settings : Configuration) : SignedApprovals?
-          return unless ENV[ASKERS]?.presence || ENV[APPROVERS]?.presence
+          return unless {PEOPLE, ASKERS, APPROVERS}.any? { |name| ENV[name]?.presence }
           new(settings).tap(&.read_env)
         end
 
         protected def read_env : Nil
-          return @unreadable = "REMOTE_DASHBOARD_ISSUER and #{ASKERS} or #{APPROVERS} are set: keep the server or the list" if ENV["REMOTE_DASHBOARD_ISSUER"]?.presence
+          return @unreadable = "REMOTE_DASHBOARD_ISSUER and #{PEOPLE}, #{ASKERS} or #{APPROVERS} are set: keep the server or the list" if ENV["REMOTE_DASHBOARD_ISSUER"]?.presence
+          people = ENV[PEOPLE]?.presence
+          return @unreadable = "#{PEOPLE} and #{ASKERS} are set: keep one list" if people && ENV[ASKERS]?.presence
+          @without_approval = !people.nil? && ENV[APPROVERS]?.presence.nil?
+          entries(PEOPLE) { |name, key| asker(name, key) }
           entries(ASKERS) { |name, key| asker(name, key) }
           entries(APPROVERS) { |name, key| approver(name, key) }
           case ENV[TOUCH]?.presence
@@ -135,9 +164,10 @@ module Azu
           @unreadable = ex.message
         end
 
-        # An entry that is no entry is not repeated: it may be a private key that somebody pasted.
+        # An entry that is no entry is not repeated: it may be a private key that somebody pasted. Quotes around the whole list are
+        # those of a `.env` line, which some hosts keep.
         private def entries(variable : String, & : String, String ->) : Nil
-          ENV.fetch(variable, "").split(/[;\n]/, remove_empty: true).map(&.strip).reject(&.empty?).each_with_index(1) do |entry, number|
+          ENV.fetch(variable, "").strip.gsub(/\A"(.*)"\z/m, "\\1").split(/[;\n]/, remove_empty: true).map(&.strip).reject(&.empty?).each_with_index(1) do |entry, number|
             match = ENTRY.match(entry) || raise ArgumentError.new("#{variable}: entry #{number} is not `name ssh-ed25519 AAAA...`")
             begin
               yield match[1], match[2]
@@ -162,7 +192,12 @@ module Azu
         end
 
         def kind : String
-          "signed"
+          alone? ? "none" : "signed"
+        end
+
+        # A client that does not know `Entry` cannot come in.
+        def version : Int32
+          alone? ? 2 : 1
         end
 
         def hints : Hash(String, String)
@@ -170,20 +205,59 @@ module Azu
         end
 
         def problem : String?
-          return @unreadable if @unreadable
-          return "nobody may ask: `people.asker \"ana\", \"ssh-ed25519 ...\"`, or #{ASKERS}" if @askers.empty?
-          return "nobody may approve: `people.approver \"sam\", \"ssh-ed25519 ...\"`, or #{APPROVERS}" if @approvers.empty?
+          @unreadable || gap || touch_problem
+        end
+
+        # Who is missing on the list, or there twice.
+        private def gap : String?
+          return "nobody may ask: `people.asker \"ana\", \"ssh-ed25519 ...\"`, or #{without_approval? ? PEOPLE : ASKERS}" if @askers.empty?
           if owner = shared_key
-            return "#{owner.name} has a key that is also listed under another name: an approval would not say who gave it"
+            return "#{owner.name} has a key that is also listed under another name: it would not say who they are"
           end
-          if alone = @askers.find { |asker| @approvers.all? { |approver| approver.name == asker.name } }
-            return "nobody else can approve what #{alone.name} asks"
-          end
-          soft = require_touch? ? @approvers.reject(&.key.hardware?).first? : nil
-          "require_touch is on, and #{soft.name} would approve with a key that is not on a hardware token" if soft
+          without_approval? ? contradiction : approver_gap
+        end
+
+        private def contradiction : String?
+          "`without_approval` is on, and #{@approvers.first.name} is an approver: keep one of them" unless @approvers.empty?
+        end
+
+        private def approver_gap : String?
+          return "nobody may approve: `people.approver \"sam\", \"ssh-ed25519 ...\"`, or #{APPROVERS}" if @approvers.empty?
+          alone = @askers.find { |asker| @approvers.all? { |approver| approver.name == asker.name } }
+          "nobody else can approve what #{alone.name} asks" if alone
+        end
+
+        private def touch_problem : String?
+          return unless require_touch?
+          soft = (without_approval? ? @askers : @approvers).find { |owner| !owner.key.hardware? } || return
+          "require_touch is on, and #{soft.name} would #{without_approval? ? "come in" : "approve"} with a key that is not on a hardware token"
+        end
+
+        private def alone? : Bool
+          without_approval? && @approvers.empty?
         end
 
         def grant(token : String) : Grant?
+          alone? ? entered(token) : approved(token)
+        rescue JSON::ParseException | ArgumentError | OverflowError
+          nil
+        end
+
+        # The person's own word, on a list without approvers. The records have them as their own approver, which azu accepts in
+        # no other case: nobody else agreed.
+        private def entered(token : String) : Grant?
+          parts = token.split('.')
+          return unless parts.size == 2
+          text = decode(parts[0])
+          person = signer(@askers, parts[1], text, Entry::NAMESPACE, touch: require_touch?) || return
+          entry = Entry.from_json(text)
+          return unless entry.v == 1 && entry.url == @settings.url && lasts?(entry, entry.entered_at)
+          id = Digest::SHA256.hexdigest(text)
+          return if revoked?(id)
+          Grant.new(token, person.name, person.name, [Grant::OBSERVE], Time.unix(entry.ends_at), entry.jkt, details(entry, id, person, person))
+        end
+
+        private def approved(token : String) : Grant?
           approval_text, approval_signature, session_text, session_signature = documents(token) || return
           approver = signer(@approvers, approval_signature, approval_text, Approval::NAMESPACE, touch: require_touch?) || return
           person = signer(@askers, session_signature, session_text, SessionKey::NAMESPACE) || return
@@ -193,8 +267,6 @@ module Azu
           return unless between?(approval, person, approver) && now?(approval) && opens?(session, id)
           return if revoked?(id)
           Grant.new(token, person.name, person.name, approval.scope.split, Time.unix(approval.ends_at), session.jkt, details(approval, id, approver, person))
-        rescue JSON::ParseException | ArgumentError | OverflowError
-          nil
         end
 
         def revoke(text : String) : String?
@@ -259,12 +331,16 @@ module Azu
 
         # Whether it is good at this moment, and was given within the rules.
         private def now?(approval : Approval) : Bool
-          now = Clock.now
-          asked, approved, ends = {approval.asked_at, approval.approved_at, approval.ends_at}.map { |seconds| Time.unix(seconds) }
-          return false unless approved <= now + SKEW && now < ends
-          return false unless asked <= approved + SKEW && approved - asked <= ANSWERED_WITHIN
-          return false unless 0 < approval.minutes <= @max_minutes && ends - approved <= approval.minutes.minutes
-          !approval.reason.blank? && {approval.reason, approval.ticket || ""}.all? { |text| text.size <= MAX_REASON && text.each_char.none?(&.control?) }
+          asked, approved = Time.unix(approval.asked_at), Time.unix(approval.approved_at)
+          asked <= approved + SKEW && approved - asked <= ANSWERED_WITHIN && lasts?(approval, approval.approved_at)
+        end
+
+        # Whether what was signed at *from* is good now, is not longer than it may be, and says why in words a log can hold.
+        private def lasts?(signed : Approval | Entry, from : Int64) : Bool
+          now, start, ends = Clock.now, Time.unix(from), Time.unix(signed.ends_at)
+          return false unless start <= now + SKEW && now < ends
+          return false unless 0 < signed.minutes <= @max_minutes && ends - start <= signed.minutes.minutes
+          !signed.reason.blank? && {signed.reason, signed.ticket || ""}.all? { |text| text.size <= MAX_REASON && text.each_char.none?(&.control?) }
         end
 
         private def revoked?(id : String) : Bool
@@ -285,10 +361,10 @@ module Azu
           answer
         end
 
-        private def details(approval : Approval, id : String, approver : Owner, person : Owner) : Hash(String, String)
+        private def details(signed : Approval | Entry, id : String, approver : Owner, person : Owner) : Hash(String, String)
           details = {"approval" => id, "approver" => approver.name, "approver_key" => approver.key.fingerprint,
-                     "person_key" => person.key.fingerprint, "reason" => approval.reason}
-          approval.ticket.try { |ticket| details["ticket"] = ticket }
+                     "person_key" => person.key.fingerprint, "reason" => signed.reason}
+          signed.ticket.try { |ticket| details["ticket"] = ticket }
           details
         end
 

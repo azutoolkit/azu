@@ -10,6 +10,11 @@ module Azu
         # What the client is told, so that it knows how to ask.
         abstract def kind : String
 
+        # The version of the remote dashboard a client must speak at least to come in this way.
+        def version : Int32
+          1
+        end
+
         # What *token* allows now, nil when nothing: it was never approved, is over, or was taken back. It is asked with every
         # request. Raises `Unavailable` when it cannot say.
         abstract def grant(token : String) : Grant?

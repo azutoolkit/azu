@@ -1,23 +1,24 @@
 # Remote dashboard
 
-`require "azu/dev/remote"` lets a person look at the [dev dashboard](azu-dev.md) of a **deployed** app, for a while, after somebody
-else approved it. The app draws the page itself and serves it on a private listener, never on its public port. It is read-only.
+`require "azu/dev/remote"` lets the people on a list look at the [dev dashboard](azu-dev.md) of a **deployed** app, for a while. The app
+draws the page itself and serves it on a private listener, never on its public port. It is read-only. On request, somebody else has to
+approve each visit.
 
 To set it up, see [Inspect production from your machine](../../how-to/deployment/inspect-production.md).
 
 ## Configuration
 
 `config.remote_dashboard` (`Azu::Dev::Remote::Configuration`). The listener runs only when the app requires the module **and** the
-process has `REMOTE_DASHBOARD_ENABLED=true`.
+process has `REMOTE_DASHBOARD_PEOPLE` or `REMOTE_DASHBOARD_ENABLED=true`.
 
 | Property | Variable | Default | What it is |
 | --- | --- | --- | --- |
-| `enabled?` | `REMOTE_DASHBOARD_ENABLED` | `false` | The switch. `disable` turns it off in a running process |
-| `url` | `REMOTE_DASHBOARD_URL` | | The name of this deployment, an `https` address without a path. An approval names it; nothing has to answer there. Give staging and production different ones |
+| `enabled?` | `REMOTE_DASHBOARD_ENABLED` | `true` with `REMOTE_DASHBOARD_PEOPLE`, else `false` | The switch. Every value but `true` turns it off. `disable` turns it off in a running process |
+| `url` | `REMOTE_DASHBOARD_URL` | | The name of this deployment, an `https` address without a path. What a person signs names it; nothing has to answer there. Give staging and production different ones |
 | `app_name` | `REMOTE_DASHBOARD_APP` | host of `url` | What the page calls the app |
 | `host`, `port` | `REMOTE_DASHBOARD_HOST`, `REMOTE_DASHBOARD_PORT` | `127.0.0.1`, `7070` | An address of the machine, not a name |
 | `tls_cert`, `tls_key` | `REMOTE_DASHBOARD_TLS_CERT`, `REMOTE_DASHBOARD_TLS_KEY` | | PEM files; needed on any address but loopback |
-| `approvals` | `REMOTE_DASHBOARD_ISSUER`, or `REMOTE_DASHBOARD_ASKERS` and `REMOTE_DASHBOARD_APPROVERS` | | Who decides: `signed { }`, `oauth(...)`, or your own. With the first variable it is that OAuth server, with the other two the [people they list](#people-in-the-environment) |
+| `approvals` | `REMOTE_DASHBOARD_PEOPLE`, `REMOTE_DASHBOARD_APPROVERS`, or `REMOTE_DASHBOARD_ISSUER` | | Who decides: `signed { }`, `oauth(...)`, or your own. With the first two variables it is the [people they list](#people-in-the-environment), with the last that OAuth server |
 | `max_sessions` | | `2` | People who may look at one instance at a time |
 | `idle` | | 2 minutes | A session nobody uses for this long ends |
 | `page_ttl` | | 10 seconds | How long a drawn page is given again |
@@ -28,14 +29,15 @@ process has `REMOTE_DASHBOARD_ENABLED=true`.
 * the listener's address is public, or `0.0.0.0`;
 * it is not loopback and there is no certificate;
 * the deployment has no `url`;
-* nobody is set to decide, or the list of people has a gap: nobody who asks or approves, a person nobody else can approve, one key under
-  two names, or `require_touch` with an approver whose key is not a hardware key;
-* an entry of `REMOTE_DASHBOARD_ASKERS` or `REMOTE_DASHBOARD_APPROVERS` cannot be read, or they are set together with `REMOTE_DASHBOARD_ISSUER`;
+* nobody is set to decide, or the list of people has a gap: nobody who asks, nobody who approves (unless it is a list
+  [without approval](#without-approval)), a person nobody else can approve, one key under two names, or `require_touch` with a key that is
+  not a hardware key;
+* an entry of a list in the environment cannot be read, or the lists are set together with `REMOTE_DASHBOARD_ISSUER`;
 * an OAuth server is set without its address or credentials;
 * no `config.on_audit` callback is registered;
 * the app runs in development, where `Handler::DevDashboard` is the way.
 
-## Signed approvals
+## People and their keys
 
 `config.remote_dashboard.signed { |people| ... }` (`SignedApprovals`) lists people by the lines of their `.pub` files. The app checks
 every signature itself: it asks no server and runs no program.
@@ -44,8 +46,9 @@ every signature itself: it asks no server and runs no program.
 | --- | --- |
 | `asker(name, key)` | This person may ask. Call it again for a second key |
 | `approver(name, key)` | This person may approve what **others** ask |
-| `require_touch = true` | An approver's key must be on a hardware token and be touched for each approval. Off by default |
-| `max_minutes = 240` | The longest an approval may be |
+| `without_approval = true` | The askers come in alone; the list may have no approver. Off by default |
+| `require_touch = true` | The key that decides (an approver's, or without approval the person's) must be on a hardware token and be touched each time. Off by default |
+| `max_minutes = 240` | The longest a visit may be |
 | `revoked { \|id\| ... }` | Whether an approval was taken back, for an app that keeps that where every instance sees it. Its answer is believed for 15 seconds; when it raises, nobody is let in |
 
 Keys are `ssh-ed25519` or `sk-ssh-ed25519@openssh.com`. RSA and ECDSA keys and SSH certificates are refused.
@@ -56,20 +59,30 @@ An app that others install cannot have the names of one team in its code. It tak
 
 | Variable | Holds |
 | --- | --- |
-| `REMOTE_DASHBOARD_ASKERS` | Who may ask |
+| `REMOTE_DASHBOARD_PEOPLE` | Who may look. Alone without the next variable; with it, after an approval |
 | `REMOTE_DASHBOARD_APPROVERS` | Who may approve what others ask |
+| `REMOTE_DASHBOARD_ASKERS` | Who may ask, in place of `REMOTE_DASHBOARD_PEOPLE`. It does not turn the dashboard on, and without approvers the app does not start |
 | `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `true` for `require_touch`, else `false` or not set |
 
 An entry is a name and the line of a `.pub` file. Entries are on lines of their own, or separated by `;`:
 
 ```bash
-REMOTE_DASHBOARD_ASKERS="ana ssh-ed25519 AAAA... ana@laptop; ben ssh-ed25519 AAAA..."
+REMOTE_DASHBOARD_PEOPLE="ana ssh-ed25519 AAAA... ana@laptop; ben ssh-ed25519 AAAA..."
 REMOTE_DASHBOARD_APPROVERS="sam sk-ssh-ed25519@openssh.com AAAA..."
 ```
 
-The rules are those of a list in code. `signed { }` in the app's code replaces both variables and `REMOTE_DASHBOARD_REQUIRE_TOUCH`.
+The rules are those of a list in code. `signed { }` in the app's code replaces the lists and `REMOTE_DASHBOARD_REQUIRE_TOUCH`.
 
-### What counts
+### Without approval
+
+A person on the list signs an entry for themselves, and nobody else is asked. SSH to the machine and the listed key are what protects the
+dashboard then. The entry counts when it is signed by a listed key, names this `url` and the key of the session, has a reason, is not
+dated ahead, lasts no longer than `max_minutes` and is not over. Once an approver is on the list, no entry counts.
+
+The audit log has the person as their own `approver`, which happens in no other case. At start the log `azu.dashboard` says that
+people come in without an approval.
+
+### What counts as an approval
 
 An approval counts when all of this is true:
 
@@ -88,6 +101,7 @@ An approval is good on every instance of the deployment, and for a new session a
 * The list is code, or the environment of the process. Whoever can deploy a changed list, or change those variables, can let themselves in.
 * Without `require_touch`, a program that can use an approver's `ssh-agent` can approve. With it, the app believes the kind of key
   the public key says: list the key of an approver only after you have seen it made on the hardware token.
+* Without approval, a program that can use a listed person's `ssh-agent` and reach the listener can look. `require_touch` is against that too.
 * `azu approve --revoke` reaches one instance, which forgets it when it restarts. Give `revoked` for more.
 
 ## An OAuth server in place of signatures
@@ -112,7 +126,7 @@ For another system, inherit from `Azu::Dev::Remote::Approvals` (`kind`, `grant(t
 
 | Request | Answer |
 | --- | --- |
-| `GET /.well-known/azu-dashboard` | `{v, url, app, instance, path, time, approval, hints}`, for everyone who reaches the listener |
+| `GET /.well-known/azu-dashboard` | `{v, url, app, instance, path, time, approval, hints}`, for everyone who reaches the listener. `v` is the version a client must speak: `2` where `approval` is `none`, else `1` |
 | `POST /session` | Starts a session: `201` with `person`, `scopes`, `ends_at`, `instance`, `environment`; `409 busy` |
 | `DELETE /session` | Ends it: `204` |
 | `POST /revocations` | Takes an approval back and ends its session: `204`. The body is what an approver signed; `403` otherwise |
@@ -162,7 +176,7 @@ callback raises on the start, or takes more than 5 seconds, the session does not
 
 ## Cost
 
-With the variable unset: none. With it set and nobody looking: the monitor is a comparison per request, and an error or a job is
+While it is off: none. While it is on and nobody looking: the monitor is a comparison per request, and an error or a job is
 cleaned and stored. During a session each request is timed and traced. Pages are drawn on a thread of their own, one at a time, so
 the requests of the app do not wait for them.
 
