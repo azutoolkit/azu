@@ -39,6 +39,11 @@ module Azu
     # Error message when a JSON body is valid JSON but not a JSON object.
     property non_object_json_message : String = "Request body must be a JSON object"
 
+    # When `true`, text in a JSON body may hold a NUL character (`\u0000`), which is otherwise refused with `400`. For an
+    # API that hands on documents it does not own, such as the results of other programs; what such a value is used for
+    # has to take a NUL, which a PostgreSQL text column does not. Bytes that are not UTF-8 stay refused.
+    property? allow_json_nul : Bool = false
+
     # When `true`, `Handler::RequestId` only accepts client `X-Request-ID` values of `1..max_request_id_length`
     # matching `/\A[A-Za-z0-9._:-]+\z/`, replacing any other value with a generated ID.
     property? strict_request_id : Bool = false

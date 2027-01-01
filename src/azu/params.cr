@@ -321,10 +321,10 @@ module Azu
       end
 
       # A NUL is written `\u0000` in JSON, and a raw one is not JSON at all. The document is read only when it has those
-      # characters: they may also stand for themselves, after an escaped backslash.
+      # characters: they may also stand for themselves, after an escaped backslash. `hygiene.allow_json_nul` lets it pass.
       def self.check_json(body : String) : String
         raise Response::BadRequest.new("The request has text that is not valid UTF-8") unless body.valid_encoding?
-        refuse_escaped_nul(body) if body.includes?("\\u0000")
+        refuse_escaped_nul(body) if body.includes?("\\u0000") && !Azu.current_config.hygiene.allow_json_nul?
         body
       end
 

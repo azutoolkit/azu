@@ -47,6 +47,20 @@ describe "Azu::Params and text that cannot be used" do
     Azu::Params(TestRequest).new(HTTP::Request.new("POST", "/", json, body)).json.should eq body
   end
 
+  it "takes a NUL in a JSON body, and nowhere else, when the app says so" do
+    config = Azu::Configuration.new
+    config.hygiene.allow_json_nul = true
+    app = Azu::App.new(config)
+    Azu.with_scope(app, config) do
+      body = %({"name":"a\\u0000"})
+      Azu::Params(TestRequest).new(HTTP::Request.new("POST", "/", json, body)).json.should eq body
+
+      invalid = String.new(Bytes[0x22, 0xff, 0x22])
+      expect_raises(Azu::Response::BadRequest) { Azu::Params(TestRequest).new(HTTP::Request.new("POST", "/", json, invalid)) }
+      expect_raises(Azu::Response::BadRequest) { Azu::Params(TestRequest).new(HTTP::Request.new("GET", "/?name=a%00")) }
+    end
+  end
+
   it "refuses them in a multipart field and keeps no upload" do
     io = IO::Memory.new
     HTTP::FormData.build(io, "spec") do |builder|

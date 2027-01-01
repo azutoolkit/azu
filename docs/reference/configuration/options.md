@@ -440,6 +440,7 @@ These exist only after `require "azu/dev"`:
 | `hygiene.strict_content_type?` | `Bool` | `false` | Require `POST`/`PUT`/`PATCH` requests with bodies to carry an allowed `Content-Type` (`415` otherwise) |
 | `hygiene.allowed_content_types` | `Array(String)` | `["application/json", "application/x-www-form-urlencoded", "multipart/form-data"]` | Accepted media types when `strict_content_type?` is enabled |
 | `hygiene.require_json_object?` | `Bool` | `false` | Reject valid non-object JSON roots (`[]`, `"str"`, `123`, `true`, `null`) with `422` (`code: "invalid_body"`) while malformed JSON stays `400` |
+| `hygiene.allow_json_nul?` | `Bool` | `false` | Take text with a NUL character (`\u0000`) in a JSON body, which is otherwise a `400`. For an API that hands on documents it does not own; a PostgreSQL text column does not take a NUL |
 | `hygiene.strict_request_id?` | `Bool` | `false` | Accept incoming `X-Request-ID` only when it matches `\A[A-Za-z0-9._-]{1,128}\z`; regenerate a fresh UUIDv4 otherwise |
 | `csrf_guard.enabled?` | `Bool` | `false` | Require `csrf_guard.header_name` (`"X-CSRF-Protection"` by default) on state-changing cookie/anonymous requests while exempting non-cookie (`:bearer`, `:jwt`) principals |
 | `audit.enabled?` | `Bool` | `false` | Enable `Auth::AuditHook` (automatically enabled when `on_audit` or `auth.enabled` is used) |
