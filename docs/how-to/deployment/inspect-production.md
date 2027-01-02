@@ -1,6 +1,6 @@
 # Inspect production from your machine
 
-See the dev dashboard of a deployed app in your own browser. It is read-only, and comes through a private listener that only people
+See the dev dashboard of a deployed app in your own browser. It is read-only until you [turn on more](change-production.md), and comes through a private listener that only people
 with SSH (or another private way) to the machine reach. [Remote dashboard](../../reference/dev/remote-dashboard.md) has every setting
 and rule.
 

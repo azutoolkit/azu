@@ -13,10 +13,13 @@ module Azu
     getter arguments : Array(String)
     # The tasks that run before this one.
     getter needs : Array(String)
+    # Whether a person may run it in production from the remote dashboard (`azu/dev/remote`, in edit mode). They see its
+    # arguments and what it prints, and the audit log keeps the arguments: no secret belongs in either.
+    getter? remote : Bool
     # :nodoc:
     getter block : Run ->
 
-    def initialize(@name : String, @description : String, @arguments : Array(String), @needs : Array(String), @block : Run ->)
+    def initialize(@name : String, @description : String, @arguments : Array(String), @needs : Array(String), @block : Run ->, @remote : Bool = false)
     end
 
     # What a task's block gets: the `IO` its output goes to, its arguments, and a way to run another task.
@@ -100,9 +103,9 @@ module Azu
 
     # Defines a task. Raises `ArgumentError` for a name that is taken or not a name.
     def define(name : String, description : String = "", args : Enumerable(String) = [] of String,
-               needs : Enumerable(String) = [] of String, &block : AppTask::Run ->) : Nil
+               needs : Enumerable(String) = [] of String, remote : Bool = false, &block : AppTask::Run ->) : Nil
       raise ArgumentError.new("A task needs a name of letters, digits, _, - and ., like users:seed (got #{name.inspect})") unless name.matches?(AppTask::NAME)
-      task = AppTask.new(name, description, args.to_a, needs.to_a, block)
+      task = AppTask.new(name, description, args.to_a, needs.to_a, block, remote)
       @mutex.synchronize do
         raise ArgumentError.new("The task #{name.inspect} is already defined") if @tasks.has_key?(name)
         @tasks[name] = task
@@ -120,6 +123,20 @@ module Azu
 
     def [](name : String) : AppTask
       self[name]? || raise Unknown.new(unknown(name))
+    end
+
+    # :nodoc:
+    #
+    # The names of the tasks that run before *task*, in their order.
+    def before(task : AppTask, found : Array(String) = [] of String, waiting : Array(String) = [] of String) : Array(String)
+      waiting += [task.name]
+      task.needs.each do |name|
+        next if found.includes?(name)
+        raise Misused.new("These tasks need each other: #{(waiting + [name]).join(" -> ")}") if waiting.includes?(name)
+        before(self[name], found, waiting)
+        found << name
+      end
+      found
     end
 
     # Runs the task *name*, after the tasks it needs, and writes what they print to *output*. *arguments* are taken in

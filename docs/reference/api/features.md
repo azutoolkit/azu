@@ -6,7 +6,7 @@ description: "Azu::Features: feature flags with per-scope switches and percentag
 
 `require "azu/features"` adds feature flags. It is opt-in (`require "azu"` alone does not load it) and needs no
 extra shard. A flag is defined in code, then switched at runtime for everyone, for one scope (a user, an
-account) or for a share of the scopes. Outside the development dashboard it has no web interface.
+account) or for a share of the scopes. Its only web interface is the dev dashboard.
 
 ```crystal
 require "azu"
@@ -116,8 +116,8 @@ A flag is decided by the first of these that says something:
   switches a flag for everyone, and creates one: in the running app and in `src/initializers/features.cr`.
 - Switches for single scopes are kept in the flag's own record: use them for hundreds of scopes, not for
   millions. Use a percentage for that.
-- No scheduling, no audit trail and, outside development, no interface: switch flags from a console, a task or an endpoint of
-  your own.
+- No scheduling, and no audit trail of its own. Outside development, switch flags from a console, a task, an endpoint of your own, or the
+  [remote dashboard](../../how-to/deployment/change-production.md), which records each switch.
 
 ## See also
 

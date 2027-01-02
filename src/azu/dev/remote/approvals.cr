@@ -32,6 +32,16 @@ module Azu
         def revoke(text : String) : String?
         end
 
+        # Who signed *document*, a change asked for with *grant*, when that person may decide it; nil when it is not good. Without
+        # an answer here there is no edit mode.
+        def signer_of(document : String, signature : String, grant : Grant) : Signer?
+        end
+
+        # Whether changes can be signed.
+        def edits? : Bool
+          false
+        end
+
         # Forgets answers that were kept for a while.
         def forget : Nil
         end

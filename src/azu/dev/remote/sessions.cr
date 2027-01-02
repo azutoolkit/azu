@@ -11,7 +11,7 @@ module Azu
       class Unrecorded < Exception
       end
 
-      # As many people as allowed look at this instance.
+      # As many people as allowed look at this instance, or somebody else is in edit mode.
       class Busy < Exception
       end
 
@@ -59,6 +59,11 @@ module Azu
           end
         end
 
+        # Whether nobody ended *session* and its time is not over.
+        def open?(session : Session) : Bool
+          @lock.synchronize { @open.includes?(session) && session.over?(settings.idle).nil? }
+        end
+
         # A person has one session here: another token of theirs takes the place of the earlier.
         def open(grant : Grant, client : String?) : Session
           sweep
@@ -68,7 +73,10 @@ module Azu
               return same
             end
             earlier = @open.find { |other| other.grant.subject == grant.subject }
-            raise Busy.new if earlier.nil? && @open.size >= settings.max_sessions
+            raise Busy.new("#{settings.max_sessions} people look at this instance already") if earlier.nil? && @open.size >= settings.max_sessions
+            if grant.edit? && (editor = @open.find { |other| other.grant.edit? && other != earlier })
+              raise Busy.new("#{editor.grant.person} is in edit mode on this instance")
+            end
             begin
               record("dashboard.session_start", session, Instrumentation::AuditOutcome::Succeeded, client)
             rescue ex
@@ -115,12 +123,25 @@ module Azu
           LOG.error { "The end of dashboard session #{session.id} could not be written to the audit log (#{ex.class.name})" }
         end
 
+        # Writes down a change of *session*, before it is made and when it ended. Raises `Unrecorded`.
+        def record_change(session : Session, action : String, outcome : Instrumentation::AuditOutcome, code : String?, details : Hash(String, String)) : Nil
+          record(action, session, outcome, nil, code, details)
+        rescue ex
+          raise Unrecorded.new("The audit callback raised #{ex.class.name}", cause: ex)
+        end
+
         # On the program's first thread, where the app's callback runs for every other event too.
-        private def record(action : String, session : Session, outcome : Instrumentation::AuditOutcome, client : String?, reason : String? = nil) : Nil
+        private def record(action : String, session : Session, outcome : Instrumentation::AuditOutcome, client : String?, reason : String? = nil,
+                           more = {} of String => String) : Nil
           grant = session.grant
-          event = Instrumentation::AuditEvent.new(action, reason ? "DELETE" : "POST", nil, "/session", identity(grant), 200, outcome,
-            reason, Clock.instant - session.started, session.id, client, grant.details)
-          LOG.info &.emit(action, session: session.id, person: grant.subject, scope: grant.scopes.join(' '), ends_at: grant.ends_at.to_rfc3339, reason: reason)
+          event = Instrumentation::AuditEvent.new(action, reason && more.empty? ? "DELETE" : "POST", nil, more.empty? ? "/session" : "/changes", identity(grant), 200, outcome,
+            reason, Clock.instant - session.started, session.id, client, grant.details.merge(more))
+          told = {session: session.id, person: grant.subject, scope: grant.scopes.join(' '), ends_at: grant.ends_at.to_rfc3339, reason: reason}
+          if more.empty?
+            LOG.info &.emit(action, told)
+          else
+            LOG.info &.emit(action, told.merge({change: more["change"]?, kind: more["kind"]?, what: more["what"]?, signed_by: more["signed_by"]?}))
+          end
           Remote.on_first_thread { @config.emit_audit!(event) }
         end
 

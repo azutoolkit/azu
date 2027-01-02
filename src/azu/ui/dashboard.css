@@ -218,6 +218,8 @@
 }
 .azd .azd-remote { position: sticky; top: 0; z-index: 5; flex-wrap: wrap; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 22%, var(--bg)); color: var(--text); }
 .azd .azd-remote strong { color: var(--bad); letter-spacing: 0.06em; }
+.azd .azd-remote.is-edit { background: var(--bad); color: #fff; }
+.azd .azd-remote.is-edit strong { color: inherit; }
 
 /* ---------- 4. Widgets ---------- */
 .azd .azd-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass); }
