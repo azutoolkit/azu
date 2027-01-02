@@ -9,7 +9,7 @@
 - [Review and land a change](https://azutoolkit.org/docs/vintage/tutorials/review-and-land-a-change): Open a review, read it in the order Vintage suggests, approve it and land it, one screen at a time.
 - [Work with an agent](https://azutoolkit.org/docs/vintage/tutorials/work-with-an-agent): Connect a coding agent, let it open a review, send it an instruction and land its answer.
 - [Deploy with Docker](https://azutoolkit.org/docs/vintage/how-to/install/deploy-with-docker): Run Vintage on one machine with Docker Compose, behind a TLS proxy, with its own PostgreSQL and Redis.
-- [Deploy on Render](https://azutoolkit.org/docs/vintage/how-to/install/deploy-on-render): Run Vintage on Render from the Blueprint in render.yaml: one web service with a disk, PostgreSQL and Key Value.
+- [Deploy on Render](https://azutoolkit.org/docs/vintage/how-to/install/deploy-on-render): Run Vintage on Render's free plans from the Blueprint in render.yaml, with PostgreSQL from another provider.
 - [Create the GitHub App](https://azutoolkit.org/docs/vintage/how-to/install/create-the-github-app): Create the GitHub App Vintage works through, with /setup or by hand, on github.com or GitHub Enterprise Server.
 - [Trust your network's certificates](https://azutoolkit.org/docs/vintage/how-to/install/trust-network-certificates): Build and run Vintage on a network that re-signs HTTPS with its own certificate authority.
 - [Open a review](https://azutoolkit.org/docs/vintage/how-to/review/open-a-review): Open a review of a pushed branch or commit, state what it does, and add revisions.
