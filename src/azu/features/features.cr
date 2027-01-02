@@ -88,6 +88,14 @@ module Azu
       def switch(name : String, enabled : Bool?) : Nil
         enabled.nil? ? Features.reset(name) : Features.registry.switch(name, enabled)
       end
+
+      def refresh(name : String) : Nil
+        Features.registry.store.refresh(name)
+      end
+
+      def shared? : Bool
+        !Features.registry.store.is_a?(Store::Memory)
+      end
     end
 
     Instrumentation.feature_control = Control.new

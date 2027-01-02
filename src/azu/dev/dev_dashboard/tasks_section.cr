@@ -8,6 +8,7 @@ module Azu
       module TasksSection
         # Whether the page is for somebody on another machine, who gets no tool.
         private abstract def remote? : Bool
+        private abstract def edits?(kind : String) : Bool
 
         private def render_tasks : Nil
           tasks = Dev::Tasks.instance.definitions
@@ -40,7 +41,7 @@ module Azu
             end
             td { last ? render_run_state(last) : text("never") }
             td id: "azd-task-#{task.name}", class: "azd-task-run", data_keep: nil do
-              next if remote?
+              next if !edits?("tasks") || (remote? && !task.remote?)
               task.arguments.each do |argument|
                 input type: "text", class: "azd-search azd-input", placeholder: argument, data_argument: argument, aria_label: "#{argument} for #{task.name}"
               end

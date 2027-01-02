@@ -33,6 +33,10 @@ module Azu
         # with `REMOTE_DASHBOARD_PEOPLE`, or `REMOTE_DASHBOARD_ASKERS`, and `REMOTE_DASHBOARD_APPROVERS` it is the people listed there.
         property approvals : Approvals?
 
+        # What may be changed from the dashboard, by the names in `Changes::KINDS`; nothing by default. Each change is signed by
+        # a person and recorded. `REMOTE_DASHBOARD_EDIT`, as `tasks,flags`.
+        property edit : Array(String) = ENV.fetch("REMOTE_DASHBOARD_EDIT", "").split(',').map(&.strip).reject(&.empty?).uniq!
+
         # People who may look at one instance at a time.
         property max_sessions : Int32 = 2
 
@@ -93,7 +97,7 @@ module Azu
 
         # What is wrong with it, as a sentence; nil when the listener may start.
         def problem : String?
-          address_problem || listener_problem || approvals_problem
+          address_problem || listener_problem || approvals_problem || edit_problem
         end
 
         private def address_problem : String?
@@ -115,6 +119,14 @@ module Azu
         private def approvals_problem : String?
           approvals = @approvals || return "say who may look with #{SignedApprovals::PEOPLE}, or say who may approve: `config.remote_dashboard.signed { |people| ... }`"
           approvals.problem
+        end
+
+        private def edit_problem : String?
+          return if edit.empty?
+          if unknown = edit.find { |kind| !Changes::KINDS.includes?(kind) }
+            return "REMOTE_DASHBOARD_EDIT takes #{Changes::KINDS.join(", ")} (got #{unknown.inspect})"
+          end
+          "REMOTE_DASHBOARD_EDIT needs people who can sign a change: #{SignedApprovals::PEOPLE}, or `config.remote_dashboard.signed`" unless approvals.try(&.edits?)
         end
 
         # :nodoc:

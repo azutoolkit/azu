@@ -91,6 +91,7 @@
 * [Enable HTTP/3](how-to/deployment/enable-http3.md)
 * [Use feature flags](how-to/deployment/use-feature-flags.md)
 * [Inspect production from your machine](how-to/deployment/inspect-production.md)
+* [Change production from the dashboard](how-to/deployment/change-production.md)
 
 ## Reference
 

@@ -193,6 +193,15 @@ module Azu
       abstract def define(name : String, default : Bool, percentage : Int32?, description : String?) : Nil
       # On or off for everyone; nil forgets what was switched.
       abstract def switch(name : String, enabled : Bool?) : Nil
+
+      # Forgets what this process remembers of a switch, so that the next look at the flag sees what other processes did.
+      def refresh(name : String) : Nil
+      end
+
+      # Whether the other processes of the app see a switch too.
+      def shared? : Bool
+        true
+      end
     end
 
     class_property feature_control : FeatureControl? = nil

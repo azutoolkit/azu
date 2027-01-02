@@ -27,7 +27,7 @@ The Azu CLI writes one with `azu generate task users:seed count` and runs it wit
 
 ## Defining
 
-`task(name, description = "", *, args = [], needs = [], &block)` belongs to a module that includes `Azu`. With several apps in one
+`task(name, description = "", *, args = [], needs = [], remote = false, &block)` belongs to a module that includes `Azu`. With several apps in one
 program, use `app.tasks.define` with the same arguments.
 
 | Argument | Meaning |
@@ -35,6 +35,7 @@ program, use `app.tasks.define` with the same arguments.
 | `name` | Letters, digits, `_`, `-` and `.`, in parts joined by colons. Taken once, else `ArgumentError` |
 | `args` | The names of the arguments, in the order they are given |
 | `needs` | Tasks that run first. Each runs once, also when several need it |
+| `remote` | `true`: a person may [run it in production](../../how-to/deployment/change-production.md) from the remote dashboard |
 
 The block gets the run, which is an `IO`:
 
@@ -51,6 +52,7 @@ The block gets the run, which is an `IO`:
 | --- | --- |
 | The terminal | `azu task`, or `crystal run src/tasks.cr -- users:seed 10` |
 | The dev dashboard | The [Task Runner](../dev/azu-dev.md#tools), in development only |
+| A deployed app | The [remote dashboard](../dev/remote-dashboard.md#edit-mode) in edit mode, for tasks with `remote: true` |
 | A server without a compiler | `crystal build --release src/tasks.cr -o bin/tasks`, then `bin/tasks users:seed 10` |
 | Code | `Azu::App.default.tasks.run("users:seed", ["10"], output)` |
 
@@ -71,7 +73,8 @@ program. It exits with `0`, with `1` when the task raised, and with `2` for a ta
   the job of a file of its own.
 - SQL and log lines of a task carry an id of their own, like a request's.
 - A task blocks until it is done. For work that has to survive a restart use a [job](joobq-bridge.md) or a [run](runs.md).
-- Do not put secrets in arguments: other programs on the machine can read them.
+- Do not put secrets in arguments: other programs on the machine can read them, and the audit log keeps them when the
+  task is run from the remote dashboard.
 
 ## See also
 

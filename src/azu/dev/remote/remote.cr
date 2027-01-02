@@ -1,4 +1,5 @@
-# The dev dashboard of a deployed app, for the people on its list, for a while. **Read-only.**
+# The dev dashboard of a deployed app, for the people on its list, for a while. **Read-only**, unless `REMOTE_DASHBOARD_EDIT`
+# names what may be changed: each change is then signed by a person, and recorded before it is made.
 #
 # Opt in with `require "azu/dev/remote"` after `require "azu"`, record who looked (`config.on_audit`), and start the process
 # with `REMOTE_DASHBOARD_PEOPLE` (a name and a public SSH key for each). With `REMOTE_DASHBOARD_APPROVERS` too, or approvers
@@ -9,6 +10,7 @@
 require "../dev"
 require "./configuration"
 require "./sessions"
+require "./changes"
 require "./server"
 
 module Azu

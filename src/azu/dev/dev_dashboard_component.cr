@@ -160,6 +160,11 @@ module Azu
         !@remote.nil?
       end
 
+      # Whether the page has the tools that change *kind*: always on the developer's machine, and elsewhere in edit mode.
+      private def edits?(kind : String) : Bool
+        (view = @remote) ? view.edits?(kind) : true
+      end
+
       private getter provider : DashboardDataProvider
 
       # The tabs of `TABS` and of `Azu::Dev.panel`, each of those after the last one of its group.
@@ -235,6 +240,7 @@ module Azu
               render_setting_dialog
               render_flag_dialog
             end
+            render_change_dialog if @remote.try(&.edit.present?)
             div id: "azd-toast", class: "azd-toast", role: "status", aria_live: "polite"
             div id: "azd-announce", class: "azd-sr", role: "status", aria_live: "polite"
             script { raw EDITOR }
@@ -367,12 +373,28 @@ module Azu
       end
 
       private def render_remote_banner(view : Dev::RemoteView) : Nil
-        div id: "azd-remote", class: "azd-banner azd-remote", data_live: nil do
+        div id: "azd-remote", class: "azd-banner azd-remote#{" is-edit" if view.edit.present?}", data_live: nil do
           icon "alert"
           strong view.environment.upcase
           span "#{view.app}, instance #{view.instance}"
-          span "Read-only for #{view.person}"
+          if view.edit.empty?
+            span "Read-only for #{view.person}"
+          else
+            strong "EDIT MODE"
+            span "#{view.person} may ask for changes of #{view.edit.join(", ")}. Each one waits for an answer in the terminal"
+          end
           span "Ends in #{view.minutes_left} min, at #{view.ends_at.to_utc.to_s("%H:%M")} UTC"
+        end
+      end
+
+      # How a change that was asked for goes: dashboard.js fills it in. Nothing in it can answer the question.
+      private def render_change_dialog : Nil
+        dialog id: "azd-change", class: "azd-dialog", aria_labelledby: "azd-change-title" do
+          h2 "Change", id: "azd-change-title"
+          div id: "azd-change-state", aria_live: "polite"
+          div class: "azd-dialog-actions" do
+            button "Close", type: "button", class: "azd-btn", data_action: "dialog-close"
+          end
         end
       end
 

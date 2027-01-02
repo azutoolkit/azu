@@ -8,6 +8,7 @@ module Azu
       module FeaturesSection
         # Whether the page is for somebody on another machine, who gets no tool.
         private abstract def remote? : Bool
+        private abstract def edits?(kind : String) : Bool
 
         # Nil while the app does not load `azu/features`.
         private def feature_flags : Array(Instrumentation::FeatureFlag)?
@@ -43,7 +44,7 @@ module Azu
             badge flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off"
             return
           end
-          return badge(flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off") if remote?
+          return badge(flag.active ? Status::Good : Status::Idle, flag.active ? "on" : "off") unless edits?("flags")
           wanted = flag.active ? "off" : "on"
           button type: "button", class: "azd-switch", data_action: "flag-switch", data_name: flag.name, data_to: wanted, aria_label: "Turn #{flag.name} #{wanted}" do
             text flag.active ? "on" : "off"

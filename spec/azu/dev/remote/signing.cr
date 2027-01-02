@@ -122,6 +122,16 @@ class SignedPair
     {document.to_slice, by.ssh_signature(document, namespace, touched)}.join('.') { |part| Base64.urlsafe_encode(part, padding: false) }
   end
 
+  # An entry for edit mode.
+  def edit_entry(minutes = 30, **changes) : String
+    entry(**{v: 2, scope: "dashboard:observe dashboard:edit", minutes: minutes}.merge(changes))
+  end
+
+  # The signature under a change, as the client sends it.
+  def signature(document : String, by : SigningKey = ana, touched = true, namespace = "azu-dashboard-change") : String
+    Base64.urlsafe_encode(by.ssh_signature(document, namespace, touched), padding: false)
+  end
+
   def revocation(token : String, by : SigningKey = sam, url = TARGET) : String
     id = Digest::SHA256.hexdigest(Base64.decode(token.split('.')[0]))
     document = {v: 1, url: url, approval: id}.to_json

@@ -4,17 +4,22 @@ require "../dashboard_pages"
 require "./content_policy"
 require "./dpop_proof"
 require "./sessions"
+require "./changes"
 
 module Azu
   module Dev
     module Remote
       # Answers on the private listener: who may look (`Grant`), whether they said they started (`Session`), and only the
-      # pages on `#show`'s list, which show and never change. Anything else is a 404.
+      # pages on `#show`'s list, which show and never change. Anything else is a 404. Only a session in edit mode reaches
+      # `Changes`, and there nothing happens before a person signed it.
       #
       #     GET    /.well-known/azu-dashboard   which deployment and instance this is; for everyone who reaches the listener
       #     POST   /session                     starts a session
       #     DELETE /session                     ends it
       #     GET    /dev-dashboard...            the dashboard
+      #     POST   /dev-dashboard/changes       asks for a change, and answers the document to sign
+      #     GET    /dev-dashboard/changes/<id>  how it goes; DELETE takes it back
+      #     POST   /dev-dashboard/changes/<id>/signature   makes it; the body is the signature
       #     POST   /revocations                 takes an approval back; the body is what an approver signed
       class Server
         include HTTP::Handler
@@ -22,12 +27,14 @@ module Azu
 
         WELL_KNOWN = "/.well-known/azu-dashboard"
         MAX_TOKEN  = 8192
+        MAX_CHANGE = 64 * 1024
         # Refused proofs and approvals name this scheme.
         CHALLENGE = %(DPoP realm="azu-dashboard", error="%s", algs="EdDSA")
 
         getter path : String = Handler::DevDashboard::DEFAULT_PATH
         getter errors : ErrorStore = ErrorStore.instance
         getter sessions : Sessions
+        getter changes : Changes
         # This process: a proof is signed for one instance, so another one refuses it.
         getter instance : String
 
@@ -43,6 +50,7 @@ module Azu
           @sessions = Sessions.new(@config)
           @approvals = @settings.approvals || raise ArgumentError.new("Nobody decides who may look (config.remote_dashboard.signed)")
           @proofs = Proofs.new("#{@settings.url}/#{@instance}")
+          @changes = Changes.new(@app, @instance, @config.env.to_s.downcase, @approvals, @sessions)
         end
 
         def call(context : HTTP::Server::Context) : Nil
@@ -70,12 +78,12 @@ module Azu
 
         private def introduce(context : HTTP::Server::Context) : Nil
           respond_json(context, 200, {v: @approvals.version, url: @settings.url, app: @settings.app_name, instance: @instance, path: @path,
-                                      time: Clock.now.to_unix, approval: @approvals.kind, hints: @approvals.hints})
+                                      time: Clock.now.to_unix, approval: @approvals.kind, hints: @approvals.hints, edit: @settings.edit})
         end
 
         # The signature says who it is from, so no token is needed.
         private def take_back(context : HTTP::Server::Context) : Nil
-          text = context.request.body.try { |body| IO::Sized.new(body, MAX_TOKEN).gets_to_end } || ""
+          text = body(context, MAX_TOKEN)
           unless who = @approvals.revoke(text)
             return refuse(context, 403, "not_revoked", "This is not signed by somebody who may approve for #{@settings.url}")
           end
@@ -129,12 +137,44 @@ module Azu
             else               refuse(context, 405, "method", "POST or DELETE")
             end
           end
-          return refuse(context, 404, "not_found", "The remote dashboard has no such page") unless context.request.method == "GET" && listed?(context.request.path)
+          change = context.request.path.lchop?("#{@path}/changes")
+          return refuse(context, 404, "not_found", "The remote dashboard has no such page") unless change || context.request.method == "GET" && listed?(context.request.path)
           return refuse(context, 409, "no_session", "Start a session first: POST /session") unless session = @sessions.find(grant)
+          return edit(context, session, change) if change
 
           session.seen = Clock.instant
           # one page at a time, whoever asks
           drawn(context) { @drawing.synchronize { show(context, session) } }
+        end
+
+        private def edit(context : HTTP::Server::Context, session : Session, path : String) : Nil
+          return refuse(context, 403, "read_only", "This session only looks: run azu connect --edit") unless session.grant.edit?
+          session.seen = Clock.instant
+          return decide(context, session, path) unless context.request.method == "POST" && path.empty?
+          change = @changes.prepare(session, body(context, MAX_CHANGE))
+          respond_json(context, 201, {id: change.id, title: change.plan.title, document: change.document})
+        rescue ex : NotChanged
+          refuse(context, ex.code == "not_signed" ? 403 : 409, ex.code, ex.message.to_s)
+        rescue ex : Unrecorded
+          LOG.error { "No change was made: #{ex.message}" }
+          refuse(context, 503, "audit_failed", "The app could not write this change to its audit log, so it was not made")
+        end
+
+        private def decide(context : HTTP::Server::Context, session : Session, path : String) : Nil
+          sent = body(context, MAX_TOKEN) # before anything is looked up: it can take its time
+          id, _, rest = path.lchop('/').partition('/')
+          change = @changes.find(session, id) || return refuse(context, 404, "no_change", "This session asked for no such change")
+          case {context.request.method, rest}
+          when {"GET", ""}           then nil
+          when {"DELETE", ""}        then @changes.withdraw(change)
+          when {"POST", "signature"} then @changes.make(session, change, sent)
+          else                            return refuse(context, 404, "not_found", "The remote dashboard has no such page")
+          end
+          respond_json(context, 200, change)
+        end
+
+        private def body(context : HTTP::Server::Context, limit : Int32) : String
+          context.request.body.try { |body| IO::Sized.new(body, limit).gets_to_end } || ""
         end
 
         # Answers with what the block wrote once it is done, so that nobody waits for how fast this viewer reads.
@@ -151,14 +191,15 @@ module Azu
         end
 
         private def start(context : HTTP::Server::Context, grant : Grant) : Nil
+          return refuse(context, 403, "edit_off", "This app lets nothing be changed from here (REMOTE_DASHBOARD_EDIT)") if grant.edit? && @settings.edit.empty?
           session = @sessions.open(grant, context.request.remote_address.to_s)
           respond_json(context, 201, {session: session.id, app: @settings.app_name, environment: environment, instance: @instance,
                                       path: @path, person: grant.person, scopes: grant.scopes, ends_at: grant.ends_at.to_rfc3339})
         rescue ex : Unrecorded
           LOG.error { "No dashboard session was started: #{ex.message}" }
           refuse(context, 503, "audit_failed", "The app could not write this session to its audit log, so it did not start")
-        rescue Busy
-          refuse(context, 409, "busy", "#{@settings.max_sessions} people look at this instance already")
+        rescue ex : Busy
+          refuse(context, 409, "busy", ex.message.to_s)
         end
 
         private def finish(context : HTTP::Server::Context, grant : Grant) : Nil
@@ -191,7 +232,8 @@ module Azu
           if (kept = session.page) && Clock.instant - kept[1] < @settings.page_ttl
             return kept[0]
           end
-          view = RemoteView.new(@settings.app_name, environment, @instance, session.grant.person, session.grant.ends_at)
+          view = RemoteView.new(@settings.app_name, environment, @instance, session.grant.person, session.grant.ends_at,
+            session.grant.edit? ? @settings.edit : [] of String)
           metrics = self.metrics
           html = Components::DevDashboardComponent.new(metrics, @config.log, metrics.start_time, @path, @errors, JobStore.instance, remote: view).render
           session.page = {html, Clock.instant}

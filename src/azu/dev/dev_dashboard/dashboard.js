@@ -646,7 +646,7 @@
       body: body && JSON.stringify(body),
     });
     const answer = await response.json().catch(() => ({}));
-    if (!response.ok) throw Object.assign(new Error(answer.error || `HTTP ${response.status}`), { answer });
+    if (!response.ok) throw Object.assign(new Error(answer.message || answer.error || `HTTP ${response.status}`), { answer });
     return answer;
   }
 
@@ -700,11 +700,51 @@
     }
   }
 
+  // ---------- edit mode of a deployed app ----------
+  // The page only asks. The change waits for the person's answer and signature in the terminal, which the page cannot give.
+  let changeShown = null;
+  const WAITS = 'Nothing has changed yet. Read it in the terminal where azu connect runs, and answer there.';
+  const CHANGE_STATES = { waiting: WAITS, running: 'It was signed and is going on…', done: 'Done.', withdrawn: 'You said no: nothing was changed.', expired: 'Nobody signed it in time: nothing was changed.', failed: 'Failed.', lost: 'This page cannot see how it goes any more. The terminal says it, and the audit log.' };
+
+  function showChange({ state: now, message, output: printed, truncated }) {
+    const out = $('#azd-change-state');
+    out.replaceChildren(sqlNode('p', CHANGE_STATES[now] || now, 'azd-muted'));
+    if (message) out.append(sqlNode('p', message, 'azd-sql-error'));
+    if (printed) out.append(output(printed + (truncated ? '\n... (the rest was dropped)' : '')));
+  }
+
+  async function askForChange(kind, input) {
+    const dialog = $('#azd-change');
+    const asked = changeShown = {};
+    let prepared = false;
+    try {
+      const { id, title } = await callTool('changes', { kind, ...input });
+      prepared = true;
+      $('#azd-change-title').textContent = title;
+      showChange({ state: 'waiting' });
+      if (!dialog.open) dialog.showModal();
+      while (changeShown === asked && dialog.open) {
+        const change = await callTool(`changes/${id}`);
+        showChange(change);
+        if (change.state !== 'waiting' && change.state !== 'running') break;
+        await new Promise((resolve) => { setTimeout(resolve, 1000); });
+      }
+    } catch (error) {
+      // it may be made all the same: the page only lost sight of it
+      if (prepared) showChange({ state: 'lost', message: error.message }); else toast(error.message);
+    }
+    refresh(true);
+  }
+
+  const editMode = () => !!$('#azd-change');
+
   // Arguments left empty are not sent: the task's own default counts.
   async function runTask(button) {
     const given = [...button.closest('td').querySelectorAll('[data-argument]')].filter((field) => field.value !== '');
+    const asked = { name: button.dataset.task, arguments: given.map((field) => `${field.dataset.argument}=${field.value}`) };
+    if (editMode()) { askForChange('tasks', asked); return; }
     try {
-      const { id } = await callTool('tasks/run', { name: button.dataset.task, arguments: given.map((field) => `${field.dataset.argument}=${field.value}`) });
+      const { id } = await callTool('tasks/run', asked);
       refresh(true);
       await followTask(id);
       refresh(true);
@@ -818,6 +858,7 @@
   };
 
   async function switchFlag({ name, to }) {
+    if (editMode()) { askForChange('flags', { name, to }); return; }
     try {
       toast((await callTool('features', { action: to, name })).message);
     } catch (error) {

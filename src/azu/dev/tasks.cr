@@ -31,6 +31,12 @@ module Azu
         @output = IO::Memory.new
         @truncated = false
         @mutex = Mutex.new
+        @ended = ::Channel(Nil).new
+      end
+
+      # Returns once the run has ended.
+      def wait : Nil
+        @ended.receive?
       end
 
       def running? : Bool
@@ -71,6 +77,7 @@ module Azu
         @duration = Clock.instant - @started
         @error = error.try { |failure| "#{failure.class}: #{failure.message}" }
         @state = error ? "failed" : "done"
+        @ended.close
       end
 
       def to_json(json : JSON::Builder) : Nil

@@ -26,6 +26,8 @@ module Azu
       # With `people.without_approval = true` and no approver, a person on the list comes in alone: they sign an `Entry` in
       # place of the two documents. `REMOTE_DASHBOARD_PEOPLE` is that list in the environment.
       #
+      # In edit mode (`REMOTE_DASHBOARD_EDIT`) each change is signed too: by the approver, or on a list without one by the person.
+      #
       # Whoever can change and deploy the list can let themselves in: guard the file with a required review.
       class SignedApprovals < Approvals
         PEOPLE    = "REMOTE_DASHBOARD_PEOPLE"
@@ -42,6 +44,8 @@ module Azu
         # How long after the question it may be answered.
         ANSWERED_WITHIN = 4.hours
         MAX_REASON      = 300
+        # The longest somebody may be in edit mode.
+        EDIT_MINUTES = 30
         # Approvals taken back that are remembered.
         KEPT = 1000
 
@@ -92,6 +96,8 @@ module Azu
 
           getter v : Int32
           getter url : String
+          # What it is for, in version 2.
+          getter scope : String?
           getter reason : String
           getter ticket : String?
           getter minutes : Int32
@@ -201,7 +207,7 @@ module Azu
         end
 
         def hints : Hash(String, String)
-          {"max_minutes" => @max_minutes.to_s, "touch" => @require_touch.to_s}
+          {"max_minutes" => @max_minutes.to_s, "edit_minutes" => {EDIT_MINUTES, @max_minutes}.min.to_s, "touch" => @require_touch.to_s}
         end
 
         def problem : String?
@@ -251,10 +257,21 @@ module Azu
           text = decode(parts[0])
           person = signer(@askers, parts[1], text, Entry::NAMESPACE, touch: require_touch?) || return
           entry = Entry.from_json(text)
-          return unless entry.v == 1 && entry.url == @settings.url && lasts?(entry, entry.entered_at)
+          scopes = scopes(entry) || return
+          return unless entry.url == @settings.url && lasts?(entry, entry.entered_at)
           id = Digest::SHA256.hexdigest(text)
           return if revoked?(id)
-          Grant.new(token, person.name, person.name, [Grant::OBSERVE], Time.unix(entry.ends_at), entry.jkt, details(entry, id, person, person))
+          Grant.new(token, person.name, person.name, scopes, Time.unix(entry.ends_at), entry.jkt, details(entry, id, person, person))
+        end
+
+        # Version 1 is for looking and says nothing of it, version 2 names what it is for. An app from before edit mode refuses the
+        # second, whose field it does not know.
+        private def scopes(entry : Entry) : Array(String)?
+          scope = entry.scope
+          case entry.v
+          when 1 then [Grant::OBSERVE] unless scope
+          when 2 then [Grant::OBSERVE, Grant::EDIT] if scope == "#{Grant::OBSERVE} #{Grant::EDIT}"
+          end
         end
 
         private def approved(token : String) : Grant?
@@ -267,6 +284,18 @@ module Azu
           return unless between?(approval, person, approver) && now?(approval) && opens?(session, id)
           return if revoked?(id)
           Grant.new(token, person.name, person.name, approval.scope.split, Time.unix(approval.ends_at), session.jkt, details(approval, id, approver, person))
+        end
+
+        def edits? : Bool
+          true
+        end
+
+        # Where nobody has to approve, the person signs what they asked for, else an approver who is not that person.
+        def signer_of(document : String, signature : String, grant : Grant) : Signer?
+          owner = signer(alone? ? @askers : @approvers, signature.strip, document, Change::NAMESPACE, touch: require_touch?) || return
+          Signer.new(owner.name, owner.key.fingerprint) if (owner.name == grant.subject) == alone?
+        rescue ArgumentError
+          nil
         end
 
         def revoke(text : String) : String?
@@ -339,7 +368,8 @@ module Azu
         private def lasts?(signed : Approval | Entry, from : Int64) : Bool
           now, start, ends = Clock.now, Time.unix(from), Time.unix(signed.ends_at)
           return false unless start <= now + SKEW && now < ends
-          return false unless 0 < signed.minutes <= @max_minutes && ends - start <= signed.minutes.minutes
+          most = signed.scope.try(&.split.includes?(Grant::EDIT)) ? {EDIT_MINUTES, @max_minutes}.min : @max_minutes
+          return false unless 0 < signed.minutes <= most && ends - start <= signed.minutes.minutes
           !signed.reason.blank? && {signed.reason, signed.ticket || ""}.all? { |text| text.size <= MAX_REASON && text.each_char.none?(&.control?) }
         end
 

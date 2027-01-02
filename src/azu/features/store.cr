@@ -27,6 +27,10 @@ module Azu
       abstract def put(name : String, state : State) : Nil
       abstract def delete(name : String) : Nil
 
+      # Forgets a remembered state of *name*: the next `get` asks where it is kept. A store that remembers nothing has nothing to do.
+      def refresh(name : String) : Nil
+      end
+
       # Replaces the state of *name* (an empty one when there is none) with what the block makes of it. The block can
       # run more than once, and must not use the store itself. This default reads and then writes, so of two concurrent switches one can be lost: a store
       # that several fibers or nodes write overrides it with a step that cannot be interrupted, as the stores here do.
@@ -99,6 +103,11 @@ module Azu
         rescue ex : ::Redis::Error | IO::Error
           Log.for("azu.features").warn { "Feature #{name} could not be read from Redis (#{ex.class.name}): using #{cached ? "the last known state" : "its definition"}" }
           remember(name, cached.try(&.[1]))
+        end
+
+        # The last known state stays, for when Redis cannot be reached.
+        def refresh(name : String) : Nil
+          @lock.synchronize { @cache[name]?.try { |cached| @cache[name] = {Time::UNIX_EPOCH, cached[1]} } }
         end
 
         def put(name : String, state : State) : Nil
